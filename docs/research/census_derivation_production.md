@@ -18,7 +18,7 @@
 
 ## 正式資料增量
 
-經現行正式選值跑查的 4 條原件路徑新增正式科學格 0。Circle Valley 的兩項輸入可投影為約 87 kt TREO 的候選衍生展示，保留 Inferred、不同 cutoff 基準和估算條件。其原報 98 Mt 與 890 ppm 的名目乘積是 87.220 kt。
+經現行正式選值跑查的 4 條原件路徑新增正式科學格 0。回讀 12 份不同 SHA 的 PDF，雙份候選共存跑查收據相同。Circle Valley 的兩項輸入可投影為約 87 kt TREO 的候選衍生展示，保留 Inferred、不同 cutoff 基準和估算條件。其原報 98 Mt 與 890 ppm 的名目乘積是 87.220 kt。[原件定位與逐案准入收據](census_raw_pair_dispositions_v1.json)
 
 固定的 120 條缺公式路徑已全部分組及核對。基準中的已選或已擷取資料有 15 條具完整輸入角色，105 條至少缺一個角色。新增正式公式後，原母體有 6 條獲正式衍生值、50 條仍在新增公式的已核准適用範圍之外、64 條缺適用的正式公式。其餘原件、Scope、材料及化學的採納前提依 [120 路徑清冊](census_derivation_route_inventory.md) 逐格保留。
 
@@ -33,6 +33,22 @@
 
 Wolverine 新增 13 個個別氧化物含量與 NdPr 合計。用 Decimal 計算原報乾基全礦量乘以原報單一氧化物 ppm，再乘 0.001 得 kt。NdPr 使用原報 Nd₂O₃ 和 Pr₆O₁₁，得到 2.482 kt，原報精度傳遞區間為 2.45775 至 2.50635 kt。基準 22 個正式數值均保留。兩張原表的 Dy₂O₃ 與 Y₂O₃ 報值精度有衝突，仍無可正式採用的含量；需要所有成員的組合也保留其缺件狀態。
 
+## 研究驗收
+
+候選 `30c4143937493d18896c592c7e9e3a38857d92ed158bc9aaa8e4efa4dbcf9f7c` 的 4,743 格有 14 格新增正式衍生值、69 格只更新版本血緣、4,660 格完全相同。獨立算術核對原始輸入、化學基準及印刷區間，政策、MCDA 可比較資料、樣本與排名維持既有結果。候選網站的 51 欄展示由 1,190 增至 1,205 格，原有填值均保留，擴充展示維持 52 格。
+
+F0–F4 通過。兩次 CAS 科學冷重播各比對 8 份科學產物、36 格正式結果與零差異。分開重建的 4 份候選展示產物也完全一致。Chromium 實測兩個封存候選版本，搜尋、原件證據、Circle Valley 衍生身分、歷史切換及候選防誤發均通過。原件 CAS 增量保存 12 個新雜湊物件，連同基準 CAS 完整讀回 321 個物件（含發布 manifest）。F5 仍為 BLOCKED，兩套 CAS 位於同一故障域，正式研究及網站指標維持原狀。
+
+完整 120 條路徑終態、科學差異、資產指紋及測試見[本輪研究收據](census_derivation_production_receipt_v1.json)。
+
+## 工程量測
+
+以相同的 Python 靜態量測，套件模組由 84 增至 86，內部相依邊由 411 增至 436。函式最大分支分數由 82 增至 86，P90 維持 19。一組既有循環涵蓋的模組由 5 增至 6，跨模組完全重複群由 3 增至 4。新印刷精度及相容性檢查增加程式負擔，既有相依循環仍待處理。
+
+在固定科學提交 `8e04eae` 執行完整 PDF／SQLite 測試，537 項通過、零跳過，牆鐘 228.14 秒、峰值 181,680 KiB。後續獨立公式 Oracle 另有 4 項通過，數值路徑回歸有 6 項通過。上輪的完整測試紀錄為 525 項、266.10 秒及 188,376 KiB，兩輪使用各自固定的測試和研究版本，檔案系統快取未控。
+
+科學建置由 14.44 秒變為 13.91 秒，兩次科學冷重播由 17.00／22.26 秒變為 15.62／15.51 秒。本輪各次峰值在 91.5 至 92.2 MiB。保留既有表格設定的網站資料重建含 JSON 匯出為 39.56 秒、133.2 MiB。基準網站資料建置為 46.83 秒、134.0 MiB，起始狀態與當時的並行工作量不同。
+
 ## 檔案處置
 
 - 新增治理 v3.1、方法決定索引、v3 研究設定、v2 公式與候選展示設定。採用現有 v1 政策和 CAS 版本格式保留歷史發布。
@@ -41,6 +57,11 @@ Wolverine 新增 13 個個別氧化物含量與 NdPr 合計。用 Decimal 計算
 
 ## 重現
 
-使用 `config/research_profiles/au_ree_census_evidence_fill_v3.json`、既有固定來源清冊和原件 CAS 執行 `research build`，其後以原有 `research archive`、兩次 `research replay --offline` 及 `research compare` 驗證適用科學範圍。以同設定重跑歷史候選來源與 SQLite，將 `--resource-statement-review config/research_profiles/resource_statement_review_v2.json` 加入 `research build-display`。設定 v1 可獨立重播舊展示。
+使用 `config/research_profiles/au_ree_census_evidence_fill_v3.json`、既有固定來源清冊和原件 CAS 執行 `research build`，其後以原有 `research archive`、兩次 `research replay --offline` 及 `research compare` 驗證適用科學範圍。以同設定重跑歷史候選來源與 SQLite，將下列兩項設定交給 `research build-display`。設定 v1 可獨立重播舊展示。
+
+```sh
+--resource-statement-review config/research_profiles/resource_statement_review_v2.json
+--table-geometry-review config/research_profiles/resource_table_geometry_review_v2.json
+```
 
 固定缺公式母體的盤點程式及逐格收據見 [120 路徑清冊](census_derivation_route_inventory.md)。Wolverine 的原件定位、目標欄、點值和印刷精度區間見[原件算術 Oracle](../../tests/fixtures/census_component_derivation_oracle_v1.json)。其區間依原報字面精度傳遞，表內一般四捨五入說明保留在證據中。
