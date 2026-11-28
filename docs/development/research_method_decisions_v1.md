@@ -8,4 +8,5 @@
 | 資源分類 | 正式可比資源選值。採用既有核准的 JORC 合計類別。Inferred-only 依現有原報用途處理。 | [正式資源規則](../../src/au_ree_v3/resource_selection.py) · [原件驗證](../../tests/test_resource_comparability_challenge.py) |
 | 資源估算 cutoff | 正式資源用途要求原報純 TREO 門檻。原報 `TREO−CeO₂` 保留其估算範圍及用途。 | [正式資源規則](../../src/au_ree_v3/resource_selection.py) · [原件回讀](../../tests/test_resource_relationships.py) |
 | 正式 Census 衍生值 | 使用正式選定、同一聲明和相容材料化學基準的輸入。公式依註冊版本及適用範圍執行。 | [公式登錄](../../src/au_ree_v3/derivations.py) · [核准氧化物公式](../../config/research_profiles/census_oxide_derivations_v1.json) · [逐格回讀](../research/cohort_admission_replay.md) |
+| 同聲明個別氧化物含量與 NdPr | v3 Census 研究設定。既有正式乾基噸數及同聲明已驗證的個別氧化物 ppm 須通過原件和輸入血緣核對。NdPr 要求 Nd₂O₃ 和 Pr₆O₁₁ 兩個成分俱全。 | [氧化物政策 v2](../../config/research_profiles/census_oxide_derivations_v2.json) · [適用設定](../../config/research_profiles/au_ree_census_evidence_fill_v3.json) · [原件獨立對照](../../tests/fixtures/census_component_derivation_oracle_v1.json) |
 | MCDA 可比較性及權重 | 正式 MCDA 採用既有的準則、門檻、權重與各研究用途的相容性驗證。 | [MCDA 政策](../../src/au_ree_v3/fresh_decision_policy_v1.json) · [可比性規則](../../src/au_ree_v3/comparability.py) |
