@@ -60,14 +60,29 @@ def select_reported_resources(statements: list[BoundStatement]) -> tuple[dict[st
 def _statement_issue(statement: ResourceStatement) -> tuple[str, str] | None:
     if not statement.primary or statement.resource_class != "MINERAL_RESOURCE" or statement.reporting_standard != "JORC 2012":
         return "REJECTED", "PRIMARY_JORC_MINERAL_RESOURCE_REQUIRED"
-    if statement.category not in _RESOURCE_CATEGORIES:
-        return "REJECTED", "APPROVED_PROJECT_RESOURCE_CATEGORY_REQUIRED"
-    if statement.cutoff_analyte != "TREO" or statement.cutoff_unit not in {"ppm", "%"} or statement.cutoff is None:
-        return "REJECTED", "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED"
-    if not 0 < Decimal(statement.cutoff) <= (100 if statement.cutoff_unit == "%" else 1_000_000):
-        return "SCIENTIFIC_CONFLICT", "INVALID_PRIMARY_TREO_CUTOFF"
+    if issue := resource_category_issue(statement.category):
+        return issue
+    if issue := primary_treo_cutoff_issue(statement.cutoff_analyte, statement.cutoff_unit, statement.cutoff):
+        return issue
     if tuple(sorted(statement.treo_members)) != tuple(sorted(TOTAL_REO_15)):
         return "EVIDENCE_INSUFFICIENT", "EXACT_TREO_MEMBER_SET_REQUIRED"
+    return None
+
+
+def resource_category_issue(category: str | None) -> tuple[str, str] | None:
+    """Check whether a report category is supported for formal Census and MCDA resources."""
+    if category not in _RESOURCE_CATEGORIES:
+        return "REJECTED", "APPROVED_PROJECT_RESOURCE_CATEGORY_REQUIRED"
+    return None
+
+
+def primary_treo_cutoff_issue(analyte: str | None, unit: str | None,
+                              value: str | Decimal | None) -> tuple[str, str] | None:
+    """Check the approved primary TREO cutoff basis and numeric range."""
+    if analyte != "TREO" or unit not in {"ppm", "%"} or value is None:
+        return "REJECTED", "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED"
+    if not 0 < Decimal(value) <= (100 if unit == "%" else 1_000_000):
+        return "SCIENTIFIC_CONFLICT", "INVALID_PRIMARY_TREO_CUTOFF"
     return None
 
 
