@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 
 from .census import COLUMNS
+from .cohort_evidence import compare_funnels, numeric_evidence, route_evidence
 from .contracts.temporal import TEMPORAL_POLICY_VERSION
 from .fresh_census import FORMAL_CENSUS_ORIGINS
 from .native_table_work import COHORT_RECOVERY_SCHEMA, recovered_cohort_records
@@ -81,19 +82,21 @@ def _display(directory, build):
         if context.get("display_value") and context.get("census_column_id") and context.get("candidate_id"):
             matches[(entry["project_id"], context["census_column_id"], context["candidate_id"])] = entry
             visible_keys.add((entry["project_id"], context["census_column_id"]))
-    for entry in payload["facts"].values():
+    for identity, entry in payload["facts"].items():
         if entry["field_id"] == "forecast_product_and_basis":
+            matches[(entry["project_id"], "product_output", identity)] = entry
             visible_keys.add((entry["project_id"], "product_output"))
     return matches, visible_keys, pin
 
 
-def _study_reviews(path, records, recovery):
+def _study_reviews(path, records, recovery, build_sha):
     if path is None:
         return {}, None
     review, digest = _load(path)
     if (review.get("status") != "PASS" or review.get("database_sha256") != recovery["database_sha256"]
-            or review.get("source_manifest_sha256") != recovery["source_manifest_sha256"]):
-        raise ValueError("Statement review does not match the recovered SQLite and source manifest")
+            or review.get("source_manifest_sha256") != recovery["source_manifest_sha256"]
+            or review.get("governed_build_receipt_sha256", build_sha) != build_sha):
+        raise ValueError("Statement review does not match the recovered SQLite, source manifest and current build")
     expected = {(r["project_id"], r["source_sha256"], r["physical_page"], r["row_anchor"]["locator"])
                 for r in records.values()}
     by_row = {}
@@ -203,7 +206,7 @@ def _geography_checks(point):
     }
 
 
-def _paths(cell, raw, review, direct):
+def _paths(cell, raw, review, direct, updates):
     project, column = cell["project_id"], cell["column"]
     hinted = set(cell["original_anchor_ids"])
     for candidate in sorted(hinted | direct.get((project, column), set())):
@@ -214,34 +217,67 @@ def _paths(cell, raw, review, direct):
         checks = _native_checks(cell, row, review.get((project, sha, row["physical_page"], locator), {}))
         yield "NUMERIC", sha, [row["value_anchor"]["locator"]], candidate, checks
     if text := cell["candidate_text_evidence"]:
-        yield "TEXT", text["source_sha256"], [anchor["locator"] for anchor in text["anchors"]], None, _text_checks(text)
+        sha = text["source_sha256"]
+        yield ("TEXT", sha, [anchor["locator"] for anchor in text["anchors"]], None,
+               {**_text_checks(text), **updates.get(("text", (project, column), sha), {})})
     if point := cell["candidate_government_point"]:
-        yield "GEOGRAPHY", point["source_sha256"], [point["historical_locator"]], None, _geography_checks(point)
+        sha = point["source_sha256"]
+        yield ("GEOGRAPHY", sha, [point["historical_locator"]], None,
+               {**_geography_checks(point), **updates.get(("geography", (project, column), sha), {})})
 
 
-def _route_state(path, archived, visible):
+def _selected_description(kind, sha, locators, checks, cell):
+    if (kind != "TEXT" or cell.get("evidence_state") != "VALIDATED_DESCRIPTIVE" or cell["source_sha256"] != sha
+            or not cell["selection_id"]):
+        return False
+    proof = checks["COLUMN_ROLE"]
+    return cell["locator"] in locators or cell["selection_id"] == proof.get("selection_id")
+
+
+def _matched_forecast(display, project, column_id, path):
+    kind, sha, _, _, checks = path
+    if kind != "TEXT" or column_id != "product_output":
+        return ()
+    ids = checks["COLUMN_ROLE"].get("forecast_fact_ids", ())
+    return tuple(ids) if all(
+        display.get((project, column_id, identifier), {}).get("source_sha256") == sha
+        for identifier in ids
+    ) else ()
+
+
+def _route_state(path, archived, visible, forecast=()):
     kind, sha, locators, candidate, checks = path
     selection = archived["selection_id"]
     anchors = archived["locator"].split("; ")
     observed = archived.get("observation_id") in checks.get("ORIGINAL", {}).get("governed_observation_ids", ())
     authorized = (archived["value_origin"] in FORMAL_CENSUS_ORIGINS and bool(selection)
                   and archived["source_sha256"] == sha and (observed or any(locator in anchors for locator in locators)))
+    descriptive = _selected_description(kind, sha, locators, checks, archived)
+    selection_check = _check("NOT_RUN", "NO_EXACT_RELEASE_SELECTION_FOR_THIS_ROUTE")
+    if descriptive or forecast:
+        reason = "DESCRIPTIVE_SELECTION_CENSUS_DISPLAY_ONLY" if descriptive else "VERIFIED_FORECAST_CENSUS_DISPLAY_ONLY"
+        selection_check = _check("BLOCKED", reason)
     formal = _purpose({}, "PASS") if authorized else _purpose({
-        **checks, "SELECTION": _check("NOT_RUN", "NO_EXACT_RELEASE_SELECTION_FOR_THIS_ROUTE"),
+        **checks, "SELECTION": selection_check,
     }, "PASS")
     # A display record binds the exact same evidence and column. Occupied Census
     # cells mask this overlay and their incumbent evidence remains untouched.
     published = visible and visible["source_sha256"] == sha and visible["locator"] in locators
     if published:
         display = _purpose({}, "PRESENT" if archived["value_state"] == "UNKNOWN" else "EVIDENCE_ONLY")
-    elif authorized:
+    elif authorized or descriptive or forecast:
         display = _purpose({}, "PRESENT")
     else:
         relevant = ("ORIGINAL", "CUTOFF", "COLUMN_ROLE", "SCOPE", "CONFLICT")
         display = _purpose({**{key: checks[key] for key in relevant if key in checks},
                             "DISPLAY": _check("NOT_RUN", "NO_MATCHING_SOURCE_VERIFIED_DISPLAY_FACT")}, "PASS")
-    return {"kind": kind, "source_sha256": sha, "locators": locators, "candidate_id": candidate,
-            "display": display, "formal": formal, "selection_id": selection if authorized else None}
+    result = {"kind": kind, "source_sha256": sha, "locators": locators, "candidate_id": candidate,
+              "display": display, "formal": formal, "selection_id": selection if authorized else None}
+    if descriptive:
+        result["display_selection_id"] = selection
+    if forecast:
+        result["display_fact_ids"] = list(forecast)
+    return result
 
 
 def _best(routes, name):
@@ -253,7 +289,7 @@ def _best(routes, name):
     return max(routes, key=rank)[name]
 
 
-def _audit_rows(cells, raw, review, baseline, current, old_display, display):
+def _audit_rows(cells, raw, review, baseline, current, old_display, display, updates, numeric):
     direct = defaultdict(set)
     for candidate, row in raw.items():
         if column := COLUMNS.get(row["variable"]):
@@ -261,13 +297,16 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display):
     recovered_keys = _keys(cells)
     for key in sorted(recovered_keys | direct.keys()):
         cell, before, after = cells[key], baseline.census[key], current.census[key]
-        paths = list(_paths(cell, raw, review, direct))
-        routes = [_route_state(path, after, display.get((key[0], after["column_id"], path[3])))
-                  for path in paths]
+        paths = list(_paths(cell, raw, review, direct, updates))
+        routes = [
+            _route_state(path, after, display.get((key[0], after["column_id"], path[3])),
+                         _matched_forecast(display, key[0], after["column_id"], path))
+            for path in paths
+        ]
         previous = (key[0], before["column_id"]) in old_display
         display_result, formal = _best(routes, "display"), _best(routes, "formal")
         incumbent = before["value_state"] != "UNKNOWN" or previous
-        yield {
+        result = {
             "project_id": key[0], "column": key[1], "column_id": after["column_id"],
             "historical_candidate_cell": key in recovered_keys,
             "historical_method": cell["historical_method"], "baseline_display_blank": not incumbent,
@@ -281,10 +320,14 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display):
             "newly_displayed": not incumbent and display_result["status"] == "PRESENT",
             "routes": routes,
         }
+        if assessment := numeric.get(key):
+            result["numeric_assessment"] = assessment
+        yield result
 
 
 def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_build, current_build,
-                           baseline_display=None, current_display=None, statement_review=None):
+                           baseline_display=None, current_display=None, statement_review=None,
+                           route_reviews=(), numeric_review=None, baseline_audit=None):
     """Account for every recoverable cell using immutable inputs, without writing selections."""
     old, old_hash = _load(baseline_recovery)
     receipt, receipt_hash = _load(recovery)
@@ -295,10 +338,14 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
             or any(b.decision_inputs["research_cutoff"] != receipt["cutoff"] for b in (baseline, current))):
         raise ValueError("Recovery and research comparison must share exact axes and research cutoff")
     raw = _raw_records(database, receipt["database_sha256"])
-    review, review_hash = _study_reviews(statement_review, raw, receipt)
+    review, review_hash = _study_reviews(statement_review, raw, receipt, current.receipt_sha)
     _, before, before_hash = _display(baseline_display, baseline)
     after, _, after_hash = _display(current_display, current)
-    rows = list(_audit_rows(cells, raw, review, baseline, current, before, after))
+    updates, route_pins = route_evidence(route_reviews, cells=cells, recovery_sha=receipt_hash,
+                                         build_sha=current.receipt_sha)
+    numeric, numeric_pin = numeric_evidence(numeric_review, cells=cells, recovery_sha=receipt_hash,
+                                            database_sha=receipt["database_sha256"], build_sha=current.receipt_sha)
+    rows = list(_audit_rows(cells, raw, review, baseline, current, before, after, updates, numeric))
     lost = sorted(_keys(old_cells) - _keys(cells))
     gained = sorted(_keys(cells) - _keys(old_cells))
     changed_routes = sorted(key for key in _keys(old_cells) & _keys(cells) if old_cells[key] != cells[key])
@@ -309,7 +356,7 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
         purpose: dict(Counter(row[purpose]["first_open_gate"] or row[purpose]["status"] for row in historical_rows))
         for purpose in counts
     }
-    return {
+    result = {
         "schema": SCHEMA, "status": "PASS", "cutoff": receipt["cutoff"], "timezone": receipt["timezone"],
         "input_sha256": {"baseline_recovery": old_hash, "recovery": receipt_hash, "candidate_sqlite": receipt["database_sha256"],
                          "baseline_build": baseline.receipt_sha, "current_build": current.receipt_sha,
@@ -325,3 +372,8 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
         "baseline_candidate_difference": {"lost": lost, "gained": gained, "changed_routes": changed_routes},
         "first_open_gate_counts": historical_counts, "all_routes_first_open_gate_counts": counts, "cells": rows,
     }
+    if route_pins or numeric_pin:
+        result["evidence_reviews"] = {"route": route_pins, "numeric": numeric_pin}
+    if baseline_audit is not None:
+        result["gate_comparison"] = compare_funnels(baseline_audit, result)
+    return result

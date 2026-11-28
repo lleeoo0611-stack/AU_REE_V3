@@ -46,9 +46,15 @@ STUDY_RESULTS_RELEASED = "STUDY_RESULTS_RELEASED"
 STUDY_STAGES = frozenset({"Scoping", "PFS", "DFS"})
 DATED_STUDY_POLICY_VERSION = "census-dated-study-event-v1"
 DATED_STUDY_POLICY_V2 = "census-dated-study-event-v2"
+DATED_STUDY_POLICY_V3 = "census-dated-study-event-v3"
+_ATTACHED_EXCHANGE = re.compile(
+    r"\bCompany Announcements Office Australian Securities Exchange(?: Limited)?\b"
+    r".{0,180}\battached a Market Release titled\b", re.I,
+)
 _STUDY_RELEASE_PATTERNS = {
     DATED_STUDY_POLICY_VERSION: _STUDY_RESULTS_RELEASE,
     DATED_STUDY_POLICY_V2: _STUDY_RESULTS_RELEASE.replace(r"\s+results\s+", r"\s+(?:results|outcomes)\s+"),
+    DATED_STUDY_POLICY_V3: _STUDY_RESULTS_RELEASE.replace(r"\s+results\s+", r"\s+(?:results|outcomes)\s+"),
 }
 MILESTONE_SCOPE_SECTION_LIMIT = 950
 _COMPLETION_DATE = r"(?:\s+\((?:DFS|PFS|BFS)\))?(?:\s+(?:was|has been|had been))?\s+(?:completed|finalised|finalized|finished)\s+(?:in|on)\s+"
@@ -90,6 +96,12 @@ def _classification(stage: str, quote: str) -> tuple[str, str]:
         if re.search(rf"{terms}\s+(?:has\s+)?{began}\b|\b{began}\s+(?:(?:the|a)\s+)?{terms}", quote, re.I):
             return "ONGOING", "STUDY_COMMENCEMENT_WITHOUT_COMPLETION"
     return "MENTIONED", "NO_COMPLETION_OR_COMMENCEMENT_CLAIM"
+
+
+def review_development_language(quote: str) -> tuple[tuple[str, str, str], ...]:
+    """Identify quoted milestone roles without attributing the result to a Project."""
+    return tuple((stage, *_classification(stage, quote)) for stage, expression in _STAGE_TERMS.items()
+                 if re.search(expression, quote, re.I))
 
 
 def reported_calendar_date(token: str | None) -> str | None:
@@ -139,8 +151,33 @@ def calendar_precedes(earlier: str, later: str) -> bool:
     return earlier < later and not later.startswith(earlier + "-")
 
 
+def _title_identity(text):
+    return re.sub(r"\brare earths\b", "rare earth", text.casefold()).split()
+
+
+def _attached_release_matches(stage, token, statement, publication, scope, cover, heading):
+    if not publication or not scope or not cover or not heading or not re.fullmatch(r"\d{1,2} [A-Za-z]+ \d{4}", token):
+        return False
+    if not (cover.page + 1 == heading.page == statement.page == publication.page == scope.page
+            and len({item.source_sha for item in (statement, publication, scope, cover, heading)}) == 1
+            and publication.text_span["end"] <= heading.text_span["start"] < statement.text_span["start"]):
+        return False
+    day, month, year = token.split()
+    date_token = rf"\b0?{int(day)}(?:st|nd|rd|th)? {month} {year}\b"
+    title = re.fullmatch(rf"{_STAGE_TERMS[stage]}\s+results", heading.quote, re.I)
+    attached = _ATTACHED_EXCHANGE.search(cover.quote)
+    statement_result = re.search(
+        rf"\bannounce(?:s)? the completion of the {re.escape(scope.quote)}\s+{_STAGE_TERMS[stage]}\b",
+        statement.quote, re.I,
+    )
+    return bool(token in publication.quote and title and attached and statement_result
+                and re.search(date_token, cover.quote[:attached.start()], re.I)
+                and _title_identity(cover.quote[attached.end():].strip(" –—:-"))
+                == _title_identity(f"{scope.quote} {heading.quote}"))
+
+
 def dated_study_policy_definition(policy: str) -> dict:
-    return {
+    definition = {
         "stage_patterns": {stage: _STAGE_TERMS[stage] for stage in sorted(STUDY_STAGES)},
         "study_release": _STUDY_RELEASE_PATTERNS[policy], "study_completion": _COMPLETED.pattern,
         "completion_date": _COMPLETION_DATE, "leading_event_date": _LEADING_EVENT_DATE,
@@ -151,15 +188,27 @@ def dated_study_policy_definition(policy: str) -> dict:
         "scope_section_limit": MILESTONE_SCOPE_SECTION_LIMIT,
         "history_order": "NONOVERLAPPING_REPORTED_CALENDAR_PRECISION",
     }
+    if policy == DATED_STUDY_POLICY_V3:
+        definition["attached_exchange_notice"] = {
+            "notice": _ATTACHED_EXCHANGE.pattern, "ordering": "EXCHANGE_COVER_THEN_NAMED_RESULTS",
+            "witnesses": ["ISSUER_DATE", "EXCHANGE_COVER", "NAMED_RESULTS_HEADING", "SCOPED_COMPLETION_ANNOUNCEMENT"],
+        }
+    return definition
 
 
-def dated_study_matches(stage, role, token, statement, publication, *, policy=DATED_STUDY_POLICY_VERSION):
+def dated_study_matches(stage, role, token, statement, publication, *, policy=DATED_STUDY_POLICY_VERSION,
+                        attachment=()):
     if not token or stage not in STUDY_STAGES:
         return False
     if role == "COMPLETED":
         return _classification(stage, statement.quote)[0] == role and bool(
             re.search(rf"{_STAGE_TERMS[stage]}{_COMPLETION_DATE}{re.escape(token)}\b", statement.quote, re.I)
         )
+    if role == STUDY_RESULTS_RELEASED and attachment:
+        return policy == DATED_STUDY_POLICY_V3 and _attached_release_matches(
+            stage, token, statement, publication, *attachment
+        ) and not (_FUTURE.search(statement.quote) or _NEGATED.search(statement.quote)
+                   or _UNCERTAIN_STUDY_RELEASE.search(statement.quote))
     if role != STUDY_RESULTS_RELEASED or not study_results_released(stage, statement.quote, policy=policy):
         return False
     results = f"{_STUDY_RELEASE_PATTERNS[policy]}{_STAGE_TERMS[stage]}"
@@ -192,7 +241,7 @@ def _scope_anchors(binding, document, key, page, statement):
     return scope, None
 
 
-def _event_claim(binding, statement, publication_anchor, published_date):
+def _event_claim(binding, statement, publication_anchor, published_date, attachment=()):
     claim_state, reason = _classification(binding["stage"], statement.quote)
     policy = binding.get("event_policy", DATED_STUDY_POLICY_VERSION)
     if policy not in _STUDY_RELEASE_PATTERNS:
@@ -202,27 +251,40 @@ def _event_claim(binding, statement, publication_anchor, published_date):
             and _PLANNED_STUDY_RELEASE.search(statement.quote)):
         claim_state, reason = "PLANNED", "FUTURE_OR_CONDITIONAL_LANGUAGE"
     date_token = binding.get("event_date_token")
+    attached_notice = binding.get("event_date_source") == "ATTACHED_EXCHANGE_NOTICE"
+    if attached_notice and policy != DATED_STUDY_POLICY_V3:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ATTACHED_EXCHANGE_NOTICE_POLICY_UNBOUND")
     if binding.get("event_date_role") == STUDY_RESULTS_RELEASED:
-        if not study_results_released(binding["stage"], statement.quote, policy=policy):
+        if not attached_notice and not study_results_released(binding["stage"], statement.quote, policy=policy):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_STUDY_RESULTS_RELEASE_UNBOUND")
         claim_state, reason = STUDY_RESULTS_RELEASED, "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
     release_date = binding.get("event_date_source") == "SAME_ISSUER_NOTICE"
-    if release_date:
+    if release_date or attached_notice:
         if (claim_state != STUDY_RESULTS_RELEASED or date_token is not None or publication_anchor is None
-                or publication_anchor.page != statement.page or not _ISSUER_NOTICE.search(publication_anchor.quote)):
+                or publication_anchor.page != statement.page
+                or not (attachment if attached_notice else _ISSUER_NOTICE.search(publication_anchor.quote))):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "STUDY_RESULTS_RELEASE_DATE_UNBOUND")
         date_token = binding["publication"]["date_token"]
-    if date_token is not None and not release_date and not _date_in_event(date_token, statement.quote):
+    if date_token is not None and not (release_date or attached_notice) and not _date_in_event(date_token, statement.quote):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "EVENT_DATE_NOT_BOUND_TO_QUOTE")
     if (dated_study_policy and claim_state in {"COMPLETED", STUDY_RESULTS_RELEASED}
             and not dated_study_matches(binding["stage"], claim_state, date_token, statement, publication_anchor,
-                                        policy=policy)):
+                                        policy=policy, attachment=attachment)):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "DATE_NOT_BOUND_TO_STUDY_EVENT")
     event_date = reported_calendar_date(date_token)
     if (dated_study_policy and event_date and published_date
             and calendar_precedes(published_date, event_date)):
         raise DocumentError("SCIENTIFIC_CONFLICT", "HISTORICAL_STUDY_EVENT_AFTER_ISSUER_PUBLICATION")
     return claim_state, reason, date_token, event_date
+
+
+def _attached_release(binding, document, key, scope):
+    spec = binding.get("attached_release")
+    if spec is None:
+        return ()
+    return (scope, *(bind_native_quote(document, key, spec[name]["page"], spec[name]["quote"], role)
+                     for name, role in (("cover", "DEVELOPMENT_EXCHANGE_COVER"),
+                                        ("heading", "DEVELOPMENT_STUDY_RESULTS_HEADING"))))
 
 
 def read_milestone_evidence(binding, edition, document, proofs, cutoff):
@@ -239,7 +301,10 @@ def read_milestone_evidence(binding, edition, document, proofs, cutoff):
         if publication["date_token"] not in publication_anchor.quote:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "PUBLICATION_DATE_NOT_BOUND_TO_QUOTE")
     published_date = reported_calendar_date(publication["date_token"]) if publication else None
-    claim_state, reason, date_token, event_date = _event_claim(binding, statement, publication_anchor, published_date)
+    attachment = _attached_release(binding, document, key, scope)
+    claim_state, reason, date_token, event_date = _event_claim(
+        binding, statement, publication_anchor, published_date, attachment,
+    )
     reached = claim_state in {"COMPLETED", "ATTAINED", STUDY_RESULTS_RELEASED}
     role = "HISTORICAL_EVENT" if reached else "ENGINEERING_PLAN" if claim_state == "PLANNED" else "DOCUMENT"
     decision = evaluate_temporal(
@@ -247,7 +312,8 @@ def read_milestone_evidence(binding, edition, document, proofs, cutoff):
         acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"],
         event_date=event_date if reached else None, evidence=proofs,
     )
-    anchors = [statement, scope] + ([publication_anchor] if publication_anchor else []) + ([section] if section else [])
+    anchors = ([statement, scope] + ([publication_anchor] if publication_anchor else [])
+               + ([section] if section else []) + list(attachment[1:]))
     return claim_state, reason, role, event_date, date_token, published_date, anchors, decision
 
 

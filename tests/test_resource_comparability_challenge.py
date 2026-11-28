@@ -7,8 +7,10 @@ import os
 from pathlib import Path
 import runpy
 import tempfile
+from types import SimpleNamespace
 import unittest
 
+from au_ree_v3.cohort_resource_review import replay_total_category
 from au_ree_v3.comparability import TOTAL_REO_15
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.resource_extraction import _chemical_species, native_resource_table, reported_table_cutoff
@@ -30,6 +32,27 @@ def _reviewed_grade_column():
 
 
 class ResourceComparisonMathTest(unittest.TestCase):
+    def test_total_category_requires_distinct_preceding_classes_within_own_table(self):
+        first = "Table 1 Another Resource"
+        caption = "Table 2 Test Mineral Resource"
+        text = (first, "Measured  1", "Indicated  2", "Inferred  3", "Total  6",
+                caption, "Meas  10", "Ind  20", "For personal use only", "Inf  30", "Total  60")
+        row = SimpleNamespace(physical_page=1, row_line=11)
+        anchors = (Span(1, 6, 1, len(caption), caption),)
+        document = PDFDocument("a" * 64, ("\n".join(text),), "test")
+        result = replay_total_category(document, row, anchors)
+        self.assertEqual(result["category"], "MEASURED_INDICATED_INFERRED_TOTAL")
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual([item["locator"] for item in result["proof"]],
+                         [f"PDF page 1, line {line}" for line in (7, 8, 10, 11)])
+
+        inferred_only = (*text[:6], "", "", "", text[9], "Total  30")
+        missing = PDFDocument("b" * 64, ("\n".join(inferred_only),), "test")
+        self.assertEqual(replay_total_category(missing, row, anchors)["reason"],
+                         "INFERRED_ONLY_NOT_APPROVED_FOR_FORMAL_RESOURCE")
+        duplicate = PDFDocument("c" * 64, ("\n".join((*text[:8], "Ind  20", *text[9:])),), "test")
+        self.assertEqual(replay_total_category(duplicate, row, anchors)["status"], "BLOCKED")
+
     def test_numbered_notes_keep_table_and_row_scope(self):
         title = "Table 1 Sample Mineral Resource Summary"
         page = "\n".join((title, "Notes:", "(1) Above 100 ppm TREO-CeO2 cut-off.",
@@ -172,6 +195,43 @@ class ExactRecoveredResourceStatementTest(unittest.TestCase):
         yttrium, = [item for item in wolverine["observations"] if item["variable"] == "y2o3_ppm"]
         self.assertEqual(yttrium["governed_matches"][0]["outcome"], "SCIENTIFIC_CONFLICT")
         self.assertIs(yttrium["governed_matches"][0]["selected_for_census"], False)
+
+    @unittest.skipUnless(all(os.environ.get(name) for name in _COHORT_INPUTS), "original fixed cohort bytes required")
+    def test_replays_missing_category_and_effective_date_gates_on_exact_editions(self):
+        audit = runpy.run_path(str(SCRIPT))["audit_recovered_statements"]
+        profile = PROFILES / "au_ree_census_evidence_fill_v1.json"
+        inputs = tuple(Path(os.environ[name]) for name in _COHORT_INPUTS)
+        relationship_spec = PROFILES / "resource_statement_review_v1.json"
+        receipt = audit(profile, *inputs, COHORT, relationship_spec=relationship_spec)
+        self.assertEqual((receipt["qualifier_relationship_rows"], receipt["observation_count"]), (12, 70))
+        cases = {row["case_id"]: row for row in receipt["records"]}
+        nolans = cases["nolans-bore-2019-dfs-repeated-2017-resource"]
+        self.assertEqual(nolans["checks"]["JORC_CATEGORY"]["status"], "PASS")
+        self.assertEqual(nolans["checks"]["ESTIMATE_DATE"]["reason"], "REPUBLISHED_PRIOR_STATEMENT_NOT_A_NEW_EFFECTIVE_DATE")
+        self.assertNotIn(nolans["source_sha256"], {item["source_sha256"] for item in nolans["incumbent_resource_observations"]})
+        self.assertEqual({item["variable"] for item in nolans["incumbent_resource_observations"]}, {"ore_mt", "grade"})
+
+        koppamurra = cases["koppamurra-2026-pfs-global-resource-total"]["checks"]
+        self.assertEqual(koppamurra["JORC_CATEGORY"]["status"], "PASS")
+        self.assertEqual(koppamurra["ESTIMATE_DATE"]["status"], "BLOCKED")
+        self.assertEqual(koppamurra["CUTOFF"]["cutoff"],
+                         {"kind": "GRADE", "amount": "325", "unit": "ppm", "analyte": "TREO-CeO2", "operator": ">"})
+        self.assertEqual(koppamurra["CUTOFF"]["reason"], "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED")
+        self.assertEqual(koppamurra["CUTOFF"]["proof"][0]["physical_page"], 28)
+
+        wolverine = cases["wolverine-table-five-total-oxide-grades"]
+        self.assertEqual(wolverine["checks"]["JORC_CATEGORY"]["status"], "PASS")
+        self.assertEqual(wolverine["checks"]["ESTIMATE_DATE"]["estimate_date"], "2025-01-15")
+        wolverine_conflicts = {item["variable"]: item["checks"]["CONFLICT"] for item in wolverine["observations"]}
+        self.assertEqual(wolverine_conflicts["dy2o3_ppm"]["status"], "PASS")
+        self.assertEqual(wolverine_conflicts["y2o3_ppm"]["governed_reasons"], ["COMPOSITION_SOURCE_PRECISION_CONFLICT"])
+        self.assertEqual(wolverine_conflicts["ore_mt"]["reason"], "NO_EXACT_GOVERNED_VALUE_ASSESSMENT")
+        cummins = cases["cummins-range-phosphate-cutoff-combined"]["checks"]
+        self.assertEqual(cummins["ESTIMATE_DATE"]["reason"], "NO_LINKED_ESTIMATE_EFFECTIVE_DATE")
+        self.assertEqual({entry["value"]["operator"] for entry in cummins["CUTOFF"]["conflicting_cutoffs"]}, {"≥", ">"})
+        splinter = cases["splinter-rock-2024-table-one-total"]["checks"]
+        self.assertEqual(splinter["JORC_CATEGORY"]["status"], "FAIL")
+        self.assertEqual({entry["physical_page"] for entry in splinter["CONFLICT"]["proof"]}, {1, 20})
 
     @unittest.skipUnless(os.environ.get("AU_REE_COHORT_REVIEW_ASSETS") or os.environ.get("AU_REE_COHORT_CIRCLE_VALLEY_PDF"),
                          "original Circle Valley PDF required")

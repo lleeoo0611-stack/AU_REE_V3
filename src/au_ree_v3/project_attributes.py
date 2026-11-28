@@ -13,7 +13,8 @@ from .attribute_batches import (
     POLICY_VERSION as NATIVE_POLICY_VERSION, NativeClaimDeclined, load_routes, native_claim_matches, read_native_claim,
 )
 from .development import (
-    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_VERSION, SCHEMA as MILESTONES_SCHEMA, STUDY_RESULTS_RELEASED,
+    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_VERSION, SCHEMA as MILESTONES_SCHEMA,
+    STUDY_RESULTS_RELEASED,
     STUDY_STAGES, bind_native_quote, calendar_precedes, dated_study_matches, dated_study_policy_definition,
     read_milestone_evidence, reported_calendar_date,
 )
@@ -67,7 +68,7 @@ _DATED_STUDY_POLICY_SHAS = {
         "roles": ["COMPLETED", STUDY_RESULTS_RELEASED], "phase_scope_pattern": _DATED_STUDY_NARROW.pattern,
         "native_rules": dated_study_policy_definition(version),
     }).encode()).hexdigest()
-    for version in (DATED_STUDY_POLICY_VERSION, DATED_STUDY_POLICY_V2)
+    for version in (DATED_STUDY_POLICY_VERSION, DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3)
 }
 DATED_STUDY_POLICY_SHA = _DATED_STUDY_POLICY_SHAS[DATED_STUDY_POLICY_VERSION]
 _DATED_STUDY_VERSIONS = {digest: version for version, digest in _DATED_STUDY_POLICY_SHAS.items()}
@@ -421,7 +422,11 @@ def matches_public_attribute_role(kind, column_id, value, scope, metadata):
 
 
 def _dated_attribute_matches(assertion, anchors, temporal, policy):
-    publication = next((anchor for anchor in anchors if anchor.role == "DEVELOPMENT_PUBLICATION_DATE"), None)
+    roles = {anchor.role: anchor for anchor in anchors}
+    publication = roles.get("DEVELOPMENT_PUBLICATION_DATE")
+    attachment = tuple(roles.get(role) for role in (
+        "DEVELOPMENT_PROJECT_SCOPE", "DEVELOPMENT_EXCHANGE_COVER", "DEVELOPMENT_STUDY_RESULTS_HEADING"
+    )) if "DEVELOPMENT_EXCHANGE_COVER" in roles or "DEVELOPMENT_STUDY_RESULTS_HEADING" in roles else ()
     return (
         assertion.attribute_kind == "DEVELOPMENT_STAGE"
         and anchors[0].role == "DEVELOPMENT_STAGE_CLAIM"
@@ -429,7 +434,8 @@ def _dated_attribute_matches(assertion, anchors, temporal, policy):
         and temporal["observation_role"] == "HISTORICAL_EVENT"
         and not calendar_precedes(assertion.publication_date, assertion.event_date)
         and dated_study_matches(assertion.controlled_term, assertion.role,
-                                assertion.event_date_token, anchors[0], publication, policy=policy)
+                                assertion.event_date_token, anchors[0], publication, policy=policy,
+                                attachment=attachment)
     )
 
 

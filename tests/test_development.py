@@ -1,5 +1,6 @@
 """Verify milestone language and fixed issuer statements without formal D1 writes."""
 
+import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,9 +8,12 @@ import unittest
 
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.development import (
-    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_VERSION, _classification, _review, review_milestones,
+    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_VERSION,
+    _classification, _review, read_milestone_evidence, review_milestones,
 )
-from au_ree_v3.documents import DocumentError, PDFDocument
+from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
+from au_ree_v3.registry import load_profile
+from au_ree_v3.sources import ContentStore, validate_edition_proofs
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = ROOT / "config/research_profiles/au_ree_2026-11-28.json"
@@ -117,6 +121,83 @@ class DevelopmentMilestoneTests(unittest.TestCase):
         with self.assertRaisesRegex(DocumentError, "MILESTONE_OUTSIDE_PROJECT_SCOPE_SECTION"):
             _review({"page": 1, "stage": "Scoping", "scope_quote": scope, "scope_section_quote": section,
                      "quote": quote, "event_date_token": "September, 2022"}, record, pdf, (), "2026-11-28", 2)
+
+    def test_exchange_cover_binds_results_release_and_preserves_completion_date_unknown(self):
+        digest = "a" * 64
+        edition = {"sha256": digest, "source_key": "fixture", "acquired_at": "2026-11-28T01:01:00+00:00",
+                   "reacquired_at": None}
+        proof = TemporalEvidence(digest, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-28", "fixture", "b" * 64)
+        date_token = "15 April 2026"
+        cover = ("15th April 2026 Company Announcements Office Australian Securities Exchange Limited "
+                 "Please find attached a Market Release titled – Exemplar Rare Earths Project Scoping Study Results")
+        heading = "Scoping Study Results"
+        scope = "Exemplar Rare Earth Project"
+        statement = "The company is pleased to announce the completion of the Exemplar Rare Earth Project Scoping Study."
+        binding = {
+            "page": 2, "scope": scope, "scope_quote": scope, "stage": "Scoping", "project_id": "fixture",
+            "event_policy": DATED_STUDY_POLICY_V3, "event_date_role": "STUDY_RESULTS_RELEASED",
+            "event_date_source": "ATTACHED_EXCHANGE_NOTICE",
+            "publication": {"page": 2, "quote": date_token, "date_token": date_token},
+        }
+
+        def review(cover_quote, claim, **override):
+            pages = (cover_quote, f"{date_token}\n{heading}\n{claim}")
+            witness = {"cover": {"page": 1, "quote": cover_quote}, "heading": {"page": 2, "quote": heading}}
+            return _review({**binding, "attached_release": witness, "quote": claim, **override}, edition,
+                           PDFDocument(digest, pages, "fixture"), (proof,), "2026-11-28", 2)
+
+        result = review(cover, statement)
+        self.assertEqual((result["claim_state"], result["event_date"], result["shadow_ordinal"]),
+                         ("STUDY_RESULTS_RELEASED", "2026-04-15", None))
+        for wrong_cover, wrong_claim in (
+            (cover.replace("15th", "16th"), statement),
+            (cover.replace("Exemplar", "Other"), statement),
+            (cover, statement.replace("is pleased to announce", "plans to announce")),
+            (cover, statement.replace("the completion", "the proposed completion")),
+        ):
+            with self.subTest(cover=wrong_cover, claim=wrong_claim), self.assertRaises(DocumentError):
+                review(wrong_cover, wrong_claim)
+        with self.assertRaisesRegex(DocumentError, "ATTACHED_EXCHANGE_NOTICE_POLICY_UNBOUND"):
+            review(cover, statement, event_policy=DATED_STUDY_POLICY_V2)
+
+    @unittest.skipUnless(
+        os.getenv("AU_REE_COHORT_ATTRIBUTE_ASSETS") and os.getenv("AU_REE_COHORT_ATTRIBUTE_MANIFEST"),
+        "fixed expanded manifest and exact Charley Creek source are required",
+    )
+    def test_charley_exchange_release_on_exact_original(self):
+        settings = load_profile(ROOT / "config/research_profiles/au_ree_census_evidence_fill_v2.json")
+        spec = json.loads(settings.attribute_milestones_path.read_bytes())
+        manifest = json.loads(Path(os.environ["AU_REE_COHORT_ATTRIBUTE_MANIFEST"]).read_bytes())
+        binding, = [row for row in spec["bindings"] if row["case_id"] == "charley-creek-scoping-results-exchange-release"]
+        edition, = [row for row in manifest["editions"] if row["receipt_sha256"] == binding["receipt_sha256"]]
+        self.assertEqual(edition["sha256"], "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70")
+        self.assertEqual(edition["project_ids"], ["AU-d9fb1b1e3e2ec9fa0851"])
+        cas = ContentStore(Path(os.environ["AU_REE_COHORT_ATTRIBUTE_ASSETS"]))
+        document = DocumentCache().pdf(cas.read(edition["sha256"]), edition["sha256"], 2)
+        actual = read_milestone_evidence(binding, edition, document,
+                                         validate_edition_proofs(cas, edition, settings.timezone),
+                                         settings.research_cutoff.isoformat())
+        self.assertEqual((actual[0], actual[2], actual[3], actual[5], actual[-1].status),
+                         ("STUDY_RESULTS_RELEASED", "HISTORICAL_EVENT", "2013-04-15", "2013-04-15", "ELIGIBLE"))
+        self.assertEqual({(anchor.role, anchor.page) for anchor in actual[-2]}, {
+            ("DEVELOPMENT_EXCHANGE_COVER", 1), ("DEVELOPMENT_STUDY_RESULTS_HEADING", 2),
+            ("DEVELOPMENT_PUBLICATION_DATE", 2), ("DEVELOPMENT_PROJECT_SCOPE", 2),
+            ("DEVELOPMENT_STAGE_CLAIM", 2),
+        })
+
+    @unittest.skipUnless(os.getenv("AU_REE_CHARLEY_CREEK_PDF"), "exact Charley Creek source required")
+    def test_charley_exchange_notice_readback_from_public_bytes(self):
+        settings = load_profile(ROOT / "config/research_profiles/au_ree_census_evidence_fill_v2.json")
+        spec = json.loads(settings.attribute_milestones_path.read_bytes())
+        binding, = [row for row in spec["bindings"] if row["case_id"] == "charley-creek-scoping-results-exchange-release"]
+        digest = "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70"
+        self.assertEqual(binding["source_sha256"], digest)
+        content = Path(os.environ["AU_REE_CHARLEY_CREEK_PDF"]).read_bytes()
+        document = DocumentCache().pdf(content, digest, 2)
+        native = {"sha256": digest, "source_key": "exact-issuer-bytes", "acquired_at": None, "reacquired_at": None}
+        actual = read_milestone_evidence(binding, native, document, (), settings.research_cutoff.isoformat())
+        self.assertEqual((actual[0], actual[2], actual[3], actual[5], actual[-1].status),
+                         ("STUDY_RESULTS_RELEASED", "HISTORICAL_EVENT", "2013-04-15", "2013-04-15", "CANDIDATE"))
 
     @unittest.skipUnless(
         os.getenv("AU_REE_MILESTONE_ASSETS") and os.getenv("AU_REE_MILESTONE_MANIFEST"),

@@ -10,13 +10,15 @@ from pathlib import Path
 import re
 import sqlite3
 
-from au_ree_v3.census_resource_display import _original_phrase
+from au_ree_v3.census_resource_display import _original_phrase, _scope_phrase
+from au_ree_v3.cohort_resource_review import RULE_VERSION, assessed_resource_checks, governed_conflict_check
 from au_ree_v3.comparability import TOTAL_REO_15
 from au_ree_v3.documents import DocumentCache
 from au_ree_v3.fresh_research import _verified_edition
 from au_ree_v3.normalization import reported_interval
-from au_ree_v3.registry import load_profile
+from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.resource_extraction import _chemical_species
+from au_ree_v3.resource_relationships import ResourceStatementReview
 from au_ree_v3.sources import ContentStore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -257,7 +259,7 @@ def _cohort_assertions(case, pdf):
     return results
 
 
-def audit_recovered_statements(profile, manifest, assets, build, recovery, database, review):
+def audit_recovered_statements(profile, manifest, assets, build, recovery, database, review, relationship_spec=None):
     """Replay statement-level proof for every originally recovered numeric row."""
     review_bytes = review.read_bytes()
     spec = json.loads(review_bytes)
@@ -272,18 +274,34 @@ def audit_recovered_statements(profile, manifest, assets, build, recovery, datab
         raise ValueError("Statement review input identity differs from the frozen cohort")
     rows = _exact_recovered_rows(database, recovered)
     settings = load_profile(profile)
+    projects = {}
+    relationship_review = None
+    relationship_sha = None
+    if relationship_spec is not None:
+        projects = {project.project_id: project for project in load_registry(settings.registry_path).projects}
+        relationship_bytes = relationship_spec.read_bytes()
+        relationship_sha = sha256(relationship_bytes).hexdigest()
+        relationship_review = ResourceStatementReview(json.loads(relationship_bytes), manifest_sha)
+        relationship_review.verify_cohort(recovered["database_sha256"])
     sources = json.loads(manifest_bytes)
     events = {row["receipt_sha256"]: row for row in sources["events"] if row["status"] == "PUBLIC_CAPTURED"}
     content, cache = ContentStore(assets), DocumentCache()
-    ledger = defaultdict(list)
-    build_receipt = json.loads((build / "build_receipt.json").read_bytes())
+    ledger, incumbents = defaultdict(list), defaultdict(list)
+    build_bytes = (build / "build_receipt.json").read_bytes()
+    build_receipt = json.loads(build_bytes)
     observation_path = "observations/observations.jsonl"
     governed_bytes = (build / observation_path).read_bytes()
     if (build_receipt["input_artifacts"]["sources"] != manifest_sha
+            or build_receipt["input_artifacts"]["profile"] != settings.sha256
             or build_receipt["scientific_artifacts"][observation_path] != sha256(governed_bytes).hexdigest()):
-        raise ValueError("Governed observations belong to a different source manifest")
+        raise ValueError("Governed observations belong to a different source manifest or research profile")
     for record in map(json.loads, governed_bytes.splitlines()):
-        ledger[record["project_id"], record["source_sha256"], record["page"]].append(record)
+        project = record["project_id"]
+        ledger[project, record["source_sha256"], record["page"]].append(record)
+        if record["selected_for_census"] and record["variable"] in {"ore_mt", "grade", "contained_treo_kt"}:
+            incumbents[project].append({key: record[key] for key in (
+                "observation_id", "variable", "raw_value", "raw_unit", "source_sha256", "scope_id", "statement_id",
+            )})
     out = []
     for case in spec["records"]:
         project, source, page, row = (case[key] for key in (
@@ -297,25 +315,43 @@ def audit_recovered_statements(profile, manifest, assets, build, recovery, datab
         temporal = _verified_edition(settings, edition, events[capture], content)
         if temporal.status != "ELIGIBLE":
             raise ValueError(f"Source is no longer cutoff-eligible: {case['case_id']}")
-        pdf = cache.pdf(content.read(source), source, max(page, *(p for p, _ in case["witnesses"].values())))
+        last_page = max(page, *(p for p, _ in case["witnesses"].values()))
+        pdf = cache.pdf(content.read(source), source, None if relationship_review else last_page)
         exact_row = pdf.locate(page, line=int(row.rsplit(" ", 1)[-1]))
         if any(row != exact_row.locator or native["row_anchor"]["text"] != exact_row.text for _, native in entries):
             raise ValueError(f"Exact native resource row differs: {case['case_id']}")
+        checks = _cohort_assertions(case, pdf)
         observations = []
         for raw, native in entries:
             observation = _exact_recovered_cell(pdf, raw, native)
             observation["governed_matches"] = _governed_joins(observation, native, ledger[project, source, page])
+            if relationship_review is not None and "CONFLICT" not in checks:
+                observation["checks"]["CONFLICT"] = governed_conflict_check(observation, native["value_anchor"])
             observations.append(observation)
+        details = {}
+        if relationship_review is not None:
+            raw, native = entries[0]
+            anchor = {**native, "project_id": project, "candidate_id": raw["observation_id"]}
+            scope = _scope_phrase(anchor, projects[project])
+            checks, relation_id = assessed_resource_checks(pdf, anchor, edition, scope, checks, relationship_review)
+            details.update(qualifier_relationship_id=relation_id, pages_decoded=len(pdf.pages),
+                           incumbent_resource_observations=incumbents[project])
         out.append({**{key: value for key, value in case.items() if key not in {"findings", "witnesses"}},
                     "capture_sha256": capture, "temporal_decision_id": temporal.decision_id,
-                    "checks": _cohort_assertions(case, pdf), "observations": observations})
+                    "checks": checks, "observations": observations, **details})
     if rows:
         raise ValueError("Statement decisions omit originally recovered numeric rows")
+    extra = {}
+    if relationship_review is not None:
+        relationship_data = relationship_review.receipt()
+        extra.update(qualifier_rule=RULE_VERSION, qualifier_spec_sha256=relationship_sha,
+                     governed_build_receipt_sha256=sha256(build_bytes).hexdigest(),
+                     qualifier_relationship_rows=len(relationship_data["rows"]))
     return {"schema": COHORT_REVIEW_SCHEMA, "status": "PASS", "source_manifest_sha256": manifest_sha,
             "recovery_sha256": recovery_sha, "database_sha256": recovered["database_sha256"],
             "review_sha256": sha256(review_bytes).hexdigest(), "governed_build_code_commit": build_receipt["code_commit"],
             "governed_observations_sha256": sha256(governed_bytes).hexdigest(), "reviewed_statement_rows": len(out),
-            "observation_count": sum(len(record["observations"]) for record in out), "records": out}
+            "observation_count": sum(len(record["observations"]) for record in out), "records": out, **extra}
 
 
 def main():
@@ -326,10 +362,12 @@ def main():
     parser.add_argument("--annex", nargs=3, action="append", default=[], metavar=("LABEL", "MANIFEST", "CAS"))
     parser.add_argument("--recovered-statements", nargs=3, type=Path, metavar=("RECOVERY", "SQLITE", "REVIEW"),
                         help="Replay the original numeric cohort statement evidence")
+    parser.add_argument("--resource-statement-spec", type=Path,
+                        help="Replay resource qualifiers from the pinned same-edition relationship specification")
     args = parser.parse_args()
     if args.recovered_statements:
         result = audit_recovered_statements(args.profile, args.manifest, args.assets, args.build,
-                                            *args.recovered_statements)
+                                            *args.recovered_statements, relationship_spec=args.resource_statement_spec)
     elif args.challenge:
         result = audit_comparability(args.profile, args.manifest, args.assets, args.build, args.challenge, args.annex)
     else:

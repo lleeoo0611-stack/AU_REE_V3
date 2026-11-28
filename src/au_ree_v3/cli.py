@@ -111,8 +111,10 @@ def main(argv: list[str] | None = None) -> int:
     cohort_audit = research_commands.add_parser("audit-cohort-admission", help="Audit evidence gates for recovered Census cells")
     for argument in ("recovery", "database", "baseline-recovery", "baseline-build", "current-build", "out"):
         cohort_audit.add_argument(f"--{argument}", type=Path, required=True)
-    for argument in ("baseline-display", "current-display", "statement-review"):
+    for argument in ("baseline-display", "current-display", "statement-review", "numeric-review", "baseline-audit"):
         cohort_audit.add_argument(f"--{argument}", type=Path)
+    cohort_audit.add_argument("--route-evidence", type=Path, action="append", default=[],
+                              help="Attach a pinned text or geography gate replay (repeatable)")
     build = research_commands.add_parser("build", help="Build the fresh Census and decision inputs")
     build.add_argument("--profile", type=Path, required=True)
     build.add_argument("--bindings", type=Path, required=True)
@@ -334,6 +336,7 @@ def _run_research(args) -> dict:
             recovery=args.recovery, database=args.database, baseline_recovery=args.baseline_recovery,
             baseline_build=args.baseline_build, current_build=args.current_build, baseline_display=args.baseline_display,
             current_display=args.current_display, statement_review=args.statement_review,
+            route_reviews=args.route_evidence, numeric_review=args.numeric_review, baseline_audit=args.baseline_audit,
         )
         return _write_reference_receipt(args, result)
     if args.operation == "review-development":
