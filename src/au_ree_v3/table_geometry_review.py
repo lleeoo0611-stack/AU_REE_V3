@@ -114,7 +114,7 @@ def _review_cases(review, editions, projects, manifest_sha):
     return method, runtime, grouped
 
 
-def geometry_resource_reviews(review, *, editions, registry, manifest_sha, content, cache, archived):
+def geometry_resource_reviews(review, *, editions, registry, manifest_sha, content, cache, archived, statements=None):
     """Produce display-only records from exact reviewed geometry in the source bytes."""
     from .table_geometry import open_table_geometry
 
@@ -144,4 +144,6 @@ def geometry_resource_reviews(review, *, editions, registry, manifest_sha, conte
     keys = {(record["project_id"], record["variable"]) for record in records}
     if len(keys) != len(records):
         raise ValueError("Multiple reviewed original values target the same Census quantity")
+    if statements is not None:
+        records = [statements.enrich_geometry(record) for record in records]
     return tuple(historical_resource_reviews({"schema": SCHEMA, "observations": records}, editions, archived))

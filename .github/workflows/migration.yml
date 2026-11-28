@@ -145,6 +145,8 @@ jobs:
           get_fixture 'https://announcements.asx.com.au/asxpdf/20260625/pdf/070zynmdxyzqzd.pdf' 7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01
           AU_REE_GEOMETRY_TOWER_PDF="$directory/$tower_sha" AU_REE_POSITIONED_REVIEW_ASSETS="$directory" \
             python -m unittest discover -s tests -p 'test_table_geometry_review.py' -v
+          AU_REE_POSITIONED_REVIEW_ASSETS="$directory" \
+            python -m unittest discover -s tests -p 'test_resource_relationships.py' -v
       - name: Verify native technical measurement and process anchors
         run: |
           source="$RUNNER_TEMP/resource-fixture/wolverine-dfs.pdf"

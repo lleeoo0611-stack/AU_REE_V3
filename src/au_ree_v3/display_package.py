@@ -164,6 +164,7 @@ def compile_display_package(
     historical_tables: Path | None = None,
     historical_cohort: tuple[Path, Path] | None = None,
     table_geometry_review: Path | None = None,
+    resource_statement_review: Path | None = None,
 ) -> DisplayPackage:
     """Rebind display evidence to raw frozen bytes with no Store or decision write path."""
     from .census_resource_display import historical_cohort_display, historical_resource_reviews, reported_resource_facts
@@ -205,6 +206,15 @@ def compile_display_package(
     extras, region_review, context_pins = _opt_in_context(profile, sources, assets, forecast, geography, geography_base)
     resource_review = tuple(item["review_evidence"] for item in resource_diagnostics if "review_evidence" in item)
     historical_review = ()
+    statements = None
+    if resource_statement_review is not None:
+        if historical_cohort is None:
+            raise ValueError("Resource statement review requires the pinned historical cohort")
+        from .resource_relationships import ResourceStatementReview
+
+        spec, review_sha = _read(resource_statement_review)
+        statements = ResourceStatementReview(spec, source_sha)
+        context_pins["resource_statement_review"] = review_sha
     if historical_tables is not None:
         from .native_table_work import replay_legacy_source_lanes
 
@@ -218,7 +228,7 @@ def compile_display_package(
         recovery, recovery_sha = _read(recovery_path)
         cohort_review = historical_cohort_display(
             recovery, sqlite_path.read_bytes(), settings=settings, registry=registry, editions=editions,
-            manifest_sha=source_sha, content=content, cache=cache, archived=observations,
+            manifest_sha=source_sha, content=content, cache=cache, archived=observations, statements=statements,
         )
         candidate_ids = {item["context"]["candidate_id"] for item in cohort_review}
         historical_review = (*cohort_review, *(item for item in historical_review
@@ -231,7 +241,7 @@ def compile_display_package(
         spec, review_sha = _read(table_geometry_review)
         geometric = geometry_resource_reviews(
             spec, editions=editions, registry=registry,
-            manifest_sha=source_sha, content=content, cache=cache, archived=observations,
+            manifest_sha=source_sha, content=content, cache=cache, archived=observations, statements=statements,
         )
         present = {(item["project_id"], item["context"].get("census_column_id")) for item in review}
         review += tuple(item for item in geometric
@@ -242,6 +252,8 @@ def compile_display_package(
             raise ValueError("Reported resource review requires a verified source capture")
         context_pins["reported_resource_review"] = _sha(_json(reported_reviews))
     facts = (*resources, *dates, *extras)
+    if statements is not None:
+        review += statements.reviews
     for fact in facts:
         _edition_join(fact, editions)
     document = display_document(release_id=release_id, columns=columns, project_ids=project_ids,
@@ -262,6 +274,8 @@ def compile_display_package(
         "source_rejections": resource_diagnostics,
         "files": {WEB_ARTIFACTS[0]: _sha(view_bytes), WEB_ARTIFACTS[1]: _sha(csv_bytes), FACT_ARTIFACT: _sha(facts_bytes)},
     }
+    if statements is not None:
+        receipt["statement_relationships"] = statements.receipt()
     return DisplayPackage(release_id, build.receipt_sha, view_bytes, csv_bytes, facts_bytes, receipt)
 
 

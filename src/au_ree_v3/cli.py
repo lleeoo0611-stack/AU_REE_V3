@@ -131,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
                          help="Include exact native resource values reread across the historical Census")
     display.add_argument("--table-geometry-review", type=Path,
                          help="Replay reviewed exact PDF geometry as candidate quantities")
+    display.add_argument("--resource-statement-review", type=Path,
+                         help="Bind statement qualifiers to the exact historical cohort row")
     display.add_argument("--geography", type=Path, nargs=3, metavar=("BINDINGS", "MANIFEST", "STORE"))
     display.add_argument("--geography-base", type=Path, help="Exact parent source manifest for an expanded candidate")
     display.add_argument("--web-out", type=Path, help="Write an immutable candidate web release with the same verified display")
@@ -357,6 +359,7 @@ def _run_research(args) -> dict:
             geography_base=args.geography_base, include_reported_resources=args.reported_resources,
             historical_tables=args.historical_tables, historical_cohort=args.historical_cohort,
             table_geometry_review=args.table_geometry_review,
+            resource_statement_review=args.resource_statement_review,
         )
         receipt = write_display_package(bundle, args.out)
         if args.web_out is not None:
