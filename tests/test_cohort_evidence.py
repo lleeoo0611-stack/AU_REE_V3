@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from au_ree_v3.cohort_admission import _route_state
+from au_ree_v3.cohort_admission import _matched_forecast, _route_state
 from au_ree_v3.cohort_evidence import compare_funnels, numeric_evidence, route_evidence
 
 
@@ -83,6 +83,23 @@ class CohortEvidenceTests(TestCase):
         self.assertEqual(audited["formal"]["reason"], "DESCRIPTIVE_SELECTION_CENSUS_DISPLAY_ONLY")
         changed = _route_state(("TEXT", "other", ["excerpt"], None, checks), cell, None)
         self.assertNotIn("display_selection_id", changed)
+
+    def test_forecast_overlay_must_resolve_the_original_project_column_and_source(self):
+        identity = "a" * 64
+        found = {"status": "PASS", "reason": "NATIVE_FORECAST_PRODUCT_CONTEXT_REPLAYED"}
+        report = self.route_report({"checks": {"COLUMN_ROLE": found}, "forecast_fact_ids": [identity]})
+        attached, _ = self.attach(report)
+        exact = ("TEXT", "source", ["excerpt"], None, attached["text", ("project", "stage"), "source"])
+        key = ("project", "product_output", identity)
+        display = {key: {"source_sha256": "source"}}
+        self.assertEqual(_matched_forecast(display, "project", "product_output", exact), (identity,))
+        self.assertEqual(_matched_forecast(display, "different", "product_output", exact), ())
+        self.assertEqual(_matched_forecast(display, "project", "ore_mt", exact), ())
+        self.assertEqual(_matched_forecast({key: {"source_sha256": "other"}}, "project", "product_output", exact), ())
+        cell = {"value_origin": "", "selection_id": "", "locator": "", "source_sha256": "", "evidence_state": ""}
+        audited = _route_state(exact, cell, None, forecast=(identity,))
+        self.assertEqual(audited["display"]["status"], "PRESENT")
+        self.assertEqual(audited["formal"]["reason"], "VERIFIED_FORECAST_CENSUS_DISPLAY_ONLY")
 
     def test_before_after_uses_same_fixed_membership_separately(self):
         fields = {"schema": "historic-v1", "status": "PASS", "cutoff": "2026-11-28", "timezone": "Asia/Taipei"}

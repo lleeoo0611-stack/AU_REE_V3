@@ -82,8 +82,9 @@ def _display(directory, build):
         if context.get("display_value") and context.get("census_column_id") and context.get("candidate_id"):
             matches[(entry["project_id"], context["census_column_id"], context["candidate_id"])] = entry
             visible_keys.add((entry["project_id"], context["census_column_id"]))
-    for entry in payload["facts"].values():
+    for identity, entry in payload["facts"].items():
         if entry["field_id"] == "forecast_product_and_basis":
+            matches[(entry["project_id"], "product_output", identity)] = entry
             visible_keys.add((entry["project_id"], "product_output"))
     return matches, visible_keys, pin
 
@@ -233,7 +234,18 @@ def _selected_description(kind, sha, locators, checks, cell):
     return cell["locator"] in locators or cell["selection_id"] == proof.get("selection_id")
 
 
-def _route_state(path, archived, visible):
+def _matched_forecast(display, project, column_id, path):
+    kind, sha, _, _, checks = path
+    if kind != "TEXT" or column_id != "product_output":
+        return ()
+    ids = checks["COLUMN_ROLE"].get("forecast_fact_ids", ())
+    return tuple(ids) if all(
+        display.get((project, column_id, identifier), {}).get("source_sha256") == sha
+        for identifier in ids
+    ) else ()
+
+
+def _route_state(path, archived, visible, forecast=()):
     kind, sha, locators, candidate, checks = path
     selection = archived["selection_id"]
     anchors = archived["locator"].split("; ")
@@ -241,8 +253,10 @@ def _route_state(path, archived, visible):
     authorized = (archived["value_origin"] in FORMAL_CENSUS_ORIGINS and bool(selection)
                   and archived["source_sha256"] == sha and (observed or any(locator in anchors for locator in locators)))
     descriptive = _selected_description(kind, sha, locators, checks, archived)
-    selection_check = (_check("BLOCKED", "DESCRIPTIVE_SELECTION_CENSUS_DISPLAY_ONLY") if descriptive
-                       else _check("NOT_RUN", "NO_EXACT_RELEASE_SELECTION_FOR_THIS_ROUTE"))
+    selection_check = _check("NOT_RUN", "NO_EXACT_RELEASE_SELECTION_FOR_THIS_ROUTE")
+    if descriptive or forecast:
+        reason = "DESCRIPTIVE_SELECTION_CENSUS_DISPLAY_ONLY" if descriptive else "VERIFIED_FORECAST_CENSUS_DISPLAY_ONLY"
+        selection_check = _check("BLOCKED", reason)
     formal = _purpose({}, "PASS") if authorized else _purpose({
         **checks, "SELECTION": selection_check,
     }, "PASS")
@@ -251,7 +265,7 @@ def _route_state(path, archived, visible):
     published = visible and visible["source_sha256"] == sha and visible["locator"] in locators
     if published:
         display = _purpose({}, "PRESENT" if archived["value_state"] == "UNKNOWN" else "EVIDENCE_ONLY")
-    elif authorized or descriptive:
+    elif authorized or descriptive or forecast:
         display = _purpose({}, "PRESENT")
     else:
         relevant = ("ORIGINAL", "CUTOFF", "COLUMN_ROLE", "SCOPE", "CONFLICT")
@@ -261,6 +275,8 @@ def _route_state(path, archived, visible):
               "display": display, "formal": formal, "selection_id": selection if authorized else None}
     if descriptive:
         result["display_selection_id"] = selection
+    if forecast:
+        result["display_fact_ids"] = list(forecast)
     return result
 
 
@@ -282,8 +298,11 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
     for key in sorted(recovered_keys | direct.keys()):
         cell, before, after = cells[key], baseline.census[key], current.census[key]
         paths = list(_paths(cell, raw, review, direct, updates))
-        routes = [_route_state(path, after, display.get((key[0], after["column_id"], path[3])))
-                  for path in paths]
+        routes = [
+            _route_state(path, after, display.get((key[0], after["column_id"], path[3])),
+                         _matched_forecast(display, key[0], after["column_id"], path))
+            for path in paths
+        ]
         previous = (key[0], before["column_id"]) in old_display
         display_result, formal = _best(routes, "display"), _best(routes, "formal")
         incumbent = before["value_state"] != "UNKNOWN" or previous

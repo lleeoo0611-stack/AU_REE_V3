@@ -4,6 +4,8 @@ from collections import Counter
 from hashlib import sha256
 import json
 
+from .registry import SHA256
+
 _CHECK_STATES = {"PASS", "BLOCKED", "FAIL", "NOT_RUN", "NOT_APPLICABLE"}
 _ROUTE_GATES = {
     "text": ("candidate_text_evidence", {"ORIGINAL", "CUTOFF", "COLUMN_ROLE", "SCOPE", "CONFLICT"}),
@@ -27,6 +29,19 @@ def _route_key(lane, row):
     return lane, (row["project_id"], column), row["source_sha256"]
 
 
+def _attach_forecast_ids(lane, row, checks):
+    ids = row.get("forecast_fact_ids")
+    if ids is None:
+        return checks
+    role = checks.get("COLUMN_ROLE", {})
+    if (lane != "text" or not isinstance(ids, list) or not ids
+            or any(not isinstance(item, str) or not SHA256.fullmatch(item) for item in ids)
+            or len(set(ids)) != len(ids) or role.get("reason") != "NATIVE_FORECAST_PRODUCT_CONTEXT_REPLAYED"
+            or role.get("status") != "PASS"):
+        raise ValueError("Forecast evidence must identify verified scenario facts")
+    return {**checks, "COLUMN_ROLE": {**role, "forecast_fact_ids": ids}}
+
+
 def route_evidence(paths, *, cells, recovery_sha, build_sha):
     """Resolve the text and GIS gate reports to the exact recovered route."""
     updates, inputs = {}, []
@@ -48,6 +63,7 @@ def route_evidence(paths, *, cells, recovery_sha, build_sha):
                 if (index in seen or match is None or match["source_sha256"] != source
                         or not checks or checks.keys() - allowed or not all(map(_valid_check, checks.values()))):
                     raise ValueError("Route evidence targets an unknown source, repeated cell, or unsupported gate")
+                checks = _attach_forecast_ids(lane, row, checks)
                 previous = updates.setdefault(index, {})
                 if any(previous.get(gate, check) != check for gate, check in checks.items()):
                     raise ValueError("Two replays disagree about the same exact route and gate")
