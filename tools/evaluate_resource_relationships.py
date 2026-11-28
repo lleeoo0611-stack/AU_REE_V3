@@ -77,7 +77,14 @@ def verify_sources(oracle, objects):
             continue
         lines = load(source, page)
         cutoff = row["cutoff"]
-        anchors = set(row["table_lines"] + row["scope"]["lines"] + row["category_lines"] + [row["row_line"]])
+        date = row["estimate_date"]
+        anchors = set(row["table_lines"] + row["scope"]["lines"] + row["category_lines"] +
+                      date.get("lines", []) + [row["row_line"]])
+        if bridge := date.get("bridge"):
+            proof = load(source, bridge["physical_page"])
+            checksum = _sha("\n".join(proof[line - 1] for line in bridge["lines"]).encode())
+            if checksum != bridge["anchor_sha256"]:
+                raise ValueError(f"Companion effective-date connection differs for {source}")
         if cutoff.get("physical_page", page) == page:
             anchors.update(cutoff["lines"])
         else:
@@ -155,9 +162,12 @@ def _date_status(expected, actual, page):
         return "UNBOUND"
     if expected["status"] != "BOUND" or actual["status"] != "BOUND":
         return "MISMATCH"
-    value = actual["value"]
+    value, witnesses = actual["value"], actual["witnesses"]
+    if bridge := expected.get("bridge"):
+        if not _evidence(witnesses, bridge["lines"], bridge["physical_page"]):
+            return "MISMATCH"
     return ("MATCH" if (value["date"], value["precision"]) == (expected["date"], expected["precision"])
-            and _evidence(actual["witnesses"], expected["lines"], page) else "MISMATCH")
+            and _evidence(witnesses, expected["lines"], page) else "MISMATCH")
 
 
 def _scope_status(expected, actual, locators=()):

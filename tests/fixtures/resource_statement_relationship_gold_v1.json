@@ -1712,7 +1712,7 @@
       ]
     },
     "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38": {
-      "anchor_sha256": "f424233ee63ef17a7313dbadbf84d647a0b3c33f04e73beea3b5112b459ea304",
+      "anchor_sha256": "aa187b3bd8b8499ab90ce1779121004dada393deade2cf842d5e1836378158ea",
       "caption_lines": [
         27
       ],
@@ -1725,7 +1725,8 @@
         38
       ],
       "context_notes": [
-        "Table 9-3 has its own cutoff footnote and explicit individual grades; Table 9-2 above is a separate table."
+        "Table 9-3 has its own cutoff footnote and explicit individual grades; Table 9-2 above is a separate table.",
+        "Page 183 lines 41–43 explicitly attribute both Tables 9-2 and 9-3 to the same 40 Mt Barkly REE resource and cutoff. The dated companion Table 9-2 supplies this estimate date."
       ],
       "cutoff": {
         "analyte": "NdPr",
@@ -1739,7 +1740,21 @@
       },
       "document_role": "INDEPENDENT_TECHNICAL_ASSESSMENT_IN_PROSPECTUS",
       "estimate_date": {
-        "status": "NO_EXPLICIT_LINKED_EFFECTIVE_DATE"
+        "bridge": {
+          "anchor_sha256": "fbfa5d1e7fd3902edc3a349a57a09f13aaa54c07dfe0608126e98fa463789437",
+          "lines": [
+            41,
+            42,
+            43
+          ],
+          "physical_page": 183
+        },
+        "date": "2025-11-17",
+        "lines": [
+          3
+        ],
+        "precision": "DAY",
+        "status": "BOUND"
       },
       "physical_page": 189,
       "project_id": "AU-ad64122c217f0dbfabc8",
