@@ -5,7 +5,10 @@ from dataclasses import dataclass
 from decimal import Decimal
 import json
 
-from .census_derivations import CONTAINED_COLUMN, REPORTED_MREO_COLUMN, registered_projection_formula
+from . import component_derivations as components
+from .census_derivations import (
+    COMPONENT_COLUMN_FOR_VARIABLE, CONTAINED_COLUMN, REPORTED_MREO_COLUMN, registered_projection_formula,
+)
 from .normalization import exact_unit_exponent
 from .oxide_derivations import FORMULA, REVIEW
 from .resource_relationships import SCHEMA as RELATIONSHIP_SCHEMA
@@ -226,6 +229,25 @@ def _derived(target, official, paths, formal_same):
     return "MISSING_SAME_ROW_FORMULA_INPUTS"
 
 
+def _component_reason(target, official, rows, build):
+    """Recognize only the exact reviewed cross-table statement in a pinned build."""
+    review = components.REVIEW
+    if (target["column"] not in COMPONENT_COLUMN_FOR_VARIABLE
+            or build.receipt.get(components.RECEIPT_PIN) != components.REGISTRY_SHA256):
+        return None
+    if not any((row["project_id"], row["source_sha256"], row["physical_page"], _plain(row["caption"]),
+                _plain(row["row_label"]), _plain(row["row_text"]))
+               == (review["project_id"], review["source_sha256"], 6, review["composition_caption"], "Total",
+                   review["composition_row"]) for row in rows):
+        return "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+    if (official and official["origin"] == "FORMAL_DERIVED"
+            and official["formula_registry_sha256"] == components.REGISTRY_SHA256
+            and all(official[key] == review[key] for key in ("source_sha256", "scope_id", "statement_id", "effective_date"))):
+        # ResearchBuild already verified every linked formal input and supplied the exact archived formula.
+        return "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION"
+    return "REGISTERED_FORMULA_LACKS_GOVERNED_COMPONENT_INPUTS"
+
+
 def _assess(target, build, rows, quantities, positions):
     project, column = target["project_id"], target["column"]
     cell = build.census[project, column]
@@ -244,7 +266,8 @@ def _assess(target, build, rows, quantities, positions):
     elif target["kind"] == "DERIVED_INPUTS":
         paths = {statement: result for statement, values in row_quantities.items()
                  if (result := _formula_path(column, rows[statement], values)) is not None}
-        reason = _derived(target, official, paths, formal_same)
+        reason = (_component_reason(target, official, (rows[statement] for statement in identity), build)
+                  or _derived(target, official, paths, formal_same))
     elif target["kind"] == "CONTEXT_OR_DISCLOSURE":
         reason = "REQUIRES_CONTEXT_OR_DISCLOSURE_PROOF"
     else:
