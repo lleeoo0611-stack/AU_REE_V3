@@ -1,0 +1,8 @@
+{
+  "component_registry_sha256": "2775742df87ada50375bcdc2ffa9b81ffafffba2f2bd668b1ed1f1854d31ee82",
+  "component_source_review_sha256": "5b1a8c39e8a91effaa76092827c16a349589c1e39dc356eb580d2b1d418a5245",
+  "formula_id": "contained-reported-mreo-mt-ppm-v1",
+  "formula_registry_sha256": "c0fdb9d4748a588adddea77264f2581628efc57cf855bc6d968f253b682919c4",
+  "schema_version": "approved-census-oxide-derivations-v2",
+  "source_review_sha256": "ad6407083f49c26b6867c34e6a41172381776ab65f3b0587fdb7937d04dcd452"
+}

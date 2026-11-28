@@ -143,6 +143,7 @@ def _same_census_quantity(cell, observation) -> bool:
 
 def _census_formula_evidence(science, artifacts, receipt):
     from .census_derivations import DERIVED_COLUMN_FOR_VARIABLE, registered_projection_formula
+    from .component_derivations import MEMBERS, RECEIPT_PIN
 
     assessments = science.get("formal_derivations", ())
     if not assessments:
@@ -155,8 +156,9 @@ def _census_formula_evidence(science, artifacts, receipt):
         column = DERIVED_COLUMN_FOR_VARIABLE.get(variable)
         key = record["project_id"], column
         formula, registry = registered_projection_formula(column, record["assessment"]["formula_id"])
-        is_composition = variable == "mreo_kt"
-        field = "census_oxide_derivation_registry_sha256" if is_composition else "census_derivation_registry_sha256"
+        is_composition = variable == "mreo_kt" or variable in MEMBERS
+        field = (RECEIPT_PIN if variable in MEMBERS else
+                 "census_oxide_derivation_registry_sha256" if is_composition else "census_derivation_registry_sha256")
         if key in by_cell or formula is None or any(item.get(field) != registry for item in (receipt, extraction)):
             raise ValueError("Census derivation requires a unique cell and the release-pinned Formula Registry")
         by_cell[key] = record

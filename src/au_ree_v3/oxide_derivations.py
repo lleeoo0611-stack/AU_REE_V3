@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from . import component_derivations as components
 from .comparability import MREO_BASIS, MREO_VARIABLE, normalize_input, resource_context, verify_reported_mreo_units
 from .contracts import ContractViolation, DerivedValue, ResearchRelease, canonical_json
 from .derivations import _calculate, _decimal_text, _measure
@@ -79,6 +80,11 @@ OXIDE_FORMULA_REGISTRY_SHA256 = digest({
 
 _POLICY = {"schema_version": OXIDE_POLICY_VERSION, "formula_registry_sha256": OXIDE_FORMULA_REGISTRY_SHA256,
            "formula_id": FORMULA["id"], "source_review_sha256": SOURCE_REVIEW_SHA256}
+_POLICY_WITH_COMPONENTS = {
+    **_POLICY, "schema_version": "approved-census-oxide-derivations-v2",
+    "component_registry_sha256": components.REGISTRY_SHA256,
+    "component_source_review_sha256": components.SOURCE_REVIEW_SHA256,
+}
 
 
 def registered_oxide_formula(formula_id: str) -> dict | None:
@@ -87,7 +93,7 @@ def registered_oxide_formula(formula_id: str) -> dict | None:
 
 def load_oxide_derivation_policy(path: Path | str) -> dict:
     policy = json.loads(Path(path).read_bytes())
-    if policy != _POLICY:
+    if policy not in (_POLICY, _POLICY_WITH_COMPONENTS):
         raise ValueError("oxide derivation policy does not match the registered formula and review")
     return policy
 
@@ -281,12 +287,14 @@ def _approved_record(store: Store, release: ResearchRelease) -> DerivedValue | N
 
 
 def persist_census_oxide(store: Store, release: ResearchRelease) -> tuple[DerivedValue, ...]:
-    """Persist the independently approved reported-aggregate formula in an existing transaction."""
+    """Persist independently pinned oxide formulas in an existing transaction."""
     approved = _approved_record(store, release)
-    if approved is None:
-        return ()
-    store.add(approved)
-    return (approved,)
+    records = (approved,) if approved is not None else ()
+    if (release.result_fingerprints or {}).get(components.RELEASE_PIN) == components.REGISTRY_SHA256:
+        records += components.approved_records(checked_research_inputs(store, release, purpose="CENSUS"), release)
+    for record in records:
+        store.add(record)
+    return records
 
 
 def validate_census_oxide_derivation(store: Store, release: ResearchRelease, record: DerivedValue) -> None:
@@ -298,11 +306,16 @@ def validate_census_oxide_derivation(store: Store, release: ResearchRelease, rec
 def checked_census_oxide_derivations(store: Store, release: ResearchRelease) -> tuple[DerivedValue, ...]:
     """Revalidate formula, original evidence, release pin and exact raw FK links."""
     records = tuple(item for item in store.derivations_for_release(release.release_id)
-                    if item.assessment is not None and item.variable == OXIDE_VARIABLE)
-    if not records:
-        return ()
-    record, = records
-    validate_census_oxide_derivation(store, release, record)
-    if store.derivation_input_keys(record.derived_id) != record.input_observation_ids:
-        raise ContractViolation("stored oxide derivation has different exact input keys")
+                    if item.assessment is not None and item.variable in {OXIDE_VARIABLE, *components.MEMBERS})
+    allowed_components = None
+    for record in records:
+        if record.variable == OXIDE_VARIABLE:
+            validate_census_oxide_derivation(store, release, record)
+        else:
+            if allowed_components is None:
+                allowed_components = components.approved_records(checked_research_inputs(store, release, purpose="CENSUS"), release)
+            if record not in allowed_components:
+                raise ContractViolation("stored component derivation lacks the approved inputs")
+        if store.derivation_input_keys(record.derived_id) != record.input_observation_ids:
+            raise ContractViolation("stored oxide derivation has different exact input keys")
     return records

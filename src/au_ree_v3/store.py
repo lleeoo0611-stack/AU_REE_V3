@@ -624,9 +624,13 @@ class Store:
             validate_census_oxide_derivation(self, release, derived)
             return
         if derived.assessment is not None or release.release_mode == "FORMAL":
+            from .component_derivations import MEMBERS, validate_component_derivation
             from .derivations import validate_census_derivation
 
-            validate_census_derivation(self, release, derived)
+            if derived.variable in MEMBERS:
+                validate_component_derivation(self, release, derived)
+            else:
+                validate_census_derivation(self, release, derived)
             return
         accepted_inputs = {
             self.raw_for_candidate(self._required(ValidatedObservation, accepted.validation_id).candidate_id).raw_record_id
