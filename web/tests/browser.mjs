@@ -363,13 +363,13 @@ async function checkReportedCensus(page) {
   const find = heading => body.getByRole("button", {name: new RegExp(`^${heading} ·`)});
   const original = (project, heading) => newCensus.projects.find(row => row.id === project)
     .cells[newCensus.columns.findIndex(column => column.id === heading)];
-  const verify = async (project, heading, value) => {
+  const verify = async (project, heading, value, badge = "原報值 · 未納入研究") => {
     assert.equal(original(project, heading).state, "UNKNOWN");
     await page.fill("#search", project);
     await expectText(page, "#table-count", /^1 \/ 93/);
     const cell = find(heading);
     assert.match(await cell.textContent(), value);
-    assert.equal(await cell.locator(".reported-census-badge").textContent(), "原報值 · 未納入研究");
+    assert.equal(await cell.locator(".reported-census-badge").textContent(), badge);
     return cell;
   };
   await page.click("#columns summary");
@@ -465,6 +465,21 @@ async function checkReportedCensus(page) {
     metrics.historical_cohort_named_table_scope = named.length;
     metrics.historical_cohort_origins = "PASS";
   }
+  const derive = flags.includes("--derived-resources");
+  const contained = "總TREO蘊藏量_kt", circleValley = "AU-785536db5ff12c25350d";
+  if (derive) {
+    const [entry, ...extra] = doc.review_only.filter(row => row.data_role === "DERIVED_RESOURCE");
+    assert.equal(extra.length, 0);
+    assert.equal(entry.project_id, circleValley);
+    await (await verify(circleValley, contained, /≈87 kt TREO/, "近似衍生值 · 未納入研究")).click();
+    const evidence = await dialog.textContent();
+    for (const value of ["87.220", "430 ppm TREO-CeO2", entry.context.ore_input_locator,
+      entry.context.grade_input_locator, entry.context.tonnage_basis_quote, entry.source_sha256, "封存 Census 格"]) {
+      assert(evidence.includes(value));
+    }
+    await page.keyboard.press("Escape");
+    metrics.derived_resource_preview_evidence = "PASS";
+  }
   await page.selectOption("#data-filter", "REPORTED_PREVIEW");
   await page.fill("#search", nolansId);
   await expectText(page, "#table-count", /^1 \/ 93/);
@@ -485,6 +500,11 @@ async function checkReportedCensus(page) {
   const priorNolans = priorFacts.find(fact => fact.project_id === nolansId
     && fact.field_id === "forecast_annual_rate_as_reported" && fact.raw_token === "4,357");
   assert.equal((await find(ndpr).textContent()).includes("4,357"), Boolean(priorNolans));
+  if (derive) {
+    await page.fill("#search", circleValley);
+    assert.equal((await find(contained).textContent()).trim(), "未知");
+    metrics.derived_resource_preview_version_isolation = "PASS";
+  }
   await version(page, leadId);
   await verify(nolansId, ndpr, /4,357/);
   await page.fill("#search", "");

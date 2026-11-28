@@ -207,6 +207,7 @@ def compile_display_package(
     resource_review = tuple(item["review_evidence"] for item in resource_diagnostics if "review_evidence" in item)
     historical_review = ()
     statements = None
+    derived_specs = ()
     if resource_statement_review is not None:
         if historical_cohort is None:
             raise ValueError("Resource statement review requires the pinned historical cohort")
@@ -214,6 +215,7 @@ def compile_display_package(
 
         spec, review_sha = _read(resource_statement_review)
         statements = ResourceStatementReview(spec, source_sha)
+        derived_specs = spec.get("derived_resource_previews", ())
         context_pins["resource_statement_review"] = review_sha
     if historical_tables is not None:
         from .native_table_work import replay_legacy_source_lanes
@@ -254,6 +256,10 @@ def compile_display_package(
     facts = (*resources, *dates, *extras)
     if statements is not None:
         review += statements.reviews
+    if derived_specs:
+        from .derived_resource_display import derived_resource_reviews
+
+        review += derived_resource_reviews(derived_specs, statements, editions, review, content, cache)
     for fact in facts:
         _edition_join(fact, editions)
     document = display_document(release_id=release_id, columns=columns, project_ids=project_ids,

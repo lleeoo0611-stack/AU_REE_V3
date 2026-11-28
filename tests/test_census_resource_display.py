@@ -16,6 +16,8 @@ from au_ree_v3.census_resource_display import (
     _Phrase, _cohort_table_context, _cutoff, _effective_date, _linked_effective_date, _scope_phrase,
     historical_cohort_display, reported_resource_facts,
 )
+from au_ree_v3.derivations import registered_formula
+from au_ree_v3.derived_resource_display import _amounts, _joined_inputs
 from au_ree_v3.display_package import compile_display_package
 from au_ree_v3.documents import DocumentCache, PDFDocument
 from au_ree_v3.publication import _extract_code, load_release
@@ -66,6 +68,24 @@ def _archived_profile(test, candidate, release):
 
 
 class ResourceDisplayContextTests(unittest.TestCase):
+    def test_derived_preview_quantizes_trailing_integer_zero_cautiously(self):
+        mass = {"value_anchor": {"text": "98"}}
+        grade = {"value_anchor": {"text": "890"}}
+        formula = registered_formula("contained-treo-from-mt-ppm-v1")
+        self.assertEqual(_amounts(mass, grade, formula), ("87.220", "87"))
+
+    def test_derived_preview_refuses_a_grade_on_a_different_statement(self):
+        spec = {"input_candidate_ids": ["mass", "grade"], "formula_id": "contained-treo-from-mt-ppm-v1"}
+        inputs = {
+            "mass": {"statement_id": "primary", "variable": "ore_mt", "native_unit": "Mt"},
+            "grade": {"statement_id": "secondary", "variable": "grade", "native_unit": "ppm", "chemical_basis": "TREO"},
+        }
+        with self.assertRaisesRegex(ValueError, "same resource statement"):
+            _joined_inputs(spec, SimpleNamespace(positions=inputs), {}, ())
+        inputs["grade"].update(statement_id="primary", chemical_basis="TREO-CeO2")
+        with self.assertRaisesRegex(ValueError, "same resource statement"):
+            _joined_inputs(spec, SimpleNamespace(positions=inputs), {}, ())
+
     def test_publication_date_is_not_an_estimate_date(self):
         self.assertIsNone(_effective_date((_phrase("ASX Announcement 19 June 2026"),), "2026-06-19"))
         result = _effective_date((_phrase("The June 2026 Mineral Resource Estimate is reported herein"),), "2026-06")
@@ -202,6 +222,7 @@ class HistoricalCohortDisplayTests(unittest.TestCase):
             release_id=release, assets=candidate / "cas", bindings=profile / "resource_bindings_v6.json",
             sources=workspace / "work/census-stage6/additional-sources/combined/source_manifest.json",
             include_reported_resources=True, historical_cohort=(fixture / "recovery-a.json", fixture / "candidates-a.sqlite"),
+            resource_statement_review=ROOT / "config/research_profiles/resource_statement_review_v2.json",
         )
         records = [record for record in json.loads(package.public_view)["review_only"]
                    if record["context"].get("recovery_rule") == "historical-resource-cohort-recovery-v1"]
@@ -230,10 +251,22 @@ class HistoricalCohortDisplayTests(unittest.TestCase):
                   and row["context"].get("census_column_id") in {"ore_mt", "treo_grade_pct"}]
         self.assertEqual(len(circle), 2)
         for context in circle:
-            self.assertEqual(context["reported_cutoff"], "430 ppm TREO-CeO2")
+            self.assertEqual(context["reported_cutoff"], ">430 ppm TREO-CeO2")
             self.assertEqual(context["reported_cutoff_locator"], "PDF page 2, lines 38-39")
             self.assertEqual(context["reported_resource_category"], "Inferred")
             self.assertEqual(context["reported_category_locator"], "PDF page 2, lines 24-25")
+        derived, = [row for row in json.loads(package.public_view)["review_only"] if row["data_role"] == "DERIVED_RESOURCE"]
+        self.assertEqual(archived[derived["project_id"], "contained_treo_kt"], "UNKNOWN")
+        self.assertEqual((derived["state"], derived["label"]), ("SHADOW", "≈87 kt TREO"))
+        self.assertEqual(derived["source_sha256"], "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad")
+        self.assertEqual(derived["publication_date"], "2023-06-14")
+        proof = derived["context"]
+        self.assertEqual(proof["nominal_arithmetic"], "87.220")
+        self.assertEqual((proof["ore_input_token"], proof["ore_input_unit"]), ("98", "Mt"))
+        self.assertEqual((proof["grade_input_token"], proof["grade_input_unit"]), ("890", "ppm"))
+        self.assertEqual((proof["reported_resource_category"], proof["reported_cutoff"]), ("Inferred", ">430 ppm TREO-CeO2"))
+        self.assertEqual(proof["tonnage_basis_quote"], "Tonnages are estimated on a dry basis.")
+        self.assertEqual((proof["estimate_effective_date"], proof["formal_admission"]), ("UNKNOWN_CONTEXT", "NO"))
 
 
 @unittest.skipUnless(all(os.environ.get(key) for key in (
