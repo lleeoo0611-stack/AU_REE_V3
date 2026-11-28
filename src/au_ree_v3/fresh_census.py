@@ -158,7 +158,7 @@ def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxe
     if scientific_views is not None:
         projected.update(resource_presence_cells(scientific_views))
         projected.update(magnet_disclosure_cells(scientific_views))
-        from .census_derivations import governed_derived_projection
+        from .census_derivations import COMPONENT_COLUMN_FOR_VARIABLE, governed_derived_projection
 
         derived_cells, assessed = governed_derived_projection(store, release, release_inputs)
         if derived_cells:
@@ -166,6 +166,12 @@ def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxe
                 raise ContractViolation("A Census derivation overlaps an existing scientific selection")
             projected.update(derived_cells)
             scientific_views["formal_derivations"] = assessed
+            promoted = {key for key in derived_cells if key[1] in COMPONENT_COLUMN_FOR_VARIABLE}
+            if promoted:
+                scientific_views["derived_candidates"] = [
+                    item for item in scientific_views["derived_candidates"]
+                    if (item["project_id"], item["census_column"]) not in promoted
+                ]
     return release.release_mode, projected, decisions, scientific_views
 
 

@@ -27,14 +27,18 @@ jobs:
           import re
           from subprocess import check_output
 
-          path = "docs/development/au_ree_development_governance_v3.0.txt"
-          expected = "07bbced85ec7070021838573572f10d0ec039d8b3420908396e709e54f3523dc"
+          path = "docs/development/au_ree_development_governance_v3.1.txt"
+          governance = {
+              "docs/development/au_ree_development_governance_v3.0.txt": "07bbced85ec7070021838573572f10d0ec039d8b3420908396e709e54f3523dc",
+              path: "60221e9b1591f2e2cb32451ba7b96d8b809e1a03e9968e3b5b2e9c9778096f8b",
+          }
 
           def blob(name):
               return check_output(["git", "show", f"HEAD:{name}"])
 
-          if sha256(blob(path)).hexdigest() != expected:
-              raise SystemExit("The versioned governance document differs from the approved original.")
+          for document, digest in governance.items():
+              if sha256(blob(document)).hexdigest() != digest:
+                  raise SystemExit(f"{document} differs from its approved version.")
           for document in ("AGENTS.md", "README.md", ".github/pull_request_template.md"):
               if path.encode() not in blob(document):
                   raise SystemExit(f"{document} must refer to the governing document.")

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from . import component_derivations as components
 from .contracts import AcceptedResearchValue, ResearchRelease
 from .contracts.temporal import TEMPORAL_POLICY_VERSION
 from .documents import DocumentCache
@@ -37,6 +38,7 @@ def _persist_release(
     originals: dict[str, bytes], fingerprint: str, code_commit: str,
     *, census_derivation_registry_sha256: str | None = None,
     census_oxide_derivation_registry_sha256: str | None = None,
+    census_component_derivation_registry_sha256: str | None = None,
 ) -> tuple[ResearchRelease, dict]:
     selected = proposal.selected
     decisions = tuple(sorted({item.validation.temporal_decision_id for item in selected.values()}))
@@ -44,7 +46,8 @@ def _persist_release(
     identity = [SCHEMA, code_commit, plan.rules_sha, plan.manifest_sha, fingerprint]
     fingerprints = {"admission_plan": fingerprint}
     for key, pin in ((RELEASE_REGISTRY_PIN, census_derivation_registry_sha256),
-                     (OXIDE_RELEASE_PIN, census_oxide_derivation_registry_sha256)):
+                     (OXIDE_RELEASE_PIN, census_oxide_derivation_registry_sha256),
+                     (components.RELEASE_PIN, census_component_derivation_registry_sha256)):
         if pin is not None:
             fingerprints[key] = pin
             identity.append(pin)
@@ -87,12 +90,17 @@ def extract_sources(
     bindings: Path, receipt: Path, assets: Path, database: Path, out: Path, *, code_commit: str,
     census_derivation_registry_sha256: str | None = None,
     census_oxide_derivation_registry_sha256: str | None = None,
+    census_component_derivation_registry_sha256: str | None = None,
 ) -> dict:
     """Rebuild typed observation and selection records from the V3 acquisition store."""
     plan = plan_sources(bindings, receipt, database, out)
-    required_pages = None
+    required_pages = {}
     if census_oxide_derivation_registry_sha256 is not None:
         required_pages = {REVIEW["source_sha256"]: REVIEW["dry_basis"]["physical_page"]}
+    if census_component_derivation_registry_sha256 is not None:
+        if census_component_derivation_registry_sha256 != components.REGISTRY_SHA256:
+            raise ValueError("Unknown Census component formula registry")
+        required_pages[components.REVIEW["source_sha256"]] = components.REVIEW["dry_basis"]["physical_page"]
     reader = ResourceSourceReader(assets, plan, DocumentCache(), required_pages=required_pages)
     cases = plan.unmatched_cases()
     statements = []
@@ -106,6 +114,17 @@ def extract_sources(
     result, rows = prepare_report(plan, reader, cases, statements, proposal)
     if rows:
         oxide_pin = _oxide_registry_pin(census_oxide_derivation_registry_sha256, reader.documents, result)
+        component_pin = None
+        if census_component_derivation_registry_sha256 is not None:
+            source = components.REVIEW["source_sha256"]
+            document = reader.documents.get(source)
+            reviewed = document is not None and components.verify_reviewed_document(document)
+            result["census_component_source_review"] = {
+                "source_sha256": source,
+                "status": "EXACT_NATIVE_CONTEXT" if reviewed else "SOURCE_UNAVAILABLE" if document is None else "EVIDENCE_INSUFFICIENT",
+            }
+            if reviewed:
+                component_pin = census_component_derivation_registry_sha256
         pin = census_derivation_registry_sha256 if any(
             binding.get("research_use") == CENSUS_RESOURCE_USE for binding in plan.native_bindings
         ) else None
@@ -113,10 +132,13 @@ def extract_sources(
             database, plan, statements, proposal, reader.originals, result["scientific_fingerprint"], code_commit,
             census_derivation_registry_sha256=pin,
             census_oxide_derivation_registry_sha256=oxide_pin,
+            census_component_derivation_registry_sha256=component_pin,
         )
         if pin is not None:
             result["census_derivation_registry_sha256"] = pin
         if oxide_pin is not None:
             result["census_oxide_derivation_registry_sha256"] = oxide_pin
+        if component_pin is not None:
+            result[components.RECEIPT_PIN] = component_pin
         complete_report(result, plan, proposal, release, integrity)
     return write_report(out, result, rows)

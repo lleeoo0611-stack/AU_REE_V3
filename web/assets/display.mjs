@@ -5,6 +5,7 @@ export const DISPLAY_CSV = "census_display_extended.csv";
 export const DISPLAY_SCHEMA = "web-census-display-v2";
 const roles = new Set(["REPORTED_RESOURCE", "COMPLETED_STUDY", "FORECAST", "ENGINEERING_PLAN"]);
 const coreResourceRule = "as-reported-resource-review-v1";
+const derivedResourceRule = "derived-contained-treo-preview-v1";
 const reviewStates = new Set(["CANDIDATE", "SHADOW", "SCIENTIFIC_CONFLICT", "EVIDENCE_INSUFFICIENT"]);
 const groups = new Set(["resource", "study", "forecast", "geology", "location"]);
 const types = new Set(["TEXT", "PARTIAL_DATE", "REPORTED_QUANTITY"]);
@@ -226,6 +227,16 @@ export function reportedCoreCells(display) {
       add(column, {...fact, value, raw_unit: rawUnit, raw_token: token}, null);
     }
   }
+  for (const entry of display.review) {
+    const {census_column_id: column, display_value: value, approximate_token: token, derived_unit: unit,
+      ore_input_id: oreId, grade_input_id: gradeId, formula_sha256: formula} = entry.context;
+    if (entry.data_role === "DERIVED_RESOURCE" && entry.state === "SHADOW" && column === "contained_treo_kt"
+        && entry.context.display_rule === derivedResourceRule && entry.context.formal_admission === "NO"
+        && hex.test(oreId) && hex.test(gradeId) && hex.test(formula) && signedNumber.test(token)
+        && unit === "kt TREO" && value === `≈${token} ${unit}` && !cells.has(cellKey(entry.project_id, column))) {
+      add(column, {...entry, value}, null);
+    }
+  }
   for (const [key, claims] of cells) {
     const values = new Set(claims.map(({record, period}) => claims.length > 1 && period
       ? `${record.value} (${period})` : record.value));
@@ -233,6 +244,7 @@ export function reportedCoreCells(display) {
     cells.set(key, {
       state: "PRESENT", value: [...values].join(" | "),
       reported: claims.map(({record}) => record),
+      derived: claims[0].record.data_role === "DERIVED_RESOURCE",
       sortAmount: amount && signedNumber.test(amount) ? Number(amount.replaceAll(",", "")) : null,
     });
   }

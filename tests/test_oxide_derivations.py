@@ -1,4 +1,4 @@
-"""Validate Stage 3's separately pinned reported-group derivation."""
+"""Verify governed reported-group and native-component mass formulas."""
 
 from dataclasses import replace
 from copy import deepcopy
@@ -11,7 +11,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3.census_derivations import REPORTED_MREO_COLUMN
+from au_ree_v3 import component_derivations as components
+from au_ree_v3.census_derivations import REPORTED_MREO_COLUMN, registered_projection_formula
 from au_ree_v3.contracts import ContractViolation, DerivedValue, ResearchRelease
 from au_ree_v3.documents import DocumentCache
 from au_ree_v3.observations import digest
@@ -25,9 +26,24 @@ from au_ree_v3.store import Store
 from au_ree_v3.web_publication import WebPublicationError, _check_derived_references
 
 ROOT = Path(__file__).resolve().parents[1]
+COMPONENT_POLICY = ROOT / "config/research_profiles/census_oxide_derivations_v2.json"
+COMPONENT_ORACLE = ROOT / "tests/fixtures/census_component_derivation_oracle_v1.json"
 
 
 class RegistryTests(unittest.TestCase):
+    def test_component_registry_is_separate_and_excludes_held_species(self):
+        policy = load_oxide_derivation_policy(COMPONENT_POLICY)
+        self.assertEqual(policy["formula_registry_sha256"], OXIDE_FORMULA_REGISTRY_SHA256)
+        self.assertEqual(policy["component_registry_sha256"], components.REGISTRY_SHA256)
+        self.assertEqual(policy["component_source_review_sha256"], components.SOURCE_REVIEW_SHA256)
+        self.assertEqual(set(components.MEMBERS), {"ndpr_kt"} | {
+            f"{species.lower()}_kt" for species in components.TOKENS if species not in {"Dy2O3", "Y2O3"}
+        })
+        for variable, column in components.COLUMNS.items():
+            formula = components.shared_formula(variable)
+            self.assertEqual(registered_projection_formula(column, formula["id"]), (formula, components.REGISTRY_SHA256))
+        self.assertEqual(registered_projection_formula("Dy2O3_氧化鏑_kt", "contained-native-oxide-mt-ppm-v1"), (None, None))
+
     def test_exact_policy_pin_and_no_other_formula(self):
         policy_path = ROOT / "config/research_profiles/census_oxide_derivations_v1.json"
         policy = load_oxide_derivation_policy(policy_path)
@@ -86,6 +102,75 @@ class OriginalMreoPdfTests(unittest.TestCase):
         self.assertTrue(verify_reviewed_mreo_document(full_context))
         self.assertFalse(verify_reviewed_mreo_document(replace(full_context, pages=full_context.pages[:3])))
         self.assertFalse(verify_reviewed_mreo_document(replace(full_context, source_sha256="f" * 64)))
+
+    def test_component_pdf_binds_dry_basis_and_companion_total(self):
+        source = components.REVIEW["source_sha256"]
+        assets = Path(os.environ["AU_REE_MREO_PDF_ASSETS"])
+        original = next(path for path in (assets / source, assets / "objects" / source) if path.is_file()).read_bytes()
+        self.assertEqual(sha256(original).hexdigest(), source)
+        pdf = DocumentCache().pdf(original, source, 39)
+        self.assertTrue(components.verify_reviewed_document(pdf))
+        for index, token in ((38, "Tonnage was estimated"), (5, "7,300"), (4, "70,500")):
+            with self.subTest(page=index + 1):
+                changed = (*pdf.pages[:index], pdf.pages[index].replace(token, "corrupted"), *pdf.pages[index + 1:])
+                self.assertFalse(components.verify_reviewed_document(replace(pdf, pages=changed)))
+
+
+@unittest.skipUnless(os.environ.get("AU_REE_COMPONENT_DERIVATION_BUILD"), "candidate with the exact component profile required")
+class OriginalComponentStoreTests(unittest.TestCase):
+    def setUp(self):
+        temporary = self.enterContext(tempfile.TemporaryDirectory())
+        baseline = Path(os.environ["AU_REE_COMPONENT_DERIVATION_BUILD"])
+        db = Path(temporary) / "components.sqlite"
+        shutil.copy2(baseline / "observations/research.sqlite", db)
+        extraction = json.loads((baseline / "observations/extraction.json").read_bytes())
+        self.store = self.enterContext(Store(db, trusted_temporal_evidence_ids=extraction["trusted_temporal_evidence_ids"]))
+        self.release = self.store.get(ResearchRelease, extraction["release_id"])
+        self.inputs = checked_research_inputs(self.store, self.release, purpose="CENSUS")
+
+    def test_original_oxide_values_intervals_and_existing_group(self):
+        from decimal import Decimal
+
+        oracle = json.loads(COMPONENT_ORACLE.read_bytes())
+        expected = {variable.lower(): item for variable, item in oracle["expected"].items()}
+        checked = {item.variable: item for item in checked_census_oxide_derivations(self.store, self.release)}
+        self.assertEqual(set(checked), {OXIDE_VARIABLE, *expected})
+        self.assertEqual(checked[OXIDE_VARIABLE].value, "16.8")
+        for variable, report in expected.items():
+            with self.subTest(variable=variable):
+                item = checked[variable]
+                self.assertEqual(Decimal(item.value), Decimal(report["value"]))
+                self.assertEqual(list(map(Decimal, item.assessment["rounding_interval"])), list(map(Decimal, report["rounding_interval"])))
+                self.assertEqual(item.assessment["source_sha256"], oracle["source_sha256"])
+                self.assertEqual(item.assessment["statement_id"], oracle["statement_id"])
+                self.assertEqual(item.input_observation_ids, self.store.derivation_input_keys(item.derived_id))
+                self.assertTrue(components.verify_assessment(item.assessment))
+
+    def test_quantity_scope_cutoff_and_signed_rewrites_are_rejected(self):
+        actual = {item.variable: item for item in components.approved_records(self.inputs, self.release)}
+        target = next(item for item in self.inputs if item.raw.project_id == components.REVIEW["project_id"]
+                      and item.raw.variable == "nd2o3_ppm")
+        rest = tuple(item for item in self.inputs if item is not target)
+        payload = json.loads(target.raw.original_payload)
+        for edits in ({"denominator_basis": "CONCENTRATE"}, {"statement_id": "other"}, {"raw_value": "28"},
+                      {"original_payload": {**payload, "cutoff_grade": "0.14"}}, {"effective_date": "2025-01-16"}):
+            with self.subTest(edits=edits):
+                checked = {item.variable for item in components.approved_records(
+                    (*rest, replace(target, raw=replace(target.raw, **edits))), self.release,
+                )}
+                self.assertEqual(checked, set(actual) - {"nd2o3_kt", "ndpr_kt"})
+        unpinned = replace(self.release, result_fingerprints={
+            key: value for key, value in self.release.result_fingerprints.items() if key != components.RELEASE_PIN
+        })
+        self.assertEqual(components.approved_records(self.inputs, unpinned), ())
+        record = actual["ndpr_kt"]
+        self.assertFalse(components.verify_assessment({**record.assessment, "value": "0"}))
+        rewritten = {**record.assessment, "value": "0"}
+        del rewritten["assessment_id"]
+        rewritten["assessment_id"] = digest(rewritten)
+        self.assertFalse(components.verify_assessment(rewritten))
+        with self.assertRaisesRegex(ContractViolation, "approved original formula"), self.store.transaction():
+            self.store.add(replace(record, derived_id="forged", value="0"))
 
 
 @unittest.skipUnless(os.environ.get("AU_REE_STAGE3_OXIDE_BASELINE"), "exact governed Stage 3 baseline SQLite required")

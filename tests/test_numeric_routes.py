@@ -1,8 +1,9 @@
 from types import SimpleNamespace
 from unittest import TestCase
 
+from au_ree_v3 import component_derivations as components
 from au_ree_v3.census_derivations import CONTAINED_COLUMN, REPORTED_MREO_COLUMN
-from au_ree_v3.numeric_routes import Quantity, _derived, _formal_same_row, _formula_path
+from au_ree_v3.numeric_routes import Quantity, _component_reason, _derived, _formal_same_row, _formula_path
 
 
 def quantity(variable, unit, token, locator, basis="TREO", header="Heading"):
@@ -10,6 +11,20 @@ def quantity(variable, unit, token, locator, basis="TREO", header="Heading"):
 
 
 class NumericRouteTest(TestCase):
+    def test_component_path_requires_pinned_build_and_exact_original_statement(self):
+        review = components.REVIEW
+        target = {"column": components.COLUMNS["ndpr_kt"]}
+        row = {"project_id": review["project_id"], "source_sha256": review["source_sha256"], "physical_page": 6,
+               "caption": review["composition_caption"], "row_label": "Total", "row_text": review["composition_row"]}
+        official = {key: review[key] for key in ("source_sha256", "scope_id", "statement_id", "effective_date")}
+        official.update(origin="FORMAL_DERIVED", formula_registry_sha256=components.REGISTRY_SHA256)
+        build = SimpleNamespace(receipt={components.RECEIPT_PIN: components.REGISTRY_SHA256})
+        self.assertIsNone(_component_reason(target, official, [row], SimpleNamespace(receipt={})))
+        self.assertEqual(_component_reason(target, official, [row], build), "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION")
+        self.assertEqual(_component_reason(target, None, [row], build), "REGISTERED_FORMULA_LACKS_GOVERNED_COMPONENT_INPUTS")
+        self.assertEqual(_component_reason(target, official, [{**row, "source_sha256": "wrong"}], build),
+                         "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE")
+
     def test_formula_roles_require_normalizable_units_and_exact_chemistry(self):
         ore = quantity("ore_mt", "Mt", "56", "cell 1", None)
         ce_excluded = quantity("grade", "ppm", "1,700", "cell 2", "TREO-CeO2")

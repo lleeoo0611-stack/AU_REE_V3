@@ -270,7 +270,7 @@ def _build_grid(headings, project_ids, census_payload, ledger_payload):
     return projects, evidence
 
 
-def _composition_view(payload, evidence, project_ids, decision_inputs, disclosures):
+def _composition_view(payload, evidence, project_ids, decision_inputs, science):
     # The selected artifact contains the display measurements. The same exact
     # Project+edition Census evidence can supply the public URL for their PDF.
     urls = {
@@ -283,12 +283,22 @@ def _composition_view(payload, evidence, project_ids, decision_inputs, disclosur
             for item in row.get("lineage", ()):
                 lineage[(project_id, item["observation_id"], item["source_sha256"])] = item
     disclosed = {(project_id, item["observation_id"], item["source_sha256"]): item
-                 for project_id, proof in disclosures.items() for item in proof["inputs"]}
+                 for project_id, proof in science.get("verified_magnet_oxide_disclosure", {}).items() for item in proof["inputs"]}
+    cited = {(item["project_id"], observation) for item in evidence.values() if item["evidence_state"] == "FORMAL_DERIVED"
+             for observation in item.get("input_observation_ids", ())}
+    native = {(statement["project_id"], item["observation_id"], item["source_sha256"]): item
+              for statement in science.get("resource_statements", ()) for item in statement["observations"]
+              if (statement["project_id"], item["observation_id"]) in cited}
+    from .component_derivations import COLUMNS as COMPONENT_COLUMNS
+
+    component_inputs = {column.removesuffix("_kt") + "_ppm" for column in COMPONENT_COLUMNS if column != "ndpr_kt"}
     output = defaultdict(list)
     for line in payload.splitlines():
         row = _read_json(line)
         variable, project_id = row.get("variable"), row.get("project_id")
-        if variable not in _COMPOSITION or row.get("selected_for_census") is not True:
+        key = project_id, row.get("observation_id"), row.get("source_sha256")
+        if (variable not in _COMPOSITION and not (variable in component_inputs and key in native)
+                or row.get("selected_for_census") is not True):
             continue
         if (row.get("outcome") != "VALIDATED" or row.get("selection_status") != "SELECTED"
                 or project_id not in project_ids or not _sha(row.get("source_sha256"))
@@ -297,8 +307,7 @@ def _composition_view(payload, evidence, project_ids, decision_inputs, disclosur
         lineage_id = f"observation:{row['observation_id']}"
         if lineage_id in evidence:
             raise WebPublicationError("Composition display observation has duplicate identity")
-        key = project_id, row["observation_id"], row["source_sha256"]
-        bound = disclosed.get(key) or lineage.get(key, {})
+        bound = disclosed.get(key) or lineage.get(key) or native.get(key, {})
         temporal = bound.get("temporal_decision") or {}
         selected = {
             **_scalar_fields(bound, {"anchor_id", "candidate_id", "selection_id", "validation_id", "locator"}),
@@ -678,7 +687,7 @@ def _export_web(*, profile, research_build, release_id, out, release_root, autho
     projects, evidence = _build_grid(headings, project_ids, artifacts["census/census.csv"], artifacts["census/cell_status.csv"])
     composition = _composition_view(
         artifacts["observations/observations.jsonl"], evidence, set(project_ids), decision_inputs,
-        census_receipt.get("science_views", {}).get("verified_magnet_oxide_disclosure", {}),
+        census_receipt.get("science_views", {}),
     )
     mcda = _mcda_view(decision_inputs, decision_results, decision_receipt, project_ids)
     views = {
@@ -814,6 +823,9 @@ def _check_census(manifest, census, evidence, csv_payload):
             if state == "PRESENT" and cell["origin"] == "FORMAL_DERIVED":
                 derived.append(entry)
             used.add(lineage_id)
+    from .census_derivations import FORMULA_INPUT_CHEMISTRY
+
+    derived_inputs = {(entry["project_id"], observation) for entry in derived for observation in entry["input_observation_ids"]}
     for project_id, rows in census["selected_composition"].items():
         if project_id not in valid_ids or not isinstance(rows, list):
             raise WebPublicationError("Composition view Project is outside the Census")
@@ -821,7 +833,9 @@ def _check_census(manifest, census, evidence, csv_payload):
             variable, lineage_id = row["variable"], row["lineage_id"]
             entry = evidence[lineage_id]
             if (
-                variable not in _COMPOSITION or not _scaled_number(row["value"]) or row["unit"] != "ppm"
+                variable not in _COMPOSITION and not (variable in FORMULA_INPUT_CHEMISTRY
+                    and (project_id, entry.get("observation_id")) in derived_inputs)
+                or not _scaled_number(row["value"]) or row["unit"] != "ppm"
                 or any(key not in {"variable", "value", "unit", "chemical_basis", "material_basis", "denominator_basis",
                                    "lineage_id"} or not _safe_text(value) for key, value in row.items())
                 or (entry["project_id"], entry["column_id"]) != (project_id, variable) or lineage_id in used

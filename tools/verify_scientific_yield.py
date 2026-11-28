@@ -156,7 +156,7 @@ _MEASUREMENT_SCALES = {
 }
 
 
-def _reported_measurement(entry, interval, target):
+def _reported_measurement(entry, interval, target, *, equivalent_selected_unit=False):
     raw, value = entry["raw"], entry["normalized"]
     token = Decimal(raw["raw_value"].replace(",", ""))
     significant = interval.get("reported_significant_figures")
@@ -165,12 +165,44 @@ def _reported_measurement(entry, interval, target):
     half_step = Decimal("0.5").scaleb(exponent)
     measured = token.scaleb(move)
     bounds = (max(token - half_step, Decimal(0)).scaleb(move), (token + half_step).scaleb(move))
+    selected_unit = value["unit"] if equivalent_selected_unit else target
+    selected = token.scaleb(_MEASUREMENT_SCALES[selected_unit][raw["raw_unit"]])
     require((interval["raw_token"], interval["raw_unit"]) == (raw["raw_value"], raw["raw_unit"])
-            and interval["normalized_unit"] == value["unit"] == target
-            and Decimal(value["value"]) == Decimal(interval["normalized_value"]) == measured
+            and interval["normalized_unit"] == target and value["unit"] == selected_unit
+            and Decimal(value["value"]) == selected and Decimal(interval["normalized_value"]) == measured
             and tuple(map(Decimal, interval["normalized_rounding_interval"])) == bounds,
             "Independent source token, units or printed rounding bounds differ")
     return measured, bounds
+
+
+_NATIVE_COMPONENTS = frozenset({
+    "La2O3", "CeO2", "Pr6O11", "Nd2O3", "Sm2O3", "Eu2O3", "Gd2O3", "Tb4O7",
+    "Dy2O3", "Ho2O3", "Er2O3", "Tm2O3", "Yb2O3", "Lu2O3", "Y2O3",
+})
+_NATIVE_OXIDE = "contained-native-oxide-mt-ppm-v1"
+_NATIVE_NDPR = "contained-native-ndpr-mt-ppm-v1"
+
+
+def _native_concentrations(value, variables, precision):
+    assessment = value["assessment"]
+    species = assessment["oxide_species"]
+    if assessment["formula_id"] == _NATIVE_NDPR:
+        require(species == ["Nd2O3", "Pr6O11"] and value["variable"] == "ndpr_kt"
+                and value["chemical_basis"] == "Nd2O3+Pr6O11", "Native NdPr must contain precisely Nd and Pr oxides")
+    else:
+        require(len(species) == 1 and species[0] in _NATIVE_COMPONENTS
+                and value["variable"] == f"{species[0].lower()}_kt"
+                and value["chemical_basis"] == species[0], "Native oxide formula targets another oxide species")
+    codes = [f"{item.lower()}_ppm" for item in species]
+    require(set(variables) == set(precision) == {"ore_mt", "grade", *codes},
+            "Native component proof requires the same ore, TREO context and selected component inputs")
+    observations = [variables[code]["raw"] for code in codes]
+    require([row["chemical_basis"] for row in observations] == species
+            and all(row["material_basis"] == row["denominator_basis"] == "WHOLE_ORE" for row in observations),
+            "Native component inputs use another oxide species or material basis")
+    grade = precision["grade"]
+    _reported_measurement(variables["grade"], grade, grade["normalized_unit"], equivalent_selected_unit=True)
+    return codes, "ppm", Decimal("0.001")
 
 
 def verify_formula(value, inputs):
@@ -181,7 +213,9 @@ def verify_formula(value, inputs):
         "contained-treo-from-mt-pct-v1": ("grade", "%", Decimal(10)),
         "contained-reported-mreo-mt-ppm-v1": ("mreo_ppm", "ppm", Decimal("0.001")),
     }
-    require(formula_id in recipes and assessment["status"] == "APPROVED", "New formula falls outside the independent verifier")
+    native = formula_id in {_NATIVE_NDPR, _NATIVE_OXIDE}
+    require((native or formula_id in recipes) and assessment["status"] == "APPROVED",
+            "New formula falls outside the independent verifier")
     by_raw = {(row["normalized"]["raw_record_id"] or row["raw"]["native_raw_id"] or row["raw"]["observation_id"]): row
               for row in inputs}
     eligible = [by_raw[key] for key in value["input_observation_ids"]]
@@ -192,9 +226,17 @@ def verify_formula(value, inputs):
                 "New derived value mixes statement, scope, Project or source")
     variables = {row["raw"]["variable"]: row for row in eligible}
     precision = {row["variable"]: row for row in assessment["inputs"]}
-    concentration, unit, factor = recipes[formula_id]
+    if native:
+        require(len(eligible) == len(variables) == len(assessment["inputs"]) == len(precision),
+                "Native component proof repeats a selected input")
+        concentrations, unit, factor = _native_concentrations(value, variables, precision)
+    else:
+        concentration, unit, factor = recipes[formula_id]
+        concentrations = [concentration]
     ore, ore_bounds = _reported_measurement(variables["ore_mt"], precision["ore_mt"], "Mt")
-    grade, grade_bounds = _reported_measurement(variables[concentration], precision[concentration], unit)
+    measured = [_reported_measurement(variables[code], precision[code], unit) for code in concentrations]
+    grade = sum((amount for amount, _ in measured), Decimal(0))
+    grade_bounds = tuple(sum(bounds) for bounds in zip(*(bounds for _, bounds in measured), strict=True))
     amount = ore * grade * factor
     lower, upper = map(Decimal, assessment["rounding_interval"])
     require(amount == Decimal(value["value"])

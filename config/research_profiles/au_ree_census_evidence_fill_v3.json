@@ -1,0 +1,40 @@
+{
+  "census_column_count": 51,
+  "census_member_disclosure": true,
+  "inputs": {
+    "attribute_batches": {
+      "path": "census_attribute_batches_v2.json",
+      "sha256": "60651ee04a60004243820d9784d60fa52d1c60ba3f7b98c89fe71ff6ae1e8629"
+    },
+    "attribute_bindings": {
+      "path": "census_attribute_bindings_v4.json",
+      "sha256": "e497f241b8ac7f39ed41f7344b3f9971c69ecc50b61bac5cb0f33c4bfdd902a7"
+    },
+    "attribute_milestones": {
+      "path": "development_milestone_bindings_v4.json",
+      "sha256": "9ad5cd2908fc93423b28644eabaef490cc19bc9f5382b232a40bb061c208802c"
+    },
+    "census_columns": {
+      "path": "census_columns_v1.json",
+      "sha256": "c7f4ea7bbb49191559b611f1afc88ebbac2f262680f1cfa48d3d014b4f183058"
+    },
+    "oxide_derivation_policy": {
+      "path": "census_oxide_derivations_v2.json",
+      "sha256": "e8d36d6854189bcfbc249a62e0c5e23c685bc712d4df8db24997283198542781"
+    },
+    "project_registry": {
+      "path": "project_registry_2026-11-28.json",
+      "sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c"
+    },
+    "source_seed_catalog": {
+      "path": "source_seeds_2026-11-28.json",
+      "sha256": "7663487064e05992519298df832018b83b2cd6fe3baf70cda060530c9cc964ed"
+    }
+  },
+  "legacy_replay": "LEGACY_DIAGNOSTIC_ONLY",
+  "profile_id": "au-ree-2026-11-28",
+  "project_count": 93,
+  "research_cutoff": "2026-11-28",
+  "schema_version": "fresh-research-baseline-v1",
+  "timezone": "Asia/Taipei"
+}

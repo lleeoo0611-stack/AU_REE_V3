@@ -189,7 +189,8 @@ function filterOptions() {
     options(input, [["", t("all")], ["__unknown", t("missing")], ...values.sort().map(value => [value, value])], input.value);
   }
   const dataFilter = byId("data-filter");
-  const reported = current.reportedCensus.size ? [["REPORTED_PREVIEW", t("reportedPreviewBadge")]] : [];
+  const hasDerived = [...current.reportedCensus.values()].some(item => item.derived);
+  const reported = current.reportedCensus.size ? [["REPORTED_PREVIEW", t(hasDerived ? "candidatePreviewBadge" : "reportedPreviewBadge")]] : [];
   options(dataFilter, [["", t("all")], ["UNKNOWN", t("missing")], ["NOT_APPLICABLE", t("na")],
     ["PRESENT", t(reported.length ? "displayedValues" : "present")], ...reported], dataFilter.value);
 }
@@ -314,7 +315,7 @@ function cellButton(projectId, col, item) {
   const trigger = node("button", item.value ?? displayState(item.state), item.state === "PRESENT" ? "cell-button" : "cell-button missing");
   trigger.type = "button";
   const display = col.definition && item.state === "PRESENT";
-  const hint = item.reported ? t("reportedPreviewBadge") : (display ? t("SOURCE_REPORTED_DISPLAY") : "");
+  const hint = item.reported ? t(item.derived ? "derivedPreviewBadge" : "reportedPreviewBadge") : (display ? t("SOURCE_REPORTED_DISPLAY") : "");
   trigger.setAttribute("aria-label", [label(col), item.value ?? displayState(item.state), hint].filter(Boolean).join(" · "));
   if (hint) trigger.title = hint;
   if (item.reported) trigger.append(node("span", hint, "reported-census-badge"));
@@ -387,8 +388,9 @@ function openEvidence(id, col, item, review = null) {
   const target = byId("evidence-detail");
   if (item.reported) {
     const archived = cell(projects().find(project => project.id === id), col.id);
+    const badge = t(item.derived ? "derivedPreviewBadge" : "reportedPreviewBadge");
     target.replaceChildren(
-      displayEvidence(item.reported, {...item, origin: t("reportedPreviewBadge")}, col, t, t("reportedPreviewBadge"), display.contractSha),
+      displayEvidence(item.reported, {...item, origin: badge}, col, t, badge, display.contractSha),
       node("h3", t("archivedCensusCell")),
       evidenceDetails(current.data.evidence.entries[archived.lineage_id], archived, t, displayState(archived.state)),
     );

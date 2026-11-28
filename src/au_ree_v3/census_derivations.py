@@ -3,6 +3,7 @@
 from decimal import Decimal
 import json
 
+from . import component_derivations as components
 from .census import COLUMNS
 from .contracts import ContractViolation, DerivedValue, canonical_json
 from .derivations import FORMULA_REGISTRY_SHA256, checked_census_derivations, registered_formula, verify_derivation_assessment
@@ -13,12 +14,20 @@ from .oxide_derivations import (
 
 CONTAINED_COLUMN = COLUMNS["contained_treo_kt"]
 REPORTED_MREO_COLUMN = "磁鐵稀土氧化物蘊藏量_kt"
-DERIVED_COLUMN_FOR_VARIABLE = {"contained_treo_kt": CONTAINED_COLUMN, "mreo_kt": REPORTED_MREO_COLUMN}
+DERIVED_COLUMN_FOR_VARIABLE = {
+    "contained_treo_kt": CONTAINED_COLUMN, "mreo_kt": REPORTED_MREO_COLUMN, **components.COLUMNS,
+}
+COMPONENT_COLUMN_FOR_VARIABLE = {column: variable for variable, column in components.COLUMNS.items()}
 FORMULA_INPUT_COLUMNS = {
     CONTAINED_COLUMN: (COLUMNS["ore_mt"], COLUMNS["grade"]),
     REPORTED_MREO_COLUMN: (COLUMNS["ore_mt"], COLUMNS["grade"], "mreo_ppm"),
+    **{column: (COLUMNS["ore_mt"], COLUMNS["grade"], *components.input_variables(variable)[2:])
+       for variable, column in components.COLUMNS.items()},
 }
-FORMULA_INPUT_CHEMISTRY = {COLUMNS["ore_mt"]: "TREO", COLUMNS["grade"]: "TREO", "mreo_ppm": "PrNdDyTb_REO"}
+FORMULA_INPUT_CHEMISTRY = {
+    COLUMNS["ore_mt"]: "TREO", COLUMNS["grade"]: "TREO", "mreo_ppm": "PrNdDyTb_REO",
+    **{f"{species.lower()}_ppm": species for species in components.TOKENS if species not in components.HELD},
+}
 
 
 def registered_projection_formula(column, formula_id):
@@ -27,6 +36,8 @@ def registered_projection_formula(column, formula_id):
         return ({"expression": formula.expression, "sha256": formula.sha256} if formula else None), FORMULA_REGISTRY_SHA256
     if column == REPORTED_MREO_COLUMN:
         return registered_oxide_formula(formula_id), OXIDE_FORMULA_REGISTRY_SHA256
+    if column in COMPONENT_COLUMN_FOR_VARIABLE:
+        return components.registered_formula(COMPONENT_COLUMN_FOR_VARIABLE[column], formula_id), components.REGISTRY_SHA256
     return None, None
 
 
@@ -118,7 +129,7 @@ def _check_oxide_input(proof, assessment, selected, composition):
     proof_keys = ("observation_id", "raw_record_id", "selection_id", "validation_id", "candidate_id", "anchor_id",
                   "raw_token", "raw_unit", "physical_page", "table", "row", "column")
     quantity = proof["variable"]
-    chemistry = "PrNdDyTb_REO" if quantity == "mreo_ppm" else "TREO"
+    chemistry = FORMULA_INPUT_CHEMISTRY.get(COLUMNS.get(quantity, quantity))
     trace = linked.get("temporal_decision", {})
     if not _match(observation, {
         **source_fields, "publication_date": assessment["publication_date"], "variable": quantity,
@@ -128,15 +139,17 @@ def _check_oxide_input(proof, assessment, selected, composition):
         **source_fields, **{key: proof[key] for key in proof_keys}, "release_id": assessment["release_id"],
         "chemical_basis": chemistry, "material_basis": "WHOLE_ORE",
     }) or trace.get("status") != "ELIGIBLE" or trace.get("decision_id") != proof["temporal_decision_id"]:
-        raise ValueError("Census MREO calculation lacks exact formal input and source lineage")
+        raise ValueError("Census oxide calculation lacks exact formal input and source lineage")
 
 
 def verify_census_derivation(cell, document, selected, ledger, release_id, *, composition):
     """Check the archived candidate using the formula registry and the direct evidence ledger."""
     record = DerivedValue.from_dict(document)
     proof = record.assessment
-    oxide = cell["column"] == REPORTED_MREO_COLUMN
-    verify = verify_oxide_derivation_assessment if oxide else verify_derivation_assessment
+    component = cell["column"] in COMPONENT_COLUMN_FOR_VARIABLE
+    oxide = component or cell["column"] == REPORTED_MREO_COLUMN
+    verify = (components.verify_assessment if component else
+              verify_oxide_derivation_assessment if oxide else verify_derivation_assessment)
     if not verify(proof):
         raise ValueError("Census formula, precision or derivation assessment fingerprint differs")
     formula, registry = registered_projection_formula(cell["column"], proof["formula_id"])
@@ -166,6 +179,11 @@ def verify_census_derivation(cell, document, selected, ledger, release_id, *, co
         or record.variable != proof["output_variable"] or record.factor != proof["factor"]
     ):
         raise ValueError("Census derived output or stored input links differ from their assessment")
+    if component and (
+        record.denominator_basis != "ABSOLUTE_RESOURCE_MASS" or record.material_basis != "WHOLE_ORE"
+        or record.chemical_basis != (components.NDPR_BASIS if record.variable == "ndpr_kt" else proof["oxide_species"][0])
+    ):
+        raise ValueError("Census native oxide calculation has a different output basis")
     for entry in inputs:
         if oxide:
             _check_oxide_input(entry, proof, selected, composition)
