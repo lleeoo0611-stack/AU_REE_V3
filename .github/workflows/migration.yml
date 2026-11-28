@@ -147,6 +147,10 @@ jobs:
             python -m unittest discover -s tests -p 'test_table_geometry_review.py' -v
           AU_REE_POSITIONED_REVIEW_ASSETS="$directory" \
             python -m unittest discover -s tests -p 'test_resource_relationships.py' -v
+          charley_sha=40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70
+          get_fixture 'https://www.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf' "$charley_sha"
+          AU_REE_CHARLEY_CREEK_PDF="$directory/$charley_sha" \
+            python -m unittest discover -s tests -p 'test_development.py' -v
       - name: Verify native technical measurement and process anchors
         run: |
           source="$RUNNER_TEMP/resource-fixture/wolverine-dfs.pdf"
