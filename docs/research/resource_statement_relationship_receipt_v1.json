@@ -1,0 +1,2431 @@
+{
+  "baseline": {
+    "commit": "82bf812e3391446e75bf3eb815decaf61a72aed2",
+    "release_id": "10a879673d744d186b29254fc37321486328effc11b15289e569d8b187c25b68"
+  },
+  "candidate": {
+    "code_commit": "b4c6e5353e8d57d26779ca6ce923439ba4866a8a",
+    "evidence_policy_version": "public-response-capture-v1",
+    "release_id": "8e05f4c398fa4303a49fdacfb7630d319f7c4d1aa9c2469428ea2fb270e80954",
+    "research_cutoff": "2026-11-28",
+    "timezone": "Asia/Taipei"
+  },
+  "evaluation": {
+    "baseline": {
+      "captured": "UNMEASURED",
+      "category:MATCH": 28,
+      "category:UNBOUND": 16,
+      "cutoff_comparator": "UNMEASURED",
+      "cutoff_signature_and_link": 8,
+      "date:DATE_VALUE_ONLY": 2,
+      "date:UNBOUND": 39,
+      "date:UNMEASURED": 3,
+      "exposed": 44,
+      "named_table": 32,
+      "native_position": 44,
+      "statement_scope:CAPTION_ONLY": 5,
+      "statement_scope:MATCH": 27,
+      "statement_scope:UNBOUND": 12
+    },
+    "cards": [
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "4cc404c07b24c7cde9e7153ef7a49a725c5a6eafe3e9682a229e18a9a3161672",
+        "card_id": "000447d82cc8ad2426d59acb1aec874f1700c7d5882a7264aa6eac2da354a604",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "a8319c716bd49b1309324229aba3d27fc6fb53d8f338e2316519bb073c2f3ee0",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "statement_id": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9:2:56",
+        "variable": "ore_mt"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "725b56778cc6da218061bfc7eaa50bc4e91a2935c59c4437b0a8f5370460d623",
+        "card_id": "05ebc0044198f0b876bc55779ef57fd6fe7c80883317f9be55870ae46dfc835f",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "ho2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "0cea3cd75cfbac2a54d3cb70081fae7d2c94a2e8c5c2dd4fdb8ab41f2943b350",
+        "card_id": "06231b4efd860b31a45169cf136f84bc31699bad219472a2b5d9d44c2f776755",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "dafbcbc23547368914ac8c47cbfa61e141292efbdd0bd8e8a2913904c4934936",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 8,
+        "source_integrity": "PASS",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "statement_id": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01:8:9",
+        "variable": "nd2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "84a8c91dd34068413b08d03e00bcb9ca39dfe8c523552993bb9f1d2a40e4e31b",
+        "card_id": "075ce0e92ad870808be55d07af31854d241d288e7c3aba1ecee6218f52fd04d0",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "er2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "39d545249eeeef70346b4641869457ba6cfd738e54f1df8ec7b5723e16b408b8",
+        "card_id": "0938b39b338fd9f1f25eeb7faace46d267043524de6e2c12fa58dcc59fb82f36",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "dafbcbc23547368914ac8c47cbfa61e141292efbdd0bd8e8a2913904c4934936",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 8,
+        "source_integrity": "PASS",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "statement_id": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01:8:9",
+        "variable": "pr6o11_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "63acf625d3f207efc49e579d656fcc9f14c2219ea9f3bd0cdc6caa22580afe2f",
+        "card_id": "0e598c8829f611b8a461c7549b2897d3e4c3150217810c80759a60b0fae9738a",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "tb4o7_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "30d149e4f731825d7dea7833c0a8453d2dab8a93b21dcf578b3a6722bae3fc87",
+        "card_id": "1690d4ffdfe70e1024c63309808fec10893e6125e8a438bf58333cd5f9ef0545",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "pr6o11_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "aba062cad92b2d88f933ad7c7d93d08d4f3718081ad95df4f4ac3489142a789c",
+        "card_id": "1a343b4b00daf570424ca1c3c1575efd52dc79a1ed5f856108c563631654c5e0",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "dafbcbc23547368914ac8c47cbfa61e141292efbdd0bd8e8a2913904c4934936",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 8,
+        "source_integrity": "PASS",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "statement_id": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01:8:9",
+        "variable": "gd2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "9cba240605c19e9b943b76fc383f36dd70ccc9819544ec10618d7cc8fe17da52",
+        "card_id": "1acb55241e6a6c83a91fbf5ec92ce4b9d1740f81506ca26cace871eb28c50e6e",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "ceo2_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "7df3724ab88c20e187df23b2dd80ab948c6c3b38b3aa2f700807ec293b999285",
+        "card_id": "2a539d2add4307a921851d5b5e2bf0b0b8643307baddfe345ab2498ec7a7667f",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "lu2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "6a40d794a626c9ea48c2ab00cc9608875f691bb8c1570c52d0c0496a19747d74",
+        "card_id": "3222e26247e04271bbb8b31da47198d85d7377dbfb9afb73158ee52360ec3ef1",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "sm2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "c5f8cc1958969a13bb776e8c0523642d5d102d91f796350a81af9bcf49960a2f",
+        "card_id": "3518f55eb04e953d85a7400c45690a9621abf2d1397b2693082aafab77f268a4",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "eu2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "4c467068c3337c3d22528f9e1e8dc7387e7e1029038d15860d56edab0dcfc502",
+        "card_id": "3758ea3f26cdd61008eebebc99717369ec91f5fd7077633ca793fa544d553f02",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "dy2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "02cd51eddb13ebaf23ef90dd5fe1d29f4a94384a187860c9636aa4f47dc3af02",
+        "card_id": "37e759dcc5c257fe699eeb9df1d7a5c1359b18ee36d54b9b2865bbc1c13b9798",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "a207d2d67e5990ef6c606a4e8ce4c01f993e28fed34cc30a9b25593aa6c0e47e",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 12,
+        "source_integrity": "PASS",
+        "source_sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "statement_id": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0:12:35",
+        "variable": "ore_mt"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNMEASURED",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "candidate_id": "cb1ae67926f23796b827ebb50b5fc0e41f5b04600f5512fb1e43ac3b1ba65b48",
+        "card_id": "3c099045a91e567eab99809fc6be791ff314375854240a7c1bc4add6e40047bc",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "UNBOUND",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "50bcb67778be9193d4461af0b334d908f63658d6c3d629d22ae4d4e92273b18e",
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNMEASURED",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "physical_page": 9,
+        "source_integrity": "PASS",
+        "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+        "statement_id": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a:9:57",
+        "variable": "contained_treo_kt"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "512f05a58cb5d987479fcec94f32bb68b912565881e871bafd5219bdf289d3b8",
+        "card_id": "3de6f7c9ab4d7601e7bce93258548a3421b7670c0e4b261b19d38b54c3c79a33",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "dy2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNMEASURED",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "candidate_id": "6e5960a0c2f9154a0b045e4e9923f248e426965fdb0945555f908b3c9a7557d8",
+        "card_id": "4ad5c66b88865542ac619c58b888ef3ed6736a6ca4578679d30f8b4e8a369997",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "UNBOUND",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "50bcb67778be9193d4461af0b334d908f63658d6c3d629d22ae4d4e92273b18e",
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNMEASURED",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "physical_page": 9,
+        "source_integrity": "PASS",
+        "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+        "statement_id": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a:9:57",
+        "variable": "grade"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "c010f2cca42208d88cbd82f83be27bb95ec6c0c44b46b64ed0a5694f4fe8945c",
+        "card_id": "4fbb194a58549da6e9a659d1b06f09565ec77d93f5678462b39f2df46ba64e6e",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "209d512adabb1365b0f082b1cc39693ed9f147b35f181ed5af1b6d27a858d273",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 36,
+        "source_integrity": "PASS",
+        "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "statement_id": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb:36:48",
+        "variable": "ore_mt"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "DATE_VALUE_ONLY",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "2b4c5b81aaf119cb69a1049abefd9d3b3a39d2a242d3d9dc497acd53258f83e9",
+        "card_id": "51edb3c96d04ee648e1422222944e76f132f5362e7b06e83245a25def388a49b",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "1062676e3694ffed2d41eb9ac61e2f9fda2d369d4d29763e57907dd4a5332418",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "MATCH",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:13",
+        "variable": "grade"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "a192f71cf6b70e12c8159e3281f5b832472996da335dc3420ece358d4d068fa8",
+        "card_id": "5278980d8485f35956f02f20e19fee32447deafe4583d04112de5ef0ab8b7a0b",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "dafbcbc23547368914ac8c47cbfa61e141292efbdd0bd8e8a2913904c4934936",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 8,
+        "source_integrity": "PASS",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "statement_id": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01:8:9",
+        "variable": "sm2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "b99d9cc228fe2ab41d424ea57102da3516a3be583454092a5e53db59aa158470",
+        "card_id": "68fad9a317c37a742841d395e277e743560011ba300678ceb47c61a33da3b9cf",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "gd2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "1a58f879a388135abc8792c0370e2d7fe99445c97cb439af563de81d67094f09",
+        "card_id": "6f8319a9bdd0c77bacf1c5e1c0c8b90c45a45907537b50a0859d7fb66f6e07c0",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "sm2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "bba3678719976395c627aa615d333fddc0c72de0de34ae011a87189844b27dd1",
+        "card_id": "7186adc0e9e749e774fc1f70fa0b64b3c2f5e8357e2a0e1f425676c20b1c17e0",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "tm2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "6b2eaf3324fc1a4f1e16e8782d3bb190c36d9ef359ae8354e043a4999b849cea",
+        "card_id": "786488dcaeff4b60a6399b5d2e67862de1b1b6fd45088f89c2cb4eb2f3675baa",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "209d512adabb1365b0f082b1cc39693ed9f147b35f181ed5af1b6d27a858d273",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 36,
+        "source_integrity": "PASS",
+        "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "statement_id": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb:36:48",
+        "variable": "grade"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "3fd3ddb55141b45cf7994cc5b3676636c411df2531e4f638d2547399c727ecba",
+        "card_id": "7dd4b966f682f9b470eaaf9c55447519af25f21f29eab2a2fd384ade438059cd",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "dafbcbc23547368914ac8c47cbfa61e141292efbdd0bd8e8a2913904c4934936",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 8,
+        "source_integrity": "PASS",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "statement_id": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01:8:9",
+        "variable": "grade"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "925ea6e75820bb442f63f675bddf7b6fcecaed20516f12322d1aaf62c4caf201",
+        "card_id": "837cffb5eb8d36cfad6e3012a8eb0c4403361e9fe863c146f5222b09d4557b9f",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "y2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "4555b24c1e7b2e755c13f1b21eff8bc4bfc785abe505324b91ce1fa5eba245cb",
+        "card_id": "83c2493ba4a7f43fd9ef34a7b01a13749aef766e4f4394ffeee10b85d9cbd117",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "yb2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "a71cc394454534870de913096e393e8492d75fada44bff0c1cc565ad2183fbf2",
+        "card_id": "87502eb586c56c81675ba9c8ec4b5e2249697c2a9fec0ce4792ce9fcd4923bc4",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "tb4o7_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "ab71136dba64daf1e29973d8172a5290daae4e5c6e0c4c10f3966b00e29e5301",
+        "card_id": "8a00b6d7bb0580286f611278ad56878610851c70d6834f5d7e30ece74cdf881a",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "ad1b8c178ea0b58ce3ac9e619c8f4479a52144dd272048eb420c501107d73040",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "statement_id": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad:2:25",
+        "variable": "grade"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "bf8fbda2c9ec8528e7f9dac84e72a0af58c0da69e1ea0d19d9122c1eef25e90f",
+        "card_id": "8a9edba0de037e6d5ba2f494530c9ca96dd50bcc1c2772385fc57a1e6a183842",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "eu2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "03e70e0319825ece9a9790981ee3a84b5110241a301daeb3eb4526d0fefba3b5",
+        "card_id": "8b4ef117fb2794c7568e404323ff020a752ccc3d8728fc986b87b59cb0410168",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "dafbcbc23547368914ac8c47cbfa61e141292efbdd0bd8e8a2913904c4934936",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 8,
+        "source_integrity": "PASS",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "statement_id": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01:8:9",
+        "variable": "ceo2_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "8fe52e983c68ac3f86c3e47520dc96e912196a77e03094aa810d320a21c01745",
+        "card_id": "8e6162774f9d91d1cc00ec68727d3d2789cf5612884f6c2203894ca26a7def78",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "eu2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "e87f1138707c76e3e6869837a384967c8ff3f125421404cb19e52cf2176ee2ff",
+        "card_id": "9c106384a48a917ab101dd32a79186141b6e7577152b54aa6550d3aed9bca2b5",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "la2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "af8044319e94a41103c823c4bd89c397de42056d43f9a8781ade0246cc54b8bd",
+        "card_id": "a1ab2ab7de80eeab5f8f384f0907be7ed6bd594d0e5b61b2ff792214defccf40",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "er2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "16fbefaa8653b53538a4c876c99935c16de5862d3330e744d43a97daf033e38e",
+        "card_id": "a91126a49e47e91f3ec2c59912719516226558f1fb84b68f8706d2fc6a4efd86",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "ad1b8c178ea0b58ce3ac9e619c8f4479a52144dd272048eb420c501107d73040",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "statement_id": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad:2:25",
+        "variable": "ore_mt"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "96200ca32bd3df0782998ed8098df297174120b90e04d7357b4d06c318e742fa",
+        "card_id": "a91cba4e8b03321258a01400767373845e9926134da2b5115869826542a44102",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "lu2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "037972890e3fa481064f958f51e4f761ace24a2252066389e535ba48188138aa",
+        "card_id": "a95d6208289d371f67d985e841499e95eb8c7f4eade56d5d4288dce47076714f",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "la2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "3ec44a877d96268d23f05c08d44e6324433cb3c2b78ceddbdee4c0b28f1fe962",
+        "card_id": "ab80068605405686894993e2af87d1600c5a1eb2a9ee3a58930f7953f4aaf5dc",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "y2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "23a1c3cb3d948f6798076a5da2c326242199a8b3c7ad9889420f9e9ad73a8a98",
+        "card_id": "adb75e5d8efeb792b1b57f8e074320c1539b52c3b6946336febfb427d79e87e3",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "pr6o11_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "b5377fd532570c55e9c21b79d96816e62b628833dbcd39bebb78445a863dbaa0",
+        "card_id": "b10a9ca8bcf3c2568be4884bfe5dc531e87fe2295bd74123ddc771d04cd9aa46",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "nd2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "898d15927bf75eff573f771450f0e23cbda3a52dc5329255935881a7574fd0b1",
+        "card_id": "b7525f32acb6bf76bfeebfab67fbf02187103af50d6a9a17864b799bfb8468bc",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "dafbcbc23547368914ac8c47cbfa61e141292efbdd0bd8e8a2913904c4934936",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 8,
+        "source_integrity": "PASS",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "statement_id": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01:8:9",
+        "variable": "la2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "912a17fb716a869817b589595a74984f580def2fd6a914e494b05155e883b7ba",
+        "card_id": "b763d301eb6af512af8fa4b256ee230d4bf79e8628c90ebbf368943504066b14",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "dy2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "candidate_id": "a6d897246d8b837b8d4ff412c0e25e2d501f9d6860738ef1b9918938ae83c905",
+        "card_id": "b953c7fe5d8ccf1b8221d8053017b66c57a4a4c2b845b822f9c12a93412ee7ff",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "CONFLICT_PRESERVED",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "a774c7401f2f34e252f23fbf0e0b293e073d12da686828d564a90e18b793d05d",
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "statement_id": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9:2:25",
+        "variable": "pr6o11_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "e4d7806c0e5a2a1f0246bea91f816219a1ef446005f26164003570d2ea863644",
+        "card_id": "b9a0a2c54d3a358e520758bc0b8c42788fcbb69b81d854a9b03ba4f052fc4c0c",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "sm2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "a4b5ab1f1a6dab6318d09577b5b235832391c9db425745d5c0cdd9892c5c4de4",
+        "card_id": "ba0bfa117e82c25969fb413c262d3463462bc8ed2deafd8230bc38feffe21493",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "gd2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "candidate_id": "3bc52a007b5c092c7b2ae588974fe1a69249dbdc07485417b4fdd9c223bdd701",
+        "card_id": "bac3f1869fe59a72cde859f8baf8308f38b4b5a61454968159091e816fa373e4",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "CONFLICT_PRESERVED",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "a774c7401f2f34e252f23fbf0e0b293e073d12da686828d564a90e18b793d05d",
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "statement_id": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9:2:25",
+        "variable": "ore_mt"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "837d4c0558c712de82ba664a872dde62b5b37bd6904dd9afde0d92d1f8e4c7cc",
+        "card_id": "bdbc6983c28a261ff5e9a21f7d31ec315c4cddb5c1f73864a78266db6bda8c18",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "a8319c716bd49b1309324229aba3d27fc6fb53d8f338e2316519bb073c2f3ee0",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "statement_id": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9:2:56",
+        "variable": "grade"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "1398ebde0705b63fd0be8cf5cbbb25dbe65ddbacae84c99daeaa6cd9a3442569",
+        "card_id": "c046ecbb2bcb49a44073bea9a2dbd36cb4929180688f72c04c60df0fdcd194e3",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "a8319c716bd49b1309324229aba3d27fc6fb53d8f338e2316519bb073c2f3ee0",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "statement_id": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9:2:56",
+        "variable": "pr6o11_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "829501d5c008681adc407dc8d31ccb9870349dfd4d9b4ff8fd1988db6abe589c",
+        "card_id": "c4b74369d4804f57f5103ab3da17ff89309429be3c5b22bbc2e371743d567819",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "a8319c716bd49b1309324229aba3d27fc6fb53d8f338e2316519bb073c2f3ee0",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 2,
+        "source_integrity": "PASS",
+        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "statement_id": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9:2:56",
+        "variable": "nd2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNMEASURED",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "candidate_id": "f16e65c5c630640e96fba1b18177266350881c06556f80094f989f20ea6a4de3",
+        "card_id": "c5c1744d1302657da26aff1afb1086e67aedb9c1ac73bc628756b0976f6d792b",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "UNBOUND",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "50bcb67778be9193d4461af0b334d908f63658d6c3d629d22ae4d4e92273b18e",
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNMEASURED",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "CAPTION_ONLY"
+        },
+        "physical_page": 9,
+        "source_integrity": "PASS",
+        "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+        "statement_id": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a:9:57",
+        "variable": "ore_mt"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "DATE_VALUE_ONLY",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "027ba3cc09781ea1df49d4ee033ee3c44f92a4ebde6ba363f247585dfb2d588b",
+        "card_id": "c7eb55a69edddc8c8fb61e2278fb81c59b0eaf2f2faab1c47b037bf9a5906d51",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "1062676e3694ffed2d41eb9ac61e2f9fda2d369d4d29763e57907dd4a5332418",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "MATCH",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:13",
+        "variable": "contained_treo_kt"
+      },
+      {
+        "baseline_preview": {
+          "exposed": false
+        },
+        "candidate_id": "dbb6386d26146c1f7e4cbf5278448be0811e28ce370777dff9b9f2dd924b3c9a",
+        "card_id": "cc456030514e083bbbd874e4cfcb2c9017ccd34ffce9dac982f6da298163b7c6",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "MATCH",
+          "exposed": false,
+          "exposed_native_position": false,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "359b2d482c751fc6ad055caece2c9b61fd5164d9306229d1685c7d10030aec9e",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "exposed": false
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "statement_id": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0:6:29",
+        "variable": "ceo2_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "1c17cebcc3e1ae15e96e4f957dc82eac6544e4fa4aff86aced6810c994828624",
+        "card_id": "e5ae4065823f6d4a7a2d5667bed5d6c26d6c4684640831ebf9244ac07f4cd568",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "8ada7ce429d0035e2ce92f181c905249738286f8d36b482260c479b9616134d4",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 189,
+        "source_integrity": "PASS",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "statement_id": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e:189:38",
+        "variable": "nd2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "candidate_id": "c1d2db77a8d194280993720c046cd101abe3663dcb873dc880e07028ad409270",
+        "card_id": "e6bf706f1afc888e7137be44b427fa89271f5ddd3572ec73f5415df3b2a7d9ab",
+        "current": {
+          "captured": true,
+          "category": "UNBOUND",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "0dae7b7ed1f08153d7981e0ff2e571b09e68c82d5fb849f8cc0029429224b2a1",
+          "statement_scope": "UNBOUND"
+        },
+        "current_preview": {
+          "category": "UNBOUND",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": false,
+          "native_position": true,
+          "statement_scope": "UNBOUND"
+        },
+        "physical_page": 6,
+        "source_integrity": "PASS",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "statement_id": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170:6:35",
+        "variable": "ho2o3_ppm"
+      },
+      {
+        "baseline_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": false,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "candidate_id": "4e2c35908d501492129aa076db39ee2ea4bffae9c2fad839bcc13c9d1844bb9e",
+        "card_id": "f80ea03fb6c230ac139b8c41d6c5c2a7a4da08d13d481c03f7dbad6fb4d355dc",
+        "current": {
+          "captured": true,
+          "category": "MATCH",
+          "cutoff": "MATCH",
+          "date": "UNBOUND",
+          "exposed": true,
+          "exposed_native_position": true,
+          "named_table": true,
+          "native_position": true,
+          "relationship_id": "6a9fcc867ec1c77be8a56a57e9785d42cbcabbc613be90f99739c2a389e890bb",
+          "statement_scope": "MATCH"
+        },
+        "current_preview": {
+          "category": "MATCH",
+          "cutoff_signature_and_link": true,
+          "date": "UNBOUND",
+          "exposed": true,
+          "named_table": true,
+          "native_position": true,
+          "statement_scope": "MATCH"
+        },
+        "physical_page": 14,
+        "source_integrity": "PASS",
+        "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "statement_id": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb:14:52",
+        "variable": "y2o3_ppm"
+      }
+    ],
+    "current": {
+      "captured": 55,
+      "category:MATCH": 28,
+      "category:UNBOUND": 27,
+      "cutoff:CONFLICT_PRESERVED": 2,
+      "cutoff:MATCH": 50,
+      "cutoff:UNBOUND": 3,
+      "date:MATCH": 13,
+      "date:UNBOUND": 42,
+      "exposed": 44,
+      "exposed_native_position": 44,
+      "named_table": 55,
+      "native_position": 55,
+      "statement_scope:CAPTION_ONLY": 5,
+      "statement_scope:MATCH": 37,
+      "statement_scope:UNBOUND": 13
+    },
+    "current_preview": {
+      "category:MATCH": 28,
+      "category:UNBOUND": 16,
+      "cutoff_signature_and_link": 27,
+      "date:MATCH": 2,
+      "date:UNBOUND": 39,
+      "date:UNMEASURED": 3,
+      "exposed": 44,
+      "named_table": 32,
+      "native_position": 44,
+      "statement_scope:CAPTION_ONLY": 5,
+      "statement_scope:MATCH": 27,
+      "statement_scope:UNBOUND": 12
+    },
+    "denominators": {
+      "cards": 55,
+      "date_positive_cards": 22,
+      "source_documents": 11,
+      "statements": 12
+    },
+    "full_corpus_precision": "UNMEASURED",
+    "input_sha256": {
+      "baseline": "7fda8e8fae52671a72785ea4e82d20cc34ec7dbe7fab921f6fa86abf50844678",
+      "display": "fc969c9cbf4322139784af4a016956356971bd85da219c9f93f67c0e2429fcf4",
+      "oracle": "56be35b5061664c76e3229d5ddd849e3e8029cd1ed9180bd053d23006df1b775",
+      "receipt": "16a9c179d46d93568c1966518e80000ded5af6fc504233fc047c9983b6a7c867"
+    },
+    "metric_scope": "Fixed developer-observed PR69 review queue",
+    "non_gold_captured_positions": 15,
+    "schema": "resource-statement-relationship-evaluation-v1",
+    "source_integrity": {
+      "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170": "PASS",
+      "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad": "PASS",
+      "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9": "PASS",
+      "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9": "PASS",
+      "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0": "PASS",
+      "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb": "PASS",
+      "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01": "PASS",
+      "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a": "PASS",
+      "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb": "PASS",
+      "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e": "PASS",
+      "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0": "PASS"
+    }
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "gates_notes": {
+    "F5": "Shared fault domain around both verified CAS replicas. Candidate only.",
+    "free_narrative_precision_recall": "UNMEASURED",
+    "scibert": "NOT_RUN"
+  },
+  "performance": {
+    "architecture": {
+      "ast_max_p90": {
+        "after": [
+          82,
+          19
+        ],
+        "before": [
+          82,
+          20
+        ]
+      },
+      "cross_module_exact_duplicates": {
+        "after": 3,
+        "before": 3
+      },
+      "cycles": {
+        "after": 1,
+        "before": 1
+      },
+      "functions": {
+        "after": 1200,
+        "before": 1161
+      },
+      "internal_edges": {
+        "after": 388,
+        "before": 377
+      },
+      "measurement_sha256": "c7b37259983e9921d2aed7f93bf41871e9f5756f7d55d4e55d35fe7a648c461b",
+      "modules": {
+        "after": 79,
+        "before": 77
+      }
+    },
+    "baseline_candidate_display": {
+      "peak_rss_kib": 137024,
+      "wall_seconds": 59.735
+    },
+    "baseline_science_build": {
+      "peak_rss_kib": 94820,
+      "wall_seconds": 13.449
+    },
+    "candidate_display": {
+      "peak_rss_kib": 136864,
+      "wall_seconds": 41.872
+    },
+    "candidate_science_build": {
+      "peak_rss_kib": 94132,
+      "wall_seconds": 13.53
+    },
+    "cold_candidate_display": {
+      "a": {
+        "peak_rss_kib": 133468,
+        "wall_seconds": 37.992
+      },
+      "b": {
+        "peak_rss_kib": 134024,
+        "wall_seconds": 43.118
+      }
+    },
+    "cold_replay": {
+      "a": {
+        "peak_rss_kib": 93072,
+        "wall_seconds": 16.555
+      },
+      "b": {
+        "peak_rss_kib": 93252,
+        "wall_seconds": 19.792
+      }
+    },
+    "wall_time_comparison": "Different OS-cache states, timings are observations only."
+  },
+  "replay_inputs": {
+    "historical_cohort_recovery": "f9be1561049d685398b9b8a9b11eaa21917ee4f6debc93e79cfea8c9ff303078",
+    "historical_cohort_sqlite": "812169bde2b625ae51e8af7a34fd431a38e8d487d37fd309644ead174a2aad84",
+    "relationship_oracle_sha256": "56be35b5061664c76e3229d5ddd849e3e8029cd1ed9180bd053d23006df1b775",
+    "resource_statement_review": "99f8e80766d355bc7e1b3461c608b8cd224d56bbfe03f5f25e7a4a7f91ddc6ca",
+    "source_manifest_sha256": "4ed939586a90708da79e95072eef363905e568e1463cb79a1c546ac379feff6a",
+    "table_geometry_review": "a36c1bde8f43aea76595fa48cfc5546bf78173f0455501481c5470d1d6ef3787"
+  },
+  "schema": "resource-statement-relationship-round-receipt-v1",
+  "science": {
+    "candidate_core_census": {
+      "after": {
+        "manifest_sha256": "bc370bd822ce2ef2b47f13ee1e5a5cc48533ce9dbd611bea667017f0b715fd4a",
+        "present": 1187,
+        "release": "8e05f4c398fa4303a49fdacfb7630d319f7c4d1aa9c2469428ea2fb270e80954"
+      },
+      "before": {
+        "manifest_sha256": "d622d52593bba1d06a32f55e2b6a49c1dc3cbfd643588f5bc829716ee79844cd",
+        "present": 1187,
+        "release": "10a879673d744d186b29254fc37321486328effc11b15289e569d8b187c25b68"
+      },
+      "delta": {
+        "added_cells": 0,
+        "changed_cells": 0,
+        "lost_cells": 0
+      }
+    },
+    "candidate_extension": {
+      "after": {
+        "PRESENT": 52,
+        "UNKNOWN": 785
+      },
+      "before": {
+        "PRESENT": 52,
+        "UNKNOWN": 785
+      },
+      "context_only_cells": 6,
+      "review_counts": {
+        "added": 10,
+        "after": 100,
+        "before": 90,
+        "context_revised": 40,
+        "withdrawn": 0
+      },
+      "scoped_candidate_proofs": [
+        {
+          "candidate_id": "a4fc7a7ba9ebe7bb4145b78e588e07ad1d94ce3c6e0fb996e2fcf334e47b817b",
+          "label": "1 % TREO",
+          "locator": "PDF page 36, lines 37-39",
+          "project_id": "AU-1345edd8165c10930e94",
+          "proof": "TABLE_CAPTION",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb"
+        },
+        {
+          "candidate_id": "7fe033defa1a8521c32966ea0361821a6e3b59d76e11b079869e2deda7e01b14",
+          "label": "1,000 ppm TREO",
+          "locator": "PDF page 2, line 44",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "proof": "TABLE_CAPTION",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+        },
+        {
+          "candidate_id": "bcf497281b102bf848e9381d9ee80c9e4b065e9d3afe5e040a303b11a85016c0",
+          "label": "700 ppm Nb2O5",
+          "locator": "PDF page 14, lines 47-48",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "proof": "TABLE_CAPTION",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "candidate_id": "7294d0bbc01a086108d4c19590c3baa3a3cc6405ade4c2aa3b2f3ebfb55ea8aa",
+          "label": ">325 ppm TREO-CeO2",
+          "locator": "PDF page 28, lines 24-25",
+          "project_id": "AU-49b538453133bd968e8d",
+          "proof": "SAME_EDITION_REPEAT_OF_PRINTED_TOTAL",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+        },
+        {
+          "candidate_id": "f7661180248d599fba8b61dbd81edbe194085237f99dc9f7387c32ab0436d2f8",
+          "label": ">430 ppm TREO-CeO2",
+          "locator": "PDF page 2, lines 38-39",
+          "project_id": "AU-785536db5ff12c25350d",
+          "proof": "TABLE_NOTE",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "candidate_id": "1bfba0ca3a7ad6cd3db41496164a2ff31bfaead318ab7d5ad14602fd33b613b6",
+          "label": ">0.15 % TREO",
+          "locator": "PDF page 6, lines 16-17",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "proof": "TABLE_CAPTION",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+        },
+        {
+          "candidate_id": "11e62cc6be0e42176a001c44dde377fa0ecc046b28b440a77509e89ca9f766df",
+          "label": "2025-01-15",
+          "locator": "PDF page 6, lines 16-17",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "proof": "TABLE_CAPTION",
+          "role": "resource_estimate_effective_date",
+          "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+        },
+        {
+          "candidate_id": "4302f81ff270a42a40b559c3d3553bf17535d011c902ef61491175cddfd6c7a9",
+          "label": ">430 ppm NdPr",
+          "locator": "PDF page 189, line 19",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "proof": "TABLE_NOTE",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        },
+        {
+          "candidate_id": "7aa2a4271e72e7cdbe3c606d2cddb8fb07bf20b32bd96980f7a9ad78f27d6076",
+          "label": "2025-11-17",
+          "locator": "PDF page 189, line 3",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "proof": "TABLE_CAPTION",
+          "role": "resource_estimate_effective_date",
+          "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        },
+        {
+          "candidate_id": "fde4cd2026ce65083c764e8c0c3d3423920cb7207e83233338471d063a8b1c97",
+          "label": ">430 ppm NdPr",
+          "locator": "PDF page 189, line 40",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "proof": "TABLE_NOTE",
+          "role": "resource_cutoff_as_reported",
+          "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        }
+      ]
+    },
+    "criteria": {
+      "after": 6,
+      "before": 6
+    },
+    "formal_census": {
+      "after": 22,
+      "before": 22,
+      "comparisons": 4743,
+      "differences": {
+        "PROVENANCE_RECEIPT_CHANGED": 66,
+        "UNCHANGED": 4677
+      }
+    },
+    "observations": {
+      "after": {
+        "candidate_count": 55,
+        "selected_count": 33,
+        "validated_count": 39
+      },
+      "before": {
+        "candidate_count": 55,
+        "selected_count": 33,
+        "validated_count": 39
+      }
+    },
+    "panels": {
+      "issuer_resource_composition": {
+        "after_eligible_count": 2,
+        "after_status": "PASS"
+      },
+      "issuer_resource_infrastructure": {
+        "after_eligible_count": 0,
+        "after_status": "INSUFFICIENT_COHORT"
+      },
+      "issuer_resource_study": {
+        "after_eligible_count": 0,
+        "after_status": "INSUFFICIENT_COHORT"
+      },
+      "resource_infrastructure_pilot": {
+        "after_eligible_count": 0,
+        "after_status": "INSUFFICIENT_COHORT"
+      },
+      "six_domain": {
+        "after_eligible_count": 0,
+        "after_status": "INSUFFICIENT_COHORT"
+      }
+    }
+  },
+  "validation": {
+    "browser": {
+      "receipt_sha256": "7d834aa182111707a4e9aca274ab5f55777da0ed38c35671041a95aa5c8c41a3",
+      "status": "PASS"
+    },
+    "browser-statement": {
+      "receipt_sha256": "f5dca59d69babf9e26bf3a0f2fe32db49099d95f97e373fc8cb1fdbfdb2bb9e4",
+      "status": "PASS"
+    },
+    "byte_identical_candidate_display_artifacts": {
+      "census_display.json": "fc969c9cbf4322139784af4a016956356971bd85da219c9f93f67c0e2429fcf4",
+      "census_display_extended.csv": "f20702edfc664ea66a6268ee0dc350cdaad63b9ecf85900686c3ec06840cc498",
+      "census_display_facts.jsonl": "1d13d7f07ef8705b0500919c0f01215584a3aec92871c09ee84c2299bbcd094e",
+      "display_package_receipt.json": "16a9c179d46d93568c1966518e80000ded5af6fc504233fc047c9983b6a7c867"
+    },
+    "cold_replays": {
+      "a": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "offline": true,
+        "receipt_sha256": "6d71291cf796acee5346dfc61ba9b553808593325387f5a3079897bf127f2e12",
+        "status": "PASS"
+      },
+      "b": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "offline": true,
+        "receipt_sha256": "91ecfa2215597c7673f7b179257c0d4ab471e3693749d100d841e0004a5fb015",
+        "status": "PASS"
+      }
+    },
+    "core_site_difference_sha256": "61525c64681f882d334f380c2e39266e4e6058771326bebc1dc8204416cce02d",
+    "exact_focused_tests_passed": 21,
+    "extension_site_difference_sha256": "3ff53856e234f1873ecb509cd9fe86bfcaf63864f05aa94b72f7706cfd04e27c",
+    "formal_difference_receipt_sha256": "74fad3b1538f4c242ff37cc7b5ba01eccf1cde8eb7f7e5f79ec0404e3060bbfb",
+    "full_local_exact_suite": {
+      "baseline_peak_rss_kib": 182084,
+      "baseline_ran": 479,
+      "baseline_wall_seconds": 223.73,
+      "code_commit": "b4c6e5353e8d57d26779ca6ce923439ba4866a8a",
+      "peak_rss_kib": 196032,
+      "ran": 500,
+      "skipped": 0,
+      "status": "PASS",
+      "wall_seconds": 237.61
+    },
+    "immutable_candidate_site": "PASS",
+    "oracle": "PASS",
+    "relationship_evaluation_sha256": "e0b9015ae8319a525370d70104e4d69e72a64a970af1085f3c0b03fffb43c9f4",
+    "updated_oracle_tests": {
+      "commit": "d0139570732e1c8f91758e39c361fbbe83d865ec",
+      "ran": 5,
+      "status": "PASS"
+    }
+  }
+}

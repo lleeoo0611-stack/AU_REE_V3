@@ -531,7 +531,7 @@ def _cohort_table_context(cell, edition, scope, document, caption, row_line):
     return context
 
 
-def _rechecked_cohort_cell(cell, edition, group, document, project):
+def _rechecked_cohort_cell(cell, edition, group, document, project, statements=None):
     if (edition is None or cell["source_edition_id"] != edition["edition_id"]
             or cell["project_id"] not in edition["project_ids"] or cell["source_sha256"] != edition["sha256"]
             or cell["source_url"] != edition["url"] or edition["temporal_decision"]["status"] != "ELIGIBLE"
@@ -551,13 +551,16 @@ def _rechecked_cohort_cell(cell, edition, group, document, project):
         raise ValueError("Historical cohort table row did not replay against the original")
     scope = _scope_phrase(cell, project)
     caption = matches[0][1].caption
+    display_context = _cohort_table_context(cell, edition, scope, document, caption, row.row_line)
+    if statements is not None:
+        display_context = statements.bind(cell, edition, scope, document, row, caption, display_context)
     return {**cell, "scope_status": "NAMED_REPORTED_TABLE" if scope else "UNBOUND",
             "display_scope": scope.text if scope else UNKNOWN,
-            "display_context": _cohort_table_context(cell, edition, scope, document, caption, row.row_line)}
+            "display_context": display_context}
 
 
 def historical_cohort_display(receipt, sqlite_bytes, *, settings, registry, editions, manifest_sha, content, cache,
-                              archived):
+                              archived, statements=None):
     """Reuse original native table roles and authenticate the exact candidate display provenance."""
     from .native_table_work import COHORT_RECOVERY_SCHEMA, recovered_cohort_records
 
@@ -569,6 +572,8 @@ def historical_cohort_display(receipt, sqlite_bytes, *, settings, registry, edit
     records = tuple(recovered_cohort_records(sqlite_bytes))
     if len(records) != receipt["counts"]["candidate_positions"]:
         raise ValueError("Historical cohort display observations differ from the pinned count")
+    if statements is not None:
+        statements.verify_cohort(receipt["database_sha256"])
     projects = {project.project_id: project for project in registry.projects}
     by_source = defaultdict(list)
     for cell in records:
@@ -580,7 +585,8 @@ def historical_cohort_display(receipt, sqlite_bytes, *, settings, registry, edit
         pages = {page: discover_page_rows(document, page=page) for page in {cell["physical_page"] for cell in group}}
         for cell in group:
             enriched.append(_rechecked_cohort_cell(cell, editions.get(cell["source_capture_sha256"]),
-                                                   pages[cell["physical_page"]], document, projects[cell["project_id"]]))
+                                                   pages[cell["physical_page"]], document, projects[cell["project_id"]],
+                                                   statements))
     replayed = {"observations": enriched, "schema": COHORT_RECOVERY_SCHEMA}
     return tuple(historical_resource_reviews(replayed, editions, archived))
 

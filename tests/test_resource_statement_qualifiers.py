@@ -1,0 +1,160 @@
+"""Independent source-layout tests for resource statement qualification."""
+
+import unittest
+
+from au_ree_v3.documents import DocumentError, PDFDocument
+from au_ree_v3.resource_statement_qualifiers import (
+    bind_statement_qualifiers,
+    qualifier_display_context,
+    reported_cutoff_values,
+)
+from au_ree_v3.resource_table_binding import _line_span
+
+SHA = "d" * 64
+HEADER = "JORC classification          Tonnes (Mt)          Grade (ppm)"
+ROW = "Total(1)                             101                  840"
+CITATION = (
+    "The Example Mineral Resource is reported above a 325 ppm TREO-CeO2 "
+    "(TREO minus cerium oxide) cut-off grade, as shown in Table 3."
+)
+
+
+def replay(*pages, caption_page=1, first=1, last=None, row_page=1, row=3, reviewed=()):
+    pdf = PDFDocument(SHA, tuple("\n".join(page) for page in pages), "fixture")
+    lines = pdf.pages[caption_page - 1].splitlines()
+    caption = tuple(_line_span(lines, index, caption_page) for index in range(first, (last or first) + 1))
+    return bind_statement_qualifiers(
+        pdf, caption, physical_page=row_page, row_line=row, row_text=pdf.pages[row_page - 1].splitlines()[row - 1],
+        reviewed=reviewed,
+    )
+
+
+class StatementQualifierTests(unittest.TestCase):
+    def test_native_note_keeps_scope_and_modified_species(self):
+        report = replay((
+            "Table 1 Example Mineral Resource Estimate effective 17 November 2025",
+            HEADER, ROW, "Notes:",
+            "(1) Based on a cut-off grade of 300 ppm TREO−CeO₂, reported under JORC Code (2012).",
+            "(2) Grades are expressed on a wet mass basis for concentrate.",
+            "Table 2 Another Mineral Resource Estimate using a 600 ppm TREO cut-off",
+            HEADER, "Total(2)   20   620",
+        ))
+        roles = report["roles"]
+        self.assertEqual(report["source_sha256"], SHA)
+        self.assertEqual(roles["CUTOFF"]["value"], {
+            "kind": "GRADE", "amount": "300", "unit": "ppm", "analyte": "TREO−CeO2", "operator": "",
+        })
+        self.assertEqual(roles["CUTOFF"]["witnesses"][0]["locator"], "PDF page 1, line 5")
+        self.assertEqual(roles["REPORTING_STANDARD"]["value"]["standard"], "JORC_2012")
+        self.assertEqual(roles["ESTIMATE_EFFECTIVE_DATE"]["value"], {
+            "date": "2025-11-17", "precision": "DAY", "as_reported": "17 November 2025",
+        })
+        self.assertEqual(roles["GRADE_DENOMINATOR"]["status"], "UNBOUND")
+        # A witness attached to another table is outside this row's ownership.
+        self.assertNotIn("600", qualifier_display_context(report)["reported_cutoff"])
+
+    def test_numbered_row_note_cannot_leak_to_other_row(self):
+        alternate = "(2) The alternate Mineral Resource (Table 1) is reported at a cut-off grade of 900 ppm TREO."
+        report = replay((
+            "Table 1 Example Mineral Resource Estimate", HEADER, ROW, "Alternate(2)     120      999",
+            "Notes:", "(1) Based on a cut-off grade of 300 ppm TREO.",
+            alternate,
+        ), reviewed=({"role": "CUTOFF", "physical_page": 1, "quote": alternate},))
+        self.assertEqual(report["roles"]["CUTOFF"]["status"], "BOUND")
+        self.assertEqual(report["roles"]["CUTOFF"]["value"]["amount"], "300")
+
+    def test_detached_sensitivity_and_mass_are_not_grade_basis(self):
+        report = replay((
+            "Appendix 1. Example Mineral Resource Estimate", HEADER, ROW, "",
+            "Tonnages are dry metric tonnes.", "", "Sensitivity to cut-off grade is presented below.",
+            "Notes: Based on a cut-off grade of 500 ppm TREO.",
+            "Grades are expressed on a dry mass basis.",
+        ))
+        self.assertEqual(report["roles"]["TONNAGE_BASIS"]["value"]["basis"], "DRY_MASS")
+        for role in ("CUTOFF", "MATERIAL_BASIS", "GRADE_DENOMINATOR"):
+            self.assertEqual(report["roles"][role]["status"], "UNBOUND")
+
+    def test_multiple_linked_cutoffs_retain_both_alternatives(self):
+        report = replay((
+            "Table 1 Example Mineral Resource Estimate using a 500 ppm TREO cut-off",
+            HEADER, ROW, "Notes:", "(1) Based on a cut-off grade of 300 ppm TREO-CeO2.",
+        ))
+        conflict = report["roles"]["CUTOFF"]
+        self.assertEqual(conflict["status"], "CONFLICT")
+        self.assertIsNone(conflict["value"])
+        self.assertEqual([item["value"]["amount"] for item in conflict["alternatives"]], ["500", "300"])
+        self.assertEqual(qualifier_display_context(report), {"qualifier_conflicts": "CUTOFF"})
+
+    def test_reviewed_citation_requires_same_sentence_and_unique_target(self):
+        reviewed = ({"role": "CUTOFF", "physical_page": 1, "quote": CITATION},)
+        target = ("Table 3 Example Mineral Resource by composition", HEADER, ROW)
+        report = replay((CITATION,), target, caption_page=2, row_page=2, reviewed=reviewed)
+        self.assertEqual(report["roles"]["CUTOFF"]["value"]["operator"], ">")
+        self.assertEqual(report["roles"]["CUTOFF"]["witnesses"][0]["link_kind"], "EXPLICIT_TABLE_CITATION")
+        repeated = replay((CITATION,), target, target, caption_page=2, row_page=2, reviewed=reviewed)
+        self.assertEqual(repeated["roles"]["CUTOFF"]["status"], "UNBOUND")
+        parts = "The Mineral Resource is reported above a 325 ppm TREO cut-off grade. See Table 3."
+        disconnected = replay((parts,), target, caption_page=2, row_page=2,
+                              reviewed=({"role": "CUTOFF", "physical_page": 1, "quote": parts},))
+        self.assertEqual(disconnected["roles"]["CUTOFF"]["status"], "UNBOUND")
+
+    def test_competing_local_table_blocks_nearby_reused_number_citation(self):
+        repeated = ("Table 3 Ore Reserve", HEADER, ROW)
+        quote = {"role": "CUTOFF", "physical_page": 2, "quote": CITATION}
+        local = replay(repeated, (CITATION, "", "Table 3 Example Mineral Resource", HEADER, ROW),
+                       caption_page=2, first=3, row_page=2, row=5, reviewed=(quote,))
+        self.assertEqual(local["roles"]["CUTOFF"]["value"]["amount"], "325")
+        disconnected = replay(repeated, (
+            CITATION, "Table 4 Different scope", HEADER, ROW, "Table 3 Example Mineral Resource", HEADER, ROW,
+        ), caption_page=2, first=5, row_page=2, row=7, reviewed=(quote,))
+        self.assertEqual(disconnected["roles"]["CUTOFF"]["status"], "UNBOUND")
+
+    def test_previous_page_caption_requires_printed_continuation(self):
+        first_page = ("Table 1 Example Mineral Resource using a cut-off grade of 300 ppm TREO", HEADER)
+        second_page = ("Table 1 (continued)", HEADER, ROW)
+        result = replay(first_page, second_page, row_page=2)
+        self.assertEqual(result["roles"]["CUTOFF"]["witnesses"][0]["physical_page"], 1)
+        with self.assertRaisesRegex(DocumentError, "QUALIFIER_CONTINUATION_NOT_ESTABLISHED"):
+            replay(first_page, ("Table 2 (continued)", HEADER, ROW), row_page=2)
+
+    def test_source_caption_and_row_must_replay(self):
+        pdf = PDFDocument(SHA, ("Table 1 Example Mineral Resource\n" + HEADER + "\n" + ROW,), "fixture")
+        caption = (_line_span(tuple(pdf.pages[0].splitlines()), 1, 1),)
+        with self.assertRaisesRegex(DocumentError, "QUALIFIER_ROW_DOES_NOT_REPLAY"):
+            bind_statement_qualifiers(pdf, caption, physical_page=1, row_line=3, row_text="Total 120 800")
+
+    def test_reported_announcement_and_estimate_date_remain_separate(self):
+        report = replay((
+            "Table 11 Statement of Mineral Resources", "Announced 7 June 2017 – 1% TREO lower cut-off grade",
+            HEADER, ROW,
+        ), last=2, row=4)
+        self.assertEqual(report["roles"]["CUTOFF"]["value"]["amount"], "1")
+        self.assertEqual(report["roles"]["ESTIMATE_EFFECTIVE_DATE"]["status"], "UNBOUND")
+
+    def test_area_label_adjacency_preserves_estimate_day(self):
+        report = replay(("Table 8: Area 1Mineral Resource Statement as of 15 October 2025", HEADER, ROW))
+        self.assertEqual(report["roles"]["ESTIMATE_EFFECTIVE_DATE"]["value"]["date"], "2025-10-15")
+
+    def test_threshold_equality_disagreement_is_retained(self):
+        report = replay((
+            "Table 1 Mineral Resource Estimate, P2O5≥2.5%", HEADER, ROW.replace("(1)", ""),
+            "Notes:", "1. Mineral Resource is reported from all blocks, classified as either Indicated or Inferred, "
+            "where interpolated block grade is >2.5%P2O5",
+        ))
+        cutoff = report["roles"]["CUTOFF"]
+        self.assertEqual(cutoff["status"], "CONFLICT")
+        self.assertEqual({item["value"]["operator"] for item in cutoff["alternatives"]}, {">", "≥"})
+
+    def test_economic_cutoff_does_not_turn_into_grade_equivalence(self):
+        raw = "Block cut-off grade (cog) = US$30/t (~350ppm TREO-CeO2)"
+        self.assertEqual(reported_cutoff_values(raw), (
+            {"kind": "ECONOMIC", "amount": "30", "unit": "USD/t", "analyte": None, "operator": ""},
+        ))
+        self.assertEqual(reported_cutoff_values("reported above a 430-ppm NdPr cut-off")[0]["analyte"], "NdPr")
+        self.assertEqual(reported_cutoff_values("Mineral Resource Estimate, P2O5≥2.5%")[0]["operator"], "≥")
+        self.assertEqual(reported_cutoff_values("cut-off of 350 ppm TREO excluding cerium oxide"), ())
+        self.assertEqual(reported_cutoff_values("325 ppm TREO (TREO minus cerium oxide) cut-off"), ())
+
+
+if __name__ == "__main__":
+    unittest.main()
