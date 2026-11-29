@@ -10,7 +10,9 @@ from au_ree_v3.registry import load_profile
 from au_ree_v3.sources import require_source_expansion
 
 
-ATTRIBUTE_INPUTS = frozenset({"attribute_bindings", "attribute_milestones", "attribute_batches"})
+ATTRIBUTE_INPUTS = frozenset({
+    "attribute_bindings", "attribute_milestones", "attribute_batches", "attribute_deposit_classification",
+})
 
 
 def _encoded(document):

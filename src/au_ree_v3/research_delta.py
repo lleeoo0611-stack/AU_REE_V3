@@ -749,6 +749,7 @@ def compare_research_builds(
     release_root: Path | None = None, storage: ContentReplica | None = None,
     replay_runs: tuple[Path, ...] = (),
     decision_policy_transition: tuple[str, str] | None = None,
+    net_change_only: bool = False,
 ) -> dict:
     """Compare checked V3 builds and optionally audit exact archived cold-replay outputs."""
     baseline, current, out = (Path(directory).resolve() for directory in (baseline, current, out))
@@ -790,7 +791,8 @@ def compare_research_builds(
         release_receipt["decision_policy_transition"] = policy_change
 
     cells = _census_delta(initial, latest)
-    comparability = _comparability_delta(initial, latest, target_net_gain=None if policy_change else 10)
+    target_net_gain = None if policy_change or net_change_only else 10
+    comparability = _comparability_delta(initial, latest, target_net_gain=target_net_gain)
     panels = _cohort_and_mcda(initial, latest)
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):

@@ -159,6 +159,8 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("--store", type=Path, help="Content-addressed archive storage")
     compare.add_argument("--replay-run", type=Path, action="append", default=[])
     compare.add_argument("--decision-policy-transition", nargs=2, metavar=("BASELINE_SHA256", "CURRENT_SHA256"))
+    compare.add_argument("--net-change-only", action="store_true",
+                         help="Report measured comparative gain without the historical ten-key target")
     milestones = research_commands.add_parser("review-development", help="Verify exact-edition development events")
     for argument in ("profile", "manifest", "assets", "bindings", "out"):
         milestones.add_argument(f"--{argument}", type=Path, required=True)
@@ -386,6 +388,7 @@ def _run_research(args) -> dict:
             current_release_id=args.current_release_id, release_root=args.release_root,
             storage=ContentStore(args.store) if args.store else None, replay_runs=tuple(args.replay_run),
             decision_policy_transition=tuple(args.decision_policy_transition) if args.decision_policy_transition else None,
+            net_change_only=args.net_change_only,
         )
     if args.operation == "route-source-work":
         from .source_routing import route_source_work
