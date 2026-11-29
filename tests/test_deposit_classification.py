@@ -23,6 +23,7 @@ from au_ree_v3.sources import ContentStore
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTES = ROOT / "config/research_profiles/deposit_classification_v1.json"
+READBACK = ROOT / "docs/research/deposit_classification_verification_v1.json"
 BASELINE = "results/ree-project-census/coverage-locked-20261125"
 EXPECTED_TYPES = {
     "AU-176852ef1348ac10d154": ("HEAVY_MINERAL_SANDS", "CONFIRMED_DEPOSIT_TYPE"),
@@ -171,3 +172,11 @@ class DepositClassificationTests(unittest.TestCase):
                         "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a")
         self.assertEqual(yangibana["reason"], "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT")
         self.assertEqual(receipt["mcda_inputs_added"], 0)
+        locked = json.loads(READBACK.read_bytes())
+        self.assertEqual(locked["source_manifest_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(locked["input_sha256"], sha256(ROUTES.read_bytes()).hexdigest())
+        self.assertEqual(locked["method_sha256"], POLICY_SHA)
+        self.assertEqual({row["project_id"]: (row["reason"], [a["anchor_id"] for a in
+                          row.get("evidence", row.get("review_evidence", ()))]) for row in rows},
+                         {row["project_id"]: (row["difference_or_adoption_reason"],
+                          [a["anchor_id"] for a in row["original_anchors"]]) for row in locked["cases"]})

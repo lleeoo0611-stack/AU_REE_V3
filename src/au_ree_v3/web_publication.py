@@ -57,6 +57,7 @@ _URL_HEADING = "資料來源URL"
 _RESOURCE_REFERENCE_HEADING = "有TREO資源估計"
 _RESOURCE_MEASUREMENT_HEADINGS = {"礦石蘊藏量_Mt", "TREO品位_pct", "總TREO蘊藏量_kt"}
 _URL_QUERY_KEYS = {"announcementid", "asxcode", "documentid", "file", "headlineid", "id", "inline", "page", "pdf", "v", "version"}
+_PUBLIC_SOURCE_QUERY_EXCEPTIONS = {("www.igo.com.au", "platform", "ListPage")}
 _INTERNAL_PATH = re.compile(r"(?:file://|(?:^|[\s'\"])(?:/(?:tmp|workspace|home|root|mnt)/|[A-Za-z]:[\\/]))", re.I)
 _CREDENTIAL = re.compile(r"(?i)(?:bearer\s+[A-Za-z0-9._~+/=-]+|(?:api[_-]?key|secret|password|token)\s*[:=]\s*\S+)")
 _EVIDENCE_FIELDS = {
@@ -144,7 +145,8 @@ def _public_url(value) -> bool:
         if (parsed.scheme not in {"http", "https"} or not host or "." not in host or parsed.username is not None
                 or parsed.password is not None or (parsed.port is not None and parsed.port not in {80, 443})
                 or host.lower().endswith((".local", ".localhost", ".internal", ".example", ".test", ".invalid"))
-                or any(key.lower() not in _URL_QUERY_KEYS or not _safe_text(text)
+                or any(not _safe_text(text) or (key.lower() not in _URL_QUERY_KEYS
+                       and (host, key.lower(), text) not in _PUBLIC_SOURCE_QUERY_EXCEPTIONS)
                        for key, text in parse_qsl(parsed.query, keep_blank_values=True))):
             return False
         try:

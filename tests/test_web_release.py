@@ -20,6 +20,14 @@ def _digest(payload):
 
 
 class WebReleaseTests(unittest.TestCase):
+    def test_public_issuer_pdf_keeps_the_verified_presentation_query(self):
+        url = ("https://www.igo.com.au/site/pdf/861fc73d-91d3-4eb3-8f3b-c6da2b4ad8eb/"
+               "FY24-Exploration-Results-Update.pdf?Platform=ListPage")
+        self.assertTrue(web_publication._public_url(url))
+        self.assertFalse(web_publication._public_url(url.replace("ListPage", "DifferentPage")))
+        self.assertFalse(web_publication._public_url(url.replace("www.igo.com.au", "other.com.au")))
+        self.assertFalse(web_publication._public_url(url + "&session=123"))
+
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
