@@ -248,6 +248,49 @@ def _component_reason(target, official, rows, build):
     return "REGISTERED_FORMULA_LACKS_GOVERNED_COMPONENT_INPUTS"
 
 
+def _composition_path(target, official, rows, quantities, cell, build):
+    """Report the exact first remaining operand against the new released rule."""
+    from . import census_composition_formulas as formulas
+
+    if build.receipt.get(formulas.RECEIPT_PIN) != formulas.REGISTRY_SHA256:
+        return None
+    rule = formulas.historical_recipe(target)
+    if rule is None:
+        return None
+    required = formulas.required_candidate_operands(rule, target["column_id"])
+    proofs = {}
+    for identity, row in rows.items():
+        hit = set()
+        for quantity in quantities[identity]:
+            variable = quantity.variable
+            chemistry = formulas.INPUT_CHEMISTRY.get(variable)
+            if chemistry and _role_units(quantity, variable, chemistry):
+                hit.update(("any_disclosed_oxide", variable) if variable in formulas.OXIDES else (variable,))
+            elif variable in {"ore_mt", "grade", "contained_treo_kt"}:
+                try:
+                    exact_unit_exponent(quantity.unit, "ppm" if variable == "grade" else "Mt")
+                except ValueError:
+                    continue
+                if variable == "ore_mt" or quantity.chemical_basis == "TREO":
+                    hit.add(variable)
+            elif variable in {"ndpr_ppm", "reported_resource_ndpr_ppm"} and _role_units(quantity, variable, "NdPr_OXIDES"):
+                hit.add("reported_ndpr_ppm")
+        proofs[identity] = {"source_sha256": row["source_sha256"], "row_locator": row["row_locator"],
+                            "missing_roles": sorted(set(required) - hit)}
+    same_edition = any(cell["source_sha256"] == row["source_sha256"] for row in rows.values())
+    if (official and same_edition and official["origin"] == "FORMAL_DERIVED"
+            and official["formula_registry_sha256"] == formulas.REGISTRY_SHA256):
+        reason = "EXISTING_VERIFIED_FORMAL_COMPOSITION_FORMULA"
+    elif rule.unit == "boolean" and same_edition and cell["value_origin"] == "EVIDENCE_REFERENCE":
+        reason = "EXISTING_GOVERNED_TYPED_OXIDE_DISCLOSURE"
+    else:
+        reason = ("MISSING_REGISTERED_COMPOSITION_FORMULA_OPERANDS"
+                  if all(proof["missing_roles"] for proof in proofs.values()) else
+                  "REGISTERED_COMPOSITION_FORMULA_LACKS_FORMAL_SCOPE_OR_INPUTS")
+    return {"recipe_id": rule.id, "registry_sha256": formulas.REGISTRY_SHA256, "reason": reason,
+            "required_operands": list(required), "attempts": proofs}
+
+
 def _assess(target, build, rows, quantities, positions):
     project, column = target["project_id"], target["column"]
     cell = build.census[project, column]
@@ -272,11 +315,16 @@ def _assess(target, build, rows, quantities, positions):
         reason = "REQUIRES_CONTEXT_OR_DISCLOSURE_PROOF"
     else:
         raise ValueError("Unknown numeric route use")
+    diagnostic = _composition_path(target, official, {statement: rows[statement] for statement in identity},
+                                   row_quantities, cell, build)
+    if diagnostic is not None and reason != "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION":
+        reason = diagnostic["reason"]
     return {
         "project_id": project, "column": column, "column_id": target["column_id"], "kind": target["kind"],
         "historical_method": target["historical_method"], "reason": reason, "existing_formal": official,
         "existing_census_origin": cell["value_origin"], "direct_original_quantities": direct, "formula_paths": paths,
         "source_rows": {statement: _statement_summary(rows[statement]) for statement in identity},
+        **({"composition_formula": diagnostic} if diagnostic is not None else {}),
     }
 
 

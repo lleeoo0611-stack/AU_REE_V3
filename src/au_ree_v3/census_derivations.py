@@ -3,6 +3,7 @@
 from decimal import Decimal
 import json
 
+from . import census_composition_formulas as composition_formulas
 from . import component_derivations as components
 from .census import COLUMNS
 from .contracts import ContractViolation, DerivedValue, canonical_json
@@ -16,6 +17,7 @@ CONTAINED_COLUMN = COLUMNS["contained_treo_kt"]
 REPORTED_MREO_COLUMN = "磁鐵稀土氧化物蘊藏量_kt"
 DERIVED_COLUMN_FOR_VARIABLE = {
     "contained_treo_kt": CONTAINED_COLUMN, "mreo_kt": REPORTED_MREO_COLUMN, **components.COLUMNS,
+    **composition_formulas.COLUMNS,
 }
 COMPONENT_COLUMN_FOR_VARIABLE = {column: variable for variable, column in components.COLUMNS.items()}
 FORMULA_INPUT_COLUMNS = {
@@ -26,11 +28,14 @@ FORMULA_INPUT_COLUMNS = {
 }
 FORMULA_INPUT_CHEMISTRY = {
     COLUMNS["ore_mt"]: "TREO", COLUMNS["grade"]: "TREO", "mreo_ppm": "PrNdDyTb_REO",
-    **{f"{species.lower()}_ppm": species for species in components.TOKENS if species not in components.HELD},
+    **composition_formulas.INPUT_CHEMISTRY,
+    "ndpr_ppm": "NdPr_OXIDES", "reported_resource_ndpr_ppm": "NdPr_OXIDES",
 }
 
 
 def registered_projection_formula(column, formula_id):
+    if formula := composition_formulas.registered_formula(column, formula_id):
+        return formula, composition_formulas.REGISTRY_SHA256
     if column == CONTAINED_COLUMN:
         formula = registered_formula(formula_id)
         return ({"expression": formula.expression, "sha256": formula.sha256} if formula else None), FORMULA_REGISTRY_SHA256
@@ -63,7 +68,8 @@ def governed_derived_projection(store, release, inputs):
     """Use exact release-approved values and retain the proof in the Census receipt."""
     selected = {row.raw.raw_record_id: row for row in inputs}
     cells, proofs = {}, []
-    for record in (*checked_census_derivations(store, release), *checked_census_oxide_derivations(store, release)):
+    for record in (*checked_census_derivations(store, release), *checked_census_oxide_derivations(store, release),
+                   *composition_formulas.checked_derivations(store, release)):
         assessment = record.assessment
         grade = selected[record.input_observation_ids[-1]]
         trace, anchor = grade.temporal_trace, grade.anchor
@@ -146,9 +152,11 @@ def verify_census_derivation(cell, document, selected, ledger, release_id, *, co
     """Check the archived candidate using the formula registry and the direct evidence ledger."""
     record = DerivedValue.from_dict(document)
     proof = record.assessment
-    component = cell["column"] in COMPONENT_COLUMN_FOR_VARIABLE
-    oxide = component or cell["column"] == REPORTED_MREO_COLUMN
-    verify = (components.verify_assessment if component else
+    composition_formula = proof["schema_version"] == composition_formulas.ASSESSMENT_SCHEMA
+    component = cell["column"] in COMPONENT_COLUMN_FOR_VARIABLE and not composition_formula
+    oxide = composition_formula or component or cell["column"] == REPORTED_MREO_COLUMN
+    verify = (composition_formulas.verify_assessment if composition_formula else
+              components.verify_assessment if component else
               verify_oxide_derivation_assessment if oxide else verify_derivation_assessment)
     if not verify(proof):
         raise ValueError("Census formula, precision or derivation assessment fingerprint differs")
