@@ -7,7 +7,7 @@ import re
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER, OXIDE_VARIABLES, exact_value, half_width
-from .resource_extraction import ResourceCell, ResourceStatement
+from .resource_measurements import ResourceCell, ResourceStatement
 
 _COLUMNS = (
     "La2O3", "CeO2", "Pr6O11", "Nd2O3", "Sm2O3", "Eu2O3", "Gd2O3", "Tb4O7",

@@ -10,7 +10,7 @@ from .normalization import reported_interval
 from .observations import CATEGORY
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, RESOURCE_RULE
 from .resource_context import BoundStatement, Measurement
-from .resource_extraction import ResourceCell, ResourceStatement
+from .resource_measurements import ResourceCell, ResourceStatement
 from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY
 
 _CENSUS_FIELDS = frozenset(("ore_mt", "grade"))
