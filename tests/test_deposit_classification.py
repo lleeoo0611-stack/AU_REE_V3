@@ -66,7 +66,7 @@ def historical_comparison(repository):
     }
     scope = {row["project_id"] for row in config["cases"]}
     traces = {(r["project_id"], r["column"]): r for r in rows(f"{BASELINE}/field_provenance.csv")
-              if r["project_id"] in scope and r["column"] in {"礦床型態", "礦石蘊藏量_Mt"}}
+              if r["project_id"] in scope and r["column"] in {"礦床型態", "礦床型態代碼", "礦石蘊藏量_Mt"}}
     cells = {r["專案ID"]: r for r in rows(f"{BASELINE}/REE project census.csv") if r["專案ID"] in scope}
     if set(cells) != scope:
         raise AssertionError("Archived 27 D6 Census cell inventory differs")
@@ -95,7 +95,8 @@ def historical_comparison(repository):
         old = replayed[0] if replayed else None
         expected = (old[1], old[4], json.loads(old[5])["qualifier"]) if old else None
         result.append({"project_id": project, "historical_code": row["礦床型態代碼"],
-                       "historical_method": old[4] if old else None, "replayed": expected, "ported": port})
+                       "historical_cell_method": trace.get((project, "礦床型態代碼"), {}).get("method"),
+                       "replayed": expected, "ported": port})
     return result
 
 
@@ -143,6 +144,7 @@ class DepositClassificationTests(unittest.TestCase):
         raw = Path(os.environ["AU_REE_D6_SOURCE_MANIFEST"]).read_bytes()
         manifest, assets = json.loads(raw), Path(os.environ["AU_REE_D6_CAS"])
         source = verify_source_manifest(settings, manifest, registry, ContentStore(assets))
+        self.assertEqual(source["status"], "PASS")
         cells, receipt = review_attributes(settings, registry, manifest, sha256(raw).hexdigest(), source, assets, "1" * 64)
         rows = [row for row in receipt["cases"] if row.get("adapter") == ADAPTER]
         self.assertEqual(len(rows), 27)
@@ -161,7 +163,11 @@ class DepositClassificationTests(unittest.TestCase):
         captures = set(source["verified_capture_sha256"])
         editions = {e["receipt_sha256"]: e for e in manifest["editions"] if e["receipt_sha256"] in captures}
         descriptions = deposit_description_reviews({"attribute_assessments": receipt}, editions)
+        self.assertEqual(len(descriptions), 22)
         self.assertTrue(all(_evidence(row, review=True) for row in descriptions))
         self.assertEqual(sum(row["data_role"] == SPECULATIVE_ROLE for row in descriptions), 12)
         self.assertTrue(all(row["project_id"] not in actual for row in descriptions))
+        yangibana = next(row for row in descriptions if row["source_sha256"] ==
+                        "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a")
+        self.assertEqual(yangibana["reason"], "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT")
         self.assertEqual(receipt["mcda_inputs_added"], 0)

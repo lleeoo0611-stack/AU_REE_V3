@@ -13,7 +13,7 @@
     },
     "attribute_deposit_classification": {
       "path": "deposit_classification_v1.json",
-      "sha256": "25b983650799bdb351d9352c87aa7efca56c262774c02d4433116952bf38ac84"
+      "sha256": "37a8d87dc116be560df9e7acab351ae34eb44feca8c5bcbb5b92f2bb43cff858"
     },
     "attribute_milestones": {
       "path": "development_milestone_bindings_v5.json",

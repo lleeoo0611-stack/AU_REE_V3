@@ -71,10 +71,15 @@ def _capture_with_publication(url, response, project_ids, issuer, edition_record
     event, edition = _capture(seed, response, cas, profile, prior, by_sha)
     if not edition:
         return event, None
+    if edition["same_url_predecessor_sha256"]:
+        return {**event, "publication_review_reason": "SAME_URL_DIFFERENT_SOURCE_EDITION"}, None
     record = {"schema": PUBLICATION_SCHEMA, "source_sha256": edition["sha256"], "capture_sha256": edition["receipt_sha256"],
               **edition_record}
     reference = cas.put((canonical_json(record) + "\n").encode())
-    proof = verify_publisher_edition(record, receipt=event, edition=edition, timezone=profile.timezone, reference_sha=reference)
+    try:
+        proof = verify_publisher_edition(record, receipt=event, edition=edition, timezone=profile.timezone, reference_sha=reference)
+    except ValueError:
+        return {**event, "publication_review_reason": "PUBLISHER_EDITION_LINK_UNCONFIRMED"}, None
     edition["temporal_evidence"].append(asdict(proof))
     proofs = validate_edition_proofs(cas, edition, profile.timezone)
     temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=profile.research_cutoff.isoformat(),
@@ -133,7 +138,7 @@ def _current_group(code, projects, profile, folder, targets, cas, prior, by_sha)
         key = project.project_id
         reason, confirmed = assessments.get(key, (report["lookup_status"], ()))
         if confirmed and edition is None:
-            reason = "PUBLIC_DATE_UNPROVEN"
+            reason = (event or {}).get("publication_review_reason", "PUBLIC_DATE_UNPROVEN")
         cases.append({"project_id": key, "code": code, "targets": targets[key],
                       "capture_sha256": edition["receipt_sha256"] if edition and key in edition["project_ids"] else None,
                       "lookup_status": reason, "assessed_kinds": confirmed})
@@ -174,6 +179,14 @@ def main():
     manifest = json.loads(base)
     cas = ContentStore(args.store)
     prior = cas.prior_captures()
+    remembered = {capture for records in prior.values() for capture, _ in records}
+    for row in manifest["events"]:
+        capture = row.get("receipt_sha256")
+        if row["status"] == "PUBLIC_CAPTURED" and capture not in remembered:
+            immutable = json.loads(cas.read(capture))
+            if immutable != {key: value for key, value in row.items() if key != "receipt_sha256"}:
+                raise ValueError("Frozen source event differs from its readable capture receipt")
+            prior[row["requested_url"]].append((capture, immutable))
     by_sha = defaultdict(list)
     for captures in prior.values():
         for capture in captures:
