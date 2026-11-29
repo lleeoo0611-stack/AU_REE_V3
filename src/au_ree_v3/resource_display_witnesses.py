@@ -4,9 +4,9 @@ from collections import defaultdict
 from math import isfinite
 import re
 
-from .census_resource_display import _original_phrase, _scope_phrase
 from .observations import NUMBER, digest, exact_value
-from .table_geometry import _mupdf_fragments, _word_in
+from .resource_statement_text import original_resource_quote, registered_resource_scope
+from .table_geometry import mupdf_words, word_center_within
 
 RULE = "positioned-resource-display-witness-v1"
 _TOKEN = re.compile(NUMBER)
@@ -38,7 +38,7 @@ def _box(page, spec):
 
 
 def _literal(words, rect):
-    selected = sorted((word for word in words if _word_in(word, rect)), key=lambda word: (word.bbox[1], word.bbox[0]))
+    selected = sorted((word for word in words if word_center_within(word, rect)), key=lambda word: (word.bbox[1], word.bbox[0]))
     return " ".join(word.text for word in selected)
 
 
@@ -56,11 +56,11 @@ def _verify_marker(words, marker, rect, name):
 
 def _proof(pdf, case, project):
     scope = case["scope"]
-    original = _original_phrase(pdf, scope["page"], scope["text"])
+    original = original_resource_quote(pdf, scope["page"], scope["text"])
     if original is None:
         raise ValueError("Reviewed resource scope must occur uniquely in the original")
     scope_anchor = {"physical_page": original.page, "locator": original.locator, "text": original.text}
-    if _scope_phrase({"caption_anchors": [scope_anchor]}, project) is None:
+    if registered_resource_scope({"caption_anchors": [scope_anchor]}, project) is None:
         raise ValueError("Reviewed resource scope does not name the registered Project")
     matches = tuple(_STATEMENT.finditer(original.text)) if case.get("cite_tables") else ()
     if case.get("cite_tables") and (len(matches) != 1 or scope["page"] in {c["physical_page"] for c in case["cells"]}):
@@ -145,7 +145,7 @@ def positioned_resource_records(cases, *, editions, projects, content, cache):
                 for field in case["cells"]:
                     page = field["physical_page"]
                     if page not in words:
-                        words[page] = tuple(_mupdf_fragments(document[page - 1]))
+                        words[page] = tuple(mupdf_words(document[page - 1]))
                     role, unit, chemistry, anchors = _cell_anchors(document[page - 1], words[page], field,
                                                                    scope, statement, page)
                     context = {

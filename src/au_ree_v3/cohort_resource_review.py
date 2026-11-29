@@ -5,7 +5,7 @@ import re
 
 from .development import calendar_precedes
 from .native_table_discovery import discover_page_rows
-from .resource_extraction import _category_from_original
+from .resource_extraction import reported_resource_category
 from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY
 from .resource_selection import primary_treo_cutoff_issue, resource_category_issue
 
@@ -50,7 +50,7 @@ def replay_total_category(document, row, caption, *, r1_v2=False):
         proof.append(_proof(page, line, text, source))
     if not preceding or len(set(value.split()[0] for value in preceding)) != len(preceding):
         return _check("BLOCKED", "UNIQUE_TOTAL_RESOURCE_CLASS_ROWS_REQUIRED", [])
-    category = _category_from_original(label, reversed(preceding), ())
+    category = reported_resource_category(label, reversed(preceding), ())
     witnesses = [*reversed(proof), _proof(page, target, lines[target - 1], source)]
     if category is None:
         return _check("BLOCKED", "TOTAL_RESOURCE_CATEGORY_UNRESOLVED", witnesses)

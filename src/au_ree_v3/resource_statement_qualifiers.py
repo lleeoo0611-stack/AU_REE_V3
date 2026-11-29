@@ -9,18 +9,9 @@ import unicodedata
 
 from .documents import DocumentError, PDFDocument
 from .observations import NUMBER
-from .resource_extraction import (
-    _CUTOFF_AFTER,
-    _CUTOFF_ANALYTE,
-    _CUTOFF_BEFORE,
-    _CUTOFF_CONTINUATION,
-    _CUTOFF_LITERAL,
-    _CUTOFF_TERM,
-    _JORC_2012,
-    _NUMBERED_NOTE,
-    _ROW_NOTE,
-    _chemical_species,
-    _cutoff_note_groups,
+from .resource_statement_text import (
+    CUTOFF_ANALYTE, CUTOFF_LITERAL, CUTOFF_TERM, cutoff_analyte_continues, cutoff_note_groups,
+    explicit_cutoff_literals, has_jorc_2012_statement, numbered_table_note, reported_treo_species, row_note_marker,
 )
 from .resource_table_binding import Span
 
@@ -58,26 +49,26 @@ _GRADE_DENOMINATOR = {
 }
 _OPERATOR = re.compile(r"(?:[<>]=?|[≥≤])\s*$")
 _ABOVE_BELOW = re.compile(r"\b(?P<op>above|below)\s+(?:an?\s+)?$", re.I)
-_CUTOFF_IS = re.compile(rf"\b{_CUTOFF_TERM}\s+is\s+{_CUTOFF_LITERAL}", re.I)
+_CUTOFF_IS = re.compile(rf"\b{CUTOFF_TERM}\s+is\s+{CUTOFF_LITERAL}", re.I)
 _CUTOFF_AFTER_DEFINITION = re.compile(
-    rf"{_CUTOFF_LITERAL}\s*\((?:TREO|total rare earth oxides?)\s+(?:minus|excluding|less)\s+cerium oxide\)"
-    rf"\s+(?:(?:lower|upper)\s+)?{_CUTOFF_TERM}", re.I,
+    rf"{CUTOFF_LITERAL}\s*\((?:TREO|total rare earth oxides?)\s+(?:minus|excluding|less)\s+cerium oxide\)"
+    rf"\s+(?:(?:lower|upper)\s+)?{CUTOFF_TERM}", re.I,
 )
 _TREO_MINUS_CERIUM = re.compile(r"^TREO\s*[-−–]\s*Ce(?:O2)?$", re.I)
 _CUTOFF_COMPARATOR = re.compile(
-    rf"\bMineral Resource Estimate\s*[,;:]\s*(?P<analyte>{_CUTOFF_ANALYTE})\s*"
+    rf"\bMineral Resource Estimate\s*[,;:]\s*(?P<analyte>{CUTOFF_ANALYTE})\s*"
     rf"(?P<operator>[<>]=?|[≥≤])\s*(?P<amount>{NUMBER})\s*(?P<unit>ppm\b|%)", re.I,
 )
 _RESOURCE_BLOCK_THRESHOLD = re.compile(
     rf"\bMineral Resource\s+(?:is\s+)?reported\s+from\s+all\s+blocks[^.!?]{{0,130}}?"
     rf"\bwhere\s+(?:interpolated\s+)?block\s+grade\s+is\s*"
-    rf"(?P<operator>[<>]=?|[≥≤])\s*(?P<amount>{NUMBER})\s*(?P<unit>ppm\b|%)\s*(?P<analyte>{_CUTOFF_ANALYTE})",
+    rf"(?P<operator>[<>]=?|[≥≤])\s*(?P<amount>{NUMBER})\s*(?P<unit>ppm\b|%)\s*(?P<analyte>{CUTOFF_ANALYTE})",
     re.I,
 )
 _ECONOMIC_LITERAL = r"(?P<currency>US\$|A\$|AUD\s*|USD\s*)\s*(?P<amount>\d+(?:\.\d+)?)\s*/\s*(?:tonnes?\b|t\b)"
 _ECONOMIC = (
-    re.compile(rf"\b(?:{_CUTOFF_TERM})(?:\s*\(cog\))?\s*(?:of|at|=|:)?\s*{_ECONOMIC_LITERAL}", re.I),
-    re.compile(rf"{_ECONOMIC_LITERAL}\s+(?:cog\b|{_CUTOFF_TERM})", re.I),
+    re.compile(rf"\b(?:{CUTOFF_TERM})(?:\s*\(cog\))?\s*(?:of|at|=|:)?\s*{_ECONOMIC_LITERAL}", re.I),
+    re.compile(rf"{_ECONOMIC_LITERAL}\s+(?:cog\b|{CUTOFF_TERM})", re.I),
 )
 _ROLES = (
     "CUTOFF", "ESTIMATE_EFFECTIVE_DATE", "REPORTING_STANDARD", "MATERIAL_BASIS",
@@ -132,21 +123,18 @@ def reported_cutoff_values(text: str) -> tuple[dict, ...]:
     searchable = re.sub(r"(?<=\d)[-−–](?=ppm\b)", " ", literal, flags=re.I)
     searchable = re.sub(r"[<>]=?|[≥≤]", lambda match: " " * len(match[0]), searchable)
     values = []
-    for pattern in (_CUTOFF_BEFORE, _CUTOFF_AFTER, _CUTOFF_IS, _CUTOFF_AFTER_DEFINITION):
-        for match in pattern.finditer(searchable):
-            if pattern is _CUTOFF_AFTER_DEFINITION and not _TREO_MINUS_CERIUM.fullmatch(match["analyte"]):
-                continue
-            if _CUTOFF_CONTINUATION.match(searchable, match.end("analyte")):
-                continue
-            prefix = literal[max(0, match.start("amount") - 5):match.start("amount")]
-            if prefix.endswith(("−", "–", "-")) or prefix.rstrip().endswith(("~", "≈")):
-                continue
-            values.append({"kind": "GRADE", "amount": match["amount"], "unit": match["unit"].lower(),
-                           "analyte": literal[match.start("analyte"):match.end("analyte")],
-                           "operator": _cutoff_operator(literal, match.start("amount"))})
+    for pattern, match in explicit_cutoff_literals(searchable, (_CUTOFF_IS, _CUTOFF_AFTER_DEFINITION)):
+        if pattern is _CUTOFF_AFTER_DEFINITION and not _TREO_MINUS_CERIUM.fullmatch(match["analyte"]):
+            continue
+        prefix = literal[max(0, match.start("amount") - 5):match.start("amount")]
+        if prefix.endswith(("−", "–", "-")) or prefix.rstrip().endswith(("~", "≈")):
+            continue
+        values.append({"kind": "GRADE", "amount": match["amount"], "unit": match["unit"].lower(),
+                       "analyte": literal[match.start("analyte"):match.end("analyte")],
+                       "operator": _cutoff_operator(literal, match.start("amount"))})
     for grammar in (_CUTOFF_COMPARATOR, _RESOURCE_BLOCK_THRESHOLD):
         for match in grammar.finditer(literal):
-            if not _CUTOFF_CONTINUATION.match(literal, match.end("analyte")):
+            if not cutoff_analyte_continues(literal, match.end("analyte")):
                 values.append({"kind": "GRADE", "amount": match["amount"], "unit": match["unit"].lower(),
                                "analyte": match["analyte"], "operator": match["operator"]})
     for pattern in _ECONOMIC:
@@ -194,14 +182,14 @@ def _role_values(role, quote):
     if role == "ESTIMATE_EFFECTIVE_DATE":
         return _estimate_dates(text)
     if role == "REPORTING_STANDARD":
-        return ({"standard": "JORC_2012"},) if _JORC_2012.search(text) else ()
+        return ({"standard": "JORC_2012"},) if has_jorc_2012_statement(text) else ()
     if role == "TONNAGE_BASIS":
         return ({"basis": "DRY_MASS"},) if _DRY_TONNAGE.search(text) else ()
     if role == "CHEMICAL_SPECIES":
         # An individual native note can also define NdPr and other sums after the TREO definition.
         definition = re.sub(r"^\s*(?:\(\d+\)|\d+[.)])\s+", "", quote)
         definition = re.split(r"\.\s|\n\s*\w+\s*=", definition, maxsplit=1)[0]
-        members = _chemical_species((_flat(definition),))
+        members = reported_treo_species((_flat(definition),))
         return ({"analyte": "TREO", "members": list(members)},) if members else ()
     patterns = _MATERIAL if role == "MATERIAL_BASIS" else _GRADE_DENOMINATOR
     return ({"basis": key} for key, pattern in patterns.items() if pattern.search(text))
@@ -225,8 +213,7 @@ def _anchor_line(document, span):
 
 def _row_note(line):
     row_label = re.split(r"\s{2,}", line.strip(), maxsplit=1)[0]
-    match = _ROW_NOTE.search(row_label)
-    return next((part for part in match.groups() if part is not None), None) if match else None
+    return row_note_marker(row_label)
 
 
 def _layout(document, caption, physical_page, row_line, row_text):
@@ -269,12 +256,12 @@ def _local_witnesses(caption, page, page_lines, start, header_end, end, row_line
     used_markers = {_row_note(text) for text in table_lines[header_length:first_note]} - {None}
     # Numeric footnote labels may be separated from prose by Poppler column padding.
     note_layout = (*table_lines[:first_note], *(_SPACED_NOTE.sub(r"\1.", text) for text in table_lines[first_note:]))
-    for begin, stop in _cutoff_note_groups(note_layout, range(header_length), None):
+    for begin, stop in cutoff_note_groups(note_layout, header_length, None):
         quote = "\n".join(table_lines[begin:stop])
-        note = _NUMBERED_NOTE.match(note_layout[begin])
-        note_marker = next((part for part in note.groups() if part is not None), None) if note else None
+        note = numbered_table_note(note_layout[begin])
+        note_marker = note[0] if note else None
         if (note_marker and note_marker != marker and (marker or note_marker in used_markers)
-                and not _TABLE_WIDE_NOTE.match(note_layout[begin][note.end() - 1:])):
+                and not _TABLE_WIDE_NOTE.match(note_layout[begin][note[1] - 1:])):
             continue
         if start + begin > row_line:
             yield _Witness(page, start + begin, start + stop - 1, quote, "TABLE_NOTE")

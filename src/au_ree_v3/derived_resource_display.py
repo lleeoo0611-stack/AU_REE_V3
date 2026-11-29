@@ -7,7 +7,7 @@ from .comparability import TOTAL_REO_15
 from .derivations import FORMULA_REGISTRY_SHA256, registered_formula
 from .development import bind_native_quote, reported_calendar_date
 from .observations import digest, exact_value
-from .resource_extraction import _chemical_species
+from .resource_statement_text import reported_treo_species
 from .resource_statement_qualifiers import qualifier_display_context
 
 RULE = "derived-contained-treo-preview-v1"
@@ -78,7 +78,7 @@ def _original_context(spec, statement, edition, document):
             or not section.quote.startswith("Section 3 Estimation and Reporting of Mineral Resources")
             or not _DRY_TONNAGE.fullmatch(dry.quote) or not dry_line.lstrip().startswith("Moisture ")
             or not all(_JORC_CONTINUATION.search(document.pages[page - 1]) for page in range(section.page, dry.page + 1))
-            or set(_chemical_species((chemistry.quote,))) != set(TOTAL_REO_15)
+            or set(reported_treo_species((chemistry.quote,))) != set(TOTAL_REO_15)
             or (edition["publication_date"] is not None and edition["publication_date"] != published)):
         raise ValueError("Candidate derivation original date, dry resource basis or TREO composition did not replay")
     return published, {

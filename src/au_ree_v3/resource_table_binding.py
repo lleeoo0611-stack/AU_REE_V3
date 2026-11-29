@@ -153,7 +153,33 @@ class CellBinding:
         }
 
 
-def _plain(text: str) -> str:
+def is_numbered_table_caption(text: str) -> bool:
+    """Match the printed numbering convention used by tables and figures."""
+    return bool(_CAPTION.match(text))
+
+
+def is_reviewed_resource_heading(text: str) -> bool:
+    """Recognize the exact unnumbered Mineral Resource Estimate heading."""
+    return bool(_REVIEWED_RESOURCE_HEADING.fullmatch(text))
+
+
+def candidate_number_match(text: str) -> re.Match | None:
+    """Match one original numeric cell and its optional unit or footnote suffix."""
+    return _CANDIDATE_VALUE.fullmatch(text)
+
+
+def has_non_resource_material_header(text: str) -> bool:
+    """Identify printed denominator or material labels outside the ore basis."""
+    return any(pattern.search(text) for pattern in (_NON_ORE_DENOMINATOR, _INCOMPATIBLE_PARENT, _NON_ORE_HEADER))
+
+
+def has_held_resource_header(text: str) -> bool:
+    """Identify physical quantity headers that require a separate evidence route."""
+    return any(pattern.search(text) for pattern, _ in _PHYSICAL_HOLDS)
+
+
+def normalize_table_label(text: str) -> str:
+    """Normalize PDF compatibility characters and padding for lexical table matching."""
     return " ".join(unicodedata.normalize("NFKC", text).split())
 
 
@@ -161,18 +187,21 @@ def _lines(document: PDFDocument, page: int) -> tuple[str, ...]:
     return tuple(document.locate(page).text.splitlines())
 
 
-def _spans(line: str, page: int, index: int) -> tuple[Span, ...]:
+def layout_line_spans(line: str, page: int, index: int) -> tuple[Span, ...]:
+    """Split a layout line on column padding while keeping original source coordinates."""
     return tuple(Span(page, index, match.start() + 1, match.end(), match[0]) for match in _CELL.finditer(line))
 
 
-def _line_span(lines: tuple[str, ...], index: int, page: int) -> Span:
+def original_line_span(lines: tuple[str, ...], index: int, page: int) -> Span:
+    """Return the exact non-blank span for a one-based physical source line."""
     if type(index) is not int or not 1 <= index <= len(lines) or not lines[index - 1].strip():
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ORIGINAL_LINE_UNAVAILABLE")
     raw = lines[index - 1]
     return Span(page, index, len(raw) - len(raw.lstrip()) + 1, len(raw.rstrip()), raw.strip())
 
 
-def _overlap(first: Span, second: Span) -> bool:
+def column_spans_overlap(first: Span, second: Span) -> bool:
+    """Check whether two inclusive physical column ranges intersect."""
     return max(first.start_column, second.start_column) <= min(first.end_column, second.end_column)
 
 
@@ -182,14 +211,15 @@ def _contains(outer: Span, inner: Span) -> bool:
 
 def _units(label: str) -> set[str]:
     units = set()
-    for match in _UNIT.finditer(_plain(label)):
+    for match in _UNIT.finditer(normalize_table_label(label)):
         text = re.sub(r"\s*/\s*", "/", match[0].casefold())
         units.add("kt" if re.fullmatch(r"[‘’']?\s*000\s+tonnes?", text) else _UNITS[text])
     return units
 
 
-def _unit_label(label: str) -> str | None:
-    text = _plain(label)
+def printed_unit(label: str) -> str | None:
+    """Read a unique printed unit or explicit scale from a table header."""
+    text = normalize_table_label(label)
     parenthetical = re.search(r"\(([^()]*)\)\s*$", text)
     if parenthetical and len(units := _units(parenthetical[1])) == 1:
         return next(iter(units))
@@ -200,19 +230,20 @@ def _unit_label(label: str) -> str | None:
 
 
 def _scale_tier(text):
-    text = _plain(text).strip("()[] ").casefold()
+    text = normalize_table_label(text).strip("()[] ").casefold()
     if not _WEIGHT_TIER.fullmatch(text):
         return None
     return {"billion": "Bt", "million": "Mt", "thousand": "kt"}.get(text.rstrip("s"), "kt")
 
 
-def _candidate_header_unit(label):
-    match = _SCALED_TONNES.search(_plain(label))
-    return (_scale_tier(match[1]) if match else _scale_tier(label)) or _unit_label(label)
+def candidate_header_unit(label):
+    """Read a candidate column unit including explicit scaled-tonnage labels."""
+    match = _SCALED_TONNES.search(normalize_table_label(label))
+    return (_scale_tier(match[1]) if match else _scale_tier(label)) or printed_unit(label)
 
 
 def _role(label: str, unit: str) -> tuple[str, str | None] | None:
-    label = _plain(label)
+    label = normalize_table_label(label)
     treo = bool(_TREO.search(label))
     species = {_OXIDES[item[0].upper()] for item in _OXIDE.finditer(label)}
     aggregate = re.search(r"\b(?:MREO|HREO|LREO|NdPr)\b", label, re.I)
@@ -234,11 +265,12 @@ def _role(label: str, unit: str) -> tuple[str, str | None] | None:
 
 
 def _numbers(line: str, page: int, index: int) -> tuple[Span, ...]:
-    return tuple(span for span in _spans(line, page, index) if _VALUE.fullmatch(span.text))
+    return tuple(span for span in layout_line_spans(line, page, index) if _VALUE.fullmatch(span.text))
 
 
-def _candidate_role(label: str, unit: str) -> tuple[str, str | None] | None:
-    label = _plain(label)
+def candidate_header_role(label: str, unit: str) -> tuple[str, str | None] | None:
+    """Resolve the candidate quantity and basis from one compatible header and unit."""
+    label = normalize_table_label(label)
     if _THRESHOLD_HEADER.search(label) or _ADJACENT_QUANTITIES.match(label):
         return None
     if unit in _MASS and _RESOURCE_MASS_HEADER.fullmatch(label):
@@ -255,8 +287,9 @@ def _parsed_value(span: Span) -> tuple[Span, Span | None]:
     return tuple(values)
 
 
-def _candidate_tokens(line: str, page: int, index: int) -> tuple[Span, ...]:
-    return tuple(span for span in _spans(line, page, index) if _CANDIDATE_VALUE.fullmatch(span.text))
+def candidate_numeric_spans(line: str, page: int, index: int) -> tuple[Span, ...]:
+    """Read numeric layout cells with optional printed footnote markers."""
+    return tuple(span for span in layout_line_spans(line, page, index) if candidate_number_match(span.text))
 
 
 def _strip_marker(token: Span) -> tuple[Span, Span | None]:
@@ -267,29 +300,36 @@ def _strip_marker(token: Span) -> tuple[Span, Span | None]:
     return value, marker
 
 
-def _caption_block(lines, page, start, end, *, reviewed=False):
+def table_caption_spans(lines, page, start, end, *, reviewed=False):
+    """Read a numbered or explicitly reviewed caption at original PDF coordinates."""
     if not _CAPTION.match(lines[start - 1]) and not (reviewed and _REVIEWED_RESOURCE_HEADING.fullmatch(lines[start - 1])):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "NATIVE_TABLE_CAPTION_UNBOUND")
-    return tuple(_line_span(lines, line, page) for line in range(start, end + 1) if lines[line - 1].strip())
+    return tuple(original_line_span(lines, line, page) for line in range(start, end + 1) if lines[line - 1].strip())
 
 
-def _resource_type(caption: tuple[Span, ...]) -> str | None:
-    text = " ".join(span.text for span in caption)
+def resource_caption_type(caption: tuple[Span, ...]) -> str | None:
+    """Classify a resource, ore reserve or exploration target caption."""
+    return resource_heading_type(" ".join(span.text for span in caption))
+
+
+def resource_heading_type(text: str) -> str | None:
+    """Classify the printed resource-related heading without normalizing it."""
     if _RESERVE.search(text) or _TARGET.search(text):
         return "ORE_RESERVE" if _RESERVE.search(text) else "EXPLORATION_TARGET"
     return "MINERAL_RESOURCE" if _RESOURCE.search(text) else None
 
 
 def _resource_class_heading(headers):
-    labels = [header for header in headers if _plain(header.text).casefold() == "resource"]
-    classes = [header for header in headers if _plain(header.text).casefold() == "classification"]
-    return any(_overlap(left, right) for left in labels for right in classes) or any(
-        _plain(header.text).casefold() == "resource classification" for header in headers
+    labels = [header for header in headers if normalize_table_label(header.text).casefold() == "resource"]
+    classes = [header for header in headers if normalize_table_label(header.text).casefold() == "classification"]
+    return any(column_spans_overlap(left, right) for left in labels for right in classes) or any(
+        normalize_table_label(header.text).casefold() == "resource classification" for header in headers
     )
 
 
-def _candidate_caption_type(lines, page, caption, first_header, first_data):
-    existing = _resource_type(caption)
+def candidate_caption_type(lines, page, caption, first_header, first_data):
+    """Classify a caption using only its own local table headings and first data row."""
+    existing = resource_caption_type(caption)
     if existing:
         return existing
     text = " ".join(span.text for span in caption)
@@ -299,8 +339,8 @@ def _candidate_caption_type(lines, page, caption, first_header, first_data):
             and _TREO.search(text) and re.search(r"\bresources?\b", text, re.I)):
         return None
     headers = tuple(span for line in range(first_header, first_data)
-                    for span in _spans(lines[line - 1], page, line))
-    if not any(_unit_label(span.text) in _MASS for span in headers):
+                    for span in layout_line_spans(lines[line - 1], page, line))
+    if not any(printed_unit(span.text) in _MASS for span in headers):
         return None
     if _CLASSIFIED_RESOURCE.search(text) or _resource_class_heading(headers):
         return "PRINTED_CLASSIFIED_RESOURCE_CUTOFF"
@@ -308,8 +348,8 @@ def _candidate_caption_type(lines, page, caption, first_header, first_data):
 
 
 def _line_match(column: Column, value: Span, inline: Span | None) -> bool:
-    return _overlap(column.header, value) and (
-        _overlap(column.unit_label, value) if column.unit_label else inline is not None
+    return column_spans_overlap(column.header, value) and (
+        column_spans_overlap(column.unit_label, value) if column.unit_label else inline is not None
     )
 
 
@@ -320,7 +360,7 @@ def _classified(columns, values, caption):
         if len(matches) == 1:
             column = matches[0]
             permitted_unit = (inline or column.unit_label)
-            if (not inline or _unit_label(inline.text) == column.unit) and sum(
+            if (not inline or printed_unit(inline.text) == column.unit) and sum(
                 _line_match(column, other, local_unit) for other, local_unit in parsed
             ) == 1:
                 _, lower, upper = reported_interval(value.text)
@@ -333,20 +373,20 @@ def _classified(columns, values, caption):
 
 
 def _automatic_columns(lines, page, header_indices):
-    entries = tuple(span for index in header_indices for span in _spans(lines[index - 1], page, index))
+    entries = tuple(span for index in header_indices for span in layout_line_spans(lines[index - 1], page, index))
     columns = []
     for entry in entries:
-        unit = _candidate_header_unit(entry.text)
+        unit = candidate_header_unit(entry.text)
         if not unit:
             continue
-        aligned = [label for label in entries if label.line != entry.line and _overlap(label, entry)]
+        aligned = [label for label in entries if label.line != entry.line and column_spans_overlap(label, entry)]
         # A bare printed mass unit needs a uniquely aligned ore/analyte header,
         # except an inline tonnes unit already provides the resource mass label.
         if len(aligned) > 1:
             continue
         header = aligned[0] if aligned else entry
         label = " ".join((header.text, entry.text)) if header != entry else entry.text
-        role = _candidate_role(label, unit)
+        role = candidate_header_role(label, unit)
         if not role:
             continue
         variable, chemistry = role
@@ -372,17 +412,17 @@ def _nearest_group(rail, groups):
 def _native_column_unit(anchor: Span, tiers: tuple[Span, ...]):
     # Keep the exact unit-bearing source span. A preliminary class word such as
     # "Tonnes" cannot override a physically paired explicit "(Mt)".
-    combined = _plain(" ".join(span.text for span in tiers))
-    explicit = [(span, unit) for span in tiers if (unit := _candidate_header_unit(span.text)) is not None
-                and not re.fullmatch(r"tonnes?", _plain(span.text), re.I)]
+    combined = normalize_table_label(" ".join(span.text for span in tiers))
+    explicit = [(span, unit) for span in tiers if (unit := candidate_header_unit(span.text)) is not None
+                and not re.fullmatch(r"tonnes?", normalize_table_label(span.text), re.I)]
     if len({unit for _, unit in explicit}) > 1:
         return None
     if explicit:
         unit = explicit[0][1]
         return unit, explicit[-1][0]
-    unit = _candidate_header_unit(combined)
+    unit = candidate_header_unit(combined)
     if unit:
-        source = next((span for span in reversed(tiers) if _candidate_header_unit(span.text) == unit), anchor)
+        source = next((span for span in reversed(tiers) if candidate_header_unit(span.text) == unit), anchor)
         return unit, source
     return None
 
@@ -402,7 +442,7 @@ def _footnote_unit(tiers, notes, label):
 
 def _header_cells(raw: str, page: int, index: int) -> tuple[Span, ...]:
     separated = []
-    for span in _spans(raw, page, index):
+    for span in layout_line_spans(raw, page, index):
         match = _ADJACENT_QUANTITIES.fullmatch(span.text)
         if match:
             for name in ("first", "second"):
@@ -414,8 +454,8 @@ def _header_cells(raw: str, page: int, index: int) -> tuple[Span, ...]:
 
 
 def _header_rail(span, rails, unit_tier):
-    hits = tuple(rail for rail in rails if _overlap(span, rail))
-    if not hits and unit_tier and (_UNIT.fullmatch(_plain(span.text).strip("()[] ")) or _scale_tier(span.text)):
+    hits = tuple(rail for rail in rails if column_spans_overlap(span, rail))
+    if not hits and unit_tier and (_UNIT.fullmatch(normalize_table_label(span.text).strip("()[] ")) or _scale_tier(span.text)):
         nearby = tuple(rail for rail in rails if 0 < max(span.start_column - rail.end_column,
                                                        rail.start_column - span.end_column) <= 2)
         return nearby[0] if len(nearby) == 1 else None
@@ -431,17 +471,17 @@ def _layered_columns(lines, page, header_indices, *, notes=None):
     if len(rails) < 2:
         return (), (), {}
     stacks = {rail: [rail] for rail in rails}
-    possible_mass_lanes = sum(_unit_label(span.text) in _MASS for span in rails)
+    possible_mass_lanes = sum(printed_unit(span.text) in _MASS for span in rails)
     parents = next((row for row in rows if len(row) >= 2 and
                     sum(bool(_VINTAGE_LABEL.search(span.text)) for span in row) >= 2), ())
     for row in rows:
         if row == rails or row == parents:
             continue
-        unit_tier = sum(bool(_UNIT.fullmatch(_plain(span.text).strip("()[] ")) or _scale_tier(span.text)) for span in row) >= 2
+        unit_tier = sum(bool(_UNIT.fullmatch(normalize_table_label(span.text).strip("()[] ")) or _scale_tier(span.text)) for span in row) >= 2
         for span in row:
             if rail := _header_rail(span, rails, unit_tier):
                 stacks[rail].append(span)
-    classified = any(_CLASSIFICATION.fullmatch(_plain(" ".join(span.text for span in sorted(group, key=lambda s: s.line))))
+    classified = any(_CLASSIFICATION.fullmatch(normalize_table_label(" ".join(span.text for span in sorted(group, key=lambda s: s.line))))
                      for group in stacks.values())
     in_situ = any(_IN_SITU.search(span.text) for span in rails)
     columns = []
@@ -452,17 +492,17 @@ def _layered_columns(lines, page, header_indices, *, notes=None):
         if not declared:
             continue
         unit, unit_span = declared
-        role = _candidate_role(label, unit)
-        if role is None and classified and possible_mass_lanes == 1 and _BULK_PLACEHOLDER.fullmatch(_plain(label)):
+        role = candidate_header_role(label, unit)
+        if role is None and classified and possible_mass_lanes == 1 and _BULK_PLACEHOLDER.fullmatch(normalize_table_label(label)):
             role = "ore_mt", None
-        if role is None and in_situ and unit in _MASS and _MATERIAL_MASS.fullmatch(_plain(label)):
+        if role is None and in_situ and unit in _MASS and _MATERIAL_MASS.fullmatch(normalize_table_label(label)):
             role = "ore_mt", None
         if not role:
             continue
         parent = _nearest_group(rail, parents) if parents else None
         if parents and (parent is None or not _VINTAGE_LABEL.search(parent.text)):
             continue
-        if any(_INCOMPATIBLE_PARENT.search(note.text) and _overlap(note, rail)
+        if any(_INCOMPATIBLE_PARENT.search(note.text) and column_spans_overlap(note, rail)
                for row in rows for note in row):
             continue
         semantic = next((span for span in tiers if _lexical_role(span.text)), rail)
@@ -479,9 +519,9 @@ def _layered_columns(lines, page, header_indices, *, notes=None):
 
 
 def _body_cells(raw, page, index):
-    spans = _spans(raw, page, index)
+    spans = layout_line_spans(raw, page, index)
     start = next((pos for pos, span in enumerate(spans) if _CANDIDATE_VALUE.fullmatch(span.text) or _CELL_UNKNOWN.fullmatch(span.text)), len(spans))
-    label = _plain(" ".join(span.text for span in spans[:start])).casefold()
+    label = normalize_table_label(" ".join(span.text for span in spans[:start])).casefold()
     cells = spans[start:]
     if not label or any(not (_CELL_UNKNOWN.fullmatch(span.text) or _CANDIDATE_VALUE.fullmatch(span.text)) for span in cells):
         return "", ()
@@ -490,7 +530,7 @@ def _body_cells(raw, page, index):
 
 def _numeric_rails(rails):
     """Discard only explicit label columns, retaining unknown numeric lanes."""
-    return tuple(rail for rail in rails if not _CATEGORY_LABEL.fullmatch(_plain(rail.text)))
+    return tuple(rail for rail in rails if not _CATEGORY_LABEL.fullmatch(normalize_table_label(rail.text)))
 
 
 def _columns_at_offset(rails, cells, offset):
@@ -537,12 +577,12 @@ def _fenced_lane(rails, row, witnesses):
 
 
 def _layout_value(column, number, unit, caption, method, offsets=()):
-    native_unit = _unit_label(unit.text) if unit else column.unit
-    if unit and _unit_label(unit.text) != column.unit:
+    native_unit = printed_unit(unit.text) if unit else column.unit
+    if unit and printed_unit(unit.text) != column.unit:
         # A header saying only “Tonnes” can label the quantity, while each
         # cell supplies its explicit scale. A printed header scale wins.
         if (column.variable != "ore_mt" or native_unit not in _MASS
-                or _plain(column.unit_label.text).casefold() not in {"tonne", "tonnes"}):
+                or normalize_table_label(column.unit_label.text).casefold() not in {"tonne", "tonnes"}):
             return None
     _, lower, upper = reported_interval(number.text)
     return CellBinding(
@@ -557,12 +597,12 @@ def _direct_layered_values(rails, columns, parsed, caption):
     by_rail = dict(columns)
     assigned = {}
     for number, inline in parsed:
-        alternatives = [rail for rail in rails if _overlap(rail, number)]
+        alternatives = [rail for rail in rails if column_spans_overlap(rail, number)]
         if len(alternatives) != 1:
             continue
         rail = alternatives[0]
         column = by_rail.get(rail)
-        if column is None or sum(_overlap(rail, value) for value, _ in parsed) != 1:
+        if column is None or sum(column_spans_overlap(rail, value) for value, _ in parsed) != 1:
             continue
         bound = _layout_value(column, number, inline, caption, "MULTI_TIER_HEADER_EXACT_ALIGNMENT")
         if bound:
@@ -572,7 +612,7 @@ def _direct_layered_values(rails, columns, parsed, caption):
 
 def _explicit_hold(tiers):
     ordered = tuple(sorted(tiers, key=lambda span: span.line))
-    text = _plain(" ".join(span.text for span in ordered))
+    text = normalize_table_label(" ".join(span.text for span in ordered))
     return next(((reason, ordered) for keyword, reason in _PHYSICAL_HOLDS if keyword.search(text)), None)
 
 
@@ -582,7 +622,7 @@ def _layout_holds(rails, tiers, parsed, fit=None, body=()):
         pairs = ((token, rails[index]) for token, index in zip(body, assignments, strict=True)
                  if _CANDIDATE_VALUE.fullmatch(token.text))
     else:
-        matches = ((value, [rail for rail in rails if _overlap(rail, value)]) for value, _ in parsed)
+        matches = ((value, [rail for rail in rails if column_spans_overlap(rail, value)]) for value, _ in parsed)
         pairs = ((value, hits[0]) for value, hits in matches if len(hits) == 1)
     holds = {}
     for raw, rail in pairs:
@@ -596,7 +636,7 @@ def _layered_values(lines, page, row_line, first_header, first_data, caption, *,
     headers = range(first_header, first_data)
     rails, columns, tiers = _layered_columns(lines, page, headers, notes=notes)
     raw = lines[row_line - 1]
-    tokens = _candidate_tokens(raw, page, row_line)
+    tokens = candidate_numeric_spans(raw, page, row_line)
     parsed = [_parsed_value(_strip_marker(span)[0]) for span in tokens]
     direct = _direct_layered_values(rails, columns, parsed, caption)
     if cross_page:
@@ -629,23 +669,25 @@ def _layered_values(lines, page, row_line, first_header, first_data, caption, *,
     return direct, _layout_holds(numeric_rails, tiers, parsed, fit, body)
 
 
-def _header_start(lines, page, start, end):
-    return next((line for line in range(start, end) if len(_spans(lines[line - 1], page, line)) >= 2), end)
+def find_table_header(lines, page, start, end):
+    """Find the first plausible column header in a bounded table layout."""
+    return next((line for line in range(start, end) if len(layout_line_spans(lines[line - 1], page, line)) >= 2), end)
 
 
-def _first_body(lines, page, start, end):
-    return next((index for index in range(start, end) if len(_candidate_tokens(lines[index - 1], page, index)) >= 2), end)
+def find_first_table_row(lines, page, start, end):
+    """Find the first numeric body row in a bounded table layout."""
+    return next((index for index in range(start, end) if len(candidate_numeric_spans(lines[index - 1], page, index)) >= 2), end)
 
 
 def _source_caption(document, lines, page, caption_line, first_header, first_data):
-    local = _caption_block(lines, page, caption_line, first_header - 1)
+    local = table_caption_spans(lines, page, caption_line, first_header - 1)
     continued = _SAME_TABLE_CONTINUED.search(" ".join(span.text for span in local))
-    if not continued and _candidate_caption_type(lines, page, local, first_header, first_data) in {
+    if not continued and candidate_caption_type(lines, page, local, first_header, first_data) in {
         "MINERAL_RESOURCE", "PRINTED_CLASSIFIED_RESOURCE_CUTOFF",
     }:
         return local, False
     marker = _CAPTION.match(lines[caption_line - 1])
-    if page <= 1 or not continued or _resource_type(local) in {"ORE_RESERVE", "EXPLORATION_TARGET"}:
+    if page <= 1 or not continued or resource_caption_type(local) in {"ORE_RESERVE", "EXPLORATION_TARGET"}:
         raise DocumentError("SCIENTIFIC_CONFLICT", "MINERAL_RESOURCE_SCOPE_REQUIRED")
     earlier = _lines(document, page - 1)
     candidates = [index for index, line in enumerate(earlier, start=1) if _CAPTION.match(line)]
@@ -653,10 +695,10 @@ def _source_caption(document, lines, page, caption_line, first_header, first_dat
         raise DocumentError("EVIDENCE_INSUFFICIENT", "CONTINUED_RESOURCE_CAPTION_UNAVAILABLE")
     start = candidates[-1]
     previous_marker = _CAPTION.match(earlier[start - 1])
-    if _plain(previous_marker[0]).casefold() != _plain(marker[0]).casefold():
+    if normalize_table_label(previous_marker[0]).casefold() != normalize_table_label(marker[0]).casefold():
         raise DocumentError("SCIENTIFIC_CONFLICT", "CROSS_PAGE_TABLE_CONTINUATION_MISMATCH")
-    prior = _caption_block(earlier, page - 1, start, _header_start(earlier, page - 1, start + 1, len(earlier) + 1) - 1)
-    if _resource_type(prior) != "MINERAL_RESOURCE":
+    prior = table_caption_spans(earlier, page - 1, start, find_table_header(earlier, page - 1, start + 1, len(earlier) + 1) - 1)
+    if resource_caption_type(prior) != "MINERAL_RESOURCE":
         raise DocumentError("SCIENTIFIC_CONFLICT", "MINERAL_RESOURCE_SCOPE_REQUIRED")
     return (*prior, *local), True
 
@@ -666,13 +708,13 @@ def _latest_header_panel(lines, page, first_header, first_data, row_line):
     latest = first_header, first_data, first_header
     previous = first_data
     for line in range(first_data + 1, row_line + 1):
-        if len(_candidate_tokens(lines[line - 1], page, line)) < 2:
+        if len(candidate_numeric_spans(lines[line - 1], page, line)) < 2:
             continue
-        header = _header_start(lines, page, max(previous + 1, line - 12), line)
+        header = find_table_header(lines, page, max(previous + 1, line - 12), line)
         if header < line:
             _, columns, tiers = _layered_columns(lines, page, range(header, line))
             shapes = len(columns) + sum(_explicit_hold(group) is not None for group in tiers.values())
-            units = sum(any(_candidate_header_unit(span.text) for span in group) for group in tiers.values())
+            units = sum(any(candidate_header_unit(span.text) for span in group) for group in tiers.values())
             if shapes >= 2 and units >= 2:
                 latest = header, line, previous + 1
         previous = line
@@ -691,9 +733,9 @@ def _scope_notes(lines, page, start, header_end, row_line):
             if _CAPTION.match(raw):
                 break
             if re.match(rf"^\s*{parent[1]}[.)]?\s+", raw) and _NON_ORE_DENOMINATOR.search(raw):
-                notes.append(_line_span(lines, number, page))
+                notes.append(original_line_span(lines, number, page))
         if len(notes) == 1:
-            contexts.append((_line_span(lines, line, page), notes[0]))
+            contexts.append((original_line_span(lines, line, page), notes[0]))
     return contexts[0] if len(contexts) == 1 else ()
 
 
@@ -707,8 +749,8 @@ def _scope_hold(cells, witnesses):
 def _continued_values(document, page, row, row_line, caption):
     """Carry the immediate prior header only if the full native grid is unchanged."""
     earlier = _lines(document, page - 1)
-    start = _header_start(earlier, page - 1, caption[0].line + 1, len(earlier) + 1)
-    first_data = _first_body(earlier, page - 1, start, len(earlier) + 1)
+    start = find_table_header(earlier, page - 1, caption[0].line + 1, len(earlier) + 1)
+    first_data = find_first_table_row(earlier, page - 1, start, len(earlier) + 1)
     rails, columns, _ = _layered_columns(earlier, page - 1, range(start, first_data))
     numeric_rails = _numeric_rails(rails)
     _, selected = _body_cells(row, page, row_line)
@@ -734,7 +776,7 @@ def _footnote_block(lines, page, start, end):
             break
         note = _UNIT_NOTE.fullmatch(raw)
         if note:
-            yield note["marker"], (_unit_label(note["unit"]), note["quantity"], _line_span(lines, line, page))
+            yield note["marker"], (printed_unit(note["unit"]), note["quantity"], original_line_span(lines, line, page))
 
 
 def _printed_unit_notes(document, lines, page, row_line, caption, header_uses_marker):
@@ -747,7 +789,7 @@ def _printed_unit_notes(document, lines, page, row_line, caption, header_uses_ma
         for number, raw in enumerate(adjacent[:10], start=1):
             lead = _CAPTION.match(raw)
             if lead:
-                if _plain(lead[0]).casefold() == _plain(marker[0]).casefold() and _NOTE_HEADER.fullmatch(raw[lead.end():]):
+                if normalize_table_label(lead[0]).casefold() == normalize_table_label(marker[0]).casefold() and _NOTE_HEADER.fullmatch(raw[lead.end():]):
                     local.extend(_footnote_block(adjacent, page + 1, number + 1, min(number + 9, len(adjacent) + 1)))
                 break
     grouped = {}
@@ -767,11 +809,11 @@ def _companion_unit(document, page, name, ore, grade):
         local = _lines(document, physical_page)
         for line, raw in enumerate(local, start=1):
             for found in measurement.finditer(raw):
-                preceding = " ".join(_plain(text) for text in (*local[max(0, line - 4):line - 1], raw[:found.end("mass")]))
+                preceding = " ".join(normalize_table_label(text) for text in (*local[max(0, line - 4):line - 1], raw[:found.end("mass")]))
                 if not scope.search(preceding) or _COMPANION_MODIFIER.match(raw, found.end()):
                     continue
                 anchor = Span(physical_page, line, found.start("unit") + 1, found.end("unit"), found["unit"])
-                matches.append((anchor, _line_span(local, line, physical_page)))
+                matches.append((anchor, original_line_span(local, line, physical_page)))
     return matches[0] if len(matches) == 1 else None
 
 
@@ -787,17 +829,17 @@ def _companion_grade(document, page, lines, row_line, header, data, caption, cel
     name = _PROJECT_TITLE.match(title[marker.end():].lstrip(". :—-")) if marker else None
     if not name:
         return cells
-    treo = [span for line in range(header, data) for span in _spans(lines[line - 1], page, line)
-            if _plain(span.text).casefold() == "treo"]
+    treo = [span for line in range(header, data) for span in layout_line_spans(lines[line - 1], page, line)
+            if normalize_table_label(span.text).casefold() == "treo"]
     if len(treo) != 1:
         return cells
-    eligible = [cell for cell in cells if cell.variable is None and cell.unit_label is None and _overlap(treo[0], cell.value)]
+    eligible = [cell for cell in cells if cell.variable is None and cell.unit_label is None and column_spans_overlap(treo[0], cell.value)]
     if len(eligible) != 1 or not (support := _companion_unit(document, page, name["name"], amounts[0], eligible[0])):
         return cells
     unit, quote = support
     selected = eligible[0]
     _, low, high = reported_interval(selected.value.text)
-    candidate = replace(selected, variable="grade", chemical_basis="TREO", unit=_unit_label(unit.text), header=treo[0],
+    candidate = replace(selected, variable="grade", chemical_basis="TREO", unit=printed_unit(unit.text), header=treo[0],
                         unit_label=unit, reason="ORIGINAL_HEADER_UNIT_AND_ROW_BOUND", header_tiers=(treo[0], quote),
                         raw_rounding_interval=(format(low, "f"), format(high, "f")),
                         layout_method="NAMED_SAME_EDITION_RESOURCE_COMPANION")
@@ -807,13 +849,13 @@ def _companion_grade(document, page, lines, row_line, header, data, caption, cel
 def bind_page_row(document: PDFDocument, *, page: int, row_line: int, caption_line: int) -> tuple[CellBinding, ...]:
     """Bind proven native heading tiers and value cells without research admission."""
     lines = _lines(document, page)
-    _line_span(lines, row_line, page)
+    original_line_span(lines, row_line, page)
     if not 1 <= caption_line < row_line or not _CAPTION.match(lines[caption_line - 1]):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "NATIVE_TABLE_CAPTION_UNBOUND")
     if any(_CAPTION.match(item) for item in lines[caption_line:row_line - 1]):
         raise DocumentError("SCIENTIFIC_CONFLICT", "ROW_OUTSIDE_SOURCE_TABLE")
-    first_header = _header_start(lines, page, caption_line + 1, row_line)
-    first_data = _first_body(lines, page, first_header, row_line)
+    first_header = find_table_header(lines, page, caption_line + 1, row_line)
+    first_data = find_first_table_row(lines, page, first_header, row_line)
     caption, continued = _source_caption(document, lines, page, caption_line, first_header, first_data)
     if continued:
         panel_start = first_header
@@ -823,15 +865,16 @@ def bind_page_row(document: PDFDocument, *, page: int, row_line: int, caption_li
                     if continued and first_header == first_data else None)
     marked_header = any(any(mark in raw for mark in "*†‡") for raw in lines[first_header - 1:first_data - 1])
     notes = _printed_unit_notes(document, lines, page, row_line, caption, marked_header)
-    cells = _classify_layout_row(lines, page, row_line, first_header, first_data, caption,
+    cells = classify_source_row(lines, page, row_line, first_header, first_data, caption,
                                  continued=continued, continuation=continuation, notes=notes)
     if scope := _scope_notes(lines, page, panel_start, first_data, row_line):
         return _scope_hold(cells, scope)
     return _companion_grade(document, page, lines, row_line, first_header, first_data, caption, cells)
 
 
-def _classify_layout_row(lines, page, row_line, first_header, first_data, caption, *,
+def classify_source_row(lines, page, row_line, first_header, first_data, caption, *,
                          continued=False, continuation=None, notes=None):
+    """Bind original numbers to local table columns and record ambiguous assignments."""
     headers = range(first_header, first_data)
     values = _numbers(lines[row_line - 1], page, row_line)
     legacy = tuple(_classified(_automatic_columns(lines, page, headers), values, caption))
@@ -840,7 +883,7 @@ def _classify_layout_row(lines, page, row_line, first_header, first_data, captio
     )
     known = {cell.value.start_column: cell for cell in legacy}
     results = []
-    for token in _candidate_tokens(lines[row_line - 1], page, row_line):
+    for token in candidate_numeric_spans(lines[row_line - 1], page, row_line):
         number, marker = _strip_marker(token)
         value, inline = _parsed_value(number)
         cell = known.get(value.start_column, CellBinding(None, None, None, value, caption, None, inline, "HEADER_OR_UNIT_UNBOUND"))
@@ -866,22 +909,22 @@ def _explicit_mass_scale_over_bare(generic, candidate):
     if (generic.variable != "ore_mt" or candidate.variable != "ore_mt" or generic.unit != "t"
             or candidate.unit not in {"Bt", "Mt", "kt"} or generic.unit_label is None or candidate.unit_label is None):
         return False
-    if not _BARE_TONNES.fullmatch(_plain(generic.unit_label.text)):
+    if not _BARE_TONNES.fullmatch(normalize_table_label(generic.unit_label.text)):
         return False
-    qualifier = _plain(candidate.unit_label.text).strip("()[] ")
+    qualifier = normalize_table_label(candidate.unit_label.text).strip("()[] ")
     return bool(_EXPLICIT_WEIGHT.fullmatch(qualifier) or _scale_tier(qualifier))
 
 
 def _selected_header(document, page, expected, *, after, through):
     lines = _lines(document, page)
-    if not isinstance(expected, list) or not expected or any(not isinstance(item, str) or not _plain(item) for item in expected):
+    if not isinstance(expected, list) or not expected or any(not isinstance(item, str) or not normalize_table_label(item) for item in expected):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_HEADER_LINES_UNBOUND")
     result = []
     for quote in expected:
-        matches = [index for index in range(after + 1, through + 1) if _plain(lines[index - 1]).casefold() == _plain(quote).casefold()]
+        matches = [index for index in range(after + 1, through + 1) if normalize_table_label(lines[index - 1]).casefold() == normalize_table_label(quote).casefold()]
         if len(matches) != 1:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_HEADER_LINE_NOT_UNIQUE")
-        result.append(_line_span(lines, matches[0], page))
+        result.append(original_line_span(lines, matches[0], page))
     if [row.line for row in result] != sorted({row.line for row in result}):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_HEADER_LINE_ORDER_MISMATCH")
     return tuple(result)
@@ -895,7 +938,7 @@ def _heading_terms(document, anchors, position, label):
     pattern = r"(?<!\w)" + r"\s+".join(map(re.escape, label.split())) + r"(?!\w)"
     terms = [Span(line.physical_page, line.line, match.start() + 1, match.end(), match[0])
              for match in re.finditer(pattern, text, flags=re.I)]
-    return [(term, segment) for term in terms for segment in _spans(text, line.physical_page, line.line)
+    return [(term, segment) for term in terms for segment in layout_line_spans(text, line.physical_page, line.line)
             if _contains(segment, term)]
 
 
@@ -909,7 +952,7 @@ def _in_group(document, headers, entry, terms):
     _, requested = named[0]
     whole = headers[line - 1]
     raw = document.locate(whole.physical_page, line=whole.line).text
-    groups = _spans(raw, whole.physical_page, whole.line)
+    groups = layout_line_spans(raw, whole.physical_page, whole.line)
     filtered = []
     for term, segment in terms:
         center = segment.start_column + segment.end_column
@@ -927,7 +970,7 @@ def _reviewed_column_options(document, headers, entry, header_terms):
     return [
         (header, unit_label, header_segment, unit_segment)
         for header, header_segment in header_terms for unit_label, unit_segment in unit_terms
-        if _overlap(header_segment, unit_segment) and _unit_label(unit_label.text) == entry["unit"]
+        if column_spans_overlap(header_segment, unit_segment) and printed_unit(unit_label.text) == entry["unit"]
     ]
 
 
@@ -958,15 +1001,15 @@ def _reviewed_columns(document, headers, entries):
 
 def _reviewed_caption(document, page, quote):
     lines = _lines(document, page)
-    if not isinstance(quote, str) or not _plain(quote):
+    if not isinstance(quote, str) or not normalize_table_label(quote):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_TABLE_CAPTION_UNBOUND")
     matches = []
     for index, text in enumerate(lines, start=1):
         if not (_CAPTION.match(text) or _REVIEWED_RESOURCE_HEADING.fullmatch(text)):
             continue
         for end in range(index, min(index + 5, len(lines) + 1)):
-            excerpt = _caption_block(lines, page, index, end, reviewed=True)
-            if _plain(" ".join(item.text for item in excerpt)).casefold() == _plain(quote).casefold():
+            excerpt = table_caption_spans(lines, page, index, end, reviewed=True)
+            if normalize_table_label(" ".join(item.text for item in excerpt)).casefold() == normalize_table_label(quote).casefold():
                 matches.append(excerpt)
                 break
     if len(matches) != 1:
@@ -976,7 +1019,7 @@ def _reviewed_caption(document, page, quote):
 
 def _row_label(line, page, index):
     first_number = next(iter(_numbers(line, page, index)), None)
-    return _plain(line[:first_number.start_column - 1]) if first_number else ""
+    return normalize_table_label(line[:first_number.start_column - 1]) if first_number else ""
 
 
 def _same_source_span(outer, inner):
@@ -1032,7 +1075,7 @@ def reviewed_table_rows(document: PDFDocument, binding: dict):
         marker = _reviewed_caption(document, page, table.get("continuation_quote"))
         table_name = _CAPTION.match(caption[0].text)
         continuation_name = _CAPTION.match(marker[0].text)
-        if table_name is None or continuation_name is None or _plain(table_name[0]).casefold() != _plain(continuation_name[0]).casefold() or not re.search(
+        if table_name is None or continuation_name is None or normalize_table_label(table_name[0]).casefold() != normalize_table_label(continuation_name[0]).casefold() or not re.search(
             r"\bcont(?:inued|inuation)?\b", " ".join(line.text for line in marker), re.I,
         ):
             raise DocumentError("SCIENTIFIC_CONFLICT", "CROSS_PAGE_TABLE_CONTINUATION_MISMATCH")
@@ -1041,7 +1084,7 @@ def reviewed_table_rows(document: PDFDocument, binding: dict):
     boundary = table.get("end_quote")
     if boundary is not None:
         stop_lines = [line for line in range(start + 1, end + 1)
-                      if _plain(row_lines[line - 1]).casefold() == _plain(boundary).casefold()]
+                      if normalize_table_label(row_lines[line - 1]).casefold() == normalize_table_label(boundary).casefold()]
         if len(stop_lines) != 1:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_TABLE_END_BOUNDARY_NOT_UNIQUE")
         end = stop_lines[0] - 1
@@ -1050,7 +1093,7 @@ def reviewed_table_rows(document: PDFDocument, binding: dict):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_ROW_IDENTITY_NOT_UNIQUE")
     for request in requested:
         found = [index for index in range(start + 1, end + 1)
-                 if _row_label(row_lines[index - 1], page, index).casefold() == _plain(request["label"]).casefold()]
+                 if _row_label(row_lines[index - 1], page, index).casefold() == normalize_table_label(request["label"]).casefold()]
         if len(found) != 1:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_TOTAL_OR_CLASSIFICATION_ROW_NOT_UNIQUE")
         index, = found
@@ -1063,10 +1106,11 @@ def reviewed_table_rows(document: PDFDocument, binding: dict):
         used = {cell.value for cell in by_variable.values()}
         yield request, index, caption, tuple(
             (cell, anchors[cell.variable][0], anchors[cell.variable][1] or cell.unit_label) for cell in by_variable.values()
-        ), tuple(cell for cell in aligned if cell.variable is None and cell.value not in used), row_lines[start:index], _resource_type(caption)
+        ), tuple(cell for cell in aligned if cell.variable is None and cell.value not in used), row_lines[start:index], resource_caption_type(caption)
 
 
-def _baseline_overlap(case, bound, reviewed):
+def reviewed_cell_overlap(case, bound, reviewed):
+    """Prove exact value and source-position overlap with an earlier reviewed observation."""
     ids = tuple(case.get("existing_reviewed_row_lexeme_overlap") or ())
     if not ids:
         return None
@@ -1081,11 +1125,11 @@ def _baseline_overlap(case, bound, reviewed):
         if old is None:
             continue
         unit = old.get("source_unit_as_reported") or ""
-        known_unit = _unit_label(unit)
+        known_unit = printed_unit(unit)
         if (
             position_count == 1 and old.get("role_guess") == bound.variable and known_unit == bound.unit
             and all(old.get(key) == case[key] for key in ("source_sha256", "project_id", "physical_page", "source_token"))
-            and _plain((old.get("row") or {}).get("text") or "") == _plain(raw)
+            and normalize_table_label((old.get("row") or {}).get("text") or "") == normalize_table_label(raw)
         ):
             matches.append(old)
     if len(matches) == 1:
@@ -1096,3 +1140,11 @@ def _baseline_overlap(case, bound, reviewed):
             "reviewed_acceptance_id": old.get("existing_formal_acceptance_id"),
         }
     return {"status": "BASELINE_ROW_LEXEME_MATCH_UNRESOLVED", "reviewed_observation_ids": list(ids)}
+
+
+# Existing focused tests and the pinned analysis tools consume these spellings.
+_baseline_overlap = reviewed_cell_overlap
+_candidate_header_unit = candidate_header_unit
+_candidate_role = candidate_header_role
+_candidate_tokens = candidate_numeric_spans
+_line_span = original_line_span

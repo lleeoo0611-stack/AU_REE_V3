@@ -19,9 +19,9 @@ from .documents import DocumentCache, DocumentError, read_asset
 from .native_table_discovery import DISCOVERY_RULE, discover_page_rows
 from .normalization import KNOWN_OXIDE_SPECIES
 from .registry import SHA256, load_profile, load_registry
-from .resource_table_binding import DETECTION_RULE, RULE, _baseline_overlap, _plain, _unit_label, bind_page_row
-from .source_case_inventory import V2_REF, _git_blob
-from .source_inventory import MAX_DOCUMENT_BYTES, _CheckedBody, _verify_edition
+from .resource_table_binding import DETECTION_RULE, RULE, reviewed_cell_overlap, normalize_table_label, printed_unit, bind_page_row
+from .source_case_inventory import V2_REF, read_git_blob
+from .source_inventory import MAX_DOCUMENT_BYTES, CheckedSourceBody, verify_source_edition
 from .sources import ContentStore, IntegrityError, SCHEMA as SOURCE_MANIFEST_SCHEMA
 from .store import Store
 
@@ -128,10 +128,10 @@ def _verified_view(cas, cache, sha, editions, records, identity, timezone):
         raise DocumentError("SCIENTIFIC_CONFLICT", "ORIGINAL_PDF_SHA_MISMATCH") from error
     except OSError as error:
         raise DocumentError("SOURCE_UNAVAILABLE", "ORIGINAL_CAS_PDF_UNAVAILABLE") from error
-    reader = _CheckedBody(cas, sha, content)
+    reader = CheckedSourceBody(cas, sha, content)
     eligible = defaultdict(list)
     for edition in editions:
-        proof = _verify_edition(edition, reader, identity[1], timezone)
+        proof = verify_source_edition(edition, reader, identity[1], timezone)
         if proof["status"] == "ELIGIBLE" and edition["kind"] == "pdf":
             for project_id in edition["project_ids"]:
                 eligible[project_id, edition["edition_id"]].append(edition)
@@ -160,7 +160,7 @@ def _candidate(case, cell, editions, baseline):
         .get(cell.variable, "OXIDE_COMPOSITION"), material_basis=None, denominator_basis=None,
         estimate_effective_date=None, reporting_standard=None, cutoff_context=None, **details,
     )
-    overlap = _baseline_overlap(case, cell, baseline)
+    overlap = reviewed_cell_overlap(case, cell, baseline)
     if overlap:
         item.update(status=overlap["status"], baseline_overlap=overlap)
     return item
@@ -201,7 +201,7 @@ def _discovered_cell(view, route, found, cell, reviewed, used_positions):
                                               cell.value.end_column, cell.value.text]).encode())
     shared = [key for key, old in reviewed.items() if old["source_sha256"] == view.source_sha256
               and old["project_id"] == route["project_id"] and old["physical_page"] == page
-              and old["source_token"] == cell.value.text and _plain(old["row"]["text"]) == _plain(raw)]
+              and old["source_token"] == cell.value.text and normalize_table_label(old["row"]["text"]) == normalize_table_label(raw)]
     case = {
         **route, "source_position_id": source_position, "physical_page": page, "source_token": cell.value.text,
         "row": {"locator": found.row_locator, "text": raw},
@@ -416,7 +416,7 @@ def _legacy_cell(hint, document, index, editions):
     page = _legacy_page(hint)
     if page is None or page > len(document.pages):
         return None, _legacy_hold(hint, "PHYSICAL_PAGE_UNAVAILABLE")
-    lane, unit = _legacy_lane(hint), _unit_label(hint["original_unit"])
+    lane, unit = _legacy_lane(hint), printed_unit(hint["original_unit"])
     if not lane or not unit:
         reason = "ORIGINAL_UNIT_HINT_MISSING" if not unit else "MEASUREMENT_ROLE_OUTSIDE_REPLAY"
         return None, _legacy_hold(hint, reason)
@@ -477,7 +477,7 @@ def _legacy_document(store, digest, hints, editions, identity, timezone, *, fall
 
 def replay_legacy_source_lanes(*, v2_root: Path, sources: Path, assets: Path) -> dict:
     """Replay native resource/oxide lanes against the frozen V2 locator hints, without writes."""
-    body = _git_blob(Path(v2_root), _LEGACY_STATEMENTS)
+    body = read_git_blob(Path(v2_root), _LEGACY_STATEMENTS)
     if body is None or _digest(body) != _LEGACY_STATEMENTS_SHA:
         raise ValueError("Frozen V2 statement observation input is missing or has different bytes")
     hints = list(csv.DictReader(StringIO(body.decode("utf-8-sig"))))
@@ -531,9 +531,9 @@ def replay_legacy_source_lanes(*, v2_root: Path, sources: Path, assets: Path) ->
 
 def _cohort_inventory(v2_root, registry):
     from .migration.baseline import PinnedRepository, checked_csv
-    from .migration.project_registry import ASSETS, CENSUS, PROVENANCE, RELEASE, _archive_inputs
+    from .migration.project_registry import ASSETS, CENSUS, PROVENANCE, RELEASE, read_archived_registry_inputs
 
-    pinned = _archive_inputs(v2_root)
+    pinned = read_archived_registry_inputs(v2_root)
     historical = checked_csv(pinned[CENSUS])
     provenance = checked_csv(pinned[PROVENANCE])
     wanted = {
@@ -751,10 +751,10 @@ def _cohort_quote_anchors(document, source_key, page, quotes):
 def _cohort_text_captures(store, editions, sha, cutoff, timezone):
     if not editions or not store.path(sha).is_file():
         return {}
-    checked = _CheckedBody(store, sha, store.read(sha))
+    checked = CheckedSourceBody(store, sha, store.read(sha))
     captures = {}
     for edition in sorted(editions, key=lambda row: (row["acquired_at"], row["edition_id"])):
-        proof = _verify_edition(edition, checked, cutoff, timezone)
+        proof = verify_source_edition(edition, checked, cutoff, timezone)
         if proof["status"] == "ELIGIBLE":
             for project in edition["project_ids"]:
                 captures.setdefault(project, edition)
@@ -858,7 +858,7 @@ def recover_historical_cohort(*, v2_root, profile, sources, assets, historical_a
     if (manifest.get("schema") != SOURCE_MANIFEST_SCHEMA
             or _identity(manifest) != (settings.profile_id, settings.research_cutoff.isoformat(), settings.timezone.key)):
         raise ValueError("Cohort recovery manifest and fixed profile differ")
-    hints = _git_blob(v2_root, _LEGACY_STATEMENTS)
+    hints = read_git_blob(v2_root, _LEGACY_STATEMENTS)
     if hints is None or _digest(hints) != _LEGACY_STATEMENTS_SHA:
         raise ValueError("Frozen resource observation hints differ")
     hints = list(csv.DictReader(StringIO(hints.decode("utf-8-sig"))))

@@ -8,7 +8,10 @@ from math import isfinite
 from pathlib import Path
 
 from .documents import DocumentError
-from .table_geometry import _join, _line_groups, _mid, _mupdf_fragments, _pieces, _rows, _word_in
+from .table_geometry import (
+    box_midpoint, geometry_rows, group_line_cells, group_words_by_line, join_positioned_text,
+    mupdf_words, word_center_within,
+)
 
 RULE = "resource-table-transformer-cpu-v1"
 WEIGHT_FILE = "onnx/model_quantized.onnx"
@@ -147,14 +150,14 @@ def _column_word_groups(row_words, columns):
     """Assign a native token only when a single predicted column owns it."""
     result = {}
     for word in row_words:
-        center = _mid(word.bbox, 0, 2)
+        center = box_midpoint(word.bbox, 0, 2)
         candidates = [index for index, col in enumerate(columns) if col[0] <= center < col[2]]
         if len(candidates) == 1:
             result.setdefault(candidates[0], []).append(word)
         elif not candidates and center < columns[0][0]:
             # Local printed labels may sit outside the detected grid.
             result.setdefault(-1, []).append(word)
-    return tuple(_join(result[index]) for index in sorted(result))
+    return tuple(join_positioned_text(result[index]) for index in sorted(result))
 
 
 def _structured_rows(page, models, words, table):
@@ -170,8 +173,8 @@ def _structured_rows(page, models, words, table):
     if len(columns) < 2 or len(bands) < 2:
         return
     for band in bands:
-        native = [word for word in words if _word_in(word, band)]
-        for line in _line_groups(native):
+        native = [word for word in words if word_center_within(word, band)]
+        for line in group_words_by_line(native):
             if parts := _column_word_groups(line, columns):
                 yield parts
 
@@ -191,15 +194,15 @@ class _TransformerReader:
         page = self.document[number - 1]
         if page.rotation:
             return ()
-        words = tuple(_mupdf_fragments(page))
+        words = tuple(mupdf_words(page))
         if not words:
             return ()
         image, area = _view(page)
         predictions = _predictions(self.models.detector, image, area, _DETECT_SIZE, {0})
         tables = sorted(_unique_boxes(predictions, 0), key=lambda bounds: (bounds[1], bounds[0]))
         groups = [parts for table in tables for parts in _structured_rows(page, self.models, words, table)]
-        native_lines = tuple(_pieces(line) for line in _line_groups(words))
-        original = {(row.bbox, row.text): row for row in _rows(number, groups, native_lines)}
+        native_lines = tuple(group_line_cells(line) for line in group_words_by_line(words))
+        original = {(row.bbox, row.text): row for row in geometry_rows(number, groups, native_lines)}
         return tuple(original.values())
 
 
