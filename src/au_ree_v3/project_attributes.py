@@ -587,30 +587,8 @@ def _issuer_evidence(row, claim, edition, temporal):
     return AttributeEvidence(assertion, source, claim.anchors, temporal, assessment)
 
 
-def review_attributes(settings, registry, manifest, manifest_sha, source_receipt, assets, release_id):
-    """Build release-bound text evidence using the ordinary source, PDF and temporal contracts."""
-    if not assets or manifest is None or not source_receipt or not release_id:
-        raise ContractViolation("Attribute projection requires an exact manifest, assets and research release")
-    pins = settings.attribute_bindings_path, settings.attribute_milestones_path
-    spec_data, milestones_data = (path.read_bytes() for path in pins)
-    spec, milestones = (json.loads(data) for data in (spec_data, milestones_data))
-    if (spec["schema"] != SCHEMA or milestones["schema"] != MILESTONES_SCHEMA
-            or spec["source_manifest_sha256"] != manifest_sha or milestones["source_manifest_sha256"] != manifest_sha):
-        raise ContractViolation("Attribute bindings are for another source manifest")
-    editions = {edition["receipt_sha256"]: edition for edition in manifest["editions"]}
-    verified = set(source_receipt["verified_capture_sha256"])
-    projects = {project.project_id: project for project in registry.projects}
-    content = ContentStore(assets)
-    cache = DocumentCache()
+def _review_bound_cases(cases, projects, editions, verified, content, cache, settings):
     documents, proofs_by_receipt, results, evidence_by_case, captures = {}, {}, [], {}, {}
-    cases = _eligible_cases(spec, milestones)
-    batch_data = settings.attribute_batches_path.read_bytes() if settings.attribute_batches_path else None
-    if batch_data:
-        cases += load_routes(batch_data, manifest_sha)
-    deposit_path = getattr(settings, "attribute_deposit_classification_path", None)
-    deposit_data = deposit_path.read_bytes() if deposit_path else None
-    if deposit_data:
-        cases += load_deposit_routes(deposit_data, manifest_sha)
     for kind, binding in cases:
         case_id, project, digest, capture = (binding[key] for key in
                                              ("case_id", "project_id", "source_sha256", "receipt_sha256"))
@@ -657,6 +635,10 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
                           source=item.source.to_dict(), temporal_decision=item.temporal.to_dict(),
                           evidence=[anchor.to_dict() for anchor in item.anchors])
         results.append(result)
+    return results, evidence_by_case, captures
+
+
+def _append_current_issuer_cases(settings, projects, editions, verified, content, cache, results, evidence_by_case, captures):
     issuer_rows = None
     if getattr(settings, "issuer_status_path", None):
         issuer_rows, confirmed = issuer_status.review_issuer_status(settings, projects, editions, verified, content, cache)
@@ -668,13 +650,10 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
                             "assertion": item.assertion.to_dict(), "assessment": item.assessment.to_dict(),
                             "source": item.source.to_dict(), "temporal_decision": temporal.to_dict(),
                             "evidence": [anchor.to_dict() for anchor in claim.anchors]})
-    historical_cases = _retained_earlier_studies(cases, evidence_by_case)
-    selected, unresolved = _select_attributes(
-        evidence_by_case, release_id, settings.sha256, manifest_sha, historical_cases,
-    )
-    selections = {case: selection.to_dict() for case, _, selection in selected}
-    cells = {key: cell for case, evidence, selection in selected
-             for key, cell in _project_attribute(evidence, selection, captures[case]).items()}
+    return issuer_rows
+
+
+def _mark_attribute_selections(results, selections, historical_cases, unresolved):
     for row in results:
         row["selection"] = selections.get(row["case_id"])
         if row["case_id"] in historical_cases and row["verdict"] == "VALIDATED":
@@ -683,6 +662,45 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
         conflict = unresolved.get((row["project_id"], row["attribute_kind"]))
         if conflict and row["verdict"] == "VALIDATED" and row["case_id"] not in historical_cases:
             row["selection_blocker"] = conflict
+
+
+def review_attributes(settings, registry, manifest, manifest_sha, source_receipt, assets, release_id):
+    """Build release-bound text evidence using the ordinary source, PDF and temporal contracts."""
+    if not assets or manifest is None or not source_receipt or not release_id:
+        raise ContractViolation("Attribute projection requires an exact manifest, assets and research release")
+    pins = settings.attribute_bindings_path, settings.attribute_milestones_path
+    spec_data, milestones_data = (path.read_bytes() for path in pins)
+    spec, milestones = (json.loads(data) for data in (spec_data, milestones_data))
+    if (spec["schema"] != SCHEMA or milestones["schema"] != MILESTONES_SCHEMA
+            or spec["source_manifest_sha256"] != manifest_sha or milestones["source_manifest_sha256"] != manifest_sha):
+        raise ContractViolation("Attribute bindings are for another source manifest")
+    editions = {edition["receipt_sha256"]: edition for edition in manifest["editions"]}
+    verified = set(source_receipt["verified_capture_sha256"])
+    projects = {project.project_id: project for project in registry.projects}
+    content = ContentStore(assets)
+    cache = DocumentCache()
+    cases = _eligible_cases(spec, milestones)
+    batch_data = settings.attribute_batches_path.read_bytes() if settings.attribute_batches_path else None
+    if batch_data:
+        cases += load_routes(batch_data, manifest_sha)
+    deposit_path = getattr(settings, "attribute_deposit_classification_path", None)
+    deposit_data = deposit_path.read_bytes() if deposit_path else None
+    if deposit_data:
+        cases += load_deposit_routes(deposit_data, manifest_sha)
+    results, evidence_by_case, captures = _review_bound_cases(
+        cases, projects, editions, verified, content, cache, settings,
+    )
+    issuer_rows = _append_current_issuer_cases(
+        settings, projects, editions, verified, content, cache, results, evidence_by_case, captures,
+    )
+    historical_cases = _retained_earlier_studies(cases, evidence_by_case)
+    selected, unresolved = _select_attributes(
+        evidence_by_case, release_id, settings.sha256, manifest_sha, historical_cases,
+    )
+    selections = {case: selection.to_dict() for case, _, selection in selected}
+    cells = {key: cell for case, evidence, selection in selected
+             for key, cell in _project_attribute(evidence, selection, captures[case]).items()}
+    _mark_attribute_selections(results, selections, historical_cases, unresolved)
     receipt = {
         "schema": SCHEMA, "policy_version": POLICY_VERSION, "policy_sha256": POLICY_SHA,
         "source_manifest_sha256": manifest_sha, "bindings_sha256": sha256(spec_data).hexdigest(),

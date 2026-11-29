@@ -123,6 +123,50 @@ def _weight_factors(oxide: str, reverse: bool) -> tuple[Decimal, Decimal, Decima
     return point, low, high
 
 
+def _measurement_evidence_issue(context, token, observation_id, source_sha256, evidence_anchor_id):
+    if not observation_id or not evidence_anchor_id or not _SHA256.fullmatch(source_sha256 or ""):
+        return "INSUFFICIENT_CONTEXT", "ORIGINAL_EVIDENCE_NOT_BOUND"
+    value_state = context.value_state
+    if value_state == "CONFLICT":
+        return "SCIENTIFIC_CONFLICT", "REPORTED_VALUE_STATE_CONFLICT"
+    if value_state in {"SOURCE_UNAVAILABLE", "AFTER_CUTOFF", "NOT_APPLICABLE"}:
+        return value_state, "SOURCE_VALUE_STATE_PRECLUDES_NORMALIZATION"
+    if value_state != "PRESENT" or token is None:
+        return "INSUFFICIENT_CONTEXT", "NO_REPORTED_NUMERIC_VALUE"
+    if context.temporal_status in {"INELIGIBLE", "AFTER_CUTOFF"}:
+        return "AFTER_CUTOFF", "TEMPORAL_DECISION_EXCLUDES_MEASUREMENT"
+    if context.temporal_status == "CONFLICT":
+        return "SCIENTIFIC_CONFLICT", "TEMPORAL_MEASUREMENT_CONFLICT"
+    if context.temporal_status != "ELIGIBLE" or not context.temporal_decision_id:
+        return "INSUFFICIENT_CONTEXT", "TEMPORAL_ELIGIBILITY_NOT_BOUND"
+    if not (context.project_id and context.scope_id and context.material):
+        return "INSUFFICIENT_CONTEXT", "MEASUREMENT_SCOPE_OR_MATERIAL_UNKNOWN"
+    return None
+
+
+def _measurement_basis_issue(source, target, source_unit, target_unit, original, requested):
+    if source.unit != source_unit or target.unit != target_unit:
+        return "NOT_COMPARABLE", "MEASUREMENT_UNIT_CONTEXT_CONFLICT"
+    if any(original[key] != requested[key] for key in original if key not in {"chemical_species", "unit"}):
+        return "NOT_COMPARABLE", "MEASUREMENT_CONTEXT_CHANGED"
+    return None
+
+
+def _chemical_basis_issue(before, after, members, kind, source_unit, target_unit):
+    if members and not set(members).issubset(KNOWN_OXIDE_SPECIES):
+        return "INSUFFICIENT_CONTEXT", "OXIDE_MEMBER_UNDEFINED"
+    if "kt TREO" in {source_unit, target_unit} and (
+        kind != "CONTAINED_OXIDE_MASS" or before not in {(), ("TREO",), members}
+        or after not in {(), ("TREO",), members}
+    ):
+        return "NOT_COMPARABLE", "UNIT_TREO_LABEL_REQUIRES_DEFINED_TREO_MASS"
+    known_species = (set(_WEIGHTS) - {"O"}) | KNOWN_OXIDE_SPECIES
+    explicit_species = bool(before) and set(before).issubset(known_species)
+    if kind != "ORE_MASS" and not members and not explicit_species:
+        return "INSUFFICIENT_CONTEXT", "CHEMICAL_SPECIES_OR_TREO_MEMBERS_UNKNOWN"
+    return None
+
+
 def normalize_measurement(
     token: str | None, source_unit: str | None, target_unit: str, *,
     source_context: SemanticContext, target_context: SemanticContext | None = None,
@@ -148,28 +192,10 @@ def normalize_measurement(
                    "reason": reason, "value": amount, "rounding_interval": interval, "transform": transform}
         return NormalizationResult(_digest(payload), **payload)
 
-    if not observation_id or not evidence_anchor_id or not _SHA256.fullmatch(source_sha256 or ""):
-        return result("INSUFFICIENT_CONTEXT", "ORIGINAL_EVIDENCE_NOT_BOUND")
-    value_state = source_context.value_state
-    if value_state == "CONFLICT":
-        return result("SCIENTIFIC_CONFLICT", "REPORTED_VALUE_STATE_CONFLICT")
-    if value_state in {"SOURCE_UNAVAILABLE", "AFTER_CUTOFF", "NOT_APPLICABLE"}:
-        return result(value_state, "SOURCE_VALUE_STATE_PRECLUDES_NORMALIZATION")
-    if value_state != "PRESENT" or token is None:
-        return result("INSUFFICIENT_CONTEXT", "NO_REPORTED_NUMERIC_VALUE")
-    if source_context.temporal_status in {"INELIGIBLE", "AFTER_CUTOFF"}:
-        return result("AFTER_CUTOFF", "TEMPORAL_DECISION_EXCLUDES_MEASUREMENT")
-    if source_context.temporal_status == "CONFLICT":
-        return result("SCIENTIFIC_CONFLICT", "TEMPORAL_MEASUREMENT_CONFLICT")
-    if source_context.temporal_status != "ELIGIBLE" or not source_context.temporal_decision_id:
-        return result("INSUFFICIENT_CONTEXT", "TEMPORAL_ELIGIBILITY_NOT_BOUND")
-    if not (source_context.project_id and source_context.scope_id and source_context.material):
-        return result("INSUFFICIENT_CONTEXT", "MEASUREMENT_SCOPE_OR_MATERIAL_UNKNOWN")
-    if source_context.unit != source_unit or target_context.unit != target_unit:
-        return result("NOT_COMPARABLE", "MEASUREMENT_UNIT_CONTEXT_CONFLICT")
-    unlike = (key for key in original if key not in {"chemical_species", "unit"} and original[key] != target[key])
-    if any(unlike):
-        return result("NOT_COMPARABLE", "MEASUREMENT_CONTEXT_CHANGED")
+    if issue := _measurement_evidence_issue(source_context, token, observation_id, source_sha256, evidence_anchor_id):
+        return result(*issue)
+    if issue := _measurement_basis_issue(source_context, target_context, source_unit, target_unit, original, target):
+        return result(*issue)
     source_dim, source_power = _UNITS.get(source_unit, (None, 0))
     target_dim, target_power = _UNITS.get(target_unit, (None, 0))
     kind = source_context.quantity_kind
@@ -183,17 +209,8 @@ def normalize_measurement(
         return result("INSUFFICIENT_CONTEXT", "MASS_DENOMINATOR_UNKNOWN")
     before, after = source_context.chemical_species, target_context.chemical_species
     members = source_context.treo_members
-    if members and not set(members).issubset(KNOWN_OXIDE_SPECIES):
-        return result("INSUFFICIENT_CONTEXT", "OXIDE_MEMBER_UNDEFINED")
-    if "kt TREO" in {source_unit, target_unit} and (
-        kind != "CONTAINED_OXIDE_MASS" or before not in {(), ("TREO",), members}
-        or after not in {(), ("TREO",), members}
-    ):
-        return result("NOT_COMPARABLE", "UNIT_TREO_LABEL_REQUIRES_DEFINED_TREO_MASS")
-    known_species = (set(_WEIGHTS) - {"O"}) | KNOWN_OXIDE_SPECIES
-    explicit_species = bool(before) and set(before).issubset(known_species)
-    if kind != "ORE_MASS" and not members and not explicit_species:
-        return result("INSUFFICIENT_CONTEXT", "CHEMICAL_SPECIES_OR_TREO_MEMBERS_UNKNOWN")
+    if issue := _chemical_basis_issue(before, after, members, kind, source_unit, target_unit):
+        return result(*issue)
     try:
         point, low, high = reported_interval(token, significant_figures=reported_significant_figures)
     except (InvalidOperation, ValueError):

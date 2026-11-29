@@ -277,17 +277,7 @@ def _reported_group(grade, entries, matches, grade_numbers, *, computed):
     return normalized, None, evidence
 
 
-def _derive_components(by_variable, resource, composition, columns, s1_rule):
-    ore, grade, _ = resource.inputs
-    ore_transform, ore_gap = _amount(ore, "Mt")
-    grade_transform, grade_gap = _amount(grade, "ppm")
-    if ore_gap or grade_gap:
-        return [], [_blocked("oxide_mass", ore_gap or grade_gap, inputs=resource.inputs)]
-    ore_numbers, grade_numbers = _numbers(ore_transform), _numbers(grade_transform)
-    if ore_numbers[0] <= 0 or grade_numbers[0] <= 0:
-        return [], [_blocked("oxide_mass", "POSITIVE_ORE_MASS_AND_TREO_REQUIRED", inputs=resource.inputs)]
-    known_members = set(resource_semantic_context(grade).treo_members)
-    headings = _component_columns(columns)
+def _select_oxide_components(by_variable, ore, grade, known_members):
     failures, components, precision_conflicts = [], {}, {}
     for species, variable in _VARIABLES_BY_SPECIES.items():
         values = by_variable.get(variable, ())
@@ -308,24 +298,15 @@ def _derive_components(by_variable, resource, composition, columns, s1_rule):
                 failures.append({**conflict, "source_precision_reviews": [precision]})
                 continue
             components[species] = item, transform
-    if components:
-        selected_inputs, selected_transforms = zip(*components.values(), strict=True)
-        selected_total = _total(selected_transforms)
-        # A reported TREO balance must be feasible even when other members are missing.
-        if selected_total[1] > grade_numbers[2]:
-            conflict = _blocked("oxide_mass", "INCONSISTENT_OXIDE_AND_TREO_ROUNDING_INTERVALS",
-                                members=tuple(components), inputs=(ore, grade, *selected_inputs))
-            conflict["rounding_intervals_ppm"] = {
-                "selected_oxide_sum": _formatted(selected_total)[1],
-                "declared_treo": _formatted(grade_numbers)[1],
-            }
-            return [], [*failures, conflict]
-    results = [
-        _candidate(f"{species}_kt", headings[species], (species,), grade,
-                   (ore, grade, item), _product(ore_numbers, _numbers(transform)),
-                   "component_mass", (ore_transform, grade_transform, transform))
-        for species, (item, transform) in components.items()
-    ]
+    return components, precision_conflicts, failures
+
+
+def _complete_oxide_groups(by_variable, resource_inputs, resource_transforms, resource_numbers,
+                           known_members, components, precision_conflicts):
+    ore, grade = resource_inputs
+    ore_transform, grade_transform = resource_transforms
+    ore_numbers, grade_numbers = resource_numbers
+    results, failures = [], []
     group_result = {}
     for key, (members, heading) in _GROUPS.items():
         conflicts = [precision_conflicts[species] for species in members if species in precision_conflicts]
@@ -360,6 +341,45 @@ def _derive_components(by_variable, resource, composition, columns, s1_rule):
         if exact_group and (ratio := _ratio(numbers, grade_numbers)) is not None:
             results.append(_candidate("complete_sum_ratio", "元素總和/TREO", members, grade,
                                       items, ratio, "complete_sum_ratio", transforms, unit="ratio"))
+    return results, group_result, failures
+
+
+def _derive_components(by_variable, resource, composition, columns, s1_rule):
+    ore, grade, _ = resource.inputs
+    ore_transform, ore_gap = _amount(ore, "Mt")
+    grade_transform, grade_gap = _amount(grade, "ppm")
+    if ore_gap or grade_gap:
+        return [], [_blocked("oxide_mass", ore_gap or grade_gap, inputs=resource.inputs)]
+    ore_numbers, grade_numbers = _numbers(ore_transform), _numbers(grade_transform)
+    if ore_numbers[0] <= 0 or grade_numbers[0] <= 0:
+        return [], [_blocked("oxide_mass", "POSITIVE_ORE_MASS_AND_TREO_REQUIRED", inputs=resource.inputs)]
+    known_members = set(resource_semantic_context(grade).treo_members)
+    headings = _component_columns(columns)
+    components, precision_conflicts, failures = _select_oxide_components(by_variable, ore, grade, known_members)
+    if components:
+        selected_inputs, selected_transforms = zip(*components.values(), strict=True)
+        selected_total = _total(selected_transforms)
+        # A reported TREO balance must be feasible even when other members are missing.
+        if selected_total[1] > grade_numbers[2]:
+            conflict = _blocked("oxide_mass", "INCONSISTENT_OXIDE_AND_TREO_ROUNDING_INTERVALS",
+                                members=tuple(components), inputs=(ore, grade, *selected_inputs))
+            conflict["rounding_intervals_ppm"] = {
+                "selected_oxide_sum": _formatted(selected_total)[1],
+                "declared_treo": _formatted(grade_numbers)[1],
+            }
+            return [], [*failures, conflict]
+    results = [
+        _candidate(f"{species}_kt", headings[species], (species,), grade,
+                   (ore, grade, item), _product(ore_numbers, _numbers(transform)),
+                   "component_mass", (ore_transform, grade_transform, transform))
+        for species, (item, transform) in components.items()
+    ]
+    groups, group_result, group_failures = _complete_oxide_groups(
+        by_variable, (ore, grade), (ore_transform, grade_transform), (ore_numbers, grade_numbers),
+        known_members, components, precision_conflicts,
+    )
+    results.extend(groups)
+    failures.extend(group_failures)
     ndpr = tuple(item for variable in NDPR_VARIABLES for item in by_variable.get(variable, ()))
     if ndpr:
         components_ndpr = tuple(components[species][1] for species in NDPR_SPECIES if species in components)

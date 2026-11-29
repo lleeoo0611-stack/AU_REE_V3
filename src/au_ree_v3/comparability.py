@@ -659,6 +659,43 @@ def _shadow_receipt(
     return ContainedMassShadow(sha256(canonical_json(fingerprint).encode()).hexdigest(), **payload)
 
 
+def _contained_mass_context_issue(transforms, contexts, reported):
+    grade_context = contexts[1]
+    scopes = {(item.project_id, item.scope_id, item.deposit_id, item.statement_id, item.effective_date,
+               item.includes_stockpiles, item.combined_deposit_ids, item.research_cutoff) for item in contexts}
+    if not grade_context.research_cutoff:
+        return "INSUFFICIENT_CONTEXT", "RESEARCH_CUTOFF_NOT_BOUND"
+    if len({item.source_sha256 for item in transforms}) != 1 or len(scopes) != 1:
+        return "NOT_COMPARABLE", "RESOURCE_STATEMENT_SCOPE_OR_SOURCE_MISMATCH"
+    if any(item.resource_class not in {None, "MINERAL_RESOURCE"} for item in contexts):
+        return "NOT_COMPARABLE", "JORC_MINERAL_RESOURCE_REQUIRED"
+    if any(item.resource_class is None for item in contexts):
+        return "INSUFFICIENT_CONTEXT", "RESOURCE_CLASS_UNKNOWN"
+    categories_and_cutoffs = {
+        (item.jorc_categories, item.cutoff_grade, item.cutoff_unit, item.cutoff_analyte) for item in contexts
+    }
+    if len(categories_and_cutoffs) != 1:
+        return "NOT_COMPARABLE", "RESOURCE_CATEGORY_OR_CUTOFF_MISMATCH"
+    if any(item.material != "WHOLE_ORE" for item in contexts) or grade_context.denominator_basis != "WHOLE_ORE":
+        return "NOT_COMPARABLE", "RESOURCE_WHOLE_ORE_MATERIAL_AND_DENOMINATOR_REQUIRED"
+    if any(item.observation_role != "HISTORICAL_MEASUREMENT" for item in contexts):
+        return "NOT_COMPARABLE", "HISTORICAL_MEASUREMENT_REQUIRED"
+    members = grade_context.treo_members
+    explicit = {item.treo_members for item in contexts if item.treo_members}
+    if not members:
+        return "INSUFFICIENT_CONTEXT", "EXACT_TREO_MEMBER_DEFINITION_REQUIRED"
+    if len(explicit) != 1:
+        return "SCIENTIFIC_CONFLICT", "TREO_MEMBER_DEFINITIONS_DISAGREE"
+    if any(item.chemical_species not in {(), ("TREO",), members} for item in contexts):
+        return "NOT_COMPARABLE", "RESOURCE_TREO_QUANTITY_CHEMISTRY_MISMATCH"
+    mass_denominators = {None, "ABSOLUTE_RESOURCE_MASS"}
+    if contexts[0].denominator_basis not in mass_denominators or (
+        reported and contexts[2].denominator_basis not in mass_denominators
+    ):
+        return "NOT_COMPARABLE", "RESOURCE_QUANTITY_DENOMINATOR_MISMATCH"
+    return None
+
+
 def contained_mass_shadow(
     ore: "NormalizationResult", grade: "NormalizationResult", *, reported: "NormalizationResult | None" = None,
 ) -> ContainedMassShadow:
@@ -690,38 +727,8 @@ def contained_mass_shadow(
         return result("NOT_COMPARABLE", "ORE_GRADE_AND_OPTIONAL_REPORTED_MASS_REQUIRED", derivation=derivation)
     if len(set(common["input_observation_ids"])) != len(transforms):
         return result("NOT_COMPARABLE", "DISTINCT_MEASUREMENT_OBSERVATIONS_REQUIRED", derivation=derivation)
-    scopes = {(item.project_id, item.scope_id, item.deposit_id, item.statement_id, item.effective_date,
-               item.includes_stockpiles, item.combined_deposit_ids, item.research_cutoff) for item in contexts}
-    if not grade_context.research_cutoff:
-        return result("INSUFFICIENT_CONTEXT", "RESEARCH_CUTOFF_NOT_BOUND", derivation=derivation)
-    if len({item.source_sha256 for item in transforms}) != 1 or len(scopes) != 1:
-        return result("NOT_COMPARABLE", "RESOURCE_STATEMENT_SCOPE_OR_SOURCE_MISMATCH", derivation=derivation)
-    if any(item.resource_class not in {None, "MINERAL_RESOURCE"} for item in contexts):
-        return result("NOT_COMPARABLE", "JORC_MINERAL_RESOURCE_REQUIRED", derivation=derivation)
-    if any(item.resource_class is None for item in contexts):
-        return result("INSUFFICIENT_CONTEXT", "RESOURCE_CLASS_UNKNOWN", derivation=derivation)
-    categories_and_cutoffs = {
-        (item.jorc_categories, item.cutoff_grade, item.cutoff_unit, item.cutoff_analyte) for item in contexts
-    }
-    if len(categories_and_cutoffs) != 1:
-        return result("NOT_COMPARABLE", "RESOURCE_CATEGORY_OR_CUTOFF_MISMATCH", derivation=derivation)
-    if any(item.material != "WHOLE_ORE" for item in contexts) or grade_context.denominator_basis != "WHOLE_ORE":
-        return result("NOT_COMPARABLE", "RESOURCE_WHOLE_ORE_MATERIAL_AND_DENOMINATOR_REQUIRED", derivation=derivation)
-    if any(item.observation_role != "HISTORICAL_MEASUREMENT" for item in contexts):
-        return result("NOT_COMPARABLE", "HISTORICAL_MEASUREMENT_REQUIRED", derivation=derivation)
-    members = grade_context.treo_members
-    explicit = {item.treo_members for item in contexts if item.treo_members}
-    if not members:
-        return result("INSUFFICIENT_CONTEXT", "EXACT_TREO_MEMBER_DEFINITION_REQUIRED", derivation=derivation)
-    if len(explicit) != 1:
-        return result("SCIENTIFIC_CONFLICT", "TREO_MEMBER_DEFINITIONS_DISAGREE", derivation=derivation)
-    if any(item.chemical_species not in {(), ("TREO",), members} for item in contexts):
-        return result("NOT_COMPARABLE", "RESOURCE_TREO_QUANTITY_CHEMISTRY_MISMATCH", derivation=derivation)
-    mass_denominators = {None, "ABSOLUTE_RESOURCE_MASS"}
-    if contexts[0].denominator_basis not in mass_denominators or (
-        reported and contexts[2].denominator_basis not in mass_denominators
-    ):
-        return result("NOT_COMPARABLE", "RESOURCE_QUANTITY_DENOMINATOR_MISMATCH", derivation=derivation)
+    if issue := _contained_mass_context_issue(transforms, contexts, reported):
+        return result(*issue, derivation=derivation)
 
     ore_amount, grade_amount = (Decimal(item.value) for item in transforms[:2])
     ore_low, ore_high = map(Decimal, ore.rounding_interval)
