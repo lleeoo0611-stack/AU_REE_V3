@@ -92,6 +92,17 @@ export function evidenceDetails(entry, cell, t, status) {
   append("formula", entry.formula ?? entry.derivation);
   append("precision", cell.precision);
   append("sourcePrecisionReview", entry.metadata?.precision_review);
+  if (entry.metadata?.resource_confidence === "INFERRED_ONLY") {
+    append("resourceConfidence", t("inferredOnly"));
+  }
+  if (entry.metadata?.cutoff_grade) {
+    append("cutoffReported", [entry.metadata.cutoff_grade, entry.metadata.cutoff_unit, entry.metadata.cutoff_analyte].join(" "));
+  }
+  if (entry.metadata?.evidence_type === "GOVERNMENT_SITE_POINT") {
+    append("datasetVersion", [entry.metadata.dataset, entry.metadata.dataset_version_date].join(" · "));
+    append("nativeCrs", entry.metadata.native_crs);
+    append("nativeFeature", entry.metadata.native_id);
+  }
   append("inputs", entry.input_observation_ids ?? entry.observation_ids);
   append("observationId", entry.observation_id, true);
   append("temporal", entry.temporal_decision_id, true);

@@ -81,6 +81,30 @@ function addMockDisplay(files, releaseId, core) {
   files.set(displayCsvName, Buffer.from(csvRows.map(row => row.map(value => value.includes(",") ? `"${value}"` : value).join(",")).join("\r\n") + "\r\n"));
 }
 
+function mockDecision(panel, current) {
+  const emptyPanel = {id:"six_domain", status:"INSUFFICIENT_COHORT", eligible_count:0,
+    eligible_projects:[], minimum_cohort:2};
+  const panels = [panel, emptyPanel];
+  if (!current) return {panels};
+  const [ordinary, inferred, exclusionCutoff] = ["AU-TEST-0", "AU-TEST-1", "AU-TEST-2"];
+  const oneCase = {...panel, status:"INSUFFICIENT_COHORT", eligible_count:1, eligible_projects:[ordinary],
+    point_rankings:{}, leave_one_out:{}};
+  const variant = (r1, composition = panel) => ({r1_comparable_projects:r1, panels:[composition, emptyPanel]});
+  return {
+    panels, policy_version:"fresh-decision-policy-v2",
+    project_criteria:{
+      [inferred]: {R1:{scientific_context:{resource_confidence:"INFERRED_ONLY"}}},
+      [exclusionCutoff]: {R1:{scientific_context:{cutoff_basis:"TREO_EXCL_CEO2"}}},
+    },
+    r1_policy_comparison:{
+      all_eligible:variant([ordinary, inferred, exclusionCutoff]),
+      exclude_inferred_only:variant([ordinary, exclusionCutoff], oneCase),
+      exclude_treo_excl_ceo2:variant([ordinary, inferred]),
+      exclude_both:variant([ordinary], oneCase),
+    },
+  };
+}
+
 async function mockData() {
   const contract = JSON.parse(await readFile(resolve(repo, "config/research_profiles/census_columns_v1.json")));
   const headings = contract.columns;
@@ -114,7 +138,7 @@ async function mockData() {
       "census.json": envelope("web-census-v1", id, {columns:headings.map(x=>({id:x,label:x,display_group:"census"})),projects}),
       "coverage.json": envelope("web-coverage-v1", id, {projects:93,columns:51,cells:4743,cell_states:{PRESENT:present,UNKNOWN:4743-present,NOT_APPLICABLE:0},formal_direct_cells:1,comparable_project_criteria:4}),
       "census_evidence.json": envelope("web-evidence-v1", id, {entries:records}),
-      "mcda.json": envelope("web-mcda-v1", id, {panels:[panel,{id:"six_domain",status:"INSUFFICIENT_COHORT",eligible_count:0,eligible_projects:[],minimum_cohort:2}]}),
+      "mcda.json": envelope("web-mcda-v1", id, mockDecision(panel, current)),
       "gis.geojson": envelope("web-gis-v1", id, {type:"FeatureCollection",features:[],status:"NO_VERIFIED_POINT"}),
     };
     const files = new Map(Object.entries(object).map(([name,payload])=>[name,buffer(payload)]));
@@ -196,6 +220,9 @@ if (flags.includes("--stage5")) {
 }
 
 const newCensus = JSON.parse(served.get(art(leadId,"census.json")));
+const currentMap = JSON.parse(served.get(art(leadId,"gis.geojson")));
+const currentDecision = JSON.parse(served.get(art(leadId,"mcda.json")));
+const previousDecision = JSON.parse(served.get(art(priorId,"mcda.json")));
 const nolansId = "AU-1345edd8165c10930e94";
 const nolansSource = "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f";
 const nolansInventoryField = "總TREO蘊藏量_kt";
@@ -248,6 +275,46 @@ const expectText = (page,id,expr)=>page.waitForFunction(([target,re])=>new RegEx
 async function version(page,id) {
   await page.selectOption("#version",id);
   await page.waitForFunction(value=>document.querySelector("#footer-release").textContent===value,id);
+}
+
+async function checkMap(page, resourceOnly = false) {
+  const ore = newCensus.columns.findIndex(column => column.id === "礦石蘊藏量_Mt");
+  const resourceProjects = new Set(newCensus.projects.filter(project => project.cells[ore].state === "PRESENT")
+    .map(project => project.id));
+  const features = currentMap.features.filter(feature => !resourceOnly || resourceProjects.has(feature.properties.project_id));
+  const projects = new Set(features.map(feature => feature.properties.project_id)).size;
+  const label = projects ? /合格礦址／礦床點/ : currentMap.features.length ? /沒有符合篩選的合格位置/ : /無可驗證座標/;
+  await expectText(page, "#map-details", label);
+  await expectText(page, "#map-details", new RegExp(`\\b${projects} / 93\\b`));
+  assert.equal(await page.locator("#map-details button").count(), features.length);
+  return projects;
+}
+
+async function checkDecisionPanel(page, panel) {
+  await page.selectOption("#panel", panel.id);
+  await expectText(page, "#panel-detail", new RegExp(`完整樣本 ${panel.eligible_count}\\b`));
+  if (panel.status === "PASS") {
+    assert((await page.locator("#panel-detail table").count()) >= 2);
+  } else {
+    await expectText(page, "#panel-detail", new RegExp(panel.status));
+    assert.equal(await page.locator("#panel-detail table").count(), 0);
+  }
+}
+
+async function checkR1Policies(page, comparison) {
+  const ids = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2", "exclude_both"];
+  assert(await page.isVisible("#r1-comparison"));
+  assert.deepEqual(await page.locator("#r1-policy option").evaluateAll(rows => rows.map(row => row.value)), ids);
+  const results = {};
+  for (const id of ids) {
+    await page.selectOption("#r1-policy", id);
+    const {r1_comparable_projects: projects, panels} = comparison[id];
+    await expectText(page, "#r1-coverage", new RegExp(`R1 可比較案例 ${projects.length}$`));
+    for (const panel of panels) await checkDecisionPanel(page, panel);
+    results[id] = {r1_projects:projects.length, panels:panels.length};
+  }
+  await page.selectOption("#r1-policy", "all_eligible");
+  return results;
 }
 
 async function checkDisplay(page) {
@@ -729,10 +796,15 @@ try {
   await page.fill("#search","");
 
   await page.click('[data-tab="map"]');
-  await expectText(page,"#map-details",/無可驗證座標/);
-  assert.equal(await page.locator("#map-details button").count(),0);
+  metrics.map_visible_projects = await checkMap(page);
+  if (currentMap.features.length) {
+    await page.locator("#map-details button").first().click();
+    await page.locator("#evidence[open]").waitFor();
+    assert.match(await page.locator("#evidence-detail a").first().getAttribute("href"), /^https:\/\//);
+    await page.keyboard.press("Escape");
+  }
   await page.check("#map-only-resource");
-  await expectText(page,"#map-details",/無可驗證座標/);
+  metrics.map_resource_projects = await checkMap(page, true);
   await page.click("#map-compare");
   assert((await page.locator("#compare-table tbody tr").count())>=15);
   await page.selectOption("#compare-metric","resource");
@@ -741,11 +813,14 @@ try {
   const optionIds = await page.locator("#compare-left option").evaluateAll(nodes=>nodes.map(node=>node.value));
   await page.selectOption("#compare-left",optionIds.at(-1));
   await page.click('[data-tab="mcda"]');
-  await expectText(page,"#panel-detail",/完整樣本 2/);
-  assert((await page.locator("#panel-detail table").count())>=2);
-  await page.selectOption("#panel","six_domain");
-  await expectText(page,"#panel-detail",/INSUFFICIENT_COHORT/);
-  assert.equal(await page.locator("#panel-detail table").count(),0);
+  for (const name of ["issuer_resource_composition", "six_domain"]) {
+    await checkDecisionPanel(page, currentDecision.panels.find(panel => panel.id === name));
+  }
+  if (currentDecision.r1_policy_comparison) {
+    metrics.r1_policy_comparison = await checkR1Policies(page, currentDecision.r1_policy_comparison);
+  } else {
+    assert(await page.locator("#r1-comparison").isHidden());
+  }
   await page.click("#language");
   await expectText(page,"h1",/Rare-earth research overview/);
   await page.click("#language");
@@ -756,6 +831,12 @@ try {
   const before = performance.now();
   await version(page,priorId);
   metrics.browser_history_load_wall_ms=Math.round(performance.now()-before);
+  if (currentDecision.r1_policy_comparison && !previousDecision.r1_policy_comparison) {
+    await page.click('[data-tab="mcda"]');
+    assert(await page.locator("#r1-comparison").isHidden());
+    assert(await page.locator("#r1-coverage").isHidden());
+    await page.click('[data-tab="census"]');
+  }
   await expectText(page,"#metrics",new RegExp(coverageExpected.get(priorId).toLocaleString("en-US")));
   const downloading=page.waitForEvent("download");
   await page.click("#download");
@@ -901,7 +982,7 @@ try {
     assert(await mobile.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   }
   await mobile.click('[data-tab="map"]');
-  await expectText(mobile,"#map-details",/無可驗證座標/);
+  assert.equal(await checkMap(mobile), metrics.map_visible_projects);
   if (capture) await mobile.screenshot({path:resolve(capture,"map-mobile.png"),fullPage:true});
   metrics.mobile="PASS";
   if (flags.includes("--stage6")) {

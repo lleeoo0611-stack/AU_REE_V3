@@ -9,7 +9,7 @@ from .registry import SHA256
 _CHECK_STATES = {"PASS", "BLOCKED", "FAIL", "NOT_RUN", "NOT_APPLICABLE"}
 _ROUTE_GATES = {
     "text": ("candidate_text_evidence", {"ORIGINAL", "CUTOFF", "COLUMN_ROLE", "SCOPE", "CONFLICT"}),
-    "geography": ("candidate_government_point", {"CUTOFF", "SCOPE", "CONFLICT"}),
+    "geography": ("candidate_government_point", {"CUTOFF", "COLUMN_ROLE", "SCOPE", "PRECISION", "CONFLICT"}),
 }
 _PURPOSES = ("display", "formal", "mcda")
 

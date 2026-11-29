@@ -111,7 +111,8 @@ def main(argv: list[str] | None = None) -> int:
     cohort_audit = research_commands.add_parser("audit-cohort-admission", help="Audit evidence gates for recovered Census cells")
     for argument in ("recovery", "database", "baseline-recovery", "baseline-build", "current-build", "out"):
         cohort_audit.add_argument(f"--{argument}", type=Path, required=True)
-    for argument in ("baseline-display", "current-display", "statement-review", "numeric-review", "baseline-audit"):
+    for argument in ("baseline-display", "current-display", "statement-review", "numeric-review", "baseline-audit",
+                     "fixed-cohort"):
         cohort_audit.add_argument(f"--{argument}", type=Path)
     cohort_audit.add_argument("--route-evidence", type=Path, action="append", default=[],
                               help="Attach a pinned text or geography gate replay (repeatable)")
@@ -157,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("--release-root", type=Path)
     compare.add_argument("--store", type=Path, help="Content-addressed archive storage")
     compare.add_argument("--replay-run", type=Path, action="append", default=[])
+    compare.add_argument("--decision-policy-transition", nargs=2, metavar=("BASELINE_SHA256", "CURRENT_SHA256"))
     milestones = research_commands.add_parser("review-development", help="Verify exact-edition development events")
     for argument in ("profile", "manifest", "assets", "bindings", "out"):
         milestones.add_argument(f"--{argument}", type=Path, required=True)
@@ -337,6 +339,7 @@ def _run_research(args) -> dict:
             baseline_build=args.baseline_build, current_build=args.current_build, baseline_display=args.baseline_display,
             current_display=args.current_display, statement_review=args.statement_review,
             route_reviews=args.route_evidence, numeric_review=args.numeric_review, baseline_audit=args.baseline_audit,
+            fixed_cohort=args.fixed_cohort,
         )
         return _write_reference_receipt(args, result)
     if args.operation == "review-development":
@@ -381,6 +384,7 @@ def _run_research(args) -> dict:
             args.baseline, args.current, args.out, baseline_release_id=args.baseline_release_id,
             current_release_id=args.current_release_id, release_root=args.release_root,
             storage=ContentStore(args.store) if args.store else None, replay_runs=tuple(args.replay_run),
+            decision_policy_transition=tuple(args.decision_policy_transition) if args.decision_policy_transition else None,
         )
     if args.operation == "route-source-work":
         from .source_routing import route_source_work

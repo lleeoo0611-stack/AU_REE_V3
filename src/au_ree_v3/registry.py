@@ -58,6 +58,12 @@ class ResearchProfile:
     oxide_derivation_policy_path: Path | None = None
     attribute_batches_path: Path | None = None
     census_member_disclosure: bool = False
+    resource_selection_policy_sha256: str | None = None
+    decision_policy_version: str | None = None
+    census_composition_formulas_path: Path | None = None
+    issuer_status_path: Path | None = None
+    attribute_deposit_classification_path: Path | None = None
+    government_geography_path: Path | None = None
 
 
 def _read(path: Path, version: str) -> tuple[dict, str]:
@@ -81,7 +87,7 @@ def _pinned_profile_path(directory: Path, entry: dict) -> Path:
 
 
 def load_profile(path: Path | str) -> ResearchProfile:
-    """Load profile configuration and verify the three immutable component hashes."""
+    """Load profile configuration and verify the immutable input components."""
     path = Path(path).resolve()
     payload, digest = _read(path, PROFILE_SCHEMA)
     inputs = payload["inputs"]
@@ -102,6 +108,18 @@ def load_profile(path: Path | str) -> ResearchProfile:
         "attribute_batches" in inputs and not attribute_inputs.issubset(inputs)
     ):
         raise ValueError("Profile attribute bindings and milestone inputs must be pinned together")
+    resource_policy = payload.get("resource_selection_policy_sha256")
+    decision_policy = payload.get("decision_policy_version")
+    if resource_policy is not None and (
+        not isinstance(resource_policy, str) or not SHA256.fullmatch(resource_policy)
+    ):
+        raise ValueError("Profile resource selection policy requires a SHA-256 pin")
+    if decision_policy is not None and (
+        not isinstance(decision_policy, str) or not re.fullmatch(r"fresh-decision-policy-v[1-9][0-9]*", decision_policy)
+    ):
+        raise ValueError("Profile decision policy requires an explicit version")
+    if (resource_policy is None) != (decision_policy is None):
+        raise ValueError("Profile resource selection and decision policy changes must be pinned together")
     return ResearchProfile(
         profile_id=profile_id,
         research_cutoff=date.fromisoformat(payload["research_cutoff"]),
@@ -119,6 +137,16 @@ def load_profile(path: Path | str) -> ResearchProfile:
         attribute_batches_path=_pinned_profile_path(path.parent, inputs["attribute_batches"])
         if "attribute_batches" in inputs else None,
         census_member_disclosure=member_disclosure,
+        resource_selection_policy_sha256=resource_policy,
+        decision_policy_version=decision_policy,
+        census_composition_formulas_path=_pinned_profile_path(path.parent, inputs["census_composition_formulas"])
+        if "census_composition_formulas" in inputs else None,
+        issuer_status_path=_pinned_profile_path(path.parent, inputs["issuer_status"])
+        if "issuer_status" in inputs else None,
+        attribute_deposit_classification_path=_pinned_profile_path(path.parent, inputs["attribute_deposit_classification"])
+        if "attribute_deposit_classification" in inputs else None,
+        government_geography_path=_pinned_profile_path(path.parent, inputs["government_geography"])
+        if "government_geography" in inputs else None,
     )
 
 

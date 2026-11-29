@@ -13,11 +13,11 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.decision import leave_one_out, rank_panel
-from au_ree_v3.fresh_decision import _score_panel
+from au_ree_v3.fresh_decision import _score_panel, load_policy, policy_sha256
 from au_ree_v3.research_artifacts import ARTIFACTS
 from au_ree_v3.research_delta import (
     ResearchBuild, _census_delta, _checked_criterion, _checked_panel, _comparability_delta, _replay_readback,
-    _fixed_cohort, _same_census_quantity,
+    _decision_policy_change, _fixed_cohort, _same_census_quantity,
 )
 from tools.verify_panel_cohorts import _match, _verify_effects, decimal_scenario
 
@@ -30,6 +30,20 @@ KNOWN = {**UNKNOWN, "state": "COMPARABLE", "reason": "CHECKED", "accepted_value"
 
 
 class ResearchDeltaTest(unittest.TestCase):
+    def test_r1_policy_transition_requires_both_hashes_and_preserves_weights(self):
+        versions = ("fresh-decision-policy-v1", "fresh-decision-policy-v2")
+        before, after = ({
+            "policy_version": version, "policy_sha256": policy_sha256(version), "policy": load_policy(version),
+        } for version in versions)
+        approved = before["policy_sha256"], after["policy_sha256"]
+        with self.assertRaisesRegex(ValueError, "both explicit transition hashes"):
+            _decision_policy_change(before, after, None)
+        self.assertEqual([row["policy_sha256"] for row in _decision_policy_change(before, after, approved)], list(approved))
+        altered = deepcopy(after)
+        altered["policy"]["minimum_cohort"] += 1
+        with self.assertRaisesRegex(ValueError, "Only the pinned R1"):
+            _decision_policy_change(before, altered, approved)
+
     def test_precise_census_projection_preserves_raw_source_units(self):
         observation = {"variable": "grade", "value": "470", "unit": "ppm", "raw_value": "470", "raw_unit": "ppm"}
         cell = {"column": COLUMN, "value": "0.0470", "unit": "%", "raw_value": "470", "raw_unit": "ppm"}
