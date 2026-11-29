@@ -6,7 +6,7 @@ import json
 
 from .comparability import TOTAL_REO_15, normalize_input, resource_context, resource_semantic_context
 from .contracts import ContractViolation, DerivedValue
-from .derivations import _calculate, _decimal_text, _measure
+from .derivation_math import contained_mass, converted_reported_interval, decimal_text
 from .observations import CATEGORY, digest
 from .research_inputs import RESOURCE_RULE, checked_research_inputs
 
@@ -114,11 +114,11 @@ def _native(variable):
 
 def _input_fields(variable):
     species, token, unit, target, page, table, row, column, _ = _native(variable)
-    point, *interval = _measure(token, unit, target, None)
+    point, *interval = converted_reported_interval(token, unit, target, None)
     return {"variable": variable, "chemical_basis": species, "raw_token": token, "raw_unit": unit,
-            "normalized_value": _decimal_text(point), "normalized_unit": target,
-            "raw_rounding_interval": list(map(_decimal_text, _measure(token, unit, unit, None)[1:])),
-            "normalized_rounding_interval": list(map(_decimal_text, interval)),
+            "normalized_value": decimal_text(point), "normalized_unit": target,
+            "raw_rounding_interval": list(map(decimal_text, converted_reported_interval(token, unit, unit, None)[1:])),
+            "normalized_rounding_interval": list(map(decimal_text, interval)),
             "physical_page": page, "table": table, "row": row, "column": column}
 
 
@@ -161,7 +161,7 @@ def _input(item, release):
     if (not normalized.verify() or normalized.status != "NORMALIZED"
             or Decimal(normalized.value) != Decimal(values["normalized_value"])
             or tuple(map(Decimal, normalized.rounding_interval)) != tuple(map(Decimal, values["normalized_rounding_interval"]))
-            or candidate.unit != unit or Decimal(candidate.value) != _measure(token, unit, unit, None)[0]):
+            or candidate.unit != unit or Decimal(candidate.value) != converted_reported_interval(token, unit, unit, None)[0]):
         return None
     context = resource_semantic_context(item)
     if context.resource_class != "MINERAL_RESOURCE" or (
@@ -177,11 +177,11 @@ def _input(item, release):
 
 
 def _result(inputs):
-    ore, treo, *components = (_measure(item["raw_token"], item["raw_unit"], item["normalized_unit"], None) for item in inputs)
+    ore, treo, *components = (converted_reported_interval(item["raw_token"], item["raw_unit"], item["normalized_unit"], None) for item in inputs)
     total = tuple(sum(values, Decimal(0)) for values in zip(*components, strict=True))
     if ore[1] <= 0 or total[1] <= 0 or total[2] > treo[1]:
         raise ValueError("REVIEWED_OXIDE_MASS_EXCEEDS_WHOLE_ORE_TREO_BOUNDS")
-    value, interval = _calculate(ore, total, FACTOR)
+    value, interval = contained_mass(ore, total, FACTOR)
     return value, list(interval)
 
 

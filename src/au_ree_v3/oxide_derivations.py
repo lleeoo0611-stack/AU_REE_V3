@@ -10,13 +10,12 @@ from typing import TYPE_CHECKING
 from . import component_derivations as components
 from .comparability import MREO_BASIS, MREO_VARIABLE, normalize_input, resource_context, verify_reported_mreo_units
 from .contracts import ContractViolation, DerivedValue, ResearchRelease, canonical_json
-from .derivations import _calculate, _decimal_text, _measure
+from .derivation_math import contained_mass, converted_reported_interval, decimal_text
 from .observations import digest
-from .research_inputs import RESOURCE_RULE, ResearchInput, checked_research_inputs
+from .research_inputs import RESOURCE_RULE, DerivationLedger, ResearchInput, checked_research_inputs
 
 if TYPE_CHECKING:
     from .documents import PDFDocument
-    from .store import Store
 
 OXIDE_POLICY_VERSION = "approved-census-reported-mreo-derivation-v1"
 OXIDE_ASSESSMENT_VERSION = "census-oxide-derivation-assessment-v1"
@@ -147,7 +146,7 @@ def _input(item: ResearchInput, check: dict, release: ResearchRelease) -> dict:
         Decimal(normalized.value) != Decimal(item.candidate.value) or item.candidate.unit != check["unit"]
     ):
         raise ValueError("NORMALIZED_ORIGINAL_OXIDE_TOKEN_MISMATCH")
-    numbers = _measure(check["token"], check["unit"], check["unit"], None)
+    numbers = converted_reported_interval(check["token"], check["unit"], check["unit"], None)
     if tuple(map(Decimal, normalized.rounding_interval)) != numbers[1:]:
         raise ValueError("ORIGINAL_OXIDE_ROUNDING_INTERVAL_MISMATCH")
     return {
@@ -156,9 +155,9 @@ def _input(item: ResearchInput, check: dict, release: ResearchRelease) -> dict:
         "candidate_id": item.candidate.candidate_id, "anchor_id": anchor.anchor_id,
         "temporal_decision_id": item.temporal_trace["decision_id"], "physical_page": anchor.page,
         "table": anchor.table, "row": anchor.row, "column": anchor.column,
-        "raw_token": raw.raw_value, "raw_unit": raw.raw_unit, "normalized_value": _decimal_text(numbers[0]),
-        "normalized_unit": item.candidate.unit, "raw_rounding_interval": list(map(_decimal_text, numbers[1:])),
-        "normalized_rounding_interval": list(map(_decimal_text, numbers[1:])), "original_payload_sha256": digest(payload),
+        "raw_token": raw.raw_value, "raw_unit": raw.raw_unit, "normalized_value": decimal_text(numbers[0]),
+        "normalized_unit": item.candidate.unit, "raw_rounding_interval": list(map(decimal_text, numbers[1:])),
+        "normalized_rounding_interval": list(map(decimal_text, numbers[1:])), "original_payload_sha256": digest(payload),
     }
 
 
@@ -176,10 +175,10 @@ def _group_evidence(proof: dict) -> bool:
 
 
 def _result(inputs: tuple[dict, ...]) -> tuple[str, list[str]]:
-    ore, total, aggregate = (_measure(item["raw_token"], item["raw_unit"], item["normalized_unit"], None) for item in inputs)
+    ore, total, aggregate = (converted_reported_interval(item["raw_token"], item["raw_unit"], item["normalized_unit"], None) for item in inputs)
     if ore[1] <= 0 or aggregate[1] <= 0 or aggregate[2] > total[1]:
         raise ValueError("REPORTED_MREO_MUST_FIT_WHOLE_ORE_TREO_BOUNDS")
-    value, interval = _calculate(ore, aggregate, FORMULA["factor"])
+    value, interval = contained_mass(ore, aggregate, FORMULA["factor"])
     return value, list(interval)
 
 
@@ -262,20 +261,20 @@ def verify_oxide_derivation_assessment(proof: dict) -> bool:
         if len(proof["inputs"]) != len(REVIEW["selected_inputs"]):
             return False
         for item, check in zip(proof["inputs"], REVIEW["selected_inputs"], strict=True):
-            numbers = _measure(check["token"], check["unit"], check["unit"], None)
+            numbers = converted_reported_interval(check["token"], check["unit"], check["unit"], None)
             if not _matches(item, {"observation_id":check["observation_id"], "variable":check["variable"],
                                    "column":check["column"], "raw_token":check["token"], "raw_unit":check["unit"],
-                                   "normalized_unit":check["unit"], "normalized_value":_decimal_text(numbers[0]),
+                                   "normalized_unit":check["unit"], "normalized_value":decimal_text(numbers[0]),
                                    "physical_page":REVIEW["physical_page"], "table":REVIEW["table"], "row":REVIEW["row"],
-                                   "raw_rounding_interval":list(map(_decimal_text, numbers[1:])),
-                                   "normalized_rounding_interval":list(map(_decimal_text, numbers[1:]))}):
+                                   "raw_rounding_interval":list(map(decimal_text, numbers[1:])),
+                                   "normalized_rounding_interval":list(map(decimal_text, numbers[1:]))}):
                 return False
         return _result(tuple(proof["inputs"])) == (proof["value"], proof["rounding_interval"])
     except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
         return False
 
 
-def _approved_record(store: Store, release: ResearchRelease) -> DerivedValue | None:
+def _approved_record(store: DerivationLedger, release: ResearchRelease) -> DerivedValue | None:
     proof = assess_reported_mreo(checked_research_inputs(store, release, purpose="CENSUS"), release)
     if proof["status"] != "APPROVED":
         return None
@@ -286,7 +285,7 @@ def _approved_record(store: Store, release: ResearchRelease) -> DerivedValue | N
                         input_observation_ids=tuple(item["raw_record_id"] for item in proof["inputs"]), assessment=proof)
 
 
-def persist_census_oxide(store: Store, release: ResearchRelease) -> tuple[DerivedValue, ...]:
+def persist_census_oxide(store: DerivationLedger, release: ResearchRelease) -> tuple[DerivedValue, ...]:
     """Persist independently pinned oxide formulas in an existing transaction."""
     approved = _approved_record(store, release)
     records = (approved,) if approved is not None else ()
@@ -297,13 +296,13 @@ def persist_census_oxide(store: Store, release: ResearchRelease) -> tuple[Derive
     return records
 
 
-def validate_census_oxide_derivation(store: Store, release: ResearchRelease, record: DerivedValue) -> None:
+def validate_census_oxide_derivation(store: DerivationLedger, release: ResearchRelease, record: DerivedValue) -> None:
     expected = _approved_record(store, release)
     if expected is None or record.to_dict() != expected.to_dict():
         raise ContractViolation("oxide derivation lacks the exact approved formula, source and selection lineage")
 
 
-def checked_census_oxide_derivations(store: Store, release: ResearchRelease) -> tuple[DerivedValue, ...]:
+def checked_census_oxide_derivations(store: DerivationLedger, release: ResearchRelease) -> tuple[DerivedValue, ...]:
     """Revalidate formula, original evidence, release pin and exact raw FK links."""
     records = tuple(item for item in store.derivations_for_release(release.release_id)
                     if item.assessment is not None and item.transform_version in {OXIDE_POLICY_VERSION, components.POLICY}

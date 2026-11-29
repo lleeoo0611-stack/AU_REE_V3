@@ -4,14 +4,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha256
-from typing import TYPE_CHECKING, Literal
+from typing import Literal, Protocol, TypeVar
 
 from .contracts import (
     AcceptedResearchValue,
     ContractViolation,
+    DerivedValue,
     EvidenceAnchor,
     NormalizedObservation,
     RawObservation,
+    Record,
     ResearchRelease,
     ResourceScope,
     Source,
@@ -19,17 +21,42 @@ from .contracts import (
     canonical_json,
 )
 
-if TYPE_CHECKING:
-    from .store import Store
+from .resource_policy import (
+    CENSUS_RESOURCE_RULE,
+    CENSUS_RESOURCE_USE,
+    MCDA_RESOURCE_USE,
+    NATIVE_RESOURCE_CANDIDATE,
+    RESOURCE_RULE,
+)
 
 
 ResearchPurpose = Literal["CENSUS", "MCDA", "PUBLICATION"]
-CENSUS_RESOURCE_USE = "CENSUS_RESOURCE_OBSERVATION"
-CENSUS_RESOURCE_RULE = "approved-census-resource-observation-v1"
-RESOURCE_RULE = "approved-whole-ore-jorc-resource-v1"
-MCDA_RESOURCE_USE = "MCDA_R1/S1"
-NATIVE_RESOURCE_CANDIDATE = "NATIVE_RESOURCE_CANDIDATE"
 _ACTUAL_ROLES = {"HISTORICAL_MEASUREMENT", "HISTORICAL_EVENT"}
+R = TypeVar("R", bound=Record)
+
+
+class ResearchInputReader(Protocol):
+    """Read immutable selections and their exact-source evidence from a ledger."""
+
+    def get(self, record_type: type[R], key: str | tuple[str, ...]) -> R | None: ...
+
+    def accepted_for_release(self, release_id: str) -> list[AcceptedResearchValue]: ...
+
+    def validation_temporal_trace(self, validation_id: str) -> dict | None: ...
+
+    def raw_for_candidate(self, candidate_id: str) -> RawObservation: ...
+
+
+class DerivationLedger(ResearchInputReader, Protocol):
+    """Access selected input records and persist their verified derivations."""
+
+    def records(self, record_type: type[R]) -> list[R]: ...
+
+    def derivations_for_release(self, release_id: str) -> tuple[DerivedValue, ...]: ...
+
+    def derivation_input_keys(self, derived_id: str) -> tuple[str, ...]: ...
+
+    def add(self, record: Record) -> bool: ...
 
 
 @dataclass(frozen=True)
@@ -62,7 +89,7 @@ class ResearchInput:
 
 
 def checked_research_inputs(
-    store: Store, release: ResearchRelease, *, purpose: ResearchPurpose,
+    store: ResearchInputReader, release: ResearchRelease, *, purpose: ResearchPurpose,
 ) -> tuple[ResearchInput, ...]:
     """Verify release selections for consumers of actual results."""
     if purpose not in {"CENSUS", "MCDA", "PUBLICATION"}:
@@ -106,7 +133,7 @@ def checked_research_inputs(
     return tuple(records)
 
 
-def publication_temporal_lineage(store: Store, release: ResearchRelease) -> dict:
+def publication_temporal_lineage(store: ResearchInputReader, release: ResearchRelease) -> dict:
     """Resolve the exact temporal lineage needed when preparing a formal seal."""
     inputs = checked_research_inputs(store, release, purpose="PUBLICATION")
     snapshot = [

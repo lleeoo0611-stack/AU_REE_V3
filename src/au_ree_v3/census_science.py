@@ -8,7 +8,10 @@ import json
 
 from .census import COLUMNS
 from .comparability import (
-    MREO_VARIABLE, NDPR_SPECIES, NDPR_VARIABLES, RESOURCE_VARIABLES, TOTAL_REO_15,
+    HEAVY_OXIDE_SPECIES as HEAVY,
+    MAGNET_OXIDE_SPECIES as MAGNET,
+    SORTED_TOTAL_REO_SPECIES as SPECIES,
+    MREO_VARIABLE, NDPR_SPECIES, NDPR_VARIABLES, RESOURCE_VARIABLES,
     composition_comparison, evaluate_comparability, normalize_input, reported_ndpr_evidence,
     resource_bundle, resource_context, resource_semantic_context, scientific_context, shadow_contained_mass,
 )
@@ -28,9 +31,6 @@ MAGNET_DISCLOSURE_REASON = "FOUR_MAGNET_OXIDES_IN_SCOPED_ORIGINAL"
 MAGNET_DISCLOSURE_ROLE = "SCOPED_MAGNET_OXIDE_PUBLICATION"
 MASS_FORMULA = "ore_mass_Mt × concentration_ppm × 0.001"
 COMPONENT_FACTOR = Decimal("0.001")
-MAGNET = tuple(sorted(OXIDE_VARIABLES))
-HEAVY = tuple(sorted(("Tb4O7", "Dy2O3", "Ho2O3", "Er2O3", "Tm2O3", "Yb2O3", "Lu2O3", "Y2O3")))
-SPECIES = tuple(sorted(TOTAL_REO_15))
 _VARIABLES_BY_SPECIES = {species: OXIDE_VARIABLES.get(species, f"{species.lower()}_ppm") for species in SPECIES}
 _STATEMENT_VARIABLES = {*RESOURCE_VARIABLES, MREO_VARIABLE, *NDPR_VARIABLES, *_VARIABLES_BY_SPECIES.values()}
 _GROUPS = {

@@ -28,6 +28,9 @@ TOTAL_REO_15 = (
     "La2O3", "CeO2", "Pr6O11", "Nd2O3", "Sm2O3", "Eu2O3", "Gd2O3", "Tb4O7",
     "Dy2O3", "Ho2O3", "Er2O3", "Tm2O3", "Yb2O3", "Lu2O3", "Y2O3",
 )
+MAGNET_OXIDE_SPECIES = tuple(sorted(OXIDE_VARIABLES))
+HEAVY_OXIDE_SPECIES = tuple(sorted(("Tb4O7", "Dy2O3", "Ho2O3", "Er2O3", "Tm2O3", "Yb2O3", "Lu2O3", "Y2O3")))
+SORTED_TOTAL_REO_SPECIES = tuple(sorted(TOTAL_REO_15))
 _RESOURCE_UNITS = {
     "ore_mt": ("Mt",),
     "grade": ("%", "ppm"),
