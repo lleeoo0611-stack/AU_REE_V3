@@ -11,7 +11,8 @@ from .contracts.temporal import TemporalDecision, TemporalEvidence, evaluate_tem
 from .documents import DocumentError
 from .observations import digest
 from .research_inputs import NATIVE_RESOURCE_CANDIDATE
-from .resource_extraction import STRATEGIES, ResourceCell, ResourceStatement
+from .resource_extraction import STRATEGIES
+from .resource_measurements import ResourceCell, ResourceStatement
 from .resource_sources import CapturedSource, NATIVE_STRATEGY, describe_document_error
 
 

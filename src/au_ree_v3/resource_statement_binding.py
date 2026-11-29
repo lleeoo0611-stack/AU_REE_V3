@@ -7,6 +7,7 @@ from .comparability import TOTAL_REO_15
 from .documents import DocumentError, PDFDocument
 from .normalization import reported_interval
 from .observations import digest
+from .resource_measurements import ResourceCell, ResourceStatement, VARIABLES, check_resource_estimate
 from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY
 from .resource_table_binding import Span
 
@@ -71,8 +72,6 @@ def _check_scope(binding, witnesses, grade, measured_cutoff):
 
 def reviewed_linked_resource(pages, binding, publication_date):
     """Read all positions from the same exact edition and reconcile companion evidence."""
-    from .resource_extraction import ResourceCell, ResourceStatement, VARIABLES, _check_estimate
-
     review = binding["linked_report"]
     if review["rule"] != RULE or publication_date != binding["publication_date"]:
         raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_POLICY_OR_PUBLICATION_UNBOUND")
@@ -112,7 +111,7 @@ def reviewed_linked_resource(pages, binding, publication_date):
             chemical_basis="TREO", evidence_context={"native_table_binding": metadata},
             material_basis="WHOLE_ORE", denominator_basis="WHOLE_ORE" if variable == "grade" else None,
         ))
-    _check_estimate(tuple(cells), native_precision=True)
+    check_resource_estimate(tuple(cells), native_precision=True)
     return (ResourceStatement(
         binding["scope_name"], binding["cutoff"]["value"], binding["effective_date"], True, tuple(cells),
         tuple((anchor.physical_page, anchor.text) for anchor in evidence.values()), INFERRED_ONLY,

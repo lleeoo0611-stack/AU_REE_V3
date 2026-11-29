@@ -12,8 +12,8 @@ from typing import Iterator
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES
 from .resource_table_binding import (
-    _CANDIDATE_VALUE, _INCOMPATIBLE_PARENT, _NON_ORE_DENOMINATOR, _NON_ORE_HEADER, _PHYSICAL_HOLDS, _RESERVE, _RESOURCE,
-    _TARGET, _candidate_header_unit, _candidate_role, _plain,
+    candidate_header_role, candidate_header_unit, candidate_number_match, has_held_resource_header,
+    has_non_resource_material_header, normalize_table_label, resource_heading_type,
 )
 
 RULE = "resource-table-coordinate-layout-v1"
@@ -41,7 +41,9 @@ _FORMULAS = re.compile(
 
 
 @dataclass(frozen=True, slots=True)
-class _Fragment:
+class PositionedText:
+    """Original PDF text and its top-left coordinate rectangle."""
+
     text: str
     bbox: PDFBox
 
@@ -99,29 +101,32 @@ def _extent(fragments):
     return min(box[0] for box in boxes), min(box[1] for box in boxes), max(box[2] for box in boxes), max(box[3] for box in boxes)
 
 
-def _join(parts):
-    return _Fragment(" ".join(x.text for x in parts), _extent(parts))
+def join_positioned_text(parts):
+    """Join source text in caller-supplied order and retain its envelope."""
+    return PositionedText(" ".join(x.text for x in parts), _extent(parts))
 
 
-def _mid(box, low, high):
+def box_midpoint(box, low, high):
+    """Return the midpoint of two edges on the requested box axis."""
     return (box[low] + box[high]) / 2
 
 
-def _line_groups(words):
+def group_words_by_line(words):
     """Merge nearly level native words independent of the PDF content order."""
-    ordered = sorted(words, key=lambda word: (_mid(word.bbox, 1, 3), word.bbox[0], word.text))
+    ordered = sorted(words, key=lambda word: (box_midpoint(word.bbox, 1, 3), word.bbox[0], word.text))
     groups = []
     for word in ordered:
-        center = _mid(word.bbox, 1, 3)
+        center = box_midpoint(word.bbox, 1, 3)
         # Center distance with a fixed maximum avoids chaining adjacent rows
         # when the first/last letters use small superscripts or varied fonts.
-        if not groups or abs(center - _mid(groups[-1][0].bbox, 1, 3)) > 2.1:
+        if not groups or abs(center - box_midpoint(groups[-1][0].bbox, 1, 3)) > 2.1:
             groups.append([])
         groups[-1].append(word)
     return tuple(tuple(sorted(line, key=lambda word: (word.bbox[0], word.bbox[1], word.text))) for line in groups)
 
 
-def _pieces(line):
+def group_line_cells(line):
+    """Combine nearby words while retaining boundaries between numeric cells."""
     groups = []
     for word in line:
         if groups:
@@ -131,10 +136,11 @@ def _pieces(line):
                 groups[-1].append(word)
                 continue
         groups.append([word])
-    return tuple(_join(group) for group in groups)
+    return tuple(join_positioned_text(group) for group in groups)
 
 
-def _mupdf_fragments(page):
+def mupdf_words(page):
+    """Read finite, unrotated original words with their physical boxes."""
     import pymupdf
 
     text = page.get_textpage(flags=pymupdf.TEXTFLAGS_WORDS)
@@ -145,7 +151,7 @@ def _mupdf_fragments(page):
         box = _box(entry[:4])
         if ((entry[5], entry[6]) in upright and entry[4].strip() and all(isfinite(part) for part in box)
                 and box[0] < box[2] and box[1] < box[3]):
-            yield _Fragment(entry[4], box)
+            yield PositionedText(entry[4], box)
 
 
 def _plumber_fragments(page):
@@ -153,7 +159,7 @@ def _plumber_fragments(page):
         box = _box((word["x0"], word["top"], word["x1"], word["bottom"]))
         if (word["upright"] and word["text"].strip() and all(isfinite(part) for part in box)
                 and box[0] < box[2] and box[1] < box[3]):
-            yield _Fragment(word["text"], box)
+            yield PositionedText(word["text"], box)
 
 
 def _plumber_rows(page, lines):
@@ -171,27 +177,28 @@ def _plumber_grid_rows(tables, lines):
         if len(grid.rows) < 2 or len(grid.columns) < 3:
             continue
         for row in grid.rows:
-            row_words = [word for line in lines for word in line if _word_in(word, row.bbox)]
-            for aligned in _line_groups(row_words):
+            row_words = [word for line in lines for word in line if word_center_within(word, row.bbox)]
+            for aligned in group_words_by_line(row_words):
                 parts = []
                 for cell in row.cells:
-                    local = tuple(word for word in aligned if cell and _word_in(word, cell))
+                    local = tuple(word for word in aligned if cell and word_center_within(word, cell))
                     if local:
-                        parts.append(_join(local))
+                        parts.append(join_positioned_text(local))
                 if parts:
                     groups.append(tuple(parts))
     unique = {tuple((piece.bbox, piece.text) for piece in row): row for row in groups}
     return tuple(sorted(unique.values(), key=lambda row: (row[0].bbox[1], row[0].bbox[0])))
 
 
-def _word_in(word, rect):
-    center_x = _mid(word.bbox, 0, 2)
-    center_y = _mid(word.bbox, 1, 3)
+def word_center_within(word, rect):
+    """Match a word center to the half-open selection rectangle."""
+    center_x = box_midpoint(word.bbox, 0, 2)
+    center_y = box_midpoint(word.bbox, 1, 3)
     return rect[0] <= center_x < rect[2] and rect[1] <= center_y < rect[3]
 
 
 def _number(piece):
-    return _CANDIDATE_VALUE.fullmatch(_plain(piece.text))
+    return candidate_number_match(normalize_table_label(piece.text))
 
 
 def _numbers(parts):
@@ -213,13 +220,12 @@ def _category(label):
 
 
 def _table_kind(text):
-    if _RESERVE.search(text) or _TARGET.search(text):
-        return "NON_RESOURCE"
-    return "MINERAL_RESOURCE" if _RESOURCE.search(text) else None
+    kind = resource_heading_type(text)
+    return "NON_RESOURCE" if kind in {"ORE_RESERVE", "EXPLORATION_TARGET"} else kind
 
 
 def _title(line):
-    text = _plain(line.text)
+    text = normalize_table_label(line.text)
     return bool(_NUMBERED_TITLE.match(text) or _NAMED_RESOURCE.fullmatch(text))
 
 
@@ -239,14 +245,14 @@ def _windows(line_parts, row_box, caption):
     headers = []
     for parts in reversed(line_parts):
         box = _extent(parts)
-        center = _mid(box, 1, 3)
-        if not start - 1 <= center < _mid(row_box, 1, 3) - 2:
+        center = box_midpoint(box, 1, 3)
+        if not start - 1 <= center < box_midpoint(row_box, 1, 3) - 2:
             continue
         if len(_numbers(parts)) >= 2:
             if headers:
                 break
             continue
-        if _mid(row_box, 1, 3) - center > 145 or _title(_join(parts)):
+        if box_midpoint(row_box, 1, 3) - center > 145 or _title(join_positioned_text(parts)):
             break
         # A second panel starts a fresh run of headings. A paragraph or a
         # disjoint one-cell note cannot shift columns across panel boundaries.
@@ -262,7 +268,7 @@ def _rail_distance(piece, value):
     # left/centre/right-aligned text but withholds distant header assignments.
     box, other = piece.bbox, value.bbox
     overlap = min(box[2], other[2]) - max(box[0], other[0])
-    center = abs(_mid(box, 0, 2) - _mid(other, 0, 2))
+    center = abs(box_midpoint(box, 0, 2) - box_midpoint(other, 0, 2))
     return center if overlap > -3 or center <= 12 else None
 
 
@@ -295,16 +301,16 @@ def _unit_choice(pieces, match):
     alternatives = {candidate for _, candidate in found}
     if len(alternatives) > 1 and not (alternatives == {"t", unit} and (unit != "t") and _UNIT_ONLY.fullmatch(piece.text)):
         return None
-    if inline and _candidate_header_unit(inline) != unit:
+    if inline and candidate_header_unit(inline) != unit:
         return None
     return piece, unit
 
 
 def _column_unit(label):
-    if rates := _GRAMS_PER_TONNE.findall(_plain(label)):
+    if rates := _GRAMS_PER_TONNE.findall(normalize_table_label(label)):
         distinct = {"".join(unit.lower().split()) for unit in rates}
         return next(iter(distinct)) if len(distinct) == 1 else None
-    return _candidate_header_unit(label)
+    return candidate_header_unit(label)
 
 
 def _lexical_binding(pieces, match):
@@ -314,11 +320,11 @@ def _lexical_binding(pieces, match):
     labels = tuple(part for part in pieces if not _UNIT_ONLY.fullmatch(part.text) or _SCALE.fullmatch(part.text))
     if not labels:
         return None
-    headline = _join(labels)
+    headline = join_positioned_text(labels)
     # pdfminer may split chemical subscripts into successive words. Resolve
     # the registered species for comparison while retaining the source text.
-    semantic_text = _FORMULAS.sub(lambda part: "".join(part[0].split()), _plain(headline.text))
-    role = None if any(keyword.search(semantic_text) for keyword, _ in _PHYSICAL_HOLDS) else _candidate_role(semantic_text, unit)
+    semantic_text = _FORMULAS.sub(lambda part: "".join(part[0].split()), normalize_table_label(headline.text))
+    role = None if has_held_resource_header(semantic_text) else candidate_header_role(semantic_text, unit)
     return headline, anchor, unit, role
 
 
@@ -342,12 +348,9 @@ def _row_context(parts, numeric):
     return label or None, _category(label)
 
 
-def _basis_blocked(text):
-    return any(pattern.search(text) for pattern in (_NON_ORE_DENOMINATOR, _INCOMPATIBLE_PARENT, _NON_ORE_HEADER))
-
-
-def _rows(page, groups, line_parts):
-    lines = tuple(_join(parts) for parts in line_parts)
+def geometry_rows(page, groups, line_parts):
+    """Project aligned word groups and local headers into candidate evidence rows."""
+    lines = tuple(join_positioned_text(parts) for parts in line_parts)
     for parts in groups:
         numbers = _numbers(parts)
         if len(numbers) < 2 or sum(len(part.text.split()) for part in parts) > 3 * len(numbers) + 12:
@@ -359,7 +362,7 @@ def _rows(page, groups, line_parts):
         header_text = " ".join(part.text for tier in tiers if len(_numbers(tier)) < 2 for part in tier)
         table_kind = _table_kind(caption.text) if caption else None
         allowed = (table_kind == "MINERAL_RESOURCE" and category is not None and _RARE_EARTH.search(header_text)
-                   and not _basis_blocked(header_text) and not _BODY.search(label or ""))
+                   and not has_non_resource_material_header(header_text) and not _BODY.search(label or ""))
         cells = tuple(_semantic_cell(page, value, match, numbers, tiers) if allowed else _raw_cell(page, value, match)
                       for value, match in numbers)
         yield GeometryRow(page, rect, " ".join(part.text for part in parts), cells, category, label,
@@ -376,14 +379,14 @@ class GeometryReader:
         if type(number) is not int or not 1 <= number <= self.page_count:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "PHYSICAL_PAGE_MISSING")
         if self.method == "pymupdf":
-            words = tuple(_mupdf_fragments(self.document[number - 1]))
-            lines = tuple(_pieces(line) for line in _line_groups(words))
-            return tuple(_rows(number, lines, lines))
+            words = tuple(mupdf_words(self.document[number - 1]))
+            lines = tuple(group_line_cells(line) for line in group_words_by_line(words))
+            return tuple(geometry_rows(number, lines, lines))
         page = self.document.pages[number - 1]
         try:
-            aligned = _line_groups(_plumber_fragments(page))
+            aligned = group_words_by_line(_plumber_fragments(page))
             groups = _plumber_rows(page, aligned)
-            return tuple(_rows(number, groups, tuple(_pieces(line) for line in aligned)))
+            return tuple(geometry_rows(number, groups, tuple(group_line_cells(line) for line in aligned)))
         finally:
             page.close()
 
@@ -415,3 +418,11 @@ def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
             yield GeometryReader(method, document, len(document.pages))
     else:
         raise ValueError(f"Unknown PDF table geometry backend {method!r}")
+
+
+# Original spellings used by the column-role experiment and geometry tests.
+_Fragment = PositionedText
+_join = join_positioned_text
+_line_groups = group_words_by_line
+_mupdf_fragments = mupdf_words
+_pieces = group_line_cells

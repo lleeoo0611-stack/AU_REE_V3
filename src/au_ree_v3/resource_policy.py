@@ -1,7 +1,12 @@
-"""Versioned scope policy for the two authorized R1 admission changes."""
+"""Scientific-use identifiers and versioned R1 resource admission policy."""
 
 from .observations import digest
 
+CENSUS_RESOURCE_USE = "CENSUS_RESOURCE_OBSERVATION"
+CENSUS_RESOURCE_RULE = "approved-census-resource-observation-v1"
+RESOURCE_RULE = "approved-whole-ore-jorc-resource-v1"
+MCDA_RESOURCE_USE = "MCDA_R1/S1"
+NATIVE_RESOURCE_CANDIDATE = "NATIVE_RESOURCE_CANDIDATE"
 VERSION = "approved-r1-resource-selection-v2"
 RELEASE_PIN = "r1_resource_selection_policy"
 RECEIPT_PIN = RELEASE_PIN + "_sha256"

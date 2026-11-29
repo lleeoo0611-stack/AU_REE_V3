@@ -336,7 +336,8 @@ def _prioritize(cases):
     } for number, entry in enumerate(ordered, start=1)]
 
 
-def _git_blob(root, path):
+def read_git_blob(root, path):
+    """Read a path from the pinned V2 commit without changing its checkout."""
     cmd = ["git", "-C", str(root), "cat-file", "blob", f"{V2_REF}:{path}"]
     result = subprocess.run(cmd, capture_output=True, check=False,
                             env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"})
@@ -358,7 +359,7 @@ def _public_attempts(rows):
 
 
 def _gap_rows(v2_root, leads, editions):
-    historical = _git_blob(v2_root, V2_RECOVERY)
+    historical = read_git_blob(v2_root, V2_RECOVERY)
     reference_status = "SOURCE_UNAVAILABLE"
     history = {}
     if historical is not None:
@@ -381,7 +382,7 @@ def _gap_rows(v2_root, leads, editions):
         expected_paths = [f"data/snapshots/{digest}.{kind}" for kind in sorted(kinds & {"pdf", "html"})]
         exact = None
         for path in expected_paths:
-            body = _git_blob(v2_root, path)
+            body = read_git_blob(v2_root, path)
             if body is not None:
                 observed = sha256(body).hexdigest()
                 _check(observed == digest, f"Historical Git snapshot does not match locked source {digest}")

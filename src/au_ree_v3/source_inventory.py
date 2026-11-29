@@ -77,7 +77,7 @@ DIRECT_OFFICIAL_HOSTS = {
 
 
 @dataclass(frozen=True)
-class _CheckedBody:
+class CheckedSourceBody:
     """Share the already verified original with the capture-proof validator."""
 
     store: ContentStore
@@ -275,7 +275,8 @@ def _zip_summary(cache: DocumentCache, body: bytes, digest: str) -> tuple[dict, 
 DECODERS = {"pdf": _pdf_summary, "html": _html_summary, "csv": _csv_summary, "zip": _zip_summary}
 
 
-def _verify_edition(edition: dict, object_reader: _CheckedBody, cutoff: str, timezone: ZoneInfo) -> dict:
+def verify_source_edition(edition: dict, object_reader: CheckedSourceBody, cutoff: str, timezone: ZoneInfo) -> dict:
+    """Reproduce a capture's exact-edition temporal proof and inventory disposition."""
     current_id = edition["receipt_sha256"]
     try:
         proofs = validate_edition_proofs(object_reader, edition, timezone)
@@ -318,9 +319,9 @@ def _inventory_one(item, store: ContentStore, cutoff: str, timezone: ZoneInfo) -
         return {**row, "integrity": "FAIL" if isinstance(error, IntegrityError) else "UNAVAILABLE",
                 "parse": {"status": "BLOCKED", "reason": str(error)}}
     row.update(integrity="EXACT_SHA", bytes=len(body))
-    checked = _CheckedBody(store, digest, body)
+    checked = CheckedSourceBody(store, digest, body)
     row["temporal_editions"] = [
-        _verify_edition(edition, checked, cutoff, timezone) for edition in sorted(editions, key=lambda e: e["edition_id"])
+        verify_source_edition(edition, checked, cutoff, timezone) for edition in sorted(editions, key=lambda e: e["edition_id"])
     ]
     decoder = DECODERS.get(row["document_kind"])
     if decoder is None:
@@ -450,12 +451,7 @@ def _ocr_diagnostic(sources: list[dict], store: ContentStore, model_path: Path,
     })
 
 
-def inventory_sources(manifest_path: Path, source_store: Path, out: Path, *,
-                      profile_path: Path | None = None, baseline_criteria: Path | None = None,
-                      alternate_manifests: tuple[Path, ...] = (), workers: int = 2,
-                      ocr_model: Path | None = None) -> dict:
-    """Rehash original bytes and write uncertainty-preserving evidence retrieval receipts."""
-    manifest_path, out = Path(manifest_path), Path(out)
+def _inventory_manifests(manifest_path, alternate_manifests):
     raw = manifest_path.read_bytes()
     manifest = json.loads(raw)
     alternate_bytes = [Path(path).read_bytes() for path in alternate_manifests]
@@ -464,8 +460,10 @@ def inventory_sources(manifest_path: Path, source_store: Path, out: Path, *,
         "profile_id", "cutoff", "timezone",
     )) for bundle in bundles):
         raise ValueError("Incompatible source manifest schema, cohort, cutoff or timezone")
-    cutoff = manifest["cutoff"]
-    timezone = ZoneInfo(manifest["timezone"])
+    return raw, manifest, alternate_bytes, bundles
+
+
+def _inventory_profile_evidence(profile_path, manifest, cutoff, timezone):
     seed_index = {}
     project_labels = {}
     if profile_path:
@@ -480,6 +478,10 @@ def inventory_sources(manifest_path: Path, source_store: Path, out: Path, *,
             raise ValueError("Research profile cohort differs from the source manifest")
         seeds = json.loads(profile.source_catalog_path.read_bytes())["seed_urls"]
         seed_index = {seed["url"]: seed for seed in seeds}
+    return seed_index, project_labels
+
+
+def _inventory_baseline_criteria(baseline_criteria, manifest, cutoff):
     baseline, baseline_blob_sha = None, None
     if baseline_criteria:
         baseline_bytes = Path(baseline_criteria).read_bytes()
@@ -491,18 +493,50 @@ def inventory_sources(manifest_path: Path, source_store: Path, out: Path, *,
         (project, criterion) for project, cells in baseline["criteria_by_project"].items()
         for criterion, cell in cells.items() if cell["state"] == "COMPARABLE"
     } if baseline else set()
+    return baseline, baseline_blob_sha, known
+
+
+def _inventory_originals(bundles, manifest, store, cutoff, timezone, workers, project_labels):
     grouped = defaultdict(dict)
     for bundle in bundles:
         for edition in bundle["editions"]:
             grouped[edition["sha256"]][edition["edition_id"], edition["receipt_sha256"]] = edition
     baseline_shas = {edition["sha256"] for edition in manifest["editions"]}
-    store = ContentStore(Path(source_store))
     tasks = sorted((digest, list(editions.values())) for digest, editions in grouped.items())
     with ThreadPoolExecutor(max_workers=workers) as pool:
         sources = list(pool.map(lambda item: _inventory_one(item, store, cutoff, timezone), tasks))
     for row in sources:
         row["project_labels"] = {project: project_labels[project] for project in row["project_ids"]
                                  if project in project_labels}
+    return sources, baseline_shas, set(grouped)
+
+
+def _inventory_result_status(source_shas, verified, parse_failures, time_checks, sources):
+    status = "PASS"
+    if not source_shas or len(verified) != len(source_shas) or parse_failures or any(
+        edition["status"] == "BLOCKED" for edition in time_checks
+    ):
+        status = "BLOCKED"
+    if any(row["integrity"] == "FAIL" for row in sources):
+        status = "FAIL"
+    return status
+
+
+def inventory_sources(manifest_path: Path, source_store: Path, out: Path, *,
+                      profile_path: Path | None = None, baseline_criteria: Path | None = None,
+                      alternate_manifests: tuple[Path, ...] = (), workers: int = 2,
+                      ocr_model: Path | None = None) -> dict:
+    """Rehash original bytes and write uncertainty-preserving evidence retrieval receipts."""
+    manifest_path, out = Path(manifest_path), Path(out)
+    raw, manifest, alternate_bytes, bundles = _inventory_manifests(manifest_path, alternate_manifests)
+    cutoff = manifest["cutoff"]
+    timezone = ZoneInfo(manifest["timezone"])
+    seed_index, project_labels = _inventory_profile_evidence(profile_path, manifest, cutoff, timezone)
+    baseline, baseline_blob_sha, known = _inventory_baseline_criteria(baseline_criteria, manifest, cutoff)
+    store = ContentStore(Path(source_store))
+    sources, baseline_shas, source_shas = _inventory_originals(
+        bundles, manifest, store, cutoff, timezone, workers, project_labels,
+    )
     verified = {row["source_sha256"] for row in sources if row["integrity"] == "EXACT_SHA"}
     time_checks = [edition for row in sources for edition in row["temporal_editions"]]
     verified_captures = {edition["receipt_sha256"] for edition in time_checks if edition["status"] != "BLOCKED"}
@@ -513,13 +547,7 @@ def inventory_sources(manifest_path: Path, source_store: Path, out: Path, *,
     native_pdfs = sum(row["parse"]["status"] in {"NATIVE_TEXT", "NATIVE_TEXT_PARTIAL"}
                       for row in sources if row["document_kind"] == "pdf")
     parse_failures = sum(row["parse"]["status"] == "BLOCKED" for row in sources)
-    status = "PASS"
-    if not grouped or len(verified) != len(grouped) or parse_failures or any(
-        edition["status"] == "BLOCKED" for edition in time_checks
-    ):
-        status = "BLOCKED"
-    if any(row["integrity"] == "FAIL" for row in sources):
-        status = "FAIL"
+    status = _inventory_result_status(source_shas, verified, parse_failures, time_checks, sources)
     report = {
         "schema": SCHEMA, "status": status,
         "source_manifest_sha256": sha256(raw).hexdigest(), "profile_id": manifest["profile_id"],
@@ -529,7 +557,7 @@ def inventory_sources(manifest_path: Path, source_store: Path, out: Path, *,
         "baseline_comparable_project_criteria": len(known) if baseline else None,
         "counts": {
             "baseline_editions": len(manifest["editions"]), "baseline_unique_source_sha256": len(baseline_shas),
-            "additional_source_sha256": len(grouped.keys() - baseline_shas), "unique_source_sha256": len(grouped),
+            "additional_source_sha256": len(source_shas - baseline_shas), "unique_source_sha256": len(source_shas),
             "projects": len(projects), "source_exact_sha_readback": len(verified),
             "source_kinds": dict(sorted(Counter(row["document_kind"] for row in sources).items())),
             "source_parse_statuses": dict(sorted(Counter(row["parse"]["status"] for row in sources).items())),

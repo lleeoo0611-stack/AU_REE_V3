@@ -15,9 +15,8 @@ from .comparability import SEMANTIC_POLICY_VERSION, evaluate_comparability
 from .contracts import ContractViolation, ResearchRelease, canonical_json
 from .decision import LEAVE_OUT_VERSION, POINT_METHOD_VERSION, leave_one_out, rank_panel
 from .registry import load_profile, load_registry
-from .research_inputs import checked_research_inputs
+from .research_inputs import ResearchInputReader, checked_research_inputs
 from .resource_policy import RELEASE_PIN as R1_POLICY_RELEASE_PIN
-from .store import Store
 
 POLICY_FILENAME = "fresh_decision_policy_v1.json"
 POLICY_SHA256 = "b8dd516b6f6a765f3a656630d91315061ff0a27bf2c57bef41c92a2dc80abf19"
@@ -99,7 +98,8 @@ def _criterion_rows(project_ids, inputs, policy, blocked_reason):
     }
 
 
-def _scenario_weights(codes, policy):
+def scenario_weights(codes, policy):
+    """Allocate each scenario's domain budget across the requested criteria."""
     domains = Counter(policy["criteria"][code]["domain"] for code in codes)
     weights = {}
     for scenario, budgets in sorted(policy["scenarios"].items()):
@@ -111,7 +111,8 @@ def _scenario_weights(codes, policy):
     return weights
 
 
-def _score_panel(matrix, weights, codes, policy):
+def score_panel(matrix, weights, codes, policy):
+    """Rank one comparable cohort and compute its leave-one-out sensitivity."""
     domains = {code: policy["criteria"][code]["domain"] for code in codes}
     threshold = policy["promethee_threshold"]
     ranked, sensitivity = {}, {}
@@ -129,6 +130,10 @@ def _score_panel(matrix, weights, codes, policy):
     return ranked, sensitivity
 
 
+_scenario_weights = scenario_weights
+_score_panel = score_panel
+
+
 def _panels(rows, policy):
     inputs, results = {}, {}
     for name, codes in policy["panels"].items():
@@ -140,7 +145,7 @@ def _panels(rows, policy):
                 exclusions[project_id] = missing
             else:
                 matrix[project_id] = {code: criteria[code]["utility"] for code in codes}
-        weights = _scenario_weights(codes, policy)
+        weights = scenario_weights(codes, policy)
         eligible = len(matrix) >= policy["minimum_cohort"]
         inputs[name] = {
             "criterion_codes": codes,
@@ -155,7 +160,7 @@ def _panels(rows, policy):
             "point_rankings": {}, "leave_one_out": {},
         }
         if eligible:
-            result["point_rankings"], result["leave_one_out"] = _score_panel(matrix, weights, codes, policy)
+            result["point_rankings"], result["leave_one_out"] = score_panel(matrix, weights, codes, policy)
         results[name] = result
     return inputs, results
 
@@ -200,7 +205,7 @@ def _write_json(path: Path, payload: dict) -> str:
 
 
 def build_decision(
-    profile: Path, out: Path, *, store: Store | None = None, release_id: str | None = None,
+    profile: Path, out: Path, *, store: ResearchInputReader | None = None, release_id: str | None = None,
     policy_version: str | None = None,
 ) -> dict:
     """Build complete-case matrices and rank only governed, eligible panels."""

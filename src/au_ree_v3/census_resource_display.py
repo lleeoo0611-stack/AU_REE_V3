@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import date
 from hashlib import sha256
 import json
 import re
-import unicodedata
 from typing import TYPE_CHECKING
 
 from .census_display import DisplayFact
@@ -20,7 +18,11 @@ from .native_table_discovery import discover_page_rows
 from .normalization import reported_interval
 from .observations import NUMBER, digest, exact_value
 from .resource_context import BoundStatement, Measurement, bind_context
-from .resource_extraction import _chemical_species, _date_present, _flatten, reported_table_cutoff
+from .resource_extraction import reported_table_cutoff
+from .resource_statement_text import (
+    OriginalResourceQuote, is_mineral_resource_statement, original_resource_quote, registered_resource_scope,
+    reported_date_matches, reported_treo_species,
+)
 from .resource_sources import ResourceSourceReader, plan_source_editions
 
 if TYPE_CHECKING:
@@ -43,14 +45,11 @@ _CATEGORY_TOKEN = r"(?:Measured|Indicated|Inferred|M|Ind|Inf)"
 _CATEGORY_LIST = re.compile(rf"\b{_CATEGORY_TOKEN}(?:\s*(?:,\s*(?:and\s+)?|[+/&]|and\s+)\s*{_CATEGORY_TOKEN}){{1,2}}\b", re.I)
 _CATEGORY_ROW = re.compile(rf"^\s*({_CATEGORY_TOKEN})\s{{2,}}(?=.*\d)", re.I)
 _PRINTED_TOTAL = re.compile(r"^\s*(?P<label>(?:Grand |Global |Combined )?Total)\b", re.I)
-_SCOPE = re.compile(r"(?<![A-Za-z])Mineral Resource(?:s| Estimate| Statement)?\b", re.I)
-_NON_RESOURCE = re.compile(r"\b(?:Ore Reserve|Exploration Target)\b", re.I)
 _TABLE_BOUNDARY = re.compile(r"^\s*(?:Table|Figure)\s+\d+\b", re.I)
 _CHEMISTRY = re.compile(r"\b(?:In[ -]Situ\s+)?TREO(?:\s*(?:[+\-−]|including|excluding)\s*(?:Y2O3|CeO2|Sc2O3|Y|Ce|Sc))?(?:\s+Grade)?\b", re.I)
 _DEFINITION = re.compile(r"\bTREO\s*(?:=|(?:means|includes|is|and\s+MREO\s+estimates?\s+were)\b)", re.I)
 _PAGE_WATERMARK = "for personal use only"
 _ANALYTE_CONTINUATION = re.compile(r"\s*(?:[+−-]\s*\w|including\b|excluding\b)", re.I)
-_REGISTRY_QUALIFIER = re.compile(r"\s+(?:rare earths?|niobium|ree|project)\b.*", re.I)
 _ESTIMATE_DATE = re.compile(
     r"\b(?:effective(?:\s+as of)?|as at|as of|estimate at)\s+((?:[1-9]|[12]\d|3[01])\s+[A-Za-z]+,?\s+20\d{2})\b"
     r"|\bMineral Resource Estimate\s*\(([A-Za-z]+\s+20\d{2})\)", re.I,
@@ -60,17 +59,10 @@ _ROW_CLASS = re.compile(r"^\s*(?:Total\s+)?(Measured|Indicated|Inferred)\s{2,}",
 
 
 @dataclass(frozen=True, slots=True)
-class _Phrase:
-    page: int
-    locator: str
-    text: str
-
-
-@dataclass(frozen=True, slots=True)
 class _Reported:
     value: str
     token: str
-    phrase: _Phrase
+    phrase: OriginalResourceQuote
     unit: str = ""
 
 
@@ -141,31 +133,6 @@ def _recheck_statement(bound: BoundStatement, statement: dict, joins) -> dict[st
     return verified
 
 
-def _original_phrase(pdf, page, quote):
-    if not quote or type(page) is not int or not 1 <= page <= len(pdf.pages):
-        return None
-    text = pdf.locate(page).text
-    lines = text.splitlines()
-    offsets = []
-    fragments = []
-    start = 0
-    for line, raw in enumerate(lines, start=1):
-        if printed := _flatten(raw):
-            offsets.append((start, line))
-            fragments.append(printed)
-            start += len(printed) + 1
-    native = " ".join(fragments)
-    matches = list(re.finditer(re.escape(_flatten(quote)), native, re.I))
-    if len(matches) != 1:
-        return None
-    match, = matches
-    positions = [offset for offset, _ in offsets]
-    first = offsets[bisect_right(positions, match.start()) - 1][1]
-    last = offsets[bisect_right(positions, match.end() - 1) - 1][1]
-    locator = f"PDF page {page}, line {first}" if first == last else f"PDF page {page}, lines {first}-{last}"
-    return _Phrase(page, locator, match[0])
-
-
 def _statement_phrases(pdf, bound, measurements, binding):
     grade = measurements["grade"]
     native = json.loads(grade.raw.original_payload).get("native_table_binding") or {}
@@ -177,7 +144,7 @@ def _statement_phrases(pdf, bound, measurements, binding):
                  *((cell.anchor.page, cell.anchor.quote) for cell in measurements.values()))
     return tuple(dict.fromkeys(
         original for page, quote in proposals if quote not in disconnected
-        and (original := _original_phrase(pdf, page, quote)) is not None
+        and (original := original_resource_quote(pdf, page, quote)) is not None
     ))
 
 
@@ -201,7 +168,7 @@ def _class_rows(pdf, cell, expected):
     quote = cell.anchor.quote
     page = cell.anchor.page
     total = _PRINTED_TOTAL.match(quote or "")
-    located = _original_phrase(pdf, page, quote)
+    located = original_resource_quote(pdf, page, quote)
     if not located or not total or not located.locator.rsplit(", ", 1)[-1].startswith("line "):
         return None
     last = int(located.locator.rsplit(" ", 1)[-1])
@@ -209,7 +176,7 @@ def _class_rows(pdf, cell, expected):
     known, first = _preceding_class_rows(native, last)
     if len(known) != len(expected) or set(_printed_classes(" ".join(known))) != set(expected):
         return None
-    phrase = _Phrase(page, f"PDF page {page}, lines {first}-{last}", "\n".join(native[first - 1:last]))
+    phrase = OriginalResourceQuote(page, f"PDF page {page}, lines {first}-{last}", "\n".join(native[first - 1:last]))
     return _Reported(" + ".join(known) + f" ({total['label']})", total["label"], phrase)
 
 
@@ -243,7 +210,7 @@ def _effective_date(phrases, effective):
     month_year = rf"\b{parsed:%B},?\s+{parsed.year}\b"
     pattern = month_year if len(effective) == 7 else rf"\b{parsed.day}\s+{month_year}"
     for phrase in phrases:
-        if _date_present(phrase.text, effective, effective=True) and (found := re.search(pattern, phrase.text, re.I)):
+        if reported_date_matches(phrase.text, effective, effective=True) and (found := re.search(pattern, phrase.text, re.I)):
             return _Reported(effective, found[0], phrase)
     return None
 
@@ -257,7 +224,7 @@ def _linked_effective_date(pdf, statement, measured, link):
             or statement.cutoff_analyte != "TREO" or not statement.cutoff or not statement.cutoff_unit):
         return None
     cover, table, footnote = (
-        _original_phrase(pdf, link.get(role, {}).get("page"), link.get(role, {}).get("quote"))
+        original_resource_quote(pdf, link.get(role, {}).get("page"), link.get(role, {}).get("quote"))
         for role in ("cover", "statement", "cutoff_footnote")
     )
     if not all((cover, table, footnote)) or cover.page == table.page or footnote.page != cover.page:
@@ -271,7 +238,7 @@ def _linked_effective_date(pdf, statement, measured, link):
     percentage = re.escape(grade.raw.raw_value)
     cutoff = rf"{re.escape(statement.cutoff)}\s*{re.escape(statement.cutoff_unit)}\s+TREO"
     roles = (cover.text, table.text, footnote.text)
-    if any(not _SCOPE.search(text) or _NON_RESOURCE.search(text) for text in roles):
+    if any(not is_mineral_resource_statement(text) for text in roles):
         return None
     if (not re.search(rf"\bto\s+{amount}\s+Mt\s+at\s+{percentage}%\s+Total Rare Earth Oxide", cover.text, re.I)
             or not re.search(rf"\b{amount}\s+million tonnes\s+at an average grade of\s+{percentage}%", table.text, re.I)
@@ -308,10 +275,10 @@ def _cutoff(phrases, statement, binding):
 
 
 def _scope(phrases, effective):
-    scoped = tuple(phrase for phrase in phrases if _SCOPE.search(phrase.text) and not _NON_RESOURCE.search(phrase.text)
+    scoped = tuple(phrase for phrase in phrases if is_mineral_resource_statement(phrase.text)
                    and len(phrase.text) <= 240)
     if scoped:
-        dated = [item for item in scoped if _date_present(item.text, effective, effective=True)]
+        dated = [item for item in scoped if reported_date_matches(item.text, effective, effective=True)]
         preferred = dated or scoped
         phrase = next((item for item in preferred if _TABLE_BOUNDARY.match(item.text)), preferred[0])
         return _Reported(phrase.text, phrase.text, phrase)
@@ -325,7 +292,7 @@ def _chemistry(phrases, pdf, grade, label):
         original = pdf.locate(header["physical_page"], line=header["line"], column=header["start_column"],
                               end_column=header["end_column"])
         if original.text == header["text"]:
-            return _Reported(original.text, match[0], _Phrase(header["physical_page"], original.locator, original.text))
+            return _Reported(original.text, match[0], OriginalResourceQuote(header["physical_page"], original.locator, original.text))
     if label and label.casefold() != "treo":
         for phrase in phrases:
             match = re.search(re.escape(label), phrase.text, re.I)
@@ -352,7 +319,7 @@ def _reported_amount(measured):
 
 def _fact_context(bound, measured, edition, grade, cutoff, category_token, effective, chemistry):
     statement = bound.statement
-    members = statement.treo_members or _chemical_species(tuple(text for _, text in statement.context))
+    members = statement.treo_members or reported_treo_species(tuple(text for _, text in statement.context))
     context = {
         "display_rule": RULE, "source_kind": bound.source.kind, "source_role": "ISSUER_PDF", "as_reported_at": bound.source.publication_date,
         "temporal_decision_id": bound.decision.decision_id, "temporal_status": "ELIGIBLE",
@@ -385,7 +352,7 @@ def _fact_context(bound, measured, edition, grade, cutoff, category_token, effec
 
 
 def _category_review(project, bound, edition, grade, pdf, context):
-    phrase = _original_phrase(pdf, grade.anchor.page, grade.anchor.quote)
+    phrase = original_resource_quote(pdf, grade.anchor.page, grade.anchor.quote)
     if phrase is None:
         return None
     return {
@@ -402,7 +369,7 @@ def _reported_measurement(bound, measurement, archived, capture, edition):
     raw, anchor = measurement.raw, measurement.anchor
     if any(archived.get(key) != value for key, value in measurement.science().items()):
         return None
-    phrase = _original_phrase(capture.pdf, anchor.page, anchor.quote)
+    phrase = original_resource_quote(capture.pdf, anchor.page, anchor.quote)
     amount = re.escape(raw.raw_value)
     if not phrase or not re.search(rf"(?<![\d.,]){amount}(?![\d.,])", phrase.text) or not raw.raw_unit:
         return None
@@ -432,11 +399,11 @@ def _reported_measurement(bound, measurement, archived, capture, edition):
 
 def historical_resource_reviews(replayed, editions, archived):
     """Expose newly located original table cells through the candidate review display."""
-    from .resource_table_binding import _unit_label
+    from .resource_table_binding import printed_unit
 
     known = {
         (entry["project_id"], entry["source_sha256"], entry["page"], entry["variable"],
-         entry["raw_value"], _unit_label(entry["raw_unit"] or ""))
+         entry["raw_value"], printed_unit(entry["raw_unit"] or ""))
         for entry in archived if entry.get("raw_value") and entry.get("raw_unit")
     }
     for cell in replayed["observations"]:
@@ -477,24 +444,6 @@ def historical_resource_reviews(replayed, editions, archived):
             "locator": cell["value_anchor"]["locator"], "quote": cell["row_anchor"]["text"],
             "scope": cell.get("display_scope", UNKNOWN), "context": context,
         }
-
-
-def _scope_phrase(cell, project):
-    anchors = cell["caption_anchors"]
-    caption = " ".join(part["text"] for part in anchors)
-    if not _SCOPE.search(caption) or _NON_RESOURCE.search(caption):
-        return None
-    base, separator, specific = project.name.partition(" — ")
-    name = re.sub(r"\s+(?:resource )?scope\b$", "", specific, flags=re.I) if separator else _REGISTRY_QUALIFIER.sub("", base)
-    target = _scope_words(name)
-    if not target or f" {target} " not in f" {_scope_words(caption)} ":
-        return None
-    locators = "; ".join(part["locator"] for part in anchors)
-    return _Phrase(anchors[0]["physical_page"], locators, caption)
-
-
-def _scope_words(text):
-    return " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold()))
 
 
 def _cohort_table_context(cell, edition, scope, document, caption, row_line):
@@ -549,7 +498,7 @@ def _rechecked_cohort_cell(cell, edition, group, document, project, statements=N
     if (cell["row_anchor"] != {"locator": line.locator, "text": line.text}
             or cell["context_anchors"] != [anchor.to_dict() for anchor in row.context_anchors]):
         raise ValueError("Historical cohort table row did not replay against the original")
-    scope = _scope_phrase(cell, project)
+    scope = registered_resource_scope(cell, project)
     caption = matches[0][1].caption
     display_context = _cohort_table_context(cell, edition, scope, document, caption, row.row_line)
     if statements is not None:
@@ -680,3 +629,9 @@ def reported_resource_facts(census_receipt: dict, observations, source_manifest:
                                       ("EVIDENCE_INSUFFICIENT", "GOVERNED_STATEMENT_OR_EDITION_NOT_REBOUND")))
         diagnostics.append({"project_id": key[0], "statement_id": key[1], "status": status, "reason": reason})
     return tuple(result)
+
+
+# Existing review scripts and focused tests use the old display helper names.
+_Phrase = OriginalResourceQuote
+_original_phrase = original_resource_quote
+_scope_phrase = registered_resource_scope

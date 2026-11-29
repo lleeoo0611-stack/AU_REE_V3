@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 from .contracts import EntityKind, canonical_json
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .documents import DocumentCache, DocumentError
-from .geography import SITE_ROLES, _decision, _edition, infrastructure_site_compatibility, official_point_role
+from .geography import SITE_ROLES, evaluate_geography_edition, linked_geography_edition, infrastructure_site_compatibility, official_point_role
 from .sources import CAPTURE_SCHEMA, ContentStore, IntegrityError, fetch_public, validate_capture_proof, validate_edition_proofs
 
 
@@ -267,7 +267,7 @@ def replay_historical_points(v2_root, store_path, *, prior=None, fetcher=fetch_p
         url = _point_query(dataset, rows)
         capture, points, proofs = _read_point_capture(dataset, url, store, recorded.get(url), fetcher, timezone)
         if capture["source_sha256"]:
-            capture["temporal_decision"] = _decision(
+            capture["temporal_decision"] = evaluate_geography_edition(
                 {"sha256": capture["source_sha256"], "publication_date": None,
                  "acquired_at": capture["acquired_at"], "reacquired_at": None},
                 {"cutoff": cutoff}, proofs,
@@ -293,7 +293,7 @@ def _known_point(case, edition, expanded, content, timezone, cache):
             or not all(_is_government_layer(edition[key], dataset) for key in ("url", "final_url"))):
         raise DocumentError("SCIENTIFIC_CONFLICT", "OFFICIAL_LAYER_OR_PROJECT_DISCOVERY_SCOPE_MISMATCH")
     proofs = validate_edition_proofs(content, edition, timezone)
-    decision = _decision(edition, expanded, proofs)
+    decision = evaluate_geography_edition(edition, expanded, proofs)
     if decision.status != "ELIGIBLE" or json.loads(canonical_json(decision.to_dict())) != edition["temporal_decision"]:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_OFFICIAL_EDITION_NOT_PROVEN_BY_CUTOFF")
     cache_key = edition["sha256"], dataset
@@ -310,9 +310,9 @@ def _native_issuer_scope(case, fixed, content, timezone, views):
     from .development import bind_native_quote
 
     link = case["issuer_point_link"]
-    source = _edition(fixed, link["source_sha256"], case["project_id"], "pdf")
+    source = linked_geography_edition(fixed, link["source_sha256"], case["project_id"], "pdf")
     if source["sha256"] not in views or len(views[source["sha256"]].pages) < link["page"]:
-        decision = _decision(source, {"cutoff": case["cutoff"]}, validate_edition_proofs(content, source, timezone))
+        decision = evaluate_geography_edition(source, {"cutoff": case["cutoff"]}, validate_edition_proofs(content, source, timezone))
         if decision.status != "ELIGIBLE":
             raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_PROJECT_LINK_NOT_PROVEN_BY_CUTOFF")
         views[source["sha256"]] = DocumentCache().pdf(content.read(source["sha256"]), source["sha256"], link["page"])
@@ -454,7 +454,7 @@ def review_official_point_candidates(bindings_path, fixed_manifest, fixed_assets
             raise IntegrityError("Layer metadata comes from another authority")
         proofs = validate_edition_proofs(content, edition, timezone)
         body = json.loads(content.read(edition["sha256"]))
-        decision = _decision(edition, expanded, proofs)
+        decision = evaluate_geography_edition(edition, expanded, proofs)
         if body.get("geometryType") != "esriGeometryPoint" or decision.status != "ELIGIBLE":
             raise IntegrityError("Official point metadata lacks exact time proof or the source role")
         metadata.append({

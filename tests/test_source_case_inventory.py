@@ -86,7 +86,7 @@ class SourceCaseInventoryTests(unittest.TestCase):
                                       "actual_sha256": self.source}],
         }]}).encode()
         with patch.object(inventory, "V2_RECOVERY_SHA", hashlib.sha256(manifest).hexdigest()), patch.object(
-            inventory, "_git_blob", side_effect=[manifest, body],
+            inventory, "read_git_blob", side_effect=[manifest, body],
         ):
             gaps, status = inventory._gap_rows(Path("."), [{
                 "status": "SOURCE_EDITION_NOT_IN_V3", "legacy_source_shas": [locked],

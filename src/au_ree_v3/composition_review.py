@@ -12,7 +12,7 @@ from .comparability import TOTAL_REO_15
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER, exact_value, half_width
-from .resource_extraction import ResourceCell, ResourceStatement
+from .resource_measurements import ResourceCell, ResourceStatement
 
 SPECIES = ("Nd2O3", "Pr6O11", "Dy2O3", "Tb4O7")
 

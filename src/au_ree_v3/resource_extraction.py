@@ -1,75 +1,23 @@
 """Native PDF strategies for whole-ore TREO Mineral Resource declarations."""
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from datetime import date
-from decimal import Decimal, localcontext
+from decimal import Decimal
 import re
 import unicodedata
 
 from .documents import DocumentError, PDFDocument
-from .normalization import KNOWN_OXIDE_SPECIES, exact_unit_exponent, reported_interval
-from .resource_table_binding import _CAPTION, reviewed_table_rows
-from .observations import CATEGORY, NUMBER, exact_value, half_width, read_resource
-
-VARIABLES = ("ore_mt", "grade", "contained_treo_kt")
-CANONICAL_UNITS = {"ore_mt": "Mt", "grade": "%", "contained_treo_kt": "kt TREO"}
-
-
-@dataclass(frozen=True)
-class ResourceCell:
-    variable: str
-    token: str
-    raw_unit: str
-    page: int
-    table: str
-    row: str
-    column: str
-    quote: str
-    conflict: str | None = None
-    chemical_basis: str | None = None
-    evidence_issue: str | None = None
-    evidence_context: dict | None = None
-    material_basis: str | None = None
-    denominator_basis: str | None = None
-
-    @property
-    def normalized_unit(self) -> str:
-        if self.variable.endswith("_ppm") or (self.variable == "grade" and self.raw_unit in {"ppm", "kg/t"}):
-            return "ppm"
-        return CANONICAL_UNITS[self.variable]
-
-    @property
-    def factor(self) -> str:
-        exponent = exact_unit_exponent(self.raw_unit, self.normalized_unit)
-        return format(Decimal((0, (1,), exponent)), "f")
-
-    @property
-    def value(self) -> str:
-        value = exact_value(self.token)
-        shift = exact_unit_exponent(self.raw_unit, self.normalized_unit)
-        parts = value.as_tuple()
-        return format(Decimal((parts.sign, parts.digits, parts.exponent + shift)), "f")
-
-
-@dataclass(frozen=True)
-class ResourceStatement:
-    scope: str
-    cutoff: str | None
-    effective_date: str | None
-    primary: bool
-    measurements: tuple[ResourceCell, ...]
-    context: tuple[tuple[int, str], ...] = ()
-    category: str = CATEGORY
-    cutoff_unit: str | None = "%"
-    cutoff_analyte: str | None = "TREO"
-    reported_chemical_label: str | None = None
-    treo_members: tuple[str, ...] = ()
-    reporting_standard: str | None = None
-    resource_class: str | None = None
-
-
-def _flatten(text: str) -> str:
-    return " ".join(text.split()).replace("ﬁ", "fi")
+from .normalization import reported_interval
+from .observations import CATEGORY, NUMBER, exact_value, read_resource
+from .resource_measurements import (
+    CANONICAL_UNITS, VARIABLES, ResourceCell, ResourceStatement, check_resource_estimate,
+)
+from .resource_statement_binding import reviewed_linked_resource
+from .resource_statement_text import (
+    cutoff_note_groups, explicit_cutoff_literals, flatten_report_text, has_jorc_2012_statement,
+    reported_cutoff_matches, reported_date_matches, reported_treo_species, row_note_marker,
+)
+from .resource_table_binding import is_numbered_table_caption, reviewed_table_rows
 
 
 def _unique(pattern: str, text: str, reason: str) -> re.Match:
@@ -88,31 +36,9 @@ def _cells(tokens, page, table, row, quote, *, mass_unit="t"):
     )
 
 
-def _check_estimate(cells: tuple[ResourceCell, ...], *, native_precision: bool = False) -> None:
-    ore, grade, contained = [Decimal(cell.value) for cell in cells]
-    with localcontext() as context:
-        context.prec = sum(len(value.as_tuple().digits) for value in (ore, grade, contained)) + 15
-        ppm = cells[1].normalized_unit == "ppm"
-        factor = Decimal("0.001") if ppm else Decimal(10)
-        if native_precision:
-            intervals = [
-                tuple(Decimal(bound) * Decimal(cell.factor)
-                      for bound in cell.evidence_context["native_table_binding"]["raw_rounding_interval"])
-                for cell in cells
-            ]
-        else:
-            intervals = [(amount - half_width(amount), amount + half_width(amount)) for amount in (ore, grade, contained)]
-        (ore_low, ore_high), (grade_low, grade_high), (contained_low, contained_high) = intervals
-        lower = ore_low * grade_low * factor
-        upper = ore_high * grade_high * factor
-        compatible = lower <= contained_high and contained_low <= upper
-    if ore <= 0 or not 0 < grade <= (1_000_000 if ppm else 100) or not compatible:
-        raise DocumentError("SCIENTIFIC_CONFLICT", "TONNAGE_GRADE_CONTAINED_MISMATCH")
-
-
 def _check_jorc_and_disclosure(pages: tuple[str, ...], publication_date: str) -> None:
     publication = date.fromisoformat(publication_date)
-    first = _flatten(pages[0])
+    first = flatten_report_text(pages[0])
     printed_day = re.escape(f"{publication.day} {publication:%B %Y}")
     if not re.search(rf"\bASX Announcement\s+{printed_day}\b", first, flags=re.I):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_DISCLOSURE_DATE_UNBOUND")
@@ -151,13 +77,13 @@ def classified_sections(pages: tuple[str, ...], binding: dict, publication_date:
     title = _unique(
         rf"(Table [0-9]+): Mineral Resource estimate for the {deposit} deposit as at {effective} "
         rf"reported above a ({NUMBER})\s*% TREO cut-off grade\.",
-        _flatten(page), "ESTIMATE_TITLE_OR_EFFECTIVE_DATE_UNBOUND",
+        flatten_report_text(page), "ESTIMATE_TITLE_OR_EFFECTIVE_DATE_UNBOUND",
     )
     headers = _unique(
         r"Tonnage\s+TREO\s+Dy2O3\s+Y2O3\s+Tb4O7\s+TREO\s+Classification\s+TREO\s+Mt\s+%\s+kg/t\s+kg/t\s+kg/t\s+%\s+t",
-        _flatten(page), "CLASSIFICATION_TABLE_UNITS_UNBOUND",
+        flatten_report_text(page), "CLASSIFICATION_TABLE_UNITS_UNBOUND",
     )
-    definition = _unique(r"TREO = Total Rare Earth Oxides [–-] [^.]+\bY2O3\.", _flatten(page), "TREO_DEFINITION_UNBOUND")
+    definition = _unique(r"TREO = Total Rare Earth Oxides [–-] [^.]+\bY2O3\.", flatten_report_text(page), "TREO_DEFINITION_UNBOUND")
     section_pattern = re.compile(rf"(?mi)^\s*{deposit} (.*?) Mineral Resource estimate[ \t]*$")
     sections = list(section_pattern.finditer(page))
     chosen = binding["section"]
@@ -180,7 +106,7 @@ def classified_sections(pages: tuple[str, ...], binding: dict, publication_date:
         primary = section[1] == chosen
         label = binding["scope_name"] if primary else f"{binding['deposit_name']} {section[1]} Mineral Resource"
         values = _cells((cells[0], cells[1], cells[6]), page_number, title[1], section[1] + " " + total[1], total[0].strip())
-        _check_estimate(values)
+        check_resource_estimate(values)
         observations.append(ResourceStatement(
             label, title[2], binding["effective_date"], primary, values,
             ((page_number, title[0]), (page_number, headers[0]), (page_number, definition[0])),
@@ -198,13 +124,13 @@ def cutoff_series(pages: tuple[str, ...], binding: dict, publication_date: str) 
     deposit = re.escape(binding["deposit_name"])
     title = _unique(
         rf"(Table [0-9]+): {deposit} Resource as adjusted for different cut-off grades\.",
-        _flatten(page), "CUTOFF_SERIES_SCOPE_UNBOUND",
+        flatten_report_text(page), "CUTOFF_SERIES_SCOPE_UNBOUND",
     )
     table = page[page.index(title[0]):].splitlines()
     if len(table) < 4 or not re.search(
         r"Cut-Off\s+Resource\s+TREO\s+NdPr:TREO\s+Contained TREO\s+Contained NdPr "
         r"\(%TREO\)\s+\(Mt\)\s+\(%\)\s+\(%\)\s+\(t\)\s+\(t\)",
-        _flatten(" ".join(table[:3])), flags=re.I,
+        flatten_report_text(" ".join(table[:3])), flags=re.I,
     ):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "CUTOFF_SERIES_UNITS_UNBOUND")
     summary_row = re.compile(rf"\s*({NUMBER})\s+({NUMBER})\s+({NUMBER})\s+{NUMBER}%\s+({NUMBER})\s+{NUMBER}")
@@ -220,7 +146,7 @@ def cutoff_series(pages: tuple[str, ...], binding: dict, publication_date: str) 
         if not all(re.search(rf"(?mi)^\s*{category}\s+Subtotal\s+", segment)
                    for category in ("Measured", "Indicated", "Inferred")):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "CUTOFF_DETAIL_CLASSIFICATIONS_UNBOUND")
-        if not re.search(r"\(Mt\)\s+\(%\)\s+Ratio \(%\)\s+TREO \(t\)", _flatten(segment), flags=re.I):
+        if not re.search(r"\(Mt\)\s+\(%\)\s+Ratio \(%\)\s+TREO \(t\)", flatten_report_text(segment), flags=re.I):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "CUTOFF_DETAIL_UNITS_UNBOUND")
         detail_total = _unique(
             rf"(?m)^[ \t]*TOTAL[ \t]+({NUMBER})[ \t]+({NUMBER})[ \t]+{NUMBER}[ \t]+({NUMBER})[ \t]+{NUMBER}[ \t]*$",
@@ -228,8 +154,8 @@ def cutoff_series(pages: tuple[str, ...], binding: dict, publication_date: str) 
         )
         summary_values = _cells(match.groups()[1:], summary_page, title[1], f"{threshold}% cutoff", row.strip())
         detail_values = _cells(detail_total.groups(), details_page, detail_heading[1], "Total", detail_total[0].strip())
-        _check_estimate(summary_values)
-        _check_estimate(detail_values)
+        check_resource_estimate(summary_values)
+        check_resource_estimate(detail_values)
         values = []
         for summary, detail in zip(summary_values, detail_values, strict=True):
             if Decimal(summary.value) == Decimal(detail.value):
@@ -252,8 +178,8 @@ def cutoff_series(pages: tuple[str, ...], binding: dict, publication_date: str) 
 def _declared_context(pages: tuple[str, ...], binding: dict) -> tuple[tuple[int, str], ...]:
     context = []
     for item in binding["context"]:
-        actual = _flatten(pages[item["page"] - 1])
-        quote = _flatten(item["quote"])
+        actual = flatten_report_text(pages[item["page"] - 1])
+        quote = flatten_report_text(item["quote"])
         if quote.casefold() not in actual.casefold():
             raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_STATEMENT_CONTEXT_UNBOUND")
         context.append((item["page"], quote))
@@ -289,10 +215,10 @@ def _positioned_oxide_columns(table, binding) -> None:
         "% treo": ("% treo", "treo t"),
         "in-situ treo + y2o3": ("in-situ treo + y2o3 grade", "in-situ treo + y2o3"),
     }
-    label = _flatten(binding.get("reported_chemical_label") or "").casefold()
+    label = flatten_report_text(binding.get("reported_chemical_label") or "").casefold()
     grade, amount = table["columns"][1:]
-    text = tuple(_flatten(column["column"]).casefold() for column in (grade, amount))
-    header = _flatten(table["header"]).casefold()
+    text = tuple(flatten_report_text(column["column"]).casefold() for column in (grade, amount))
+    header = flatten_report_text(table["header"]).casefold()
     if (labelled.get(label) != text or any(column not in header for column in text)
             or re.search(r"\btreo\s*(?:\+|and)\s*(?:sc2o3|scandium|sc)\b", header)):
         raise DocumentError("SCIENTIFIC_CONFLICT", "NON_CANONICAL_TREO_VALUE_COLUMNS")
@@ -315,7 +241,7 @@ def positioned_total(pages: tuple[str, ...], binding: dict, publication_date: st
     column_count = table["column_count"]
     numeric = r"(?P<tokens>" + NUMBER + (rf"[ \t]+{NUMBER}" * (column_count - 1)) + r")"
     row = _unique(rf"(?m)^[ \t]*{re.escape(row_label)}[ \t]+{numeric}[ \t]*$", window, "POSITIONED_TOTAL_ROW_UNBOUND")
-    if _flatten(table["header"]).casefold() not in _flatten(window[:row.start()]).casefold():
+    if flatten_report_text(table["header"]).casefold() not in flatten_report_text(window[:row.start()]).casefold():
         raise DocumentError("EVIDENCE_INSUFFICIENT", "POSITIONED_TABLE_UNITS_UNBOUND")
     _positioned_oxide_columns(table, binding)
     tokens = re.findall(NUMBER, row["tokens"])
@@ -324,7 +250,7 @@ def positioned_total(pages: tuple[str, ...], binding: dict, publication_date: st
                      column["column"], row[0].strip())
         for variable, column in zip(VARIABLES, table["columns"], strict=True)
     )
-    _check_estimate(cells)
+    check_resource_estimate(cells)
     cutoff = binding["cutoff"]
     return (ResourceStatement(
         binding["scope_name"], cutoff["value"], binding.get("effective_date"), True,
@@ -338,7 +264,7 @@ def narrative_ppm_total(pages: tuple[str, ...], binding: dict, publication_date:
     context = _declared_context(pages, binding)
     page = binding["page"]
     summary_page = binding["summary_page"]
-    text = _flatten(pages[summary_page - 1])
+    text = flatten_report_text(pages[summary_page - 1])
     summary = _unique(
         rf"{re.escape(binding['narrative_lead'])} ({NUMBER}) Mt grading ({NUMBER}) ppm "
         rf"Total Rare Earth Oxides \(\"TREO\"\) for ({NUMBER}) tonnes of contained TREO\.",
@@ -348,7 +274,7 @@ def narrative_ppm_total(pages: tuple[str, ...], binding: dict, publication_date:
     table = binding["table"]
     heading = _unique(re.escape(table["caption"]), raw_page, "PPM_TABLE_CAPTION_UNBOUND")
     window = raw_page[heading.end():]
-    if _flatten(table["header"]).casefold() not in _flatten(window).casefold():
+    if flatten_report_text(table["header"]).casefold() not in flatten_report_text(window).casefold():
         raise DocumentError("EVIDENCE_INSUFFICIENT", "PPM_TABLE_HEADER_UNBOUND")
     row = _unique(
         rf"(?m)^[ \t]*Total[ \t]+({NUMBER})[ \t]+({NUMBER})(?:[ \t]+{NUMBER}){{3}}[ \t]*$",
@@ -362,7 +288,7 @@ def narrative_ppm_total(pages: tuple[str, ...], binding: dict, publication_date:
         ResourceCell("contained_treo_kt", summary[3], "t", summary_page, "Issuer summary", "Maiden estimate",
                      "Contained TREO", summary[0]),
     )
-    _check_estimate(cells)
+    check_resource_estimate(cells)
     cutoff = binding["cutoff"]
     return (ResourceStatement(
         binding["scope_name"], cutoff["value"], binding.get("effective_date"), True,
@@ -375,76 +301,21 @@ _NATIVE_CONTEXT_ROLES = {
     "EFFECTIVE_DATE", "PUBLICATION_DATE", "CUTOFF", "JORC", "MATERIAL_BASIS", "CHEMICAL_DEFINITION",
     "SCOPE", "PRECISION",
 }
-_JORC_2012 = re.compile(
-    r"\b(?:JORC(?:\s+Code)?[^.;]{0,30}2012|2012[^.;]{0,35}JORC(?:\s+Code)?|"
-    r"2012 Edition of the Australasian Code for Reporting of Exploration Results, Mineral Resources and Ore Reserves)\b",
-    re.I,
-)
 _BULK_MATERIAL = re.compile(
     r"\b(?:whole[- ]ore|(?:dry|undiluted|in[- ]situ)\s+(?:ore|tonnage|tonnes|resource)|"
     r"tonnages?[^.]{0,48}dry\s+basis|dry\s+tonnage\s+basis|contained\s*\(in[- ]situ\)\s+resources)\b", re.I,
 )
 _NON_BULK = re.compile(r"\b(?:heavy\s+mineral|concentrat(?:e|es|ion)|wet\s+tonnage)\b", re.I)
-_CONTEXT_DATE_ROLE = re.compile(r"\b(?:as\s+at|as\s+of|effective(?:\s+date)?|(?:mineral\s+resources?|estimate)\s+at)\b", re.I)
 _CLASSIFICATIONS = ("MEASURED", "INDICATED", "INFERRED")
 _ORIGINAL_CLASS_ROW = re.compile(r"^\s*(Measured|Indicated|Inferred)\s{2,}(?=[0-9-]|[–—])", re.I)
-_CUTOFF_TERM = r"cut[\s\-−–]?off\b(?:\s+grade\b)?"
-_CUTOFF_CONTINUATION = re.compile(r"\s*(?:[+\-−–]\s*\w|including\b|excluding\b|plus\b|minus\b)", re.I)
-_CUTOFF_ANALYTE = r"TREO(?:\s*[+\-−–]\s*(?:Ce(?:O2)?|Y(?:2O3)?|Sc(?:2O3)?))?|Nb2O5|P2O5|NdPr|THM"
-_CUTOFF_LITERAL = rf"(?<![\w.,\-−–])(?P<amount>{NUMBER})\s*(?P<unit>ppm\b|%)\s+(?P<analyte>{_CUTOFF_ANALYTE})(?!\w)"
-_CUTOFF_BEFORE = re.compile(rf"\b{_CUTOFF_TERM}\s*(?:of|at|=|:)?\s*{_CUTOFF_LITERAL}", re.I)
-_CUTOFF_AFTER = re.compile(rf"{_CUTOFF_LITERAL}\s+(?:(?:lower|upper)\s+)?{_CUTOFF_TERM}", re.I)
-_CUTOFF_NOTES = re.compile(r"^\s*notes?\s*:", re.I)
-_NUMBERED_NOTE = re.compile(r"^\s*(?:\((\d{1,2})\)|(\d{1,2})[.)]|([*†‡]))\s+\S")
-_ROW_NOTE = re.compile(r"\s*(?:\((\d{1,2})\)|([*†‡]))\s*$")
-_OXIDE_NAMES = {species.upper(): species for species in KNOWN_OXIDE_SPECIES}
-_TREO_DEFINITION = re.compile(
-    r"TREO(?:\s*\(Total Rare Earth Oxides?\))?\s*=\s*"
-    r"(?:Total Rare Earth Oxides?\s*(?:[–—-]\s*)?)?(.*)", re.I,
-)
 
 
 def _native_quote(pages, page, quote):
     if type(page) is not int or not 1 <= page <= len(pages) or not isinstance(quote, str):
         return None
-    original = _flatten(pages[page - 1])
-    quote = _flatten(quote)
+    original = flatten_report_text(pages[page - 1])
+    quote = flatten_report_text(quote)
     return quote if quote and original.casefold().count(quote.casefold()) == 1 else None
-
-
-def _date_present(quote, expected, *, effective):
-    if not isinstance(expected, str) or not re.fullmatch(r"\d{4}-\d{2}(?:-\d{2})?", expected):
-        return False
-    parsed = date.fromisoformat(expected + "-01" if len(expected) == 7 else expected)
-    month_year = rf"\b{parsed:%B},?\s+{parsed.year}\b"
-    if len(expected) == 7:
-        return bool(re.search(month_year, quote, re.I) and (not effective or "resourc" in quote.casefold()))
-    return bool(re.search(rf"\b{parsed.day:02d}\s+{month_year}|\b{parsed.day}\s+{month_year}", quote, re.I)
-                and (not effective or _CONTEXT_DATE_ROLE.search(quote)))
-
-
-def _chemical_species(quotes):
-    definitions = []
-    quotes = tuple(unicodedata.normalize("NFKC", quote) for quote in quotes)
-    all_quotes = " ".join(quotes)
-    if re.search(r"\bTREO and MREO estimates were derived by summing the individual kriged REO grades\b", all_quotes, re.I):
-        for quote in quotes:
-            match = re.search(r"\bTREO,\s+MREO,\s+([^.]*)", quote, re.I)
-            if match:
-                labels = re.split(r"\s*,\s*|\s+and\s+", match[1].strip())
-                if len(labels) == 15 and len(set(part.upper() for part in labels)) == 15 and all(
-                    label.upper() in _OXIDE_NAMES for label in labels
-                ):
-                    definitions.append(tuple(sorted(_OXIDE_NAMES[label.upper()] for label in labels)))
-    for quote in quotes:
-        match = _TREO_DEFINITION.fullmatch(quote.rstrip("."))
-        if not match:
-            continue
-        labels = [part.strip().upper() for part in re.split(r"[, +]+", match[1].strip("() "))]
-        if not labels or any(label not in _OXIDE_NAMES for label in labels) or len(labels) != len(set(labels)):
-            return ()
-        definitions.append(tuple(sorted(_OXIDE_NAMES[label] for label in labels)))
-    return definitions[0] if definitions and len(set(definitions)) == 1 else ()
 
 
 def _dated_jorc_annex(pages, caption, binding, link, first, last):
@@ -462,11 +333,11 @@ def _dated_jorc_annex(pages, caption, binding, link, first, last):
             or not first.upper().startswith(dated_title) or scope not in first.casefold() or scope not in last.casefold()):
         return False
     effective = binding.get("effective_date")
-    if not (_date_present(heading, effective, effective=True) and _date_present(first, effective, effective=True)):
+    if not (reported_date_matches(heading, effective, effective=True) and reported_date_matches(first, effective, effective=True)):
         return False
     if sum(page.upper().count(dated_title) for page in pages) != 1:
         return False
-    return all("JORC TABLE 1 ASSESSMENT CRITERIA" in _flatten(page).upper() for page in pages[start - 1:end])
+    return all("JORC TABLE 1 ASSESSMENT CRITERIA" in flatten_report_text(page).upper() for page in pages[start - 1:end])
 
 
 def _native_sections(pages, binding, caption):
@@ -489,7 +360,7 @@ def _native_sections(pages, binding, caption):
         bounded_statement = all(phrase.casefold() in item.casefold() for item in (first, last))
         reference = link.get("reference", {})
         cited = _native_quote(pages, reference.get("page"), reference.get("quote")) if reference else None
-        appendix = bool(cited and phrase.casefold() in cited.casefold() and _JORC_2012.search(first)
+        appendix = bool(cited and phrase.casefold() in cited.casefold() and has_jorc_2012_statement(first)
                         and re.search(r"^Appendix\s+(?:A|One|1)\b", first, re.I)
                         and re.search(r"\bJORC Code Table 1,? included as Appendix\s+(?:A|One|1)\b", cited, re.I)
                         and sum(bool(re.search(r"(?im)^\s*Appendix\s+(?:A|One|1)\b[^\n]*JORC", body))
@@ -511,68 +382,27 @@ def _native_link(binding, page, caption, quote, sections):
 def _cutoff_region(pages, caption):
     first = caption[0]
     lines = pages[first.physical_page - 1].splitlines()
-    end = next((index for index in range(caption[-1].line, len(lines)) if _CAPTION.match(lines[index])), len(lines))
+    end = next((index for index in range(caption[-1].line, len(lines)) if is_numbered_table_caption(lines[index])), len(lines))
     return tuple(lines[first.line - 1:end])
-
-
-def _reported_cutoff_matches(cutoff, quotes):
-    """Verify the literal value, unit and named analyte as one original phrase."""
-    fields = ("value", "unit", "analyte", "reported")
-    if not all(isinstance(cutoff.get(field), str) and cutoff[field].strip() for field in fields):
-        return False
-    unit, analyte, reported, expected = (unicodedata.normalize("NFKC", cutoff[field])
-                                        for field in ("unit", "analyte", "reported", "value"))
-    literal = rf"(?<![\w.,\-−–])(?P<amount>{NUMBER})\s*{re.escape(unit)}\s+{re.escape(analyte)}(?!\w)"
-    match = re.fullmatch(literal, reported, re.I)
-    if match is None or not re.fullmatch(NUMBER, expected) or exact_value(match["amount"]) != exact_value(expected):
-        return False
-    witness = rf"(?P<threshold>(?<![\w.,\-−–]){re.escape(reported)}(?!\w))"
-    patterns = (re.compile(rf"\b{_CUTOFF_TERM}\s*(?:of|at|=|:)?\s*{witness}", re.I),
-                re.compile(rf"{witness}\s+(?:(?:lower|upper)\s+)?{_CUTOFF_TERM}", re.I))
-    for quote in quotes:
-        normalized = unicodedata.normalize("NFKC", quote)
-        if any(not _CUTOFF_CONTINUATION.match(normalized, item.end("threshold"))
-               for pattern in patterns for item in pattern.finditer(normalized)):
-            return True
-    return False
 
 
 def reported_table_cutoff(pages, caption, row_label=""):
     """Read a unique cutoff from a caption or a numbered table-local note."""
     first = caption[0].line
     lines = _cutoff_region(pages, caption)
-    citation = _ROW_NOTE.search(row_label)
-    marker = next((group for group in citation.groups() if group is not None), None) if citation else None
-    groups = [(0, len(caption)), *_cutoff_note_groups(lines, caption, marker)]
+    marker = row_note_marker(row_label)
+    groups = [(0, len(caption)), *cutoff_note_groups(lines, len(caption), marker)]
     found = {}
     for start, end in groups:
-        quote = unicodedata.normalize("NFKC", _flatten(" ".join(lines[start:end])))
-        for pattern in (_CUTOFF_BEFORE, _CUTOFF_AFTER):
-            for match in pattern.finditer(quote):
-                if _CUTOFF_CONTINUATION.match(quote, match.end("analyte")):
-                    continue
-                analyte = re.sub(r"\s+", "", match["analyte"].upper()).translate(str.maketrans("−–", "--"))
-                key = exact_value(match["amount"]), match["unit"].lower(), analyte
-                first_line, last_line = first + start, first + end - 1
-                locator = f"PDF page {caption[0].physical_page}, "
-                locator += f"line {first_line}" if first_line == last_line else f"lines {first_line}-{last_line}"
-                found.setdefault(key, (f"{match['amount']} {match['unit']} {match['analyte']}", locator))
+        quote = unicodedata.normalize("NFKC", flatten_report_text(" ".join(lines[start:end])))
+        for _, match in explicit_cutoff_literals(quote):
+            analyte = re.sub(r"\s+", "", match["analyte"].upper()).translate(str.maketrans("−–", "--"))
+            key = exact_value(match["amount"]), match["unit"].lower(), analyte
+            first_line, last_line = first + start, first + end - 1
+            locator = f"PDF page {caption[0].physical_page}, "
+            locator += f"line {first_line}" if first_line == last_line else f"lines {first_line}-{last_line}"
+            found.setdefault(key, (f"{match['amount']} {match['unit']} {match['analyte']}", locator))
     return next(iter(found.values())) if len(found) == 1 else None
-
-
-def _cutoff_note_groups(lines, caption, marker):
-    starts = [index for index in range(len(caption), len(lines)) if _CUTOFF_NOTES.match(lines[index])]
-    if len(starts) != 1:
-        return
-    section, = starts
-    if marker is None and lines[section].partition(":")[2].strip():
-        yield section, section + 1
-    boundary = next((index for index in range(section + 1, len(lines)) if not lines[index].strip()), len(lines))
-    notes = {index: next(group for group in entry.groups() if group is not None)
-             for index in range(section + 1, boundary) if (entry := _NUMBERED_NOTE.match(lines[index]))}
-    for start, end in zip(notes, (*tuple(notes)[1:], boundary)):
-        if (marker is None or notes[start] == marker) and end - start <= 6:
-            yield start, end
 
 
 def _native_context(pages, binding, caption):
@@ -588,25 +418,25 @@ def _native_context(pages, binding, caption):
         context.append((page, quote))
         linked = _native_link(binding, page, caption, quote, sections)
         if role == "CUTOFF" and page == caption[0].physical_page:
-            linked = quote.casefold() in _flatten(" ".join(_cutoff_region(pages, caption))).casefold()
+            linked = quote.casefold() in flatten_report_text(" ".join(_cutoff_region(pages, caption))).casefold()
         if role in {"PUBLICATION_DATE", "JORC"} or linked:
             roles.setdefault(role, []).append(quote)
         else:
             disconnected.append({"role": role, "physical_page": page, "quote": quote})
     effective = binding.get("effective_date")
     publication = binding.get("publication_date")
-    date_ok = any(_date_present(quote, effective, effective=True) for quote in roles.get("EFFECTIVE_DATE", ()))
-    publication_ok = any(_date_present(quote, publication, effective=False) for quote in roles.get("PUBLICATION_DATE", ()))
-    jorc = any(_JORC_2012.search(quote) for quote in roles.get("JORC", ()))
+    date_ok = any(reported_date_matches(quote, effective, effective=True) for quote in roles.get("EFFECTIVE_DATE", ()))
+    publication_ok = any(reported_date_matches(quote, publication, effective=False) for quote in roles.get("PUBLICATION_DATE", ()))
+    jorc = any(has_jorc_2012_statement(quote) for quote in roles.get("JORC", ()))
     material = "WHOLE_ORE" if (
         any(_BULK_MATERIAL.search(quote) for quote in roles.get("MATERIAL_BASIS", ()))
         and not any(_NON_BULK.search(quote) for quote in roles.get("MATERIAL_BASIS", ()))
     ) else None
     if any(_NON_BULK.search(quote) for quote in roles.get("MATERIAL_BASIS", ())):
         material = "HEAVY_MINERAL_OR_CONCENTRATE"
-    treo_members = _chemical_species(roles.get("CHEMICAL_DEFINITION", ()))
+    treo_members = reported_treo_species(roles.get("CHEMICAL_DEFINITION", ()))
     cutoff = binding.get("cutoff") or {}
-    cutoff_bound = _reported_cutoff_matches(cutoff, roles.get("CUTOFF", ()))
+    cutoff_bound = reported_cutoff_matches(cutoff, roles.get("CUTOFF", ()))
     issues = [
         reason for ready, reason in (
             (jorc, "JORC_2012_UNBOUND"), (date_ok, "ESTIMATE_DATE_EVIDENCE_UNBOUND"),
@@ -618,7 +448,8 @@ def _native_context(pages, binding, caption):
     return tuple(context), roles, disconnected, bool(jorc), effective if date_ok else None, (cutoff if cutoff_bound else {}), material, treo_members, issues
 
 
-def _category_from_original(label, earlier, caption):
+def reported_resource_category(label, earlier, caption):
+    """Read JORC classes from the row and its local caption and preceding classes."""
     direct = {word for word in _CLASSIFICATIONS if re.search(rf"\b{word}\b", label, re.I)}
     if direct == {"INFERRED"}:
         return "INFERRED_ONLY"
@@ -675,8 +506,6 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
     if publication_date != binding.get("publication_date"):
         raise DocumentError("SCIENTIFIC_CONFLICT", "ISSUER_DISCLOSURE_DATE_MISMATCH")
     if "linked_report" in binding:
-        from .resource_statement_binding import reviewed_linked_resource
-
         return reviewed_linked_resource(pages, binding, publication_date)
     document = PDFDocument(source_sha, pages, "native-pdf-layout")
     results = []
@@ -684,7 +513,7 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
         context, roles, disconnected, jorc, effective, cutoff, material, members, context_issues = _native_context(
             pages, binding, caption,
         )
-        category = _category_from_original(request["label"], earlier, caption)
+        category = reported_resource_category(request["label"], earlier, caption)
         issues = list(context_issues)
         vintage_gap = _vintage_gap(mapped, binding["table"]["columns"], effective)
         if vintage_gap:
@@ -722,7 +551,7 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
         bundle = {item.variable: item for item in cells}
         if all(variable in bundle for variable in VARIABLES):
             try:
-                _check_estimate(tuple(bundle[variable] for variable in VARIABLES), native_precision=True)
+                check_resource_estimate(tuple(bundle[variable] for variable in VARIABLES), native_precision=True)
             except DocumentError as error:
                 cells = [replace(cell, conflict=str(error)) for cell in cells]
         results.append(ResourceStatement(
@@ -743,3 +572,6 @@ STRATEGIES = {
     "positioned-mineral-resource-total-v1": positioned_total,
     "corroborated-ppm-narrative-total-v1": narrative_ppm_total,
 }
+
+
+_chemical_species = reported_treo_species

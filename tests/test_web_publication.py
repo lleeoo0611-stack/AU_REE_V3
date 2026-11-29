@@ -185,6 +185,25 @@ class WebPublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(WebPublicationError, "mixes release identities"):
             verify_web_release(self.target)
 
+    def test_rehashed_census_cannot_relabel_registry_evidence_as_selected_attribute(self):
+        self._export()
+        first_cell = _read(self.target / "census.json")["projects"][0]["cells"][0]
+
+        def relabel(value):
+            value["entries"][first_cell["lineage_id"]]["evidence_state"] = "VALIDATED_DESCRIPTIVE"
+
+        _rewrite_with_pin(self.target, "census_evidence.json", relabel)
+        with self.assertRaisesRegex(WebPublicationError, "selected source and descriptive role"):
+            verify_web_release(self.target)
+
+    def test_rehashed_composition_rejects_a_project_outside_the_grid(self):
+        self._export()
+        _rewrite_with_pin(self.target, "census.json", lambda value: value["selected_composition"].update(
+            {"AU-" + "f" * 20: []},
+        ))
+        with self.assertRaisesRegex(WebPublicationError, "Composition view Project is outside the Census"):
+            verify_web_release(self.target)
+
     def test_rehashed_private_evidence_and_fake_rank_are_rejected(self):
         self._export()
         original = (self.target / "census_evidence.json").read_bytes()

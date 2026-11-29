@@ -14,7 +14,7 @@ import tempfile
 
 from .contracts import canonical_json
 from .publication import (
-    FormalPublicationAuthorization, SHA256, _read_authorization, _sync_directory, _write_once, authorized_publication,
+    FormalPublicationAuthorization, SHA256, read_publication_authorization, sync_release_directory, write_immutable_release_bytes, authorized_publication,
 )
 from .replica import ContentReplica
 
@@ -57,7 +57,7 @@ def _replace(path: Path, payload: bytes) -> None:
     try:
         temporary.chmod(0o644)
         os.replace(temporary, path)
-        _sync_directory(path.parent)
+        sync_release_directory(path.parent)
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -178,7 +178,7 @@ def _build_static(site: Path, frontend: Path, mode: str) -> None:
         marker = {"schema_version": SITE_SCHEMA, "mode": mode}
         _replace(stage / "data" / "publication_mode.json", _encode(marker))
         os.rename(stage, site)
-        _sync_directory(site.parent)
+        sync_release_directory(site.parent)
 
 
 def build_empty_formal_site(*, frontend: Path, site: Path) -> dict:
@@ -245,7 +245,7 @@ def _stage_release(
             _replace(stage / name, _read(source / name))
         verify_web_release(stage, expected_release_id=release_id, expected_manifest_sha256=manifest_sha)
         os.rename(stage, destination)
-        _sync_directory(destination.parent)
+        sync_release_directory(destination.parent)
     return row, True
 
 
@@ -261,7 +261,7 @@ def _verify_formal_links(current: dict | None, release_root: Path, primary: Cont
     if current is None:
         return
     for row in current["releases"]:
-        authorization = _read_authorization(release_root, row["release_id"], primary)
+        authorization = read_publication_authorization(release_root, row["release_id"], primary)
         path, expected = _research_link(release_root, row, authorization.authorization_sha256)
         if _read(path) != expected:
             raise WebsiteReleaseError("formal website fingerprint differs from its authorized research publication")
@@ -293,7 +293,7 @@ def _discard_unlinked(site: Path, mode: str, row: dict, created: bool) -> None:
     if current is None or all(item["release_id"] != row["release_id"] for item in current["releases"]):
         directory = site / "data" / "releases" / row["release_id"]
         shutil.rmtree(directory)
-        _sync_directory(directory.parent)
+        sync_release_directory(directory.parent)
 
 
 def _current_site(site: Path, mode: str) -> dict | None:
@@ -348,8 +348,8 @@ def sync_formal_site(
                 link, payload = _research_link(release_root, row, authorization.authorization_sha256)
                 if link.is_symlink():
                     raise WebsiteReleaseError("trusted web authorization file must be plain")
-                _write_once(link, payload)
-                _sync_directory(link.parent)
+                write_immutable_release_bytes(link, payload)
+                sync_release_directory(link.parent)
                 return _change_pointer(site, "formal", row, before)
             except Exception:
                 _discard_unlinked(site, "formal", row, created)
@@ -424,5 +424,5 @@ def snapshot_formal_site(
                 if verify_site(site=stage, mode="formal") != receipt:
                     raise WebsiteReleaseError("upload snapshot failed artifact verification")
                 os.rename(stage, snapshot)
-                _sync_directory(snapshot.parent)
+                sync_release_directory(snapshot.parent)
             return receipt

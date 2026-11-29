@@ -4,10 +4,11 @@ from collections import defaultdict
 from importlib.metadata import version
 import re
 
-from .census_resource_display import _scope_phrase, historical_resource_reviews
+from .census_resource_display import historical_resource_reviews
 from .observations import NUMBER, digest
 from .resource_extraction import reported_table_cutoff
-from .resource_table_binding import _line_span
+from .resource_statement_text import registered_resource_scope
+from .resource_table_binding import original_line_span
 
 SCHEMA = "resource-table-geometry-review-v1"
 _DISTRIBUTIONS = {"pymupdf": "PyMuPDF", "pdfplumber": "pdfplumber"}
@@ -44,7 +45,7 @@ def _table_context(rows, target, text_document):
                      if " ".join(line.split()) == " ".join(target.caption.split())]
     context = {}
     if len(caption_lines) == 1:
-        caption = (_line_span(lines, caption_lines[0], page),)
+        caption = (original_line_span(lines, caption_lines[0], page),)
         if cutoff := reported_table_cutoff(text_document.pages, caption, target.row_label):
             context.update(reported_cutoff=cutoff[0], reported_cutoff_locator=cutoff[1])
     body = [row for row in rows if row.caption_bbox == target.caption_bbox and row.bbox[3] <= target.bbox[1]
@@ -58,7 +59,7 @@ def _table_context(rows, target, text_document):
 def _cell_record(row, cell, edition, project, method, runtime, table_context):
     page = row.physical_page
     caption = _span(page, row.caption_bbox, row.caption)
-    scope = _scope_phrase({"caption_anchors": [caption]}, project)
+    scope = registered_resource_scope({"caption_anchors": [caption]}, project)
     if scope is None:
         raise ValueError("Reviewed geometry caption does not identify the registered Project scope")
     value = _span(page, cell.bbox, cell.text)

@@ -13,11 +13,12 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.decision import leave_one_out, rank_panel
-from au_ree_v3.fresh_decision import _score_panel, load_policy, policy_sha256
+from au_ree_v3.fresh_census import build_census
+from au_ree_v3.fresh_decision import load_policy, policy_sha256, score_panel
 from au_ree_v3.research_artifacts import ARTIFACTS
 from au_ree_v3.research_delta import (
-    ResearchBuild, _census_delta, _checked_criterion, _checked_panel, _comparability_delta, _replay_readback,
-    _decision_policy_change, _fixed_cohort, _same_census_quantity,
+    ResearchBuild, _census, _census_delta, _check_census_direct_selection, _checked_criterion, _checked_panel,
+    _comparability_delta, _decision_policy_change, _fixed_cohort, _replay_readback, _same_census_quantity,
 )
 from tools.verify_panel_cohorts import _match, _verify_effects, decimal_scenario
 
@@ -50,6 +51,50 @@ class ResearchDeltaTest(unittest.TestCase):
         self.assertTrue(_same_census_quantity(cell, observation))
         self.assertFalse(_same_census_quantity({**cell, "value": "0.470"}, observation))
         self.assertFalse(_same_census_quantity({**cell, "raw_unit": "%"}, observation))
+
+    def test_census_receipt_binds_legacy_grid_and_reconciles_formal_total(self):
+        profile = Path(__file__).resolve().parents[1] / "config/research_profiles/au_ree_2026-11-28.json"
+        with TemporaryDirectory() as temp:
+            out = Path(temp)
+            build_census(profile, out)
+            artifacts = {f"census/{name}": (out / name).read_bytes()
+                         for name in ("census.csv", "cell_status.csv", "census_receipt.json")}
+        census_receipt = json.loads(artifacts["census/census_receipt.json"])
+        receipt = {
+            "scientific_artifacts": {name: sha256(data).hexdigest()
+                                     for name, data in artifacts.items() if name.endswith(".csv")},
+            "profile_id": census_receipt["profile_id"], "research_cutoff": census_receipt["research_cutoff"],
+            "project_registry_hash": census_receipt["registry_sha256"],
+            "census_columns_sha256": census_receipt["column_contract_sha256"],
+            "observation_release_id": census_receipt["release_id"], "scientific_output_count": 0,
+        }
+        cells, projects, columns = _census(artifacts, receipt, {})
+        self.assertEqual((len(cells), len(projects), len(columns)), (4743, 93, 51))
+        self.assertEqual(sum(cell["value_origin"] == "IDENTITY" for cell in cells.values()), 93)
+        with self.assertRaisesRegex(ValueError, "missing its versioned ledger"):
+            _census(artifacts, {**receipt, "census_projection_policy_sha256": "f" * 64}, {})
+        with self.assertRaisesRegex(ValueError, "value count differs from its exact evidence rows"):
+            _census(artifacts, {**receipt, "scientific_output_count": 1}, {})
+
+    def test_direct_selection_requires_evidence_and_exact_native_quantity(self):
+        source_sha = "d" * 64
+        cell = {
+            "column": COLUMN, "value": "0.0470", "unit": "%", "raw_value": "470", "raw_unit": "ppm",
+            "release_id": "selected-release", "selection_id": "selection", "validation_id": "validation",
+            "observation_id": "observation", "source_sha256": source_sha, "scope_id": "scope", "anchor_id": "anchor",
+            "value_origin": "FORMAL_SELECTION", "evidence_state": "FORMAL_DIRECT", "temporal_status": "ELIGIBLE",
+            "temporal_decision_id": "e" * 64, "temporal_evidence_ids": '["witness"]',
+        }
+        observation = {
+            "project_id": PROJECT, "source_sha256": source_sha, "scope_id": "scope",
+            "variable": "grade", "value": "470", "unit": "ppm", "raw_value": "470", "raw_unit": "ppm",
+        }
+        key = PROJECT, COLUMN
+        receipt, census_receipt = {"observation_release_id": "selected-release"}, {"release_mode": "FORMAL"}
+        _check_census_direct_selection(cell, key, observation, receipt, census_receipt, True)
+        for change in ({"temporal_evidence_ids": "[]"}, {"value": "0.470"}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "lacks an exact eligible selection"):
+                _check_census_direct_selection({**cell, **change}, key, observation, receipt, census_receipt, True)
 
     def test_census_separates_exact_reported_zero_from_unknown_and_identifiers(self):
         common = {
@@ -158,7 +203,7 @@ class ResearchDeltaTest(unittest.TestCase):
         matrix = {"A": {"R1": 0.2, "S1": 0.8}, "B": {"R1": 0.7, "S1": 0.4}}
 
         def bundle(rows):
-            rankings, sensitivity = _score_panel(rows, weights, codes, policy)
+            rankings, sensitivity = score_panel(rows, weights, codes, policy)
             return {"benefit_matrix": rows, "criterion_codes": codes, "scenario_weights": weights}, {
                 "status": "PASS", "point_rankings": rankings, "leave_one_out": sensitivity,
             }

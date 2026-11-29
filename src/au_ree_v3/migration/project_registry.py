@@ -61,7 +61,8 @@ def _json_bytes(value: object) -> bytes:
     return (json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode()
 
 
-def _archive_inputs(v2_root: Path) -> dict[str, bytes]:
+def read_archived_registry_inputs(v2_root: Path) -> dict[str, bytes]:
+    """Load the fixed, verified V2 inputs used to construct the project registry."""
     repository = PinnedRepository(v2_root)
     engineering = BASELINES["refs"]["engineering"]
     if repository.resolve(f"{engineering}^{{commit}}") != engineering:
@@ -252,7 +253,7 @@ def generate_profile(v2_root: Path | str, output: Path | str) -> Path:
     """Write a candidate profile and components into a review directory."""
     v2_root, output = Path(v2_root), Path(output)
     _outside_reference(v2_root, output)
-    components = _components(_archive_inputs(v2_root))
+    components = _components(read_archived_registry_inputs(v2_root))
     profile = output / "au_ree_2026-11-28.json"
     files = {output / COMPONENT_FILES[key]: _json_bytes(payload) for key, payload in components.items()}
     files[profile] = _json_bytes(_fresh_profile_payload(components))
@@ -275,7 +276,7 @@ def verify_reference(v2_root: Path | str, profile_path: Path | str, output: Path
         profile = load_profile(profile_path)
         registry = load_registry(profile.registry_path)
         columns = load_census_columns(profile.census_columns_path)
-        fresh = _components(_archive_inputs(v2_root))
+        fresh = _components(read_archived_registry_inputs(v2_root))
         if Path(profile_path).read_bytes() != _json_bytes(_fresh_profile_payload(fresh)):
             raise ValueError("Fresh research profile differs from the checked 93-project reference")
         paths = {

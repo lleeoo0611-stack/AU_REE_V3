@@ -19,7 +19,7 @@ from .census_science import (
 from .comparability import census_quantity
 from .contracts import canonical_json
 from .fresh_census import FORMAL_CENSUS_ORIGINS, PROJECTION_SCHEMA, STATUS_FIELDS, validate_projected_cell
-from .fresh_decision import _scenario_weights, _score_panel
+from .fresh_decision import scenario_weights, score_panel
 from .publication import ContentReplica, load_release
 from .registry import PROJECT_ID_COLUMN
 from .research_artifacts import ARTIFACTS
@@ -217,10 +217,7 @@ def _check_display_metadata(cell, definition, receipt, census_receipt):
         raise ValueError("Census display value does not reference the pinned Registry")
 
 
-def _census(artifacts, receipt, observations):
-    columns, table = _csv(artifacts["census/census.csv"], "census.csv")
-    fields, cells = _csv(artifacts["census/cell_status.csv"], "cell_status.csv")
-    census_receipt = _object(artifacts["census/census_receipt.json"], "census_receipt.json")
+def _check_census_receipt(census_receipt, receipt):
     if census_receipt["outputs"] != {
         name: receipt["scientific_artifacts"]["census/" + name] for name in ("census.csv", "cell_status.csv")
     } or census_receipt["status"] != "PASS":
@@ -231,9 +228,9 @@ def _census(artifacts, receipt, observations):
         receipt["census_columns_sha256"], receipt["observation_release_id"],
     ):
         raise ValueError("Census schema or cohort differs from the build receipt")
-    projects = tuple(row[PROJECT_ID_COLUMN] for row in table)
-    if (len(projects), len(columns), len(cells)) != (93, 51, 4743) or len(set(projects)) != 93:
-        raise ValueError("Expected the exact 93 Project by 51 column Census grid")
+
+
+def _check_census_projection(columns, fields, cells, receipt, census_receipt):
     policy = None
     if census_receipt["schema_version"] == PROJECTION_SCHEMA:
         policy = load_projection_policy(columns)
@@ -248,6 +245,69 @@ def _census(artifacts, receipt, observations):
             raise ValueError("Census projection or coverage differs from the pinned column policy")
     elif "census_projection_policy_sha256" in receipt:
         raise ValueError("Census projection is missing its versioned ledger")
+    return policy
+
+
+def _check_census_ledger_cell(cell, key, tabular, result, policy, definitions):
+    if key in result or key not in tabular or tabular[key] != cell["value"] or not cell["reason"]:
+        raise ValueError(f"Census value or identity lacks a matching ledger cell: {key}")
+    state, origin = cell["value_state"], cell["value_origin"]
+    if state not in {"PRESENT", "UNKNOWN", "NOT_APPLICABLE"} or (state == "PRESENT") != bool(cell["value"]):
+        raise ValueError(f"Invalid Census value state: {key}")
+    definition = None
+    if policy:
+        definition = definitions[key[1]]
+        if (cell["column_id"] != definition["column_id"] or cell["data_role"] != definition["data_role"]
+            or cell["projection_policy_sha256"] != policy.sha256
+            or cell["projection_policy_version"] != policy.version):
+            raise ValueError(f"Census ledger column role differs from its policy: {key}")
+        validate_projected_cell(cell, definition)
+    return state, origin, definition
+
+
+def _check_census_direct_selection(cell, key, observation, receipt, census_receipt, policy):
+    _check_observation(cell, observation, key[0], receipt["observation_release_id"])
+    if (
+        census_receipt["release_mode"] != "FORMAL" or cell["value_origin"] != "FORMAL_SELECTION"
+        or (policy and cell["evidence_state"] != "FORMAL_DIRECT")
+        or cell["temporal_status"] != "ELIGIBLE"
+        or not _DIGEST.fullmatch(cell["temporal_decision_id"])
+        or not json.loads(cell["temporal_evidence_ids"])
+        or not _same_census_quantity(cell, observation)
+    ):
+        raise ValueError(f"Census value lacks an exact eligible selection: {key}")
+
+
+def _check_census_totals(cells, census_receipt, receipt, formal, derived, remaining_derivations):
+    validated_attributes = [cell for cell in cells if cell.get("evidence_state") == "VALIDATED_DESCRIPTIVE"
+                            and cell.get("value_origin") != "GOVERNMENT_SITE_POINT"]
+    if attributes := census_receipt.get("attribute_assessments"):
+        if (attributes["display_cells"] != len(validated_attributes)
+                or attributes["selected_attributes"] != len({cell["selection_id"] for cell in validated_attributes})
+                or attributes["mcda_inputs_added"] != 0):
+            raise ValueError("Census attribute count differs from its validated text ledger")
+    if geography := census_receipt.get("government_geography"):
+        pairs = {(cell["project_id"], cell["column_id"]) for cell in cells if cell["value_origin"] == "GOVERNMENT_SITE_POINT"}
+        if (
+            pairs != {(project, column) for project in geography["selected"] for column in ("longitude", "latitude")}
+            or geography["formal_census_cells"] != len(pairs) or geography["formal_mcda_added"] != 0
+        ):
+            raise ValueError("Government geography differs from its validated coordinate pairs")
+    if census_receipt["formal_scientific_cells"] != formal or receipt["scientific_output_count"] != formal:
+        raise ValueError("Formal Census value count differs from its exact evidence rows")
+    if remaining_derivations or census_receipt.get("formal_derived_cells", 0) != derived:
+        raise ValueError("Formal Census derivation count differs from its exact records")
+
+
+def _census(artifacts, receipt, observations):
+    columns, table = _csv(artifacts["census/census.csv"], "census.csv")
+    fields, cells = _csv(artifacts["census/cell_status.csv"], "cell_status.csv")
+    census_receipt = _object(artifacts["census/census_receipt.json"], "census_receipt.json")
+    _check_census_receipt(census_receipt, receipt)
+    projects = tuple(row[PROJECT_ID_COLUMN] for row in table)
+    if (len(projects), len(columns), len(cells)) != (93, 51, 4743) or len(set(projects)) != 93:
+        raise ValueError("Expected the exact 93 Project by 51 column Census grid")
+    policy = _check_census_projection(columns, fields, cells, receipt, census_receipt)
     definitions = policy.by_name if policy else {}
     tabular = {(row[PROJECT_ID_COLUMN], column): row[column] for row in table for column in columns}
     ledger = {(cell["project_id"], cell["column"]): cell for cell in cells}
@@ -257,18 +317,7 @@ def _census(artifacts, receipt, observations):
     derived = 0
     for cell in cells:
         key = cell["project_id"], cell["column"]
-        if key in result or key not in tabular or tabular[key] != cell["value"] or not cell["reason"]:
-            raise ValueError(f"Census value or identity lacks a matching ledger cell: {key}")
-        state, origin = cell["value_state"], cell["value_origin"]
-        if state not in {"PRESENT", "UNKNOWN", "NOT_APPLICABLE"} or (state == "PRESENT") != bool(cell["value"]):
-            raise ValueError(f"Invalid Census value state: {key}")
-        if policy:
-            definition = definitions[key[1]]
-            if (cell["column_id"] != definition["column_id"] or cell["data_role"] != definition["data_role"]
-                or cell["projection_policy_sha256"] != policy.sha256
-                or cell["projection_policy_version"] != policy.version):
-                raise ValueError(f"Census ledger column role differs from its policy: {key}")
-            validate_projected_cell(cell, definition)
+        state, origin, definition = _check_census_ledger_cell(cell, key, tabular, result, policy, definitions)
         if key[1] == PROJECT_ID_COLUMN:
             if origin != "IDENTITY" or cell["value"] != key[0] or cell["registry_sha256"] != receipt["project_registry_hash"]:
                 raise ValueError(f"Registry identity differs from its pinned Census key: {key}")
@@ -289,38 +338,12 @@ def _census(artifacts, receipt, observations):
             derived += 1
         elif state == "PRESENT":
             observation = observations.get(cell["observation_id"])
-            _check_observation(cell, observation, key[0], receipt["observation_release_id"])
-            if (
-                census_receipt["release_mode"] != "FORMAL" or origin != "FORMAL_SELECTION"
-                or (policy and cell["evidence_state"] != "FORMAL_DIRECT")
-                or cell["temporal_status"] != "ELIGIBLE"
-                or not _DIGEST.fullmatch(cell["temporal_decision_id"])
-                or not json.loads(cell["temporal_evidence_ids"])
-                or not _same_census_quantity(cell, observation)
-            ):
-                raise ValueError(f"Census value lacks an exact eligible selection: {key}")
+            _check_census_direct_selection(cell, key, observation, receipt, census_receipt, policy)
             formal += 1
         elif origin in FORMAL_CENSUS_ORIGINS:
             raise ValueError(f"Missing Census value incorrectly marked as formally present: {key}")
         result[key] = cell
-    validated_attributes = [cell for cell in cells if cell.get("evidence_state") == "VALIDATED_DESCRIPTIVE"
-                            and cell.get("value_origin") != "GOVERNMENT_SITE_POINT"]
-    if attributes := census_receipt.get("attribute_assessments"):
-        if (attributes["display_cells"] != len(validated_attributes)
-                or attributes["selected_attributes"] != len({cell["selection_id"] for cell in validated_attributes})
-                or attributes["mcda_inputs_added"] != 0):
-            raise ValueError("Census attribute count differs from its validated text ledger")
-    if geography := census_receipt.get("government_geography"):
-        pairs = {(cell["project_id"], cell["column_id"]) for cell in cells if cell["value_origin"] == "GOVERNMENT_SITE_POINT"}
-        if (
-            pairs != {(project, column) for project in geography["selected"] for column in ("longitude", "latitude")}
-            or geography["formal_census_cells"] != len(pairs) or geography["formal_mcda_added"] != 0
-        ):
-            raise ValueError("Government geography differs from its validated coordinate pairs")
-    if census_receipt["formal_scientific_cells"] != formal or receipt["scientific_output_count"] != formal:
-        raise ValueError("Formal Census value count differs from its exact evidence rows")
-    if derivations or census_receipt.get("formal_derived_cells", 0) != derived:
-        raise ValueError("Formal Census derivation count differs from its exact records")
+    _check_census_totals(cells, census_receipt, receipt, formal, derived, derivations)
     return result, projects, columns
 
 
@@ -371,7 +394,7 @@ def _checked_panel(panel, result, criteria, policy, name):
             or panel["project_exclusions"] != exclusions):
         raise ValueError(f"Panel does not contain the exact complete-case cohort: {name}")
     weights = panel["scenario_weights"]
-    if weights != _scenario_weights(codes, policy):
+    if weights != scenario_weights(codes, policy):
         raise ValueError(f"Panel weights diverge from the pinned decision policy: {name}")
     minimum = policy["minimum_cohort"]
     enough = len(matrix) >= minimum
@@ -383,7 +406,7 @@ def _checked_panel(panel, result, criteria, policy, name):
         if rankings or sensitivity:
             raise ValueError(f"Insufficient panel must contain no rankings or sensitivity output: {name}")
         return
-    if (rankings, sensitivity) != _score_panel(matrix, weights, codes, policy):
+    if (rankings, sensitivity) != score_panel(matrix, weights, codes, policy):
         raise ValueError(f"MCDA rankings or sensitivity disagree with recomputation: {name}")
 
 
@@ -592,7 +615,7 @@ def _fixed_cohort(old, new, before, after, policy):
     if fixed == full:
         rankings, sensitivity = after["point_rankings"], after["leave_one_out"]
     else:
-        rankings, sensitivity = _score_panel(fixed, new["scenario_weights"], new["criterion_codes"], policy)
+        rankings, sensitivity = score_panel(fixed, new["scenario_weights"], new["criterion_codes"], policy)
     return {
         **result, "status": "PASS", "reason": None,
         "before_point_rankings": before["point_rankings"], "before_sensitivity": before["leave_one_out"],

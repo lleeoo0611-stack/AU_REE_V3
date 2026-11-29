@@ -13,7 +13,7 @@ from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.documents import DocumentCache, DocumentError
 from au_ree_v3.issuer_publication import PUBLICATION_SCHEMA, file_url, index_url, parse_index, select_latest, verify_publisher_edition
 from au_ree_v3.issuer_status import FIELDS, POLICY_SHA, SCHEMA, current_claims
-from au_ree_v3.migration.project_registry import ASSETS, _archive_inputs
+from au_ree_v3.migration.project_registry import ASSETS, read_archived_registry_inputs
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.sources import ContentStore, HttpResult, _capture, _write_manifest, fetch_public, validate_edition_proofs
 
@@ -146,7 +146,7 @@ def _current_group(code, projects, profile, folder, targets, cas, prior, by_sha)
 
 
 def _historical_attempts(historical, v2, folder, profile, cas, prior, by_sha):
-    source_catalog = {row["sha256"]: row for row in json.loads(_archive_inputs(v2)[ASSETS]) if row["role"] == "snapshot"}
+    source_catalog = {row["sha256"]: row for row in json.loads(read_archived_registry_inputs(v2)[ASSETS]) if row["role"] == "snapshot"}
     for digest, keys in sorted(historical.items()):
         source = source_catalog[digest]
         url = source["url"]

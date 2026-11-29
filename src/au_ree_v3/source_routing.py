@@ -14,11 +14,11 @@ from zoneinfo import ZoneInfo
 from .census import COLUMNS
 from .contracts import canonical_json
 from .documents import DocumentCache, DocumentError
-from .fresh_observations import SCHEMA as BINDINGS_SCHEMA, _matched_editions
 from .migration.baseline import ARCHIVED_CENSUS, BASELINES
 from .registry import SHA256, load_census_columns, load_profile, load_registry
 from .resource_extraction import STRATEGIES
-from .source_inventory import MAX_DOCUMENT_BYTES, _CheckedBody, _verify_edition
+from .resource_sources import SCHEMA as BINDINGS_SCHEMA, matched_editions
+from .source_inventory import MAX_DOCUMENT_BYTES, CheckedSourceBody, verify_source_edition
 from .sources import ContentStore, IntegrityError, SCHEMA as ACQUISITION_SCHEMA
 
 SCHEMA = "v3-source-work-routing-v1"
@@ -176,7 +176,7 @@ def _inputs(profile, queue, recovery_receipt, sources, bindings):
 
     editions = _manifest_editions(manifest, cohort)
     matches = defaultdict(list)
-    for binding, edition, project in _matched_editions(spec, manifest):
+    for binding, edition, project in matched_editions(spec, manifest):
         if binding["strategy"] not in STRATEGIES or project.entity_id not in cohort:
             raise ValueError("Reviewed source binding has an unknown strategy or Project")
         matches[edition["sha256"], project.entity_id].append((binding, edition))
@@ -292,7 +292,7 @@ def _project_evidence(route, result, matches, document, native_rows):
 
 
 def _capture_decision(edition, reader, cutoff, timezone):
-    decision = _verify_edition(edition, reader, cutoff, timezone)
+    decision = verify_source_edition(edition, reader, cutoff, timezone)
     if decision["status"] == "BLOCKED" and not re.fullmatch(r"[A-Z][A-Z_0-9]+", decision["reason"]):
         # Errors from the filesystem can contain private CAS paths.
         decision = {**decision, "reason": "CAPTURE_PROOF_UNAVAILABLE_OR_UNVERIFIED"}
@@ -324,7 +324,7 @@ def _route_document(cas, digest, routes, editions, matches, cutoff, timezone):
                 result.update(status="BLOCKED", issues=[{"reason": reason}])
         return source, base_results, []
     source.update(source_integrity="EXACT_SHA", bytes=len(body))
-    reader = _CheckedBody(cas, digest, body)
+    reader = CheckedSourceBody(cas, digest, body)
     temporal = {
         edition["receipt_sha256"]: _capture_decision(edition, reader, cutoff, timezone)
         for edition in scoped

@@ -4,19 +4,15 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import asdict, dataclass, replace
-from decimal import Decimal, InvalidOperation, localcontext
+from decimal import Decimal, InvalidOperation
 import json
 import re
-from typing import TYPE_CHECKING
 
 from .comparability import TOTAL_REO_15, normalize_input
 from .contracts import ContractViolation, DerivedValue, RawObservation, ResearchRelease, canonical_json
-from .normalization import exact_unit_exponent, reported_interval
+from .derivation_math import contained_mass, converted_reported_interval, decimal_text
 from .observations import digest
-from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
-
-if TYPE_CHECKING:
-    from .store import Store
+from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, DerivationLedger, ResearchInput, checked_research_inputs
 
 POLICY_VERSION = "approved-census-contained-treo-derivation-v1"
 ASSESSMENT_VERSION = "census-derivation-assessment-v1"
@@ -105,27 +101,6 @@ def _receipt(project: str, release: ResearchRelease, status: str, reason: str, *
     return replace(draft, assessment_id=digest(contents))
 
 
-def _decimal_text(value: Decimal) -> str:
-    text = format(value, "f")
-    return text.rstrip("0").rstrip(".") if "." in text else text
-
-
-def _measure(token: str, unit: str, target: str, significant: int | None) -> tuple[Decimal, Decimal, Decimal]:
-    values = reported_interval(token, significant_figures=significant)
-    move = exact_unit_exponent(unit, target)
-    with localcontext() as arithmetic:
-        arithmetic.prec = max(len(value.as_tuple().digits) for value in values)
-        return tuple(value.scaleb(move) for value in values)
-
-
-def _calculate(ore, grade, factor) -> tuple[str, tuple[str, str]]:
-    factor = Decimal(factor)
-    with localcontext() as arithmetic:
-        arithmetic.prec = max(len(x.as_tuple().digits) for x in ore) + max(len(x.as_tuple().digits) for x in grade) + 2
-        value, low, high = (_decimal_text(a * b * factor) for a, b in zip(ore, grade))
-    return value, (low, high)
-
-
 def _raw_input(item: ResearchInput, payload: dict, target: str) -> tuple[dict, tuple[Decimal, Decimal, Decimal]]:
     raw, candidate, anchor = item.raw, item.candidate, item.anchor
     native = payload["native_table_binding"]
@@ -149,10 +124,10 @@ def _raw_input(item: ResearchInput, payload: dict, target: str) -> tuple[dict, t
     stated_precision = {int(match[1]) for quote in quotes for match in _SIGFIGS.finditer(quote)}
     if stated_precision != (set() if significant is None else {significant}):
         raise ValueError("PUBLISHER_SIGNIFICANT_FIGURES_EVIDENCE_MISMATCH")
-    raw_values = _measure(raw.raw_value, raw.raw_unit, raw.raw_unit, significant)
+    raw_values = converted_reported_interval(raw.raw_value, raw.raw_unit, raw.raw_unit, significant)
     if tuple(map(Decimal, native["raw_rounding_interval"])) != raw_values[1:]:
         raise ValueError("STORED_NATIVE_ROUNDING_INTERVAL_MISMATCH")
-    values = _measure(raw.raw_value, raw.raw_unit, target, significant)
+    values = converted_reported_interval(raw.raw_value, raw.raw_unit, target, significant)
     transformed = normalize_input(item, target)
     if (transformed.status != "NORMALIZED" or not transformed.verify() or candidate.unit != target
             or Decimal(candidate.value) != values[0] or Decimal(transformed.value) != values[0]
@@ -163,9 +138,9 @@ def _raw_input(item: ResearchInput, payload: dict, target: str) -> tuple[dict, t
         "selection_id": item.accepted.acceptance_id, "validation_id": item.validation.validation_id,
         "candidate_id": candidate.candidate_id, "anchor_id": anchor.anchor_id,
         "temporal_decision_id": item.temporal_trace["decision_id"], "raw_token": raw.raw_value, "raw_unit": raw.raw_unit,
-        "raw_rounding_interval": tuple(map(_decimal_text, raw_values[1:])), "reported_significant_figures": significant,
-        "normalized_value": _decimal_text(values[0]), "normalized_unit": target,
-        "normalized_rounding_interval": tuple(map(_decimal_text, values[1:])),
+        "raw_rounding_interval": tuple(map(decimal_text, raw_values[1:])), "reported_significant_figures": significant,
+        "normalized_value": decimal_text(values[0]), "normalized_unit": target,
+        "normalized_rounding_interval": tuple(map(decimal_text, values[1:])),
         "physical_page": anchor.page, "table": anchor.table, "row": anchor.row, "column": anchor.column,
         "native_value_anchor": position,
         "original_payload_sha256": digest(payload),
@@ -264,7 +239,7 @@ def assess_census_pair(ore: ResearchInput, grade: ResearchInput, release: Resear
         return reject("SAME_PHYSICAL_ROW_AND_DISTINCT_VALUE_SPANS_REQUIRED", "SCIENTIFIC_CONFLICT")
     if ore_values[1] <= 0 or grade_values[1] <= 0 or grade_values[2] > (100 if formula.grade_unit == "%" else 1_000_000):
         return reject("INVALID_PHYSICAL_MASS_OR_GRADE_INTERVAL", "SCIENTIFIC_CONFLICT")
-    value, interval = _calculate(ore_values, grade_values, formula.factor)
+    value, interval = contained_mass(ore_values, grade_values, formula.factor)
     return _receipt(raw.project_id, release, "APPROVED", "SAME_STATEMENT_APPROVED_CENSUS_TREO_DERIVATION",
                     **attach, cutoff=(cutoff, unit, analyte), treo_members=members,
                     formula_id=formula.formula_id, formula_sha256=formula.sha256, factor=formula.factor,
@@ -292,20 +267,20 @@ def verify_derivation_assessment(payload: dict) -> bool:
             raw_token, raw_unit, significant = arguments
             if raw_unit not in _RAW_UNITS[entry["variable"]]:
                 return False
-            raw = _measure(raw_token, raw_unit, raw_unit, significant)
-            normalized = _measure(raw_token, raw_unit, unit, significant)
-            if (list(map(_decimal_text, raw[1:])) != list(entry["raw_rounding_interval"])
-                    or list(map(_decimal_text, normalized[1:])) != list(entry["normalized_rounding_interval"])
-                    or _decimal_text(normalized[0]) != entry["normalized_value"] or unit != entry["normalized_unit"]):
+            raw = converted_reported_interval(raw_token, raw_unit, raw_unit, significant)
+            normalized = converted_reported_interval(raw_token, raw_unit, unit, significant)
+            if (list(map(decimal_text, raw[1:])) != list(entry["raw_rounding_interval"])
+                    or list(map(decimal_text, normalized[1:])) != list(entry["normalized_rounding_interval"])
+                    or decimal_text(normalized[0]) != entry["normalized_value"] or unit != entry["normalized_unit"]):
                 return False
             measurements.append(normalized)
-        value, interval = _calculate(*measurements, formula.factor)
+        value, interval = contained_mass(*measurements, formula.factor)
         return value == receipt.value and interval == tuple(receipt.rounding_interval)
     except (KeyError, TypeError, ValueError, ArithmeticError):
         return False
 
 
-def assess_census_treo(store: Store, release: ResearchRelease) -> tuple[DerivationAssessment, ...]:
+def assess_census_treo(store: DerivationLedger, release: ResearchRelease) -> tuple[DerivationAssessment, ...]:
     """Assess in-scope rows from the authoritative accepted observation chain."""
     selected = checked_research_inputs(store, release, purpose="CENSUS")
     grouped: dict[str, dict[str, list[ResearchInput]]] = defaultdict(lambda: defaultdict(list))
@@ -346,7 +321,7 @@ def _require_registry_pin(release: ResearchRelease) -> None:
         raise ContractViolation("formal derivation requires the exact Formula Registry pin in its immutable release")
 
 
-def persist_census_treo(store: Store, release: ResearchRelease) -> tuple[DerivationAssessment, ...]:
+def persist_census_treo(store: DerivationLedger, release: ResearchRelease) -> tuple[DerivationAssessment, ...]:
     """Persist approved calculations using the caller's existing Store transaction."""
     _require_registry_pin(release)
     assessments = assess_census_treo(store, release)
@@ -356,7 +331,7 @@ def persist_census_treo(store: Store, release: ResearchRelease) -> tuple[Derivat
     return assessments
 
 
-def validate_census_derivation(store: Store, release: ResearchRelease, value: DerivedValue) -> None:
+def validate_census_derivation(store: DerivationLedger, release: ResearchRelease, value: DerivedValue) -> None:
     """Recompute the exact authorized payload for a Store write."""
     _require_registry_pin(release)
     expected = next((result for result in assess_census_treo(store, release)
@@ -365,7 +340,7 @@ def validate_census_derivation(store: Store, release: ResearchRelease, value: De
         raise ContractViolation("derived value lacks the exact approved Census assessment and input selection lineage")
 
 
-def checked_census_derivations(store: Store, release: ResearchRelease) -> tuple[DerivedValue, ...]:
+def checked_census_derivations(store: DerivationLedger, release: ResearchRelease) -> tuple[DerivedValue, ...]:
     """Read only Store-authorized rows with recomputed formula and exact input links."""
     records = store.derivations_for_release(release.release_id)
     formal = tuple(value for value in records if value.assessment is not None and value.variable == VARIABLE)

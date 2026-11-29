@@ -232,7 +232,8 @@ def _profile_artifacts(profile: Path, document: dict, store: ContentReplica) -> 
     return result
 
 
-def _write_once(path: Path, payload: bytes) -> None:
+def write_immutable_release_bytes(path: Path, payload: bytes) -> None:
+    """Install exact bytes once or verify an identical artifact already exists."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         temporary = Path(stream.name)
@@ -355,7 +356,7 @@ def archive_release(
     payload = _encode(manifest)
     release_id = _put(primary, payload)
     _copy_missing({release_id}, primary, access.readable)
-    _write_once(_manifest_path(release_root, release_id), payload)
+    write_immutable_release_bytes(_manifest_path(release_root, release_id), payload)
     full_inventory = _inventory(
         contents | {release_id}, primary, access, replica_failure_domain, checked=inventory["objects"],
     )
@@ -550,7 +551,7 @@ def replay_release(*, release_root: Path, release_id: str, storage: ContentRepli
                 if not differed:
                     for name in sorted(actual):
                         output_path = _artifact_path(out / "rebuilt", name)
-                        _write_once(output_path, _artifact_path(rebuilt, name).read_bytes())
+                        write_immutable_release_bytes(output_path, _artifact_path(rebuilt, name).read_bytes())
     except FileNotFoundError as error:
         receipt.update(status="BLOCKED", F4="BLOCKED", reason="REPLAY_OBJECT_UNAVAILABLE", detail=str(error))
     except (ArchiveError, OSError, ValueError, KeyError, subprocess.SubprocessError, tarfile.TarError) as error:
@@ -587,12 +588,13 @@ def _replace_pointer(
         os.fsync(stream.fileno())
     try:
         os.replace(temporary, path)
-        _sync_directory(path.parent)
+        sync_release_directory(path.parent)
     finally:
         temporary.unlink(missing_ok=True)
 
 
-def _sync_directory(path: Path) -> None:
+def sync_release_directory(path: Path) -> None:
+    """Persist the directory entries after an atomic publication filesystem update."""
     descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
     try:
         os.fsync(descriptor)
@@ -618,9 +620,10 @@ def _authorization_path(release_root: Path, release_id: str) -> Path:
     return root / f"{release_id}.json"
 
 
-def _read_authorization(
+def read_publication_authorization(
     release_root: Path, release_id: str, primary: ContentReplica,
 ) -> FormalPublicationAuthorization:
+    """Verify a formal authorization against its immutable release and primary CAS."""
     manifest = load_release(release_root, release_id, primary)
     if _checked_read(primary, release_id) != _encode(manifest):
         raise ArchiveError("formal publication requires the same manifest in the archive and primary storage")
@@ -664,7 +667,7 @@ def _authorized_pointer(release_root: Path, release_id: str, primary: ContentRep
     pointer = _read_pointer(path)
     if pointer.get("current") != release_id:
         raise PublicationNotAuthorized("release is not current in the trusted research pointer")
-    authorization = _read_authorization(release_root, release_id, primary)
+    authorization = read_publication_authorization(release_root, release_id, primary)
     if pointer.get("authorization_sha256") != authorization.authorization_sha256:
         raise PublicationNotAuthorized("trusted research pointer does not bind the F5 authorization")
     return authorization
@@ -751,8 +754,8 @@ def publish_release(
                     if seal.is_symlink():
                         raise ArchiveError("formal publication authorization file must be plain")
                     payload = _encode(_authorization_record(release_id, manifest))
-                    _write_once(seal, payload)
-                    _sync_directory(seal.parent)
+                    write_immutable_release_bytes(seal, payload)
+                    sync_release_directory(seal.parent)
                     authorization_sha256 = _digest(payload)
                     _replace_pointer(pointer, release_id, expected_current, authorization_sha256=authorization_sha256)
                 result.update(reason="FORMAL_POINTER_ADVANCED",
@@ -770,7 +773,7 @@ def rollback_release(*, release_root: Path, expected_current: str, storage: Cont
         if before["current"] != expected_current or not before["previous"]:
             raise ArchiveError("current changed or no verified previous release is recorded")
         _authorized_pointer(release_root, expected_current, storage)
-        previous = _read_authorization(release_root, before["previous"], storage)
+        previous = read_publication_authorization(release_root, before["previous"], storage)
         return _rollback(
             release_root, pointer, expected_current, storage, authorization_sha256=previous.authorization_sha256,
         )

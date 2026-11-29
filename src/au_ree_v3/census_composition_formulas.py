@@ -9,9 +9,13 @@ from pathlib import Path
 import re
 
 from . import component_derivations as native
-from .census_science import HEAVY, MAGNET, SPECIES
-from .comparability import (NDPR_SPECIES, NDPR_VARIABLES, normalize_input, reported_ndpr_evidence,
-                            resource_context, resource_semantic_context)
+from .comparability import (
+    HEAVY_OXIDE_SPECIES as HEAVY,
+    MAGNET_OXIDE_SPECIES as MAGNET,
+    SORTED_TOTAL_REO_SPECIES as SPECIES,
+    NDPR_SPECIES, NDPR_VARIABLES, normalize_input, reported_ndpr_evidence,
+    resource_context, resource_semantic_context,
+)
 from .contracts import ContractViolation, DerivedValue
 from .normalization import exact_unit_exponent, reported_interval
 from .observations import digest

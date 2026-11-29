@@ -5,9 +5,10 @@ import re
 
 from .documents import DocumentError, PDFDocument
 from .resource_table_binding import (
-    CellBinding, Span, _CAPTION, _RESOURCE, _REVIEWED_RESOURCE_HEADING,
-    _candidate_caption_type, _candidate_tokens, _caption_block, _classify_layout_row, _first_body, _header_start,
-    _line_span, _overlap, _plain, _resource_type, _spans, bind_page_row,
+    CellBinding, Span, bind_page_row, candidate_caption_type, candidate_numeric_spans, classify_source_row,
+    column_spans_overlap, find_first_table_row, find_table_header, is_numbered_table_caption,
+    is_reviewed_resource_heading, layout_line_spans, normalize_table_label, original_line_span,
+    resource_caption_type, resource_heading_type, table_caption_spans,
 )
 
 
@@ -60,22 +61,22 @@ class NativeResourceRow:
 
 
 def _short_caption(raw: str) -> bool:
-    title = _DATED_TITLE.sub("", _HEADING_CONTEXT.sub("", _SECTION_PREFIX.sub("", _plain(raw).rstrip(":"))))
-    return bool(_REVIEWED_RESOURCE_HEADING.fullmatch(title)
+    title = _DATED_TITLE.sub("", _HEADING_CONTEXT.sub("", _SECTION_PREFIX.sub("", normalize_table_label(raw).rstrip(":"))))
+    return bool(is_reviewed_resource_heading(title)
                 or _SHORT_TABLE_TITLE.fullmatch(title) and not _PROSE.search(title))
 
 
 def _row_kind(raw: str, page: int, line: int) -> str | None:
-    spans = _spans(raw, page, line)
+    spans = layout_line_spans(raw, page, line)
     if len(spans) < 3:
         return None
-    tokens = _candidate_tokens(raw, page, line)
+    tokens = candidate_numeric_spans(raw, page, line)
     if len(tokens) < 2:
         return None
-    label = _plain(spans[0].text)
+    label = normalize_table_label(spans[0].text)
     if _ROW_LABEL.fullmatch(label) and tokens[0] == spans[1]:
         return "TOTAL"
-    if label.casefold() == "all" and _CLASS_LABEL.fullmatch(_plain(spans[1].text)):
+    if label.casefold() == "all" and _CLASS_LABEL.fullmatch(normalize_table_label(spans[1].text)):
         return "TOTAL"
     if _NAMED_TOTAL.fullmatch(label):
         return "NAMED_SCOPE"
@@ -95,7 +96,7 @@ def _registered_header(lines: tuple[str, ...], page: int, start: int, end: int) 
         return False
     header = " ".join(lines[line - 1] for line in range(start, end))
     return bool(_HEADER_MASS.search(header) and _HEADER_ANALYTE.search(header)
-                and any(len(_spans(lines[i - 1], page, i)) >= 2 for i in range(start, end)))
+                and any(len(layout_line_spans(lines[i - 1], page, i)) >= 2 for i in range(start, end)))
 
 
 def _numbered_row(document, page, row_line, caption_line, strategy):
@@ -111,12 +112,12 @@ def _numbered_row(document, page, row_line, caption_line, strategy):
 
 
 def _accepted_caption(local, page, start, numbered, caption, first, data):
-    kind = _candidate_caption_type(local, page, caption, first, data)
+    kind = candidate_caption_type(local, page, caption, first, data)
     if kind is not None:
         return kind
     raw = " ".join(part.text for part in caption)
     if numbered and _CUTOFF.search(raw) and re.search(r"\bresource\b", raw, re.I):
-        preceding = " ".join(_plain(line) for line in local[max(0, start - 13):start - 1])
+        preceding = " ".join(normalize_table_label(line) for line in local[max(0, start - 13):start - 1])
         if _RESOURCE_ALIAS.search(preceding) and not _RESERVE_OR_TARGET.search(raw):
             return "MINERAL_RESOURCE_CUTOFF_ALIAS"
     return None
@@ -125,17 +126,17 @@ def _accepted_caption(local, page, start, numbered, caption, first, data):
 def _preceding_grid(local, page, row, first, data):
     """Start a separately captioned table panel only after exact prior body rows."""
     prior = next((line for line in range(row - 1, data - 1, -1)
-                  if len(_candidate_tokens(local[line - 1], page, line)) >= 2), None)
+                  if len(candidate_numeric_spans(local[line - 1], page, line)) >= 2), None)
     if prior is None:
         return first, data
-    new_header = _header_start(local, page, prior + 1, row)
+    new_header = find_table_header(local, page, prior + 1, row)
     return (new_header, row) if _registered_header(local, page, new_header, row) else (first, data)
 
 
 def _cutoff_anchors(local, page, first, data, row):
-    cutoff = _candidate_tokens(local[row - 1], page, row)[0]
-    headings = tuple(span for line in range(first, data) for span in _spans(local[line - 1], page, line)
-                     if _overlap(span, cutoff))
+    cutoff = candidate_numeric_spans(local[row - 1], page, row)[0]
+    headings = tuple(span for line in range(first, data) for span in layout_line_spans(local[line - 1], page, line)
+                     if column_spans_overlap(span, cutoff))
     has_threshold = any(_CUTOFF.search(span.text) for span in headings)
     has_basis = any(_HEADER_ANALYTE.search(span.text) and re.search(r"%|\bppm\b", span.text, re.I) for span in headings)
     return (*headings, cutoff) if has_threshold and has_basis else ()
@@ -144,10 +145,10 @@ def _cutoff_anchors(local, page, first, data, row):
 def _preceding_threshold(local, page, start, header):
     for line in range(header - 1, max(start - 1, header - 7), -1):
         label = local[line - 1]
-        if _candidate_tokens(label, page, line) or _CAPTION.match(label):
+        if candidate_numeric_spans(label, page, line) or is_numbered_table_caption(label):
             break
         if _CUTOFF.search(label) and re.search(r"\d\s*(?:%|ppm)\s+\w", label, re.I):
-            return (_line_span(local, line, page),)
+            return (original_line_span(local, line, page),)
     return ()
 
 
@@ -180,7 +181,7 @@ def _layout_row(local, document, page, start, first, data, caption, line, row_ki
         context, strategy = (), "UNNUMBERED_RESOURCE_HEADING" if not numbered else "NUMBERED_RESOURCE_TABLE"
     if not _registered_header(local, page, first, data):
         return None
-    cells = _classify_layout_row(local, page, line, first, data, caption)
+    cells = classify_source_row(local, page, line, first, data, caption)
     count = sum(cell.variable is not None for cell in cells)
     named_incompatible_row = (row_kind == "NAMED_SCOPE" and count == 1
                               and any(cell.variable == "ore_mt" for cell in cells)
@@ -191,10 +192,10 @@ def _layout_row(local, document, page, start, first, data, caption, line, row_ki
 
 
 def _leading(local, document, page, start, end, numbered):
-    first_header = _header_start(local, page, start + 1, end)
-    first_data = _first_body(local, page, first_header, end)
-    caption = (_caption_block(local, page, start, first_header - 1) if numbered else
-               (_line_span(local, start, page),))
+    first_header = find_table_header(local, page, start + 1, end)
+    first_data = find_first_table_row(local, page, first_header, end)
+    caption = (table_caption_spans(local, page, start, first_header - 1) if numbered else
+               (original_line_span(local, start, page),))
     kind = _accepted_caption(local, page, start, numbered, caption, first_header, first_data)
     continuation = numbered and _CONTINUATION.search(" ".join(item.text for item in caption))
     positive = {"MINERAL_RESOURCE", "MINERAL_RESOURCE_CUTOFF_ALIAS", "PRINTED_CLASSIFIED_RESOURCE_CUTOFF"}
@@ -211,26 +212,24 @@ def _leading(local, document, page, start, end, numbered):
 
 def _trailing(local, page, caption_line, start):
     # Some editions print the numbered caption below the table in layout text.
-    if not _RESOURCE.search(local[caption_line - 1]):
+    if resource_heading_type(local[caption_line - 1].strip()) != "MINERAL_RESOURCE":
         return ()
-    caption: tuple[Span, ...] = (_line_span(local, caption_line, page),)
-    if _resource_type(caption) != "MINERAL_RESOURCE":
-        return ()
+    caption: tuple[Span, ...] = (original_line_span(local, caption_line, page),)
     earliest = max(start, caption_line - _MAX_TABLE_LINES)
     totals = [line for line in range(earliest, caption_line) if _total_row(local[line - 1], page, line)]
     if not totals or caption_line - totals[-1] > _MAX_CAPTION_GAP:
         return ()
     headings = [line for line in range(earliest, totals[-1])
-                if _HEADER_CLASS.search(local[line - 1]) and len(_spans(local[line - 1], page, line)) >= 2]
+                if _HEADER_CLASS.search(local[line - 1]) and len(layout_line_spans(local[line - 1], page, line)) >= 2]
     result = []
     for row_line in totals:
         header = next((line for line in reversed(headings) if line < row_line), None)
         if header is None or any(_PROSE.search(local[line - 1]) for line in range(header, row_line)):
             continue
-        first_data = _first_body(local, page, header, row_line + 1)
+        first_data = find_first_table_row(local, page, header, row_line + 1)
         if not _registered_header(local, page, header, first_data):
             continue
-        cells = _classify_layout_row(local, page, row_line, header, first_data, caption)
+        cells = classify_source_row(local, page, row_line, header, first_data, caption)
         if sum(cell.variable is not None for cell in cells) >= 2:
             context = _preceding_threshold(local, page, earliest, header)
             result.append(NativeResourceRow(page, caption_line, row_line, "RESOURCE_CAPTION_BELOW_GRID", cells, context))
@@ -240,8 +239,8 @@ def _trailing(local, page, caption_line, start):
 def discover_page_rows(document: PDFDocument, *, page: int) -> tuple[NativeResourceRow, ...]:
     """Discover unambiguous candidate rows, retaining their original page and line."""
     local = tuple(document.locate(page).text.splitlines())
-    captions = [(line, bool(_CAPTION.match(raw))) for line, raw in enumerate(local, start=1)
-                if _CAPTION.match(raw) or _short_caption(raw)]
+    captions = [(line, is_numbered_table_caption(raw)) for line, raw in enumerate(local, start=1)
+                if is_numbered_table_caption(raw) or _short_caption(raw)]
     hits: dict[int, list[NativeResourceRow]] = {}
     for index, (caption_line, numbered) in enumerate(captions):
         previous = captions[index - 1][0] + 1 if index else 1

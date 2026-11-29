@@ -29,6 +29,10 @@ from .contracts import (
     canonical_json,
 )
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalDecision, evaluate_temporal
+from .derived_value_admission import validate_scientific_derivation
+from .resource_policy import (
+    CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
+)
 from .semantics import SemanticAssessment, SemanticStatus, assess_semantic_use
 
 APPLICATION_ID = 0x41555233
@@ -597,10 +601,6 @@ class Store:
         return json.loads(row[-1])
 
     def _validate_acceptance(self, accepted: AcceptedResearchValue) -> None:
-        from .research_inputs import (
-            CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
-        )
-
         release = self._required(ResearchRelease, accepted.release_id)
         validation = self._required(ValidatedObservation, accepted.validation_id)
         self.require_temporal_eligible(validation, release)
@@ -618,25 +618,8 @@ class Store:
         release = self._required(ResearchRelease, derived.release_id)
         if scope.project_id != derived.project_id or derived.project_id not in release.cohort:
             raise ContractViolation("derived value is outside its Project scope or release cohort")
-        if derived.assessment is not None:
-            from .census_composition_formulas import ASSESSMENT_SCHEMA, validate_derivation
-
-            if derived.assessment.get("schema_version") == ASSESSMENT_SCHEMA:
-                validate_derivation(self, release, derived)
-                return
-        if derived.variable == "mreo_kt" and (derived.assessment is not None or release.release_mode == "FORMAL"):
-            from .oxide_derivations import validate_census_oxide_derivation
-
-            validate_census_oxide_derivation(self, release, derived)
-            return
         if derived.assessment is not None or release.release_mode == "FORMAL":
-            from .component_derivations import MEMBERS, validate_component_derivation
-            from .derivations import validate_census_derivation
-
-            if derived.variable in MEMBERS:
-                validate_component_derivation(self, release, derived)
-            else:
-                validate_census_derivation(self, release, derived)
+            validate_scientific_derivation(self, release, derived)
             return
         accepted_inputs = {
             self.raw_for_candidate(self._required(ValidatedObservation, accepted.validation_id).candidate_id).raw_record_id
