@@ -12,7 +12,9 @@ from au_ree_v3.contracts import canonical_json
 from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.documents import DocumentCache, DocumentError
 from au_ree_v3.issuer_publication import PUBLICATION_SCHEMA, file_url, index_url, parse_index, select_latest, verify_publisher_edition
-from au_ree_v3.issuer_status import FIELDS, POLICY_SHA, SCHEMA, current_claims
+from au_ree_v3.issuer_status import (
+    FIELDS, POLICY_SHA, SCHEMA, TENEMENT_SCOPE_SCHEMA, current_claims,
+)
 from au_ree_v3.migration.project_registry import ASSETS, read_archived_registry_inputs
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.sources import ContentStore, HttpResult, _capture, _write_manifest, fetch_public, validate_edition_proofs
@@ -164,20 +166,80 @@ def _historical_attempts(historical, v2, folder, profile, cas, prior, by_sha):
                 "keys": [[project, column] for project, column in sorted(keys)]}, event, edition)
 
 
+def acquire_tenement_current_sources(profile, manifest, prior_bindings, scope_plan, download_cache, store):
+    """Stage exact official latest PDFs for explicitly registered project identity witnesses."""
+    if prior_bindings["schema"] != SCHEMA or prior_bindings["policy_sha256"] != POLICY_SHA:
+        raise ValueError("Current acquisition must extend the existing approved issuer bindings")
+    events, editions = list(manifest["events"]), list(manifest["editions"])
+    prior, by_sha = defaultdict(list), defaultdict(list)
+    for event in events:
+        if event["status"] == "PUBLIC_CAPTURED":
+            capture = (event["receipt_sha256"], {key: val for key, val in event.items() if key != "receipt_sha256"})
+            prior[event["requested_url"]].append(capture)
+            by_sha[event["sha256"]].append(capture)
+    groups = defaultdict(list)
+    cases = {row["project_id"]: row for row in prior_bindings["cases"]}
+    for project, scope in scope_plan.items():
+        row = cases[project]
+        if not row["code"] or row.get("capture_sha256"):
+            raise ValueError("An unresolved registered issuer is required for a supplemental scope")
+        groups[row["code"]].append((project, scope))
+    requests = {}
+    for code, planned in sorted(groups.items()):
+        report, response, proof = _issuer_download(code, profile, download_cache)
+        requests[code] = report
+        if response is None:
+            raise ValueError(f"Official pinned latest acquisition has no current edition for {code}: {report['lookup_status']}")
+        digest = sha256(response.payload).hexdigest()
+        if any(scope["expected_current_sha256"] != digest for _, scope in planned):
+            raise ValueError(f"Latest official publication differs from the reviewed exact original for {code}")
+        event, edition = _capture_with_publication(report["announcement"]["url"], response,
+                                                  [project for project, _ in planned], report["issuer"], proof,
+                                                  profile, store, prior, by_sha)
+        if edition is None:
+            raise ValueError(f"Official pinned latest edition could not be bound for {code}")
+        events.append(event)
+        editions.append(edition)
+        for project, scope in planned:
+            cases[project] = {**cases[project], "capture_sha256": edition["receipt_sha256"], "lookup_status": None,
+                              "tenement_scope": scope, "assessed_kinds": ["ASX_CODE", "UNLISTED_COMPANY"]}
+    bindings = {**prior_bindings, "schema": TENEMENT_SCOPE_SCHEMA, "cases": list(cases.values())}
+    return events, editions, bindings, requests
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("profile", "manifest", "funnel", "v2", "store", "download-cache", "out", "bindings"):
-        parser.add_argument(f"--{field}", type=Path, required=True)
+        parser.add_argument(f"--{field}", type=Path, required=field not in {"funnel", "v2"})
+    parser.add_argument("--prior-bindings", type=Path)
+    parser.add_argument("--tenement-scope-plan", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     args.download_cache.mkdir(parents=True, exist_ok=True)
     profile = load_profile(args.profile)
     projects = load_registry(profile.registry_path).projects
-    funnel = args.funnel.read_bytes()
-    targets, historical = _targets(json.loads(funnel))
     base = args.manifest.read_bytes()
     manifest = json.loads(base)
     cas = ContentStore(args.store)
+    if args.tenement_scope_plan:
+        if args.prior_bindings is None:
+            parser.error("--tenement-scope-plan requires --prior-bindings")
+        prior = json.loads(args.prior_bindings.read_bytes())
+        scope = json.loads(args.tenement_scope_plan.read_bytes())
+        events, editions, bindings, requests = acquire_tenement_current_sources(
+            profile, manifest, prior, scope, args.download_cache, cas,
+        )
+        _store_json(args.bindings, bindings)
+        _store_json(args.out / "issuer_acquisition_receipt.json", {"issuers": requests, "binding_schema": TENEMENT_SCOPE_SCHEMA})
+        _write_manifest(profile, tuple(project.project_id for project in projects), events, editions, cas, None, args.out,
+                        purpose="CURRENT_ISSUER_TENEMENT_SCOPE_EVIDENCE", input_manifests=[
+                            {"sha256": sha256(base).hexdigest(), "purpose": "FROZEN_SOURCE_INPUT"},
+                        ])
+        return
+    if args.funnel is None or args.v2 is None:
+        parser.error("the original cohort acquisition requires --funnel and --v2")
+    funnel = args.funnel.read_bytes()
+    targets, historical = _targets(json.loads(funnel))
     prior = cas.prior_captures()
     remembered = {capture for records in prior.values() for capture, _ in records}
     for row in manifest["events"]:

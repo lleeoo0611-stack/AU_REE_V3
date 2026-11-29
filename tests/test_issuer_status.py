@@ -5,10 +5,11 @@ from hashlib import sha256
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from au_ree_v3.contracts.temporal import evaluate_temporal
+from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
+from au_ree_v3.development import bind_native_quote
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.issuer_publication import PUBLICATION_SCHEMA, file_url, index_url, parse_index, select_latest, verify_publisher_edition
-from au_ree_v3.issuer_status import current_claims
+from au_ree_v3.issuer_status import current_claims, assertion_matches, _tenement_scope_claims
 
 
 SHA = "a" * 64
@@ -89,6 +90,48 @@ class IssuerStatusTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_publisher_edition(record, receipt=receipt, edition={**edition, "same_url_predecessor_sha256": ["d" * 64]},
                                      timezone=ZONE, reference_sha="c" * 64)
+
+    def test_same_tenement_links_current_issuer_listing_without_inheriting_operator(self):
+        header = "Tenement table Tenement Number Project Area % Interest Held at end of quarter"
+        row = "EL 1234 Aurora Belt 100%"
+        issuer, listed = "Acacia Metals Ltd", "Acacia Metals Ltd (ASX: ACA, Acacia or Company)"
+        earlier = ("The Beacon Prospect is within EL 1234 and is 100% held by Marsh Exploration Pty Ltd, "
+                   "a wholly-owned subsidiary of Acacia Metals Ltd (ASX: ACA or Company).")
+        original_sha = "d" * 64
+        reference = PDFDocument(original_sha, (earlier,), "synthetic")
+        witness = bind_native_quote(reference, "archive", 1, earlier, "CURRENT_PROJECT_TENEMENT_IDENTITY")
+        cutoff = "2026-11-28"
+
+        def eligible(digest, on):
+            return evaluate_temporal(source_sha256=digest, cutoff=cutoff, observation_role="DOCUMENT", evidence=(
+                TemporalEvidence(digest, "PUBLISHER_EDITION_RECORD", on, "test-edition", "b" * 64),
+            ))
+
+        source = {"receipt_sha256": "e" * 64, "url": "https://example.org/original.pdf"}
+        bridge = (witness, eligible(original_sha, "2025-09-01"), source)
+        document = PDFDocument(SHA, (header + "\n" + row, listed), "synthetic")
+        route = {field: {"page": page, "quote": quote} for field, page, quote in (
+            ("issuer_name", 2, issuer), ("ticker", 2, listed), ("schedule_header", 1, header), ("schedule_row", 1, row),
+        )}
+        project = SimpleNamespace(name="Beacon Kaolin Project", project_id="test-project")
+        claims, reasons = _tenement_scope_claims(document, {"source_key": "latest"}, project, issuer, "ACA", route, bridge)
+        self.assertEqual(set(claims), {"ASX_CODE", "UNLISTED_COMPANY"})
+        self.assertEqual(reasons, {"DEVELOPER": "TENEMENT_INTEREST_DOES_NOT_ATTEST_CURRENT_PROJECT_OPERATOR"})
+        claim = claims["ASX_CODE"]
+        self.assertTrue(all(anchor.source_sha == SHA for anchor in claim.anchors))
+        temporal = eligible(SHA, "2026-10-29").to_dict()
+        assertion = SimpleNamespace(project_id=project.project_id, attribute_kind=claim.kind, source_sha256=SHA,
+                                    controlled_term=claim.controlled, scope=claim.scope, publication_date="2026-10-29")
+        self.assertTrue(assertion_matches(assertion, claim.anchors, temporal, claim.scope_evidence))
+        self.assertFalse(assertion_matches(assertion, claim.anchors, temporal))
+        self.assertFalse(assertion_matches(assertion, claim.anchors, temporal, {**claim.scope_evidence, "tenement": "EL 9876"}))
+        late = eligible(original_sha, "2026-11-29").to_dict()
+        self.assertFalse(assertion_matches(assertion, claim.anchors, temporal, {**claim.scope_evidence, "temporal_decision": late}))
+        mismatch = "EL 2468 Aurora Belt 100%"
+        alternate = PDFDocument(SHA, (header+"\n"+mismatch, listed), "synthetic")
+        route["schedule_row"] = {"page": 1, "quote": mismatch}
+        self.assertEqual(_tenement_scope_claims(alternate, {"source_key": "latest"}, project, issuer, "ACA", route, bridge),
+                         ({}, "EXACT_CURRENT_TENEMENT_AND_PROJECT_SCOPE_UNPROVEN"))
 
 
 if __name__ == "__main__":

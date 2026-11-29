@@ -83,7 +83,7 @@ _METADATA_FIELDS = {
     "attribute_kind", "attribute_role", "policy_sha256", "publication_date", "event_date_token",
     "precision_review", "resource_confidence", "cutoff_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit",
     "r1_resource_selection_policy_sha256", "dataset", "dataset_version_date", "native_id", "native_crs", "crs",
-    "version_reference_sha256",
+    "version_reference_sha256", "scope_reference_sha256", "scope_reference_locator", "scope_reference_url",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
@@ -185,7 +185,7 @@ def _scalar_fields(row: dict, keys: set[str]) -> dict:
         key: value for key, value in row.items() if key in keys and value not in (None, "")
         and (type(value) in {bool, int, float} and (not isinstance(value, float) or math.isfinite(value))
              or _safe_text(value))
-        and (key != "source_url" or _public_url(value))
+        and (key not in {"source_url", "scope_reference_url"} or _public_url(value))
     }
 
 
@@ -865,6 +865,13 @@ def _check_descriptive_census_evidence(column, cell, entry, manifest):
             or not descriptive.get("publication_date") or not _sha(descriptive.get("policy_sha256"))
             or attribute == "DEVELOPMENT_STAGE" and not descriptive.get("event_date_token")):
         raise WebPublicationError("Census attribute lacks its selected source and descriptive role")
+    references = {"scope_reference_sha256", "scope_reference_locator", "scope_reference_url"}
+    if references.intersection(descriptive) and (
+        attribute not in {"ASX_CODE", "UNLISTED_COMPANY"} or not references.issubset(descriptive)
+        or not _sha(descriptive["scope_reference_sha256"]) or descriptive["scope_reference_sha256"] == entry["source_sha256"]
+        or not descriptive["scope_reference_locator"].startswith("PDF page ")
+    ):
+        raise WebPublicationError("Census attribute lacks its separate project identity reference")
 
 
 def _check_census_shape(manifest, columns, projects, csv_payload):

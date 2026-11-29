@@ -203,6 +203,7 @@ class AttributeEvidence:
     anchors: tuple[EvidenceAnchor, ...]
     temporal: TemporalDecision
     assessment: ValidatedAttribute
+    scope_evidence: dict | None = None
 
     def __post_init__(self):
         ids = {anchor.anchor_id for anchor in self.anchors}
@@ -498,6 +499,9 @@ def _project_attribute(evidence, selection, receipt_sha):
         "temporal_decision": temporal.to_dict(),
         "anchors": [ref.to_dict() for ref in evidence.anchors],
     }
+    if proof := evidence.scope_evidence:
+        provenance.update(scope_evidence=proof, scope_reference_sha256=proof["anchor"]["source_sha"],
+                          scope_reference_locator=proof["anchor"]["locator"], scope_reference_url=proof["source_url"])
     common = {
         "value_origin": "SOURCE_EVIDENCE", "value_state": "PRESENT", "evidence_state": ATTRIBUTE_EVIDENCE_STATE,
         "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY", "source_sha256": source.sha256,
@@ -554,7 +558,10 @@ def validate_attribute_cell(cell):
         and _verdict(assertion, TemporalDecision(**temporal), "", policy)[0] == "VALIDATED"
         and (policy != NATIVE_POLICY_SHA or native_claim_matches(assertion, anchors))
         and (policy != DEPOSIT_METHOD_SHA or deposit_claim_matches(assertion, anchors))
-        and (policy != issuer_status.POLICY_SHA or issuer_status.assertion_matches(assertion, anchors, temporal))
+        and (policy != issuer_status.POLICY_SHA or issuer_status.assertion_matches(
+            assertion, anchors, temporal, saved.get("scope_evidence"),
+        ))
+        and _matches_attribute_scope_reference(saved, policy)
         and (policy not in _DATED_STUDY_VERSIONS
              or _dated_attribute_matches(assertion, anchors, temporal, _DATED_STUDY_VERSIONS[policy]))
         and cell.get("comparable") in (None, "", "NO")
@@ -564,6 +571,17 @@ def validate_attribute_cell(cell):
         and saved["event_date_token"] == assertion.event_date_token and saved["native_value"] == assertion.source_term
     ):
         raise ContractViolation("Census attribute lineage differs from its selected source assertion")
+
+
+def _matches_attribute_scope_reference(saved, policy):
+    fields = {"scope_reference_sha256", "scope_reference_locator", "scope_reference_url"}
+    proof = saved.get("scope_evidence")
+    if proof is None:
+        return not fields.intersection(saved)
+    return policy == issuer_status.POLICY_SHA and all(saved.get(key) == expected for key, expected in (
+        ("scope_reference_sha256", proof["anchor"]["source_sha"]),
+        ("scope_reference_locator", proof["anchor"]["locator"]), ("scope_reference_url", proof["source_url"]),
+    ))
 
 
 def _issuer_evidence(row, claim, edition, temporal):
@@ -584,7 +602,7 @@ def _issuer_evidence(row, claim, edition, temporal):
     assessment = ValidatedAttribute(assertion_id=assertion.assertion_id, policy_sha256=policy,
                                     temporal_decision_id=temporal.decision_id, temporal_status=temporal.status,
                                     verdict=verdict, reason=reason)
-    return AttributeEvidence(assertion, source, claim.anchors, temporal, assessment)
+    return AttributeEvidence(assertion, source, claim.anchors, temporal, assessment, claim.scope_evidence)
 
 
 def _review_bound_cases(cases, projects, editions, verified, content, cache, settings):
