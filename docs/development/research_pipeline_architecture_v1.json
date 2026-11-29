@@ -1,0 +1,2663 @@
+{
+  "baseline": {
+    "branch_score_max": 85,
+    "branch_score_p90": 19,
+    "commit": "8ffd7097dd6d88d9dd208f9fc58cfc60ce31520a",
+    "cross_module_duplicate_count": 4,
+    "cross_module_duplicate_groups": [
+      [
+        {
+          "ast_nodes": 17,
+          "function": "_hash",
+          "line": 69,
+          "module": "au_ree_v3.census_display",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_digest",
+          "line": 58,
+          "module": "au_ree_v3.census_science",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_canonical_sha",
+          "line": 64,
+          "module": "au_ree_v3.development",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_digest",
+          "line": 32,
+          "module": "au_ree_v3.normalization",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_fingerprint",
+          "line": 39,
+          "module": "au_ree_v3.semantic_research",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_fingerprint",
+          "line": 29,
+          "module": "au_ree_v3.semantics",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_fingerprint",
+          "line": 38,
+          "module": "au_ree_v3.technical_processing",
+          "score": 1
+        }
+      ],
+      [
+        {
+          "ast_nodes": 21,
+          "function": "_sha",
+          "line": 73,
+          "module": "au_ree_v3.census_display",
+          "score": 2
+        },
+        {
+          "ast_nodes": 21,
+          "function": "_valid_sha",
+          "line": 77,
+          "module": "au_ree_v3.source_routing",
+          "score": 2
+        },
+        {
+          "ast_nodes": 21,
+          "function": "_sha",
+          "line": 130,
+          "module": "au_ree_v3.web_publication",
+          "score": 2
+        }
+      ],
+      [
+        {
+          "ast_nodes": 29,
+          "function": "_equals",
+          "line": 125,
+          "module": "au_ree_v3.component_derivations",
+          "score": 2
+        },
+        {
+          "ast_nodes": 29,
+          "function": "_matches",
+          "line": 113,
+          "module": "au_ree_v3.oxide_derivations",
+          "score": 2
+        }
+      ],
+      [
+        {
+          "ast_nodes": 16,
+          "function": "_fingerprint",
+          "line": 88,
+          "module": "au_ree_v3.forecast",
+          "score": 1
+        },
+        {
+          "ast_nodes": 16,
+          "function": "_digest",
+          "line": 93,
+          "module": "au_ree_v3.project_attributes",
+          "score": 1
+        },
+        {
+          "ast_nodes": 16,
+          "function": "_digest",
+          "line": 48,
+          "module": "au_ree_v3.source_case_inventory",
+          "score": 1
+        }
+      ]
+    ],
+    "cycle_import_sites": [
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.census",
+        "path": "src/au_ree_v3/census.py",
+        "scope": "module/class",
+        "symbol": "checked_research_inputs",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_SUBMODULE",
+        "line": 11,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "component_derivations as native",
+        "target": "au_ree_v3.component_derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "HEAVY",
+        "target": "au_ree_v3.census_science",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "MAGNET",
+        "target": "au_ree_v3.census_science",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "SPECIES",
+        "target": "au_ree_v3.census_science",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "NDPR_SPECIES",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "NDPR_VARIABLES",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "normalize_input",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "reported_ndpr_evidence",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "resource_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "resource_semantic_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 18,
+        "origin": "au_ree_v3.census_composition_formulas",
+        "path": "src/au_ree_v3/census_composition_formulas.py",
+        "scope": "module/class",
+        "symbol": "checked_research_inputs",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "COLUMNS",
+        "target": "au_ree_v3.census",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "MREO_VARIABLE",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "NDPR_SPECIES",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "NDPR_VARIABLES",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "RESOURCE_VARIABLES",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "TOTAL_REO_15",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "composition_comparison",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "evaluate_comparability",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "normalize_input",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "reported_ndpr_evidence",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "resource_bundle",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "resource_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "resource_semantic_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "scientific_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "shadow_contained_mass",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "POLICY_SHA256",
+        "target": "au_ree_v3.fresh_decision",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "load_policy",
+        "target": "au_ree_v3.fresh_decision",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "CENSUS_RESOURCE_RULE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "CENSUS_RESOURCE_USE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "ResearchInput",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.census_science",
+        "path": "src/au_ree_v3/census_science.py",
+        "scope": "module/class",
+        "symbol": "checked_research_inputs",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.comparability",
+        "path": "src/au_ree_v3/comparability.py",
+        "scope": "module/class",
+        "symbol": "ResearchInput",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "TOTAL_REO_15",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "normalize_input",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "resource_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "resource_semantic_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "_calculate",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "_decimal_text",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "_measure",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "RESOURCE_RULE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "checked_research_inputs",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.derivations",
+        "path": "src/au_ree_v3/derivations.py",
+        "scope": "module/class",
+        "symbol": "TOTAL_REO_15",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.derivations",
+        "path": "src/au_ree_v3/derivations.py",
+        "scope": "module/class",
+        "symbol": "normalize_input",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.derivations",
+        "path": "src/au_ree_v3/derivations.py",
+        "scope": "module/class",
+        "symbol": "CENSUS_RESOURCE_RULE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.derivations",
+        "path": "src/au_ree_v3/derivations.py",
+        "scope": "module/class",
+        "symbol": "CENSUS_RESOURCE_USE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.derivations",
+        "path": "src/au_ree_v3/derivations.py",
+        "scope": "module/class",
+        "symbol": "ResearchInput",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.derivations",
+        "path": "src/au_ree_v3/derivations.py",
+        "scope": "module/class",
+        "symbol": "checked_research_inputs",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.derivations",
+        "path": "src/au_ree_v3/derivations.py",
+        "scope": "module/class",
+        "symbol": "Store",
+        "target": "au_ree_v3.store",
+        "type_checking_guard": true
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.fresh_decision",
+        "path": "src/au_ree_v3/fresh_decision.py",
+        "scope": "module/class",
+        "symbol": "SEMANTIC_POLICY_VERSION",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.fresh_decision",
+        "path": "src/au_ree_v3/fresh_decision.py",
+        "scope": "module/class",
+        "symbol": "evaluate_comparability",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 18,
+        "origin": "au_ree_v3.fresh_decision",
+        "path": "src/au_ree_v3/fresh_decision.py",
+        "scope": "module/class",
+        "symbol": "checked_research_inputs",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 20,
+        "origin": "au_ree_v3.fresh_decision",
+        "path": "src/au_ree_v3/fresh_decision.py",
+        "scope": "module/class",
+        "symbol": "Store",
+        "target": "au_ree_v3.store",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_SUBMODULE",
+        "line": 10,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "component_derivations as components",
+        "target": "au_ree_v3.component_derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "MREO_BASIS",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "MREO_VARIABLE",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "normalize_input",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "resource_context",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "verify_reported_mreo_units",
+        "target": "au_ree_v3.comparability",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "_calculate",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "_decimal_text",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "_measure",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 15,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "RESOURCE_RULE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 15,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "ResearchInput",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 15,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "checked_research_inputs",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "Store",
+        "target": "au_ree_v3.store",
+        "type_checking_guard": true
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 23,
+        "origin": "au_ree_v3.research_inputs",
+        "path": "src/au_ree_v3/research_inputs.py",
+        "scope": "module/class",
+        "symbol": "Store",
+        "target": "au_ree_v3.store",
+        "type_checking_guard": true
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 678,
+        "origin": "au_ree_v3.resource_extraction",
+        "path": "src/au_ree_v3/resource_extraction.py",
+        "scope": "function",
+        "symbol": "reviewed_linked_resource",
+        "target": "au_ree_v3.resource_statement_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 74,
+        "origin": "au_ree_v3.resource_statement_binding",
+        "path": "src/au_ree_v3/resource_statement_binding.py",
+        "scope": "function",
+        "symbol": "ResourceCell",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 74,
+        "origin": "au_ree_v3.resource_statement_binding",
+        "path": "src/au_ree_v3/resource_statement_binding.py",
+        "scope": "function",
+        "symbol": "ResourceStatement",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 74,
+        "origin": "au_ree_v3.resource_statement_binding",
+        "path": "src/au_ree_v3/resource_statement_binding.py",
+        "scope": "function",
+        "symbol": "VARIABLES",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 74,
+        "origin": "au_ree_v3.resource_statement_binding",
+        "path": "src/au_ree_v3/resource_statement_binding.py",
+        "scope": "function",
+        "symbol": "_check_estimate",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 600,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "CENSUS_RESOURCE_RULE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 600,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "CENSUS_RESOURCE_USE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 600,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "MCDA_RESOURCE_USE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 600,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "NATIVE_RESOURCE_CANDIDATE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 600,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "RESOURCE_RULE",
+        "target": "au_ree_v3.research_inputs",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 622,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "ASSESSMENT_SCHEMA",
+        "target": "au_ree_v3.census_composition_formulas",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 622,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "validate_derivation",
+        "target": "au_ree_v3.census_composition_formulas",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 628,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "validate_census_oxide_derivation",
+        "target": "au_ree_v3.oxide_derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 633,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "MEMBERS",
+        "target": "au_ree_v3.component_derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 633,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "validate_component_derivation",
+        "target": "au_ree_v3.component_derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 634,
+        "origin": "au_ree_v3.store",
+        "path": "src/au_ree_v3/store.py",
+        "scope": "function",
+        "symbol": "validate_census_derivation",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      }
+    ],
+    "dynamic_module_imports": [],
+    "file_counts": {
+      "config/research_profiles": 69,
+      "docs": 161,
+      "src": 98,
+      "tests": 128,
+      "tools": 55
+    },
+    "functions": 1404,
+    "internal_static_edge_count": 493,
+    "modules": 92,
+    "private_import_statements": 31,
+    "private_reference_count": 92,
+    "private_reference_sites": [
+      {
+        "kind": "FROM_IMPORT",
+        "line": 23,
+        "origin": "au_ree_v3.census_resource_display",
+        "path": "src/au_ree_v3/census_resource_display.py",
+        "scope": "module/class",
+        "symbol": "_chemical_species",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 23,
+        "origin": "au_ree_v3.census_resource_display",
+        "path": "src/au_ree_v3/census_resource_display.py",
+        "scope": "module/class",
+        "symbol": "_date_present",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 23,
+        "origin": "au_ree_v3.census_resource_display",
+        "path": "src/au_ree_v3/census_resource_display.py",
+        "scope": "module/class",
+        "symbol": "_flatten",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 435,
+        "origin": "au_ree_v3.census_resource_display",
+        "path": "src/au_ree_v3/census_resource_display.py",
+        "scope": "function",
+        "symbol": "_unit_label",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 8,
+        "origin": "au_ree_v3.cohort_resource_review",
+        "path": "src/au_ree_v3/cohort_resource_review.py",
+        "scope": "module/class",
+        "symbol": "_category_from_original",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "_calculate",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "_decimal_text",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.component_derivations",
+        "path": "src/au_ree_v3/component_derivations.py",
+        "scope": "module/class",
+        "symbol": "_measure",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.derived_resource_display",
+        "path": "src/au_ree_v3/derived_resource_display.py",
+        "scope": "module/class",
+        "symbol": "_chemical_species",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 17,
+        "origin": "au_ree_v3.geography",
+        "path": "src/au_ree_v3/geography.py",
+        "scope": "module/class",
+        "symbol": "_date_bounds",
+        "target": "au_ree_v3.contracts.temporal",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 8,
+        "origin": "au_ree_v3.migration.golden",
+        "path": "src/au_ree_v3/migration/golden.py",
+        "scope": "module/class",
+        "symbol": "_coordinates",
+        "target": "au_ree_v3.migration.baseline",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 8,
+        "origin": "au_ree_v3.migration.golden",
+        "path": "src/au_ree_v3/migration/golden.py",
+        "scope": "module/class",
+        "symbol": "_ensure_output_outside_reference",
+        "target": "au_ree_v3.migration.baseline",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 8,
+        "origin": "au_ree_v3.migration.golden",
+        "path": "src/au_ree_v3/migration/golden.py",
+        "scope": "module/class",
+        "symbol": "_status",
+        "target": "au_ree_v3.migration.baseline",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 8,
+        "origin": "au_ree_v3.migration.golden",
+        "path": "src/au_ree_v3/migration/golden.py",
+        "scope": "module/class",
+        "symbol": "_write_json",
+        "target": "au_ree_v3.migration.baseline",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 236,
+        "origin": "au_ree_v3.migration.golden",
+        "path": "src/au_ree_v3/migration/golden.py",
+        "scope": "function",
+        "symbol": "_audit_pinned_temporal",
+        "target": "au_ree_v3.migration.temporal_audit",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.migration.temporal_audit",
+        "path": "src/au_ree_v3/migration/temporal_audit.py",
+        "scope": "module/class",
+        "symbol": "_ensure_output_outside_reference",
+        "target": "au_ree_v3.migration.baseline",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.migration.temporal_audit",
+        "path": "src/au_ree_v3/migration/temporal_audit.py",
+        "scope": "module/class",
+        "symbol": "_status",
+        "target": "au_ree_v3.migration.baseline",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.migration.temporal_audit",
+        "path": "src/au_ree_v3/migration/temporal_audit.py",
+        "scope": "module/class",
+        "symbol": "_write_json",
+        "target": "au_ree_v3.migration.baseline",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 17,
+        "origin": "au_ree_v3.native_geography",
+        "path": "src/au_ree_v3/native_geography.py",
+        "scope": "module/class",
+        "symbol": "_decision",
+        "target": "au_ree_v3.geography",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 17,
+        "origin": "au_ree_v3.native_geography",
+        "path": "src/au_ree_v3/native_geography.py",
+        "scope": "module/class",
+        "symbol": "_edition",
+        "target": "au_ree_v3.geography",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_CAPTION",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_RESOURCE",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_REVIEWED_RESOURCE_HEADING",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_candidate_caption_type",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_candidate_tokens",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_caption_block",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_classify_layout_row",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_first_body",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_header_start",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_line_span",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_overlap",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_plain",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_resource_type",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.native_table_discovery",
+        "path": "src/au_ree_v3/native_table_discovery.py",
+        "scope": "module/class",
+        "symbol": "_spans",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 22,
+        "origin": "au_ree_v3.native_table_work",
+        "path": "src/au_ree_v3/native_table_work.py",
+        "scope": "module/class",
+        "symbol": "_baseline_overlap",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 22,
+        "origin": "au_ree_v3.native_table_work",
+        "path": "src/au_ree_v3/native_table_work.py",
+        "scope": "module/class",
+        "symbol": "_plain",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 22,
+        "origin": "au_ree_v3.native_table_work",
+        "path": "src/au_ree_v3/native_table_work.py",
+        "scope": "module/class",
+        "symbol": "_unit_label",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 23,
+        "origin": "au_ree_v3.native_table_work",
+        "path": "src/au_ree_v3/native_table_work.py",
+        "scope": "module/class",
+        "symbol": "_git_blob",
+        "target": "au_ree_v3.source_case_inventory",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 24,
+        "origin": "au_ree_v3.native_table_work",
+        "path": "src/au_ree_v3/native_table_work.py",
+        "scope": "module/class",
+        "symbol": "_CheckedBody",
+        "target": "au_ree_v3.source_inventory",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 24,
+        "origin": "au_ree_v3.native_table_work",
+        "path": "src/au_ree_v3/native_table_work.py",
+        "scope": "module/class",
+        "symbol": "_verify_edition",
+        "target": "au_ree_v3.source_inventory",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 534,
+        "origin": "au_ree_v3.native_table_work",
+        "path": "src/au_ree_v3/native_table_work.py",
+        "scope": "function",
+        "symbol": "_archive_inputs",
+        "target": "au_ree_v3.migration.project_registry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.official_geography",
+        "path": "src/au_ree_v3/official_geography.py",
+        "scope": "module/class",
+        "symbol": "_decision",
+        "target": "au_ree_v3.geography",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 19,
+        "origin": "au_ree_v3.official_geography",
+        "path": "src/au_ree_v3/official_geography.py",
+        "scope": "module/class",
+        "symbol": "_edition",
+        "target": "au_ree_v3.geography",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "_calculate",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "_decimal_text",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 13,
+        "origin": "au_ree_v3.oxide_derivations",
+        "path": "src/au_ree_v3/oxide_derivations.py",
+        "scope": "module/class",
+        "symbol": "_measure",
+        "target": "au_ree_v3.derivations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 22,
+        "origin": "au_ree_v3.research_delta",
+        "path": "src/au_ree_v3/research_delta.py",
+        "scope": "module/class",
+        "symbol": "_scenario_weights",
+        "target": "au_ree_v3.fresh_decision",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 22,
+        "origin": "au_ree_v3.research_delta",
+        "path": "src/au_ree_v3/research_delta.py",
+        "scope": "module/class",
+        "symbol": "_score_panel",
+        "target": "au_ree_v3.fresh_decision",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.resource_display_witnesses",
+        "path": "src/au_ree_v3/resource_display_witnesses.py",
+        "scope": "module/class",
+        "symbol": "_original_phrase",
+        "target": "au_ree_v3.census_resource_display",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.resource_display_witnesses",
+        "path": "src/au_ree_v3/resource_display_witnesses.py",
+        "scope": "module/class",
+        "symbol": "_scope_phrase",
+        "target": "au_ree_v3.census_resource_display",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.resource_display_witnesses",
+        "path": "src/au_ree_v3/resource_display_witnesses.py",
+        "scope": "module/class",
+        "symbol": "_mupdf_fragments",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 9,
+        "origin": "au_ree_v3.resource_display_witnesses",
+        "path": "src/au_ree_v3/resource_display_witnesses.py",
+        "scope": "module/class",
+        "symbol": "_word_in",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.resource_extraction",
+        "path": "src/au_ree_v3/resource_extraction.py",
+        "scope": "module/class",
+        "symbol": "_CAPTION",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 74,
+        "origin": "au_ree_v3.resource_statement_binding",
+        "path": "src/au_ree_v3/resource_statement_binding.py",
+        "scope": "function",
+        "symbol": "_check_estimate",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_CUTOFF_AFTER",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_CUTOFF_ANALYTE",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_CUTOFF_BEFORE",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_CUTOFF_CONTINUATION",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_CUTOFF_LITERAL",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_CUTOFF_TERM",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_JORC_2012",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_NUMBERED_NOTE",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_ROW_NOTE",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_chemical_species",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 12,
+        "origin": "au_ree_v3.resource_statement_qualifiers",
+        "path": "src/au_ree_v3/resource_statement_qualifiers.py",
+        "scope": "module/class",
+        "symbol": "_cutoff_note_groups",
+        "target": "au_ree_v3.resource_extraction",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 17,
+        "origin": "au_ree_v3.source_routing",
+        "path": "src/au_ree_v3/source_routing.py",
+        "scope": "module/class",
+        "symbol": "_matched_editions",
+        "target": "au_ree_v3.fresh_observations",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 21,
+        "origin": "au_ree_v3.source_routing",
+        "path": "src/au_ree_v3/source_routing.py",
+        "scope": "module/class",
+        "symbol": "_CheckedBody",
+        "target": "au_ree_v3.source_inventory",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 21,
+        "origin": "au_ree_v3.source_routing",
+        "path": "src/au_ree_v3/source_routing.py",
+        "scope": "module/class",
+        "symbol": "_verify_edition",
+        "target": "au_ree_v3.source_inventory",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_CANDIDATE_VALUE",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_INCOMPATIBLE_PARENT",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_NON_ORE_DENOMINATOR",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_NON_ORE_HEADER",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_PHYSICAL_HOLDS",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_RESERVE",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_RESOURCE",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_TARGET",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_candidate_header_unit",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_candidate_role",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 14,
+        "origin": "au_ree_v3.table_geometry",
+        "path": "src/au_ree_v3/table_geometry.py",
+        "scope": "module/class",
+        "symbol": "_plain",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 7,
+        "origin": "au_ree_v3.table_geometry_review",
+        "path": "src/au_ree_v3/table_geometry_review.py",
+        "scope": "module/class",
+        "symbol": "_scope_phrase",
+        "target": "au_ree_v3.census_resource_display",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 10,
+        "origin": "au_ree_v3.table_geometry_review",
+        "path": "src/au_ree_v3/table_geometry_review.py",
+        "scope": "module/class",
+        "symbol": "_line_span",
+        "target": "au_ree_v3.resource_table_binding",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.table_transformer",
+        "path": "src/au_ree_v3/table_transformer.py",
+        "scope": "module/class",
+        "symbol": "_join",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.table_transformer",
+        "path": "src/au_ree_v3/table_transformer.py",
+        "scope": "module/class",
+        "symbol": "_line_groups",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.table_transformer",
+        "path": "src/au_ree_v3/table_transformer.py",
+        "scope": "module/class",
+        "symbol": "_mid",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.table_transformer",
+        "path": "src/au_ree_v3/table_transformer.py",
+        "scope": "module/class",
+        "symbol": "_mupdf_fragments",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.table_transformer",
+        "path": "src/au_ree_v3/table_transformer.py",
+        "scope": "module/class",
+        "symbol": "_pieces",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.table_transformer",
+        "path": "src/au_ree_v3/table_transformer.py",
+        "scope": "module/class",
+        "symbol": "_rows",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 11,
+        "origin": "au_ree_v3.table_transformer",
+        "path": "src/au_ree_v3/table_transformer.py",
+        "scope": "module/class",
+        "symbol": "_word_in",
+        "target": "au_ree_v3.table_geometry",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 825,
+        "origin": "au_ree_v3.web_publication",
+        "path": "src/au_ree_v3/web_publication.py",
+        "scope": "function",
+        "symbol": "_date_bounds",
+        "target": "au_ree_v3.contracts.temporal",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.web_release",
+        "path": "src/au_ree_v3/web_release.py",
+        "scope": "module/class",
+        "symbol": "_read_authorization",
+        "target": "au_ree_v3.publication",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.web_release",
+        "path": "src/au_ree_v3/web_release.py",
+        "scope": "module/class",
+        "symbol": "_sync_directory",
+        "target": "au_ree_v3.publication",
+        "type_checking_guard": false
+      },
+      {
+        "kind": "FROM_IMPORT",
+        "line": 16,
+        "origin": "au_ree_v3.web_release",
+        "path": "src/au_ree_v3/web_release.py",
+        "scope": "module/class",
+        "symbol": "_write_once",
+        "target": "au_ree_v3.publication",
+        "type_checking_guard": false
+      }
+    ],
+    "private_references_by_kind": {
+      "FROM_IMPORT": 92
+    },
+    "source_tree_sha256": "f42ea2eb616954dfbb64ad149145deaed15cfe44677ab9091ca5b4cd266a2b35",
+    "static_cycles": [
+      [
+        "au_ree_v3.census",
+        "au_ree_v3.census_composition_formulas",
+        "au_ree_v3.census_science",
+        "au_ree_v3.comparability",
+        "au_ree_v3.component_derivations",
+        "au_ree_v3.derivations",
+        "au_ree_v3.fresh_decision",
+        "au_ree_v3.oxide_derivations",
+        "au_ree_v3.research_inputs",
+        "au_ree_v3.store"
+      ],
+      [
+        "au_ree_v3.resource_extraction",
+        "au_ree_v3.resource_statement_binding"
+      ]
+    ],
+    "top_function_scores": [
+      {
+        "function": "_check_census",
+        "line": 848,
+        "module": "au_ree_v3.web_publication",
+        "score": 85
+      },
+      {
+        "function": "_census",
+        "line": 220,
+        "module": "au_ree_v3.research_delta",
+        "score": 82
+      },
+      {
+        "function": "normalize_measurement",
+        "line": 126,
+        "module": "au_ree_v3.normalization",
+        "score": 61
+      },
+      {
+        "function": "inventory_sources",
+        "line": 453,
+        "module": "au_ree_v3.source_inventory",
+        "score": 58
+      },
+      {
+        "function": "_derive_components",
+        "line": 280,
+        "module": "au_ree_v3.census_science",
+        "score": 57
+      },
+      {
+        "function": "review_attributes",
+        "line": 590,
+        "module": "au_ree_v3.project_attributes",
+        "score": 57
+      },
+      {
+        "function": "contained_mass_shadow",
+        "line": 659,
+        "module": "au_ree_v3.comparability",
+        "score": 51
+      },
+      {
+        "function": "verify_source_manifest",
+        "line": 59,
+        "module": "au_ree_v3.fresh_research",
+        "score": 49
+      },
+      {
+        "function": "_layered_columns",
+        "line": 425,
+        "module": "au_ree_v3.resource_table_binding",
+        "score": 49
+      },
+      {
+        "function": "_check_panel",
+        "line": 456,
+        "module": "au_ree_v3.web_publication",
+        "score": 49
+      },
+      {
+        "function": "validate_projected_cell",
+        "line": 325,
+        "module": "au_ree_v3.fresh_census",
+        "score": 48
+      },
+      {
+        "function": "assess_census_pair",
+        "line": 208,
+        "module": "au_ree_v3.derivations",
+        "score": 47
+      },
+      {
+        "function": "review_official_point_candidates",
+        "line": 393,
+        "module": "au_ree_v3.official_geography",
+        "score": 47
+      },
+      {
+        "function": "validate_attribute_cell",
+        "line": 515,
+        "module": "au_ree_v3.project_attributes",
+        "score": 44
+      },
+      {
+        "function": "compile_display_package",
+        "line": 159,
+        "module": "au_ree_v3.display_package",
+        "score": 42
+      }
+    ]
+  },
+  "candidate": {
+    "branch_score_max": 49,
+    "branch_score_p90": 19,
+    "commit": "76e031d96abdff049cc5c70d8c525a43700cca93",
+    "cross_module_duplicate_count": 4,
+    "cross_module_duplicate_groups": [
+      [
+        {
+          "ast_nodes": 17,
+          "function": "_hash",
+          "line": 69,
+          "module": "au_ree_v3.census_display",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_digest",
+          "line": 58,
+          "module": "au_ree_v3.census_science",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_canonical_sha",
+          "line": 64,
+          "module": "au_ree_v3.development",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_digest",
+          "line": 32,
+          "module": "au_ree_v3.normalization",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_fingerprint",
+          "line": 39,
+          "module": "au_ree_v3.semantic_research",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_fingerprint",
+          "line": 29,
+          "module": "au_ree_v3.semantics",
+          "score": 1
+        },
+        {
+          "ast_nodes": 17,
+          "function": "_fingerprint",
+          "line": 38,
+          "module": "au_ree_v3.technical_processing",
+          "score": 1
+        }
+      ],
+      [
+        {
+          "ast_nodes": 21,
+          "function": "_sha",
+          "line": 73,
+          "module": "au_ree_v3.census_display",
+          "score": 2
+        },
+        {
+          "ast_nodes": 21,
+          "function": "_valid_sha",
+          "line": 77,
+          "module": "au_ree_v3.source_routing",
+          "score": 2
+        },
+        {
+          "ast_nodes": 21,
+          "function": "_sha",
+          "line": 130,
+          "module": "au_ree_v3.web_publication",
+          "score": 2
+        }
+      ],
+      [
+        {
+          "ast_nodes": 29,
+          "function": "_equals",
+          "line": 125,
+          "module": "au_ree_v3.component_derivations",
+          "score": 2
+        },
+        {
+          "ast_nodes": 29,
+          "function": "_matches",
+          "line": 112,
+          "module": "au_ree_v3.oxide_derivations",
+          "score": 2
+        }
+      ],
+      [
+        {
+          "ast_nodes": 16,
+          "function": "_fingerprint",
+          "line": 88,
+          "module": "au_ree_v3.forecast",
+          "score": 1
+        },
+        {
+          "ast_nodes": 16,
+          "function": "_digest",
+          "line": 93,
+          "module": "au_ree_v3.project_attributes",
+          "score": 1
+        },
+        {
+          "ast_nodes": 16,
+          "function": "_digest",
+          "line": 48,
+          "module": "au_ree_v3.source_case_inventory",
+          "score": 1
+        }
+      ]
+    ],
+    "cycle_import_sites": [],
+    "dynamic_module_imports": [],
+    "file_counts": {
+      "config/research_profiles": 67,
+      "docs": 163,
+      "src": 102,
+      "tests": 129,
+      "tools": 54
+    },
+    "functions": 1447,
+    "internal_static_edge_count": 503,
+    "modules": 96,
+    "private_import_statements": 0,
+    "private_reference_count": 0,
+    "private_reference_sites": [],
+    "private_references_by_kind": {},
+    "source_tree_sha256": "ef865853a384b464308086bd98877c5e663edafaeb15d635fa1e00129a5800d4",
+    "static_cycles": [],
+    "top_function_scores": [
+      {
+        "function": "verify_source_manifest",
+        "line": 59,
+        "module": "au_ree_v3.fresh_research",
+        "score": 49
+      },
+      {
+        "function": "_layered_columns",
+        "line": 465,
+        "module": "au_ree_v3.resource_table_binding",
+        "score": 49
+      },
+      {
+        "function": "_check_panel",
+        "line": 456,
+        "module": "au_ree_v3.web_publication",
+        "score": 49
+      },
+      {
+        "function": "validate_projected_cell",
+        "line": 325,
+        "module": "au_ree_v3.fresh_census",
+        "score": 48
+      },
+      {
+        "function": "assess_census_pair",
+        "line": 183,
+        "module": "au_ree_v3.derivations",
+        "score": 47
+      },
+      {
+        "function": "review_official_point_candidates",
+        "line": 393,
+        "module": "au_ree_v3.official_geography",
+        "score": 47
+      },
+      {
+        "function": "validate_attribute_cell",
+        "line": 515,
+        "module": "au_ree_v3.project_attributes",
+        "score": 44
+      },
+      {
+        "function": "compile_display_package",
+        "line": 159,
+        "module": "au_ree_v3.display_package",
+        "score": 42
+      },
+      {
+        "function": "_route_document",
+        "line": 302,
+        "module": "au_ree_v3.source_routing",
+        "score": 42
+      },
+      {
+        "function": "validate_magnet_disclosure",
+        "line": 577,
+        "module": "au_ree_v3.census_science",
+        "score": 41
+      },
+      {
+        "function": "_verify_web_release",
+        "line": 1128,
+        "module": "au_ree_v3.web_publication",
+        "score": 41
+      },
+      {
+        "function": "replay",
+        "line": 241,
+        "module": "au_ree_v3.application",
+        "score": 39
+      },
+      {
+        "function": "main",
+        "line": 13,
+        "module": "au_ree_v3.cli",
+        "score": 38
+      },
+      {
+        "function": "verify_treo_image_context",
+        "line": 47,
+        "module": "au_ree_v3.composition_review",
+        "score": 38
+      },
+      {
+        "function": "_check_display_metadata",
+        "line": 174,
+        "module": "au_ree_v3.research_delta",
+        "score": 38
+      }
+    ]
+  },
+  "complexity_definition": "Existing V2 Phase 10 AST branch score, excluding nested scopes",
+  "complexity_group_scope": "Entry plus helpers extracted directly in this refactor. Existing transitive callees are excluded. Each function branch score includes one entry point.",
+  "duplicate_minimum_ast_nodes": 16,
+  "full_scanner_output_sha256": "3c21d0a8fc6ae10b429c741f0292679701082d5d01f1b6fc4fdfcc856e5e6110",
+  "git_line_changes": {
+    "config/research_profiles": {
+      "added_lines": 0,
+      "binary_files": 0,
+      "removed_lines": 35
+    },
+    "docs": {
+      "added_lines": 262,
+      "binary_files": 0,
+      "removed_lines": 0
+    },
+    "src": {
+      "added_lines": 1376,
+      "binary_files": 0,
+      "removed_lines": 1038
+    },
+    "tests": {
+      "added_lines": 255,
+      "binary_files": 0,
+      "removed_lines": 6
+    },
+    "tools": {
+      "added_lines": 297,
+      "binary_files": 0,
+      "removed_lines": 300
+    }
+  },
+  "goals": {
+    "fewer_active_tool_and_profile_files": "PASS",
+    "global_maximum_below_50": "PASS",
+    "top_five_entry_reductions_at_least_40_percent": "PASS",
+    "zero_private_cross_module_references": "PASS",
+    "zero_static_cycles": "PASS"
+  },
+  "lifecycle": {
+    "archives": [
+      {
+        "archived_code_release_count": "17",
+        "archived_path": "archive/config/research_profiles/yangibana_exact_edition_reacquisition_v1.json",
+        "archived_sha256": "f5c259995327a89c1bba79b0d156922e8731dc77a2f1edb96b5a9d2fd8225d92",
+        "baseline_sha256": "f5c259995327a89c1bba79b0d156922e8731dc77a2f1edb96b5a9d2fd8225d92",
+        "path": "config/research_profiles/yangibana_exact_edition_reacquisition_v1.json",
+        "reason": "One-time exact Yangibana source reacquisition route. Existing recovery validator accepted the archived config against the fixed manifest and resolved one request offline."
+      },
+      {
+        "archived_code_release_count": "17",
+        "archived_path": "archive/config/research_profiles/yttria_resource_edition_reacquisition_v1.json",
+        "archived_sha256": "b284911d66082cdf8ce99ea5947162c44bd8c12d139dc2c1a20ef68e2e19ec70",
+        "baseline_sha256": "b284911d66082cdf8ce99ea5947162c44bd8c12d139dc2c1a20ef68e2e19ec70",
+        "path": "config/research_profiles/yttria_resource_edition_reacquisition_v1.json",
+        "reason": "One-time independent Yttria source-edition route. Existing recovery validator accepted the archived config against the fixed manifest and resolved two requests offline."
+      },
+      {
+        "archived_code_release_count": "49",
+        "archived_path": "archive/tools/census_projection_benchmark.py",
+        "archived_sha256": "35e5beefcc6a9dfc39bc2a100235061c166155babb504329ab15db75ebacff21",
+        "baseline_sha256": "35e5beefcc6a9dfc39bc2a100235061c166155babb504329ab15db75ebacff21",
+        "path": "tools/census_projection_benchmark.py",
+        "reason": "Fixed CW0 engineering workload. Restored its adjacent benchmark helper and reran the baseline comparison; all three Census artifacts matched."
+      },
+      {
+        "archived_code_release_count": "49",
+        "archived_path": "archive/tools/census_web_baseline.py",
+        "archived_sha256": "fa19ca3976efbc9a9132de7fe9e7f63ab62da3f3940d45d4ec215de1b2d433e2",
+        "baseline_sha256": "fa19ca3976efbc9a9132de7fe9e7f63ab62da3f3940d45d4ec215de1b2d433e2",
+        "path": "tools/census_web_baseline.py",
+        "reason": "Fixed CW0 comparison tool. Executed against the actual CW0 build, immutable earlier candidate and cold replay after moving the file."
+      }
+    ],
+    "baseline_paths": 222,
+    "dispositions": {
+      "ARCHIVE": 4,
+      "KEEP": 172,
+      "REFACTOR": 46
+    },
+    "distinct_readable_release_code_refs": 53,
+    "inventory": "docs/development/file_lifecycle_r74.csv",
+    "inventory_sha256": "5780c92ad87793c6c5e6150fb7213538c69e3bb004b161787f181e42102dfcbc",
+    "restored_cw0": {
+      "candidate_id": "24bb0056a0655757a14fd11244fcee207e8a9b88f3d576f7e86c6341b97b3974",
+      "cold_replay_compared_artifacts": 8,
+      "receipt_sha256": "ad4ae72390cffa349c6550dbfd92e7907043474301bd2c769b7087840a9538a8",
+      "status": "PASS"
+    },
+    "restored_projection_benchmark": {
+      "artifact_differences": {
+        "v0-40309ea-1": [],
+        "v0-40309ea-2": []
+      },
+      "fixed_artifacts_sha256": {
+        "cell_status.csv": "8222ab7fce8ac4586c606ca182ad620fe61b002f613a38284a53345078489bb4",
+        "census.csv": "d0d085c769dee511482d4ae2e7eab5d68460cb4e67cdac3221cb2d3f97d40048",
+        "census_receipt.json": "6f04481cd6c2a161e7e9dda1ab0e6bcc3633f333b30c34a02a65402f8d097f69"
+      },
+      "fixed_store_sha256": "101a67141ef5580238735cf9fff90aaef45d46a253c54d46ba2073ab27877d29",
+      "receipt_sha256": "a677c4e89a4311ddd8f6899eb6753e643b3fa4fc3c992cf40e5fff7bbb574b04",
+      "status": "PASS"
+    },
+    "restored_recovery_bindings": {
+      "bindings": [
+        {
+          "cases": 1,
+          "exact_manifest_sha256": "2cbb412fec60d43048321142b4baf242a8bae91739b6f7f2b1771eb1765629cd",
+          "path": "archive/config/research_profiles/yangibana_exact_edition_reacquisition_v1.json",
+          "request_routes": 1,
+          "schema": "source-edition-recovery-targets-v1",
+          "status": "PASS"
+        },
+        {
+          "cases": 1,
+          "exact_manifest_sha256": "2cbb412fec60d43048321142b4baf242a8bae91739b6f7f2b1771eb1765629cd",
+          "path": "archive/config/research_profiles/yttria_resource_edition_reacquisition_v1.json",
+          "request_routes": 2,
+          "schema": "public-source-version-targets-v1",
+          "status": "PASS"
+        }
+      ],
+      "receipt_sha256": "2fd6426531022259b994a25ac2044514efbabe5fe75c595211fe33f9dade52b8"
+    },
+    "status": "PASS",
+    "verified_local_immutable_release_manifests": 55
+  },
+  "measurement_boundary": "Committed code, regressions, archives, and lifecycle inventory through the measured candidate. Later explanatory receipts are separate.",
+  "measurement_scope": "All tracked Python files in src, including package initializers, function-local and type-checking imports, and literal resolvable dynamic module imports",
+  "private_scope": "Single-underscore names imported or referenced through a resolvable internal alias. Reflective or data-dependent targets are outside static resolution.",
+  "refactored_responsibilities": [
+    {
+      "baseline": {
+        "function": "_check_census",
+        "line": 848,
+        "module": "au_ree_v3.web_publication",
+        "score": 85
+      },
+      "baseline_decision_points": 84,
+      "candidate": {
+        "function": "_check_census",
+        "line": 936,
+        "module": "au_ree_v3.web_publication",
+        "score": 16
+      },
+      "combined_candidate_decision_points": 82,
+      "combined_candidate_function_scores": 87,
+      "entry_reduction_percent": 81.18,
+      "extracted_functions": [
+        {
+          "function": "_check_descriptive_census_evidence",
+          "line": 848,
+          "module": "au_ree_v3.web_publication",
+          "score": 18
+        },
+        {
+          "function": "_check_census_shape",
+          "line": 870,
+          "module": "au_ree_v3.web_publication",
+          "score": 16
+        },
+        {
+          "function": "_check_public_census_cell",
+          "line": 889,
+          "module": "au_ree_v3.web_publication",
+          "score": 17
+        },
+        {
+          "function": "_check_census_composition",
+          "line": 910,
+          "module": "au_ree_v3.web_publication",
+          "score": 20
+        }
+      ],
+      "target_status": "PASS"
+    },
+    {
+      "baseline": {
+        "function": "_census",
+        "line": 220,
+        "module": "au_ree_v3.research_delta",
+        "score": 82
+      },
+      "baseline_decision_points": 81,
+      "candidate": {
+        "function": "_census",
+        "line": 302,
+        "module": "au_ree_v3.research_delta",
+        "score": 32
+      },
+      "combined_candidate_decision_points": 81,
+      "combined_candidate_function_scores": 87,
+      "entry_reduction_percent": 60.98,
+      "extracted_functions": [
+        {
+          "function": "_check_census_receipt",
+          "line": 220,
+          "module": "au_ree_v3.research_delta",
+          "score": 5
+        },
+        {
+          "function": "_check_census_projection",
+          "line": 233,
+          "module": "au_ree_v3.research_delta",
+          "score": 8
+        },
+        {
+          "function": "_check_census_ledger_cell",
+          "line": 251,
+          "module": "au_ree_v3.research_delta",
+          "score": 12
+        },
+        {
+          "function": "_check_census_direct_selection",
+          "line": 268,
+          "module": "au_ree_v3.research_delta",
+          "score": 9
+        },
+        {
+          "function": "_check_census_totals",
+          "line": 281,
+          "module": "au_ree_v3.research_delta",
+          "score": 21
+        }
+      ],
+      "target_status": "PASS"
+    },
+    {
+      "baseline": {
+        "function": "normalize_measurement",
+        "line": 126,
+        "module": "au_ree_v3.normalization",
+        "score": 61
+      },
+      "baseline_decision_points": 60,
+      "candidate": {
+        "function": "normalize_measurement",
+        "line": 170,
+        "module": "au_ree_v3.normalization",
+        "score": 33
+      },
+      "combined_candidate_decision_points": 62,
+      "combined_candidate_function_scores": 66,
+      "entry_reduction_percent": 45.9,
+      "extracted_functions": [
+        {
+          "function": "_measurement_evidence_issue",
+          "line": 126,
+          "module": "au_ree_v3.normalization",
+          "score": 16
+        },
+        {
+          "function": "_measurement_basis_issue",
+          "line": 147,
+          "module": "au_ree_v3.normalization",
+          "score": 6
+        },
+        {
+          "function": "_chemical_basis_issue",
+          "line": 155,
+          "module": "au_ree_v3.normalization",
+          "score": 11
+        }
+      ],
+      "target_status": "PASS"
+    },
+    {
+      "baseline": {
+        "function": "inventory_sources",
+        "line": 453,
+        "module": "au_ree_v3.source_inventory",
+        "score": 58
+      },
+      "baseline_decision_points": 57,
+      "candidate": {
+        "function": "inventory_sources",
+        "line": 525,
+        "module": "au_ree_v3.source_inventory",
+        "score": 25
+      },
+      "combined_candidate_decision_points": 57,
+      "combined_candidate_function_scores": 63,
+      "entry_reduction_percent": 56.9,
+      "extracted_functions": [
+        {
+          "function": "_inventory_manifests",
+          "line": 454,
+          "module": "au_ree_v3.source_inventory",
+          "score": 7
+        },
+        {
+          "function": "_inventory_profile_evidence",
+          "line": 466,
+          "module": "au_ree_v3.source_inventory",
+          "score": 7
+        },
+        {
+          "function": "_inventory_baseline_criteria",
+          "line": 484,
+          "module": "au_ree_v3.source_inventory",
+          "score": 8
+        },
+        {
+          "function": "_inventory_originals",
+          "line": 499,
+          "module": "au_ree_v3.source_inventory",
+          "score": 8
+        },
+        {
+          "function": "_inventory_result_status",
+          "line": 514,
+          "module": "au_ree_v3.source_inventory",
+          "score": 8
+        }
+      ],
+      "target_status": "PASS"
+    },
+    {
+      "baseline": {
+        "function": "_derive_components",
+        "line": 280,
+        "module": "au_ree_v3.census_science",
+        "score": 57
+      },
+      "baseline_decision_points": 56,
+      "candidate": {
+        "function": "_derive_components",
+        "line": 347,
+        "module": "au_ree_v3.census_science",
+        "score": 28
+      },
+      "combined_candidate_decision_points": 56,
+      "combined_candidate_function_scores": 59,
+      "entry_reduction_percent": 50.88,
+      "extracted_functions": [
+        {
+          "function": "_select_oxide_components",
+          "line": 280,
+          "module": "au_ree_v3.census_science",
+          "score": 9
+        },
+        {
+          "function": "_complete_oxide_groups",
+          "line": 304,
+          "module": "au_ree_v3.census_science",
+          "score": 22
+        }
+      ],
+      "target_status": "PASS"
+    },
+    {
+      "baseline": {
+        "function": "review_attributes",
+        "line": 590,
+        "module": "au_ree_v3.project_attributes",
+        "score": 57
+      },
+      "baseline_decision_points": 56,
+      "candidate": {
+        "function": "review_attributes",
+        "line": 667,
+        "module": "au_ree_v3.project_attributes",
+        "score": 26
+      },
+      "combined_candidate_decision_points": 56,
+      "combined_candidate_function_scores": 60,
+      "entry_reduction_percent": 54.39,
+      "extracted_functions": [
+        {
+          "function": "_review_bound_cases",
+          "line": 590,
+          "module": "au_ree_v3.project_attributes",
+          "score": 23
+        },
+        {
+          "function": "_append_current_issuer_cases",
+          "line": 641,
+          "module": "au_ree_v3.project_attributes",
+          "score": 4
+        },
+        {
+          "function": "_mark_attribute_selections",
+          "line": 656,
+          "module": "au_ree_v3.project_attributes",
+          "score": 7
+        }
+      ],
+      "target_status": "PASS"
+    },
+    {
+      "baseline": {
+        "function": "contained_mass_shadow",
+        "line": 659,
+        "module": "au_ree_v3.comparability",
+        "score": 51
+      },
+      "baseline_decision_points": 50,
+      "candidate": {
+        "function": "contained_mass_shadow",
+        "line": 699,
+        "module": "au_ree_v3.comparability",
+        "score": 27
+      },
+      "combined_candidate_decision_points": 51,
+      "combined_candidate_function_scores": 53,
+      "entry_reduction_percent": 47.06,
+      "extracted_functions": [
+        {
+          "function": "_contained_mass_context_issue",
+          "line": 662,
+          "module": "au_ree_v3.comparability",
+          "score": 26
+        }
+      ],
+      "target_status": "PASS"
+    }
+  ],
+  "scanner_command": "PYTHONPATH=src python -B tools/architecture_audit.py --baseline 8ffd7097dd6d88d9dd208f9fc58cfc60ce31520a --candidate 76e031d96abdff049cc5c70d8c525a43700cca93 --out /tmp/architecture.json",
+  "schema": "research-source-architecture-audit-v1"
+}
