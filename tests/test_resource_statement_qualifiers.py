@@ -3,10 +3,13 @@
 import unittest
 
 from au_ree_v3.documents import DocumentError, PDFDocument
+from au_ree_v3.resource_extraction import reported_table_cutoff
+from au_ree_v3.resource_selection import primary_treo_cutoff_issue
 from au_ree_v3.resource_statement_qualifiers import (
     bind_statement_qualifiers,
     qualifier_display_context,
     reported_cutoff_values,
+    reported_estimate_caption_date,
 )
 from au_ree_v3.resource_table_binding import _line_span
 
@@ -135,6 +138,23 @@ class StatementQualifierTests(unittest.TestCase):
         report = replay(("Table 8: Area 1Mineral Resource Statement as of 15 October 2025", HEADER, ROW))
         self.assertEqual(report["roles"]["ESTIMATE_EFFECTIVE_DATE"]["value"]["date"], "2025-10-15")
 
+    def test_a_dated_numbered_estimate_caption_preserves_month_precision(self):
+        caption = "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1"
+        report = replay((caption, HEADER, ROW))
+        self.assertEqual(report["roles"]["ESTIMATE_EFFECTIVE_DATE"]["value"], {
+            "date": "2026-04", "precision": "MONTH", "as_reported": "April 2026",
+        })
+        for unclear in (
+            "Table 1 Mineral Resource Estimate (April 2026 publication)",
+            "Table 1 Mineral Resource Estimate (April 2026) revised",
+            "Table 1 Ore Reserve and Mineral Resource Estimate (April 2026)",
+            "Table 1 Published Mineral Resource Estimate (April 2026)",
+            "Figure 1 Mineral Resource Estimate (April 2026)",
+            "News about the Mineral Resource Estimate (April 2026)",
+        ):
+            with self.subTest(unclear=unclear):
+                self.assertIsNone(reported_estimate_caption_date(unclear))
+
     def test_threshold_equality_disagreement_is_retained(self):
         report = replay((
             "Table 1 Mineral Resource Estimate, P2O5≥2.5%", HEADER, ROW.replace("(1)", ""),
@@ -151,9 +171,27 @@ class StatementQualifierTests(unittest.TestCase):
             {"kind": "ECONOMIC", "amount": "30", "unit": "USD/t", "analyte": None, "operator": ""},
         ))
         self.assertEqual(reported_cutoff_values("reported above a 430-ppm NdPr cut-off")[0]["analyte"], "NdPr")
+        mreo, = reported_cutoff_values("Inferred blocks reported above a 570-ppm MREO cut-off grade")
+        self.assertEqual(mreo, {
+            "kind": "GRADE", "amount": "570", "unit": "ppm", "analyte": "MREO", "operator": ">",
+        })
+        self.assertEqual(primary_treo_cutoff_issue(mreo["analyte"], mreo["unit"], mreo["amount"], r1_v2=True),
+                         ("REJECTED", "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED"))
         self.assertEqual(reported_cutoff_values("Mineral Resource Estimate, P2O5≥2.5%")[0]["operator"], "≥")
         self.assertEqual(reported_cutoff_values("cut-off of 350 ppm TREO excluding cerium oxide"), ())
         self.assertEqual(reported_cutoff_values("325 ppm TREO (TREO minus cerium oxide) cut-off"), ())
+
+    def test_geometry_cutoff_preserves_reported_magnetic_oxide_basis(self):
+        lines = (
+            "Table 1: Example Inferred Mineral Resource, 26 November 2026.",
+            HEADER,
+            "Total Inferred     205     2,100",
+            "Notes:",
+            "1. Inferred blocks reported above a 570-ppm MREO cut-off grade within an optimised pit shell.",
+            "2. Individual rare earth oxide grades are reported in Table 2.",
+        )
+        self.assertEqual(reported_table_cutoff(("\n".join(lines),), (_line_span(lines, 1, 1),), "Total Inferred"),
+                         ("570 ppm MREO", "PDF page 1, line 5"))
 
 
 if __name__ == "__main__":

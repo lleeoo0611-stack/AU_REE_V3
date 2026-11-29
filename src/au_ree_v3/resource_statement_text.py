@@ -17,8 +17,11 @@ _JORC_2012 = re.compile(
 _CONTEXT_DATE_ROLE = re.compile(r"\b(?:as\s+at|as\s+of|effective(?:\s+date)?|(?:mineral\s+resources?|estimate)\s+at)\b", re.I)
 CUTOFF_TERM = r"cut[\s\-−–]?off\b(?:\s+grade\b)?"
 _CUTOFF_CONTINUATION = re.compile(r"\s*(?:[+\-−–]\s*\w|including\b|excluding\b|plus\b|minus\b)", re.I)
-CUTOFF_ANALYTE = r"TREO(?:\s*[+\-−–]\s*(?:Ce(?:O2)?|Y(?:2O3)?|Sc(?:2O3)?))?|Nb2O5|P2O5|NdPr|THM"
-CUTOFF_LITERAL = rf"(?<![\w.,\-−–])(?P<amount>{NUMBER})\s*(?P<unit>ppm\b|%)\s+(?P<analyte>{CUTOFF_ANALYTE})(?!\w)"
+CUTOFF_ANALYTE = r"TREO(?:\s*[+\-−–]\s*(?:Ce(?:O2)?|Y(?:2O3)?|Sc(?:2O3)?))?|Nb2O5|P2O5|NdPr|MREO|THM"
+CUTOFF_LITERAL = (
+    rf"(?<![\w.,\-−–])(?P<amount>{NUMBER})(?:[-−–](?=ppm\b))?\s*"
+    rf"(?P<unit>ppm\b|%)\s+(?P<analyte>{CUTOFF_ANALYTE})(?!\w)"
+)
 _CUTOFF_BEFORE = re.compile(rf"\b{CUTOFF_TERM}\s*(?:of|at|=|:)?\s*{CUTOFF_LITERAL}", re.I)
 _CUTOFF_AFTER = re.compile(rf"{CUTOFF_LITERAL}\s+(?:(?:lower|upper)\s+)?{CUTOFF_TERM}", re.I)
 _CUTOFF_NOTES = re.compile(r"^\s*notes?\s*:", re.I)
