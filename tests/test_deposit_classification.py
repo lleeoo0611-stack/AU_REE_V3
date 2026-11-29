@@ -1,0 +1,167 @@
+import ast
+from collections import Counter
+import csv
+from hashlib import sha256
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import unittest
+
+from au_ree_v3.census_display import _evidence
+from au_ree_v3.contracts import ContractViolation, canonical_json
+from au_ree_v3.deposit_classification import (
+    ADAPTER, APPROVED_LABELS, CLAY_ROLE, POLICY_SHA, SPECULATIVE_ROLE, V2_BLOBS, V2_REF,
+    deposit_description_reviews, legacy_deposit_match, load_deposit_routes,
+)
+from au_ree_v3.fresh_research import verify_source_manifest
+from au_ree_v3.project_attributes import review_attributes, validate_attribute_cell
+from au_ree_v3.registry import load_profile, load_registry
+from au_ree_v3.sources import ContentStore
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ROUTES = ROOT / "config/research_profiles/deposit_classification_v1.json"
+BASELINE = "results/ree-project-census/coverage-locked-20261125"
+EXPECTED_TYPES = {
+    "AU-176852ef1348ac10d154": ("HEAVY_MINERAL_SANDS", "CONFIRMED_DEPOSIT_TYPE"),
+    "AU-1c907e00c797bf8b3ce1": ("iac", CLAY_ROLE),
+    "AU-447261eed0e81eae88bf": ("HEAVY_MINERAL_SANDS", "CONFIRMED_DEPOSIT_TYPE"),
+    "AU-cae6c11543b0da5f840d": ("CARBONATITE_HOSTED_REO", "CONFIRMED_DEPOSIT_TYPE"),
+    "AU-cc4e217a90b7123dce0a": ("IONIC_ADSORPTION_CLAY_HOSTED_REE", "CONFIRMED_DEPOSIT_TYPE"),
+}
+
+
+def historical_comparison(repository):
+    """Execute the pinned V2 function against the exact archived cells and decisions."""
+    def blob(path):
+        return subprocess.check_output(
+            ["git", "--no-lazy-fetch", "-C", str(repository), "show", f"{V2_REF}:{path}"],
+        )
+
+    def rows(path):
+        return csv.DictReader(io.StringIO(blob(path).decode("utf-8-sig")))
+
+    verified = {path: blob(path) for path in V2_BLOBS}
+    if any(sha256(data).hexdigest() != V2_BLOBS[path] for path, data in verified.items()):
+        raise AssertionError("V2 compatibility oracle source digest mismatch")
+    module = ast.Module([], [])
+    for path, name in (("src/au_ree_v2/census.py", "summary_deposit_fields"),
+                       ("src/au_ree_v2/census_policy.py", "summary_decision")):
+        module.body.append(next(node for node in ast.parse(verified[path]).body if getattr(node, "name", None) == name))
+    namespace = {"canonical": canonical_json}
+    exec(compile(module, "<verified V2 deposit functions>", "exec"), namespace)
+    oracle = namespace["summary_deposit_fields"]
+    decision = namespace["summary_decision"]
+    rules = {key: row["value"] for key, row in json.loads(verified["config/summary_rules.json"])["parameters"].items()}
+    decisions = json.loads(verified["config/researcher_rule_decisions.json"])["decisions"]
+    config = json.loads(ROUTES.read_bytes())
+    native_rules = {key: value["value"] for key, value in config["v2_parameters"].items()}
+    if any(native_rules[key] != rules[key] for key in native_rules):
+        raise AssertionError("Versioned V3 vocabulary differs from the pinned V2 values")
+    projects = {
+        "AU-" + sha256(canonical_json([p.get("entity_namespace", "project_registry_v1"), str(p["id"])]).encode())
+        .hexdigest()[:20]: p for p in json.loads(blob("data/claims.json"))["projects"]
+    }
+    scope = {row["project_id"] for row in config["cases"]}
+    traces = {(r["project_id"], r["column"]): r for r in rows(f"{BASELINE}/field_provenance.csv")
+              if r["project_id"] in scope and r["column"] in {"礦床型態", "礦石蘊藏量_Mt"}}
+    cells = {r["專案ID"]: r for r in rows(f"{BASELINE}/REE project census.csv") if r["專案ID"] in scope}
+    if set(cells) != scope:
+        raise AssertionError("Archived 27 D6 Census cell inventory differs")
+    result = []
+    for project in sorted(scope):
+        row = cells[project]
+        attributes = [{**a, "obs_id": a.get("attribute_id", "historical-oracle")}
+                      for a in projects[project].get("attributes", ())]
+        host = next((a for a in attributes if a.get("deposit_host_review")), None)
+        trace = {key: value for key, value in traces.items() if key[0] == project and value["source_sha256"]}
+        ore = trace.get((project, "礦石蘊藏量_Mt"), {})
+        native = trace.get((project, "礦床型態"))
+        match = legacy_deposit_match(
+            row["礦床型態"], project, native_rules,
+            host_review={**host["deposit_host_review"], "scope": host.get("scope"),
+                         "source_sha256": host["source_sha256"]} if host else None,
+            selected_ore_sha=ore.get("source_sha256"),
+        )
+        if match and (native or host) and decision(decisions, match["rule"]) and (
+                not match["potential_decision_required"] or decision(decisions, rules["deposit_rules"]["potential"])):
+            port = (match["code"], match["rule"], match["qualifier"] or "")
+        else:
+            port = None
+        replayed = []
+        oracle({**row, "礦床型態代碼": ""}, trace, attributes, rules, decisions, lambda *item: replayed.append(item))
+        old = replayed[0] if replayed else None
+        expected = (old[1], old[4], json.loads(old[5])["qualifier"]) if old else None
+        result.append({"project_id": project, "historical_code": row["礦床型態代碼"],
+                       "historical_method": old[4] if old else None, "replayed": expected, "ported": port})
+    return result
+
+
+class DepositClassificationTests(unittest.TestCase):
+    def test_parameter_pins_and_fixed_original_diagnostic_scope(self):
+        data = ROUTES.read_bytes()
+        config = json.loads(data)
+        cases = load_deposit_routes(data, config["source_manifest_sha256"])
+        self.assertEqual(Counter(binding["baseline_reason"] for _, binding in cases), {
+            "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION": 11,
+            "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE": 9,
+            "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE": 7,
+        })
+        config["v2_parameters"]["deposit_clays"]["value"].append("may be clay")
+        with self.assertRaises(ContractViolation):
+            load_deposit_routes(json.dumps(config), config["source_manifest_sha256"])
+        with self.assertRaises(ContractViolation):
+            load_deposit_routes(data, "0" * 64)
+
+    def test_confirmed_clay_rule_order_and_exploration_potential_gate(self):
+        config = json.loads(ROUTES.read_bytes())
+        rules = {key: row["value"] for key, row in config["v2_parameters"].items()}
+        host = {"selected_mre_required": True, "evidence_level": "EXPLORATION_MODEL_ONLY",
+                "code": "iac", "host_style": "CLAY_HOSTED_REE", "scope": "drill area", "source_sha256": "a" * 64}
+        direct = legacy_deposit_match("CLAY HOSTED", "ordinary", rules, host_review=host)
+        self.assertEqual((direct["code"], direct["qualifier"], direct["potential_decision_required"]),
+                         ("iac", "IONIC_NOT_CONFIRMED", False))
+        self.assertIsNone(legacy_deposit_match("unaligned qualifier", "ordinary", rules, host_review=host))
+        reviewed = legacy_deposit_match("unaligned qualifier", "ordinary", rules, host_review=host,
+                                        selected_ore_sha=host["source_sha256"])
+        self.assertTrue(reviewed["potential_decision_required"])
+
+    @unittest.skipUnless(os.getenv("AU_REE_D6_V2_ROOT"), "requires exact read-only V2 Git objects")
+    def test_equivalent_to_pinned_v2_vocabulary_decisions_and_order(self):
+        result = historical_comparison(Path(os.environ["AU_REE_D6_V2_ROOT"]))
+        self.assertEqual(len(result), 27)
+        self.assertTrue(any(row["replayed"] for row in result))
+        self.assertTrue(all(row["replayed"] == row["ported"] for row in result), result)
+
+    @unittest.skipUnless(all(os.getenv(name) for name in ("AU_REE_D6_PROFILE", "AU_REE_D6_SOURCE_MANIFEST", "AU_REE_D6_CAS")),
+                         "requires original bound source manifest and content store")
+    def test_exact_project_sources_validate_five_and_keep_models_in_review(self):
+        settings = load_profile(Path(os.environ["AU_REE_D6_PROFILE"]))
+        registry = load_registry(settings.registry_path)
+        raw = Path(os.environ["AU_REE_D6_SOURCE_MANIFEST"]).read_bytes()
+        manifest, assets = json.loads(raw), Path(os.environ["AU_REE_D6_CAS"])
+        source = verify_source_manifest(settings, manifest, registry, ContentStore(assets))
+        cells, receipt = review_attributes(settings, registry, manifest, sha256(raw).hexdigest(), source, assets, "1" * 64)
+        rows = [row for row in receipt["cases"] if row.get("adapter") == ADAPTER]
+        self.assertEqual(len(rows), 27)
+        self.assertEqual(receipt["deposit_classification_policy_sha256"], POLICY_SHA)
+        actual = {row["project_id"]: (row["assertion"]["controlled_term"], row["assertion"]["role"])
+                  for row in rows if row["selection"]}
+        self.assertEqual(actual, EXPECTED_TYPES)
+        projections = {(project, field): cell for (project, field), cell in cells.items()
+                       if cell["rules_sha256"] == POLICY_SHA}
+        self.assertEqual(set(projections), {(project, field) for project in actual
+                                            for field in ("deposit_type", "deposit_type_code")})
+        for (project, field), cell in projections.items():
+            validate_attribute_cell({**cell, "project_id": project, "column_id": field})
+            code = EXPECTED_TYPES[project][0]
+            self.assertEqual(cell["value"], code if field == "deposit_type_code" else APPROVED_LABELS[code])
+        captures = set(source["verified_capture_sha256"])
+        editions = {e["receipt_sha256"]: e for e in manifest["editions"] if e["receipt_sha256"] in captures}
+        descriptions = deposit_description_reviews({"attribute_assessments": receipt}, editions)
+        self.assertTrue(all(_evidence(row, review=True) for row in descriptions))
+        self.assertEqual(sum(row["data_role"] == SPECULATIVE_ROLE for row in descriptions), 12)
+        self.assertTrue(all(row["project_id"] not in actual for row in descriptions))
+        self.assertEqual(receipt["mcda_inputs_added"], 0)
