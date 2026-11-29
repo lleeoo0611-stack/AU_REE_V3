@@ -108,8 +108,9 @@ def _within(statement, item):
     if not (item and item.page == statement.page and item.quote in statement.quote):
         return False
     parent, child = (anchor.text_span or {} for anchor in (statement, item))
-    view_keys = {"view", "scope", "start_line", "end_line", "start_column"}
+    view_keys = {"view", "scope", "start_line", "start_column"}
     return (all(parent.get(key) == child.get(key) for key in view_keys)
+            and child.get("end_line", 0) <= parent.get("end_line", 0)
             and all(isinstance(span.get(key), int) for span in (parent, child) for key in ("start", "end"))
             and parent["start"] <= child["start"] < child["end"] <= parent["end"])
 
