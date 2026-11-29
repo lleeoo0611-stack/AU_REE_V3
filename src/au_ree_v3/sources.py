@@ -237,13 +237,17 @@ def validate_capture_proof(store: ContentStore, receipt_sha256: str, source_sha2
 def validate_edition_proofs(store: ContentStore, edition: dict, timezone: ZoneInfo) -> tuple[TemporalEvidence, ...]:
     """Verify exact edition lineage, including the first and current capture clocks."""
     verified = {}
+    publisher = []
     for claim in edition["temporal_evidence"]:
+        if claim["kind"] == "PUBLISHER_EDITION_RECORD":
+            publisher.append(claim)
+            continue
         proof = validate_capture_proof(store, claim["reference_sha256"], edition["sha256"], timezone)
         receipt = json.loads(store.read(proof.reference_sha256))
         if asdict(proof) != claim:
             raise IntegrityError("Public proof differs from the exact edition")
         verified[proof.reference_sha256] = proof, receipt
-    if not verified:
+    if not verified and not publisher:
         return ()
     if edition["receipt_sha256"] not in verified:
         raise IntegrityError("Current acquisition receipt is not pinned by the edition")
@@ -259,7 +263,18 @@ def validate_edition_proofs(store: ContentStore, edition: dict, timezone: ZoneIn
     reacquired = current if datetime.fromisoformat(current) != datetime.fromisoformat(first) else None
     if edition["acquired_at"] != first or edition["reacquired_at"] != reacquired:
         raise IntegrityError("Edition acquisition dates disagree with the immutable capture receipts")
-    return tuple(sorted((value[0] for value in verified.values()), key=lambda item: item.evidence_id))
+    proofs = [value[0] for value in verified.values()]
+    if publisher:
+        from .issuer_publication import verify_publisher_edition
+
+        for claim in publisher:
+            reference_sha = claim["reference_sha256"]
+            proof = verify_publisher_edition(json.loads(store.read(reference_sha)), receipt=current_event,
+                                            edition=edition, timezone=timezone, reference_sha=reference_sha)
+            if asdict(proof) != claim:
+                raise IntegrityError("Publisher proof differs from the exact edition")
+            proofs.append(proof)
+    return tuple(sorted(proofs, key=lambda item: item.evidence_id))
 
 
 def _profile_inputs(profile_path: Path):
@@ -626,14 +641,8 @@ def combine_acquisition(
                 edition["sha256"], edition["url"], edition["project_ids"], edition["kind"],
             ):
                 raise IntegrityError(f"Source edition disagrees with immutable capture {capture_id}")
-            proofs = []
-            for serialized in edition["temporal_evidence"]:
-                fingerprint = serialized["reference_sha256"]
-                proof = validate_capture_proof(primary, fingerprint, edition["sha256"], profile.timezone)
-                if asdict(proof) != serialized:
-                    raise IntegrityError(f"Temporal evidence mismatch: {fingerprint}")
-                proofs.append(proof)
-                readbacks.add(fingerprint)
+            proofs = validate_edition_proofs(primary, edition, profile.timezone)
+            readbacks.update(proof.reference_sha256 for proof in proofs)
             if capture_id not in {proof.reference_sha256 for proof in proofs}:
                 raise IntegrityError(f"Source edition lacks evidence from its own acquisition: {capture_id}")
             recomputed = evaluate_temporal(
