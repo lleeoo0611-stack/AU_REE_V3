@@ -3,12 +3,15 @@
 from collections import Counter, defaultdict
 from hashlib import sha256
 import json
+import re
 
 from .census import COLUMNS
 from .cohort_evidence import compare_funnels, numeric_evidence, route_evidence
 from .contracts.temporal import TEMPORAL_POLICY_VERSION
+from .documents import DocumentCache, DocumentError
 from .fresh_census import FORMAL_CENSUS_ORIGINS
 from .native_table_work import COHORT_RECOVERY_SCHEMA, recovered_cohort_records
+from .registry import SHA256
 from .research_delta import ResearchBuild
 
 SCHEMA = "historical-cohort-admission-v1"
@@ -227,7 +230,8 @@ def _paths(cell, raw, review, direct, updates):
 
 
 def _selected_description(kind, sha, locators, checks, cell):
-    if (kind != "TEXT" or cell.get("evidence_state") != "VALIDATED_DESCRIPTIVE" or cell["source_sha256"] != sha
+    is_description = kind == "TEXT" or (kind == "GEOGRAPHY" and cell.get("value_origin") == "GOVERNMENT_SITE_POINT")
+    if (not is_description or cell.get("evidence_state") != "VALIDATED_DESCRIPTIVE" or cell["source_sha256"] != sha
             or not cell["selection_id"]):
         return False
     proof = checks["COLUMN_ROLE"]
@@ -248,10 +252,12 @@ def _matched_forecast(display, project, column_id, path):
 def _route_state(path, archived, visible, forecast=()):
     kind, sha, locators, candidate, checks = path
     selection = archived["selection_id"]
+    derived = json.loads(archived["metadata_evidence"])["derived_value_id"] if kind == "FORMAL_DERIVATION" else None
     anchors = archived["locator"].split("; ")
     observed = archived.get("observation_id") in checks.get("ORIGINAL", {}).get("governed_observation_ids", ())
-    authorized = (archived["value_origin"] in FORMAL_CENSUS_ORIGINS and bool(selection)
-                  and archived["source_sha256"] == sha and (observed or any(locator in anchors for locator in locators)))
+    authorized = (archived["value_origin"] in FORMAL_CENSUS_ORIGINS and bool(selection or derived)
+                  and archived["source_sha256"] == sha
+                  and (observed or any(locator == archived["locator"] or locator in anchors for locator in locators)))
     descriptive = _selected_description(kind, sha, locators, checks, archived)
     selection_check = _check("NOT_RUN", "NO_EXACT_RELEASE_SELECTION_FOR_THIS_ROUTE")
     if descriptive or forecast:
@@ -275,6 +281,8 @@ def _route_state(path, archived, visible, forecast=()):
               "display": display, "formal": formal, "selection_id": selection if authorized else None}
     if descriptive:
         result["display_selection_id"] = selection
+    if authorized and derived:
+        result["derived_value_id"] = derived
     if forecast:
         result["display_fact_ids"] = list(forecast)
     return result
@@ -289,15 +297,81 @@ def _best(routes, name):
     return max(routes, key=rank)[name]
 
 
-def _audit_rows(cells, raw, review, baseline, current, old_display, display, updates, numeric):
+def _governed_path(cell):
+    """Expose a checked build's independently selected route alongside legacy leads."""
+    if (cell["value_state"] != "PRESENT" or cell.get("temporal_status") != "ELIGIBLE"
+            or not all(cell[key] for key in ("source_sha256", "locator", "scope_id", "temporal_decision_id"))):
+        return None
+    origin = cell["value_origin"]
+    if origin in FORMAL_CENSUS_ORIGINS:
+        kind = "FORMAL_DERIVATION" if origin == "FORMAL_DERIVED" else "FORMAL_SELECTION"
+    elif cell["evidence_state"] == "VALIDATED_DESCRIPTIVE":
+        kind = "GEOGRAPHY" if origin == "GOVERNMENT_SITE_POINT" else "TEXT"
+    else:
+        return None
+    if not (cell["selection_id"] or kind == "FORMAL_DERIVATION" and cell["formula_sha256"]):
+        return None
+    checks = {
+        "ORIGINAL": _check("PASS", "GOVERNED_BUILD_EXACT_SOURCE_LINEAGE"),
+        "CUTOFF": _check("PASS", "GOVERNED_BUILD_TEMPORAL_DECISION", decision_id=cell["temporal_decision_id"]),
+        "COLUMN_ROLE": _check("PASS", "GOVERNED_BUILD_PURPOSE_SPECIFIC_ADMISSION", selection_id=cell["selection_id"]),
+        "SCOPE": _check("PASS", "GOVERNED_BUILD_SCOPE_LINEAGE", scope_id=cell["scope_id"]),
+    }
+    return kind, cell["source_sha256"], [cell["locator"]], None, checks
+
+
+_FROZEN_QUOTE = re.compile(r"PDF page ([1-9][0-9]*), native whitespace-folded characters ([0-9]+)-([0-9]+)")
+
+
+def _archived_locator_check(source, locators, assets, cache):
+    if assets is None or not SHA256.fullmatch(source) or not locators:
+        return _check("BLOCKED", "FIXED_ORIGINAL_ROUTE_NOT_REPRODUCED_ON_PINNED_INPUTS")
+    pdf = assets / (source + ".pdf")
+    positions = [_FROZEN_QUOTE.fullmatch(locator) for locator in locators]
+    if not pdf.is_file() or not all(positions):
+        return _check("BLOCKED", "FIXED_ORIGINAL_ROUTE_NOT_REPRODUCED_ON_PINNED_INPUTS")
+    try:
+        coordinates = [tuple(map(int, match.groups())) for match in positions]
+        document = cache.pdf(pdf.read_bytes(), source, max(page for page, _, _ in coordinates))
+        for page, start, end in coordinates:
+            normalized = " ".join(document.locate(page).text.split())
+            if not 0 <= start < end <= len(normalized):
+                raise ValueError("Archived quote coordinates are outside the verified original")
+    except (OSError, DocumentError, ValueError):
+        return _check("BLOCKED", "FIXED_ORIGINAL_SHA_OR_QUOTE_LOCATOR_NOT_REPRODUCED")
+    return _check("PASS", "FIXED_ORIGINAL_SHA_AND_NATIVE_QUOTE_LOCATORS_REPRODUCED", proof_locators=locators)
+
+
+def _unrecovered_fixed_paths(row, assets, cache):
+    for route in row["routes"]:
+        source, locators = route["source_sha256"], route["locators"]
+        original = _archived_locator_check(source, locators, assets, cache)
+        yield route["kind"], source, locators, route.get("candidate_id"), {
+            "ORIGINAL": original,
+            "CUTOFF": _check("BLOCKED", "PUBLIC_DATE_UNPROVEN"),
+            "COLUMN_ROLE": _check("NOT_RUN", "NO_VALIDATED_ACTIVE_ROUTE_FOR_FROZEN_ORIGINAL"),
+        }
+
+
+def _audit_rows(cells, raw, review, baseline, current, old_display, display, updates, numeric, fixed_keys=None,
+                archived_assets=None):
     direct = defaultdict(set)
     for candidate, row in raw.items():
         if column := COLUMNS.get(row["variable"]):
             direct[row["project_id"], column].add(candidate)
     recovered_keys = _keys(cells)
-    for key in sorted(recovered_keys | direct.keys()):
+    keys = recovered_keys | direct.keys()
+    if fixed_keys is not None:
+        keys = fixed_keys.keys()
+        new_display = {(project, column) for project, column, _ in display}
+    cache = DocumentCache()
+    for key in sorted(keys):
         cell, before, after = cells[key], baseline.census[key], current.census[key]
         paths = list(_paths(cell, raw, review, direct, updates))
+        if not paths and fixed_keys is not None:
+            paths.extend(_unrecovered_fixed_paths(fixed_keys[key], archived_assets, cache))
+        if fixed_keys is not None and (selected := _governed_path(after)) is not None:
+            paths.append(selected)
         routes = [
             _route_state(path, after, display.get((key[0], after["column_id"], path[3])),
                          _matched_forecast(display, key[0], after["column_id"], path))
@@ -308,7 +382,7 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
         incumbent = before["value_state"] != "UNKNOWN" or previous
         result = {
             "project_id": key[0], "column": key[1], "column_id": after["column_id"],
-            "historical_candidate_cell": key in recovered_keys,
+            "historical_candidate_cell": key in recovered_keys if fixed_keys is None else fixed_keys[key]["historical_candidate_cell"],
             "historical_method": cell["historical_method"], "baseline_display_blank": not incumbent,
             "incumbent": {
                 "before": before["data_role"], "after": after["data_role"],
@@ -322,12 +396,22 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
         }
         if assessment := numeric.get(key):
             result["numeric_assessment"] = assessment
+        if fixed_keys is not None:
+            result["checked_projection"] = {
+                **{axis: {name: record[name] for name in (
+                    "value", "value_state", "value_origin", "evidence_state", "source_sha256", "selection_id",
+                    "locator", "temporal_decision_id", "scope_id", "rules_sha256", "formula_id", "formula_sha256",
+                )} for axis, record in (("before", before), ("after", after))},
+                "reported_display_before": previous,
+                "reported_display_after": (key[0], after["column_id"]) in new_display,
+            }
         yield result
 
 
 def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_build, current_build,
                            baseline_display=None, current_display=None, statement_review=None,
-                           route_reviews=(), numeric_review=None, baseline_audit=None):
+                           route_reviews=(), numeric_review=None, baseline_audit=None, fixed_cohort=None,
+                           fixed_historical_assets=None):
     """Account for every recoverable cell using immutable inputs, without writing selections."""
     old, old_hash = _load(baseline_recovery)
     receipt, receipt_hash = _load(recovery)
@@ -345,7 +429,16 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
                                          build_sha=current.receipt_sha)
     numeric, numeric_pin = numeric_evidence(numeric_review, cells=cells, recovery_sha=receipt_hash,
                                             database_sha=receipt["database_sha256"], build_sha=current.receipt_sha)
-    rows = list(_audit_rows(cells, raw, review, baseline, current, before, after, updates, numeric))
+    fixed_keys = None
+    if fixed_historical_assets is not None and fixed_cohort is None:
+        raise ValueError("Fixed original assets require a fixed Census cohort")
+    if fixed_cohort is not None:
+        frozen, fixed_sha = _load(fixed_cohort)
+        fixed_keys = {(row["project_id"], row["column"]): row for row in frozen["cells"]}
+        if len(fixed_keys) != len(frozen["cells"]) or not fixed_keys.keys() <= cells.keys():
+            raise ValueError("Frozen cohort must contain unique known Census axes")
+    rows = list(_audit_rows(cells, raw, review, baseline, current, before, after, updates, numeric, fixed_keys,
+                            fixed_historical_assets))
     lost = sorted(_keys(old_cells) - _keys(cells))
     gained = sorted(_keys(cells) - _keys(old_cells))
     changed_routes = sorted(key for key in _keys(old_cells) & _keys(cells) if old_cells[key] != cells[key])
@@ -374,6 +467,9 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
     }
     if route_pins or numeric_pin:
         result["evidence_reviews"] = {"route": route_pins, "numeric": numeric_pin}
+    if fixed_keys is not None:
+        result["input_sha256"]["fixed_cohort"] = fixed_sha
+        result["coverage"]["fixed_cohort_cells"] = len(fixed_keys)
     if baseline_audit is not None:
         result["gate_comparison"] = compare_funnels(baseline_audit, result)
     return result

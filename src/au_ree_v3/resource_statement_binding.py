@@ -1,0 +1,120 @@
+"""Reconcile witnessed detailed resource rows with a directly reported total."""
+
+from decimal import Decimal
+import re
+
+from .comparability import TOTAL_REO_15
+from .documents import DocumentError, PDFDocument
+from .normalization import reported_interval
+from .observations import digest
+from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY
+from .resource_table_binding import Span
+
+RULE = "reviewed-native-linked-resource-v1"
+
+
+def _span(document: PDFDocument, spec: dict) -> Span:
+    page, line, start, end, expected = (spec[key] for key in ("page", "line", "start", "end", "text"))
+    witness = document.locate(page, line=line, column=start, end_column=end)
+    if witness.text != expected:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "LINKED_RESOURCE_ORIGINAL_WITNESS_CHANGED")
+    return Span(page, line, start, end, witness.text)
+
+
+def _tier(document, specs):
+    return {role: _span(document, spec) for role, spec in specs.items()}
+
+
+def _chemical_join(definition, duplicate, original_grades, grade):
+    match = re.fullmatch(r"TREO\s*=\s*(.*)", definition.text)
+    if match is None or set(match[1].split("+")) != set(TOTAL_REO_15) or len(match[1].split("+")) != len(TOTAL_REO_15):
+        raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_TREO_SPECIES_DEFINITION_CONFLICT")
+    if duplicate.text.count("Er2O3") != 2:
+        raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_REVIEWED_DEFINITION_NOTE_CHANGED")
+    if (set(original_grades) != set(TOTAL_REO_15)
+            or any(species != anchors["header"].text for species, anchors in original_grades.items())):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "LINKED_RESOURCE_CHEMICAL_RECONCILIATION_INCOMPLETE")
+    printed = {species: reported_interval(anchors["value"].text) for species, anchors in original_grades.items()}
+    grade_low, grade_high = reported_interval(grade.text)[1:]
+    sum_low = sum(values[1] for values in printed.values())
+    sum_high = sum(values[2] for values in printed.values())
+    if sum_low > grade_high or grade_low > sum_high or sum_low + printed["Er2O3"][1] <= grade_high:
+        raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_TREO_COMPONENT_INTERVAL_CONFLICT")
+    return {"rule": "ONE_PRINTED_COLUMN_PER_TREO_SPECIES", "duplicated_formula_label": "Er2O3",
+            "sum_rounding_interval_ppm": [str(sum_low), str(sum_high)],
+            "reported_treo_rounding_interval_ppm": [str(grade_low), str(grade_high)],
+            "printed_components": {
+                species: {role: anchor.to_dict() for role, anchor in anchors.items()}
+                for species, anchors in original_grades.items()
+            }}
+
+
+def _check_scope(binding, witnesses, grade, measured_cutoff):
+    if (binding["category"] != INFERRED_ONLY or binding["cutoff"]["analyte"] != CERIUM_EXCLUDED_ANALYTE
+            or binding["cutoff"]["unit"] != "ppm"
+            or Decimal(binding["cutoff"]["value"]) != Decimal(measured_cutoff.text)
+            or not re.fullmatch(r".+ Mineral Resources\s+30/9/2023", witnesses["effective_date"].text)
+            or binding["effective_date"] != "2023-09-30" or witnesses["publication_date"].text != "3 October 2023"
+            or binding["publication_date"] != "2023-10-03" or "Cowalinya" not in witnesses["caption"].text
+            or not witnesses["row"].text.startswith("All     Inferred")
+            or not witnesses["component_row"].text.startswith("All     Inferred")
+            or grade.start_column <= witnesses["ce_excluded_grade"].end_column
+            or witnesses["ce_excluded_grade_header"].text != "TREOMCE0"
+            or grade.text != witnesses["companion_grade"].text):
+        raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_SCOPE_DATE_GRADE_OR_CUTOFF_MISMATCH")
+    if ("A lower cut-off of 400 ppm total Rare Earth Oxides minus Cerium oxide (TREO-CeO2) was used" not in witnesses["cutoff"].text
+            or "Reported above a cut-off grade of 400 ppm TREO-CeO2" != witnesses["summary_cutoff"].text
+            or "Density: Tonnage was calculated using dry density." not in witnesses["dry_basis"].text
+            or "JORC (2012 Edition) Inferred Mineral Resources for the Cowalinya rare earth project" not in witnesses["jorc"].text):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "LINKED_RESOURCE_DRY_JORC_SCOPE_NOT_BOUND")
+
+
+def reviewed_linked_resource(pages, binding, publication_date):
+    """Read all positions from the same exact edition and reconcile companion evidence."""
+    from .resource_extraction import ResourceCell, ResourceStatement, VARIABLES, _check_estimate
+
+    review = binding["linked_report"]
+    if review["rule"] != RULE or publication_date != binding["publication_date"]:
+        raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_POLICY_OR_PUBLICATION_UNBOUND")
+    document = PDFDocument(binding["source_sha256"], pages, "native-pdf-layout")
+    evidence = _tier(document, review["witnesses"])
+    native = {key: _tier(document, spec) for key, spec in review["observations"].items()}
+    if set(native) != set(VARIABLES):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "LINKED_RESOURCE_REQUIRES_THREE_DIRECT_ROLE_WITNESSES")
+    ore, grade = (native[key]["value"] for key in ("ore_mt", "grade"))
+    _check_scope(binding, evidence, grade, evidence["cutoff_value"])
+    for point, summary in ((ore, evidence["summary_ore"]), (grade, evidence["summary_grade"])):
+        if not reported_interval(summary.text)[1] <= Decimal(point.text) <= reported_interval(summary.text)[2]:
+            raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_SUMMARY_AND_DETAILED_VALUES_DISAGREE")
+    components = {species: _tier(document, spec) for species, spec in review["component_cells"].items()}
+    chemical = _chemical_join(evidence["definition"], evidence["duplicate_definition"], components, grade)
+    context = {key: anchor.to_dict() for key, anchor in evidence.items()}
+    proof = {"rule": RULE, "source_sha256": binding["source_sha256"], "scope": binding["scope_name"],
+             "cutoff": {"amount": evidence["cutoff_value"].text, "unit": "ppm", "operator": ">",
+                        "analyte": CERIUM_EXCLUDED_ANALYTE, "material_denominator": "WHOLE_ORE"},
+             "witnesses": context, "treo_definition_reconciliation": chemical}
+    proof["link_sha256"] = digest(proof)
+    cells = []
+    for variable, unit in zip(VARIABLES, ("Mt", "ppm", "t"), strict=True):
+        spans = native[variable]
+        value = spans["value"]
+        narrative = variable == "contained_treo_kt"
+        row = evidence["inventory_statement"] if narrative else evidence["row"]
+        metadata = {"value_anchor": value.to_dict(), "header_anchor": spans["header"].to_dict(),
+                    "unit_anchor": spans["unit"].to_dict(), "caption_anchors": [evidence["caption"].to_dict()],
+                    "row_anchor": row.locator, "raw_rounding_interval": list(map(str, reported_interval(value.text)[1:])),
+                    "context_links_not_established": [], "reported_significant_figures": None,
+                    "linked_statement": proof}
+        cells.append(ResourceCell(
+            variable, value.text, unit, value.physical_page,
+            "ASX report Resource Summary" if narrative else evidence["caption"].text,
+            "Reported Total" if narrative else "All Inferred", spans["header"].text, row.text,
+            chemical_basis="TREO", evidence_context={"native_table_binding": metadata},
+            material_basis="WHOLE_ORE", denominator_basis="WHOLE_ORE" if variable == "grade" else None,
+        ))
+    _check_estimate(tuple(cells), native_precision=True)
+    return (ResourceStatement(
+        binding["scope_name"], binding["cutoff"]["value"], binding["effective_date"], True, tuple(cells),
+        tuple((anchor.physical_page, anchor.text) for anchor in evidence.values()), INFERRED_ONLY,
+        "ppm", CERIUM_EXCLUDED_ANALYTE, "TREO", tuple(sorted(TOTAL_REO_15)), "JORC 2012", "MINERAL_RESOURCE",
+    ),)

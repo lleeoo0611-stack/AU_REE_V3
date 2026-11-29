@@ -12,6 +12,7 @@ from .oxide_derivations import OXIDE_FORMULA_REGISTRY_SHA256, OXIDE_RELEASE_PIN,
 from .research_inputs import CENSUS_RESOURCE_USE, RESOURCE_RULE as RULE, checked_research_inputs
 from .resource_audit import complete_report, prepare_report, write_report
 from .resource_context import BoundStatement, Measurement, bind_context
+from .resource_policy import RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_SHA256, resource_flags
 from .resource_selection import SelectionProposal, native_resource_verdict as _native_resource_verdict
 from .resource_selection import propose_selections, select_reported_resources as _select
 from .resource_sources import SCHEMA, ResourceSourceReader, SourcePlan, matched_editions as _matched_editions, plan_sources
@@ -39,6 +40,8 @@ def _persist_release(
     *, census_derivation_registry_sha256: str | None = None,
     census_oxide_derivation_registry_sha256: str | None = None,
     census_component_derivation_registry_sha256: str | None = None,
+    resource_policy_sha256: str | None = None,
+    census_composition_formula_registry_sha256: str | None = None,
 ) -> tuple[ResearchRelease, dict]:
     selected = proposal.selected
     decisions = tuple(sorted({item.validation.temporal_decision_id for item in selected.values()}))
@@ -47,10 +50,16 @@ def _persist_release(
     fingerprints = {"admission_plan": fingerprint}
     for key, pin in ((RELEASE_REGISTRY_PIN, census_derivation_registry_sha256),
                      (OXIDE_RELEASE_PIN, census_oxide_derivation_registry_sha256),
-                     (components.RELEASE_PIN, census_component_derivation_registry_sha256)):
+                     (components.RELEASE_PIN, census_component_derivation_registry_sha256),
+                     (R1_POLICY_RELEASE_PIN, resource_policy_sha256)):
         if pin is not None:
             fingerprints[key] = pin
             identity.append(pin)
+    if census_composition_formula_registry_sha256 is not None:
+        from .census_composition_formulas import RELEASE_PIN as COMPOSITION_FORMULA_PIN
+
+        fingerprints[COMPOSITION_FORMULA_PIN] = census_composition_formula_registry_sha256
+        identity.append(census_composition_formula_registry_sha256)
     release = ResearchRelease(
         release_id=digest(identity),
         input_sha=plan.manifest_sha, code_commit=code_commit, rules_sha=plan.rules_sha,
@@ -91,8 +100,17 @@ def extract_sources(
     census_derivation_registry_sha256: str | None = None,
     census_oxide_derivation_registry_sha256: str | None = None,
     census_component_derivation_registry_sha256: str | None = None,
+    resource_policy_sha256: str | None = None,
+    census_composition_formula_registry_sha256: str | None = None,
 ) -> dict:
     """Rebuild typed observation and selection records from the V3 acquisition store."""
+    if resource_policy_sha256 not in (None, RESOURCE_POLICY_SHA256):
+        raise ValueError("Unknown R1 resource selection policy")
+    if census_composition_formula_registry_sha256 is not None:
+        from .census_composition_formulas import RECEIPT_PIN as COMPOSITION_FORMULA_RECEIPT_PIN, REGISTRY_SHA256
+
+        if census_composition_formula_registry_sha256 != REGISTRY_SHA256:
+            raise ValueError("Unknown Census composition formula registry")
     plan = plan_sources(bindings, receipt, database, out)
     required_pages = {}
     if census_oxide_derivation_registry_sha256 is not None:
@@ -110,8 +128,13 @@ def extract_sources(
         if capture is not None:
             statements.extend(bind_context(binding, project, capture, case, cutoff=plan.cutoff, rules_sha=plan.rules_sha))
 
-    proposal = propose_selections(statements)
+    proposal = propose_selections(statements, r1_v2=resource_policy_sha256 is not None)
     result, rows = prepare_report(plan, reader, cases, statements, proposal)
+    if resource_policy_sha256 is not None:
+        for admission in result.get("census_resource_admission", ()):
+            if "category" in admission:
+                admission.update(resource_flags(admission["category"], admission["cutoff"][2]))
+                admission[R1_POLICY_RECEIPT_PIN] = resource_policy_sha256
     if rows:
         oxide_pin = _oxide_registry_pin(census_oxide_derivation_registry_sha256, reader.documents, result)
         component_pin = None
@@ -133,6 +156,8 @@ def extract_sources(
             census_derivation_registry_sha256=pin,
             census_oxide_derivation_registry_sha256=oxide_pin,
             census_component_derivation_registry_sha256=component_pin,
+            resource_policy_sha256=resource_policy_sha256,
+            census_composition_formula_registry_sha256=census_composition_formula_registry_sha256,
         )
         if pin is not None:
             result["census_derivation_registry_sha256"] = pin
@@ -140,5 +165,9 @@ def extract_sources(
             result["census_oxide_derivation_registry_sha256"] = oxide_pin
         if component_pin is not None:
             result[components.RECEIPT_PIN] = component_pin
+        if resource_policy_sha256 is not None:
+            result[R1_POLICY_RECEIPT_PIN] = resource_policy_sha256
+        if census_composition_formula_registry_sha256 is not None:
+            result[COMPOSITION_FORMULA_RECEIPT_PIN] = census_composition_formula_registry_sha256
         complete_report(result, plan, proposal, release, integrity)
     return write_report(out, result, rows)

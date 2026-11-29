@@ -237,6 +237,10 @@ def compile_display_package(
                                               if item["context"]["candidate_id"] not in candidate_ids))
         context_pins.update(historical_cohort_recovery=recovery_sha, historical_cohort_sqlite=recovery["database_sha256"])
     review = (*resource_review, *(reported_reviews or ()), *historical_review, *region_review)
+    if settings.attribute_deposit_classification_path:
+        from .deposit_classification import deposit_description_reviews
+
+        review += deposit_description_reviews(census_receipt, editions)
     if table_geometry_review is not None:
         from .table_geometry_review import geometry_resource_reviews
 

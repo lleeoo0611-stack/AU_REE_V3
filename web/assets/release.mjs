@@ -131,6 +131,7 @@ function checkGeography(gis, census, columnIds, evidence) {
   const checked = new Set();
   const sites = new Map(census.projects.map(project => [project.id, project.cells]));
   const locationRoles = ["VERIFIED_MINE_POINT", "VERIFIED_DEPOSIT_POINT"];
+  const officialRoles = ["OFFICIAL_MINE_POINT", "OFFICIAL_DEPOSIT_POINT"];
   const shared = ["source_sha256", "geometry_role", "temporal_decision_id", "locator", "scope_id", "crs"];
   for (const feature of gis.features) {
     check(Array.isArray(feature.geometry?.coordinates) && feature.geometry.coordinates.length === 2);
@@ -140,10 +141,12 @@ function checkGeography(gis, census, columnIds, evidence) {
       && typeof longitude === "number" && typeof latitude === "number"
       && longitude >= -180 && longitude <= 180 && latitude >= -90 && latitude <= 90
       && isRecord(props) && sites.has(props.project_id) && feature.id === props.project_id
-      && locationRoles.includes(props.geometry_role) && !checked.has(props.project_id));
+      && !checked.has(props.project_id));
     const [lon, lat] = [longitudeIndex, latitudeIndex].map(index => sites.get(props.project_id)[index]);
+    const government = lon.origin === "GOVERNMENT_SITE_POINT";
     check(lon.state === "PRESENT" && lat.state === "PRESENT"
-      && ["FORMAL_DIRECT","FORMAL_SELECTION"].includes(lon.origin) && lon.origin === lat.origin
+      && (government || ["FORMAL_DIRECT","FORMAL_SELECTION"].includes(lon.origin)) && lon.origin === lat.origin
+      && (government ? officialRoles : locationRoles).includes(props.geometry_role)
       && lon.lineage_id === props.longitude_lineage_id && lat.lineage_id === props.latitude_lineage_id
       && Number(lon.value) === longitude && Number(lat.value) === latitude);
     const left = evidence.entries[lon.lineage_id], right = evidence.entries[lat.lineage_id];
@@ -151,6 +154,14 @@ function checkGeography(gis, census, columnIds, evidence) {
       && left.geometry_role === props.geometry_role && ["EPSG:4326","OGC:CRS84"].includes(left.crs)
       && shaPattern.test(left.source_sha256) && shaPattern.test(left.temporal_decision_id)
       && shared.every(key => left[key] && left[key] === right[key]));
+    if (government) {
+      check([left, right].every(item => item.evidence_state === "VALIDATED_DESCRIPTIVE"
+        && item.metadata?.evidence_type === "GOVERNMENT_SITE_POINT" && item.metadata.display_only === true
+        && shaPattern.test(item.metadata.version_reference_sha256)
+        && /^\d{4}-\d{2}(?:-\d{2})?$/.test(item.metadata.dataset_version_date))
+        && ["version_reference_sha256", "dataset_version_date", "native_id"].every(key =>
+          left.metadata[key] && left.metadata[key] === right.metadata[key]));
+    }
     checked.add(props.project_id);
   }
   const paired = census.projects.filter(project => project.cells[longitudeIndex]?.state === "PRESENT"
@@ -158,10 +169,10 @@ function checkGeography(gis, census, columnIds, evidence) {
   check(paired.length === checked.size);
 }
 
-function checkDecision(mcda, projectIds) {
-  check(Array.isArray(mcda.panels));
+function checkPanels(panels, projectIds) {
+  check(Array.isArray(panels));
   const panelIds = new Set();
-  for (const panel of mcda.panels) {
+  for (const panel of panels) {
     check(isRecord(panel) && typeof panel.id === "string" && !panelIds.has(panel.id));
     panelIds.add(panel.id);
     const {eligible_projects: eligible, eligible_count: count, minimum_cohort: min} = panel;
@@ -182,6 +193,24 @@ function checkDecision(mcda, projectIds) {
           && eligible.every(id => Number.isFinite(rows[id]?.score) && Number.isFinite(rows[id]?.rank)));
       }
     }
+  }
+  return panelIds;
+}
+
+function checkDecision(mcda, projectIds) {
+  const panelIds = checkPanels(mcda.panels, projectIds);
+  const comparison = mcda.r1_policy_comparison;
+  if (comparison === undefined && mcda.policy_version !== "fresh-decision-policy-v2") return;
+  const variants = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2", "exclude_both"];
+  check(mcda.policy_version === "fresh-decision-policy-v2" && isRecord(comparison)
+    && Object.keys(comparison).length === variants.length);
+  for (const variant of variants) {
+    const group = comparison[variant];
+    check(isRecord(group) && Array.isArray(group.r1_comparable_projects));
+    const ids = group.r1_comparable_projects;
+    check(ids.length === new Set(ids).size && ids.every(id => projectIds.has(id)));
+    const available = checkPanels(group.panels, projectIds);
+    check(available.size === panelIds.size && [...available].every(id => panelIds.has(id)));
   }
 }
 

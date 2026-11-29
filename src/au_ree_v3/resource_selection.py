@@ -11,6 +11,7 @@ from .observations import CATEGORY
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, RESOURCE_RULE
 from .resource_context import BoundStatement, Measurement
 from .resource_extraction import ResourceCell, ResourceStatement
+from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY
 
 _CENSUS_FIELDS = frozenset(("ore_mt", "grade"))
 _RESOURCE_CATEGORIES = {CATEGORY, "INDICATED_INFERRED_TOTAL", "MEASURED_INDICATED_TOTAL"}
@@ -57,31 +58,33 @@ def select_reported_resources(statements: list[BoundStatement]) -> tuple[dict[st
     return selection, reasons
 
 
-def _statement_issue(statement: ResourceStatement) -> tuple[str, str] | None:
+def _statement_issue(statement: ResourceStatement, *, r1_v2=False) -> tuple[str, str] | None:
     if not statement.primary or statement.resource_class != "MINERAL_RESOURCE" or statement.reporting_standard != "JORC 2012":
         return "REJECTED", "PRIMARY_JORC_MINERAL_RESOURCE_REQUIRED"
-    if issue := resource_category_issue(statement.category):
+    if issue := resource_category_issue(statement.category, r1_v2=r1_v2):
         return issue
-    if issue := primary_treo_cutoff_issue(statement.cutoff_analyte, statement.cutoff_unit, statement.cutoff):
+    if issue := primary_treo_cutoff_issue(statement.cutoff_analyte, statement.cutoff_unit, statement.cutoff, r1_v2=r1_v2):
         return issue
     if tuple(sorted(statement.treo_members)) != tuple(sorted(TOTAL_REO_15)):
         return "EVIDENCE_INSUFFICIENT", "EXACT_TREO_MEMBER_SET_REQUIRED"
     return None
 
 
-def resource_category_issue(category: str | None) -> tuple[str, str] | None:
+def resource_category_issue(category: str | None, *, r1_v2=False) -> tuple[str, str] | None:
     """Check whether a report category is supported for formal Census and MCDA resources."""
-    if category not in _RESOURCE_CATEGORIES:
+    if category not in _RESOURCE_CATEGORIES and not (r1_v2 and category == INFERRED_ONLY):
         return "REJECTED", "APPROVED_PROJECT_RESOURCE_CATEGORY_REQUIRED"
     return None
 
 
 def primary_treo_cutoff_issue(analyte: str | None, unit: str | None,
-                              value: str | Decimal | None) -> tuple[str, str] | None:
+                              value: str | Decimal | None, *, r1_v2=False) -> tuple[str, str] | None:
     """Check the approved primary TREO cutoff basis and numeric range."""
-    if analyte != "TREO" or unit not in {"ppm", "%"} or value is None:
+    allowed = analyte == "TREO" or (r1_v2 and analyte == CERIUM_EXCLUDED_ANALYTE)
+    if not allowed or unit not in {"ppm", "%"} or value is None:
         return "REJECTED", "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED"
-    if not 0 < Decimal(value) <= (100 if unit == "%" else 1_000_000):
+    amount = Decimal(value)
+    if not amount.is_finite() or not 0 < amount <= (100 if unit == "%" else 1_000_000):
         return "SCIENTIFIC_CONFLICT", "INVALID_PRIMARY_TREO_CUTOFF"
     return None
 
@@ -106,13 +109,29 @@ def _native_cell_issue(measurement: Measurement) -> tuple[str, str] | None:
     return None
 
 
-def _native_bundle_issue(measurements: tuple[Measurement, ...], full: bool) -> tuple[str, str] | None:
+def _same_linked_report(measurements):
+    from .observations import digest
+    from .resource_statement_binding import RULE
+
+    links = [json.loads(item.raw.original_payload).get("native_table_binding", {}).get("linked_statement")
+             for item in measurements]
+    proof = links[0]
+    if not isinstance(proof, dict) or proof.get("rule") != RULE or any(link != proof for link in links):
+        return False
+    if proof.get("link_sha256") != digest({key: value for key, value in proof.items() if key != "link_sha256"}):
+        return False
+    exact_scope = {(item.raw.project_id, item.raw.scope_id, item.raw.statement_id, item.raw.effective_date)
+                   for item in measurements}
+    return len(exact_scope) == 1 and all(item.raw.source_sha == proof.get("source_sha256") for item in measurements)
+
+
+def _native_bundle_issue(measurements: tuple[Measurement, ...], full: bool, *, r1_v2=False) -> tuple[str, str] | None:
     needed = _CENSUS_FIELDS | {"contained_treo_kt"} if full else _CENSUS_FIELDS
     if len(measurements) != len(needed) or {cell.raw.variable for cell in measurements} != needed:
         return "REJECTED", "EXACT_REPORTED_RESOURCE_BUNDLE_REQUIRED" if full else "EXACT_ORE_AND_GRADE_PAIR_REQUIRED"
     anchors = {(cell.anchor.page, cell.anchor.table, cell.anchor.row) for cell in measurements}
-    if (len(anchors) != 1 or not all(next(iter(anchors)))
-            or len({cell.anchor.column for cell in measurements}) != len(needed)):
+    if (not all(all(anchor) for anchor in anchors) or len({cell.anchor.column for cell in measurements}) != len(needed)
+            or (len(anchors) != 1 and not (full and r1_v2 and _same_linked_report(measurements)))):
         return "EVIDENCE_INSUFFICIENT", "EXACT_SAME_ROW_AND_DISTINCT_FIELDS_REQUIRED"
     for cell in measurements:
         if issue := _native_cell_issue(cell):
@@ -138,17 +157,17 @@ def _reported_bundle_verdict(statement: ResourceStatement) -> tuple[str, str]:
     return "ADMISSIBLE", "COMPLETE_DIRECT_REPORTED_RESOURCE_BUNDLE"
 
 
-def native_resource_verdict(item: BoundStatement) -> tuple[str, str]:
+def native_resource_verdict(item: BoundStatement, *, r1_v2=False) -> tuple[str, str]:
     if item.research_use not in _NATIVE_FORMAL_USES:
         return "CANDIDATE_ONLY", "NO_AUTHORIZED_NATIVE_RESOURCE_USE"
     if any(cell.validation.outcome == "SCIENTIFIC_CONFLICT" for cell in item.measurements):
         return "SCIENTIFIC_CONFLICT", "CONFLICTING_NATIVE_MEASUREMENT"
     if item.decision.status != "ELIGIBLE":
         return item.decision.status, item.decision.reason
-    if issue := _statement_issue(item.statement):
+    if issue := _statement_issue(item.statement, r1_v2=r1_v2):
         return issue
     full = item.research_use == MCDA_RESOURCE_USE
-    if issue := _native_bundle_issue(item.measurements, full):
+    if issue := _native_bundle_issue(item.measurements, full, r1_v2=r1_v2):
         return issue
     if full:
         return _reported_bundle_verdict(item.statement)
@@ -177,7 +196,7 @@ class SelectionProposal:
         return CENSUS_RESOURCE_RULE if observation_id in self.scoped_ids else RESOURCE_RULE
 
 
-def _native_decisions(statements: list[BoundStatement], covered_projects: set[str]) -> list[NativeAdmission]:
+def _native_decisions(statements: list[BoundStatement], covered_projects: set[str], *, r1_v2=False) -> list[NativeAdmission]:
     native = [item for item in statements if item.research_use is not None]
     requested = defaultdict(list)
     for item in native:
@@ -186,7 +205,7 @@ def _native_decisions(statements: list[BoundStatement], covered_projects: set[st
     decisions = []
     for item in native:
         project_id = item.project.entity_id
-        verdict, reason = native_resource_verdict(item)
+        verdict, reason = native_resource_verdict(item, r1_v2=r1_v2)
         if verdict == "ADMISSIBLE":
             if project_id in covered_projects:
                 verdict, reason = "REJECTED", "EXISTING_RESEARCH_STATEMENT_PRESERVED"
@@ -198,11 +217,11 @@ def _native_decisions(statements: list[BoundStatement], covered_projects: set[st
     return decisions
 
 
-def propose_selections(statements: list[BoundStatement]) -> SelectionProposal:
+def propose_selections(statements: list[BoundStatement], *, r1_v2=False) -> SelectionProposal:
     legacy = [item for item in statements if item.research_use is None]
     selection, reasons = select_reported_resources(legacy)
     legacy_primary = {item.project.entity_id for item in legacy if item.statement.primary}
-    admissions = _native_decisions(statements, legacy_primary | selection.keys())
+    admissions = _native_decisions(statements, legacy_primary | selection.keys(), r1_v2=r1_v2)
     scoped_ids = set()
     for decision in admissions:
         if decision.verdict != "SELECTED":

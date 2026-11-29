@@ -32,7 +32,8 @@ _METADATA_METHODS = {
     "bounded_metadata_summary",
 }
 _ATTRIBUTE_METHODS = {"reviewed_geological_classification", "approved_completed_stage"}
-METADATA_ORIGINS = {"IDENTITY", "REGISTRY_SNAPSHOT", "REGISTRY_MAPPING", "SOURCE_EVIDENCE", "METADATA_SUMMARY"}
+METADATA_ORIGINS = {"IDENTITY", "REGISTRY_SNAPSHOT", "REGISTRY_MAPPING", "SOURCE_EVIDENCE", "METADATA_SUMMARY",
+                    "GOVERNMENT_SITE_POINT"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,9 +57,16 @@ class CensusMetadata:
     cells: dict[tuple[str, str], dict]
     source_reasons: dict[str, str]
     attribute_receipt: dict | None = None
+    geography_receipt: dict | None = None
+
+    @property
+    def issuer_current_enabled(self) -> bool:
+        return self.attribute_receipt is not None and "issuer_current_attributes" in self.attribute_receipt
 
     def can_project(self, definition: dict) -> bool:
-        return metadata_projection(definition, include_attributes=self.attribute_receipt is not None)
+        return metadata_projection(definition, include_attributes=self.attribute_receipt is not None,
+                                   include_geography=self.geography_receipt is not None,
+                                   include_issuer_status=self.issuer_current_enabled)
 
 
 def load_projection_policy(columns: tuple[str, ...] | list[str]) -> CensusProjectionPolicy:
@@ -128,9 +136,12 @@ def _registry_metadata(project, policy, registry_sha, snapshot_cutoff) -> dict[s
     return cells
 
 
-def metadata_projection(definition: dict, *, include_attributes: bool = False) -> bool:
+def metadata_projection(definition: dict, *, include_attributes: bool = False, include_geography: bool = False,
+                        include_issuer_status: bool = False) -> bool:
     method = definition["projection_method"]
-    return method in _METADATA_METHODS or (include_attributes and method in _ATTRIBUTE_METHODS)
+    return (method in _METADATA_METHODS or (include_attributes and method in _ATTRIBUTE_METHODS)
+            or (include_issuer_status and method == "listing_status_review")
+            or (include_geography and method == "verified_site_point"))
 
 
 def _source_metadata(manifest, manifest_sha, source_receipt) -> tuple[dict[str, dict], dict[str, str]]:
@@ -234,10 +245,25 @@ def prepare_census_metadata(
         )
         for (project_id, column_id), value in attributes.items():
             key = project_id, headings[column_id]
-            if key in cells:
+            if key in cells and not (getattr(settings, "issuer_status_path", None) and column_id in {"asx_code", "developer"}
+                                     and cells[key]["value_origin"] == "REGISTRY_SNAPSHOT"):
                 raise ContractViolation("Text attribute would overwrite an existing display cell")
             cells[key] = value
-    return CensusMetadata(policy, settings.sha256, registry.sha256, cells, reasons, attribute_receipt)
+    geography_receipt = None
+    if settings.government_geography_path:
+        from .official_geography import government_point_cells, review_government_dataset_points
+
+        if source_manifest is None or source_manifest_sha256 is None or attribute_assets is None or release_id is None:
+            raise ContractViolation("Official Census points require a released source manifest and readable CAS")
+        geography_receipt = review_government_dataset_points(
+            settings.government_geography_path, source_manifest, source_manifest_sha256, attribute_assets, registry, release_id,
+        )
+        for (project_id, column_id), value in government_point_cells(geography_receipt).items():
+            key = project_id, headings[column_id]
+            if key in cells:
+                raise ContractViolation("An official point would overwrite an existing Census cell")
+            cells[key] = value
+    return CensusMetadata(policy, settings.sha256, registry.sha256, cells, reasons, attribute_receipt, geography_receipt)
 
 
 def _coverage(present: int, denominator: int) -> dict:
@@ -247,12 +273,14 @@ def _coverage(present: int, denominator: int) -> dict:
     }
 
 
-def coverage_report(cells: list[dict], policy: CensusProjectionPolicy, *, include_attributes: bool = False) -> dict:
+def coverage_report(cells: list[dict], policy: CensusProjectionPolicy, *, include_attributes: bool = False,
+                    include_geography: bool = False, include_issuer_status: bool = False) -> dict:
     present = [cell for cell in cells if cell["value_state"] == "PRESENT"]
     direct = [cell for cell in present if cell["evidence_state"] == "FORMAL_DIRECT"]
     derived = [cell for cell in present if cell["evidence_state"] == "FORMAL_DERIVED"]
     supported = {column["display_name"] for column in policy.rows
-                 if metadata_projection(column, include_attributes=include_attributes)}
+                 if metadata_projection(column, include_attributes=include_attributes, include_geography=include_geography,
+                                        include_issuer_status=include_issuer_status)}
     metadata = [cell for cell in present if cell["value_origin"] in METADATA_ORIGINS]
     states = defaultdict(Counter)
     reasons = defaultdict(Counter)

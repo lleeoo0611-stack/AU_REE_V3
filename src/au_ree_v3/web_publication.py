@@ -46,10 +46,24 @@ _STATES = ("PRESENT", "UNKNOWN", "NOT_APPLICABLE")
 _COMPOSITION = {*OXIDE_VARIABLES.values(), "mreo_ppm"}
 _COORDINATES = ("經度", "緯度")
 _POINT_ROLES = {"VERIFIED_MINE_POINT", "VERIFIED_DEPOSIT_POINT"}
+_GOVERNMENT_POINT_ROLES = {"OFFICIAL_MINE_POINT", "OFFICIAL_DEPOSIT_POINT"}
+_ATTRIBUTE_KIND = {
+    "deposit_type": "DEPOSIT_TYPE", "deposit_type_code": "DEPOSIT_TYPE",
+    "development_stage": "DEVELOPMENT_STAGE", "development_stage_code": "DEVELOPMENT_STAGE",
+    "development_stage_category": "DEVELOPMENT_STAGE",
+    "asx_code": "ASX_CODE", "unlisted_company": "UNLISTED_COMPANY", "developer": "DEVELOPER",
+}
 _URL_HEADING = "資料來源URL"
 _RESOURCE_REFERENCE_HEADING = "有TREO資源估計"
 _RESOURCE_MEASUREMENT_HEADINGS = {"礦石蘊藏量_Mt", "TREO品位_pct", "總TREO蘊藏量_kt"}
 _URL_QUERY_KEYS = {"announcementid", "asxcode", "documentid", "file", "headlineid", "id", "inline", "page", "pdf", "v", "version"}
+_PUBLIC_SOURCE_QUERY_EXCEPTIONS = {("www.igo.com.au", "platform", "ListPage")}
+_GOVERNMENT_POINT_QUERIES = {
+    ("services.ga.gov.au", "/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7/query"):
+        ("GA_CRITICAL_DEPOSITS", "4283", re.compile(r"objectid IN \([0-9]{1,10}(?:,[0-9]{1,10}){0,99}\)")),
+    ("services.slip.wa.gov.au", "/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query"):
+        ("WA_MINEDEX", "7844", re.compile(r"site_code IN \('S[0-9]{7}'(?:,'S[0-9]{7}'){0,99}\)")),
+}
 _INTERNAL_PATH = re.compile(r"(?:file://|(?:^|[\s'\"])(?:/(?:tmp|workspace|home|root|mnt)/|[A-Za-z]:[\\/]))", re.I)
 _CREDENTIAL = re.compile(r"(?i)(?:bearer\s+[A-Za-z0-9._~+/=-]+|(?:api[_-]?key|secret|password|token)\s*[:=]\s*\S+)")
 _EVIDENCE_FIELDS = {
@@ -67,12 +81,20 @@ _METADATA_FIELDS = {
     "snapshot_cutoff", "source_capture_sha256", "source_manifest_sha256", "source_sha256",
     "temporal_status", "temporal_decision_id", "geometry_role",
     "attribute_kind", "attribute_role", "policy_sha256", "publication_date", "event_date_token",
-    "precision_review",
+    "precision_review", "resource_confidence", "cutoff_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit",
+    "r1_resource_selection_policy_sha256", "dataset", "dataset_version_date", "native_id", "native_crs", "crs",
+    "version_reference_sha256",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
     "effective_date", "material_basis", "quantity", "reported_chemical_label", "reporting_standard",
-    "scope_id", "source_sha256", "statement_id",
+    "scope_id", "source_sha256", "statement_id", "resource_confidence", "cutoff_basis",
+}
+_R1_FILTERS = {
+    "all_eligible": (),
+    "exclude_inferred_only": (("resource_confidence", "INFERRED_ONLY"),),
+    "exclude_treo_excl_ceo2": (("cutoff_basis", "TREO_EXCL_CEO2"),),
+    "exclude_both": (("resource_confidence", "INFERRED_ONLY"), ("cutoff_basis", "TREO_EXCL_CEO2")),
 }
 _PRECISION_FIELDS = {"decimal_places", "raw_value", "raw_unit", "unit", "mode", "token", "rounding_half_width", "lower", "upper"}
 
@@ -120,6 +142,25 @@ def _safe_text(value):
     return isinstance(value, str) and not _INTERNAL_PATH.search(value) and not _CREDENTIAL.search(value)
 
 
+def _government_point_query(parsed, query):
+    dataset, crs, native_ids = _GOVERNMENT_POINT_QUERIES[parsed.hostname, parsed.path]
+    values = dict(query)
+    if (parsed.scheme == "https" and parsed.port in (None, 443) and not parsed.fragment and len(query) == len(values) == 5
+            and values == {"f": "json", "where": values.get("where"), "outfields": "*",
+                           "outsr": crs, "returngeometry": "true"}
+            and native_ids.fullmatch(values["where"])):
+        return dataset
+    return None
+
+
+def _public_query(parsed):
+    query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
+    if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
+        return _government_point_query(parsed, query) is not None
+    return all(_safe_text(value) and (key in _URL_QUERY_KEYS
+               or (parsed.hostname, key, value) in _PUBLIC_SOURCE_QUERY_EXCEPTIONS) for key, value in query)
+
+
 def _public_url(value) -> bool:
     if not _safe_text(value) or not value or any(ord(character) < 33 for character in value) or "\\" in value:
         return False
@@ -129,8 +170,7 @@ def _public_url(value) -> bool:
         if (parsed.scheme not in {"http", "https"} or not host or "." not in host or parsed.username is not None
                 or parsed.password is not None or (parsed.port is not None and parsed.port not in {80, 443})
                 or host.lower().endswith((".local", ".localhost", ".internal", ".example", ".test", ".invalid"))
-                or any(key.lower() not in _URL_QUERY_KEYS or not _safe_text(text)
-                       for key, text in parse_qsl(parsed.query, keep_blank_values=True))):
+                or not _public_query(parsed)):
             return False
         try:
             return ipaddress.ip_address(host).is_global
@@ -185,7 +225,7 @@ def _csv(payload: bytes):
 
 
 def _evidence(row: dict) -> dict:
-    if row.get("evidence_state") == "VALIDATED_DESCRIPTIVE":
+    if row.get("evidence_state") == "VALIDATED_DESCRIPTIVE" and row.get("value_origin") != "GOVERNMENT_SITE_POINT":
         from .project_attributes import validate_attribute_cell
 
         validate_attribute_cell(row)
@@ -204,6 +244,8 @@ def _evidence(row: dict) -> dict:
     metadata = _json_field(row, "metadata_evidence")
     if isinstance(metadata, dict) and (public := _scalar_fields(metadata, _METADATA_FIELDS)):
         evidence["metadata"] = public
+    if origin == "GOVERNMENT_SITE_POINT" and isinstance(metadata, dict):
+        evidence["crs"] = metadata["crs"]
     if origin == "FORMAL_DERIVED" and isinstance(metadata, dict):
         evidence.update(_scalar_fields(metadata, {"derived_value_id", "assessment_id", "formula", "formula_registry_sha256"}))
     for field in ("input_observation_ids", "temporal_evidence_ids"):
@@ -289,9 +331,9 @@ def _composition_view(payload, evidence, project_ids, decision_inputs, science):
     native = {(statement["project_id"], item["observation_id"], item["source_sha256"]): item
               for statement in science.get("resource_statements", ()) for item in statement["observations"]
               if (statement["project_id"], item["observation_id"]) in cited}
-    from .component_derivations import COLUMNS as COMPONENT_COLUMNS
+    from .census_derivations import FORMULA_INPUT_CHEMISTRY
 
-    component_inputs = {column.removesuffix("_kt") + "_ppm" for column in COMPONENT_COLUMNS if column != "ndpr_kt"}
+    component_inputs = {key for key in FORMULA_INPUT_CHEMISTRY if key.endswith("_ppm") or key == "grade_ex_ceo2"}
     output = defaultdict(list)
     for line in payload.splitlines():
         row = _read_json(line)
@@ -347,6 +389,16 @@ def _finite(value):
     return type(value) in {float, int} and math.isfinite(value)
 
 
+def _mcda_panel(panel_id, panel, result):
+    return {
+        "id": panel_id,
+        "criterion_codes": panel["criterion_codes"],
+        "scenario_weights": panel["scenario_weights"],
+        "eligible_projects": result.get("eligible_projects", panel["eligible_projects"]),
+        **{key: result[key] for key in ("status", "eligible_count", "minimum_cohort", "point_rankings", "leave_one_out")},
+    }
+
+
 def _mcda_view(inputs, results, decision_receipt, project_ids):
     if (set(inputs["criteria_by_project"]) != set(project_ids)
             or set(inputs["panels"]) != set(results["panels"])
@@ -371,22 +423,34 @@ def _mcda_view(inputs, results, decision_receipt, project_ids):
     for panel_id in sorted(inputs["panels"]):
         panel = inputs["panels"][panel_id]
         result = results["panels"][panel_id]
-        safe_panel = {
-            "id": panel_id,
-            **{key: panel[key] for key in ("criterion_codes", "eligible_projects", "scenario_weights")},
-            **{key: result[key] for key in ("status", "eligible_count", "minimum_cohort", "point_rankings", "leave_one_out")},
-        }
+        safe_panel = _mcda_panel(panel_id, panel, result)
         if any(safe_panel[field] != decision_receipt["panels"][panel_id][field]
                for field in ("status", "eligible_count", "minimum_cohort")):
             raise WebPublicationError("Decision panel evidence differs from its verified receipt")
         _check_panel(safe_panel, set(project_ids), criterion_codes)
         panels.append(safe_panel)
-    return {
+    output = {
         "policy_sha256": decision_receipt["policy_sha256"], "policy_version": decision_receipt["policy_version"],
         "status": decision_receipt["status"], "method": results["point_method_version"],
         "sensitivity_method": results["deterministic_sensitivity_version"],
         "criterion_definitions": definitions, "panels": panels, "project_criteria": criteria,
     }
+    if "r1_admission" in policy:
+        from .fresh_decision import r1_comparison_summary, r1_policy_comparison
+
+        comparison = r1_policy_comparison(inputs["criteria_by_project"], policy)
+        if (comparison != results.get("r1_policy_comparison")
+                or r1_comparison_summary(comparison) != decision_receipt.get("r1_policy_comparison")):
+            raise WebPublicationError("R1 comparison differs from the archived inputs and verification receipt")
+        output["r1_policy_comparison"] = {
+            variant: {
+                "r1_comparable_projects": group["r1_comparable_projects"],
+                "panels": [_mcda_panel(panel_id, inputs["panels"][panel_id], result)
+                           for panel_id, result in sorted(group["panels"].items())],
+            }
+            for variant, group in comparison.items()
+        }
+    return output
 
 
 def _check_panel(panel, project_ids, criterion_codes):
@@ -439,9 +503,11 @@ def _check_panel(panel, project_ids, criterion_codes):
             raise WebPublicationError("MCDA sensitivity differs from the eligible cohort")
 
 
-def _point(longitude, latitude, left, right):
+def _point(longitude, latitude, left, right, *, government=False):
     shared = ("source_sha256", "geometry_role", "temporal_decision_id", "locator", "scope_id", "crs")
-    if (left.get("geometry_role") not in _POINT_ROLES or left.get("temporal_status") != "ELIGIBLE"
+    roles = _GOVERNMENT_POINT_ROLES if government else _POINT_ROLES
+    if (left.get("geometry_role") not in roles or left.get("temporal_status") != "ELIGIBLE"
+            or (government and any(side.get("evidence_state") != "VALIDATED_DESCRIPTIVE" for side in (left, right)))
             or left.get("crs") not in {"EPSG:4326", "OGC:CRS84"}
             or right.get("temporal_status") != "ELIGIBLE"
             or not _sha(left.get("source_sha256")) or not _sha(left.get("temporal_decision_id"))
@@ -464,10 +530,13 @@ def _gis_view(columns, projects, evidence):
             lon, lat = [project["cells"][index] for index in ordinals]
             if lon["state"] != "PRESENT" or lat["state"] != "PRESENT":
                 continue
-            if lon["origin"] not in {"FORMAL_DIRECT", "FORMAL_SELECTION"} or lat["origin"] != lon["origin"]:
+            if lon["origin"] not in {"FORMAL_DIRECT", "FORMAL_SELECTION", "GOVERNMENT_SITE_POINT"} or lat["origin"] != lon["origin"]:
                 raise WebPublicationError("Present GIS coordinates are not governed site observations")
             left, right = (evidence[cell["lineage_id"]] for cell in (lon, lat))
-            coordinates = _point(lon["value"], lat["value"], left, right)
+            government = lon["origin"] == "GOVERNMENT_SITE_POINT"
+            if government and left.get("metadata") != right.get("metadata"):
+                raise WebPublicationError("Government site coordinates disagree on edition or feature")
+            coordinates = _point(lon["value"], lat["value"], left, right, government=government)
             features.append({
                 "type": "Feature", "id": project["id"],
                 "geometry": {"type": "Point", "coordinates": coordinates},
@@ -752,6 +821,30 @@ def _allowed_public_evidence(row):
         raise WebPublicationError("Public evidence contains prohibited metadata or has no reason")
 
 
+def _check_geography_evidence(entry, heading, manifest):
+    from .contracts.temporal import _date_bounds
+
+    proof = entry.get("metadata", {})
+    version = proof.get("dataset_version_date", "")
+    source_url = entry.get("source_url")
+    endpoint = urlsplit(source_url) if _public_url(source_url) else None
+    source = _GOVERNMENT_POINT_QUERIES.get((endpoint.hostname, endpoint.path)) if endpoint else None
+    if (
+        heading not in _COORDINATES or entry.get("geometry_role") not in _GOVERNMENT_POINT_ROLES
+        or entry.get("temporal_status") != "ELIGIBLE" or entry.get("crs") != "EPSG:4326"
+        or not entry.get("locator") or entry.get("observation_id")
+        or any(not _sha(entry.get(key)) for key in (
+            "source_sha256", "anchor_id", "selection_id", "validation_id", "temporal_decision_id", "scope_id",
+        ))
+        or proof.get("evidence_type") != "GOVERNMENT_SITE_POINT" or proof.get("display_only") is not True
+        or not all(proof.get(key) for key in ("dataset", "native_id", "native_crs"))
+        or source is None or source[0] != proof.get("dataset")
+        or not _sha(proof.get("version_reference_sha256")) or not _sha(proof.get("source_capture_sha256"))
+        or _date_bounds(version)[1] > date.fromisoformat(manifest["cutoff"])
+    ):
+        raise WebPublicationError("Government point lacks a purpose-specific location and eligible exact edition")
+
+
 def _check_census(manifest, census, evidence, csv_payload):
     from .project_attributes import matches_public_attribute_role
 
@@ -796,10 +889,10 @@ def _check_census(manifest, census, evidence, csv_payload):
             _allowed_public_evidence(entry)
             if state == "PRESENT" and entry["evidence_state"] == "VALIDATED_DESCRIPTIVE":
                 descriptive = entry.get("metadata", {})
-                attribute = "DEPOSIT_TYPE" if heading in {"礦床型態代碼", "礦床型態"} else (
-                    "DEVELOPMENT_STAGE" if heading in {"開發階段代碼", "開發階段類別", "開發階段"} else None
-                )
-                if (attribute is None or cell["origin"] != "SOURCE_EVIDENCE" or entry.get("observation_id")
+                attribute = _ATTRIBUTE_KIND.get(column["column_id"])
+                if cell["origin"] == "GOVERNMENT_SITE_POINT":
+                    _check_geography_evidence(entry, heading, manifest)
+                elif (attribute is None or cell["origin"] != "SOURCE_EVIDENCE" or entry.get("observation_id")
                         or any(not _sha(entry.get(key)) for key in (
                             "source_sha256", "anchor_id", "selection_id", "validation_id", "temporal_decision_id",
                         )) or entry.get("temporal_status") != "ELIGIBLE" or not entry.get("locator")
@@ -856,6 +949,8 @@ def _check_census(manifest, census, evidence, csv_payload):
 def _check_derived_references(derived, direct):
     if not derived:
         return
+    from .census import COLUMNS as RESOURCE_COLUMNS
+    from .census_composition_formulas import BY_ID, COLUMNS as DERIVED_COLUMNS, valid_input_variables
     from .census_derivations import FORMULA_INPUT_CHEMISTRY, FORMULA_INPUT_COLUMNS, registered_projection_formula
 
     fields = ("source_sha256", "scope_id", "statement_id", "effective_date", "category", "temporal_decision_id")
@@ -863,17 +958,24 @@ def _check_derived_references(derived, direct):
         ids = _id_list(entry.get("input_observation_ids"))
         inputs = [direct.get((entry["project_id"], observation)) for observation in ids]
         headings = FORMULA_INPUT_COLUMNS.get(entry["column_id"], ())
-        formula, registry = registered_projection_formula(entry["column_id"], entry.get("formula_id"))
+        formula_id = entry.get("formula_id")
+        formula, registry = registered_projection_formula(entry["column_id"], formula_id)
+        input_columns = tuple(item["column_id"] for item in inputs if item is not None)
+        if formula_id in BY_ID:
+            variables = {column: variable for variable, column in RESOURCE_COLUMNS.items()}
+            output = next((variable for variable, column in DERIVED_COLUMNS.items() if column == entry["column_id"]), None)
+            matching_roles = valid_input_variables(formula_id, output, [variables.get(key, key) for key in input_columns])
+        else:
+            matching_roles = bool(headings) and input_columns == headings
         if (
-            not headings or entry["evidence_state"] != "FORMAL_DERIVED"
-            or len(set(ids)) != len(headings) or len(inputs) != len(headings) or not all(inputs)
+            not matching_roles or entry["evidence_state"] != "FORMAL_DERIVED"
+            or len(set(ids)) != len(inputs) or not all(inputs)
             or any(not _sha(entry.get(key)) for key in (
                 "formula_sha256", "formula_registry_sha256", "assessment_id", "derived_value_id",
                 "source_sha256", "temporal_decision_id",
             )) or formula is None or entry.get("formula") != formula["expression"]
             or entry.get("formula_sha256") != formula["sha256"]
             or entry.get("formula_registry_sha256") != registry or entry.get("raw_value")
-            or tuple(item["column_id"] for item in inputs) != headings
             or any(not entry.get(key) or item.get(key) != entry[key] for item in inputs for key in fields)
             or any(item.get("material_basis") != "WHOLE_ORE" or item.get("chemical_basis") != FORMULA_INPUT_CHEMISTRY[item["column_id"]] for item in inputs)
         ):
@@ -916,6 +1018,32 @@ def _check_evidence_references(references, direct):
             raise WebPublicationError("Census evidence reference lacks its linked original anchor")
 
 
+def _check_r1_comparisons(mcda, project_ids, codes):
+    comparison = mcda.get("r1_policy_comparison")
+    if comparison is None and mcda["policy_version"] != "fresh-decision-policy-v2":
+        return
+    if mcda["policy_version"] != "fresh-decision-policy-v2" or not isinstance(comparison, dict) or set(comparison) != set(_R1_FILTERS):
+        raise WebPublicationError("Versioned R1 comparison requires the four policy cohorts")
+    criteria = mcda["project_criteria"]
+    base_panels = {panel["id"]: panel for panel in mcda["panels"]}
+    for variant, flags in _R1_FILTERS.items():
+        group = comparison[variant]
+        eligible = sorted(project for project, cells in criteria.items() if cells["R1"]["state"] == "COMPARABLE"
+                          and not any((cells["R1"]["scientific_context"] or {}).get(key) == value for key, value in flags))
+        if (set(group) != {"r1_comparable_projects", "panels"} or group["r1_comparable_projects"] != eligible
+                or [panel["id"] for panel in group["panels"]] != sorted(base_panels)):
+            raise WebPublicationError("R1 scenario does not match its admitted Project set or panel definitions")
+        for panel in group["panels"]:
+            _check_panel(panel, project_ids, codes)
+            base = base_panels[panel["id"]]
+            expected = sorted(project for project in base["eligible_projects"]
+                              if "R1" not in base["criterion_codes"] or project in eligible)
+            if (panel["eligible_projects"] != expected
+                    or any(panel[key] != base[key] for key in ("criterion_codes", "scenario_weights", "minimum_cohort"))
+                    or (variant == "all_eligible" and panel != base)):
+                raise WebPublicationError("R1 scenario panel modifies fixed weights, criteria or membership")
+
+
 def _check_mcda(mcda, manifest, project_ids):
     criteria = mcda["project_criteria"]
     definitions = mcda["criterion_definitions"]
@@ -947,6 +1075,7 @@ def _check_mcda(mcda, manifest, project_ids):
         if any(criteria[project][code].get("state") != "COMPARABLE"
                for project in panel["eligible_projects"] for code in panel["criterion_codes"]):
             raise WebPublicationError("MCDA panel includes a Project with missing criteria")
+    _check_r1_comparisons(mcda, project_ids, codes)
 
 
 def _check_coverage(coverage, census, entries, mcda):
@@ -1038,7 +1167,8 @@ def _verify_web_release(directory, expected_release_id, expected_manifest_sha256
     known = (
         (census, {"columns", "projects", "selected_composition"}), (entries, {"entries"}),
         (mcda, {"policy_sha256", "policy_version", "status", "method", "sensitivity_method",
-                "criterion_definitions", "panels", "project_criteria"}),
+                "criterion_definitions", "panels", "project_criteria"}
+               | ({"r1_policy_comparison"} if mcda.get("policy_version") == "fresh-decision-policy-v2" else set())),
     )
     if any(set(doc) != fields | envelope for doc, fields in known):
         raise WebPublicationError("Unexpected public data document fields")

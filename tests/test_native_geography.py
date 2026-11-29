@@ -1,4 +1,6 @@
 from copy import deepcopy
+from datetime import datetime, timezone
+from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -11,9 +13,14 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
+from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import DocumentCache, DocumentError
 from au_ree_v3.native_geography import _nt_modat, _sarig_mindep, review_native_locations
-from au_ree_v3.official_geography import replay_historical_points
+from au_ree_v3.official_geography import (
+    _unique_government_point, _wgs84_point, government_edition_decision, government_point_cells,
+    replay_historical_points, review_government_dataset_points, validate_government_point_cell,
+)
+from au_ree_v3.registry import load_registry
 from au_ree_v3.sources import ContentStore, HttpResult, IntegrityError
 
 
@@ -27,6 +34,94 @@ def _sarig_page(*, longitude="140.1", latitude="-36.5", role="Deposit"):
 
 def _read_sarig(raw, identity="123"):
     return _sarig_mindep(raw, DocumentCache(), {"sha256": sha256(raw).hexdigest()}, identity)
+
+
+class GovernmentDatasetEditionTest(unittest.TestCase):
+    def decision(self, dataset, properties, metadata):
+        captured = TemporalEvidence("a" * 64, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-29", "catalog-capture", "c" * 64)
+        return government_edition_decision(dataset, properties, metadata, source_sha256="a" * 64,
+                                           version_reference_sha256="b" * 64, cutoff="2026-11-28",
+                                           capture_proof=captured, acquired_at="2026-11-28T17:00:00+00:00")
+
+    def test_ga_matches_per_feature_edition_and_agency_layer_date(self):
+        metadata = {"name": "MineralDeposit", "geometryType": "esriGeometryPoint",
+                    "description": "Locations, as at December 2025. https://pid.geoscience.gov.au/dataset/ga/150802"}
+        properties = {"source": "Australian Critical Minerals Map 2025, https://doi.org/10.26186/150802"}
+        row = self.decision("GA_CRITICAL_DEPOSITS", properties, metadata)
+        self.assertEqual((row["status"], row["dataset_version_date"]), ("PASS", "2025-12"))
+        self.assertEqual(row["temporal_decision"]["acquired_at"], "2026-11-28T17:00:00+00:00")
+        self.assertIn(row["publisher_evidence_id"], row["temporal_decision"]["matching_evidence_ids"])
+        properties["source"] = "Australian Critical Minerals Map, https://doi.org/10.26186/other-edition"
+        self.assertEqual(self.decision("GA_CRITICAL_DEPOSITS", properties, metadata)["reason"],
+                         "DATASET_VERSION_DATE_UNPROVEN")
+
+    def test_minedex_native_extract_uses_cutoff_and_verified_field_type(self):
+        metadata = {"name": "Minedex (DMIRS-001)", "geometryType": "esriGeometryPoint",
+                    "description": "a spatial extract from MINEDEX database",
+                    "fields": [{"name": "extract_da", "type": "esriFieldTypeDate"}]}
+        milliseconds = int(datetime(2026, 11, 28, tzinfo=timezone.utc).timestamp() * 1000)
+        self.assertEqual(self.decision("WA_MINEDEX", {"extract_da": milliseconds}, metadata)["status"], "PASS")
+        self.assertEqual(self.decision("WA_MINEDEX", {"extract_da": milliseconds + 86_400_000}, metadata)["reason"],
+                         "DATASET_VERSION_AFTER_CUTOFF")
+        self.assertEqual(self.decision("WA_MINEDEX", {"extract_da": milliseconds}, {**metadata, "fields": []})["reason"],
+                         "DATASET_VERSION_DATE_UNPROVEN")
+
+    def test_multiple_eligible_sites_remain_unselected(self):
+        first = {"eligible": True, "native_id": 1}
+        second = {"eligible": True, "native_id": 2}
+        self.assertEqual(_unique_government_point([first, second]), (None, "MULTIPLE_SITES"))
+        self.assertEqual(_unique_government_point([first]), (first, None))
+
+    @unittest.skipUnless(shutil.which("gdaltransform"), "GDAL is required for native coordinates")
+    def test_coordinate_precision_keeps_original_decimal_tokens_and_rejects_wrong_axes(self):
+        values = {"longitude": Decimal("143.356710"), "latitude": Decimal("-35.878700")}
+        same = {"coordinates": [143.35671, -35.8787]}
+        self.assertEqual(_wgs84_point(values, same, "EPSG:4283"), (list(map(str, values.values())), list(map(str, values.values()))))
+        with self.assertRaisesRegex(IntegrityError, "disagree"):
+            _wgs84_point(values, {"coordinates": [-35.8787, 143.35671]}, "EPSG:4283")
+
+    @unittest.skipUnless(os.getenv("AU_REE_GOVERNMENT_DATASET_ASSETS") and os.getenv("AU_REE_GOVERNMENT_DATASET_MANIFEST"),
+                         "requires frozen government point and issuer proof objects")
+    def test_real_fixed_project_coordinates_and_candidate_isolation(self):
+        config = Path("config/research_profiles/government_point_dataset_bindings_v1.json")
+        frozen = Path("docs/research/cohort_admission_replay_receipt_v1.json").read_bytes()
+        source = Path(os.environ["AU_REE_GOVERNMENT_DATASET_MANIFEST"]).read_bytes()
+        report = review_government_dataset_points(config, json.loads(source), sha256(source).hexdigest(),
+                                                  os.environ["AU_REE_GOVERNMENT_DATASET_ASSETS"],
+                                                  load_registry("config/research_profiles/project_registry_2026-11-28.json"),
+                                                  "reference-release")
+        expected = {(row["project_id"], row["column_id"]) for row in json.loads(frozen)["cells"]
+                    if row["column_id"] in {"latitude", "longitude"}}
+        self.assertEqual({(row["project_id"], row["column_id"]) for row in report["cells"]}, expected)
+        self.assertEqual(report["fixed_cohort_sha256"], sha256(frozen).hexdigest())
+        self.assertEqual((report["formal_census_cells"], report["formal_mcda_added"]), (18, 0))
+        self.assertTrue(all(row["checks"]["CUTOFF"]["status"] == "PASS" for rows in report["candidates"].values() for row in rows))
+        self.assertTrue(all(row["infrastructure_compatibility"]["status"] != "SITE_CANDIDATE"
+                            for rows in report["candidates"].values() for row in rows))
+        ga = report["selected"]["AU-447261eed0e81eae88bf"]
+        self.assertEqual(ga["dataset_version_date"], "2025-12")
+        self.assertEqual(ga["temporal_decision"]["earliest_proven_public_date"], "2026-03-02")
+        cells = government_point_cells(report)
+        for (project, column), row in cells.items():
+            validate_government_point_cell({**row, "project_id": project, "column_id": column})
+        row = cells["AU-d0ce731e1d8198ffaf58", "longitude"]
+        with self.assertRaisesRegex(ValueError, "governed government point"):
+            validate_government_point_cell({**row, "value": "120.0", "project_id": "AU-d0ce731e1d8198ffaf58", "column_id": "longitude"})
+        missing_metadata = json.loads(config.read_bytes())
+        missing_metadata["publisher_metadata"]["WA_MINEDEX"]["source_sha256"] = "0" * 64
+        with tempfile.TemporaryDirectory() as directory:
+            modified = Path(directory) / "scope.json"
+            modified.write_text(json.dumps(missing_metadata))
+            recheck = review_government_dataset_points(modified, json.loads(source), sha256(source).hexdigest(),
+                                                       os.environ["AU_REE_GOVERNMENT_DATASET_ASSETS"],
+                                                       load_registry("config/research_profiles/project_registry_2026-11-28.json"),
+                                                       "reference-release")
+        self.assertEqual(recheck["formal_census_cells"], 16)
+        checks = recheck["candidates"]["AU-d0ce731e1d8198ffaf58"][0]["checks"]
+        self.assertEqual(checks["CUTOFF"]["reason"], "DATASET_VERSION_DATE_UNPROVEN")
+        self.assertEqual(checks["ORIGINAL"]["status"], "PASS")
+        self.assertEqual(checks["SCOPE"]["status"], "PASS")
+        self.assertEqual(checks["CRS_PRECISION"]["status"], "PASS")
 
 
 class NativePointAdaptersTest(unittest.TestCase):

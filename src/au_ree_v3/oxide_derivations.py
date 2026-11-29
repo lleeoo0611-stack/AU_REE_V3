@@ -306,7 +306,8 @@ def validate_census_oxide_derivation(store: Store, release: ResearchRelease, rec
 def checked_census_oxide_derivations(store: Store, release: ResearchRelease) -> tuple[DerivedValue, ...]:
     """Revalidate formula, original evidence, release pin and exact raw FK links."""
     records = tuple(item for item in store.derivations_for_release(release.release_id)
-                    if item.assessment is not None and item.variable in {OXIDE_VARIABLE, *components.MEMBERS})
+                    if item.assessment is not None and item.transform_version in {OXIDE_POLICY_VERSION, components.POLICY}
+                    and item.variable in {OXIDE_VARIABLE, *components.MEMBERS})
     allowed_components = None
     for record in records:
         if record.variable == OXIDE_VARIABLE:

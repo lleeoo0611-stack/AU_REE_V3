@@ -14,7 +14,7 @@ from au_ree_v3.cohort_resource_review import replay_total_category
 from au_ree_v3.comparability import TOTAL_REO_15
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.resource_extraction import _chemical_species, native_resource_table, reported_table_cutoff
-from au_ree_v3.resource_selection import _statement_issue
+from au_ree_v3.resource_selection import _statement_issue, primary_treo_cutoff_issue, resource_category_issue
 from au_ree_v3.resource_table_binding import Span, reviewed_table_rows
 from au_ree_v3.sources import ContentStore
 
@@ -32,6 +32,15 @@ def _reviewed_grade_column():
 
 
 class ResourceComparisonMathTest(unittest.TestCase):
+    def test_new_resource_admission_keeps_cutoff_chemistry_distinct(self):
+        self.assertIsNotNone(resource_category_issue("INFERRED_ONLY"))
+        self.assertIsNone(resource_category_issue("INFERRED_ONLY", r1_v2=True))
+        self.assertIsNotNone(resource_category_issue("EXPLORATION_TARGET", r1_v2=True))
+        self.assertIsNotNone(primary_treo_cutoff_issue("TREO-CeO2", "ppm", "400"))
+        self.assertIsNone(primary_treo_cutoff_issue("TREO-CeO2", "ppm", "400", r1_v2=True))
+        for basis, unit, token in (("NdPr", "ppm", "430"), ("Nb2O5", "%", "0.25"), ("TREO-CeO2", "ppm", "0")):
+            self.assertIsNotNone(primary_treo_cutoff_issue(basis, unit, token, r1_v2=True))
+
     def test_total_category_requires_distinct_preceding_classes_within_own_table(self):
         first = "Table 1 Another Resource"
         caption = "Table 2 Test Mineral Resource"
@@ -165,6 +174,28 @@ _COHORT_INPUTS = (
 
 
 class ExactRecoveredResourceStatementTest(unittest.TestCase):
+    def test_cowalinya_exact_scope_native_values_and_distinct_cutoff(self):
+        environment = os.environ.get("AU_REE_COWALINYA_ASSETS")
+        if not environment:
+            self.skipTest("Exact Cowalinya original CAS is required")
+        binding = json.loads((PROFILES / "resource_bindings_v7.json").read_bytes())["bindings"][-1]
+        source = binding["source_sha256"]
+        document = DocumentCache().pdf(ContentStore(Path(environment)).read(source), source, 58)
+        statement, = native_resource_table(document.pages, binding, "2023-10-03")
+        self.assertEqual((statement.effective_date, statement.category, statement.cutoff, statement.cutoff_analyte),
+                         ("2023-09-30", "INFERRED_ONLY", "400.0", "TREO-CeO2"))
+        self.assertEqual([(cell.variable, cell.token, cell.raw_unit) for cell in statement.measurements],
+                         [("ore_mt", "158.9", "Mt"), ("grade", "870.3", "ppm"), ("contained_treo_kt", "138,290", "t")])
+        self.assertTrue(all(cell.chemical_basis == "TREO" for cell in statement.measurements))
+        self.assertIsNotNone(_statement_issue(statement))
+        self.assertIsNone(_statement_issue(statement, r1_v2=True))
+        for index, token in ((0, "138,290"), (15, "870.3"), (16, "12.4"), (57, "Tonnage was calculated")):
+            with self.subTest(page=index+1):
+                changed = list(document.pages)
+                changed[index] = changed[index].replace(token, "corrupted")
+                with self.assertRaises(DocumentError):
+                    native_resource_table(tuple(changed), binding, "2023-10-03")
+
     @unittest.skipUnless(os.environ.get("AU_REE_COHORT_REVIEW_ASSETS"), "original Tower report required")
     def test_tower_reports_its_numbered_modified_treo_cutoff(self):
         sha = "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"

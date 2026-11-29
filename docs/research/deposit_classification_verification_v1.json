@@ -1,0 +1,1010 @@
+{
+  "archived_method_comparison_zh": "當年 Census 現存代碼可先於後備規則，故歸零該欄重播釘選的 V2 後備函式，與移植詞表、判斷順序及兩層核准條件逐格比對。V3 以當前原件與同專案範圍判定採用用途。",
+  "baseline_cell_count": 27,
+  "baseline_funnel_sha256": "e42f2466941846a6d5512143199cc543fe59f0b8dc30d339e90b55b310fb4c4d",
+  "cases": [
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_CASE_SPECIFIC_ARCHIVED_HOST",
+      "archived_v2_code": "iac",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "feaf8bc0011eee1ee3c41b32b7d61feb9ffa817f5fbcd4ab73b1864630ebf839",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "edition_temporal_decision_id": "da2eacea1431fa132657008fbfe3721b2c925ae1bb7dd96a775e7526b3437905",
+      "original_anchors": [
+        {
+          "anchor_id": "f0952498be205c2c5a39f513513f570e6ef8574028ad938f017cba7cd65992b6",
+          "locator": "PDF page 7, native whitespace-folded characters 271-471",
+          "quote": "cal interpretation Rare earth element mineralisation at the Wudinna Project is associated with Tertiary palaeochannel systems developed over REE-enriched Hiltaba Suite granitic basement. At the Boland",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "546cd72bc881083217d9ea0c402d04515dbea6d72362bb9bfd876010d6b63baf",
+          "locator": "PDF page 7, native whitespace-folded characters 331-346",
+          "quote": "Wudinna Project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "project_name": "Wudinna Rare Earths Project",
+      "public_source_url": "https://hermes-cdn.investorhub.com/announcement-pdfs/lse/7804646.pdf?v=63960217384",
+      "same_conditions_legacy_rule_replay": {
+        "code": "iac",
+        "qualifier": "IONIC_NOT_CONFIRMED",
+        "rule": "RESEARCHER_RULE_CASE_SPECIFIC_ARCHIVED_HOST"
+      },
+      "scope": "Wudinna Project",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "CENSUS_DISPLAY_ONLY",
+      "archived_v2_cell_method": "USER_PROVIDED_TEMPLATE_MAPPING_FROM_礦床型態",
+      "archived_v2_code": "placer",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "edition_temporal_decision_id": "2cf32fdc03ef10d942c676c086bc23aa145d44eda01265718942fdd39538fd0d",
+      "original_anchors": [
+        {
+          "anchor_id": "13897ad62c7fa3d13fb3b477afcadcde77f93023a984a68c4620b6ea00e6f9af",
+          "locator": "PDF page 19, lines 12–13, column 1 onward, folded characters 0–158",
+          "quote": "The heavy mineral sands at the Nowie deposit are hosted within the offshore and near shore/marginal marine depositional paleo-environment of the Loxton Sands.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "fa20a2c7ce6042b01ae25b5d05ad598d84aeea88300b0f997f1d919fd434e8b9",
+          "locator": "PDF page 19, lines 12–13, column 1 onward, folded characters 31–44",
+          "quote": "Nowie deposit",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "fbb817a7b7913b5a62ae347e73bc46b9e731cce37260d9d076eb625085ec8fb2",
+          "locator": "PDF page 1, native whitespace-folded characters 117-132",
+          "quote": "24 January 2024",
+          "role": "DEPOSIT_METHOD_PUBLICATION_DATE"
+        }
+      ],
+      "project_id": "AU-176852ef1348ac10d154",
+      "project_name": "Nowie Rare Earths and Mineral Sands Project — VHM",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20240124/pdf/05zp8vjn8q8p9f.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Nowie deposit",
+      "source_role": "CONFIRMED_DEPOSIT_TYPE",
+      "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+      "v3_controlled_code": "HEAVY_MINERAL_SANDS",
+      "verdict": "VALIDATED"
+    },
+    {
+      "admitted_purpose": "CENSUS_DISPLAY_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC",
+      "archived_v2_code": "iac",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "cd95b475b90c316d2388ecfca6896103b9fd3dcdd25237a1d4953b60d28d7f25",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "edition_temporal_decision_id": "32eb1ba9970e4d995a9065f218e415d5f071624ec4d6364cb6861e00c335e9f8",
+      "original_anchors": [
+        {
+          "anchor_id": "188e38079ba0d25cbbcdeb2c1e0e449b941886e31bfebb326bcbdf538aa59dab",
+          "locator": "PDF page 1, lines 17–18, column 1 onward, folded characters 0–144",
+          "quote": "• The Maiden Aircore regional reconnaissance drilling program at Grass Patch identified high Grade Clay hosted rare earths in multiple locations",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "794d6888b7bbffb1e7765e2c701825959d70a054ba2f72c4ba5c10ab4f0f7f2d",
+          "locator": "PDF page 1, lines 17–18, column 1 onward, folded characters 65–76",
+          "quote": "Grass Patch",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "acef9aa7a171c412287b61109b7531caecea50d5bb32c5d2dbbe7bb486a85160",
+          "locator": "PDF page 1, lines 17–18, column 1 onward, folded characters 99–110",
+          "quote": "Clay hosted",
+          "role": "DEPOSIT_METHOD_LEGACY_WORDING"
+        },
+        {
+          "anchor_id": "12146735699ac195cb4fe6f428f620c4e4030d04e98e37a5b56b0f574b6ff461",
+          "locator": "PDF page 1, native whitespace-folded characters 0-30",
+          "quote": "ASX Announcement 27 April 2023",
+          "role": "DEPOSIT_METHOD_PUBLICATION_DATE"
+        }
+      ],
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "project_name": "Grass Patch REE Project — OD6 tenements",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20230427/pdf/45p123qfz1mgyn.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "iac",
+        "qualifier": "IONIC_NOT_CONFIRMED",
+        "rule": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC"
+      },
+      "scope": "Grass Patch",
+      "source_role": "CLAY_HOST_IONIC_NOT_CONFIRMED",
+      "source_sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb",
+      "v3_controlled_code": "iac",
+      "verdict": "VALIDATED"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "68d03e2f3184985699db284c34282ffcfc0accb11ce55c2c8d7cf089a52ec437",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "ce81bea9b82c16225aa1d7393039cc9215a13da5dc080976c2fce479908e5254",
+      "original_anchors": [
+        {
+          "anchor_id": "84ae8a98dd7411932646a0c74fb7d9a4a962db0bf8267a14643bb5c52550e2aa",
+          "locator": "PDF page 13, native whitespace-folded characters 645-853",
+          "quote": "The REE deposit type originally postulated for the Duke project is the unconformity-type exemplified by the Browns Range deposits. Recent results demonstrate potential for an ion adsorption clay type deposit.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "83b7e4594f814c7d7c8879a7303086a7e88623f5fb3b2c1e9fc8d57766f9c4ee",
+          "locator": "PDF page 13, native whitespace-folded characters 688-708",
+          "quote": "for the Duke project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "project_name": "Duke Rare Earth Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20231113/pdf/05x7tyw3tbq7b3.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "for the Duke project",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "5a0615b7e815aa8ef817f71c2d2e333109612ba8e5b08463d8d6e28ab5c3b201",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "96d8b0c7b590af68db0e46afd8a28f1e509291bfc7e5103b8dd0bb545961bc0f",
+      "original_anchors": [
+        {
+          "anchor_id": "e47c790f67e4716ad69ca4b96978d57ed014eab38584f0236955afd1bc7ab196",
+          "locator": "PDF page 50, native whitespace-folded characters 646-793",
+          "quote": "Lake Campion is focused on exploring hypersaline groundwaters, regolith and freshwater. These a conceptual paleochannel-related regolith-hosted REE",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "d1e3df4108738f8f493f9191b0532bffa1467da94bd0a487e3886f7c2594cbfc",
+          "locator": "PDF page 50, native whitespace-folded characters 646-669",
+          "quote": "Lake Campion is focused",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-2af694147ae21c393820",
+      "project_name": "Lake Campion REE Exploration Project — IGO",
+      "public_source_url": "https://www.igo.com.au/site/pdf/861fc73d-91d3-4eb3-8f3b-c6da2b4ad8eb/FY24-Exploration-Results-Update.pdf?Platform=ListPage",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Lake Campion is focused",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC",
+      "archived_v2_code": "iac",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "edition_temporal_decision_id": "4c92a9e9f90cb502195107c0590c8f5265f04043382c33784a6b94be70dde173",
+      "original_anchors": [
+        {
+          "anchor_id": "04f805eb50b77a8a8256d91e637a961d5e36fad446fd84e42823b3d885ad552a",
+          "locator": "PDF page 7, native whitespace-folded characters 1479-1679",
+          "quote": "d gallium mineralisation are similarly developed within the same weathered clay-hosted profile, reinforcing the consistent polymetallic nature of mineralisation across both blocks. Block 2 Defined Inf",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "81f7e1de104828767341aadb3d8982aeb6d5c4188de15ec0e2eefe8e1373f4f6",
+          "locator": "PDF page 7, native whitespace-folded characters 1640-1658",
+          "quote": "across both blocks",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "project_name": "Mount Ridley — Blocks 1 and 2 resource scope",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20260324/pdf/06xr6340xhqhn0.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "iac",
+        "qualifier": "IONIC_NOT_CONFIRMED",
+        "rule": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC"
+      },
+      "scope": "across both blocks",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_PEGMATITE_TO_HARD",
+      "archived_v2_code": "hard",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "30ca7df82ff779b87b61f84864745300d9d174c634edd1985962a808c80c8d43",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "7c9431b2a06f878a71fe2bd1d3781534a69cf689328716429799927e336442dc",
+      "original_anchors": [
+        {
+          "anchor_id": "2024b8b4db0811d27681057b3e0bdfa978c26480b27c7af20fcbe34d9489565f",
+          "locator": "PDF page 3, native whitespace-folded characters 640-850",
+          "quote": "Whilst there were at least three pegmatites already known within the Project, mapping and sampling from this program, as well as during the due diligence period, has identified at least another five pegmatites.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "41b53f72309e93e0dbf49ce51ecdbe8c3f0c7e61f5431365dca709a513176057",
+          "locator": "PDF page 1, native whitespace-folded characters 126-157",
+          "quote": "Mukinbudin REE Project acquired",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-3eaa906d8230334ef698",
+      "project_name": "Mukinbudin REE Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20230131/pdf/45l4p4vtpj7qtj.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "hard",
+        "qualifier": "",
+        "rule": "RESEARCHER_RULE_PEGMATITE_TO_HARD"
+      },
+      "scope": "Mukinbudin REE Project acquired",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "60013b7e72a45b1d0ae746e3424784e5aa3c01f677fb65fe4d73edf550969f7c",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_PEGMATITE_TO_HARD",
+      "archived_v2_code": "hard",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "cac7b485ef78c45bd44236b9fc7b84162fe50d729058e163ffa070b9b21f533e",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "83ec0fc141d76db9630fa1419be4c39d2d1a3f8888f909e5d1c933b2ea595103",
+      "original_anchors": [
+        {
+          "anchor_id": "a6ed7388c49708f9da8c89bdb266413c8a80dafd55f094a09e6b28f124a16667",
+          "locator": "PDF page 2, native whitespace-folded characters 71-206",
+          "quote": "sampling and other exploration activities, to identify the true extent of the pegmatites and any associated Lithium/REE mineralisation.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "aac98324ae6f9e7014ad4900d928f63496d6e485afae6f3a91a96b73bf21a9e7",
+          "locator": "PDF page 1, native whitespace-folded characters 26-81",
+          "quote": "GDM adds potential for Lithium, REE at its Cape Project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-41ee0148c804293cfc39",
+      "project_name": "New Goldfield Li–REE Exploration Project — Cape",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20240321/pdf/061qm87971z2zx.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "hard",
+        "qualifier": "",
+        "rule": "RESEARCHER_RULE_PEGMATITE_TO_HARD"
+      },
+      "scope": "GDM adds potential for Lithium, REE at its Cape Project",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "capture_sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "85dd820462a7022240653b86bd5d6344af8b1c912a8fd0b700748b571de5a438",
+      "original_anchors": [
+        {
+          "anchor_id": "986e5a7759955965f7084bad6e63cefdffc4d401c79ef3bc6c4fb2632120a43d",
+          "locator": "PDF page 3, native whitespace-folded characters 538-806",
+          "quote": "The relinquished portion of EL33006 is prospective for base metals, rare earth elements (REEs), uranium, and polymetallic deposits. Multiple deposit styles were considered, including sediment-hosted uranium, palaeochannel-related uranium, felsic intrusion-related REEs",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "1111e79861002a15e6f6b39007668cf0ac436dfff13d9f31cdffb090f2b170ed",
+          "locator": "PDF page 3, native whitespace-folded characters 538-573",
+          "quote": "The relinquished portion of EL33006",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-430f216ca620b69af5f9",
+      "project_name": "Charley Creek South-East Project — historical URO EL33006 exploration",
+      "public_source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/081c4a79-20e1-475e-9c5a-53105d57aed9/content",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "The relinquished portion of EL33006",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "CENSUS_DISPLAY_ONLY",
+      "archived_v2_cell_method": "USER_PROVIDED_TEMPLATE_MAPPING_FROM_礦床型態",
+      "archived_v2_code": "placer",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "edition_temporal_decision_id": "ea4d77cede9d6edc4feb4342ed77696310273c69215d34d169d96e23eaa280ab",
+      "original_anchors": [
+        {
+          "anchor_id": "80522a89477d22b86314656e17aa6b53824d74dee96da40b62651d385feaa524",
+          "locator": "PDF page 4, lines 37–38, column 1 onward, folded characters 0–124",
+          "quote": "Goschen Central is a heavy mineral sand and rare earth element project located in the Murray Basin of northwestern Victoria.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "7e93807ebdf409ab121f5d54aa09d1cb7ea43e006c854aaf0b6c30a1f512b142",
+          "locator": "PDF page 4, lines 37–37, column 1 onward, folded characters 0–15",
+          "quote": "Goschen Central",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "e5f68a561b4c7f9496e542cb051a48c14b8db814c21d79a349b4032ace08e75f",
+          "locator": "PDF page 4, native whitespace-folded characters 1901-2046",
+          "quote": "The Goschen Central Project includes fine-grained sheet-style HMS mineralisation, interpreted to have been deposited in an off-shore environment.",
+          "role": "DEPOSIT_METHOD_ORIGINAL_CONTEXT"
+        },
+        {
+          "anchor_id": "4fcabf033f9f008150574d77ccec4599249c001d744031479cc3d4137d79b736",
+          "locator": "PDF page 1, native whitespace-folded characters 0-30",
+          "quote": "ASX Announcement: 12 June 2025",
+          "role": "DEPOSIT_METHOD_PUBLICATION_DATE"
+        }
+      ],
+      "project_id": "AU-447261eed0e81eae88bf",
+      "project_name": "Goschen Central Rare Earths and Mineral Sands Project — ACDC",
+      "public_source_url": "https://wcsecure.weblink.com.au/pdf/ADC/02955863.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Goschen Central",
+      "source_role": "CONFIRMED_DEPOSIT_TYPE",
+      "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "v3_controlled_code": "HEAVY_MINERAL_SANDS",
+      "verdict": "VALIDATED"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "268d054e030795cbdd96c565d0bba66a79b991218a045386af2a769368f41969",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "MULTIPLE_STYLES",
+      "edition_temporal_decision_id": "2660c22778c7db7f28e5de65db1ff7b7bafc274ec2d9c2c9b00606493877156e",
+      "original_anchors": [
+        {
+          "anchor_id": "e4ffcb00cb9e9027d65092333d659f0dbb3568484269df898297ed76087d0c1d",
+          "locator": "PDF page 1, native whitespace-folded characters 571-759",
+          "quote": "Zones of REE mineralisation, hosted in basement Gneiss/Granite rocks and adjacent weathered clays, were encountered from shallow depths in RC drilling varying from 20m to 52m in thickness.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "0b51f709f2fa394caab4f96542d834e081ee44d426a7f12670372bf4e75bdbb0",
+          "locator": "PDF page 1, native whitespace-folded characters 441-488",
+          "quote": "maiden RC drilling program at its Viper Project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "project_name": "Viper REE Project — EMU",
+      "public_source_url": "https://company-announcements.afr.com/asx/emu/c9c664c6-f2b1-11ed-82f2-6e9c8c69ee5f.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "maiden RC drilling program at its Viper Project",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC",
+      "archived_v2_code": "iac",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "capture_sha256": "95c2e9b9adf2303905ce35bcbd266e39b44df6e3e1829f49acccc1fb486ef3de",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "fcfbc387a7c717cc3fa49ac951eec47d3d1d02df1de3bced09057a7ea2b64755",
+      "original_anchors": [
+        {
+          "anchor_id": "1f065a2bf44341ae6be4f4fc6e00667f6f4d019148ce01412fe4faf846c6c337",
+          "locator": "PDF page 3, native whitespace-folded characters 3990-4176",
+          "quote": "Geological mapping of Voyager's tenures indicates the presence of various areas of clay and bauxite, which is the ideal geological environment for the occurrence of rare earth elements1.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "a1117c19748c9936cbf86940a6626b1b5ab416a976d32f0fbb40b7fbaf23d164",
+          "locator": "PDF page 3, native whitespace-folded characters 4012-4029",
+          "quote": "Voyager's tenures",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-68da41afe874c3bd66d4",
+      "project_name": "Voyager Rare Earth Project — Tasmania",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20230814/pdf/05slg0w3mwj3kt.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "iac",
+        "qualifier": "IONIC_NOT_CONFIRMED",
+        "rule": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC"
+      },
+      "scope": "Voyager's tenures",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "d89d425f252770e5d8fa332f11331b93b21e03aea466545a45397351c91ec402",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "a54298ab80f31fefc584a3bb1edd0d1ee0f677f4ba7e5838db8d53c8ade8c6ba",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "edition_temporal_decision_id": "93d14dfb0a8a7f544080b8abd85031b705404e245b795435a3a7bf08ce0c8b28",
+      "original_anchors": [
+        {
+          "anchor_id": "c69a167166f22cfedf386875c772addc1c1e991a249f6e38fa151173e5db5df8",
+          "locator": "PDF page 6, native whitespace-folded characters 33-233",
+          "quote": "ake Tay Project area overlaid on Regional aeromagnetic data Historical exploration at Lake Tay Whilst numerous old cleared grid exploration tracks exist in the project area, the only reported explorat",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "8d0362417a6b7404376dc104ddf105e8b24bedd7775fc0e7fc26cd6b7372cdc5",
+          "locator": "PDF page 6, native whitespace-folded characters 93-127",
+          "quote": "Historical exploration at Lake Tay",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "project_name": "Lake Tay REE Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20221031/pdf/45h1l6xvt9ngg4.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Historical exploration at Lake Tay",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "0639c70cca209414f644bb4826eb0698179a105928b382bed834a75f152c7871",
+      "original_anchors": [
+        {
+          "anchor_id": "5e6b984adb198cb8fbd7957c0d8180e519eefed7d9f688763b491eab757fe82f",
+          "locator": "PDF page 3, native whitespace-folded characters 715-953",
+          "quote": "The area is considered prospective for a range of commodities, including rare earth elements (REEs), uranium, base metals, and precious metals. Specific targets include palaeochannel-related calcrete and redox-style uranium, alluvial REEs",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "f4b3fe645af53e3d4ace3de7ed9aa72e649919221897180655322775fd53948f",
+          "locator": "PDF page 3, native whitespace-folded characters 38-68",
+          "quote": "Exploration License (EL) 33000",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "project_name": "Charley Creek North-East Project — historical URO EL33000 exploration",
+      "public_source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/96bd706a-287d-48dc-86f8-37301544145e/content",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Exploration License (EL) 33000",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "USER_PROVIDED_TEMPLATE_MAPPING_FROM_礦床型態",
+      "archived_v2_code": "hard",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT",
+      "edition_temporal_decision_id": "2449235e6a10ef76d494959dcf2f8d433ff8cf1a3b755dffb684ca31b8f0d15e",
+      "original_anchors": [
+        {
+          "anchor_id": "64b8fdb0254cf42b2e61ab947f5215b907453d083cc074078dccdce9d20ce2ba",
+          "locator": "PDF page 29, native whitespace-folded characters 0-458",
+          "quote": "1.4 Geology The Yangibana deposit is part of the Gifford Creek Ferrocarbonatite Complex (GFC), dated at 1300- 1280 million years old, within the Gascoyne Province of the Capricorn Orogen. The area features Archaean to Proterozoic rocks, with local granitic formations like Pimbyana and Yangibana Granites hosting REO mineralisation in sills, dykes, veins of ferrocarbonatite, ironstone, and zones of fenitic alteration. Figure 1.3 shows a map of the regional",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "0de1c25f1fc3603d1a7f04e9c71cd438e5e9d9408c9b242d12c98b62b44f83e2",
+          "locator": "PDF page 29, native whitespace-folded characters 12-33",
+          "quote": "The Yangibana deposit",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "419b3768bccf6e248b4e5669ff20bd01a4d015e6b10a61ab6007937e56405fcd",
+          "locator": "PDF page 5, native whitespace-folded characters 215-322",
+          "quote": "The project consists of 6 deposits (Bald Hill, Simon’s Find, Fraser’s, Auer, Yangibana and Yangibana North)",
+          "role": "DEPOSIT_METHOD_ORIGINAL_CONTEXT"
+        }
+      ],
+      "project_id": "AU-908fd6f4461622e89548",
+      "project_name": "Yangibana Rare Earths and Niobium Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20260713/pdf/071n8v54p9pdql.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "The Yangibana deposit",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "6d9e408d46054342c516447c9986e21dbed9cf631ac401b5095ccbd760a039a9",
+      "original_anchors": [
+        {
+          "anchor_id": "65719f56abf9689f1058d963bd2ca529cde4b357163422fcf8cb93238eb1d9a5",
+          "locator": "PDF page 8, native whitespace-folded characters 18-806",
+          "quote": "The tenements are characterized by large flat areas believed to consist of quaternary alluvium, consisting of aeolian, colluvial and floodplain sands and clays, which conceal a thick layer of Tertiary cover sediments. Within this area, multiple channel belts have formed, gradually transitioning into ephemeral streams characterised by sandy compositions. The Mount Chapple metamorphics, described as Mafic to intermediate granulite with accessory mudstone, dominate the massif, with small low outliers also identified in the alluvium, similarly mapped as the Mount Chapple metamorphics. The alluvial fans, draining from the MacDonnell Ranges and the Strangways Metamorphic Complex, are highly prospective for alluvial rare earth elements, uranium, and possibly sedimentary hosted metals.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "46809a06e6c9de1a3bc503b6397a077c4a909c3efd0ac6e5800372246b4226a2",
+          "locator": "PDF page 1, native whitespace-folded characters 0-65",
+          "quote": "Charley Creek North Project Partial Relinquishment Report EL33004",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-97137ef07af49e3607b2",
+      "project_name": "Charley Creek North Project — historical URO EL33004 exploration",
+      "public_source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/9850665d-8b10-4b1d-8568-212867bd6782/content",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Charley Creek North Project Partial Relinquishment Report EL33004",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "capture_sha256": "c3c0a32da2b0d68fb5b8b29a8c438e9a9d56d22532ac2e24cea132572034b568",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "MULTIPLE_STYLES",
+      "edition_temporal_decision_id": "d7bb07ca6ac9efe56023328e3650996a1eb6f44299d7d66316fa9db13995a98b",
+      "original_anchors": [
+        {
+          "anchor_id": "f0dd910b1c16cf2eba45d5eea770c5bb6a6e7976983239f04435d57a328bfa03",
+          "locator": "PDF page 5, native whitespace-folded characters 98-298",
+          "quote": "ws enhanced rare earth results were often associated with a rock of granodioritic composition. This was not ubiquitous as RDRC001 encountered significant mineralisation in the lower 50m of the drillho",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "84ead98cd2cd513d5291984176371b5e79ff0a20bad86b34942769385bb2a380",
+          "locator": "PDF page 1, native whitespace-folded characters 164-199",
+          "quote": "Rankin Dome maiden drilling program",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "project_name": "Rankin Dome Rare Earth Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20231204/pdf/05y4qg16rdt76g.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Rankin Dome maiden drilling program",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "USER_PROVIDED_TEMPLATE_MAPPING_FROM_礦床型態",
+      "archived_v2_code": "hard",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "edition_temporal_decision_id": "7c9328f6a96f92c81c33c27cc3d961d5e3d1bde6af1369fbd7697d4ccda1b850",
+      "original_anchors": [
+        {
+          "anchor_id": "26b1051532d7842d90d8c98a987bfcdb6f0c241fad2d8174af380a888599f78a",
+          "locator": "PDF page 32, native whitespace-folded characters 0-447",
+          "quote": "5.2.1 Rare Earth Element Mineral Resource The Company has disclosed an initial Inferred Mineral Resource Estimate at the Barkly Project of ~40 Mt at 2,100 ppm TREO (JORC, 2012) for 82,000 tonnes of contained TREO with a MREO/TREO ratio of 34%, within a REE-bearing quartz sandstone, using a cut-off of 430 ppm NdPr (Table 1). Refer to the Independent Technical Assessment Report for full disclosure. Table 1: Barkly REE Inferred Mineral Resource E",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "069cf8cd0d019b85f5f495b436a9305b23e85ca3c3e83f31d94d5927a7f614ec",
+          "locator": "PDF page 32, native whitespace-folded characters 114-135",
+          "quote": "at the Barkly Project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "project_name": "Barkly Rare Earths Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "at the Barkly Project",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC",
+      "archived_v2_code": "iac",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "d800033512035c096e4053afbc003bc233d8fae5c59d4f9b6a48b51fdb9afffa",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "843903a2b32b8639b66e33833fe2745417fa988802346f5c76934f3153bc3d2a",
+      "original_anchors": [
+        {
+          "anchor_id": "d26545656133e3300e7d68b68d1967850bda323486d57de3a7ae4f76facd5f7c",
+          "locator": "PDF page 5, native whitespace-folded characters 414-576",
+          "quote": "The project area is to be targeted for ionic-adsorption deposit (IAD)– type REE mineralisation associated with widespread weathering of the underlying granitoids.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "62ca8fe06ab4b1e060483b7d005735cff8953949daa7f12c85cedd86b339611d",
+          "locator": "PDF page 5, native whitespace-folded characters 0-29",
+          "quote": "Barballin REE (Live) E70/6146",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-b3ae34ac85d16018bd4b",
+      "project_name": "Barballin REE Project",
+      "public_source_url": "https://www.aspecthuntley.com.au/asxdata/20230518/pdf/02667313.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "iac",
+        "qualifier": "IONIC_NOT_CONFIRMED",
+        "rule": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC"
+      },
+      "scope": "Barballin REE (Live) E70/6146",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "e613802336e275aa1965d8a70bc150d34168a82042571a5db31e0774a94b2d07",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "0b7107c97910b5917870646f5d2f76e027198a30214d9b546a8aba5267267fe9",
+      "original_anchors": [
+        {
+          "anchor_id": "46941e4a005f3bb303a67cc82345a7e670d2e9237f0a48104c4fe4806bef674e",
+          "locator": "PDF page 6, native whitespace-folded characters 428-576",
+          "quote": "contains kimberlites, which can be a possible host for REE mineralisation. Modern methods can better delineate the kimberlite REE potential targets.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "5ddef1ede8b3931c70e7acc67a42e2e0ce62fef4ddd65c3b7aaca26dfa7f2a7d",
+          "locator": "PDF page 6, native whitespace-folded characters 63-99",
+          "quote": "Wandagee Rare Earth Elements Project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-b50a5b57669586191c33",
+      "project_name": "Wandagee REE Exploration Project — Consolidated Zinc",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20230913/pdf/05tvfphyv421qp.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Wandagee Rare Earth Elements Project",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC",
+      "archived_v2_code": "iac",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "9b87c4efe60a70557fae8766fbcac642a1c44172dc4563b96c63cc64bc97de28",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT",
+      "edition_temporal_decision_id": "f74f7e4954f132069c926a5d22a54b63b6db26aa9110f5126b52da7e82afaa0a",
+      "original_anchors": [
+        {
+          "anchor_id": "e6b37b13c1ffcf263349d7ca68afdd675c79e1af3afd646cb81fe76e7db42a3a",
+          "locator": "PDF page 1, native whitespace-folded characters 28-227",
+          "quote": "CLAY HOSTED RARE EARTHS DISCOVERED AT SURFACE HIGHLIGHTS • Clay hosted REEs have been discovered from surface at Morgans Creek For personal use only • Mineralisation has a maximum grade of 6,068ppm T",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "67e6f81e1550a472188ffade91029b6932b051465ec2c46348e18d93e9b99b3c",
+          "locator": "PDF page 1, native whitespace-folded characters 114-154",
+          "quote": "discovered from surface at Morgans Creek",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-c5e94422a89a23f82408",
+      "project_name": "Mt Craig Copper–REE Exploration Project — Taruga",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20221013/pdf/45g78nglkzk924.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "iac",
+        "qualifier": "IONIC_NOT_CONFIRMED",
+        "rule": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC"
+      },
+      "scope": "discovered from surface at Morgans Creek",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "CENSUS_DISPLAY_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "aab16af5e4c41e660f9137fa9dcf8bfed9c001255cebc2055dc0c0efe957ba5b",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "edition_temporal_decision_id": "fdb77dffe4c34aa7cc8c1e818f13ec4a63ec44bd5f71d1cbf4203fafc9d6dabc",
+      "original_anchors": [
+        {
+          "anchor_id": "ff27a30c1ab6ea9ec345819a66e2128ab93074608ab9c4c08bd386e85c3fb847",
+          "locator": "PDF page 1, lines 13–14, column 1 onward, folded characters 0–116",
+          "quote": "- First drilling of the Luni target has confirmed the discovery of a new Niobium- REE mineralised carbonatite system",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "9e6f6a462348ce9f6905a543b4f3cbcb863a0d5249deb01629f7c6a09b4b2cdc",
+          "locator": "PDF page 1, lines 13–14, column 1 onward, folded characters 24–35",
+          "quote": "Luni target",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "775cffa4cab36b4d2e800d8acb338d228ab51099d53afd1d53659301d18b2fe4",
+          "locator": "PDF page 1, native whitespace-folded characters 0-28",
+          "quote": "ASX RELEASE 16 NOVEMBER 2022",
+          "role": "DEPOSIT_METHOD_PUBLICATION_DATE"
+        }
+      ],
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "project_name": "West Arunta Project — Luni Niobium–REE scope",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20221116/pdf/45hn6hvm6w1qht.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Luni target",
+      "source_role": "CONFIRMED_DEPOSIT_TYPE",
+      "source_sha256": "1106052fbb1564fdb0788a727239f4f5987f18dcbc6cab61789ef070148ed221",
+      "v3_controlled_code": "CARBONATITE_HOSTED_REO",
+      "verdict": "VALIDATED"
+    },
+    {
+      "admitted_purpose": "CENSUS_DISPLAY_ONLY",
+      "archived_v2_cell_method": "USER_PROVIDED_TEMPLATE_MAPPING_FROM_礦床型態",
+      "archived_v2_code": "iac",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "capture_sha256": "7da79e097963162a36cbc6d7da4c1a6a2e90cabbb3680dded5dc5be5f81a3f5f",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "edition_temporal_decision_id": "e06115bec67d0bafc63461ce221835e35d2ceb213d40d68bf236d8b9144748a7",
+      "original_anchors": [
+        {
+          "anchor_id": "6f33f09421715023ec53f060c6c235986007129c199234d4ab02528d3102c411",
+          "locator": "PDF page 9, lines 7–7, column 1 onward, folded characters 0–110",
+          "quote": "The Kennedy Project in North Queensland is an ionic adsorption clay-hosted rare earth deposit with an Inferred",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "6c81a251a0c0243bd7a0327fee3a97c9e2b04b31231a45b48ccb01c0e36467e1",
+          "locator": "PDF page 9, lines 7–7, column 1 onward, folded characters 4–19",
+          "quote": "Kennedy Project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "49c96015a90ee2c20a05b9c411ae2eebc0e9bff23a9f8ee8076a8e710cf80b17",
+          "locator": "PDF page 10, native whitespace-folded characters 2353-2382",
+          "quote": "Dated at Perth 13 March 2026.",
+          "role": "DEPOSIT_METHOD_PUBLICATION_DATE"
+        }
+      ],
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "project_name": "Kennedy Rare Earths Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20260313/pdf/06xdgw8tr21hqs.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Kennedy Project",
+      "source_role": "CONFIRMED_DEPOSIT_TYPE",
+      "source_sha256": "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376",
+      "v3_controlled_code": "IONIC_ADSORPTION_CLAY_HOSTED_REE",
+      "verdict": "VALIDATED"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "USER_PROVIDED_TEMPLATE_MAPPING_FROM_礦床型態",
+      "archived_v2_code": "hard",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "capture_sha256": "0e50fc47a6b7be827d1bd89aa14b5b77f7178f45f0718198123d1eaafcc87ae8",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "edition_temporal_decision_id": "b3f6b0773f8df8b41146af41538f210d70cf5abf5083ac74a04a650e63f71fec",
+      "original_anchors": [
+        {
+          "anchor_id": "b057be16cce2ba24d468a11bb91b5e0dac4dfabb26ec001ba2e3a5f453b251f2",
+          "locator": "PDF page 1, native whitespace-folded characters 0-447",
+          "quote": "EMU NL Assays Confirm Magnetic and Heavy Rare Earth Fertility at Condingup, Esperance WA 14 March 2023 For personal use only EMU NL (“EMU” or “the Company”) is pleased to advise that results from multi-element assays have confirmed the Company’s holdings over Booanya suite granites at its 100% owned Condingup Project, near Esperance WA, to be highly fertile for rare earth elements, with outcropping rock samples reporting up to 2,124 ppm TREO (",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "b5dcc3be9fa77f3e2dcddf0e0e31fe4a273726847f5238c021ed387b95ca2037",
+          "locator": "PDF page 1, native whitespace-folded characters 7-74",
+          "quote": "Assays Confirm Magnetic and Heavy Rare Earth Fertility at Condingup",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "project_name": "Condingup REE Project",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20230314/pdf/45mmp2sy28f0ds.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "Assays Confirm Magnetic and Heavy Rare Earth Fertility at Condingup",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "46d991089703d1d66c00cea2e8a4a7f605912cca9fdf75babb70c69501a8ce65",
+      "original_anchors": [
+        {
+          "anchor_id": "aedbeac9904e2b220f32fd9d35ef2391d32e4df81c22407547c4ff19846e301a",
+          "locator": "PDF page 3, native whitespace-folded characters 2084-2244",
+          "quote": "three separate geological domains were sampled highlighting the potential for rare earth elements in alluvial deposits, the radioactive nature of Teapot Granite",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "516f55f2c681b0548a529411e8eac5c7fa21f4a4855c3e325b2098925cab29f4",
+          "locator": "PDF page 3, native whitespace-folded characters 885-906",
+          "quote": "“Charley Creek South”",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "project_name": "Charley Creek South Project — historical URO EL33054 and EL33055 exploration",
+      "public_source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/8d21ecb5-d25c-47ed-ad23-f612ec6564c9/content",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "“Charley Creek South”",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC",
+      "archived_v2_code": "iac",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "capture_sha256": "8c76ff7e4d8fa1861c2b35479b092743e0d08017bed71d090103832003ce314b",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "edition_temporal_decision_id": "ada3e2804309ad6ab069c6bb7b37a36af8d28fbfbdf7c27369d93b697af6a5d4",
+      "original_anchors": [
+        {
+          "anchor_id": "c6c186c76790ac7ffa3cd8ecbf3e09eb7600c5dfd0487f16204cacc62af227a3",
+          "locator": "PDF page 14, native whitespace-folded characters 113-345",
+          "quote": "over and adjacent to its tenements that indicate prospectivity for ionic REE mineralisation. Recent aircore drilling by other explorers in areas immediately adjacent to the Mt Monger tenements has further highlighted this potential.",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "029db8b904144df07249e17299136266b0454182e09f74970a68e3998504b3ed",
+          "locator": "PDF page 14, native whitespace-folded characters 601-625",
+          "quote": "the Ravensthorpe project",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-ee34781b030807146e64",
+      "project_name": "Ravensthorpe REE Exploration Project — Young River, Dalyup and Bremer",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20221003/pdf/45ft3ygbp5ky10.pdf",
+      "same_conditions_legacy_rule_replay": {
+        "code": "iac",
+        "qualifier": "IONIC_NOT_CONFIRMED",
+        "rule": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC"
+      },
+      "scope": "the Ravensthorpe project",
+      "source_role": "SPECULATIVE_DEPOSIT_STYLE",
+      "source_sha256": "6c05b1a7e173975bd520ec05efd6c3ba9f97157064cf779a7202441db564484b",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    },
+    {
+      "admitted_purpose": "REVIEW_DESCRIPTION_ONLY",
+      "archived_v2_cell_method": null,
+      "archived_v2_code": null,
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "capture_sha256": "c45831dde2f2393053be0b5e3ffed53864221645ab638c9c5389777cf43db296",
+      "cutoff_eligibility": "ELIGIBLE",
+      "difference_or_adoption_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "edition_temporal_decision_id": "c900b75e01593bcb0d43fce3b7ef5b0be6d884a8947ab5c0224da1dd4934668e",
+      "original_anchors": [
+        {
+          "anchor_id": "30a1928bb2cbe8ca03145075ddbadd16727e826dc523fecd7908817b42e95454",
+          "locator": "PDF page 6, native whitespace-folded characters 2964-3162",
+          "quote": "Industries Institute at the University of South Australia. Bastnasite, a REE carbonate-fluoride mineral, has been identified as the primary REE host in West Kalkaroo oxidised copper-gold ore samples",
+          "role": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE"
+        },
+        {
+          "anchor_id": "1f5fe58085867141cebb0a8cc3887f082be2d2f231e8c364319a1d4bbcd9929e",
+          "locator": "PDF page 6, native whitespace-folded characters 2898-2930",
+          "quote": "West Kalkaroo saprolite gold ore",
+          "role": "DEPOSIT_METHOD_PROJECT_SCOPE"
+        }
+      ],
+      "project_id": "AU-f46f6d53e7196650495d",
+      "project_name": "Kalkaroo",
+      "public_source_url": "https://announcements.asx.com.au/asxpdf/20220411/pdf/457xrc1d3g8nb2.pdf",
+      "same_conditions_legacy_rule_replay": null,
+      "scope": "West Kalkaroo saprolite gold ore",
+      "source_role": "SOURCE_REPORTED_DEPOSIT_CONTEXT",
+      "source_sha256": "b8e5372b6a4356ee9af94f05cf34708a04df54143b4b0c8b8b3886f7c8d3ea82",
+      "v3_controlled_code": null,
+      "verdict": "CANDIDATE"
+    }
+  ],
+  "cutoff": "2026-11-28",
+  "input_sha256": "37a8d87dc116be560df9e7acab351ae34eb44feca8c5bcbb5b92f2bb43cff858",
+  "mcda_inputs_added_by_method": 0,
+  "method_sha256": "4e123ea647ece49cb0edbdbd834e690e4bd109a5a09ef54d423bf1b918bd750b",
+  "original_quote_readbacks": 27,
+  "original_source_manifest_gate": "PASS",
+  "purpose_zh": "D6 核對 27 格原件、已封存 V2 同條件規則、Census 型態顯示及審閱用途。",
+  "review_descriptions": {
+    "SOURCE_REPORTED_DEPOSIT_CONTEXT": 10,
+    "SPECULATIVE_DEPOSIT_STYLE": 12
+  },
+  "same_condition_v2_equivalent_routes": 27,
+  "same_condition_v2_rule_outputs": 9,
+  "schema": "census-deposit-classification-verification-v1",
+  "scope_zh": "Yangibana 原報只在第 29 頁指明單一礦床，第 5 頁另外列出多個礦床與分期範圍，因此保留原報地質敘述作審閱。",
+  "selected_census_cells": 10,
+  "selected_descriptive_attributes": 5,
+  "source_manifest_sha256": "05985012ab987ca45e67ec63e4872fc83d28280a8a272aa904e0cedcc74d3950",
+  "status": "PASS",
+  "timezone": "Asia/Taipei",
+  "v2_blob_sha256": {
+    "config/researcher_rule_decisions.json": "fd0811034a5bfaeb5ea0a4a4a442a0e0dd14b166e343b2134f7227030ace6802",
+    "config/summary_rules.json": "1d8d7a4a83657eaf81550886423f997313fcf5fb2139608d7607d4b02d9cf753",
+    "src/au_ree_v2/census.py": "b6c21b9ff644d57724c90646cc677d22e0bcacd97c709db8a6c8b562d94cf97b",
+    "src/au_ree_v2/census_policy.py": "e4a5f817411ca1753a4b596c5a38c5507a3d6d1835542d8b5270434b7ead4941"
+  },
+  "v2_git_ref": "2af6f611e51eb4ac9dda73419d1afeba70d1307e",
+  "verified_manifest_captures": 155
+}

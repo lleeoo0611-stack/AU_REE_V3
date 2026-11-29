@@ -19,7 +19,7 @@ from . import component_derivations as components
 from .oxide_derivations import OXIDE_FORMULA_REGISTRY_SHA256, OXIDE_RELEASE_PIN, load_oxide_derivation_policy, persist_census_oxide
 from .research_artifacts import ARTIFACTS
 from .research_environment import environment_lock
-from .registry import load_census_columns, load_profile, load_registry
+from .registry import ResearchProfile, load_census_columns, load_profile, load_registry
 from .sources import ContentStore, SCHEMA as SOURCE_SCHEMA, validate_edition_proofs
 from .store import SCHEMA_VERSION, Store
 
@@ -155,13 +155,17 @@ def verify_source_manifest(profile, source_manifest: dict, registry, content: Co
 
 
 def _research_projections(
-    profile: Path, out: Path, database: Path, observation_receipt: dict, statuses: dict, metadata: CensusMetadata,
+    profile: Path, settings: ResearchProfile, out: Path, database: Path, observation_receipt: dict, statuses: dict,
+    metadata: CensusMetadata,
 ):
+    decision_options = {}
+    if settings.decision_policy_version:
+        decision_options["policy_version"] = settings.decision_policy_version
     release_id = observation_receipt["release_id"]
     if release_id is None:
         return (
             build_census(profile, out / "census", project_statuses=statuses, metadata=metadata),
-            build_decision(profile, out / "decision"),
+            build_decision(profile, out / "decision", **decision_options),
         )
     with Store(database, trusted_temporal_evidence_ids=observation_receipt["trusted_temporal_evidence_ids"]) as store:
         release = store.get(ResearchRelease, release_id)
@@ -174,12 +178,17 @@ def _research_projections(
                     persist_census_treo(store, release)
                 if composition:
                     persist_census_oxide(store, release)
+        if settings.census_composition_formulas_path:
+            from .census_composition_formulas import persist_census_composition
+
+            with store.transaction():
+                persist_census_composition(store, release)
         return (
             build_census(
                 profile, out / "census", store=store, release_id=release_id,
                 project_statuses=statuses, metadata=metadata,
             ),
-            build_decision(profile, out / "decision", store=store, release_id=release_id),
+            build_decision(profile, out / "decision", store=store, release_id=release_id, **decision_options),
         )
 
 
@@ -212,11 +221,20 @@ def build_research(
         ]}
         extraction_sources.write_text(canonical_json(subset) + "\n", encoding="utf-8")
     db = out / "observations" / "research.sqlite"
+    selection_options = {}
+    if settings.resource_selection_policy_sha256:
+        selection_options["resource_policy_sha256"] = settings.resource_selection_policy_sha256
+    if settings.census_composition_formulas_path:
+        from .census_composition_formulas import REGISTRY_SHA256, load_policy
+
+        load_policy(settings.census_composition_formulas_path)
+        selection_options["census_composition_formula_registry_sha256"] = REGISTRY_SHA256
     extraction = extract_sources(
         bindings, extraction_sources, assets, db, out / "observations", code_commit=code_commit,
         census_derivation_registry_sha256=FORMULA_REGISTRY_SHA256,
         census_oxide_derivation_registry_sha256=oxide_policy.get("formula_registry_sha256"),
         census_component_derivation_registry_sha256=oxide_policy.get("component_registry_sha256"),
+        **selection_options,
     )
     if _sha(sources) != source_sha:
         raise ValueError("source manifest changed during research build")
@@ -224,7 +242,9 @@ def build_research(
         profile, source_manifest, source_receipt, source_manifest_sha256=source_sha,
         attribute_assets=assets, release_id=extraction["release_id"],
     )
-    census, decision = _research_projections(profile, out, db, extraction, source_receipt["project_statuses"], metadata)
+    census, decision = _research_projections(
+        profile, settings, out, db, extraction, source_receipt["project_statuses"], metadata,
+    )
     artifact_hashes = {name: _sha(out / name) for name in ARTIFACTS}
     result = {
         "schema": BUILD_SCHEMA, "profile_id": settings.profile_id, "research_cutoff": settings.research_cutoff.isoformat(),
@@ -234,7 +254,8 @@ def build_research(
         "evidence_policy_version": "public-response-capture-v1", "parser_version": extraction["parser"],
         "database_schema": SCHEMA_VERSION, "selection_rules_hash": extraction["rules_sha256"],
         "input_artifacts": {"profile": _sha(profile), "bindings": _sha(bindings), "sources": source_sha},
-        "environment": environment_lock(), "scientific_artifacts": artifact_hashes,
+        "environment": environment_lock(include_gdal=settings.government_geography_path is not None),
+        "scientific_artifacts": artifact_hashes,
         "gates": {"F0": "PASS", "F1": source_receipt["status"], "F2": extraction["status"], "F3": census["status"]},
         "scientific_output_count": census["formal_scientific_cells"],
         "verified_source_count": len(source_receipt["verified_sha256"]),
@@ -246,7 +267,8 @@ def build_research(
         "observation_release_id": extraction["release_id"],
         "observation_counts": {name: extraction[name] for name in ("candidate_count", "validated_count", "selected_count")},
     }
-    for key in ("census_derivation_registry_sha256", "census_oxide_derivation_registry_sha256", components.RECEIPT_PIN):
+    for key in ("census_derivation_registry_sha256", "census_oxide_derivation_registry_sha256", components.RECEIPT_PIN,
+                "census_composition_formula_registry_sha256", "r1_resource_selection_policy_sha256"):
         if key in extraction:
             result[key] = extraction[key]
     (out / "build_receipt.json").write_text(canonical_json(result) + "\n", encoding="utf-8")

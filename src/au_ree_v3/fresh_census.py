@@ -17,6 +17,7 @@ from .comparability import census_quantity, resource_context, resource_observati
 from .contracts import ContractViolation, ResearchRelease, canonical_json
 from .registry import PROJECT_ID_COLUMN, load_census_columns, load_profile, load_registry
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
+from .resource_policy import RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_SHA256, resource_flags
 from .store import Store
 
 SCHEMA = "fresh-census-v1"
@@ -53,6 +54,7 @@ class CensusAxes:
     registry_sha: str
     columns_sha: str
     member_disclosure: bool = False
+    resource_policy_sha256: str | None = None
 
     @classmethod
     def load(cls, path: Path):
@@ -69,6 +71,7 @@ class CensusAxes:
         return cls(
             profile.profile_id, profile.research_cutoff.isoformat(), profile.timezone.key, projects, columns, profile.sha256,
             registry.sha256, _sha(profile.census_columns_path), profile.census_member_disclosure,
+            profile.resource_selection_policy_sha256,
         )
 
 
@@ -76,7 +79,7 @@ def _sha(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
 
 
-def _accepted_cell(entry: ResearchInput, *, enriched=False) -> dict:
+def _accepted_cell(entry: ResearchInput, *, enriched=False, r1_v2=False) -> dict:
     raw, candidate, source = entry.raw, entry.candidate, entry.source
     anchor = entry.anchor
     lineage, trace = entry.lineage(), entry.temporal_trace
@@ -99,6 +102,13 @@ def _accepted_cell(entry: ResearchInput, *, enriched=False) -> dict:
         "temporal_status": trace["status"], "temporal_decision_id": trace["decision_id"],
         "temporal_evidence_ids": canonical_json(trace["matching_evidence_ids"]), "comparable": "NO" if census_only else "YES",
     }
+    if enriched and r1_v2:
+        payload = json.loads(raw.original_payload)
+        cell["metadata_evidence"] = canonical_json({
+            **resource_flags(raw.category, payload.get("cutoff_analyte")),
+            **{key: payload.get(key) for key in ("cutoff_analyte", "cutoff_grade", "cutoff_unit")},
+            R1_POLICY_RECEIPT_PIN: RESOURCE_POLICY_SHA256,
+        })
     if census_only and enriched:
         bound = json.loads(raw.original_payload)["native_table_binding"]
         precision = {"mode": "EXACT_SOURCE_TOKEN", "token": raw.raw_value, "unit": raw.raw_unit,
@@ -121,6 +131,10 @@ def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxe
     selected = defaultdict(list)
     decisions = defaultdict(list)
     release_inputs = checked_research_inputs(store, release, purpose="CENSUS")
+    resource_pin = (release.result_fingerprints or {}).get(R1_POLICY_RELEASE_PIN)
+    if resource_pin != axes.resource_policy_sha256:
+        raise ContractViolation("Census policy must match the release-pinned resource admission")
+    r1_v2 = resource_pin == RESOURCE_POLICY_SHA256
     for entry in release_inputs:
         raw, validation, trace = entry.raw, entry.validation, entry.temporal_trace
         if raw.variable not in COLUMNS:
@@ -138,7 +152,7 @@ def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxe
         by_column = {COLUMNS[entry.raw.variable]: [] for entry in entries}
         contexts = set()
         for entry in entries:
-            if resource_observation_compatible(entry):
+            if resource_observation_compatible(entry, r1_v2=r1_v2):
                 contexts.add(resource_context(entry))
                 by_column[COLUMNS[entry.raw.variable]].append(entry)
         for column, alternatives in by_column.items():
@@ -150,7 +164,7 @@ def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxe
             elif not alternatives:
                 projected[key] = {"reason": "NOT_COMPARABLE_FOR_CENSUS_COLUMN"}
             else:
-                projected[key] = _accepted_cell(alternatives[0], enriched=science)
+                projected[key] = _accepted_cell(alternatives[0], enriched=science, r1_v2=r1_v2)
 
     scientific_views = project_science_views(
         release_inputs, release, axes.columns, member_disclosure=axes.member_disclosure,
@@ -246,8 +260,10 @@ def _enrich_cell(row, definition, metadata, has_resource):
     if row["value_origin"] == "FORMAL_SELECTION":
         row["evidence_state"] = "FORMAL_DIRECT"
         if row["reason"] == _CENSUS_ONLY_REASON:
-            row["metadata_evidence"] = canonical_json({"research_use": CENSUS_RESOURCE_USE,
-                                                        "admission_policy": CENSUS_RESOURCE_RULE})
+            row["metadata_evidence"] = canonical_json({
+                **json.loads(row["metadata_evidence"] or "{}"),
+                "research_use": CENSUS_RESOURCE_USE, "admission_policy": CENSUS_RESOURCE_RULE,
+            })
         row["precision"] = row["precision"] or canonical_json({
             "mode": "EXACT_SOURCE_TOKEN", "token": row["raw_value"], "unit": row["raw_unit"],
         })
@@ -332,10 +348,17 @@ def validate_projected_cell(cell, definition):
         raise ValueError("Census URL is not a public HTTPS reference")
     if definition["source_edition_required"] and not SHA256.fullmatch(cell["source_sha256"]):
         raise ValueError("Census projection lacks an exact source edition")
-    if cell["evidence_state"] == "VALIDATED_DESCRIPTIVE":
+    if cell["value_origin"] == "GOVERNMENT_SITE_POINT":
+        from .official_geography import validate_government_point_cell
+
+        if definition["projection_method"] != "verified_site_point" or cell["evidence_state"] != "VALIDATED_DESCRIPTIVE":
+            raise ValueError("Government point is outside its validated Census projection")
+        validate_government_point_cell(cell)
+    elif cell["evidence_state"] == "VALIDATED_DESCRIPTIVE":
         from .project_attributes import validate_attribute_cell
 
-        if not metadata_projection(definition, include_attributes=True) or definition["data_role"] != "VERIFIED_METADATA":
+        if (not metadata_projection(definition, include_attributes=True, include_issuer_status=True)
+                or definition["data_role"] != "VERIFIED_METADATA"):
             raise ValueError("Census attribute is outside its metadata projection")
         validate_attribute_cell(cell)
     if cell["evidence_state"] in {"FORMAL_DIRECT", "FORMAL_DERIVED"}:
@@ -347,15 +370,19 @@ def validate_projected_cell(cell, definition):
             raise ValueError("direct Census cell requires formal selection lineage")
         if cell["evidence_state"] == "FORMAL_DERIVED":
             from .census_derivations import FORMULA_INPUT_COLUMNS
+            from .census_composition_formulas import BY_ID, valid_input_count
 
             inputs = json.loads(cell["input_observation_ids"] or "[]")
             required = FORMULA_INPUT_COLUMNS.get(cell["column"])
+            count_valid = isinstance(inputs, list) and (
+                valid_input_count(cell["formula_id"], len(inputs)) if cell["formula_id"] in BY_ID
+                else required is not None and len(inputs) == len(required)
+            )
             if (
                 cell["value_origin"] != "FORMAL_DERIVED" or cell["comparable"] != "NO"
                 or not cell["formula_id"] or not SHA256.fullmatch(cell["formula_sha256"])
-                or required is None or not isinstance(inputs, list) or len(inputs) != len(required)
-                or any(not isinstance(item, str) or not SHA256.fullmatch(item) for item in inputs)
-                or len(set(inputs)) != len(required) or not cell["precision"]
+                or not count_valid or any(not isinstance(item, str) or not SHA256.fullmatch(item) for item in inputs)
+                or len(set(inputs)) != len(inputs) or not cell["precision"]
             ):
                 raise ValueError("derived Census cell requires an approved formula and distinct governed inputs")
     elif not cell["metadata_evidence"]:
@@ -433,10 +460,14 @@ def _receipt(out, axes, release_id, release_mode, cells, metadata, science_views
             schema_version=PROJECTION_SCHEMA, projection_policy_version=metadata.policy.version,
             projection_policy_sha256=metadata.policy.sha256, coverage=coverage_report(
                 cells, metadata.policy, include_attributes=metadata.attribute_receipt is not None,
+                include_geography=metadata.geography_receipt is not None,
+                include_issuer_status=metadata.issuer_current_enabled,
             ),
         )
         if metadata.attribute_receipt is not None:
             receipt["attribute_assessments"] = metadata.attribute_receipt
+        if metadata.geography_receipt is not None:
+            receipt["government_geography"] = metadata.geography_receipt
     if science_views is not None:
         receipt["science_views"] = science_views
     if origins["FORMAL_DERIVED"]:

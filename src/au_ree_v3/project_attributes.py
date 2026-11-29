@@ -12,6 +12,12 @@ from .attribute_batches import (
     DEPOSIT_TYPES as NATIVE_DEPOSIT_TYPES, POLICY_SHA as NATIVE_POLICY_SHA,
     POLICY_VERSION as NATIVE_POLICY_VERSION, NativeClaimDeclined, load_routes, native_claim_matches, read_native_claim,
 )
+from .deposit_classification import (
+    ADAPTER as DEPOSIT_METHOD_ADAPTER, APPROVED_LABELS as DEPOSIT_METHOD_LABELS, CLAY_ROLE,
+    DESCRIPTION_ROLE as DEPOSIT_DESCRIPTION_ROLE,
+    POLICY_SHA as DEPOSIT_METHOD_SHA, POLICY_VERSION as DEPOSIT_METHOD_VERSION,
+    SPECULATIVE_ROLE, deposit_claim_matches, load_deposit_routes, read_deposit_claim,
+)
 from .development import (
     DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_VERSION, SCHEMA as MILESTONES_SCHEMA,
     STUDY_RESULTS_RELEASED,
@@ -19,6 +25,7 @@ from .development import (
     read_milestone_evidence, reported_calendar_date,
 )
 from .documents import DocumentCache, DocumentError
+from . import issuer_status
 from .semantics import ConceptMapping, MatchRelation, resolve_concept
 from .sources import ContentStore, IntegrityError, validate_edition_proofs
 
@@ -33,10 +40,11 @@ _STAGE_TERMS = {
     "DFS": "已完成最終可行性研究", "Construction": "已開始建設", "Production": "已開始生產",
 }
 _ROLES = {
-    "DEPOSIT_TYPE": {"EXPLORATION_MODEL", "HOST_DESCRIPTION", "CONFIRMED_DEPOSIT_TYPE"},
+    "DEPOSIT_TYPE": {"EXPLORATION_MODEL", "HOST_DESCRIPTION", "CONFIRMED_DEPOSIT_TYPE", CLAY_ROLE},
     "DEVELOPMENT_STAGE": {"MENTIONED", "PLANNED", "ONGOING", "COMPLETED", "ATTAINED",
                           "CURRENT_AS_OF_CUTOFF", "NOT_COMPLETED", "INSUFFICIENT_CONTEXT", "EARLY_WORKS",
                           STUDY_RESULTS_RELEASED},
+    **{kind: roles for kind, (_, roles) in issuer_status.FIELDS.items()},
 }
 _SUPPORTED_ROLES = {"DEPOSIT_TYPE": {"CONFIRMED_DEPOSIT_TYPE"}, "DEVELOPMENT_STAGE": {"COMPLETED", "ATTAINED"}}
 _SUPPORTED_STAGES = {"PFS", "DFS"}
@@ -73,10 +81,13 @@ _DATED_STUDY_POLICY_SHAS = {
 DATED_STUDY_POLICY_SHA = _DATED_STUDY_POLICY_SHAS[DATED_STUDY_POLICY_VERSION]
 _DATED_STUDY_VERSIONS = {digest: version for version, digest in _DATED_STUDY_POLICY_SHAS.items()}
 _ATTRIBUTE_POLICIES = {
-    POLICY_SHA: POLICY_VERSION, NATIVE_POLICY_SHA: NATIVE_POLICY_VERSION,
+    POLICY_SHA: POLICY_VERSION, NATIVE_POLICY_SHA: NATIVE_POLICY_VERSION, DEPOSIT_METHOD_SHA: DEPOSIT_METHOD_VERSION,
     **_DATED_STUDY_VERSIONS,
+    issuer_status.POLICY_SHA: issuer_status.POLICY_VERSION,
 }
-_DEPOSIT_LABELS = {**_DEPOSIT_TERMS, **{term: labels[0] for term, labels in NATIVE_DEPOSIT_TYPES.items()}}
+_DEPOSIT_LABELS = {
+    **_DEPOSIT_TERMS, **{term: labels[0] for term, labels in NATIVE_DEPOSIT_TYPES.items()}, **DEPOSIT_METHOD_LABELS,
+}
 
 
 def _digest(value):
@@ -124,7 +135,9 @@ class AttributeAssertion(Record):
         if self.entity_kind == "PROJECT" and self.entity_id != self.project_id:
             raise ContractViolation("Project assertion entity and Project identities differ")
         terms = _DEPOSIT_LABELS if self.attribute_kind == "DEPOSIT_TYPE" else _STAGE_TERMS
-        if (self.role not in _ROLES.get(self.attribute_kind, ()) or self.controlled_term not in terms
+        approved = (isinstance(self.controlled_term, str) and bool(self.controlled_term.strip())
+                    if self.attribute_kind in issuer_status.FIELDS else self.controlled_term in terms)
+        if (self.role not in _ROLES.get(self.attribute_kind, ()) or not approved
                 or self.role == STUDY_RESULTS_RELEASED and self.controlled_term not in STUDY_STAGES):
             raise ContractViolation("Attribute assertion has an unsupported role or vocabulary term")
         if not all(isinstance(value, str) and value.strip() for value in (self.source_term, self.scope, self.scope_kind)):
@@ -210,14 +223,23 @@ def _verdict(assertion, temporal, native_role_reason, policy_sha=POLICY_SHA):
         return {"CONFLICT": "SCIENTIFIC_CONFLICT", "INELIGIBLE": "TEMPORAL_INELIGIBLE"}.get(
             temporal.status, "EVIDENCE_INSUFFICIENT",
         ), temporal.reason
+    if assertion.attribute_kind in issuer_status.FIELDS:
+        return ("VALIDATED", "VERIFIED_ORIGINAL_CURRENT_ATTRIBUTE") if (
+            policy_sha == issuer_status.POLICY_SHA and assertion.scope_kind == "PROJECT"
+            and assertion.role in issuer_status.FIELDS[assertion.attribute_kind][1]
+        ) else ("EVIDENCE_INSUFFICIENT", "ISSUER_ATTRIBUTE_ROLE_OR_PURPOSE_NOT_SUPPORTED")
     dated = policy_sha in _DATED_STUDY_VERSIONS
     roles = _SUPPORTED_ROLES[assertion.attribute_kind]
+    if policy_sha == DEPOSIT_METHOD_SHA and assertion.attribute_kind == "DEPOSIT_TYPE":
+        roles = {"CONFIRMED_DEPOSIT_TYPE", CLAY_ROLE}
     if dated and assertion.attribute_kind == "DEVELOPMENT_STAGE":
         roles = {"COMPLETED", STUDY_RESULTS_RELEASED}
     if assertion.role not in roles:
         return "CANDIDATE", native_role_reason
     if assertion.attribute_kind == "DEPOSIT_TYPE":
-        terms = NATIVE_DEPOSIT_TYPES if policy_sha == NATIVE_POLICY_SHA else _DEPOSIT_TERMS
+        terms = {NATIVE_POLICY_SHA: NATIVE_DEPOSIT_TYPES, DEPOSIT_METHOD_SHA: DEPOSIT_METHOD_LABELS}.get(
+            policy_sha, _DEPOSIT_TERMS,
+        )
         if assertion.controlled_term not in terms:
             return "CANDIDATE", "DEPOSIT_TYPE_OUTSIDE_CENSUS_DISPLAY_POLICY"
     if assertion.attribute_kind == "DEVELOPMENT_STAGE":
@@ -282,8 +304,13 @@ def _attribute_evidence(binding, kind, entity, edition, document, proofs, cutoff
     policy, scope, scope_kind = POLICY_SHA, binding.get("scope"), binding.get("scope_kind")
     term = binding.get("term", binding.get("stage"))
     if "adapter" in binding:
-        claim = read_native_claim(binding, edition, document)
-        policy, scope, scope_kind = NATIVE_POLICY_SHA, claim.scope, claim.scope_kind
+        if binding["adapter"] == DEPOSIT_METHOD_ADAPTER:
+            claim = read_deposit_claim(binding, edition, document)
+            policy = DEPOSIT_METHOD_SHA
+        else:
+            claim = read_native_claim(binding, edition, document)
+            policy = NATIVE_POLICY_SHA
+        scope, scope_kind = claim.scope, claim.scope_kind
         term, role = claim.term, claim.role
         reason = "SOURCE_CONFIRMED_NATIVE_ATTRIBUTE"
         event, token, publication, anchors = claim.event_date, claim.event_token, claim.publication_date, claim.anchors
@@ -390,6 +417,9 @@ def _select_attributes(evidence_by_case, release, profile_sha, manifest_sha, his
 
 def _attribute_values(assertion):
     code = assertion.controlled_term
+    if assertion.attribute_kind in issuer_status.FIELDS:
+        column, _ = issuer_status.FIELDS[assertion.attribute_kind]
+        return {column: "否" if column == "unlisted_company" else code}
     if assertion.attribute_kind == "DEPOSIT_TYPE":
         return {"deposit_type_code": code, "deposit_type": _DEPOSIT_LABELS[code]}
     return _stage_values(code, assertion.role, assertion.event_date_token, assertion.scope)
@@ -404,6 +434,21 @@ def _stage_values(code, role, date_token, scope):
 def matches_public_attribute_role(kind, column_id, value, scope, metadata):
     """Verify public labels against the historical and dated study roles."""
     role = metadata.get("attribute_role")
+    if kind in issuer_status.FIELDS:
+        column, roles = issuer_status.FIELDS[kind]
+        if column != column_id or role not in roles or not scope or metadata.get("policy_sha256") != issuer_status.POLICY_SHA:
+            return False
+        if kind == "UNLISTED_COMPANY":
+            return value == "否"
+        if kind == "ASX_CODE":
+            return isinstance(value, str) and re.fullmatch(r"[A-Z0-9]{3,6}", value) is not None
+        return bool(value) and value == metadata.get("native_value")
+    if metadata.get("policy_sha256") == DEPOSIT_METHOD_SHA:
+        return kind == "DEPOSIT_TYPE" and bool(scope) and any(
+            role == (CLAY_ROLE if code == "iac" else "CONFIRMED_DEPOSIT_TYPE")
+            and {"deposit_type": label, "deposit_type_code": code}.get(column_id) == value
+            for code, label in DEPOSIT_METHOD_LABELS.items()
+        )
     if metadata.get("policy_sha256") not in _DATED_STUDY_VERSIONS:
         return role == ("CONFIRMED_DEPOSIT_TYPE" if kind == "DEPOSIT_TYPE" else "COMPLETED")
     if kind != "DEVELOPMENT_STAGE" or role not in {"COMPLETED", STUDY_RESULTS_RELEASED} or not scope:
@@ -508,6 +553,8 @@ def validate_attribute_cell(cell):
         and assessment.verdict == "VALIDATED" and not cell.get("observation_id")
         and _verdict(assertion, TemporalDecision(**temporal), "", policy)[0] == "VALIDATED"
         and (policy != NATIVE_POLICY_SHA or native_claim_matches(assertion, anchors))
+        and (policy != DEPOSIT_METHOD_SHA or deposit_claim_matches(assertion, anchors))
+        and (policy != issuer_status.POLICY_SHA or issuer_status.assertion_matches(assertion, anchors, temporal))
         and (policy not in _DATED_STUDY_VERSIONS
              or _dated_attribute_matches(assertion, anchors, temporal, _DATED_STUDY_VERSIONS[policy]))
         and cell.get("comparable") in (None, "", "NO")
@@ -517,6 +564,27 @@ def validate_attribute_cell(cell):
         and saved["event_date_token"] == assertion.event_date_token and saved["native_value"] == assertion.source_term
     ):
         raise ContractViolation("Census attribute lineage differs from its selected source assertion")
+
+
+def _issuer_evidence(row, claim, edition, temporal):
+    publication = temporal.earliest_proven_public_date
+    source = Source(source_key=edition["source_key"], url=edition["url"], sha256=edition["sha256"], kind="pdf",
+                    source_version=edition["source_version"], publication_date=publication,
+                    acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"])
+    project = row["project_id"]
+    assertion = AttributeAssertion(
+        entity_id=project, entity_kind="PROJECT", project_id=project, attribute_kind=claim.kind,
+        source_sha256=source.sha256, source_edition_id=edition["edition_id"], source_term=claim.anchors[0].quote,
+        controlled_term=claim.controlled, role=claim.role, scope=claim.scope, scope_kind="PROJECT",
+        publication_date=publication, event_date=None, event_date_token=None,
+        evidence_anchor_ids=tuple(anchor.anchor_id for anchor in claim.anchors),
+    )
+    policy = issuer_status.POLICY_SHA
+    verdict, reason = _verdict(assertion, temporal, "", policy)
+    assessment = ValidatedAttribute(assertion_id=assertion.assertion_id, policy_sha256=policy,
+                                    temporal_decision_id=temporal.decision_id, temporal_status=temporal.status,
+                                    verdict=verdict, reason=reason)
+    return AttributeEvidence(assertion, source, claim.anchors, temporal, assessment)
 
 
 def review_attributes(settings, registry, manifest, manifest_sha, source_receipt, assets, release_id):
@@ -539,6 +607,10 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
     batch_data = settings.attribute_batches_path.read_bytes() if settings.attribute_batches_path else None
     if batch_data:
         cases += load_routes(batch_data, manifest_sha)
+    deposit_path = getattr(settings, "attribute_deposit_classification_path", None)
+    deposit_data = deposit_path.read_bytes() if deposit_path else None
+    if deposit_data:
+        cases += load_deposit_routes(deposit_data, manifest_sha)
     for kind, binding in cases:
         case_id, project, digest, capture = (binding[key] for key in
                                              ("case_id", "project_id", "source_sha256", "receipt_sha256"))
@@ -565,6 +637,12 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
         except NativeClaimDeclined as error:
             result.update(verdict=error.outcome, reason=str(error), review_source_url=edition["url"],
                           review_evidence=[anchor.to_dict() for anchor in error.anchors])
+            if (result.get("adapter") == DEPOSIT_METHOD_ADAPTER
+                    and edition["temporal_decision"]["status"] == "ELIGIBLE"):
+                role = SPECULATIVE_ROLE if str(error) == SPECULATIVE_ROLE else DEPOSIT_DESCRIPTION_ROLE
+                scope = next((anchor.quote for anchor in error.anchors if anchor.role == "DEPOSIT_METHOD_PROJECT_SCOPE"), None)
+                result.update(description_role=role, formal_deposit_type=False, review_scope=scope,
+                              review_temporal_decision_id=edition["temporal_decision"]["decision_id"])
         except DocumentError as error:
             result.update(verdict=error.outcome, reason=str(error))
         except OSError:
@@ -579,6 +657,17 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
                           source=item.source.to_dict(), temporal_decision=item.temporal.to_dict(),
                           evidence=[anchor.to_dict() for anchor in item.anchors])
         results.append(result)
+    issuer_rows = None
+    if getattr(settings, "issuer_status_path", None):
+        issuer_rows, confirmed = issuer_status.review_issuer_status(settings, projects, editions, verified, content, cache)
+        for row, claim, edition, temporal in confirmed:
+            item = _issuer_evidence(row, claim, edition, temporal)
+            case_id = f"current-{row['project_id']}-{row['column_id']}"
+            evidence_by_case[case_id], captures[case_id] = item, edition["receipt_sha256"]
+            results.append({**row, "case_id": case_id, "page": claim.anchors[0].page, "verdict": item.assessment.verdict,
+                            "assertion": item.assertion.to_dict(), "assessment": item.assessment.to_dict(),
+                            "source": item.source.to_dict(), "temporal_decision": temporal.to_dict(),
+                            "evidence": [anchor.to_dict() for anchor in claim.anchors]})
     historical_cases = _retained_earlier_studies(cases, evidence_by_case)
     selected, unresolved = _select_attributes(
         evidence_by_case, release_id, settings.sha256, manifest_sha, historical_cases,
@@ -604,4 +693,9 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
     }
     if batch_data:
         receipt.update(batch_routes_sha256=sha256(batch_data).hexdigest(), batch_policy_sha256=NATIVE_POLICY_SHA)
+    if issuer_rows is not None:
+        receipt.update(issuer_current_attributes=issuer_rows, issuer_current_policy_sha256=issuer_status.POLICY_SHA)
+    if deposit_data:
+        receipt.update(deposit_classification_sha256=sha256(deposit_data).hexdigest(),
+                       deposit_classification_policy_sha256=DEPOSIT_METHOD_SHA)
     return cells, receipt

@@ -16,16 +16,35 @@ from .contracts import ContractViolation, ResearchRelease, canonical_json
 from .decision import LEAVE_OUT_VERSION, POINT_METHOD_VERSION, leave_one_out, rank_panel
 from .registry import load_profile, load_registry
 from .research_inputs import checked_research_inputs
+from .resource_policy import RELEASE_PIN as R1_POLICY_RELEASE_PIN
 from .store import Store
 
 POLICY_FILENAME = "fresh_decision_policy_v1.json"
 POLICY_SHA256 = "b8dd516b6f6a765f3a656630d91315061ff0a27bf2c57bef41c92a2dc80abf19"
+POLICY_V1 = "fresh-decision-policy-v1"
+POLICY_V2 = "fresh-decision-policy-v2"
+_POLICIES = {
+    POLICY_V1: (POLICY_FILENAME, POLICY_SHA256),
+    POLICY_V2: ("fresh_decision_policy_v2.json", "ca996acae6155bbe98bcc4d2653d5a4595c21ebfd1e251cddc26b84d5ac18f44"),
+}
 
 
-def load_policy() -> dict:
+def _policy_artifact(version):
+    try:
+        return _POLICIES[POLICY_V1 if version is None else version]
+    except KeyError as error:
+        raise ValueError("Unsupported fresh decision policy version") from error
+
+
+def policy_sha256(version=None) -> str:
+    return _policy_artifact(version)[1]
+
+
+def load_policy(version=None) -> dict:
     """Load the reviewed policy projection without loading a V2 result or checkout."""
-    data = files(__package__).joinpath(POLICY_FILENAME).read_bytes()
-    if sha256(data).hexdigest() != POLICY_SHA256:
+    name, expected = _policy_artifact(version)
+    data = files(__package__).joinpath(name).read_bytes()
+    if sha256(data).hexdigest() != expected:
         raise ValueError("Fresh decision policy SHA-256 differs from the reviewed version")
     return json.loads(data)
 
@@ -141,6 +160,39 @@ def _panels(rows, policy):
     return inputs, results
 
 
+def r1_policy_comparison(rows, policy):
+    """Re-run the existing complete-case MCDA for the four authorized cohorts."""
+    comparison = {}
+    for name, holds in policy.get("r1_admission", {}).get("comparison_variants", {}).items():
+        filtered, excluded = {}, {}
+        for project, criteria in rows.items():
+            r1 = criteria["R1"]
+            context = r1["scientific_context"] or {}
+            reasons = [flag for flag in holds if flag in (context.get("resource_confidence"), context.get("cutoff_basis"))]
+            if r1["state"] == "COMPARABLE" and reasons:
+                excluded[project] = reasons
+                r1 = {**r1, "state": "UNKNOWN", "reason": "R1_SENSITIVITY_EXCLUDED_" + "_AND_".join(reasons)}
+            filtered[project] = {**criteria, "R1": r1}
+        matrices, rankings = _panels(filtered, policy)
+        comparison[name] = {
+            "r1_comparable_projects": sorted(project for project, cells in filtered.items() if cells["R1"]["state"] == "COMPARABLE"),
+            "excluded_projects": excluded,
+            "panels": {key: {**result, "eligible_projects": matrices[key]["eligible_projects"]} for key, result in rankings.items()},
+        }
+    return comparison
+
+
+def r1_comparison_summary(comparison):
+    """Keep both comparable and complete study cohorts in the decision receipt."""
+    return {name: {
+        "r1_comparable_projects": variant["r1_comparable_projects"],
+        "r1_comparable_count": len(variant["r1_comparable_projects"]),
+        "excluded_projects": variant["excluded_projects"],
+        "panels": {panel: {key: row[key] for key in ("status", "eligible_count", "eligible_projects", "minimum_cohort")}
+                   for panel, row in variant["panels"].items()},
+    } for name, variant in comparison.items()}
+
+
 def _write_json(path: Path, payload: dict) -> str:
     data = (canonical_json(payload) + "\n").encode("utf-8")
     path.write_bytes(data)
@@ -149,6 +201,7 @@ def _write_json(path: Path, payload: dict) -> str:
 
 def build_decision(
     profile: Path, out: Path, *, store: Store | None = None, release_id: str | None = None,
+    policy_version: str | None = None,
 ) -> dict:
     """Build complete-case matrices and rank only governed, eligible panels."""
     research_profile = load_profile(profile)
@@ -157,10 +210,16 @@ def build_decision(
         raise ValueError("Decision profile Project count differs from the pinned registry")
     project_ids = sorted(project.project_id for project in registry.projects)
     cutoff = research_profile.research_cutoff.isoformat()
-    policy = load_policy()
+    policy = load_policy(policy_version)
     inputs, blocked = _release_inputs(store, release_id, cutoff, set(project_ids))
+    if store is not None:
+        release = store.get(ResearchRelease, release_id)
+        expected = policy.get("r1_admission", {}).get("selection_policy_sha256")
+        if (release.result_fingerprints or {}).get(R1_POLICY_RELEASE_PIN) != expected:
+            raise ContractViolation("Decision policy must match the release-pinned resource admission")
     rows = _criterion_rows(project_ids, inputs, policy, blocked)
     panels, results = _panels(rows, policy)
+    comparison = r1_policy_comparison(rows, policy)
 
     out.mkdir(parents=True, exist_ok=True)
     shared = {
@@ -170,7 +229,7 @@ def build_decision(
         "research_cutoff": cutoff,
         "research_timezone": str(research_profile.timezone),
         "release_id": release_id,
-        "policy_sha256": POLICY_SHA256,
+        "policy_sha256": policy_sha256(policy_version),
         "policy_version": policy["policy_version"],
         "semantic_policy_version": SEMANTIC_POLICY_VERSION,
     }
@@ -182,6 +241,7 @@ def build_decision(
         **shared, "schema": "fresh-decision-results-v1",
         "mcda_inputs_sha256": input_sha, "point_method_version": POINT_METHOD_VERSION,
         "deterministic_sensitivity_version": LEAVE_OUT_VERSION, "panels": results,
+        **({"r1_policy_comparison": comparison} if comparison else {}),
     })
     scored = [name for name, result in results.items() if result["status"] == "PASS"]
     receipt = {
@@ -199,6 +259,7 @@ def build_decision(
         },
         "mcda_inputs_sha256": input_sha,
         "mcda_results_sha256": results_sha,
+        **({"r1_policy_comparison": r1_comparison_summary(comparison)} if comparison else {}),
     }
     _write_json(out / "decision_receipt.json", receipt)
     return receipt

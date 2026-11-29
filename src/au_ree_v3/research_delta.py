@@ -144,6 +144,7 @@ def _same_census_quantity(cell, observation) -> bool:
 def _census_formula_evidence(science, artifacts, receipt):
     from .census_derivations import DERIVED_COLUMN_FOR_VARIABLE, registered_projection_formula
     from .component_derivations import MEMBERS, RECEIPT_PIN
+    from .census_composition_formulas import ASSESSMENT_SCHEMA, RECEIPT_PIN as COMPOSITION_PIN
 
     assessments = science.get("formal_derivations", ())
     if not assessments:
@@ -156,8 +157,9 @@ def _census_formula_evidence(science, artifacts, receipt):
         column = DERIVED_COLUMN_FOR_VARIABLE.get(variable)
         key = record["project_id"], column
         formula, registry = registered_projection_formula(column, record["assessment"]["formula_id"])
-        is_composition = variable == "mreo_kt" or variable in MEMBERS
-        field = (RECEIPT_PIN if variable in MEMBERS else
+        new_formula = record["assessment"]["schema_version"] == ASSESSMENT_SCHEMA
+        is_composition = new_formula or variable == "mreo_kt" or variable in MEMBERS
+        field = (COMPOSITION_PIN if new_formula else RECEIPT_PIN if variable in MEMBERS else
                  "census_oxide_derivation_registry_sha256" if is_composition else "census_derivation_registry_sha256")
         if key in by_cell or formula is None or any(item.get(field) != registry for item in (receipt, extraction)):
             raise ValueError("Census derivation requires a unique cell and the release-pinned Formula Registry")
@@ -171,6 +173,17 @@ def _census_formula_evidence(science, artifacts, receipt):
 
 def _check_display_metadata(cell, definition, receipt, census_receipt):
     origin = cell["value_origin"]
+    if origin == "GOVERNMENT_SITE_POINT":
+        evidence = _object(cell["metadata_evidence"].encode("utf-8"), "government site metadata")
+        geography = census_receipt.get("government_geography", {})
+        expected = geography.get("selected", {}).get(cell["project_id"])
+        if (
+            evidence != expected or cell["release_id"] != receipt["observation_release_id"]
+            or cell["evidence_state"] != "VALIDATED_DESCRIPTIVE" or cell["temporal_status"] != "ELIGIBLE"
+            or evidence["evidence_type"] != origin or evidence["crs"] != "EPSG:4326"
+        ):
+            raise ValueError("Census government point differs from the release-scoped site evidence")
+        return
     if cell["evidence_state"] == "VALIDATED_DESCRIPTIVE":
         evidence = _object(cell["metadata_evidence"].encode("utf-8"), "attribute metadata")
         attributes = census_receipt.get("attribute_assessments")
@@ -229,6 +242,8 @@ def _census(artifacts, receipt, observations):
             or census_receipt.get("projection_policy_version") != policy.version
             or census_receipt.get("coverage") != coverage_report(
                 cells, policy, include_attributes="attribute_assessments" in census_receipt,
+                include_geography="government_geography" in census_receipt,
+                include_issuer_status="issuer_current_attributes" in census_receipt.get("attribute_assessments", {}),
             )):
             raise ValueError("Census projection or coverage differs from the pinned column policy")
     elif "census_projection_policy_sha256" in receipt:
@@ -257,7 +272,7 @@ def _census(artifacts, receipt, observations):
         if key[1] == PROJECT_ID_COLUMN:
             if origin != "IDENTITY" or cell["value"] != key[0] or cell["registry_sha256"] != receipt["project_registry_hash"]:
                 raise ValueError(f"Registry identity differs from its pinned Census key: {key}")
-        elif state == "PRESENT" and policy and origin in METADATA_ORIGINS:
+        elif state == "PRESENT" and policy and (origin in METADATA_ORIGINS or origin == "GOVERNMENT_SITE_POINT"):
             _check_display_metadata(cell, definition, receipt, census_receipt)
         elif state == "PRESENT" and policy and origin == "EVIDENCE_REFERENCE" and key[1] == RESOURCE_PRESENCE_COLUMN:
             validate_resource_presence(cell, definition, census_receipt, observations, ledger)
@@ -288,12 +303,20 @@ def _census(artifacts, receipt, observations):
         elif origin in FORMAL_CENSUS_ORIGINS:
             raise ValueError(f"Missing Census value incorrectly marked as formally present: {key}")
         result[key] = cell
-    validated_attributes = [cell for cell in cells if cell.get("evidence_state") == "VALIDATED_DESCRIPTIVE"]
+    validated_attributes = [cell for cell in cells if cell.get("evidence_state") == "VALIDATED_DESCRIPTIVE"
+                            and cell.get("value_origin") != "GOVERNMENT_SITE_POINT"]
     if attributes := census_receipt.get("attribute_assessments"):
         if (attributes["display_cells"] != len(validated_attributes)
                 or attributes["selected_attributes"] != len({cell["selection_id"] for cell in validated_attributes})
                 or attributes["mcda_inputs_added"] != 0):
             raise ValueError("Census attribute count differs from its validated text ledger")
+    if geography := census_receipt.get("government_geography"):
+        pairs = {(cell["project_id"], cell["column_id"]) for cell in cells if cell["value_origin"] == "GOVERNMENT_SITE_POINT"}
+        if (
+            pairs != {(project, column) for project in geography["selected"] for column in ("longitude", "latitude")}
+            or geography["formal_census_cells"] != len(pairs) or geography["formal_mcda_added"] != 0
+        ):
+            raise ValueError("Government geography differs from its validated coordinate pairs")
     if census_receipt["formal_scientific_cells"] != formal or receipt["scientific_output_count"] != formal:
         raise ValueError("Formal Census value count differs from its exact evidence rows")
     if derivations or census_receipt.get("formal_derived_cells", 0) != derived:
@@ -394,6 +417,18 @@ def _decision(artifacts, receipt, projects, observations):
         raise ValueError("Missing or additional MCDA panels in decision artifacts")
     for name, panel in inputs["panels"].items():
         _checked_panel(panel, results["panels"][name], criteria, policy, name)
+    if "r1_admission" in policy:
+        from .fresh_decision import load_policy, policy_sha256, r1_comparison_summary, r1_policy_comparison
+
+        version = inputs["policy_version"]
+        comparison = r1_policy_comparison(criteria, policy)
+        if (
+            policy != load_policy(version) or inputs["policy_sha256"] != policy_sha256(version)
+            or policy["r1_admission"]["selection_policy_sha256"] != receipt["r1_resource_selection_policy_sha256"]
+            or comparison != results.get("r1_policy_comparison")
+            or r1_comparison_summary(comparison) != decision_receipt.get("r1_policy_comparison")
+        ):
+            raise ValueError("R1 comparison must use the release-pinned policy and reproduce all four cohorts")
     comparable = sum(cell["state"] == "COMPARABLE" for row in criteria.values() for cell in row.values())
     if comparable != receipt["comparable_project_criteria"] or comparable != decision_receipt["comparable_project_criteria"]:
         raise ValueError("Comparable Project by Criterion count differs from the decision ledger")
@@ -445,7 +480,7 @@ def _census_delta(baseline, current):
     return rows
 
 
-def _comparability_delta(baseline, current):
+def _comparability_delta(baseline, current, *, target_net_gain=10):
     previous = baseline.decision_inputs["criteria_by_project"]
     latest = current.decision_inputs["criteria_by_project"]
     changes = []
@@ -479,11 +514,15 @@ def _comparability_delta(baseline, current):
                     "changed_fields": _fields_changed(old, new), "before": old, "after": new,
                 })
     net = sum(after.values()) - sum(before.values())
+    target = {}
+    if target_net_gain is not None:
+        target = {"target_net_gain": target_net_gain,
+                  "target_status": "ACHIEVED" if net >= target_net_gain else "EVIDENCE_INSUFFICIENT"}
     return {
         "schema": SCHEMA, "policy_version": current.decision_inputs["policy_version"],
         "policy_sha256": current.decision_inputs["policy_sha256"], "before_count": sum(before.values()),
         "after_count": sum(after.values()), "net_comparable_project_criteria": net,
-        "target_net_gain": 10, "target_status": "ACHIEVED" if net >= 10 else "EVIDENCE_INSUFFICIENT",
+        **target,
         "comparison_counts": dict(counts),
         "count_by_criterion": {
             code: {"before": before[code], "after": after[code], "net": after[code] - before[code]}
@@ -662,11 +701,31 @@ def _write_json(path, receipt):
     path.write_text(canonical_json(receipt) + "\n", encoding="utf-8")
 
 
+def _decision_policy_change(before, after, approved):
+    fields = ("policy_sha256", "policy_version", "policy")
+    if all(before[key] == after[key] for key in fields):
+        if approved is not None:
+            raise ValueError("Requested decision policy transition has identical policies")
+        return None
+    if approved is None or approved != (before["policy_sha256"], after["policy_sha256"]):
+        raise ValueError("Research delta requires the same pinned decision policy or both explicit transition hashes")
+    previous, current = before["policy"], after["policy"]
+    locked = {"policy_version", "r1_admission"}
+    if (before["policy_version"], after["policy_version"]) != ("fresh-decision-policy-v1", "fresh-decision-policy-v2") or (
+        {key: value for key, value in previous.items() if key not in locked}
+        != {key: value for key, value in current.items() if key not in locked}
+    ):
+        raise ValueError("Only the pinned R1 admission transition supports paired cohort comparison")
+    return [{"policy_version": item["policy_version"], "policy_sha256": item["policy_sha256"]}
+            for item in (before, after)]
+
+
 def compare_research_builds(
     baseline: Path, current: Path, out: Path, *,
     baseline_release_id: str | None = None, current_release_id: str | None = None,
     release_root: Path | None = None, storage: ContentReplica | None = None,
     replay_runs: tuple[Path, ...] = (),
+    decision_policy_transition: tuple[str, str] | None = None,
 ) -> dict:
     """Compare checked V3 builds and optionally audit exact archived cold-replay outputs."""
     baseline, current, out = (Path(directory).resolve() for directory in (baseline, current, out))
@@ -685,8 +744,7 @@ def compare_research_builds(
         or initial.census_columns != latest.census_columns or initial.census_projects != latest.census_projects
     ):
         raise ValueError("Research delta requires the same profile, cutoff, Project grid and headings")
-    if any(initial.decision_inputs[key] != latest.decision_inputs[key] for key in ("policy_sha256", "policy_version", "policy")):
-        raise ValueError("Research delta requires the same pinned decision policy")
+    policy_change = _decision_policy_change(initial.decision_inputs, latest.decision_inputs, decision_policy_transition)
     for version in ("point_method_version", "deterministic_sensitivity_version"):
         if initial.decision_results[version] != latest.decision_results[version]:
             raise ValueError(f"Research delta requires the same {version}")
@@ -705,9 +763,11 @@ def compare_research_builds(
         "F4": f4, "F5": f5, "replica_status": replica.get("status"),
         "replica_reason": replica.get("reason"), "replays": replay,
     }
+    if policy_change is not None:
+        release_receipt["decision_policy_transition"] = policy_change
 
     cells = _census_delta(initial, latest)
-    comparability = _comparability_delta(initial, latest)
+    comparability = _comparability_delta(initial, latest, target_net_gain=None if policy_change else 10)
     panels = _cohort_and_mcda(initial, latest)
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
@@ -731,7 +791,6 @@ def compare_research_builds(
         "before_comparable_project_criteria": comparability["before_count"],
         "after_comparable_project_criteria": comparability["after_count"],
         "net_comparable_project_criteria": comparability["net_comparable_project_criteria"],
-        "target_status": comparability["target_status"],
         "panels": {name: {key: value[key] for key in ("after_eligible_count", "after_status")}
                    for name, value in panels["panels"].items()},
         "F4": f4, "F5": f5,
@@ -740,5 +799,9 @@ def compare_research_builds(
                                                                 "cohort_and_mcda.json", "release_and_replay.json")
         },
     }
+    if "target_status" in comparability:
+        receipt["target_status"] = comparability["target_status"]
+    if policy_change is not None:
+        receipt["decision_policy_transition"] = policy_change
     _write_json(out / "comparison_receipt.json", receipt)
     return receipt

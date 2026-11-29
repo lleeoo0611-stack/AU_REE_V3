@@ -317,10 +317,14 @@ def archive_release(
     if not excluded_captures.issubset({edition.get("receipt_sha256") for edition in source_doc["editions"]}):
         raise ArchiveError("build lists a quarantined source outside its source manifest")
     official_objects = _input_objects(source_doc, excluded_captures)
+    if geography := profile_doc["inputs"].get("government_geography"):
+        from .official_geography import government_geography_source_shas
+
+        official_objects.update(government_geography_source_shas(_artifact_path(profile.parent, geography["path"])))
     for sha256 in sorted(official_objects):
         _checked_read(primary, sha256)
 
-    current_environment = environment_lock()
+    current_environment = environment_lock(include_gdal="government_geography" in profile_doc["inputs"])
     if receipt["environment"] != current_environment:
         raise ArchiveError("current environment differs from the reviewed build")
     code_commit = receipt["code_commit"]
@@ -463,7 +467,8 @@ def replay_release(*, release_root: Path, release_id: str, storage: ContentRepli
         for sha256 in manifest["required_object_sha256"]:
             _checked_read(storage, sha256)
         environment = json.loads(_checked_read(storage, manifest["environment_hash"]))
-        if environment != environment_lock(include_pdf_images="pdfimages" in environment["tools"]):
+        if environment != environment_lock(include_pdf_images="pdfimages" in environment["tools"],
+                                           include_gdal="gdaltransform" in environment["tools"]):
             receipt.update(status="BLOCKED", F4="BLOCKED", reason="REPLAY_ENVIRONMENT_MISMATCH")
         else:
             with tempfile.TemporaryDirectory(prefix="v3-research-cold-") as temporary:

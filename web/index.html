@@ -102,8 +102,10 @@
         <div class="pane-title"><div><h2 id="mcda-title" data-i="mcdaTitle">多準則決策分析</h2>
           <p data-i="mcdaHint">面板採用發布資料中已計算的排名、樣本及敏感度。</p></div></div>
         <div class="filters compact">
+          <div class="field" id="r1-comparison" hidden><label for="r1-policy" data-i="r1Policy">R1 資源資格</label><select id="r1-policy"></select></div>
           <div class="field"><label for="panel" data-i="panel">比較面板</label><select id="panel"></select></div>
         </div>
+        <p id="r1-coverage" aria-live="polite" hidden></p>
         <div id="panel-detail" class="panel-detail"></div>
       </section>
     </div>

@@ -17,6 +17,7 @@ from .fresh_decision import POLICY_SHA256, load_policy
 from .normalization import reported_interval
 from .observations import OXIDE_VARIABLES
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
+from .resource_policy import RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_SHA256
 
 
 SCHEMA = "census-science-views-v1"
@@ -414,6 +415,7 @@ def project_science_views(inputs: tuple[ResearchInput, ...], release: ResearchRe
                           columns: tuple[str, ...], *, member_disclosure: bool = False) -> dict:
     """Use the immutable selections to describe statements and derive shadow evidence."""
     formal = release.release_mode == "FORMAL" and release.validation_status == "PASS"
+    r1_v2 = (release.result_fingerprints or {}).get(R1_POLICY_RELEASE_PIN) == RESOURCE_POLICY_SHA256
     grouped = defaultdict(lambda: defaultdict(list))
     for item in inputs:
         if item.raw.variable in _STATEMENT_VARIABLES:
@@ -442,7 +444,7 @@ def project_science_views(inputs: tuple[ResearchInput, ...], release: ResearchRe
                 "inputs": [_lineage(ore), _lineage(grade)],
                 "contained_shadow": shadow_contained_mass(ore, grade).to_dict(),
             }
-        resource = resource_bundle(values)
+        resource = resource_bundle(values, r1_v2=r1_v2)
         if not resource.comparable:
             continue
         _, grade, _ = resource.inputs

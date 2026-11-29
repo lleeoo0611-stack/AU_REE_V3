@@ -1,0 +1,91 @@
+"""Replay official ASX announcement order and exact-edition publication dates."""
+
+from calendar import monthrange
+from datetime import date, datetime, timedelta
+from hashlib import sha256
+import json
+import re
+
+from .contracts.temporal import TemporalEvidence
+
+
+PUBLICATION_SCHEMA = "asx-publisher-edition-record-v1"
+INDEX_ROOT = "https://asx.api.markitdigital.com/asx-research/1.0"
+_CODE = re.compile(r"[A-Z0-9]{3,6}")
+_DOCUMENT = re.compile(r"[0-9]+-[0-9]+-[A-Za-z0-9]+")
+_DATED_OFFICIAL_PDF = re.compile(r"https://announcements\.asx\.com\.au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+\.pdf")
+
+
+def index_url(code):
+    if not isinstance(code, str) or not _CODE.fullmatch(code):
+        raise ValueError("Invalid registered ASX code")
+    return f"{INDEX_ROOT}/companies/{code}/announcements?count=200"
+
+
+def file_url(document_key):
+    if not isinstance(document_key, str) or not _DOCUMENT.fullmatch(document_key):
+        raise ValueError("Invalid official ASX document key")
+    return f"{INDEX_ROOT}/file/{document_key}"
+
+
+def parse_index(raw, code):
+    issuer = json.loads(raw)["data"]
+    if (issuer["symbol"] != code or not issuer["displayName"].strip() or not issuer.get("xid")
+            or not isinstance(issuer["items"], list)):
+        raise ValueError("Official ASX index differs from its requested issuer")
+    seen = set()
+    for entry in issuer["items"]:
+        key = entry["documentKey"]
+        instant = datetime.fromisoformat(entry["date"])
+        if not isinstance(key, str) or instant.utcoffset() is None or key and key in seen:
+            raise ValueError("Announcement needs a unique official document key and timestamp")
+        if key:
+            seen.add(key)
+    return issuer
+
+
+def select_latest(issuer, cutoff, timezone):
+    previous = cutoff.year - 1
+    beginning = date(previous, cutoff.month, min(cutoff.day, monthrange(previous, cutoff.month)[1])) + timedelta(days=1)
+    window = {}
+    for row in issuer["items"]:
+        instant = datetime.fromisoformat(row["date"])
+        if beginning <= instant.astimezone(timezone).date() <= cutoff:
+            window.setdefault(instant, []).append(row)
+    if not window:
+        times = [datetime.fromisoformat(row["date"]).astimezone(timezone).date() for row in issuer["items"]]
+        return None, "INDEX_DOES_NOT_COVER_CUTOFF" if times and min(times) > cutoff else "NO_ANNOUNCEMENT_IN_WINDOW"
+    latest = window[max(window)]
+    if len(latest) != 1:
+        return None, "ANNOUNCEMENT_ORDER_AMBIGUOUS"
+    if not _DOCUMENT.fullmatch(latest[0]["documentKey"]):
+        return None, "LATEST_ANNOUNCEMENT_PDF_KEY_UNAVAILABLE"
+    return latest[0], None
+
+
+def verify_publisher_edition(record, *, receipt, edition, timezone, reference_sha):
+    """An immutable document key or dated ASX edition URL binds publisher time to captured bytes."""
+    if (record.get("schema") != PUBLICATION_SCHEMA or record["source_sha256"] != edition["sha256"]
+            or record["capture_sha256"] != edition["receipt_sha256"] or edition.get("same_url_predecessor_sha256")
+            or receipt["requested_url"] != edition["url"] or receipt["final_url"] != edition["final_url"]):
+        raise ValueError("Publisher evidence differs from the exact captured edition")
+    if record["kind"] == "ASX_OFFICIAL_INDEX":
+        index = record["index"]
+        raw = index["body"].encode("utf-8")
+        if (index["url"] != index_url(record["code"]) or index["final_url"] != index["url"]
+                or index["http_status"] != 200 or sha256(raw).hexdigest() != index["sha256"]):
+            raise ValueError("Publisher evidence does not reproduce the captured official index")
+        choices = [row for row in parse_index(raw, record["code"])["items"] if row["documentKey"] == record["document_key"]]
+        url = file_url(record["document_key"])
+        if len(choices) != 1 or receipt["requested_url"] != url or receipt["final_url"] != url:
+            raise ValueError("Publisher index does not identify the exact immutable PDF acquisition")
+        published = datetime.fromisoformat(choices[0]["date"]).astimezone(timezone).date()
+        reference = f"{index['url']}#{record['document_key']}"
+    elif record["kind"] == "ASX_DATED_EDITION_PATH":
+        match = _DATED_OFFICIAL_PDF.fullmatch(receipt["final_url"])
+        if match is None:
+            raise ValueError("Source lacks a dated official ASX PDF edition path")
+        published, reference = date.fromisoformat(match[1]), receipt["final_url"]
+    else:
+        raise ValueError("Unknown official ASX publication evidence")
+    return TemporalEvidence(edition["sha256"], "PUBLISHER_EDITION_RECORD", published.isoformat(), reference, reference_sha)

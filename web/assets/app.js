@@ -469,8 +469,21 @@ async function loadOutline() {
 }
 
 function updateDecision() {
-  const panel = current.data.mcda.panels.find(item => item.id === byId("panel").value);
-  renderDecision(byId("panel-detail"), panel, name, t);
+  const {mcda} = current.data;
+  const comparison = mcda.r1_policy_comparison?.[byId("r1-policy").value];
+  const panels = comparison?.panels ?? mcda.panels;
+  const panel = panels.find(item => item.id === byId("panel").value);
+  const coverage = byId("r1-coverage");
+  coverage.hidden = !comparison;
+  coverage.textContent = comparison ? `${t("r1Count")} ${number(comparison.r1_comparable_projects.length)}` : "";
+  const reviewedName = id => {
+    const context = mcda.project_criteria?.[id]?.R1?.scientific_context;
+    const notes = [];
+    if (context?.resource_confidence === "INFERRED_ONLY") notes.push(t("inferredOnly"));
+    if (context?.cutoff_basis === "TREO_EXCL_CEO2") notes.push(t("treoExclCeO2"));
+    return [name(id), ...notes].join(" · ");
+  };
+  renderDecision(byId("panel-detail"), panel, comparison ? reviewedName : name, t);
 }
 
 function renderVersion() {
@@ -484,6 +497,12 @@ function renderVersion() {
   renderComparison();
   const panel = byId("panel");
   const available = current.data.mcda.panels;
+  const r1Policy = byId("r1-policy");
+  const comparison = current.data.mcda.r1_policy_comparison;
+  byId("r1-comparison").hidden = !comparison;
+  const variants = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2", "exclude_both"];
+  options(r1Policy, variants.filter(id => comparison?.[id]).map(id => [id, t("r1_" + id)]),
+    r1Policy.value || "all_eligible");
   options(panel, available.map(item => [item.id, panelLabels[item.id]?.[current.language === "en" ? 1 : 0] ?? item.id]),
     panel.value || available.find(item => item.status === "PASS")?.id);
   updateDecision();
@@ -618,6 +637,7 @@ for (const select of ["compare-left", "compare-right", "compare-metric"]) byId(s
 for (const id of [...Object.keys(mapFilters), "map-only-resource"]) byId(id).addEventListener("change", updateMap);
 byId("map-compare").addEventListener("click", () => setTab("resources", true));
 byId("panel").addEventListener("change", updateDecision);
+byId("r1-policy").addEventListener("change", updateDecision);
 byId("evidence-close").addEventListener("click", () => byId("evidence").close());
 window.addEventListener("popstate", () => checkVersion());
 const refreshMinutes = Number(new URLSearchParams(location.search).get("refresh") ?? 10);
