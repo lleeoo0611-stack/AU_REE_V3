@@ -6,12 +6,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from au_ree_v3.contracts import Entity
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.development import (
-    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_VERSION,
-    _classification, _review, read_milestone_evidence, review_milestones,
+    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_V4, DATED_STUDY_POLICY_VERSION,
+    _classification, _review, read_milestone_evidence, reported_calendar_date, review_milestones,
 )
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
+from au_ree_v3.project_attributes import _attribute_evidence, _dated_attribute_matches
 from au_ree_v3.registry import load_profile
 from au_ree_v3.sources import ContentStore, validate_edition_proofs
 
@@ -159,6 +161,78 @@ class DevelopmentMilestoneTests(unittest.TestCase):
                 review(wrong_cover, wrong_claim)
         with self.assertRaisesRegex(DocumentError, "ATTACHED_EXCHANGE_NOTICE_POLICY_UNBOUND"):
             review(cover, statement, event_policy=DATED_STUDY_POLICY_V2)
+
+    def test_filed_study_requires_scoped_release_and_original_results(self):
+        digest = "a" * 64
+        edition = {"sha256": digest, "source_key": "fixture", "acquired_at": "2026-11-30T01:01:00+00:00",
+                   "reacquired_at": None}
+        scope = "Example Rare Earth Project"
+        statement = f"The company is pleased to release a Pre-Feasibility Study for the {scope}."
+        title = f"{scope} Pre-Feasibility Study"
+        heading, result = "01. Key Study Outcomes and Metrics", "20.3 Mt of probable ore reserves"
+
+        def read(*, notice=statement, report=title, outcomes=result, date="18 November 2026", **override):
+            publication = f"ASX RELEASE {date}"
+            binding = {
+                "page": 1, "quote": notice, "scope": scope, "scope_quote": scope, "stage": "PFS",
+                "project_id": "fixture", "event_policy": DATED_STUDY_POLICY_V4,
+                "event_date_role": "STUDY_RESULTS_RELEASED", "event_date_source": "FILED_ISSUER_STUDY_RESULTS",
+                "publication": {"page": 1, "quote": publication, "date_token": date},
+                "filed_study_results": {"title": {"page": 2, "quote": report},
+                                        "heading": {"page": 3, "quote": heading},
+                                        "result": {"page": 3, "quote": outcomes}},
+                **override,
+            }
+            pages = (f"{publication}\n{notice}", report, f"{heading}\n{outcomes}")
+            proof = TemporalEvidence(digest, "ARCHIVED_PUBLIC_CAPTURE", reported_calendar_date(date), "fixture", "b" * 64)
+            return read_milestone_evidence(binding, edition, PDFDocument(digest, pages, "fixture"),
+                                           (proof,), "2026-11-28")
+
+        positive = read()
+        self.assertEqual((positive[0], positive[3], positive[-1].status),
+                         ("STUDY_RESULTS_RELEASED", "2026-11-18", "ELIGIBLE"))
+        self.assertEqual(read(date="29 November 2026")[-1].status, "INELIGIBLE")
+        for overrides in (
+            {"notice": statement.replace("is pleased to release", "plans to release")},
+            {"report": title.replace("Example", "Different")},
+            {"outcomes": "The results will be provided separately."},
+            {"filed_study_results": {"title": {"page": 2, "quote": title}}},
+            {"event_policy": DATED_STUDY_POLICY_V3},
+            {"publication": {"page": 1, "quote": "ASX RELEASE 18 November 2026", "date_token": "19 November 2026"}},
+        ):
+            with self.subTest(overrides=overrides), self.assertRaises(DocumentError):
+                read(**overrides)
+
+    @unittest.skipUnless(
+        os.getenv("AU_REE_R75_MILESTONE_ASSETS") and os.getenv("AU_REE_R75_MILESTONE_MANIFEST"),
+        "fixed expanded manifest and exact Luni ASX original are required",
+    )
+    def test_luni_filed_results_rebuild_validated_attribute_from_exact_original(self):
+        settings = load_profile(ROOT / "config/research_profiles/au_ree_census_evidence_fill_v5.json")
+        spec = json.loads(settings.attribute_milestones_path.read_bytes())
+        manifest = json.loads(Path(os.environ["AU_REE_R75_MILESTONE_MANIFEST"]).read_bytes())
+        binding, = [row for row in spec["bindings"] if row["case_id"] == "luni-issuer-filed-pfs-results"]
+        edition, = [row for row in manifest["editions"] if row["receipt_sha256"] == binding["receipt_sha256"]]
+        self.assertEqual(edition["sha256"], "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34")
+        project, = edition["project_ids"]
+        self.assertEqual(project, "AU-cae6c11543b0da5f840d")
+        cas = ContentStore(Path(os.environ["AU_REE_R75_MILESTONE_ASSETS"]))
+        document = DocumentCache().pdf(cas.read(edition["sha256"]), edition["sha256"])
+        entity = Entity(entity_id=project, kind="PROJECT", native_namespace="project_registry_v1",
+                        native_id=project, name="West Arunta – Luni")
+        item = _attribute_evidence({**binding, "scope_kind": "PROJECT"}, "DEVELOPMENT_STAGE", entity, edition,
+                                   document, validate_edition_proofs(cas, edition, settings.timezone), "2026-11-28")
+        self.assertEqual((item.assertion.role, item.assertion.controlled_term, item.assertion.event_date,
+                          item.assessment.verdict, item.temporal.status),
+                         ("STUDY_RESULTS_RELEASED", "PFS", "2026-11-18", "VALIDATED", "ELIGIBLE"))
+        self.assertEqual([(anchor.role, anchor.page) for anchor in item.anchors[-3:]], [
+            ("DEVELOPMENT_FILED_STUDY_TITLE", 30), ("DEVELOPMENT_FILED_STUDY_RESULTS_HEADING", 31),
+            ("DEVELOPMENT_FILED_STUDY_RESULT", 31),
+        ])
+        self.assertTrue(_dated_attribute_matches(item.assertion, item.anchors, item.temporal.to_dict(),
+                                                 DATED_STUDY_POLICY_V4))
+        self.assertFalse(_dated_attribute_matches(item.assertion, item.anchors[:-1], item.temporal.to_dict(),
+                                                  DATED_STUDY_POLICY_V4))
 
     @unittest.skipUnless(
         os.getenv("AU_REE_COHORT_ATTRIBUTE_ASSETS") and os.getenv("AU_REE_COHORT_ATTRIBUTE_MANIFEST"),

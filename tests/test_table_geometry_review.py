@@ -8,7 +8,9 @@ from unittest.mock import patch
 
 from au_ree_v3.documents import DocumentCache
 from au_ree_v3.registry import load_registry
-from au_ree_v3.table_geometry_review import SCHEMA, _matching_cell, _matching_row, _review_cases, geometry_resource_reviews
+from au_ree_v3.table_geometry_review import (
+    SCHEMA, _matching_cell, _matching_row, _review_cases, additional_geometry_reviews, geometry_resource_reviews,
+)
 
 CONFIG = Path(__file__).resolve().parents[1] / "config/research_profiles"
 TOWER_SHA = "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
@@ -43,6 +45,28 @@ class GeometryReviewTest(TestCase):
                    "temporal_decision": {"status": "CANDIDATE"}}
         with self.assertRaisesRegex(ValueError, "verified Project"):
             _review_cases(spec, {"capture": edition}, {"AU-1": object()}, "manifest")
+        spec["cases"][0]["retain_alternate_edition"] = "true"
+        with self.assertRaisesRegex(ValueError, "explicit boolean"):
+            _review_cases(spec, {"capture": edition}, {"AU-1": object()}, "manifest")
+
+    def test_retains_only_opted_in_distinct_editions_without_replacing_an_overlay(self):
+        original = {"project_id": "AU-1", "source_sha256": "a" * 64,
+                    "context": {"census_column_id": "ore_mt", "display_value": "40 Mt"}}
+        alternative = {**original, "source_sha256": "b" * 64,
+                       "context": {**original["context"], "display_value": "205 Mt",
+                                   "alternate_edition_review": "YES", "reported_cutoff": "570 ppm MREO"}}
+        same_edition = {**alternative, "source_sha256": original["source_sha256"]}
+        competing = {**alternative, "context": {**alternative["context"], "alternate_edition_review": "NO"}}
+        fallback = {**competing, "context": {"census_column_id": "treo_grade_pct"}}
+
+        retained = tuple(additional_geometry_reviews([original], [alternative, same_edition, competing, fallback]))
+        self.assertEqual(retained, (
+            {**alternative, "context": {"reviewed_census_column_id": "ore_mt", "display_value": "205 Mt",
+                                        "alternate_edition_review": "YES", "reported_cutoff": "570 ppm MREO"}},
+            fallback,
+        ))
+        self.assertEqual(original["context"]["display_value"], "40 Mt")
+        self.assertEqual(alternative["context"]["census_column_id"], "ore_mt")
 
     @skipUnless(os.environ.get("AU_REE_GEOMETRY_TOWER_PDF"), "exact Mt Clere Tower PDF required")
     def test_tower_quantities_replay_as_display_candidates_with_the_printed_cutoff(self):

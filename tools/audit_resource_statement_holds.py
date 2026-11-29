@@ -1,7 +1,7 @@
 """Recheck manually annotated resource statement holds on exact published bytes."""
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import closing
 from decimal import Decimal
 from hashlib import sha256
@@ -20,11 +20,17 @@ from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.resource_extraction import _chemical_species
 from au_ree_v3.resource_policy import RECEIPT_PIN as R1_POLICY_PIN, RESOURCE_POLICY_SHA256
 from au_ree_v3.resource_relationships import ResourceStatementReview
+from au_ree_v3.resource_selection import primary_treo_cutoff_issue, resource_category_issue
+from au_ree_v3.resource_statement_qualifiers import reported_cutoff_values, reported_estimate_caption_date
+from au_ree_v3.resource_statement_text import flatten_report_text
 from au_ree_v3.sources import ContentStore
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTATIONS = ROOT / "tests/fixtures/held_resource_statements_v1.json"
 COHORT_REVIEW_SCHEMA = "historical-resource-cohort-statement-review-v1"
+REBOUND_REVIEW_SCHEMA = "fixed-jorc-resource-evidence-replay-v1"
+_POSITION = re.compile(r"PDF page (\d+), line (\d+), columns (\d+)-(\d+)")
+_LINES = re.compile(r"PDF page (\d+), lines? (\d+)(?:-(\d+))?")
 
 
 def audit(profile, manifest, assets, build):
@@ -358,18 +364,131 @@ def audit_recovered_statements(profile, manifest, assets, build, recovery, datab
             "observation_count": sum(len(record["observations"]) for record in out), "records": out, **extra}
 
 
+def _replay_report_quote(document, proof):
+    match = _LINES.fullmatch(proof["locator"])
+    if not match or int(match[1]) != proof["physical_page"]:
+        raise ValueError(f"Invalid physical locator: {proof['locator']}")
+    first, last = int(match[2]), int(match[3] or match[2])
+    native = "\n".join(document.locate(proof["physical_page"], line=line).text for line in range(first, last + 1))
+    if flatten_report_text(proof["quote"]) not in flatten_report_text(native):
+        raise ValueError(f"Reported qualification cannot be located at {proof['locator']}")
+
+
+def _rebound_capture(edition, projects, profile, events, store, cache):
+    digest, capture = edition["sha256"], edition["receipt_sha256"]
+    if not projects.issubset(edition["project_ids"]):
+        raise ValueError("Native observation capture is outside its reviewed Project scope")
+    temporal = _verified_edition(profile, edition, events[capture], store)
+    if temporal.status != "ELIGIBLE":
+        raise ValueError("Rebound observation lost the pinned same-edition temporal eligibility")
+    return cache.pdf(store.read(digest), digest), temporal.decision_id
+
+
+def _replay_rebound_position(position, document):
+    match = _POSITION.fullmatch(position["original_value_locator"])
+    if not match:
+        raise ValueError("Rebound position requires exact page, line and columns")
+    page, line, column, last = map(int, match.groups())
+    located = document.locate(page, line=line, column=column, end_column=last)
+    if located.text.strip() != position["original_value"]:
+        raise ValueError(f"Original resource cell differs at {located.locator}")
+    _, low, high = reported_interval(located.text.strip())
+    native_cutoff = position["checks"]["CUTOFF"]
+    cutoff = native_cutoff["cutoff"]
+    cutoff_proofs = native_cutoff["proof"]
+    if not any(cutoff in reported_cutoff_values(proof["quote"]) for proof in cutoff_proofs):
+        raise ValueError(f"Original cutoff grammar differs at {located.locator}")
+    policy_issue = primary_treo_cutoff_issue(cutoff["analyte"], cutoff["unit"], cutoff["amount"], r1_v2=True)
+    if bool(policy_issue) != (native_cutoff["status"] == "FAIL"):
+        raise ValueError(f"Approved cutoff policy differs at {located.locator}")
+    category = position["checks"]["JORC_CATEGORY"]["category"]
+    if resource_category_issue(category, r1_v2=True):
+        raise ValueError("Original Inferred-only class is outside the approved method scope")
+    dated = position["checks"]["ESTIMATE_DATE"]
+    captions = [proof for proof in dated["proof"] if reported_estimate_caption_date(proof["quote"])]
+    if captions and any(reported_estimate_caption_date(proof["quote"])["date"] != dated["estimate_date"]
+                        for proof in captions):
+        raise ValueError("Reviewed estimate date differs from the native dated table caption")
+    for gate in position["checks"].values():
+        for proof in gate["proof"]:
+            _replay_report_quote(document, proof)
+    return {**position, "physical_page": page, "source_pages": len(document.pages),
+            "exact_value_readback": True, "rounding_interval": [format(low, "f"), format(high, "f")],
+            "cutoff_policy_issue": policy_issue, "estimate_date_caption_replayed": bool(captions)}
+
+
+def replay_rebound_resource_evidence(profile_path, manifest_path, assets, review):
+    """Reread exact native tokens and scope qualifiers for the frozen Inferred-only Census keys."""
+    profile = load_profile(profile_path)
+    manifest_bytes, review_bytes = manifest_path.read_bytes(), review.read_bytes()
+    manifest, prior = json.loads(manifest_bytes), json.loads(review_bytes)
+    if (prior["schema"] != "census-r1-method-original-audit-v1"
+            or not prior["selection_policy_sha256"] == profile.resource_selection_policy_sha256 == RESOURCE_POLICY_SHA256
+            or (manifest["cutoff"], manifest["timezone"]) != (profile.research_cutoff.isoformat(), profile.timezone.key)):
+        raise ValueError("Resource evidence replay requires the approved policy and cutoff")
+    by_capture = {edition["receipt_sha256"]: edition for edition in manifest["editions"]}
+    events = {row["receipt_sha256"]: row for row in manifest["events"] if row["status"] == "PUBLIC_CAPTURED"}
+    projects = defaultdict(set)
+    keys = set()
+    targets = prior["inferred_census_cells"]
+    for row in targets:
+        key = row["project_id"], row["column_id"]
+        if key in keys or not row["verified_candidate_ids"]:
+            raise ValueError("Incomplete or duplicate frozen Census target")
+        keys.add(key)
+        for position in row["verified_candidate_ids"]:
+            projects[position].add(row["project_id"])
+    if (len(keys) != prior["summary"]["fixed_inferred_cells"]
+            or len(projects) != prior["summary"]["distinct_rebound_inferred_observations"]
+            or projects.keys() != prior["rebound_inferred_observations"].keys()):
+        raise ValueError("Rebound observations do not exactly cover the frozen Census targets")
+    cache, store, by_id, documents = DocumentCache(), ContentStore(assets), {}, {}
+    for identity, position in prior["rebound_inferred_observations"].items():
+        capture = position["capture_sha256"]
+        edition = by_capture[capture]
+        if (edition["sha256"], edition["url"], edition["kind"]) != (position["source_sha256"], position["source_url"], "pdf"):
+            raise ValueError("Rebound position differs from its exact original source edition")
+        document_key = capture, frozenset(projects[identity])
+        if document_key not in documents:
+            documents[document_key] = _rebound_capture(edition, projects[identity], profile, events, store, cache)
+        document, temporal_decision_id = documents[document_key]
+        if temporal_decision_id != position["temporal_decision_id"]:
+            raise ValueError("Rebound position differs from its original temporal decision")
+        by_id[identity] = _replay_rebound_position(position, document)
+    rows = []
+    for row in targets:
+        checks = dict(row["operative_blockers"])
+        sources = sorted({by_id[key]["source_sha256"] for key in row["verified_candidate_ids"]})
+        rows.append({**row, "checks": checks, "source_sha256": sources,
+                     "reason": sorted(set(checks.values()))})
+    return {"schema": REBOUND_REVIEW_SCHEMA, "status": "PASS", "coverage": len(rows),
+            "source_manifest_sha256": sha256(manifest_bytes).hexdigest(), "prior_audit_sha256": sha256(review_bytes).hexdigest(),
+            "selection_policy_sha256": profile.resource_selection_policy_sha256,
+            "cutoff": manifest["cutoff"], "timezone": manifest["timezone"],
+            "project_count": len({row["project_id"] for row in rows}),
+            "native_positions": len(by_id), "exact_originals": len(documents),
+            "operative_gate_counts": dict(Counter(gate for row in rows for gate in row["checks"])),
+            "rows": rows, "replayed_positions": by_id}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("profile", "manifest", "assets", "build", "out"):
+    for name in ("profile", "manifest", "assets", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--build", type=Path, help="Governed research build for statement hold and challenge reviews")
     parser.add_argument("--challenge", type=Path, help="Replay a scoped resource comparability challenge")
     parser.add_argument("--annex", nargs=3, action="append", default=[], metavar=("LABEL", "MANIFEST", "CAS"))
     parser.add_argument("--recovered-statements", nargs=3, type=Path, metavar=("RECOVERY", "SQLITE", "REVIEW"),
                         help="Replay the original numeric cohort statement evidence")
     parser.add_argument("--resource-statement-spec", type=Path,
                         help="Replay resource qualifiers from the pinned same-edition relationship specification")
+    parser.add_argument("--rebound-review", type=Path, help="Reread the exact original 32-key Inferred-only audit")
     args = parser.parse_args()
-    if args.recovered_statements:
+    if args.rebound_review:
+        result = replay_rebound_resource_evidence(args.profile, args.manifest, args.assets, args.rebound_review)
+    elif not args.build:
+        parser.error("--build is required for governed statement and comparability reviews")
+    elif args.recovered_statements:
         result = audit_recovered_statements(args.profile, args.manifest, args.assets, args.build,
                                             *args.recovered_statements, relationship_spec=args.resource_statement_spec)
     elif args.challenge:
@@ -379,7 +498,7 @@ def main():
     with args.out.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
-    count = result.get("reviewed_statement_rows", result.get("known_scope_negative_count"))
+    count = result.get("coverage", result.get("reviewed_statement_rows", result.get("known_scope_negative_count")))
     print(json.dumps({"status": result["status"], "cases": count}))
 
 

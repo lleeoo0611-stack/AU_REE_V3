@@ -27,6 +27,12 @@ _EFFECTIVE = re.compile(
     r"\b(?:as\s+at|as\s+of|effective(?:\s+date)?|(?:mineral\s+resources?|estimate)\s+at)"
     r"\s*[:(]?\s*(?P<date>(?:\d{1,2}\s+)?[A-Za-z]+\s+\d{4}|\d{4}-\d{2}(?:-\d{2})?)\b", re.I,
 )
+_CAPTION_ESTIMATE_DATE = re.compile(
+    rf"^\s*Table\s+{_TABLE_ID}\b.*?\bMineral Resource Estimate\s*"
+    r"\((?P<date>(?:\d{1,2}\s+)?[A-Za-z]+\s+\d{4})\)(?:\d+)?[.]?\s*$",
+    re.I,
+)
+_PUBLICATION_WORDING = re.compile(r"\b(?:announced|published|publication)\b", re.I)
 _MONTHS = dict(zip(
     ("january", "february", "march", "april", "may", "june", "july", "august", "september",
      "october", "november", "december"),
@@ -120,8 +126,7 @@ def _cutoff_operator(text, start):
 def reported_cutoff_values(text: str) -> tuple[dict, ...]:
     """Read thresholds explicitly labelled as cutoffs, retaining the original analyte and comparator."""
     literal = unicodedata.normalize("NFKC", _flat(text))
-    searchable = re.sub(r"(?<=\d)[-−–](?=ppm\b)", " ", literal, flags=re.I)
-    searchable = re.sub(r"[<>]=?|[≥≤]", lambda match: " " * len(match[0]), searchable)
+    searchable = re.sub(r"[<>]=?|[≥≤]", lambda match: " " * len(match[0]), literal)
     values = []
     for pattern, match in explicit_cutoff_literals(searchable, (_CUTOFF_IS, _CUTOFF_AFTER_DEFINITION)):
         if pattern is _CUTOFF_AFTER_DEFINITION and not _TREO_MINUS_CERIUM.fullmatch(match["analyte"]):
@@ -158,21 +163,35 @@ def _estimate_dates(text):
 
 def _printed_estimate_dates(clause):
     for match in _EFFECTIVE.finditer(clause):
-        token = match["date"]
-        if "-" in token:
-            parts = [int(part) for part in token.split("-")]
-        else:
-            words = token.casefold().split()
-            month = _MONTHS.get(words[-2])
-            if not month:
-                continue
-            parts = [int(words[-1]), month, *([int(words[0])] if len(words) == 3 else [])]
-        try:
-            parsed = date(*parts) if len(parts) == 3 else date(*parts, 1)
-        except ValueError:
-            continue
-        yield {"date": parsed.isoformat()[:(10 if len(parts) == 3 else 7)],
-               "precision": "DAY" if len(parts) == 3 else "MONTH", "as_reported": token}
+        if parsed := _estimate_date_value(match["date"]):
+            yield parsed
+
+
+def _estimate_date_value(token):
+    if "-" in token:
+        parts = [int(part) for part in token.split("-")]
+    else:
+        words = token.casefold().split()
+        month = _MONTHS.get(words[-2])
+        if not month:
+            return None
+        parts = [int(words[-1]), month, *([int(words[0])] if len(words) == 3 else [])]
+    try:
+        parsed = date(*parts) if len(parts) == 3 else date(*parts, 1)
+    except ValueError:
+        return None
+    day = len(parts) == 3
+    return {"date": parsed.isoformat()[:10 if day else 7],
+            "precision": "DAY" if day else "MONTH", "as_reported": token}
+
+
+def reported_estimate_caption_date(caption):
+    """Read a date attached to the estimate in a numbered mineral-resource table title."""
+    caption = _flat(caption)
+    match = _CAPTION_ESTIMATE_DATE.search(caption)
+    if match and not (_OTHER_ESTIMATE.search(caption) or _PUBLICATION_WORDING.search(caption)):
+        return _estimate_date_value(match["date"])
+    return None
 
 
 def _role_values(role, quote):
@@ -347,7 +366,11 @@ def _reviewed_witnesses(document, reviewed, local, marker, target, table_region)
 def _result(document, role, witnesses):
     distinct = {}
     for witness in witnesses:
-        for value in _role_values(role, witness.quote):
+        values = tuple(_role_values(role, witness.quote))
+        if role == "ESTIMATE_EFFECTIVE_DATE" and witness.link_kind == "TABLE_CAPTION":
+            if caption_date := reported_estimate_caption_date(witness.quote):
+                values += (caption_date,)
+        for value in values:
             _, supporting = distinct.setdefault(_value_key(role, value), (value, []))
             evidence = witness.evidence(document.source_sha256)
             if evidence not in supporting:

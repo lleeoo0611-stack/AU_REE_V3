@@ -71,14 +71,16 @@ export function evidenceDetails(entry, cell, t, status) {
   append("provenance", cell.origin);
   append("evidenceState", entry.evidence_state);
   append("reason", entry.reason);
-  const url = publicSourceURL(entry.source_url, entry.physical_page);
-  if (url) {
+  const appendSource = (term, raw, page) => {
+    const url = publicSourceURL(raw, page);
+    if (!url) return;
     const anchor = node("a", t("showSource"));
     anchor.href = url;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
-    append("sourceUrl", anchor);
-  }
+    append(term, anchor);
+  };
+  appendSource("sourceUrl", entry.source_url, entry.physical_page);
   append("sourceSha", entry.source_sha256, true);
   append("page", entry.physical_page);
   append("locator", entry.locator);
@@ -120,6 +122,9 @@ export function evidenceDetails(entry, cell, t, status) {
     if (!entry.publication_date) append("publicationDate", entry.metadata?.publication_date);
     append("eventDate", entry.metadata?.event_date_token);
     append("attributePolicy", entry.metadata?.policy_sha256, true);
+    appendSource("scopeReferenceSource", entry.metadata?.scope_reference_url);
+    append("scopeReferenceSha", entry.metadata?.scope_reference_sha256, true);
+    append("scopeReferenceLocator", entry.metadata?.scope_reference_locator);
   }
   return details;
 }

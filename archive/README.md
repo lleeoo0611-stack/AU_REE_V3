@@ -22,3 +22,17 @@ PYTHONPATH=src:tools python -B "$historical_tools/tools/census_projection_benchm
 ```
 
 核對舊 Yangibana 和 Yttria 的來源取得紀錄時，將 `archive/config/research_profiles/` 下的相應設定傳給 `tools/recover_source_editions.py --bindings`。使用設定所指定的原始清冊與既存 CAS 執行離線 `--verify`。
+
+## 第 75 輪歷史量測工具
+
+封存的三支工具分別重現 Temporal Gate、Ontology 與 T1 影子量測。從固定 Git 版本還原原路徑及工具間相依，再按原報告的固定輸入重跑。原報告保留當時的命令和結果。
+
+```bash
+historical_ref=7a639b2c31272615ad729177e308349130d061eb
+historical_checkout=$(mktemp -d)
+git worktree add --detach "$historical_checkout" "$historical_ref"
+```
+
+- `benchmark_temporal_governance.py` 以固定 V3 參照、Mt Weld 原件及不同輸出目錄執行。工具依其工作樹及 `HEAD` 選定比較端，原路徑復原後可由該工作樹執行。[Temporal Gate 量測](../docs/migration/temporal/README.md)
+- `ontology_responsibility.py` 從復原工作樹載入 `engineering_benchmark.py`，指定兩個固定版本的程式匯出目錄。[Ontology 工作量與程式版本](../docs/research/ontology_engineering.md)
+- `technical_benchmark.py` 從同一復原工作樹載入 `engineering_benchmark.py`，指定保有原來源清冊和 CAS 的 V3 工作區及固定 `--current-ref`。實驗以歷史 T1 影子用途重建。[T1 指令與原件版本](../docs/research/ontology_engineering.md)

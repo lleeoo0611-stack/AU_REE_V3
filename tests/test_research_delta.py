@@ -133,6 +133,11 @@ class ResearchDeltaTest(unittest.TestCase):
         self.assertEqual(delta["count_by_criterion"], {
             "R1": {"before": 1, "after": 1, "net": 0}, "S1": {"before": 0, "after": 1, "net": 1},
         })
+        self.assertEqual(delta["target_net_gain"], 10)
+        self.assertEqual(delta["target_status"], "EVIDENCE_INSUFFICIENT")
+        self.assertEqual(_comparability_delta(before, after, target_net_gain=None), {
+            key: value for key, value in delta.items() if key not in {"target_net_gain", "target_status"}
+        })
 
     def test_comparable_criterion_rejects_missing_temporal_proof_and_unknown_zero(self):
         receipt = {"observation_release_id": "release", "research_cutoff": "2026-11-28"}
