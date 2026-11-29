@@ -6,6 +6,7 @@
   "prior_audit_sha256": "93939f685778854d05d470a67dcf0371d144bb9f22f4c2d463eecdc598f81fa7",
   "selection_policy_sha256": "dbce06e8ef874a3c0601350232e3f489a2d3e1faa620eee439ec079974b944cc",
   "cutoff": "2026-11-28",
+  "timezone": "Asia/Taipei",
   "project_count": 5,
   "native_positions": 33,
   "exact_originals": 5,

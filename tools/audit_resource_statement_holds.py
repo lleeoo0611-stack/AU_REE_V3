@@ -374,16 +374,14 @@ def _replay_report_quote(document, proof):
         raise ValueError(f"Reported qualification cannot be located at {proof['locator']}")
 
 
-def _rebound_capture(edition, position, projects, profile, events, store, cache):
-    digest, capture = position["source_sha256"], position["capture_sha256"]
-    if (edition["sha256"], edition["url"], edition["kind"]) != (digest, position["source_url"], "pdf"):
-        raise ValueError("Rebound position differs from its exact original source edition")
+def _rebound_capture(edition, projects, profile, events, store, cache):
+    digest, capture = edition["sha256"], edition["receipt_sha256"]
     if not projects.issubset(edition["project_ids"]):
         raise ValueError("Native observation capture is outside its reviewed Project scope")
     temporal = _verified_edition(profile, edition, events[capture], store)
-    if temporal.status != "ELIGIBLE" or temporal.decision_id != position["temporal_decision_id"]:
+    if temporal.status != "ELIGIBLE":
         raise ValueError("Rebound observation lost the pinned same-edition temporal eligibility")
-    return cache.pdf(store.read(digest), digest)
+    return cache.pdf(store.read(digest), digest), temporal.decision_id
 
 
 def _replay_rebound_position(position, document):
@@ -447,11 +445,16 @@ def replay_rebound_resource_evidence(profile_path, manifest_path, assets, review
     cache, store, by_id, documents = DocumentCache(), ContentStore(assets), {}, {}
     for identity, position in prior["rebound_inferred_observations"].items():
         capture = position["capture_sha256"]
+        edition = by_capture[capture]
+        if (edition["sha256"], edition["url"], edition["kind"]) != (position["source_sha256"], position["source_url"], "pdf"):
+            raise ValueError("Rebound position differs from its exact original source edition")
         document_key = capture, frozenset(projects[identity])
         if document_key not in documents:
-            documents[document_key] = _rebound_capture(by_capture[capture], position, projects[identity],
-                                                       profile, events, store, cache)
-        by_id[identity] = _replay_rebound_position(position, documents[document_key])
+            documents[document_key] = _rebound_capture(edition, projects[identity], profile, events, store, cache)
+        document, temporal_decision_id = documents[document_key]
+        if temporal_decision_id != position["temporal_decision_id"]:
+            raise ValueError("Rebound position differs from its original temporal decision")
+        by_id[identity] = _replay_rebound_position(position, document)
     rows = []
     for row in targets:
         checks = dict(row["operative_blockers"])
@@ -460,7 +463,8 @@ def replay_rebound_resource_evidence(profile_path, manifest_path, assets, review
                      "reason": sorted(set(checks.values()))})
     return {"schema": REBOUND_REVIEW_SCHEMA, "status": "PASS", "coverage": len(rows),
             "source_manifest_sha256": sha256(manifest_bytes).hexdigest(), "prior_audit_sha256": sha256(review_bytes).hexdigest(),
-            "selection_policy_sha256": profile.resource_selection_policy_sha256, "cutoff": manifest["cutoff"],
+            "selection_policy_sha256": profile.resource_selection_policy_sha256,
+            "cutoff": manifest["cutoff"], "timezone": manifest["timezone"],
             "project_count": len({row["project_id"] for row in rows}),
             "native_positions": len(by_id), "exact_originals": len(documents),
             "operative_gate_counts": dict(Counter(gate for row in rows for gate in row["checks"])),

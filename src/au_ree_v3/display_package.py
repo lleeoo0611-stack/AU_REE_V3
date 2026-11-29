@@ -242,16 +242,14 @@ def compile_display_package(
 
         review += deposit_description_reviews(census_receipt, editions)
     if table_geometry_review is not None:
-        from .table_geometry_review import geometry_resource_reviews
+        from .table_geometry_review import additional_geometry_reviews, geometry_resource_reviews
 
         spec, review_sha = _read(table_geometry_review)
         geometric = geometry_resource_reviews(
             spec, editions=editions, registry=registry,
             manifest_sha=source_sha, content=content, cache=cache, archived=observations, statements=statements,
         )
-        present = {(item["project_id"], item["context"].get("census_column_id")) for item in review}
-        review += tuple(item for item in geometric
-                        if (item["project_id"], item["context"].get("census_column_id")) not in present)
+        review += tuple(additional_geometry_reviews(review, geometric))
         context_pins["table_geometry_review"] = review_sha
     if reported_reviews is not None:
         if any(entry["source_capture_sha256"] not in editions for entry in reported_reviews):

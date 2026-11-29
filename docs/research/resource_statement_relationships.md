@@ -62,3 +62,25 @@ PYTHONPATH=src python tools/evaluate_resource_relationships.py \
 ```
 
 55 個位置來自固定的 PR #69 確認表。這組是原件核對樣本，和原有的 120 列模型留出分開。未量測任意新文件的端到端精確率，也未執行 SciBERT。本輪剩餘缺口集中在表與原文的歸屬，尤其同版不同面板及跨表日期。
+
+## R75 的 32 格原件回核
+
+使用 2026-11-28 截日、Asia/Taipei 與已核准的 R1 資源政策重新讀取五份固定原件。32 格對應 33 個明確的 PDF 頁、行、欄位置，逐一核對數字、原報精度、同版時間資格及已有的限定條件引文。32 格的正式准入仍受阻。同格可以有多項原因，共有 18 格 cutoff 不合、17 格估算日期缺證、12 格涉及氧化物化學基準衝突。逐格可追至原件 SHA、截日判定及定位。[機器收據](jorc_resource_evidence_replay_v1.json)
+
+| 專案 | 固定格 | 原件與補充查核 |
+| --- | ---: | --- |
+| Circle Valley | 2 | 2023 年原報第 2 頁與年報第 7 頁可交叉核對 `98 Mt @ 890 ppm TREO`。年報寫明 2023 年 6 月已公開，固定兩格仍缺可綁定同一聲明的估算有效日。年報 SHA `d413df91d19ec8bdb153fc1244d4274b4fe499c26ebecf46873e4356e5039431`。[ASX 年報](https://announcements.asx.com.au/asxpdf/20230928/pdf/05vcvx915sxxmp.pdf) |
+| Brockman | 3 | 固定原報第 14 頁 Table 4 與年報第 18 頁 Table 23 均指向 `700 ppm Nb₂O₅`。年報將 2021 年 1 月稱為估算編製時間。年報 SHA `c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071`。[ASX 年報](https://announcements.asx.com.au/asxpdf/20210930/pdf/4512tq2rh2x8f0.pdf) |
+| Aileron | 3 | 固定原件第 9 頁 Table 1 明載 `April 2026` 與 `0.25% Nb₂O₅`。估算日期保持月精度，cutoff 基準仍未符合 R1。 |
+| Mount Ridley | 12 | 發行人提供的另一版 PDF 第 6、58 頁表頭印為 `Ce₂O₃`，第 22、53 頁 TREO 定義及換算資料明寫 `CeO₂`，仍缺能消解同表衝突的發行人證據。另一版 SHA `3366aad6ce079cc79b4d93d03169e14cced883f741b80d95f7734575c5897028`。[發行人 PDF](https://docs.relait.com.au/Major-Heavy-Rare-Earth-Resource-at-Mount-Ridley-Project-1774307593.pdf) |
+| Barkly | 12 | 固定版本第 189 頁原報 `430 ppm NdPr`，有效日為 2025-11-17。另取得原件 SHA `a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6`，ASX 索引證明 2026-11-27 已公開。其第 5 頁 `Total Inferred` 提供 `205 Mt`、`2,100 ppm TREO`、`420,000 t`，原報 cutoff 為 `>570 ppm MREO`。三筆可在候選展示驗證，R1 cutoff 仍不合。表題日期 2026-11-26 原樣保留。[ASX 原件](https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03167651-6A1357479) |
+
+固定 32 格可在已有 CAS 離線重現。Barkly 新版以 `resource_table_geometry_review_v4.json` 進入既有候選展示流程，原文、表頭、單位和截日證據可回查。
+
+```sh
+PYTHONPATH=src python tools/audit_resource_statement_holds.py \
+  --profile config/research_profiles/au_ree_census_evidence_fill_v4.json \
+  --manifest "$R74_SOURCE_MANIFEST" --assets "$R74_CAS" \
+  --rebound-review docs/research/census_r1_method_original_audit_v1.json \
+  --out "$REPLAY_OUTPUT"
+```

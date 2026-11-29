@@ -104,7 +104,7 @@ def _review_index(paths, lanes, incumbents):
         field = "current_issuer_targets" if lane == "issuer" else "rows"
         rows = _keyed(receipt[field])
         expected = lanes[lane] | (incumbents if lane == "issuer" else set())
-        if rows.keys() != expected or any(not row.get("reason") or row.get("status") not in REVIEW_STATUSES
+        if rows.keys() != expected or any(not _reason_codes(row.get("reason")) or row.get("status") not in REVIEW_STATUSES
                                           for row in rows.values()):
             raise ValueError(f"{lane} review must contain every fixed key with an explicit disposition and reason")
         source_pins[lane] = {"file": path.name, "sha256": digest, "rows": field}
@@ -113,6 +113,14 @@ def _review_index(paths, lanes, incumbents):
                             if name in row}
             reviews[key]["receipt"] = lane
     return reviews, source_pins
+
+
+def _reason_codes(reason):
+    if isinstance(reason, str) and reason:
+        return (reason,)
+    if isinstance(reason, list) and all(isinstance(code, str) and code for code in reason):
+        return tuple(dict.fromkeys(reason))
+    return ()
 
 
 def _independent_conflict(path, baseline):
@@ -242,7 +250,7 @@ def _report(args):
         stages[lane] = {
             "fixed_keys": len(keys),
             "review_status": dict(Counter(row["review"]["status"] for row in group)),
-            "review_reasons": dict(Counter(row["review"]["reason"] for row in group)),
+            "review_reason_cell_counts": dict(Counter(code for row in group for code in _reason_codes(row["review"]["reason"]))),
             "terminal": _dispositions(group, "raw_terminal"),
             "first_formal_gate_transitions": _first_formal_gate(group),
         }
@@ -275,13 +283,11 @@ def main():
     args = parser.parse_args()
     report = _report(args)
     rows = report.pop("rows")
-    with args.out.open("x", encoding="utf-8") as stream:
-        stream.write(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2)[:-2])
-        stream.write(',\n  "rows": [\n')
-        for index, row in enumerate(rows):
-            stream.write("    " + json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
-            stream.write(",\n" if index < len(rows) - 1 else "\n")
-        stream.write("  ]\n}\n")
+    header = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2)[:-2]
+    row_lines = ",\n".join(f"    {json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(',', ':'))}" for row in rows)
+    payload = (header + ',\n  "rows": [\n' + row_lines + "\n  ]\n}\n").encode()
+    with args.out.open("xb") as stream:
+        stream.write(gzip.compress(payload, mtime=0) if args.out.suffix == ".gz" else payload)
     print(json.dumps({"status": report["status"], **report["coverage"]}, sort_keys=True))
     return 0 if report["status"] == "PASS" else 2
 

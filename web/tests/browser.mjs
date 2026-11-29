@@ -499,6 +499,29 @@ async function checkReportedCensus(page) {
     await page.keyboard.press("Escape");
   }
 
+  const alternateEditions = doc.review_only.filter(row => row.context.alternate_edition_review === "YES");
+  if (alternateEditions.length) {
+    const toggle = page.locator("#show-display");
+    const list = page.locator("#display-review");
+    await toggle.check();
+    for (const alternate of alternateEditions) {
+      const context = alternate.context;
+      assert.equal(alternate.state, "CANDIDATE");
+      assert(!context.census_column_id && newCensus.columns.some(col => col.column_id === context.reviewed_census_column_id));
+      await page.fill("#search", alternate.project_id);
+      if (!(await list.evaluate(element => element.open))) await list.locator("summary").click();
+      await list.getByRole("button").filter({hasText: alternate.label}).first().click();
+      const evidence = await dialog.textContent();
+      for (const witness of [alternate.locator, alternate.scope, alternate.source_sha256, alternate.source_capture_sha256,
+        context.reported_cutoff, context.reported_cutoff_locator]) {
+        assert(witness && evidence.includes(witness));
+      }
+      await page.keyboard.press("Escape");
+    }
+    await toggle.uncheck();
+    metrics.alternate_reported_resource_editions = alternateEditions.length;
+  }
+
   if (flags.includes("--reported-resources")) assert(resourceCells.size > 0, "Expected original resource cells in the candidate");
   if (flags.includes("--historical-tables")) {
     const review = doc.review_only.filter(row => row.context.recovery_rule === "legacy-resource-source-lane-replay-v1");

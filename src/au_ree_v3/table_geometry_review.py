@@ -102,6 +102,8 @@ def _review_cases(review, editions, projects, manifest_sha):
         edition = editions.get(case["capture_sha256"])
         project = case["project_id"]
         page = case["physical_page"]
+        if type(case.get("retain_alternate_edition", False)) is not bool:
+            raise ValueError("Reviewed alternate geometry editions require an explicit boolean")
         if (edition is None or edition["kind"] != "pdf" or project not in edition["project_ids"]
                 or edition["temporal_decision"]["status"] != "ELIGIBLE"
                 or project not in projects or type(page) is not int or page < 1):
@@ -130,6 +132,8 @@ def geometry_resource_reviews(review, *, editions, registry, manifest_sha, conte
                 rows = document.page(case["physical_page"])
                 row = _matching_row(rows, case)
                 context = _table_context(rows, row, text_document)
+                if case.get("retain_alternate_edition"):
+                    context["alternate_edition_review"] = "YES"
                 for witness in case["cells"]:
                     cell = _matching_cell(row, witness)
                     if cell.role != "ore_mt" and cell.chemical_basis != "TREO":
@@ -148,3 +152,21 @@ def geometry_resource_reviews(review, *, editions, registry, manifest_sha, conte
     if statements is not None:
         records = [statements.enrich_geometry(record) for record in records]
     return tuple(historical_resource_reviews({"schema": SCHEMA, "observations": records}, editions, archived))
+
+
+def additional_geometry_reviews(incumbents, geometric):
+    """Keep ordinary fallback overlays and separately retain reviewed alternate editions."""
+    existing = defaultdict(set)
+    for entry in incumbents:
+        key = entry["project_id"], entry["context"].get("census_column_id")
+        existing[key].add(entry["source_sha256"])
+    for entry in geometric:
+        context = entry["context"]
+        key = entry["project_id"], context.get("census_column_id")
+        if context.get("alternate_edition_review") == "YES":
+            if entry["source_sha256"] not in existing[key]:
+                details = dict(context)
+                details["reviewed_census_column_id"] = details.pop("census_column_id")
+                yield {**entry, "context": details}
+        elif key not in existing:
+            yield entry
