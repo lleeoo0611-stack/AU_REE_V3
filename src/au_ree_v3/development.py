@@ -47,6 +47,7 @@ STUDY_STAGES = frozenset({"Scoping", "PFS", "DFS"})
 DATED_STUDY_POLICY_VERSION = "census-dated-study-event-v1"
 DATED_STUDY_POLICY_V2 = "census-dated-study-event-v2"
 DATED_STUDY_POLICY_V3 = "census-dated-study-event-v3"
+DATED_STUDY_POLICY_V4 = "census-dated-study-event-v4"
 _ATTACHED_EXCHANGE = re.compile(
     r"\bCompany Announcements Office Australian Securities Exchange(?: Limited)?\b"
     r".{0,180}\battached a Market Release titled\b", re.I,
@@ -55,7 +56,17 @@ _STUDY_RELEASE_PATTERNS = {
     DATED_STUDY_POLICY_VERSION: _STUDY_RESULTS_RELEASE,
     DATED_STUDY_POLICY_V2: _STUDY_RESULTS_RELEASE.replace(r"\s+results\s+", r"\s+(?:results|outcomes)\s+"),
     DATED_STUDY_POLICY_V3: _STUDY_RESULTS_RELEASE.replace(r"\s+results\s+", r"\s+(?:results|outcomes)\s+"),
+    DATED_STUDY_POLICY_V4: _STUDY_RESULTS_RELEASE.replace(r"\s+results\s+", r"\s+(?:results|outcomes)\s+"),
 }
+_FILED_NOTICE = re.compile(r"\bASX\s+release\b", re.I)
+_FILED_STUDY_RELEASE = r"\bis\s+pleased\s+to\s+release\s+(?:the|a)\s+"
+_FILED_RESULTS_HEADING = re.compile(r"(?:\d+\.\s*)?(?:key\s+)?study\s+(?:results|outcomes)(?:\s+and\s+metrics)?", re.I)
+_FILED_RESULT_VALUE = re.compile(r"\b\d+(?:[.,]\d+)*\s+(?:Mt|kt|tpa|ktpa|years?)\b", re.I)
+FILED_STUDY_WITNESSES = (
+    ("title", "DEVELOPMENT_FILED_STUDY_TITLE"),
+    ("heading", "DEVELOPMENT_FILED_STUDY_RESULTS_HEADING"),
+    ("result", "DEVELOPMENT_FILED_STUDY_RESULT"),
+)
 MILESTONE_SCOPE_SECTION_LIMIT = 950
 _COMPLETION_DATE = r"(?:\s+\((?:DFS|PFS|BFS)\))?(?:\s+(?:was|has been|had been))?\s+(?:completed|finalised|finalized|finished)\s+(?:in|on)\s+"
 _LEADING_EVENT_DATE = r"^(?:in|on)\s+{date},\s+[\w &’'.-]{{1,90}}?\s+{event}"
@@ -176,6 +187,27 @@ def _attached_release_matches(stage, token, statement, publication, scope, cover
                 == _title_identity(f"{scope.quote} {heading.quote}"))
 
 
+def _filed_study_matches(stage, token, statement, publication, scope, title, heading, result):
+    """Verify a dated exchange notice that itself files the named study and its outcomes."""
+    if not all((publication, scope, title, heading, result)) or not re.fullmatch(r"\d{1,2} [A-Za-z]+ \d{4}", token):
+        return False
+    witnesses = statement, publication, scope, title, heading, result
+    if (len({anchor.source_sha for anchor in witnesses}) != 1 or len({anchor.source_key for anchor in witnesses}) != 1
+            or not publication.page == scope.page == statement.page < title.page
+            or not title.page + 1 == heading.page == result.page
+            or not publication.text_span["end"] <= statement.text_span["start"] <= scope.text_span["start"]
+            or not scope.text_span["end"] <= statement.text_span["end"]
+            or not heading.text_span["end"] <= result.text_span["start"]):
+        return False
+    return bool(
+        token in publication.quote and _FILED_NOTICE.search(publication.quote)
+        and re.search(rf"{_FILED_STUDY_RELEASE}{_STAGE_TERMS[stage]}", statement.quote, re.I)
+        and re.fullmatch(rf"{re.escape(scope.quote)}\s+{_STAGE_TERMS[stage]}", title.quote, re.I)
+        and _FILED_RESULTS_HEADING.fullmatch(heading.quote)
+        and _FILED_RESULT_VALUE.search(result.quote)
+    )
+
+
 def dated_study_policy_definition(policy: str) -> dict:
     definition = {
         "stage_patterns": {stage: _STAGE_TERMS[stage] for stage in sorted(STUDY_STAGES)},
@@ -193,6 +225,13 @@ def dated_study_policy_definition(policy: str) -> dict:
             "notice": _ATTACHED_EXCHANGE.pattern, "ordering": "EXCHANGE_COVER_THEN_NAMED_RESULTS",
             "witnesses": ["ISSUER_DATE", "EXCHANGE_COVER", "NAMED_RESULTS_HEADING", "SCOPED_COMPLETION_ANNOUNCEMENT"],
         }
+    if policy == DATED_STUDY_POLICY_V4:
+        definition["filed_study_results"] = {
+            "notice": _FILED_NOTICE.pattern, "release_claim": _FILED_STUDY_RELEASE,
+            "heading": _FILED_RESULTS_HEADING.pattern, "numeric_result": _FILED_RESULT_VALUE.pattern,
+            "ordering": "SAME_PAGE_SCOPED_NOTICE_THEN_NAMED_STUDY_AND_OUTCOMES",
+            "witnesses": [role for _, role in FILED_STUDY_WITNESSES],
+        }
     return definition
 
 
@@ -205,10 +244,13 @@ def dated_study_matches(stage, role, token, statement, publication, *, policy=DA
             re.search(rf"{_STAGE_TERMS[stage]}{_COMPLETION_DATE}{re.escape(token)}\b", statement.quote, re.I)
         )
     if role == STUDY_RESULTS_RELEASED and attachment:
-        return policy == DATED_STUDY_POLICY_V3 and _attached_release_matches(
+        if _FUTURE.search(statement.quote) or _NEGATED.search(statement.quote) or _UNCERTAIN_STUDY_RELEASE.search(statement.quote):
+            return False
+        if policy == DATED_STUDY_POLICY_V4 and len(attachment) == 4:
+            return _filed_study_matches(stage, token, statement, publication, *attachment)
+        return policy == DATED_STUDY_POLICY_V3 and len(attachment) == 3 and _attached_release_matches(
             stage, token, statement, publication, *attachment
-        ) and not (_FUTURE.search(statement.quote) or _NEGATED.search(statement.quote)
-                   or _UNCERTAIN_STUDY_RELEASE.search(statement.quote))
+        )
     if role != STUDY_RESULTS_RELEASED or not study_results_released(stage, statement.quote, policy=policy):
         return False
     results = f"{_STUDY_RELEASE_PATTERNS[policy]}{_STAGE_TERMS[stage]}"
@@ -252,20 +294,23 @@ def _event_claim(binding, statement, publication_anchor, published_date, attachm
         claim_state, reason = "PLANNED", "FUTURE_OR_CONDITIONAL_LANGUAGE"
     date_token = binding.get("event_date_token")
     attached_notice = binding.get("event_date_source") == "ATTACHED_EXCHANGE_NOTICE"
+    filed_notice = binding.get("event_date_source") == "FILED_ISSUER_STUDY_RESULTS"
     if attached_notice and policy != DATED_STUDY_POLICY_V3:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ATTACHED_EXCHANGE_NOTICE_POLICY_UNBOUND")
+    if filed_notice and (policy != DATED_STUDY_POLICY_V4 or not attachment):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "FILED_ISSUER_STUDY_RESULTS_UNBOUND")
     if binding.get("event_date_role") == STUDY_RESULTS_RELEASED:
-        if not attached_notice and not study_results_released(binding["stage"], statement.quote, policy=policy):
+        if not (attached_notice or filed_notice or study_results_released(binding["stage"], statement.quote, policy=policy)):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_STUDY_RESULTS_RELEASE_UNBOUND")
         claim_state, reason = STUDY_RESULTS_RELEASED, "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
     release_date = binding.get("event_date_source") == "SAME_ISSUER_NOTICE"
-    if release_date or attached_notice:
+    if release_date or attached_notice or filed_notice:
         if (claim_state != STUDY_RESULTS_RELEASED or date_token is not None or publication_anchor is None
                 or publication_anchor.page != statement.page
-                or not (attachment if attached_notice else _ISSUER_NOTICE.search(publication_anchor.quote))):
+                or not (attachment if attached_notice or filed_notice else _ISSUER_NOTICE.search(publication_anchor.quote))):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "STUDY_RESULTS_RELEASE_DATE_UNBOUND")
         date_token = binding["publication"]["date_token"]
-    if date_token is not None and not (release_date or attached_notice) and not _date_in_event(date_token, statement.quote):
+    if date_token is not None and not (release_date or attached_notice or filed_notice) and not _date_in_event(date_token, statement.quote):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "EVENT_DATE_NOT_BOUND_TO_QUOTE")
     if (dated_study_policy and claim_state in {"COMPLETED", STUDY_RESULTS_RELEASED}
             and not dated_study_matches(binding["stage"], claim_state, date_token, statement, publication_anchor,
@@ -279,6 +324,11 @@ def _event_claim(binding, statement, publication_anchor, published_date, attachm
 
 
 def _attached_release(binding, document, key, scope):
+    if filed := binding.get("filed_study_results"):
+        if not all(name in filed for name, _ in FILED_STUDY_WITNESSES):
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "FILED_ISSUER_STUDY_RESULTS_UNBOUND")
+        return (scope, *(bind_native_quote(document, key, filed[name]["page"], filed[name]["quote"], role)
+                         for name, role in FILED_STUDY_WITNESSES))
     spec = binding.get("attached_release")
     if spec is None:
         return ()

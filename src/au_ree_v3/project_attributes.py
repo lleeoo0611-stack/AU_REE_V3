@@ -19,7 +19,8 @@ from .deposit_classification import (
     SPECULATIVE_ROLE, deposit_claim_matches, load_deposit_routes, read_deposit_claim,
 )
 from .development import (
-    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_VERSION, SCHEMA as MILESTONES_SCHEMA,
+    DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_V4, DATED_STUDY_POLICY_VERSION,
+    FILED_STUDY_WITNESSES, SCHEMA as MILESTONES_SCHEMA,
     STUDY_RESULTS_RELEASED,
     STUDY_STAGES, bind_native_quote, calendar_precedes, dated_study_matches, dated_study_policy_definition,
     read_milestone_evidence, reported_calendar_date,
@@ -76,7 +77,7 @@ _DATED_STUDY_POLICY_SHAS = {
         "roles": ["COMPLETED", STUDY_RESULTS_RELEASED], "phase_scope_pattern": _DATED_STUDY_NARROW.pattern,
         "native_rules": dated_study_policy_definition(version),
     }).encode()).hexdigest()
-    for version in (DATED_STUDY_POLICY_VERSION, DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3)
+    for version in (DATED_STUDY_POLICY_VERSION, DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_V4)
 }
 DATED_STUDY_POLICY_SHA = _DATED_STUDY_POLICY_SHAS[DATED_STUDY_POLICY_VERSION]
 _DATED_STUDY_VERSIONS = {digest: version for version, digest in _DATED_STUDY_POLICY_SHAS.items()}
@@ -470,9 +471,11 @@ def matches_public_attribute_role(kind, column_id, value, scope, metadata):
 def _dated_attribute_matches(assertion, anchors, temporal, policy):
     roles = {anchor.role: anchor for anchor in anchors}
     publication = roles.get("DEVELOPMENT_PUBLICATION_DATE")
-    attachment = tuple(roles.get(role) for role in (
-        "DEVELOPMENT_PROJECT_SCOPE", "DEVELOPMENT_EXCHANGE_COVER", "DEVELOPMENT_STUDY_RESULTS_HEADING"
-    )) if "DEVELOPMENT_EXCHANGE_COVER" in roles or "DEVELOPMENT_STUDY_RESULTS_HEADING" in roles else ()
+    attachment_roles = (tuple(role for _, role in FILED_STUDY_WITNESSES) if policy == DATED_STUDY_POLICY_V4
+                        else ("DEVELOPMENT_EXCHANGE_COVER", "DEVELOPMENT_STUDY_RESULTS_HEADING"))
+    attachment = ()
+    if any(role in roles for role in attachment_roles):
+        attachment = (roles.get("DEVELOPMENT_PROJECT_SCOPE"), *(roles.get(role) for role in attachment_roles))
     return (
         assertion.attribute_kind == "DEVELOPMENT_STAGE"
         and anchors[0].role == "DEVELOPMENT_STAGE_CLAIM"
@@ -667,7 +670,8 @@ def _append_current_issuer_cases(settings, projects, editions, verified, content
             results.append({**row, "case_id": case_id, "page": claim.anchors[0].page, "verdict": item.assessment.verdict,
                             "assertion": item.assertion.to_dict(), "assessment": item.assessment.to_dict(),
                             "source": item.source.to_dict(), "temporal_decision": temporal.to_dict(),
-                            "evidence": [anchor.to_dict() for anchor in claim.anchors]})
+                            "evidence": [anchor.to_dict() for anchor in claim.anchors],
+                            **({"scope_evidence": claim.scope_evidence} if claim.scope_evidence else {})})
     return issuer_rows
 
 

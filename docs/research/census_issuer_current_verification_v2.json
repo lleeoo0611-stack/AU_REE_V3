@@ -3563,7 +3563,7 @@
       "project_id": "AU-f46f6d53e7196650495d",
       "reason": "VERIFIED_ORIGINAL_CURRENT_ATTRIBUTE",
       "registered_issuer_code": "HAV",
-      "scope_class": "C",
+      "scope_class": "INCUMBENT_R73",
       "source_sha256": "2e37946540201bf4a1a05d29736191f384af6616403b56c4c6fe2e1d7d6cf296",
       "status": "PASS",
       "value_origin": "VALIDATED_DESCRIPTIVE"
