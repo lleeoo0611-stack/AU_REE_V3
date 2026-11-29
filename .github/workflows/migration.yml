@@ -166,6 +166,7 @@ jobs:
             sudo apt-get install --yes gdal-bin
           fi
           python -m unittest discover -s tests -p 'test_geography.py' -v
+          python -m unittest discover -s tests -p 'test_native_geography.py' -v
       - name: Restore a fresh release from its verified local copy
         if: github.event_name == 'workflow_dispatch' && inputs.fresh_release
         run: |
