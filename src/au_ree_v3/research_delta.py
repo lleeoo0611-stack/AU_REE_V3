@@ -19,7 +19,7 @@ from .census_science import (
 from .comparability import census_quantity
 from .contracts import canonical_json
 from .fresh_census import FORMAL_CENSUS_ORIGINS, PROJECTION_SCHEMA, STATUS_FIELDS, validate_projected_cell
-from .fresh_decision import _scenario_weights, _score_panel
+from .fresh_decision import scenario_weights, score_panel
 from .publication import ContentReplica, load_release
 from .registry import PROJECT_ID_COLUMN
 from .research_artifacts import ARTIFACTS
@@ -371,7 +371,7 @@ def _checked_panel(panel, result, criteria, policy, name):
             or panel["project_exclusions"] != exclusions):
         raise ValueError(f"Panel does not contain the exact complete-case cohort: {name}")
     weights = panel["scenario_weights"]
-    if weights != _scenario_weights(codes, policy):
+    if weights != scenario_weights(codes, policy):
         raise ValueError(f"Panel weights diverge from the pinned decision policy: {name}")
     minimum = policy["minimum_cohort"]
     enough = len(matrix) >= minimum
@@ -383,7 +383,7 @@ def _checked_panel(panel, result, criteria, policy, name):
         if rankings or sensitivity:
             raise ValueError(f"Insufficient panel must contain no rankings or sensitivity output: {name}")
         return
-    if (rankings, sensitivity) != _score_panel(matrix, weights, codes, policy):
+    if (rankings, sensitivity) != score_panel(matrix, weights, codes, policy):
         raise ValueError(f"MCDA rankings or sensitivity disagree with recomputation: {name}")
 
 
@@ -592,7 +592,7 @@ def _fixed_cohort(old, new, before, after, policy):
     if fixed == full:
         rankings, sensitivity = after["point_rankings"], after["leave_one_out"]
     else:
-        rankings, sensitivity = _score_panel(fixed, new["scenario_weights"], new["criterion_codes"], policy)
+        rankings, sensitivity = score_panel(fixed, new["scenario_weights"], new["criterion_codes"], policy)
     return {
         **result, "status": "PASS", "reason": None,
         "before_point_rankings": before["point_rankings"], "before_sensitivity": before["leave_one_out"],

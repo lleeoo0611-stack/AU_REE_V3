@@ -28,7 +28,8 @@ def _fingerprint(value) -> str:
     return sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
 
 
-def _date_bounds(token: str, *, timestamp: bool = False) -> tuple[date, date]:
+def date_bounds(token: str, *, timestamp: bool = False) -> tuple[date, date]:
+    """Return inclusive bounds at the reported calendar precision, using UTC for zoned timestamps."""
     if timestamp and isinstance(token, str) and len(token) > 10 and token[10] in "T ":
         value = datetime.fromisoformat(token.replace("Z", "+00:00"))
         day = value.astimezone(timezone.utc).date() if value.utcoffset() is not None else value.date()
@@ -74,7 +75,7 @@ class TemporalEvidence:
             raise ValueError("temporal evidence requires source and reference SHA-256 fingerprints")
         if self.kind not in PUBLIC_EVIDENCE_KINDS or not isinstance(self.reference, str) or not self.reference.strip():
             raise ValueError("temporal evidence requires a supported kind and a reviewable reference")
-        _date_bounds(self.public_on)
+        date_bounds(self.public_on)
 
     @property
     def evidence_id(self) -> str:
@@ -132,17 +133,17 @@ def evaluate_temporal(
         raise ValueError("temporal gate requires the exact source SHA-256")
     if observation_role not in OBSERVATION_ROLES or availability_role not in AVAILABILITY_ROLES:
         raise ValueError("unsupported temporal role")
-    cutoff_start, cutoff_end = _date_bounds(cutoff)
+    cutoff_start, cutoff_end = date_bounds(cutoff)
     if len(cutoff) != 10 or cutoff_start != cutoff_end:
         raise ValueError("research cutoff requires a calendar day")
     publication, available, effective, event, reported = (
-        _date_bounds(value, timestamp=index >= 2) if value is not None else None
+        date_bounds(value, timestamp=index >= 2) if value is not None else None
         for index, value in enumerate((publication_date, available_date, effective_date, event_date, reported_publication_date))
     )
     acquired, reacquired = _timestamp(acquired_at), _timestamp(reacquired_at)
     supplied = {item.evidence_id: item for item in evidence}
     matching = {key: item for key, item in supplied.items() if item.source_sha256 == source_sha256}
-    proofs = [_date_bounds(item.public_on) for item in matching.values()]
+    proofs = [date_bounds(item.public_on) for item in matching.values()]
     earliest = min((end for _, end in proofs), default=None)
     conflict = _chronology_conflict(publication, reported, available, availability_role, acquired, reacquired, proofs)
 

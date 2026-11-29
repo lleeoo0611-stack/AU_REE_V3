@@ -1,10 +1,11 @@
 """Independent date and identity boundaries for the common temporal policy."""
 
 from dataclasses import replace
+from datetime import date
 from hashlib import sha256
 import unittest
 
-from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
+from au_ree_v3.contracts.temporal import TemporalEvidence, date_bounds, evaluate_temporal
 
 
 class TemporalGateTests(unittest.TestCase):
@@ -14,6 +15,14 @@ class TemporalGateTests(unittest.TestCase):
         source_sha, "ARCHIVED_PUBLIC_CAPTURE", "2026-10-28", "frozen receipt#record",
         sha256(b"pinned capture receipt").hexdigest(),
     )
+
+    def test_calendar_bounds_keep_reported_precision_and_zoned_day(self):
+        self.assertEqual(date_bounds("2024"), (date(2024, 1, 1), date(2024, 12, 31)))
+        self.assertEqual(date_bounds("2024-02"), (date(2024, 2, 1), date(2024, 2, 29)))
+        stamp = "2026-11-28T01:00:00+08:00"
+        self.assertEqual(date_bounds(stamp, timestamp=True), (date(2026, 11, 27),) * 2)
+        with self.assertRaisesRegex(ValueError, "year, month, or calendar date"):
+            date_bounds(stamp)
 
     def decision(self, **overrides):
         params = {

@@ -822,7 +822,7 @@ def _allowed_public_evidence(row):
 
 
 def _check_geography_evidence(entry, heading, manifest):
-    from .contracts.temporal import _date_bounds
+    from .contracts.temporal import date_bounds
 
     proof = entry.get("metadata", {})
     version = proof.get("dataset_version_date", "")
@@ -840,7 +840,7 @@ def _check_geography_evidence(entry, heading, manifest):
         or not all(proof.get(key) for key in ("dataset", "native_id", "native_crs"))
         or source is None or source[0] != proof.get("dataset")
         or not _sha(proof.get("version_reference_sha256")) or not _sha(proof.get("source_capture_sha256"))
-        or _date_bounds(version)[1] > date.fromisoformat(manifest["cutoff"])
+        or date_bounds(version)[1] > date.fromisoformat(manifest["cutoff"])
     ):
         raise WebPublicationError("Government point lacks a purpose-specific location and eligible exact edition")
 
