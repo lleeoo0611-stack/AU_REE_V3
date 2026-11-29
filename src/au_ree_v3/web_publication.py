@@ -845,11 +845,29 @@ def _check_geography_evidence(entry, heading, manifest):
         raise WebPublicationError("Government point lacks a purpose-specific location and eligible exact edition")
 
 
-def _check_census(manifest, census, evidence, csv_payload):
+def _check_descriptive_census_evidence(column, cell, entry, manifest):
     from .project_attributes import matches_public_attribute_role
 
-    columns = census["columns"]
-    projects = census["projects"]
+    if cell["origin"] == "GOVERNMENT_SITE_POINT":
+        _check_geography_evidence(entry, column["id"], manifest)
+        return
+    descriptive = entry.get("metadata", {})
+    attribute = _ATTRIBUTE_KIND.get(column["column_id"])
+    if (attribute is None or cell["origin"] != "SOURCE_EVIDENCE" or entry.get("observation_id")
+            or any(not _sha(entry.get(key)) for key in (
+                "source_sha256", "anchor_id", "selection_id", "validation_id", "temporal_decision_id",
+            )) or entry.get("temporal_status") != "ELIGIBLE" or not entry.get("locator")
+            or descriptive.get("evidence_type") != "SOURCE_BOUND_TEXT_ATTRIBUTE"
+            or descriptive.get("display_only") is not True or descriptive.get("attribute_kind") != attribute
+            or not matches_public_attribute_role(attribute, column["column_id"], cell["value"],
+                                                 entry.get("scope"), descriptive)
+            or not descriptive.get("native_value")
+            or not descriptive.get("publication_date") or not _sha(descriptive.get("policy_sha256"))
+            or attribute == "DEVELOPMENT_STAGE" and not descriptive.get("event_date_token")):
+        raise WebPublicationError("Census attribute lacks its selected source and descriptive role")
+
+
+def _check_census_shape(manifest, columns, projects, csv_payload):
     valid_ids = {project["id"] for project in projects}
     if (
         len(columns) != manifest["column_count"] or len(projects) != manifest["project_count"]
@@ -865,57 +883,31 @@ def _check_census(manifest, census, evidence, csv_payload):
                 for rule in columns
             )):
         raise WebPublicationError("Web Census does not preserve the pinned CSV headings")
-    used = set()
-    direct = {}
-    references, derived = [], []
-    for project, row in zip(projects, raw, strict=True):
-        if set(project) != {"id", "cells"} or project["id"] != row[PROJECT_ID_COLUMN] or len(project["cells"]) != len(columns):
-            raise WebPublicationError("Web Census Project does not preserve its CSV row")
-        for column, cell in zip(columns, project["cells"], strict=True):
-            heading = column["id"]
-            value, state, lineage_id = cell["value"], cell["state"], cell["lineage_id"]
-            entry = evidence[lineage_id]
-            if (
-                set(cell) != {"value", "state", "origin", "precision", "lineage_id"}
-                or state not in _STATES or (state == "PRESENT") != (value is not None)
-                or ("" if value is None else value) != row[heading] or not _public_value(heading, row[heading])
-                or (cell["origin"] is not None and not _safe_text(cell["origin"]))
-                or (state == "PRESENT" and not cell["origin"])
-                or (entry["project_id"], entry["column_id"]) != (project["id"], heading) or lineage_id in used
-            ):
-                raise WebPublicationError("Web Census value, null, identity, or lineage differs from its CSV or grid")
-            if cell["precision"] is not None and _precision({"precision": cell["precision"]}) != cell["precision"]:
-                raise WebPublicationError("Invalid public Census precision")
-            _allowed_public_evidence(entry)
-            if state == "PRESENT" and entry["evidence_state"] == "VALIDATED_DESCRIPTIVE":
-                descriptive = entry.get("metadata", {})
-                attribute = _ATTRIBUTE_KIND.get(column["column_id"])
-                if cell["origin"] == "GOVERNMENT_SITE_POINT":
-                    _check_geography_evidence(entry, heading, manifest)
-                elif (attribute is None or cell["origin"] != "SOURCE_EVIDENCE" or entry.get("observation_id")
-                        or any(not _sha(entry.get(key)) for key in (
-                            "source_sha256", "anchor_id", "selection_id", "validation_id", "temporal_decision_id",
-                        )) or entry.get("temporal_status") != "ELIGIBLE" or not entry.get("locator")
-                        or descriptive.get("evidence_type") != "SOURCE_BOUND_TEXT_ATTRIBUTE"
-                        or descriptive.get("display_only") is not True or descriptive.get("attribute_kind") != attribute
-                        or not matches_public_attribute_role(attribute, column["column_id"], value,
-                                                             entry.get("scope"), descriptive)
-                        or not descriptive.get("native_value")
-                        or not descriptive.get("publication_date") or not _sha(descriptive.get("policy_sha256"))
-                        or attribute == "DEVELOPMENT_STAGE" and not descriptive.get("event_date_token")):
-                    raise WebPublicationError("Census attribute lacks its selected source and descriptive role")
-            if state == "PRESENT" and cell["origin"] in {"FORMAL_SELECTION", "FORMAL_DIRECT"}:
-                if (any(not _sha(entry.get(key)) for key in (
-                        "source_sha256", "observation_id", "anchor_id", "temporal_decision_id"))
-                        or not entry.get("locator") or entry.get("temporal_status") != "ELIGIBLE"
-                        or entry.get("evidence_state") != "FORMAL_DIRECT"):
-                    raise WebPublicationError("Formal Census cell lacks eligible source, observation, and locator evidence")
-                direct[(project["id"], entry["observation_id"])] = entry
-            if state == "PRESENT" and cell["origin"] == "EVIDENCE_REFERENCE":
-                references.append(entry)
-            if state == "PRESENT" and cell["origin"] == "FORMAL_DERIVED":
-                derived.append(entry)
-            used.add(lineage_id)
+    return valid_ids, raw
+
+
+def _check_public_census_cell(column, cell, project_id, row, evidence, used, manifest):
+    heading = column["id"]
+    value, state, lineage_id = cell["value"], cell["state"], cell["lineage_id"]
+    entry = evidence[lineage_id]
+    if (
+        set(cell) != {"value", "state", "origin", "precision", "lineage_id"}
+        or state not in _STATES or (state == "PRESENT") != (value is not None)
+        or ("" if value is None else value) != row[heading] or not _public_value(heading, row[heading])
+        or (cell["origin"] is not None and not _safe_text(cell["origin"]))
+        or (state == "PRESENT" and not cell["origin"])
+        or (entry["project_id"], entry["column_id"]) != (project_id, heading) or lineage_id in used
+    ):
+        raise WebPublicationError("Web Census value, null, identity, or lineage differs from its CSV or grid")
+    if cell["precision"] is not None and _precision({"precision": cell["precision"]}) != cell["precision"]:
+        raise WebPublicationError("Invalid public Census precision")
+    _allowed_public_evidence(entry)
+    if state == "PRESENT" and entry["evidence_state"] == "VALIDATED_DESCRIPTIVE":
+        _check_descriptive_census_evidence(column, cell, entry, manifest)
+    return entry
+
+
+def _check_census_composition(census, evidence, valid_ids, derived, used, direct):
     from .census_derivations import FORMULA_INPUT_CHEMISTRY
 
     derived_inputs = {(entry["project_id"], observation) for entry in derived for observation in entry["input_observation_ids"]}
@@ -939,6 +931,35 @@ def _check_census(manifest, census, evidence, csv_payload):
             _allowed_public_evidence(entry)
             direct[(project_id, entry["observation_id"])] = entry
             used.add(lineage_id)
+
+
+def _check_census(manifest, census, evidence, csv_payload):
+    columns = census["columns"]
+    projects = census["projects"]
+    valid_ids, raw = _check_census_shape(manifest, columns, projects, csv_payload)
+    used = set()
+    direct = {}
+    references, derived = [], []
+    for project, row in zip(projects, raw, strict=True):
+        if set(project) != {"id", "cells"} or project["id"] != row[PROJECT_ID_COLUMN] or len(project["cells"]) != len(columns):
+            raise WebPublicationError("Web Census Project does not preserve its CSV row")
+        for column, cell in zip(columns, project["cells"], strict=True):
+            entry = _check_public_census_cell(column, cell, project["id"], row, evidence, used, manifest)
+            if cell["state"] == "PRESENT":
+                origin = cell["origin"]
+                if origin in {"FORMAL_SELECTION", "FORMAL_DIRECT"}:
+                    if (any(not _sha(entry.get(key)) for key in (
+                            "source_sha256", "observation_id", "anchor_id", "temporal_decision_id"))
+                            or not entry.get("locator") or entry.get("temporal_status") != "ELIGIBLE"
+                            or entry.get("evidence_state") != "FORMAL_DIRECT"):
+                        raise WebPublicationError("Formal Census cell lacks eligible source, observation, and locator evidence")
+                    direct[(project["id"], entry["observation_id"])] = entry
+                elif origin == "EVIDENCE_REFERENCE":
+                    references.append(entry)
+                elif origin == "FORMAL_DERIVED":
+                    derived.append(entry)
+            used.add(cell["lineage_id"])
+    _check_census_composition(census, evidence, valid_ids, derived, used, direct)
     _check_evidence_references(references, direct)
     _check_derived_references(derived, direct)
     if set(evidence) != used:
