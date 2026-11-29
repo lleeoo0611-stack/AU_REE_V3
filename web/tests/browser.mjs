@@ -426,8 +426,9 @@ async function checkDisplay(page) {
 async function checkReportedCensus(page) {
   assert(!synthetic && extended, "Reported Census regressions require an exact display candidate");
   const doc = JSON.parse(served.get(art(leadId, displayName)));
-  const leadFacts = Object.values(doc.facts), priorDisplay = served.get(art(priorId, displayName));
-  const priorFacts = priorDisplay ? Object.values(JSON.parse(priorDisplay).facts) : [];
+  const priorDisplay = served.get(art(priorId, displayName));
+  const prior = priorDisplay ? JSON.parse(priorDisplay) : null;
+  const leadFacts = Object.values(doc.facts), priorFacts = Object.values(prior?.facts ?? {});
   const jupiter = "AU-dac3c8e40326b8244cdb", dubbo = "AU-2cfeb25aefee0c4f95fb";
   const north = "AU-216d0983f6892f9b58f9", treo = "預估年產TREO_t_per_year", ndpr = "預估年產NdPr_t_per_year";
   const product = "產品/產出";
@@ -520,7 +521,6 @@ async function checkReportedCensus(page) {
   if (flags.includes("--historical-cohort")) {
     const rule = "historical-resource-cohort-recovery-v1";
     const recovered = resources.filter(report => report.context.recovery_rule === rule);
-    const prior = JSON.parse(priorDisplay);
     assert(recovered.length > 0 && recovered.every(report => report.state === "CANDIDATE"));
     assert(!prior.review_only.some(report => report.context.recovery_rule === rule));
     const named = recovered.filter(report => report.context.scope_status === "NAMED_REPORTED_TABLE");
@@ -574,7 +574,20 @@ async function checkReportedCensus(page) {
   assert.equal((await find(ndpr).textContent()).includes("4,357"), Boolean(priorNolans));
   if (derive) {
     await page.fill("#search", circleValley);
-    assert.equal((await find(contained).textContent()).trim(), "未知");
+    const earlier = prior?.review_only.find(row => row.project_id === circleValley
+      && row.data_role === "DERIVED_RESOURCE" && row.context.census_column_id === "contained_treo_kt");
+    const earlierCell = find(contained);
+    if (earlier) {
+      assert((await earlierCell.textContent()).includes(earlier.context.display_value));
+      await earlierCell.click();
+      const evidence = await dialog.textContent();
+      for (const value of [earlier.source_sha256, earlier.context.ore_input_locator, earlier.context.grade_input_locator]) {
+        assert(evidence.includes(value));
+      }
+      await page.keyboard.press("Escape");
+    } else {
+      assert.equal((await earlierCell.textContent()).trim(), "未知");
+    }
     metrics.derived_resource_preview_version_isolation = "PASS";
   }
   await version(page, leadId);

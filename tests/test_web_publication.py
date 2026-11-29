@@ -222,6 +222,27 @@ class WebPublicationTests(unittest.TestCase):
         self.assertNotIn("source_url", _evidence({"source_url": "javascript:alert(1)"}))
         self.assertNotIn("locator", _evidence({"locator": "/tmp/proof"}))
 
+    def test_official_site_point_urls_keep_only_native_edition_queries(self):
+        ga = ("https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/"
+              "MapServer/7/query?f=json&where=objectid+IN+%282193%2C2429%29&outFields=*&outSR=4283&returnGeometry=true")
+        wa = ("https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/"
+              "MapServer/0/query?f=json&where=site_code+IN+%28%27S0240148%27%29&outFields=*&outSR=7844&returnGeometry=true")
+        for url in (ga, wa):
+            with self.subTest(url=url):
+                self.assertTrue(_public_url(url))
+                self.assertEqual(_evidence({"source_url": url})["source_url"], url)
+        for url in (
+            ga.replace("services.ga.gov.au", "elsewhere.gov.au"),
+            ga.replace("/7/query", "/8/query"),
+            ga.replace("objectid+IN+%282193%2C2429%29", "1%3D1"),
+            ga.replace("outSR=4283", "outSR=7844"),
+            ga + "&returnGeometry=false",
+            wa.replace("f=json", "f=html"),
+            wa + "&token=private",
+        ):
+            with self.subTest(url=url):
+                self.assertFalse(_public_url(url))
+
     def test_reference_counts_do_not_inflate_metadata_or_formal_science(self):
         project = "AU-" + "a" * 20
         columns = [{"id": name, "column_id": name} for name in ("專案ID", "開發商", "有TREO資源估計")]

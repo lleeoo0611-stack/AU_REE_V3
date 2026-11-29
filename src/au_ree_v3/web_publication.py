@@ -58,6 +58,12 @@ _RESOURCE_REFERENCE_HEADING = "有TREO資源估計"
 _RESOURCE_MEASUREMENT_HEADINGS = {"礦石蘊藏量_Mt", "TREO品位_pct", "總TREO蘊藏量_kt"}
 _URL_QUERY_KEYS = {"announcementid", "asxcode", "documentid", "file", "headlineid", "id", "inline", "page", "pdf", "v", "version"}
 _PUBLIC_SOURCE_QUERY_EXCEPTIONS = {("www.igo.com.au", "platform", "ListPage")}
+_GOVERNMENT_POINT_QUERIES = {
+    ("services.ga.gov.au", "/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7/query"):
+        ("GA_CRITICAL_DEPOSITS", "4283", re.compile(r"objectid IN \([0-9]{1,10}(?:,[0-9]{1,10}){0,99}\)")),
+    ("services.slip.wa.gov.au", "/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query"):
+        ("WA_MINEDEX", "7844", re.compile(r"site_code IN \('S[0-9]{7}'(?:,'S[0-9]{7}'){0,99}\)")),
+}
 _INTERNAL_PATH = re.compile(r"(?:file://|(?:^|[\s'\"])(?:/(?:tmp|workspace|home|root|mnt)/|[A-Za-z]:[\\/]))", re.I)
 _CREDENTIAL = re.compile(r"(?i)(?:bearer\s+[A-Za-z0-9._~+/=-]+|(?:api[_-]?key|secret|password|token)\s*[:=]\s*\S+)")
 _EVIDENCE_FIELDS = {
@@ -136,6 +142,25 @@ def _safe_text(value):
     return isinstance(value, str) and not _INTERNAL_PATH.search(value) and not _CREDENTIAL.search(value)
 
 
+def _government_point_query(parsed, query):
+    dataset, crs, native_ids = _GOVERNMENT_POINT_QUERIES[parsed.hostname, parsed.path]
+    values = dict(query)
+    if (parsed.scheme == "https" and parsed.port in (None, 443) and not parsed.fragment and len(query) == len(values) == 5
+            and values == {"f": "json", "where": values.get("where"), "outfields": "*",
+                           "outsr": crs, "returngeometry": "true"}
+            and native_ids.fullmatch(values["where"])):
+        return dataset
+    return None
+
+
+def _public_query(parsed):
+    query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
+    if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
+        return _government_point_query(parsed, query) is not None
+    return all(_safe_text(value) and (key in _URL_QUERY_KEYS
+               or (parsed.hostname, key, value) in _PUBLIC_SOURCE_QUERY_EXCEPTIONS) for key, value in query)
+
+
 def _public_url(value) -> bool:
     if not _safe_text(value) or not value or any(ord(character) < 33 for character in value) or "\\" in value:
         return False
@@ -145,9 +170,7 @@ def _public_url(value) -> bool:
         if (parsed.scheme not in {"http", "https"} or not host or "." not in host or parsed.username is not None
                 or parsed.password is not None or (parsed.port is not None and parsed.port not in {80, 443})
                 or host.lower().endswith((".local", ".localhost", ".internal", ".example", ".test", ".invalid"))
-                or any(not _safe_text(text) or (key.lower() not in _URL_QUERY_KEYS
-                       and (host, key.lower(), text) not in _PUBLIC_SOURCE_QUERY_EXCEPTIONS)
-                       for key, text in parse_qsl(parsed.query, keep_blank_values=True))):
+                or not _public_query(parsed)):
             return False
         try:
             return ipaddress.ip_address(host).is_global
@@ -803,6 +826,9 @@ def _check_geography_evidence(entry, heading, manifest):
 
     proof = entry.get("metadata", {})
     version = proof.get("dataset_version_date", "")
+    source_url = entry.get("source_url")
+    endpoint = urlsplit(source_url) if _public_url(source_url) else None
+    source = _GOVERNMENT_POINT_QUERIES.get((endpoint.hostname, endpoint.path)) if endpoint else None
     if (
         heading not in _COORDINATES or entry.get("geometry_role") not in _GOVERNMENT_POINT_ROLES
         or entry.get("temporal_status") != "ELIGIBLE" or entry.get("crs") != "EPSG:4326"
@@ -812,6 +838,7 @@ def _check_geography_evidence(entry, heading, manifest):
         ))
         or proof.get("evidence_type") != "GOVERNMENT_SITE_POINT" or proof.get("display_only") is not True
         or not all(proof.get(key) for key in ("dataset", "native_id", "native_crs"))
+        or source is None or source[0] != proof.get("dataset")
         or not _sha(proof.get("version_reference_sha256")) or not _sha(proof.get("source_capture_sha256"))
         or _date_bounds(version)[1] > date.fromisoformat(manifest["cutoff"])
     ):
