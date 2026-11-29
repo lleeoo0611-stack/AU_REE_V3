@@ -17,10 +17,10 @@
 
 | 決定 | 用途、母體與准入 | 版本與本輪驗證 |
 | --- | --- | --- |
-| 1．發行人截日現況 | 2025-11-29 至截日的最近一則已核驗發行人公告。逐格驗證上市狀態、代碼、開發商角色及 Project 主體。逐格回查缺少同版公開證據的 19 格。 | 待接線及原件驗收 |
-| 2．Inferred-only | 在新版 R1 判斷中允許核驗的 Inferred-only 資源，保留分類旗標並比較含／不含案例。重跑 32 個已定位格。 | 待接線及原件驗收 |
-| 3．TREO−CeO₂ cutoff | 93 案聲明的新版 R1 用途。以原報 cutoff 定義、數值、Scope 及證據保留原有口徑，並與決定 2 合併產出四個 MCDA 對照組。 | 待接線及原件驗收 |
-| 4．政府點位同版時間 | 原 26 案的 52 格。以同一資料集版本日通過時間 Gate 後，驗證對應 Project、位置角色及 Scope。 | 待接線及原件驗收 |
-| 5．開發階段 | 維持現行有日期、有 Scope 的里程碑驗證，繼續採納符合現行證據規則的來源。 | [既有里程碑規則](../../src/au_ree_v3/development.py) |
-| 6．V2 礦床語義 | 回讀 27 個格並移植四組版本化詞表與順序，區分原報型態、普通黏土與探勘模型。 | [V2 規則清冊](../research/census_v2_rule_inventory.json)，待接線及原件驗收 |
-| 7．Census 衍生及揭露 | 以既有科學證據及正式輸入逐格處理 120 個公式清冊鍵，重算共 152 個數值／揭露目標。 | [公式清冊](../research/census_derivation_route_inventory.md)，待接線及原件驗收 |
+| 1．發行人截日現況 | 2025-11-29 至截日的最近一則已核驗發行人公告。逐格驗證上市狀態、代碼、開發商角色及 Project 主體。逐格回查缺少同版公開證據的 19 格。 | [現況驗證 v1](../research/census_issuer_current_verification_v1.json)含 132 鍵，新增 Kalkaroo 上市屬性一格。 |
+| 2．Inferred-only | 在新版 R1 判斷中允許核驗的 Inferred-only 資源，保留分類旗標並比較含／不含案例。重跑 32 個已定位格。 | [研究設定 v4](../../config/research_profiles/au_ree_census_evidence_fill_v4.json)與 [R1 原件驗證](../research/census_r1_method_original_audit_v1.json)。Cowalinya 新增三格及一個 R1 鍵。 |
+| 3．TREO−CeO₂ cutoff | 93 案聲明的新版 R1 用途。以原報 cutoff 定義、數值、Scope 及證據保留原有口徑，並與決定 2 合併產出四個 MCDA 對照組。 | [資源綁定 v7](../../config/research_profiles/resource_bindings_v7.json)及 [四組獨立 MCDA 結果](../research/census_method_decisions_production_receipt_v1.json)。 |
+| 4．政府點位同版時間 | 原 26 案的 52 格。以同一資料集版本日通過時間 Gate 後，驗證對應 Project、位置角色及 Scope。 | [資料集版本收據 v1](../research/government_point_dataset_receipt_v1.json)記錄 52 格同版驗證及 18 格採納。 |
+| 5．開發階段 | 維持現行有日期、有 Scope 的里程碑驗證，繼續採納符合現行證據規則的來源。 | [既有里程碑規則](../../src/au_ree_v3/development.py)及 [當輪 31 格逐格結果](../research/census_method_decisions_production_receipt_v1.json)，無新增階段值。 |
+| 6．V2 礦床語義 | 回讀 27 個格並移植四組版本化詞表與順序，區分原報型態、普通黏土與探勘模型。 | [礦床設定 v1](../../config/research_profiles/deposit_classification_v1.json)與 [原件驗證](../research/deposit_classification_verification_v1.json)，新增五案的十格型態及代碼。 |
+| 7．Census 衍生及揭露 | 以既有科學證據及正式輸入逐格處理 120 個公式清冊鍵，重算共 152 個數值／揭露目標。 | [組成公式 v1](../../config/research_profiles/census_composition_formulas_v1.json)與 [獨立原件及公式驗證](../research/census_method_decisions_production_receipt_v1.json)，新增 Wolverine 氧化物揭露計數一格。 |

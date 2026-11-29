@@ -134,7 +134,10 @@ jobs:
           AU_REE_NATIVE_RESOURCE_ASSETS="$directory" python -m unittest discover -s tests -p 'test_native_resource_positives.py' -v
           circle_sha=259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad
           get_fixture 'https://announcements.asx.com.au/asxpdf/20230614/pdf/05qml2ywjd3z1v.pdf' "$circle_sha"
-          get_fixture 'https://announcements.asx.com.au/asxpdf/20231003/pdf/05vm5l8tqfcgzg.pdf' 39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa
+          cowalinya_sha=39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa
+          get_fixture 'https://announcements.asx.com.au/asxpdf/20231003/pdf/05vm5l8tqfcgzg.pdf' "$cowalinya_sha"
+          mkdir -p "$directory/objects"
+          ln "$directory/$cowalinya_sha" "$directory/objects/$cowalinya_sha"
           AU_REE_COHORT_CIRCLE_VALLEY_PDF="$directory/$circle_sha" \
             AU_REE_COWALINYA_ASSETS="$directory" \
             python -m unittest discover -s tests -p 'test_resource_comparability_challenge.py' -v
