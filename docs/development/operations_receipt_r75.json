@@ -1,0 +1,450 @@
+{
+  "baseline_commit": "7a639b2c31272615ad729177e308349130d061eb",
+  "replica_readiness": {
+    "F5": "BLOCKED",
+    "authorization_and_procedure": "docs/research/replica_operations.md",
+    "aws_cli_found": false,
+    "expected_adapter": "s3-research-replica-v1",
+    "reason": "AWS_CLI_AND_AUTHORIZED_REMOTE_REPLICA_NOT_CONFIGURED",
+    "replica_adapter_unit_tests": {
+      "passed": 5,
+      "status": "PASS"
+    },
+    "remote_identity_or_bucket_test": "NOT_RUN",
+    "remote_replication": "NOT_RUN",
+    "remote_restore": "NOT_RUN",
+    "rollback_after_remote_restore": "NOT_RUN",
+    "standard_local_aws_configuration_or_credentials_present": false,
+    "supported_replica_config_files_in_repository_or_work_area": 0,
+    "supported_environment_identity_variables_present": false
+  },
+  "schema": "research-operations-r75-v1",
+  "tool_archive_review": {
+    "archive_direct_input_reference_count": 0,
+    "retained_architecture_and_cohort_clis_help": "PASS",
+    "baseline_tools_after_archiving": 51,
+    "candidate_count": 24,
+    "candidates": [
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 17,
+        "baseline_sha256": "db2633c4efc63f4b7ecc8d0eff78c111b7478a3edfb55372547bc26cf6e0d18c",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_fill_round_lifecycle.csv",
+          "docs/research/census_fill_science_review.md"
+        ],
+        "path": "tools/audit_census_applicability.py",
+        "reason": "Census 適用性及證據用途稽核。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 1,
+        "baseline_sha256": "680fd62cefa9628b6c0e7d5a38de164e11a869c54a2ea0f17a8548923a3e3051",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/cohort_admission_replay.md"
+        ],
+        "path": "tools/audit_historical_attributes.py",
+        "reason": "固定 475 格重跑的原報文字與屬性稽核。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 2,
+        "baseline_sha256": "904e47b6c5610efc78f08ed28b07c97a0b55ab2d19cee2d6ed16e9c05c810cdd",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/cohort_admission_replay.md"
+        ],
+        "path": "tools/audit_historical_route_evidence.py",
+        "reason": "固定 475 格重跑的時間及政府原件路徑。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 2,
+        "baseline_sha256": "6cbfa55375624515f619ee10b8941decca3f44d073fc2dfe8f42350909be1a6a",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/cohort_admission_replay.md"
+        ],
+        "path": "tools/audit_numeric_routes.py",
+        "reason": "固定 475 格重跑的數值和公式路徑。"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/benchmark_temporal_governance.py"
+        ],
+        "archived_code_release_count_r74": 55,
+        "baseline_sha256": "006f21fb3534b5eb6e2005a599f259d6cc131adc374ca483b3286b6b4e954a62",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/migration/implementation_report.md"
+        ],
+        "path": "tools/benchmark_resource_replay.py",
+        "reason": "既有資源重播效能入口，並供歷史 Temporal Gate 輔助程式匯入。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archive_path": "archive/tools/benchmark_temporal_governance.py",
+        "archived_code_release_count_r74": 55,
+        "baseline_sha256": "ecb9fa177fd35b7cc1c3c3dd5710ce9c446a1db8b4a54b75ceda65e2fdc8c752",
+        "disposition": "ARCHIVE",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/migration/temporal/README.md"
+        ],
+        "path": "tools/benchmark_temporal_governance.py",
+        "reason": "Temporal Gate 歷史同原件比較工具，運行需要固定工作樹與 Mt Weld 原件。",
+        "restore_check": {
+          "cases": 6,
+          "receipt_sha256": "081da1b4917216c28597a6187f559fbad47a5e450d409b855758152abc5b646a",
+          "status": "PASS"
+        },
+        "restored_from": "7a639b2c31272615ad729177e308349130d061eb"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/architecture_audit.py"
+        ],
+        "archived_code_release_count_r74": 32,
+        "baseline_sha256": "bbf6cc04d68e086e14f2fd370a3ff8b7bb7818f3a0a51e6bb935321607f4859e",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_comparability_results.md",
+          "docs/research/census_scientific_yield_results.md",
+          "docs/research/census_stage3_file_lifecycle.csv"
+        ],
+        "path": "tools/census_stage3_engineering.py",
+        "reason": "供 architecture_audit.py 匯入現行強連通分量檢查。"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/architecture_audit.py",
+          "tools/census_gap_inventory.py",
+          "tools/census_stage3_engineering.py",
+          "tools/ontology_responsibility.py",
+          "tools/technical_benchmark.py"
+        ],
+        "archived_code_release_count_r74": 51,
+        "baseline_sha256": "ab0c9e437b798228008499b8392d088ffb13cdd7b502d6bfa740afa251eade02",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "archive/README.md",
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_stage2_verification.json",
+          "docs/research/engineering_artifacts.json",
+          "docs/research/native_extraction_refactor_receipt.json",
+          "docs/research/ontology_engineering.md",
+          "docs/research/ontology_file_lifecycle.csv"
+        ],
+        "path": "tools/engineering_benchmark.py",
+        "reason": "現行架構掃描、缺格盤點與既有歷史量測工具依賴。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archive_path": "archive/tools/ontology_responsibility.py",
+        "archived_code_release_count_r74": 51,
+        "baseline_sha256": "ef36612d48ebc60c181c9f79f82033aa623d113fdb4281cadc5965e90dd17cae",
+        "disposition": "ARCHIVE",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/engineering_artifacts.json",
+          "docs/research/ontology_engineering.md",
+          "docs/research/ontology_file_lifecycle.csv"
+        ],
+        "path": "tools/ontology_responsibility.py",
+        "reason": "Ontology 歷史固定程式版本的責任盤點，現行工程量測由 architecture_audit.py 維護。",
+        "restore_check": {
+          "after_modules": 22,
+          "baseline_modules": 16,
+          "receipt_sha256": "bcaca020b7f6e702bf314ab36f0736a9e1ceee8aa09fa927b6472c7922a41563",
+          "status": "PASS"
+        },
+        "restored_from": "7a639b2c31272615ad729177e308349130d061eb"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 25,
+        "baseline_sha256": "380e4ef6adc5bd8c854fa86c8b8ed145c8f0c142010c6802847f6887a4a5c747",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_comparability_file_lifecycle.csv",
+          "docs/research/nolans_resource_annex_evidence.md"
+        ],
+        "path": "tools/prepare_expanded_source_profile.py",
+        "reason": "版本化來源更新及來源擴充驗證。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archive_path": "archive/tools/technical_benchmark.py",
+        "archived_code_release_count_r74": 51,
+        "baseline_sha256": "6006d1475f209a3ca3a4fb48873680e62b2b78e674d4b267bccdd67dc5b59891",
+        "disposition": "ARCHIVE",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/migration/file_disposition.csv",
+          "docs/research/engineering_artifacts.json",
+          "docs/research/ontology_engineering.md",
+          "docs/research/ontology_file_lifecycle.csv"
+        ],
+        "path": "tools/technical_benchmark.py",
+        "reason": "T1 影子歷史固定工作量的效能量測工具，採用原清冊與固定程式版本。",
+        "restore_check": {
+          "candidate_observations": 15,
+          "receipt_sha256": "fe17c5f3a45e71776c3b6f1bc552091bf3d50a9a077b3c5d8db13d4cfaa62493",
+          "runs": 3,
+          "status": "PASS"
+        },
+        "restored_from": "7a639b2c31272615ad729177e308349130d061eb"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/benchmark_resource_replay.py",
+          "tools/verify_v2_import.py"
+        ],
+        "archived_code_release_count_r74": 55,
+        "baseline_sha256": "0c6d341c5048e637f191499a9997f9d3bb413dc11e4b44ea2faebe5d2fe9b186",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv"
+        ],
+        "path": "tools/v2_resource_fixture.py",
+        "reason": "資源重播和唯讀 V2 遷移核對共用依賴。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 31,
+        "baseline_sha256": "6d50c5b2ef73e0ac2f9d5cb5f03f2f6fd9b224e44d2df6dd1b50e8241b0d1f0b",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_display_file_lifecycle.csv",
+          "docs/research/census_native_attribute_batches.md"
+        ],
+        "path": "tools/verify_census_attribute_batches.py",
+        "reason": "批次屬性原件與投影的獨立驗證。"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/verify_census_attribute_batches.py"
+        ],
+        "archived_code_release_count_r74": 37,
+        "baseline_sha256": "5e9e3019319433d4b9b824b9629ffd96efab0734a5099b4670e73bbe2c498528",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_attribute_breadth.md",
+          "docs/research/census_stage3_file_lifecycle.csv"
+        ],
+        "path": "tools/verify_census_attribute_breadth.py",
+        "reason": "批次屬性驗證模組依賴。"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/verify_census_attribute_batches.py",
+          "tools/verify_census_attribute_breadth.py"
+        ],
+        "archived_code_release_count_r74": 41,
+        "baseline_sha256": "ac481c2bbd8f0d4f5e86b4fa100aeb868828737e5ef473840a8cf2017ff0da25",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_attribute_breadth.md",
+          "docs/research/census_project_attributes.md",
+          "docs/research/census_stage2_verification.json",
+          "docs/research/census_stage3_file_lifecycle.csv"
+        ],
+        "path": "tools/verify_census_attributes.py",
+        "reason": "批次及廣域驗證的共用模組。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 1,
+        "baseline_sha256": "5ff1d74fdd41d2cec8c9b32834dea4fdb527d6766419453da61102059f48cfe5",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_method_decisions_production_receipt_v1.json"
+        ],
+        "path": "tools/verify_census_composition_formulas.py",
+        "reason": "組成原件公式與 Wolverine 衝突的獨立驗證。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 41,
+        "baseline_sha256": "bc405d80e820d0481c5c5e6afa7fee474a78d30f3e9eeec2045572469dad5074",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_fill_round_lifecycle.csv",
+          "docs/research/census_fill_science_review.md",
+          "docs/research/census_stage2_verification.json",
+          "docs/research/census_treo_derivations.md"
+        ],
+        "path": "tools/verify_census_derivations.py",
+        "reason": "公式派生候選與正式成果的獨立驗證。"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/census_criterion_evidence.py",
+          "tools/census_disclosure_inventory.py",
+          "tools/census_display_coverage.py",
+          "tools/census_scientific_priority.py"
+        ],
+        "archived_code_release_count_r74": 32,
+        "baseline_sha256": "9d79a9dfe57b8160068c86f6c93dbbfdcb6de1c2c392a664b2e3eb76a540ed46",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_stage3_file_lifecycle.csv",
+          "docs/research/census_stage3_results.md"
+        ],
+        "path": "tools/verify_census_stage3_release.py",
+        "reason": "準則、展示、揭露與科學產量工具直接依賴。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 27,
+        "baseline_sha256": "2dfac3b01fe8a285fa619b3a10f8240023c93c5262b18433a85e4925ef0dbc1a",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_display_file_lifecycle.csv"
+        ],
+        "path": "tools/verify_display_package.py",
+        "reason": "核對本輪候選展示完整性的驗證入口。"
+      },
+      {
+        "active_literal_reference_files": [
+          "tools/verify_display_package.py",
+          "tools/verify_panel_cohorts.py",
+          "tools/verify_scientific_yield.py"
+        ],
+        "archived_code_release_count_r74": 27,
+        "baseline_sha256": "2db212a9cd82ae7d5c443c7d7b0c488ae781c5d4ecb58b58b8ef9d3ed18f761e",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_display_file_lifecycle.csv"
+        ],
+        "path": "tools/verify_display_research_equivalence.py",
+        "reason": "展示、MCDA 與正式成果驗證的共用模組。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 44,
+        "baseline_sha256": "eb44eb47692b22fb27a4ce4b3c83eb80781191dc0abe238955aa4c918b83d078",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/scientific_value_admission.md",
+          "docs/research/scientific_value_admission_receipt.json"
+        ],
+        "path": "tools/verify_native_resource_values.py",
+        "reason": "原件資源表及正式採納保持可獨立溯源的驗證入口。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 26,
+        "baseline_sha256": "5e1b9fcd7cc3cb04d2752f6fc89f3cef88520b81aafe06a03e56a632bc53f35f",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/research/census_scientific_file_lifecycle.csv"
+        ],
+        "path": "tools/verify_replay_stability.py",
+        "reason": "完整 CAS 冷暖重播及效能相容性核對。"
+      },
+      {
+        "active_literal_reference_files": [
+          "src/au_ree_v3/comparability.py",
+          "src/au_ree_v3/oxide_derivations.py",
+          "tools/audit_census_applicability.py"
+        ],
+        "archived_code_release_count_r74": 35,
+        "baseline_sha256": "7fca324cb1f33e3baf82b538cccd8b203083637b4c27218021d0bdec5d5ec4c6",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/development/research_pipeline_architecture_v1.json",
+          "docs/research/census_fill_round_lifecycle.csv",
+          "docs/research/census_fill_science_review.md",
+          "docs/research/census_reported_mreo.md",
+          "docs/research/census_stage3_file_lifecycle.csv"
+        ],
+        "path": "tools/verify_reported_mreo.py",
+        "reason": "適用性稽核匯入的磁性氧化物原件驗證。"
+      },
+      {
+        "active_literal_reference_files": [],
+        "archived_code_release_count_r74": 55,
+        "baseline_sha256": "93c218e40a76f599482825e0d0baa721d1f57227c13bd218c8fdb6b7555ff096",
+        "disposition": "KEEP",
+        "other_literal_reference_files": [
+          "docs/development/file_lifecycle_r74.csv",
+          "docs/migration/implementation_report.md"
+        ],
+        "path": "tools/verify_v2_import.py",
+        "reason": "V2 唯讀來源移轉的固定重播入口。"
+      }
+    ],
+    "dispositions": {
+      "ARCHIVE": 3,
+      "KEEP": 21
+    },
+    "inventory_basis": "docs/development/file_lifecycle_r74.csv",
+    "original_active_tool_count": 54,
+    "status": "PASS",
+    "verified_local_release_manifests": 56
+  },
+  "workflow": {
+    "condition_matrix": [
+      "push refs/heads/main None RUN",
+      "push refs/heads/refactor None SKIP",
+      "pull_request refs/pull/75/merge None SKIP",
+      "workflow_dispatch refs/heads/main False RUN",
+      "workflow_dispatch refs/heads/main True SKIP"
+    ],
+    "file": ".github/workflows/migration.yml",
+    "local_frozen_reference": {
+      "golden_temporal_sha256": {
+        "temporal_audit.json": "b53eaa7a4b764d38b7e3fa173f331ede33c30c46e0f31207d1efd2f3a0a89a48",
+        "temporal_dispositions.jsonl": "ef9050159e7ebdb1a57a0d12852d2e1f1f61a9a5632806cd2c4fb3b4a67e3f88"
+      },
+      "profiles": {
+        "archived-census-2026-11-13": {
+          "asset_inventory_counts": {
+            "EXACT_SHA": 540,
+            "MISSING": 175
+          },
+          "source_to_output_replay": {
+            "reason": "REPLAY_ENVIRONMENT_MISMATCH",
+            "status": "BLOCKED"
+          },
+          "status": "PASS"
+        },
+        "phase22-2026-11-05": {
+          "asset_inventory_counts": {
+            "EXACT_SHA": 536,
+            "MISSING": 2,
+            "NOT_REQUIRED_FOR_SCOPE": 177
+          },
+          "source_to_output_replay": {
+            "reason": "SOURCE_UNAVAILABLE",
+            "status": "BLOCKED"
+          },
+          "status": "PASS"
+        }
+      },
+      "status": "PASS"
+    },
+    "unrelated_workflow_content_equal": true
+  }
+}
