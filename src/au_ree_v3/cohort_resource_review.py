@@ -6,6 +6,7 @@ import re
 from .development import calendar_precedes
 from .native_table_discovery import discover_page_rows
 from .resource_extraction import _category_from_original
+from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY
 from .resource_selection import primary_treo_cutoff_issue, resource_category_issue
 
 RULE_VERSION = "historical-resource-cohort-qualifiers-v1"
@@ -27,7 +28,7 @@ def _check(status, reason, proof, **details):
     return {"status": status, "reason": reason, "proof": proof, **details}
 
 
-def replay_total_category(document, row, caption):
+def replay_total_category(document, row, caption, *, r1_v2=False):
     """Bind the immediate class rows of a printed total within its original table."""
     page, target = row.physical_page, row.row_line
     if caption[-1].physical_page != page:
@@ -53,7 +54,7 @@ def replay_total_category(document, row, caption):
     witnesses = [*reversed(proof), _proof(page, target, lines[target - 1], source)]
     if category is None:
         return _check("BLOCKED", "TOTAL_RESOURCE_CATEGORY_UNRESOLVED", witnesses)
-    if issue := resource_category_issue(category):
+    if issue := resource_category_issue(category, r1_v2=r1_v2):
         reason = "INFERRED_ONLY_NOT_APPROVED_FOR_FORMAL_RESOURCE" if category == "INFERRED_ONLY" else issue[1]
         return _check("FAIL", reason, witnesses, category=category)
     return _check("PASS", "PRINTED_ADMISSIBLE_RESOURCE_TOTAL_CATEGORY", witnesses, category=category)
@@ -73,7 +74,7 @@ def _effective_date(roles, eligible_date, incumbent):
                   estimate_date=observed, precision=result["value"]["precision"])
 
 
-def _resource_cutoff(roles, incumbent):
+def _resource_cutoff(roles, incumbent, *, r1_v2=False):
     result = roles.get("CUTOFF", {})
     proof = result.get("witnesses", [])
     if result.get("status") == "CONFLICT":
@@ -83,8 +84,11 @@ def _resource_cutoff(roles, incumbent):
     cutoff = result["value"]
     amount = Decimal(cutoff["amount"].replace(",", ""))
     analyte = cutoff["analyte"].strip().upper() if cutoff["analyte"] is not None else None
-    issue = primary_treo_cutoff_issue(analyte, cutoff["unit"], amount)
-    reason = issue[1] if issue else "REPORTED_PRIMARY_TREO_CUTOFF"
+    if r1_v2 and analyte == CERIUM_EXCLUDED_ANALYTE.upper():
+        analyte = CERIUM_EXCLUDED_ANALYTE
+    issue = primary_treo_cutoff_issue(analyte, cutoff["unit"], amount, r1_v2=r1_v2)
+    reason = issue[1] if issue else ("REPORTED_CERIUM_EXCLUDED_RESOURCE_CUTOFF"
+                                    if analyte == CERIUM_EXCLUDED_ANALYTE else "REPORTED_PRIMARY_TREO_CUTOFF")
     return _check("FAIL" if issue else "PASS", reason, proof, cutoff=cutoff)
 
 
@@ -105,7 +109,7 @@ def governed_conflict_check(observation, value_anchor):
     return _check("BLOCKED", reason, [value_anchor])
 
 
-def assessed_resource_checks(document, cell, edition, scope, checks, relationship_review):
+def assessed_resource_checks(document, cell, edition, scope, checks, relationship_review, *, r1_v2=False):
     """Confirm the row and its original qualifiers, keeping unresolved and conflicting gates visible."""
     rows = [row for row in discover_page_rows(document, page=cell["physical_page"])
             if row.row_locator == cell["row_anchor"]["locator"] and row.cells]
@@ -117,8 +121,11 @@ def assessed_resource_checks(document, cell, edition, scope, checks, relationshi
     relation_id = relationship_review.positions[cell["candidate_id"]]["statement_id"]
     roles = relationship_review.rows[relation_id]["qualifiers"]["roles"]
     eligible_date = edition["publication_date"] or edition["temporal_decision"]["earliest_proven_public_date"]
+    category = checks.get("JORC_CATEGORY") or replay_total_category(document, row, caption, r1_v2=r1_v2)
+    if r1_v2 and category["reason"] == "INFERRED_ONLY_NOT_APPROVED_FOR_FORMAL_RESOURCE":
+        category = _check("PASS", "INFERRED_ONLY_ADMITTED_BY_R1_POLICY_V2", category["proof"], category=INFERRED_ONLY)
     return {
-        **checks, "JORC_CATEGORY": checks.get("JORC_CATEGORY") or replay_total_category(document, row, caption),
+        **checks, "JORC_CATEGORY": category,
         "ESTIMATE_DATE": _effective_date(roles, eligible_date, checks.get("ESTIMATE_DATE")),
-        "CUTOFF": _resource_cutoff(roles, checks.get("CUTOFF")),
+        "CUTOFF": _resource_cutoff(roles, checks.get("CUTOFF"), r1_v2=r1_v2),
     }, relation_id

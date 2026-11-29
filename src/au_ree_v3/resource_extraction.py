@@ -674,6 +674,10 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
         raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_SOURCE_SHA_UNBOUND")
     if publication_date != binding.get("publication_date"):
         raise DocumentError("SCIENTIFIC_CONFLICT", "ISSUER_DISCLOSURE_DATE_MISMATCH")
+    if "linked_report" in binding:
+        from .resource_statement_binding import reviewed_linked_resource
+
+        return reviewed_linked_resource(pages, binding, publication_date)
     document = PDFDocument(source_sha, pages, "native-pdf-layout")
     results = []
     for request, index, caption, mapped, unbound, earlier, kind in reviewed_table_rows(document, binding):

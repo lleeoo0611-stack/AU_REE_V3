@@ -18,6 +18,7 @@ from au_ree_v3.fresh_research import _verified_edition
 from au_ree_v3.normalization import reported_interval
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.resource_extraction import _chemical_species
+from au_ree_v3.resource_policy import RECEIPT_PIN as R1_POLICY_PIN, RESOURCE_POLICY_SHA256
 from au_ree_v3.resource_relationships import ResourceStatementReview
 from au_ree_v3.sources import ContentStore
 
@@ -333,7 +334,10 @@ def audit_recovered_statements(profile, manifest, assets, build, recovery, datab
             raw, native = entries[0]
             anchor = {**native, "project_id": project, "candidate_id": raw["observation_id"]}
             scope = _scope_phrase(anchor, projects[project])
-            checks, relation_id = assessed_resource_checks(pdf, anchor, edition, scope, checks, relationship_review)
+            checks, relation_id = assessed_resource_checks(
+                pdf, anchor, edition, scope, checks, relationship_review,
+                r1_v2=build_receipt.get(R1_POLICY_PIN) == settings.resource_selection_policy_sha256 == RESOURCE_POLICY_SHA256,
+            )
             details.update(qualifier_relationship_id=relation_id, pages_decoded=len(pdf.pages),
                            incumbent_resource_observations=incumbents[project])
         out.append({**{key: value for key, value in case.items() if key not in {"findings", "witnesses"}},

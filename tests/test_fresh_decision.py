@@ -15,7 +15,7 @@ from au_ree_v3.contracts import (
 from au_ree_v3.contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalEvidence, evaluate_temporal
 from au_ree_v3.comparability import MREO_BASIS, MREO_VARIABLE, OXIDE_VARIABLES
 from au_ree_v3.decision import average_ranks, rank_panel
-from au_ree_v3.fresh_decision import build_decision, load_policy
+from au_ree_v3.fresh_decision import POLICY_V2, build_decision, load_policy, r1_policy_comparison
 from au_ree_v3.store import Store
 
 PROJECT_IDS = ("AU-" + "1" * 20, "AU-" + "2" * 20, "AU-" + "3" * 20)
@@ -200,6 +200,34 @@ def _seed(store, sources, *, mismatched_composition=False, experimental=False,
 
 
 class FreshDecisionTests(unittest.TestCase):
+    def test_r1_v2_sensitivity_rescores_four_complete_case_cohorts(self):
+        old = load_policy()
+        policy = load_policy(POLICY_V2)
+        self.assertEqual({key: value for key, value in policy.items() if key not in {"policy_version", "r1_admission"}},
+                         {key: value for key, value in old.items() if key != "policy_version"})
+        policy = {**policy, "panels": {**policy["panels"], "s1_test": ["S1"]}}
+        first, second, both, neither = "inferred", "cutoff", "both", "plain"
+        cohorts = {first: ("INFERRED_ONLY", "TREO"), second: ("INDICATED_INFERRED_TOTAL", "TREO_EXCL_CEO2"),
+                   both: ("INFERRED_ONLY", "TREO_EXCL_CEO2"), neither: ("INDICATED_INFERRED_TOTAL", "TREO")}
+        rows = {project: {code: {"state": "UNKNOWN", "reason": "NO_EVIDENCE", "utility": None}
+                          for code in policy["criteria"]} for project in cohorts}
+        for index, (project, (category, cutoff)) in enumerate(cohorts.items(), 1):
+            rows[project]["R1"] = {"state": "COMPARABLE", "reason": "FORMAL", "utility": index/10,
+                                   "scientific_context": {"resource_confidence": category, "cutoff_basis": cutoff}}
+            rows[project]["S1"] = {"state": "COMPARABLE", "reason": "FORMAL", "utility": index/20}
+        compared = r1_policy_comparison(rows, policy)
+        self.assertEqual([set(row["r1_comparable_projects"]) for row in compared.values()],
+                         [set(cohorts), {neither}, {second, neither}, {first, neither}])
+        for name, variant in compared.items():
+            r1_panel = variant["panels"]["issuer_resource_composition"]
+            self.assertEqual(r1_panel["eligible_projects"], variant["r1_comparable_projects"])
+            if name == "exclude_both":
+                self.assertEqual(r1_panel["point_rankings"], {})
+                self.assertEqual(r1_panel["status"], "INSUFFICIENT_COHORT")
+            else:
+                self.assertTrue(r1_panel["point_rankings"])
+            self.assertEqual(variant["panels"]["s1_test"], compared["all_eligible"]["panels"]["s1_test"])
+
     def setUp(self):
         work = TemporaryDirectory()
         self.addCleanup(work.cleanup)

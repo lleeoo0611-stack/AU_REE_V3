@@ -12,6 +12,7 @@ import unicodedata
 from .contracts import canonical_json
 from .observations import CATEGORY, OXIDE_VARIABLES
 from .research_inputs import ResearchInput
+from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, RESOURCE_POLICY_SHA256, resource_flags
 
 if TYPE_CHECKING:
     from .normalization import NormalizationResult
@@ -57,12 +58,12 @@ class Comparison:
         return self.value is not None
 
 
-def resource_observation_compatible(item: ResearchInput) -> bool:
+def resource_observation_compatible(item: ResearchInput, *, r1_v2=False) -> bool:
     """Identify a comparable reported resource field without requiring a full bundle."""
     raw, candidate = item.raw, item.candidate
     units = _RESOURCE_UNITS.get(raw.variable, ())
     return (
-        raw.category in _RESOURCE_TOTALS
+        (raw.category in _RESOURCE_TOTALS or (r1_v2 and raw.category == INFERRED_ONLY))
         and raw.observation_role == "HISTORICAL_MEASUREMENT"
         and item.validation.comparable
         and candidate.value is not None
@@ -148,7 +149,7 @@ def _reported(item: ResearchInput) -> tuple[Decimal, Decimal]:
     return normalized, half
 
 
-def _jorc_resource(item: ResearchInput) -> bool:
+def _jorc_resource(item: ResearchInput, *, r1_v2=False) -> bool:
     payload = json.loads(item.raw.original_payload)
     reporting = str(payload.get("reporting_standard") or "").upper().replace("_", " ")
     grade, unit, analyte = _cutoff(item)
@@ -161,6 +162,9 @@ def _jorc_resource(item: ResearchInput) -> bool:
     ) or (
         lookup == ("ppm", "TREO-CeO2") and payload.get("reported_chemical_label") == "TREO including Y2O3"
     )
+    if r1_v2 and analyte == CERIUM_EXCLUDED_ANALYTE and unit in {"%", "ppm"}:
+        approved_cutoff = (grade is not None and 0 < grade <= (100 if unit == "%" else 1_000_000)
+                           and (approved_cutoff or set(resource_semantic_context(item).treo_members) == set(TOTAL_REO_15)))
     return (
         reporting == "JORC 2012"
         and item.source.kind == "pdf"
@@ -169,15 +173,15 @@ def _jorc_resource(item: ResearchInput) -> bool:
     )
 
 
-def _resource_scope_rejection(bundle: tuple[ResearchInput, ...]) -> str | None:
+def _resource_scope_rejection(bundle: tuple[ResearchInput, ...], *, r1_v2=False) -> str | None:
     """Apply the same source/scope checks to direct and shadow resource use."""
     if len({_statement_identity(item) for item in bundle}) != 1:
         return "RESOURCE_STATEMENT_SCOPE_OR_SOURCE_MISMATCH"
-    if not all(map(_jorc_resource, bundle)):
+    if not all(_jorc_resource(item, r1_v2=r1_v2) for item in bundle):
         return "ISSUER_JORC_RESOURCE_AND_CUTOFF_REQUIRED"
     if len({resource_context(item) for item in bundle}) != 1:
         return "RESOURCE_CATEGORY_OR_CUTOFF_MISMATCH"
-    if not all(map(resource_observation_compatible, bundle)):
+    if not all(resource_observation_compatible(item, r1_v2=r1_v2) for item in bundle):
         return "RESOURCE_QUANTITY_BASIS_OR_UNIT_MISMATCH"
     return None
 
@@ -192,7 +196,7 @@ def reported_inventory_bounds(ore, ore_half, grade, grade_half, inventory, perce
         return (ore - ore_half) * (grade - grade_half) * factor, (ore + ore_half) * (grade + grade_half) * factor
 
 
-def resource_bundle(by_variable: dict[str, list[ResearchInput]]) -> Comparison:
+def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False) -> Comparison:
     """Admit reported inventory only as part of a complete same-statement bundle."""
     if not all(by_variable.get(name) for name in RESOURCE_VARIABLES):
         return Comparison("INCOMPLETE_SELECTED_RESOURCE_BUNDLE")
@@ -200,7 +204,7 @@ def resource_bundle(by_variable: dict[str, list[ResearchInput]]) -> Comparison:
         return Comparison("AMBIGUOUS_SELECTED_RESOURCE_BUNDLE")
     bundle = tuple(by_variable[name][0] for name in RESOURCE_VARIABLES)
     ore, grade, contained = bundle
-    if (reason := _resource_scope_rejection(bundle)) is not None:
+    if (reason := _resource_scope_rejection(bundle, r1_v2=r1_v2)) is not None:
         return Comparison(reason, inputs=bundle)
     try:
         ore_value, ore_half = _reported(ore)
@@ -214,9 +218,24 @@ def resource_bundle(by_variable: dict[str, list[ResearchInput]]) -> Comparison:
     low, high = reported_inventory_bounds(ore_value, ore_half, grade_value, grade_half, inventory, percent)
     if not low <= inventory <= high:
         return Comparison("REPORTED_CONTAINED_OUTSIDE_ROUNDING_INTERVAL", inputs=bundle)
+    context = scientific_context(contained)
+    if r1_v2:
+        context.update(resource_flags(contained.raw.category, context["cutoff_analyte"]))
+        payload = json.loads(contained.raw.original_payload)
+        linked = payload.get("native_table_binding", {}).get("linked_statement")
+        if linked:
+            context["reported_cutoff_evidence"] = {
+                **linked["cutoff"], "source_sha256": linked["source_sha256"],
+                "witnesses": [linked["witnesses"][role] for role in ("cutoff", "summary_cutoff", "cutoff_value")],
+            }
+        elif context["cutoff_analyte"] == CERIUM_EXCLUDED_ANALYTE:
+            context["resource_scope_filters"] = [
+                reference for reference in payload["statement_context"]
+                if any(term in reference["quote"].casefold() for term in ("cutoff", "cut-off", "cut-over"))
+            ]
     return Comparison(
         "RELEASE_BOUND_COMPARABLE_SELECTION", contained.candidate.value, contained.candidate.unit,
-        contained.raw.raw_value, bundle, scientific_context(contained),
+        contained.raw.raw_value, bundle, context,
     )
 
 
@@ -465,10 +484,12 @@ def evaluate_comparability(
     for item in governed_inputs:
         by_project[item.raw.project_id][item.raw.variable].append(item)
     results = {}
+    r1_v2 = policy.get("r1_admission", {}).get("selection_policy_sha256") == RESOURCE_POLICY_SHA256
     for project_id in project_ids:
         by_variable = by_project[project_id]
-        inventory = resource_bundle(by_variable)
-        comparisons = {"R1": inventory, "S1": composition_comparison(by_variable, inventory, policy["s1_admission"])}
+        legacy_inventory = resource_bundle(by_variable)
+        inventory = resource_bundle(by_variable, r1_v2=True) if r1_v2 else legacy_inventory
+        comparisons = {"R1": inventory, "S1": composition_comparison(by_variable, legacy_inventory, policy["s1_admission"])}
         if blocked_reason:
             comparisons = {code: Comparison(blocked_reason) for code in comparisons}
         results[project_id] = {
@@ -556,7 +577,7 @@ def _resource_semantics_and_evidence(item: ResearchInput) -> tuple["SemanticCont
         quantity_kind=kinds.get(raw.variable, "OXIDE_COMPOSITION"),
         project_id=raw.project_id, scope_id=raw.scope_id, deposit_id=raw.deposit_id,
         statement_id=raw.statement_id,
-        resource_class=("MINERAL_RESOURCE" if raw.category in _RESOURCE_TOTALS else
+        resource_class=("MINERAL_RESOURCE" if raw.category in {*_RESOURCE_TOTALS, INFERRED_ONLY} else
                         "ORE_RESERVE" if "RESERVE" in (raw.category or "") else
                         "EXPLORATION_TARGET" if "TARGET" in (raw.category or "") else None),
         jorc_categories=categories, cutoff_grade=payload.get("cutoff_grade"),
