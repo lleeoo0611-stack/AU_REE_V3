@@ -75,7 +75,7 @@ PYTHONPATH=src python tools/evaluate_resource_relationships.py \
 | Mount Ridley | 12 | 發行人提供的另一版 PDF 第 6、58 頁表頭印為 `Ce₂O₃`，第 22、53 頁 TREO 定義及換算資料明寫 `CeO₂`，仍缺能消解同表衝突的發行人證據。另一版 SHA `3366aad6ce079cc79b4d93d03169e14cced883f741b80d95f7734575c5897028`。[發行人 PDF](https://docs.relait.com.au/Major-Heavy-Rare-Earth-Resource-at-Mount-Ridley-Project-1774307593.pdf) |
 | Barkly | 12 | 固定版本第 189 頁原報 `430 ppm NdPr`，有效日為 2025-11-17。另取得原件 SHA `a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6`，ASX 索引證明 2026-11-27 已公開。其第 5 頁 `Total Inferred` 提供 `205 Mt`、`2,100 ppm TREO`、`420,000 t`，原報 cutoff 為 `>570 ppm MREO`。三筆可在候選展示驗證，R1 cutoff 仍不合。表題日期 2026-11-26 原樣保留。[ASX 原件](https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03167651-6A1357479) |
 
-固定 32 格可在已有 CAS 離線重現。Barkly 新版以 `resource_table_geometry_review_v4.json` 進入既有候選展示流程，原文、表頭、單位和截日證據可回查。
+固定 32 格可在已有 CAS 離線重現。Barkly 新版以 `resource_table_geometry_review_v5.json` 進入既有候選展示的替代版審閱區，原文、表頭、單位和截日證據可回查。
 
 ```sh
 PYTHONPATH=src python tools/audit_resource_statement_holds.py \
