@@ -13,9 +13,9 @@ from .baseline import (
     BASELINES,
     PHASE22_SUBSET,
     PinnedRepository,
-    _ensure_output_outside_reference,
-    _status,
-    _write_json,
+    require_separate_output,
+    audit_check_status,
+    write_audit_json,
     checked_csv,
     pinned_inputs,
 )
@@ -254,13 +254,13 @@ def _audit_row(row: dict, candidates: list[tuple[str, str]], inputs: TemporalInp
 
 def audit_temporal(v2_root: Path, expected: Path, oracle_manifest: Path, out: Path) -> dict:
     """Audit dated provenance for the frozen Golden observation rows without rewriting them."""
-    _ensure_output_outside_reference(v2_root, out)
+    require_separate_output(v2_root, out)
     repo = PinnedRepository(v2_root)
     pinned, checks = pinned_inputs(repo, ARCHIVED_CENSUS)
-    return _audit_pinned_temporal(repo, expected, oracle_manifest, out, pinned, checks)
+    return audit_pinned_temporal(repo, expected, oracle_manifest, out, pinned, checks)
 
 
-def _audit_pinned_temporal(
+def audit_pinned_temporal(
     repo: PinnedRepository, expected: Path, oracle_manifest: Path, out: Path,
     pinned: dict[tuple[str, str], bytes], checks: list[dict],
 ) -> dict:
@@ -268,10 +268,10 @@ def _audit_pinned_temporal(
     for name in ("temporal_dispositions.jsonl", "temporal_audit.json"):
         if (out / name).is_symlink():
             raise ValueError(f"Temporal audit output cannot be a symlink: {name}")
-    status = _status(checks)
+    status = audit_check_status(checks)
     if status != "PASS":
         receipt = {"schema": SCHEMA, "status": status, "reason": "PINNED_V2_INPUTS_UNVERIFIED", "checks": checks}
-        _write_json(out / "temporal_audit.json", receipt)
+        write_audit_json(out / "temporal_audit.json", receipt)
         return receipt
 
     expected_rows, expected_sha, manifest_sha = _read_expected(expected, oracle_manifest)
@@ -310,5 +310,5 @@ def _audit_pinned_temporal(
         "v3_temporal_status_counts": dict(Counter(row["v3_temporal_decision"]["status"] for row in dispositions)),
         "proof_scope": "Exact Phase 22 pre-cutoff capture verified in the fixed subset receipt.",
     }
-    _write_json(out / "temporal_audit.json", receipt)
+    write_audit_json(out / "temporal_audit.json", receipt)
     return receipt

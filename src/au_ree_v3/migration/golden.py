@@ -9,10 +9,10 @@ from .baseline import (
     ARCHIVED_CENSUS,
     BASELINES,
     PinnedRepository,
-    _coordinates,
-    _ensure_output_outside_reference,
-    _status,
-    _write_json,
+    index_census_coordinates,
+    require_separate_output,
+    audit_check_status,
+    write_audit_json,
     asset_inventory,
     checked_csv,
     pinned_inputs,
@@ -103,15 +103,15 @@ def _census_values(project_id: str, field: str, cutoff: str, state: dict, proven
 
 def build_golden(v2_root: Path, out: Path, assets: Path | None = None) -> dict:
     """Generate reviewable reference rows and separately report current source availability."""
-    _ensure_output_outside_reference(v2_root, out)
+    require_separate_output(v2_root, out)
     repo = PinnedRepository(v2_root)
     inputs, checks = pinned_inputs(repo, ARCHIVED_CENSUS)
-    status = _status(checks)
+    status = audit_check_status(checks)
     cutoff = BASELINES["profiles"][ARCHIVED_CENSUS]["cutoff"]
     manifest = {"schema": GENERATOR, "cutoff": cutoff, "status": status, "checks": checks, "cases": []}
     if status != "PASS":
         manifest["reason"] = "PINNED_V2_INPUTS_UNVERIFIED"
-        _write_json(out / "golden_manifest.json", manifest)
+        write_audit_json(out / "golden_manifest.json", manifest)
         return manifest
 
     archive = BASELINES["archive_path"]
@@ -181,9 +181,9 @@ def build_golden(v2_root: Path, out: Path, assets: Path | None = None) -> dict:
     status_path = f"{archive}/field_status.csv"
     provenance_path = f"{archive}/field_provenance.csv"
     census_path = f"{archive}/REE project census.csv"
-    states = _coordinates(checked_csv(inputs["engineering", status_path]))
+    states = index_census_coordinates(checked_csv(inputs["engineering", status_path]))
     census = {row["專案ID"]: row for row in checked_csv(inputs["engineering", census_path])}
-    provenance = _coordinates(checked_csv(inputs["engineering", provenance_path]))
+    provenance = index_census_coordinates(checked_csv(inputs["engineering", provenance_path]))
     for project_id, scenario in GOLDEN_PROJECTS.items():
         for column, field in CENSUS_FIELDS.items():
             coordinate = (project_id, column)
@@ -213,7 +213,7 @@ def build_golden(v2_root: Path, out: Path, assets: Path | None = None) -> dict:
     expected_sha = _jsonl(expected_path, expected, immutable=True)
     cases_path = out / "golden_cases.jsonl"
     cases_sha = _jsonl(cases_path, cases)
-    _write_json(out / "oracle_manifest.json", {
+    write_audit_json(out / "oracle_manifest.json", {
         "schema": GENERATOR,
         "reference_scope": "FROZEN_V2_MIGRATION_EQUIVALENCE",
         "cutoff": cutoff, "ref": BASELINES["refs"]["engineering"], "science_ref": BASELINES["refs"]["science"],
@@ -233,10 +233,10 @@ def build_golden(v2_root: Path, out: Path, assets: Path | None = None) -> dict:
         "external_scientific_accuracy": "UNMEASURED",
     })
     # Temporal governance is a parallel result; historical reference bytes stay unchanged.
-    from .temporal_audit import _audit_pinned_temporal
+    from .temporal_audit import audit_pinned_temporal
     temporal_out = out / "temporal"
-    _ensure_output_outside_reference(v2_root, temporal_out)
-    temporal = _audit_pinned_temporal(repo, expected_path, out / "oracle_manifest.json", temporal_out, inputs, checks)
+    require_separate_output(v2_root, temporal_out)
+    temporal = audit_pinned_temporal(repo, expected_path, out / "oracle_manifest.json", temporal_out, inputs, checks)
     manifest["temporal_audit"] = {"status": temporal["status"], "directory": "temporal"}
-    _write_json(out / "golden_manifest.json", manifest)
+    write_audit_json(out / "golden_manifest.json", manifest)
     return manifest

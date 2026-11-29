@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
 from .contracts import canonical_json
-from .contracts.temporal import _date_bounds, evaluate_temporal
+from .contracts.temporal import date_bounds, evaluate_temporal
 from .documents import DocumentCache, DocumentError
 from .sources import ContentStore, IntegrityError, SCHEMA as SOURCE_MANIFEST, validate_edition_proofs
 
@@ -36,7 +36,8 @@ def official_point_role(label: str | None) -> str:
     return _POINT_ROLES.get((label or "").casefold(), "OTHER_OFFICIAL_LOCATION")
 
 
-def _decision(edition, manifest, proofs, effective_date=None):
+def evaluate_geography_edition(edition, manifest, proofs, effective_date=None):
+    """Evaluate the capture and feature date under the shared temporal policy."""
     return evaluate_temporal(
         source_sha256=edition["sha256"], cutoff=manifest["cutoff"],
         publication_date=edition["publication_date"], acquired_at=edition["acquired_at"],
@@ -45,7 +46,8 @@ def _decision(edition, manifest, proofs, effective_date=None):
     )
 
 
-def _edition(editions, sha, project, kind):
+def linked_geography_edition(editions, sha, project, kind):
+    """Return the earliest exact edition of the required kind linked to the project."""
     matches = [e for e in editions.get(sha, ()) if project in e["project_ids"] and e["kind"] == kind]
     if not matches:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_EDITION_PROJECT_LINK_MISSING")
@@ -81,8 +83,8 @@ def _read_layer(payload, titles, expected_crs):
 
 
 def _issuer_link(binding, title, manifest, editions, content, cache, timezone):
-    issuer = _edition(editions, binding["issuer_sha256"], binding["project_id"], "pdf")
-    decision = _decision(issuer, manifest, validate_edition_proofs(content, issuer, timezone))
+    issuer = linked_geography_edition(editions, binding["issuer_sha256"], binding["project_id"], "pdf")
+    decision = evaluate_geography_edition(issuer, manifest, validate_edition_proofs(content, issuer, timezone))
     if decision.status != "ELIGIBLE":
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_LINK_NOT_TIME_ELIGIBLE")
     page = binding["issuer_page"]
@@ -99,7 +101,7 @@ def _issuer_link(binding, title, manifest, editions, content, cache, timezone):
 
 
 def _locations(binding, manifest, editions, content, cache, timezone, layer):
-    government = _edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
+    government = linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
     proofs = validate_edition_proofs(content, government, timezone)
     crs, features = layer
     for title in binding["licences"]:
@@ -119,7 +121,7 @@ def _locations(binding, manifest, editions, content, cache, timezone, layer):
         feature, = matches
         properties = feature["properties"]
         effective = datetime.strptime(properties["EXTRACT_DA"], "%Y/%m/%d").date().isoformat()
-        decision = _decision(government, manifest, proofs, effective)
+        decision = evaluate_geography_edition(government, manifest, proofs, effective)
         geometry = feature["geometry"]
         row.update({
             "effective_date": effective, "temporal_decision": asdict(decision),
@@ -193,7 +195,7 @@ def inventory_tenements(bindings_path: Path, sources_path: Path, store: Path, ou
 def _date_upper_bound(value):
     """Preserve a feature's original date precision at the cutoff."""
     try:
-        return _date_bounds(value)[1]
+        return date_bounds(value)[1]
     except ValueError:
         return None
 

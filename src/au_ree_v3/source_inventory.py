@@ -77,7 +77,7 @@ DIRECT_OFFICIAL_HOSTS = {
 
 
 @dataclass(frozen=True)
-class _CheckedBody:
+class CheckedSourceBody:
     """Share the already verified original with the capture-proof validator."""
 
     store: ContentStore
@@ -275,7 +275,8 @@ def _zip_summary(cache: DocumentCache, body: bytes, digest: str) -> tuple[dict, 
 DECODERS = {"pdf": _pdf_summary, "html": _html_summary, "csv": _csv_summary, "zip": _zip_summary}
 
 
-def _verify_edition(edition: dict, object_reader: _CheckedBody, cutoff: str, timezone: ZoneInfo) -> dict:
+def verify_source_edition(edition: dict, object_reader: CheckedSourceBody, cutoff: str, timezone: ZoneInfo) -> dict:
+    """Reproduce a capture's exact-edition temporal proof and inventory disposition."""
     current_id = edition["receipt_sha256"]
     try:
         proofs = validate_edition_proofs(object_reader, edition, timezone)
@@ -318,9 +319,9 @@ def _inventory_one(item, store: ContentStore, cutoff: str, timezone: ZoneInfo) -
         return {**row, "integrity": "FAIL" if isinstance(error, IntegrityError) else "UNAVAILABLE",
                 "parse": {"status": "BLOCKED", "reason": str(error)}}
     row.update(integrity="EXACT_SHA", bytes=len(body))
-    checked = _CheckedBody(store, digest, body)
+    checked = CheckedSourceBody(store, digest, body)
     row["temporal_editions"] = [
-        _verify_edition(edition, checked, cutoff, timezone) for edition in sorted(editions, key=lambda e: e["edition_id"])
+        verify_source_edition(edition, checked, cutoff, timezone) for edition in sorted(editions, key=lambda e: e["edition_id"])
     ]
     decoder = DECODERS.get(row["document_kind"])
     if decoder is None:

@@ -14,7 +14,7 @@ from time import perf_counter
 
 from au_ree_v3.publication import (
     ArchiveError, _artifact_path, _checked_read, _code_archive, _digest, _encode, _extract_code,
-    _input_objects, _profile_artifacts, _put, _write_once, load_release, replay_release,
+    _input_objects, _profile_artifacts, _put, write_immutable_release_bytes, load_release, replay_release,
 )
 from au_ree_v3.research_environment import environment_lock
 from au_ree_v3.sources import ContentStore
@@ -368,7 +368,7 @@ def verify(args) -> dict:
     payload = _encode(release)
     identity = _put(candidate, payload)
     readback = verify_shadow_archive(candidate, identity)
-    _write_once(args.out / "shadow-releases" / f"{identity}.json", payload)
+    write_immutable_release_bytes(args.out / "shadow-releases" / f"{identity}.json", payload)
     return {
         **summary, "shadow_release_id": identity, "shadow_artifacts_verified": len(left),
         "shadow_archive_readback": readback, "total_elapsed_seconds": perf_counter() - started,
@@ -422,7 +422,7 @@ def _report(out: Path, filename: str, operation) -> int:
     except (ArchiveError, OSError, ValueError, KeyError, sqlite3.Error, subprocess.SubprocessError) as error:
         summary = {"status": "FAIL", "O4": "FAIL", "F5": "BLOCKED", "reason": str(error)}
     out.mkdir(parents=True, exist_ok=True)
-    _write_once(out / filename, _encode(summary))
+    write_immutable_release_bytes(out / filename, _encode(summary))
     print(json.dumps(summary, ensure_ascii=False))
     return {"PASS": 0, "FAIL": 1, "BLOCKED": 2}[summary["status"]]
 

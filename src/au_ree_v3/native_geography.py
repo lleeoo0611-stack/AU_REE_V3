@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from .contracts import canonical_json
 from .development import bind_native_quote
 from .documents import DocumentCache, DocumentError
-from .geography import _decision, _edition, infrastructure_site_compatibility, official_point_role
+from .geography import evaluate_geography_edition, linked_geography_edition, infrastructure_site_compatibility, official_point_role
 from .sources import ContentStore, IntegrityError, SCHEMA as SOURCE_MANIFEST, validate_edition_proofs
 
 
@@ -121,7 +121,7 @@ def _read_edition(store, edition, dataset, manifest, identity=None):
                 or dataset == "SA_SARIG_MINDEP" and parse_qs(parsed.query) != {"DEPOSIT_NO": [identity]}):
             raise IntegrityError("Exact source URL differs from the approved government feature endpoint")
     proofs = validate_edition_proofs(store, edition, ZoneInfo(manifest["timezone"]))
-    decision = _decision(edition, manifest, proofs)
+    decision = evaluate_geography_edition(edition, manifest, proofs)
     if canonical_json(decision.to_dict()) != canonical_json(edition["temporal_decision"]):
         raise IntegrityError("Government edition temporal decision differs from exact capture receipts")
     return store.read(edition["sha256"]), decision.to_dict()
@@ -129,9 +129,9 @@ def _read_edition(store, edition, dataset, manifest, identity=None):
 
 def _read_issuer(case, editions, store, manifest, cache, name):
     binding = case["issuer_context"]
-    edition = _edition(editions, binding["source_sha256"], case["project_id"], "pdf")
+    edition = linked_geography_edition(editions, binding["source_sha256"], case["project_id"], "pdf")
     proofs = validate_edition_proofs(store, edition, ZoneInfo(manifest["timezone"]))
-    decision = _decision(edition, manifest, proofs)
+    decision = evaluate_geography_edition(edition, manifest, proofs)
     if decision.status != "ELIGIBLE":
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_SCOPE_EDITION_NOT_TIME_ELIGIBLE")
     document = cache.pdf(store.read(edition["sha256"]), edition["sha256"], binding["page"])

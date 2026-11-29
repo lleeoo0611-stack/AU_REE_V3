@@ -57,18 +57,21 @@ def checked_csv(data: bytes) -> list[dict[str, str]]:
     return rows
 
 
-def _coordinates(rows: list[dict[str, str]]) -> dict[tuple[str, str], dict[str, str]]:
+def index_census_coordinates(rows: list[dict[str, str]]) -> dict[tuple[str, str], dict[str, str]]:
+    """Index historical Census rows by project and column with unique coordinates."""
     indexed = {(row["project_id"], row["column"]): row for row in rows}
     if len(indexed) != len(rows):
         raise ValueError("Duplicate Census coordinates")
     return indexed
 
 
-def _write_json(path: Path, value: object) -> None:
+def write_audit_json(path: Path, value: object) -> None:
+    """Write a deterministic migration receipt in the existing archive format."""
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _ensure_output_outside_reference(reference: Path, out: Path) -> None:
+def require_separate_output(reference: Path, out: Path) -> None:
+    """Create the output directory outside the read-only reference checkout."""
     if out.resolve().is_relative_to(reference.resolve()):
         raise ValueError("Write migration reports outside the V2 reference checkout")
     out.mkdir(parents=True, exist_ok=True)
@@ -84,7 +87,8 @@ def _check(name: str, expected: object, actual: object, *, path: str | None = No
     }
 
 
-def _status(checks: list[dict]) -> str:
+def audit_check_status(checks: list[dict]) -> str:
+    """Return the aggregate disposition, prioritizing failures over blockers."""
     statuses = {check["status"] for check in checks}
     if "FAIL" in statuses:
         return "FAIL"
@@ -177,10 +181,10 @@ def census_counts(
     if len(set(ids)) != len(ids) or sorted(ids) != sorted(selected_ids):
         raise ValueError("Census cohort disagrees with release or contains duplicate IDs")
     values = {(row["專案ID"], column): row[column] for row in census for column in columns}
-    status = _coordinates(checked_csv(status_data))
-    provenance = _coordinates(checked_csv(provenance_data))
-    previous = _coordinates(checked_csv(previous_status_data))
-    gaps = _coordinates(checked_csv(gaps_data))
+    status = index_census_coordinates(checked_csv(status_data))
+    provenance = index_census_coordinates(checked_csv(provenance_data))
+    previous = index_census_coordinates(checked_csv(previous_status_data))
+    gaps = index_census_coordinates(checked_csv(gaps_data))
     if values.keys() != status.keys() or values.keys() != provenance.keys() or values.keys() != previous.keys():
         raise ValueError("Census, status, provenance and prior denominator coordinates disagree")
     states = Counter()
@@ -317,7 +321,7 @@ def _verify_archive(repo: PinnedRepository, inputs: dict, audit: dict, recovery:
     checks.append(_check("archived_panel_count", verification["mcda"]["panels"], len(products)))
     return checks, {
         "census": counts, "configuration": config, "panel_artifacts": products,
-        "archived_output_status": "ARCHIVED_OUTPUT_VERIFIED" if _status(checks) == "PASS" else _status(checks),
+        "archived_output_status": "ARCHIVED_OUTPUT_VERIFIED" if audit_check_status(checks) == "PASS" else audit_check_status(checks),
     }
 
 
@@ -356,13 +360,13 @@ def verify_baseline(v2_root: Path, profile: str, out: Path, assets: Path | None 
     """Verify one profile's reference data independently of a source replay."""
     start = perf_counter()
     specification = BASELINES["profiles"][profile]
-    _ensure_output_outside_reference(v2_root, out)
+    require_separate_output(v2_root, out)
     repo = PinnedRepository(v2_root)
     inputs, checks = pinned_inputs(repo, profile)
     detail: dict = {}
     temporal_inventory = None
     inventory: list[dict] = []
-    baseline_status = _status(checks)
+    baseline_status = audit_check_status(checks)
     replay = {"status": "BLOCKED", "reason": "REFERENCE_UNVERIFIED"}
     if baseline_status == "PASS":
         try:
@@ -403,7 +407,7 @@ def verify_baseline(v2_root: Path, profile: str, out: Path, assets: Path | None 
         except (KeyError, ValueError, OSError) as error:
             checks.append({"name": "profile_inputs", "status": "FAIL", "reason": str(error)})
 
-    status = _status(checks)
+    status = audit_check_status(checks)
     receipt = {
         "schema": "migration-baseline-verification-v1",
         "profile": profile,
@@ -423,12 +427,12 @@ def verify_baseline(v2_root: Path, profile: str, out: Path, assets: Path | None 
         "environment": {"platform": platform.platform(), "python": platform.python_version()},
         "elapsed_seconds": perf_counter() - start,
     }
-    _write_json(out / "source_availability.json", {
+    write_audit_json(out / "source_availability.json", {
         "schema": "migration-source-availability-v1",
         "profile": profile, "cutoff": specification["cutoff"], "assets": inventory,
         "status": "PASS" if inventory else "NOT_RUN",
     })
     if temporal_inventory is not None:
-        _write_json(out / "source_temporal.json", temporal_inventory)
-    _write_json(out / "baseline_verification.json", receipt)
+        write_audit_json(out / "source_temporal.json", temporal_inventory)
+    write_audit_json(out / "baseline_verification.json", receipt)
     return receipt
