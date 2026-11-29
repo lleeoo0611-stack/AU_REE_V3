@@ -6,6 +6,7 @@ export const DISPLAY_SCHEMA = "web-census-display-v2";
 const roles = new Set(["REPORTED_RESOURCE", "COMPLETED_STUDY", "FORECAST", "ENGINEERING_PLAN"]);
 const coreResourceRule = "as-reported-resource-review-v1";
 const derivedResourceRule = "derived-contained-treo-preview-v1";
+const depositReviewRoles = new Set(["SPECULATIVE_DEPOSIT_STYLE", "SOURCE_REPORTED_DEPOSIT_CONTEXT"]);
 const reviewStates = new Set(["CANDIDATE", "SHADOW", "SCIENTIFIC_CONFLICT", "EVIDENCE_INSUFFICIENT"]);
 const groups = new Set(["resource", "study", "forecast", "geology", "location"]);
 const types = new Set(["TEXT", "PARTIAL_DATE", "REPORTED_QUANTITY"]);
@@ -49,10 +50,13 @@ function sourceOkay(entry, ids, sourceURL, review = false, cutoff) {
   const context = entry.context;
   const undatedGeography = context?.capture_date?.length === 10 && calendar(context.capture_date)
     && context.feature_effective_date === "UNKNOWN_CONTEXT";
+  const firstPublic = context?.first_proven_public_date;
+  const publicByCutoff = firstPublic?.length === 10 && calendar(firstPublic) && calendar(cutoff) && firstPublic <= cutoff;
   const undatedResource = entry.data_role === "REPORTED_RESOURCE" && context?.display_rule === coreResourceRule
-    && context.publication_date_status === "UNKNOWN_CONTEXT" && context.first_proven_public_date?.length === 10
-    && calendar(context.first_proven_public_date) && calendar(cutoff) && context.first_proven_public_date <= cutoff;
-  const undated = review && entry.publication_date === "" && (undatedGeography || undatedResource);
+    && context.publication_date_status === "UNKNOWN_CONTEXT" && publicByCutoff;
+  const undatedDeposit = depositReviewRoles.has(entry.data_role) && context?.display_rule === "census-deposit-classification-v1"
+    && hex.test(context.policy_sha256) && hex.test(context.temporal_decision_id) && publicByCutoff;
+  const undated = review && entry.publication_date === "" && (undatedGeography || undatedResource || undatedDeposit);
   return ids.has(entry.project_id) && hex.test(entry.source_sha256) && hex.test(entry.source_capture_sha256)
     && (calendar(entry.publication_date) || undated)
     && strings(entry, ["locator", "quote", "scope", "data_role"]) && !!sourceURL(entry.source_url)

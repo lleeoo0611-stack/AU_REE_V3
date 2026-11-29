@@ -73,8 +73,13 @@ function addMockDisplay(files, releaseId, core) {
   const undated = {...source(core[0].id, "OFFICIAL_REFERENCE"), publication_date: "",
     label: "Unverified geographic reference", state: "EVIDENCE_INSUFFICIENT", reason: "Representative point unproved",
     context: {capture_date: "2026-11-28", feature_effective_date: "UNKNOWN_CONTEXT"}};
+  const depositReviews = ["SPECULATIVE_DEPOSIT_STYLE", "SOURCE_REPORTED_DEPOSIT_CONTEXT"].map((role, index) => ({
+    ...source(core[index].id, role), publication_date: "", label: role, state: "CANDIDATE",
+    reason: "Observed geological language", context: {display_rule:"census-deposit-classification-v1",
+      first_proven_public_date:"2026-11-28", policy_sha256:"c".repeat(64), temporal_decision_id:"d".repeat(64)},
+  }));
   files.set(displayName, buffer(envelope("web-census-display-v2", releaseId, {
-    columns, projects, facts, coverage, review_only: [undated],
+    columns, projects, facts, coverage, review_only: [undated, ...depositReviews],
     contract_sha256: canonicalDigest({schema_version: "census-display-columns-v2", columns}),
   })));
   const csvRows = [["專案ID", ...columns.map(column => column.field_id)], ...projects.map(project => [project.id, ...project.cells.map(cell => cell.value ?? "")])];
@@ -934,6 +939,15 @@ try {
     await rejectedData(displayName, payload=>{ payload.columns[0].basis="Unpinned basis"; });
     await rejectedData(displayName, payload=>{ Object.values(payload.facts)[0].quote="Unpinned original excerpt"; });
     await rejectedData(displayCsvName, payload=>payload.replace(/^專案ID/, "unknown_field_name"));
+    const depositReview = JSON.parse(served.get(art(leadId, displayName))).review_only.some(entry =>
+      entry.publication_date === "" && entry.context.display_rule === "census-deposit-classification-v1");
+    if (depositReview) {
+      const firstDeposit = payload => payload.review_only.find(entry =>
+        entry.publication_date === "" && entry.context.display_rule === "census-deposit-classification-v1");
+      await rejectedData(displayName, payload=>{ firstDeposit(payload).context.first_proven_public_date="2026-11-29"; });
+      await rejectedData(displayName, payload=>{ delete firstDeposit(payload).context.temporal_decision_id; });
+      metrics.undated_deposit_requires_exact_pre_cutoff_evidence = "PASS";
+    }
     metrics.extended_rehashed_mixed_role_lineage_csv_refused = "PASS";
   }
 

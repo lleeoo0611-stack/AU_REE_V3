@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     for argument in ("recovery", "database", "baseline-recovery", "baseline-build", "current-build", "out"):
         cohort_audit.add_argument(f"--{argument}", type=Path, required=True)
     for argument in ("baseline-display", "current-display", "statement-review", "numeric-review", "baseline-audit",
-                     "fixed-cohort"):
+                     "fixed-cohort", "fixed-historical-assets"):
         cohort_audit.add_argument(f"--{argument}", type=Path)
     cohort_audit.add_argument("--route-evidence", type=Path, action="append", default=[],
                               help="Attach a pinned text or geography gate replay (repeatable)")
@@ -340,6 +340,7 @@ def _run_research(args) -> dict:
             current_display=args.current_display, statement_review=args.statement_review,
             route_reviews=args.route_evidence, numeric_review=args.numeric_review, baseline_audit=args.baseline_audit,
             fixed_cohort=args.fixed_cohort,
+            fixed_historical_assets=args.fixed_historical_assets,
         )
         return _write_reference_receipt(args, result)
     if args.operation == "review-development":
