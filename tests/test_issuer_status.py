@@ -161,6 +161,8 @@ class SelfDescribedOperatorTest(unittest.TestCase):
         self.assertEqual(anchor.text_span["start"], len(neighbouring) + 1)
         regional = PDFDocument(SHA, ("Our tenements cover the Beacon Craton Province in central Australia.",), "fixture")
         self.assertEqual(tuple(discover_named_project_witnesses(regional, "edition", self.project)), ())
+        legal_name = PDFDocument(SHA, ("Beacon Rare Earths Limited (ASX: BEA) announced its AGM votes.",), "fixture")
+        self.assertEqual(tuple(discover_named_project_witnesses(legal_name, "edition", self.project)), ())
 
     def bind(self, interest=None, operation=None, *, issuer=None, scope="Beacon"):
         tenure, activity = interest or self.interest, operation or self.operation

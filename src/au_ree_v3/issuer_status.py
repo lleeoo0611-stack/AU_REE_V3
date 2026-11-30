@@ -39,7 +39,9 @@ _DELISTING = re.compile(r"\b(?:was|has been|is)\s+(?:delisted from|removed from)
 _INDEX_DELISTING = re.compile(r"\b(?:delisting|removal from (?:the )?official list)\b", re.I)
 _OTHER_PROJECT = re.compile(r"\b(?:adjoining|adjacent to|analogue|formerly held|formerly owned|peer project)\b", re.I)
 _NON_PROJECT_SUFFIX = re.compile(
-    r"^[\s-]+(?:(?:craton|province|region|basin)\b|resources?\s+(?:(?:limited|ltd|plc|NL)\b|\(ASX:))", re.I,
+    r"^[\s-]+(?:(?:craton|province|region|basin)\b"
+    r"|(?:(?:rare earths?|rare earth elements?|resources?|minerals?|metals?|mining)\s+)?"
+    r"(?:(?:limited|ltd|plc|nl|pty)\b|\(ASX:))", re.I,
 )
 _LEGAL_ENTITY = r"[A-Z][A-Za-z0-9&' .-]{1,72}?(?:Pty\.? +)?(?:Limited|Ltd\.?|Inc\.?|NL|PLC)\b"
 _TENEMENT_INTEREST_HEADER = re.compile(
