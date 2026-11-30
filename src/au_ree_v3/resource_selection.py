@@ -67,7 +67,7 @@ def _statement_issue(statement: ResourceStatement, *, r1_v2=False, method_decisi
     if issue := primary_treo_cutoff_issue(statement.cutoff_analyte, statement.cutoff_unit, statement.cutoff,
                                           r1_v2=r1_v2, alternative_cutoff=alternative_cutoff):
         return issue
-    if statement.effective_date_upper_bound and not method_decisions:
+    if not method_decisions and getattr(statement, "effective_date_upper_bound", None):
         return "REJECTED", "FIRST_PUBLICATION_UPPER_BOUND_REQUIRES_RESOURCE_POLICY"
     members = statement.treo_members
     if method_decisions and statement.chemical_reconciliation:
