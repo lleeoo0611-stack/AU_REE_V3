@@ -7,6 +7,7 @@ import re
 
 SCHEMA = "round-summary-v1"
 SUMMARY_PATH = re.compile(r"docs/research/round_summary_r[1-9][0-9]*\.json")
+FORECAST_PATH = re.compile(r"docs/research/blocker_forecast_r([1-9][0-9]*)\.json")
 R83_SUMMARY = "docs/research/round_summary_r83.json"
 GOVERNANCE_PATH = "docs/development/au_ree_development_governance_v3.3.txt"
 _COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -137,10 +138,17 @@ def _unique_object(pairs):
 def round_summary_violations(base, candidate):
     """Validate changed Git blobs and require the governance-adoption round's receipt."""
     errors = {}
-    paths = sorted(path for path in candidate if SUMMARY_PATH.fullmatch(path) and candidate[path] != base.get(path))
+    paths = {path for path in candidate if SUMMARY_PATH.fullmatch(path) and candidate[path] != base.get(path)}
+    for forecast in sorted(candidate):
+        if match := FORECAST_PATH.fullmatch(forecast):
+            summary = f"docs/research/round_summary_r{match[1]}.json"
+            if summary not in candidate:
+                errors[summary] = [f"{forecast} requires a round summary with the same round number."]
+            elif candidate[forecast] != base.get(forecast):
+                paths.add(summary)
     if GOVERNANCE_PATH in candidate and GOVERNANCE_PATH not in base and R83_SUMMARY not in candidate:
         errors[R83_SUMMARY] = ["The R83 governance adoption requires its research-round summary."]
-    for path in paths:
+    for path in sorted(paths):
         try:
             document = json.loads(candidate[path], object_pairs_hook=_unique_object)
         except ValueError as error:

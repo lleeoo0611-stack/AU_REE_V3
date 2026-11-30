@@ -97,9 +97,10 @@ class MaintenanceTests(unittest.TestCase):
         with TemporaryDirectory() as temporary:
             repo = Path(temporary)
             files = {
-                ".gitattributes": "tools/hidden.py export-ignore\ndocs/research/round_summary_r83.json export-ignore\n",
+                ".gitattributes": "tools/hidden.py export-ignore\ndocs/research/*_r*.json export-ignore\n",
                 "tools/hidden.py": "\n" * 301,
                 "docs/research/round_summary_r83.json": "{}",
+                "docs/research/blocker_forecast_r84.json": "{}",
             }
             for name, content in files.items():
                 path = repo / name
@@ -112,6 +113,7 @@ class MaintenanceTests(unittest.TestCase):
             result = audit({}, audit_tree(repo, "HEAD"), "Maintenance: enforce the exact Git tree\n")
             self.assertEqual(result["python_tools_lines"]["net"], 301)
             self.assertIn("docs/research/round_summary_r83.json", result["round_summary_violations"])
+            self.assertIn("docs/research/round_summary_r84.json", result["round_summary_violations"])
             self.assertEqual(result["status"], "FAIL")
 
     def test_pr_field_requirements(self):

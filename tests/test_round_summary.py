@@ -57,6 +57,18 @@ class RoundSummaryTests(unittest.TestCase):
         self.assertEqual({line.split()[0] for line in validate_round_summary(summary)},
                          {"cutoff", "completion", "decisions", "gates"})
 
+    def test_each_forecast_requires_its_matching_summary(self):
+        forecast = "docs/research/blocker_forecast_r84.json"
+        summary = "docs/research/round_summary_r84.json"
+        existing = {R83_SUMMARY: json.dumps(round_summary()).encode()}
+        candidate = {**existing, forecast: b"{}"}
+        self.assertIn(summary, round_summary_violations(existing, candidate))
+        candidate[summary] = b"{}"
+        self.assertIn(summary, round_summary_violations({**existing, summary: b"{}"}, candidate))
+        candidate[summary] = existing[R83_SUMMARY]
+        self.assertEqual(round_summary_violations(existing, candidate), {})
+        self.assertIn(summary, round_summary_violations(candidate, {**existing, forecast: b"{}"}))
+
     def test_governance_adoption_requires_round_summary_and_rejects_duplicate_json(self):
         adoption = {"docs/development/au_ree_development_governance_v3.3.txt": b"adopted"}
         self.assertIn(R83_SUMMARY, round_summary_violations({}, adoption))

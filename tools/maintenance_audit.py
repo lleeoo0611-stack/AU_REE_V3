@@ -10,7 +10,7 @@ import sys
 from architecture_audit import ImportEvidence, source_files, source_metrics
 from engineering_benchmark import git, module_name
 from maintenance_profiles import historical_input_violations, profile_inventory
-from au_ree_v3.contracts.round_summary import GOVERNANCE_PATH, SUMMARY_PATH, round_summary_violations
+from au_ree_v3.contracts.round_summary import FORECAST_PATH, GOVERNANCE_PATH, SUMMARY_PATH, round_summary_violations
 
 MAX_NEW_FILE_LINES = 1_000
 MAX_TOOLS_PYTHON_NET_GROWTH = 300
@@ -135,7 +135,8 @@ def audit_tree(repository, revision):
     files = source_files(repository, revision, [])
     paths = git(repository, "ls-tree", "-rz", "--name-only", revision, "--", "tools/", "docs/research/", GOVERNANCE_PATH)
     for name in paths.decode().split("\0"):
-        if (name.startswith("tools/") and name.endswith(".py")) or SUMMARY_PATH.fullmatch(name) or name == GOVERNANCE_PATH:
+        if ((name.startswith("tools/") and name.endswith(".py")) or name == GOVERNANCE_PATH
+                or SUMMARY_PATH.fullmatch(name) or FORECAST_PATH.fullmatch(name)):
             files[name] = git(repository, "show", f"{revision}:{name}")
     return files
 
