@@ -1179,7 +1179,11 @@ try {
     if (depositReview) {
       const firstDeposit = payload => payload.review_only.find(entry =>
         entry.publication_date === "" && entry.context.display_rule === "census-deposit-classification-v1");
-      await rejectedData(displayName, payload=>{ firstDeposit(payload).context.first_proven_public_date="2026-11-29"; });
+      const afterCutoff = new Date(`${lead.cutoff}T00:00:00Z`);
+      afterCutoff.setUTCDate(afterCutoff.getUTCDate() + 1);
+      await rejectedData(displayName, payload=>{
+        firstDeposit(payload).context.first_proven_public_date = afterCutoff.toISOString().slice(0, 10);
+      });
       await rejectedData(displayName, payload=>{ delete firstDeposit(payload).context.temporal_decision_id; });
       metrics.undated_deposit_requires_exact_pre_cutoff_evidence = "PASS";
     }
