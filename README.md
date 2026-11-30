@@ -4,7 +4,7 @@ AU_REE_V3 is rebuilding the Australian rare-earth research pipeline against thre
 
 ## Development governance
 
-All human and automated contributions must follow the [AU_REE Development Governance v3.3](docs/development/au_ree_development_governance_v3.3.txt). The [repository instructions for Codex](AGENTS.md) apply across the repository. Use the [pull request template](.github/pull_request_template.md) to record the change's risk and actual verification results. Section 6 defines verification by risk. Section 8.2 defines cohort coverage, evidence outcomes, and yield reporting for production tasks. Section 10 defines the required `Maintenance:` entry and the CI checks for architecture, research profiles, receipts, and reason codes. Section 11 caps the net Python growth under `tools/` at 300 lines per PR. CI validates machine-readable research round summaries in `docs/research/`.
+All human and automated contributions must follow the [AU_REE Development Governance v3.4](docs/development/au_ree_development_governance_v3.4.txt). The [repository instructions for Codex](AGENTS.md) apply across the repository. Use the [pull request template](.github/pull_request_template.md) to record the change's risk and actual verification results. Section 6 defines verification by risk. Section 8.2 defines cohort coverage, evidence outcomes, and yield reporting for production tasks. Section 10 defines the required `Maintenance:` entry and the CI checks for architecture, research profiles, receipts, and reason codes. Section 11 caps the net Python growth under `tools/` at 300 lines per PR. CI validates machine-readable research round summaries in `docs/research/`.
 
 ## Run migration checks
 

@@ -3,6 +3,11 @@
 from collections import defaultdict
 
 
+FORECAST_SCHEMA = "census-blocker-forecast-v1"
+_FREEZE_CATEGORIES = ("DATA_GAP", "ACCESS_BLOCK")
+_BLOCKER_CATEGORIES = _FREEZE_CATEGORIES + ("RULE_LIMIT", "ENGINEERING")
+
+
 def build_blocker_forecast(ledger, reviews, codes):
     """Count every unfilled row and preserve estimates separately from admissions."""
     by_reason = defaultdict(list)
@@ -18,8 +23,29 @@ def build_blocker_forecast(ledger, reviews, codes):
         rows.append({"blocking_reason": code, "category": codes[code]["category"], "cells": len(group),
                      "projects": len(projects), "project_ids": sorted(projects),
                      "decision_questions": _decision_questions(cases, group)})
-    return {"schema": "census-blocker-forecast-v1", "release_id": ledger["after_release"],
+    return {"schema": FORECAST_SCHEMA, "release_id": ledger["after_release"],
             "blocked_cells": sum(len(group) for group in by_reason.values()), "blocking_reasons": rows}
+
+
+def census_v1_freeze_ready(forecast):
+    """Determine the next-round transition from a complete blocker forecast."""
+    if not isinstance(forecast, dict) or forecast.get("schema") != FORECAST_SCHEMA:
+        raise ValueError("The Census freeze decision needs a versioned blocker forecast.")
+    reasons = forecast.get("blocking_reasons")
+    total = forecast.get("blocked_cells")
+    if type(total) is not int or total < 0 or not isinstance(reasons, list):
+        raise ValueError("The blocker forecast requires the count and breakdown of remaining cells.")
+    if not all(_valid_blocker(row) for row in reasons) or sum(row["cells"] for row in reasons) != total:
+        raise ValueError("The blocker forecast categories must account for every remaining cell.")
+    if len({row["blocking_reason"] for row in reasons}) != len(reasons):
+        raise ValueError("The blocker forecast repeats a reason category breakdown.")
+    return all(row["category"] in _FREEZE_CATEGORIES for row in reasons)
+
+
+def _valid_blocker(row):
+    return (isinstance(row, dict) and row.get("category") in _BLOCKER_CATEGORIES
+            and isinstance(row.get("blocking_reason"), str) and bool(row["blocking_reason"].strip())
+            and type(row.get("cells")) is int and row["cells"] > 0)
 
 
 def _current_issue(review):

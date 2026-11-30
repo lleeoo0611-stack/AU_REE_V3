@@ -101,6 +101,7 @@ class MaintenanceTests(unittest.TestCase):
                 "tools/hidden.py": "\n" * 301,
                 "docs/research/round_summary_r83.json": "{}",
                 "docs/research/blocker_forecast_r84.json": "{}",
+                "docs/development/au_ree_development_governance_v3.4.txt": "adopted",
             }
             for name, content in files.items():
                 path = repo / name
@@ -114,6 +115,7 @@ class MaintenanceTests(unittest.TestCase):
             self.assertEqual(result["python_tools_lines"]["net"], 301)
             self.assertIn("docs/research/round_summary_r83.json", result["round_summary_violations"])
             self.assertIn("docs/research/round_summary_r84.json", result["round_summary_violations"])
+            self.assertIn("docs/research/round_summary_r84a.json", result["round_summary_violations"])
             self.assertEqual(result["status"], "FAIL")
 
     def test_pr_field_requirements(self):
