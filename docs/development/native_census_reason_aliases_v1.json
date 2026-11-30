@@ -1,0 +1,78 @@
+{
+  "aliases": {
+    "ACTIVE_LICENCE_ROSTER_NOT_SEPARATED_FROM_PENDINGS_WITH_SEPARATE_TITLE_HOLDER_EVIDENCE": {
+      "canonical": "HOLDER_IDENTITY_UNBOUND",
+      "locations": [
+        ".attribute_assessments.project_holder_review.rows[10].leads[0].reason"
+      ]
+    },
+    "EARLY_OR_ENABLING_WORKS_DO_NOT_ESTABLISH_FORMAL_CONSTRUCTION": {
+      "canonical": "EXPLORATION_CLAIM_UNSUPPORTED",
+      "locations": [
+        ".attribute_assessments.cases[16].assessment.reason",
+        ".attribute_assessments.cases[16].reason"
+      ]
+    },
+    "FRANKLYN_HISTORICAL_EL6160_HOLDER_PROVEN_CUTOFF_EFFECTIVE_TRANSFER_HISTORY_NOT_ATTESTED": {
+      "canonical": "HOLDER_IDENTITY_UNBOUND",
+      "locations": [
+        ".attribute_assessments.project_holder_review.rows[2].leads[0].reason"
+      ]
+    },
+    "GEOLOGICAL_HOST_DESCRIPTION_ONLY": {
+      "canonical": "DEPOSIT_CLASSIFICATION_UNSUPPORTED",
+      "locations": [
+        ".attribute_assessments.cases[1].assessment.reason",
+        ".attribute_assessments.cases[1].reason"
+      ]
+    },
+    "GOSCHEN_TITLE_HOLDER_REPORTED_NARROW_AREA_1_SCOPE_NOT_IN_NATIVE_ROW": {
+      "canonical": "PROJECT_SCOPE_UNBOUND",
+      "locations": [
+        ".attribute_assessments.project_holder_review.rows[38].leads[0].reason"
+      ]
+    },
+    "JOINT_OPERATION_PARTICIPATION_DISCLOSED_BUT_EACH_REGISTERED_TITLE_AND_LEGAL_HOLDER_NOT_ATTESTED": {
+      "canonical": "HOLDER_IDENTITY_UNBOUND",
+      "locations": [
+        ".attribute_assessments.project_holder_review.rows[54].leads[0].reason"
+      ]
+    },
+    "NACKARA_ARC_CURRENT_GROUP_INTEREST_DISCLOSED_REGISTERED_SUBSIDIARY_NOT_STATED": {
+      "canonical": "HOLDER_IDENTITY_UNBOUND",
+      "locations": [
+        ".attribute_assessments.project_holder_review.rows[2].leads[1].reason"
+      ]
+    },
+    "REPORT_LISTS_TWO_HOLDERS_FOR_MULTIPLE_TITLES_WITHOUT_PER_TITLE_ALLOCATION": {
+      "canonical": "HOLDER_IDENTITY_UNBOUND",
+      "locations": [
+        ".attribute_assessments.project_holder_review.rows[28].leads[0].reason"
+      ]
+    },
+    "REQUIRED_CONTEXT_MISSING": {
+      "canonical": "EVIDENCE_UNBOUND",
+      "locations": [
+        ".science_views.scoped_reported_resources.AU-2262a37ca19531f08da3.contained_shadow.context.reason_codes[0]",
+        ".science_views.scoped_reported_resources.AU-785536db5ff12c25350d.contained_shadow.context.reason_codes[0]"
+      ]
+    },
+    "TITLE_SCHEDULE_REPORTS_PROJECT_INTEREST_REGISTERED_OWNER_COLUMN_ABSENT": {
+      "canonical": "HOLDER_IDENTITY_UNBOUND",
+      "locations": [
+        ".attribute_assessments.project_holder_review.rows[4].leads[0].reason",
+        ".attribute_assessments.project_holder_review.rows[4].leads[1].reason"
+      ]
+    }
+  },
+  "archive": "docs/research/census_mre_diagnosis_replay_v1.tar.gz",
+  "archive_member": "science/census_receipt.json",
+  "donor_manifest": "docs/research/census_capture_edition_release_manifest_v1.json",
+  "donor_receipt_sha256": "eb6a5da619a12c1c0ca2f2e8a7c6d96411fb5c73553cd26206fdb3339b4cf81d",
+  "donor_release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+  "receipt_key": "census/census_receipt.json",
+  "receiver_manifest": "docs/research/census_mre_diagnosis_release_manifest_v1.json",
+  "receiver_receipt_sha256": "adc4b9aafcc24c5d561e6d53aad7d0cfcbd482e21f458730d20c730a1c5d29f0",
+  "receiver_release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "version": "native-census-reason-aliases-v1"
+}

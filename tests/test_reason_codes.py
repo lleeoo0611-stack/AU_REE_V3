@@ -10,7 +10,7 @@ import unittest
 
 from au_ree_v3.reason_catalog import identity_matches, load_legacy_crosswalk, registered_identities
 from tools.check_reason_codes import (
-    CATALOG, REFERENCE, UseRegistry, audit_uses, catalog_markdown, load_catalog, scan_code, scan_receipts,
+    CATALOG, REFERENCE, UseRegistry, audit_uses, catalog_markdown, load_catalog, native_alias_locations, scan_code, scan_receipts,
 )
 
 
@@ -97,6 +97,19 @@ def secondary():
                                             "Uncatalogued prose": "current-ledger.csv:101:blocking_reason"},
             "invalid_blocking_gate": {"EVIDENCE_UNBOUND": "current-ledger.csv:101:blocking_gate"},
         })
+
+    def test_native_archive_aliases_are_usable_only_at_frozen_locations(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = load_catalog(root)
+        aliases = native_alias_locations(root, catalog)
+        self.assertEqual((len(aliases), sum(map(len, aliases.values()))), (10, 14))
+        code = "REQUIRED_CONTEXT_MISSING"
+        uses = UseRegistry()
+        for location in sorted(aliases[code]):
+            uses.setdefault(code, location)
+        self.assertFalse(any(audit_uses(uses, catalog, {}, {}, aliases).values()))
+        uses.setdefault(code, "src/producer.py:18")
+        self.assertEqual(audit_uses(uses, catalog, {}, {}, aliases)["uncatalogued"], {code: "src/producer.py:18"})
 
     def test_project_and_issuer_blacklist_uses_registered_names(self):
         root = Path(__file__).resolve().parents[1]

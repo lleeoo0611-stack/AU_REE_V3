@@ -5,6 +5,7 @@ import ast
 from collections import defaultdict
 import csv
 import gzip
+from hashlib import sha256
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
@@ -22,6 +23,11 @@ REASON_COLLECTION = re.compile(r"(?:^|_)(?:reasons|reason_codes|reason_counts|by
 GATE_COLLECTION = re.compile(r"(?:^|_)(?:gates|gate_counts|by_open_gate)$")
 RECEIPT_ENDINGS = (".csv", ".csv.gz", ".json", ".json.gz", ".jsonl", ".jsonl.gz", ".tar.gz", ".tgz")
 PYTHON_DIRS = ("src", "tools")
+NATIVE_ALIASES = Path("docs/development/native_census_reason_aliases_v1.json")
+NATIVE_RELEASE_IDS = {
+    "donor": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+    "receiver": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+}
 CANONICAL_FIELDS = {"final_reason", "blocking_gate", "blocking_reason"}
 ADDED_LINE = re.compile(r"^@@ .* \+(\d+)(?:,(\d+))? @@")
 OUTCOME = re.compile(
@@ -283,14 +289,49 @@ def added_source_lines(root, base):
     return result
 
 
-def audit_uses(uses, catalog, aliases, added):
+def native_alias_locations(root, catalog):
+    """Allow only copied annotations at fixed paths inside an exact native artifact."""
+    path = root / NATIVE_ALIASES
+    if not path.is_file():
+        return {}
+    proof = json.loads(path.read_bytes())
+    if proof["version"] != "native-census-reason-aliases-v1":
+        raise ValueError("Unexpected archived native reason alias version")
+    for role in ("donor", "receiver"):
+        manifest = (root / proof[f"{role}_manifest"]).read_bytes()
+        if sha256(manifest).hexdigest() != proof[f"{role}_release_id"] or proof[f"{role}_release_id"] != NATIVE_RELEASE_IDS[role] or (
+            json.loads(manifest)["output_hashes"][proof["receipt_key"]] != proof[f"{role}_receipt_sha256"]
+        ):
+            raise ValueError(f"Native reason aliases lack their exact {role} release binding")
+    with tarfile.open(root / proof["archive"], mode="r:gz") as archive:
+        member = archive.getmember(proof["archive_member"])
+        payload = archive.extractfile(member).read() if member.isfile() else b""
+    if sha256(payload).hexdigest() != proof["receiver_receipt_sha256"]:
+        raise ValueError("Native reason aliases require the exact archived receipt")
+    prefix = f'{proof["archive"]}!{proof["archive_member"]}'
+    native = UseRegistry()
+    _parse_receipt(member.name, payload, prefix, native)
+    accepted = {}
+    for code, binding in proof["aliases"].items():
+        paths = {prefix + location for location in binding["locations"]}
+        if binding["canonical"] not in catalog or not paths or paths != native.locations[code]:
+            raise ValueError(f"Invalid native archival reason binding: {code}")
+        accepted[code] = paths
+    return accepted
+
+
+def audit_uses(uses, catalog, aliases, added, native=None):
     new_legacy = {}
     for code in (set(uses) & set(aliases)) - set(catalog):
         for location in uses.locations[code]:
             path, _, line = location.rpartition(":")
             if line.isdigit() and int(line) in added.get(path, ()):
                 new_legacy[code] = location
-    unknown = {code: uses[code] for code in set(uses) - set(catalog) - set(aliases)}
+    native = native or {}
+    unknown = {}
+    for code in set(uses) - set(catalog) - set(aliases):
+        if unmatched := uses.locations[code] - native.get(code, set()):
+            unknown[code] = min(unmatched)
     strict = {code: location for code, location in uses.canonical.items() if code not in catalog}
     gate_issues = {code: location for code, location in uses.blocking_gates.items() if code not in BLOCKING_GATE_CODES}
     return {"uncatalogued": unknown, "new_legacy_emissions": new_legacy,
@@ -326,7 +367,8 @@ def main():
     scan_receipts(root, uses, (path.resolve() for path in args.receipt), args.base, args.all_receipts)
     catalog = load_catalog(root)
     aliases = load_legacy_crosswalk(root, catalog)
-    issues = audit_uses(uses, catalog, aliases, added_source_lines(root, args.base))
+    native = native_alias_locations(root, catalog)
+    issues = audit_uses(uses, catalog, aliases, added_source_lines(root, args.base), native)
     for kind, findings in issues.items():
         for code, location in sorted(findings.items()):
             print(f"{kind}: {code}: {location}")
@@ -338,7 +380,8 @@ def main():
         reference.write_text(markdown, encoding="utf-8")
     elif reference.read_text(encoding="utf-8") != markdown:
         parser.exit(1, "Reason reference differs from the catalog. Run with --write-doc.\n")
-    print(f"Verified {len(uses)} emitted codes against {len(catalog)} universal codes and {len(aliases)} frozen aliases.")
+    print(f"Verified {len(uses)} emitted codes against {len(catalog)} universal codes, {len(aliases)} frozen aliases, "
+          f"and {len(native)} exact-location native archive aliases.")
 
 
 if __name__ == "__main__":
