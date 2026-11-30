@@ -8,7 +8,7 @@
 - 需要方法判斷時，先查閱[研究方法決定索引](docs/development/research_method_policies_v2.md)及其指向的核准規則。
 - 依功能使用既有契約及模組。交付時按規範第 8 節說明研究與工程變化，記錄檔案處置及理由。
 - 依第 10 節與 `main` 的 merge base 比對可維護性。維護有效研究設定的程式、測試與 manifest 引用，退役時保留可重播的版本。登記程式與研究收據產出的關卡及原因代碼。
-- 依第 11 節以 merge base 衡量 `tools/` 的 Python 淨增。每個 PR 上限 300 行。研究輪次的驗收資料請保存為 `docs/research/round_summary_rNN[分支].json`，由 CI 驗證欄位。
+- 依第 11 節以 merge base 衡量 `tools/` 的 Python 淨增。每個 PR 上限 300 行。研究輪次的驗收資料請保存為 `docs/research/round_summary_rNN.json`，平行輪次可加小寫字尾，由 CI 驗證欄位。
 - 以短期 PR 整合 `main`。使用 [PR 範本](.github/pull_request_template.md)，在內容中各以一行填寫 `Risk:`（`low`、`medium`、`high` 或 `highest`）、`Verification:`（實際結果）及 `Maintenance:`（可維護性變化）。適用的命令及證據收據可附於後文。
 
 ## 執行入口
