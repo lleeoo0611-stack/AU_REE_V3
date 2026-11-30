@@ -352,6 +352,7 @@ def prepare_census_metadata(
                 raise ContractViolation("An official point would overwrite an existing Census cell")
             cells[key] = value
     holding_receipt, holder_rows = None, None
+    holder_selections = set()
     if settings.project_holders_path:
         from .project_holders import review_project_holders
 
@@ -362,8 +363,13 @@ def prepare_census_metadata(
         from .holder_issuer_chain import holder_listing_cells
         for (project_id, column_id), value in holder_listing_cells(holder_rows, source_manifest_sha256, release_id).items():
             key = project_id, headings[column_id]
-            if key not in cells and (project_id, column_id) not in attributes:
+            incumbent = cells.get(key)
+            historical_ticker = (column_id == "asx_code" and incumbent is not None
+                                 and incumbent["value_origin"] == "REGISTRY_SNAPSHOT"
+                                 and incumbent["reason"] == "HISTORICAL_LISTING_CODE_ONLY")
+            if (incumbent is None or historical_ticker) and (project_id, column_id) not in attributes:
                 cells[key] = value
+                holder_selections.add(value["selection_id"])
     applicability, applicability_receipt = None, None
     if settings.census_applicability_path:
         from .census_applicability import review_applicability
@@ -377,6 +383,11 @@ def prepare_census_metadata(
 
         attach_applicability_outcomes(holding_receipt, applicability_receipt)
         attribute_receipt = {**(attribute_receipt or {}), "project_holder_review": holding_receipt}
+        if holder_selections:
+            count = len(holder_selections)
+            attribute_receipt["display_cells"] = attribute_receipt.get("display_cells", 0) + count
+            attribute_receipt["selected_attributes"] = attribute_receipt.get("selected_attributes", 0) + count
+            attribute_receipt.setdefault("mcda_inputs_added", 0)
     return CensusMetadata(policy, settings.sha256, registry.sha256, cells, reasons, attribute_receipt, geography_receipt,
                           applicability, applicability_receipt)
 

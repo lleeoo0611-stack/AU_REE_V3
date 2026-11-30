@@ -172,6 +172,21 @@ def _census_formula_evidence(science, artifacts, receipt):
     return by_cell, composition
 
 
+def _check_holder_listing_metadata(cell, evidence, attributes, receipt):
+    from .holder_issuer_chain import holder_listing_cells
+    from .project_attributes import validate_attribute_cell
+
+    rows = (attributes or {}).get("project_holder_review", {}).get("rows", ())
+    matches = [row for row in rows if row["project_id"] == cell["project_id"]]
+    manifest, release = receipt["input_artifacts"]["sources"], receipt["observation_release_id"]
+    key = cell["project_id"], cell["column_id"]
+    expected = holder_listing_cells(matches, manifest, release).get(key)
+    if (len(matches) != 1 or not expected or evidence.get("source_manifest_sha256") != manifest
+            or any(cell[field] != value for field, value in expected.items())):
+        raise ValueError("Census listing differs from the release-scoped title holder and ASX evidence")
+    validate_attribute_cell(cell)
+
+
 def _check_display_metadata(cell, definition, receipt, census_receipt):
     from .official_geography import GOVERNMENT_COORDINATE_ORIGINS
 
@@ -189,7 +204,12 @@ def _check_display_metadata(cell, definition, receipt, census_receipt):
         return
     if cell["evidence_state"] == "VALIDATED_DESCRIPTIVE":
         evidence = _object(cell["metadata_evidence"].encode("utf-8"), "attribute metadata")
+        from .holder_issuer_chain import POLICY_SHA256 as HOLDER_LISTING_POLICY
+
         attributes = census_receipt.get("attribute_assessments")
+        if evidence.get("policy_sha256") == HOLDER_LISTING_POLICY:
+            _check_holder_listing_metadata(cell, evidence, attributes, receipt)
+            return
         matching = [case for case in (attributes or {}).get("cases", ()) if case.get("selection") == evidence["selection"]]
         if (not attributes or len(matching) != 1
                 or attributes["source_manifest_sha256"] != receipt["input_artifacts"]["sources"]
