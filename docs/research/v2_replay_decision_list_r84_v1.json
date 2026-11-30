@@ -7449,12 +7449,12 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "STUDY_RESULTS_RELEASED",
-                      "reason": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE",
                       "event_date": "2026-07-13",
                       "quarterly_report_date": "2026-10-30",
                       "temporal_status": "ELIGIBLE",
                       "governed_scope": "Stage 1 of the Yangibana Project",
-                      "does_not_date_full_project": true
+                      "does_not_date_full_project": true,
+                      "native_result": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
                     }
                   }
                 ],
@@ -7559,12 +7559,12 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "STUDY_RESULTS_RELEASED",
-                      "reason": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE",
                       "event_date": "2026-07-13",
                       "quarterly_report_date": "2026-10-30",
                       "temporal_status": "ELIGIBLE",
                       "governed_scope": "Stage 1 of the Yangibana Project",
-                      "does_not_date_full_project": true
+                      "does_not_date_full_project": true,
+                      "native_result": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
                     }
                   }
                 ],
@@ -9899,12 +9899,12 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "STUDY_RESULTS_RELEASED",
-                      "reason": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE",
                       "event_date": "2026-07-13",
                       "quarterly_report_date": "2026-10-30",
                       "temporal_status": "ELIGIBLE",
                       "governed_scope": "Stage 1 of the Yangibana Project",
-                      "does_not_date_full_project": true
+                      "does_not_date_full_project": true,
+                      "native_result": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
                     }
                   }
                 ],
@@ -10009,12 +10009,12 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "STUDY_RESULTS_RELEASED",
-                      "reason": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE",
                       "event_date": "2026-07-13",
                       "quarterly_report_date": "2026-10-30",
                       "temporal_status": "ELIGIBLE",
                       "governed_scope": "Stage 1 of the Yangibana Project",
-                      "does_not_date_full_project": true
+                      "does_not_date_full_project": true,
+                      "native_result": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
                     }
                   }
                 ],
@@ -10119,12 +10119,12 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "STUDY_RESULTS_RELEASED",
-                      "reason": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE",
                       "event_date": "2026-07-13",
                       "quarterly_report_date": "2026-10-30",
                       "temporal_status": "ELIGIBLE",
                       "governed_scope": "Stage 1 of the Yangibana Project",
-                      "does_not_date_full_project": true
+                      "does_not_date_full_project": true,
+                      "native_result": "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
                     }
                   }
                 ],
@@ -11117,14 +11117,14 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "COMPLETED",
-                      "reason": "EXPLICIT_COMPLETION_LANGUAGE",
                       "event_date": "2023-04",
                       "publication_date": "2026-02-27",
                       "temporal_eligible": "ELIGIBLE",
                       "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
                       "physical_page": 56,
                       "quote": "Astron completed a “definitive feasibility study” in April 2023 for the Phase 1 operation within MIN5532",
-                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE"
+                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE",
+                      "native_result": "EXPLICIT_COMPLETION_LANGUAGE"
                     }
                   },
                   {
@@ -11260,14 +11260,14 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "COMPLETED",
-                      "reason": "EXPLICIT_COMPLETION_LANGUAGE",
                       "event_date": "2023-04",
                       "publication_date": "2026-02-27",
                       "temporal_eligible": "ELIGIBLE",
                       "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
                       "physical_page": 56,
                       "quote": "Astron completed a “definitive feasibility study” in April 2023 for the Phase 1 operation within MIN5532",
-                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE"
+                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE",
+                      "native_result": "EXPLICIT_COMPLETION_LANGUAGE"
                     }
                   },
                   {
@@ -11736,14 +11736,14 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "COMPLETED",
-                      "reason": "EXPLICIT_COMPLETION_LANGUAGE",
                       "event_date": "2023-04",
                       "publication_date": "2026-02-27",
                       "temporal_eligible": "ELIGIBLE",
                       "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
                       "physical_page": 56,
                       "quote": "Astron completed a “definitive feasibility study” in April 2023 for the Phase 1 operation within MIN5532",
-                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE"
+                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE",
+                      "native_result": "EXPLICIT_COMPLETION_LANGUAGE"
                     }
                   },
                   {
@@ -11879,14 +11879,14 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "COMPLETED",
-                      "reason": "EXPLICIT_COMPLETION_LANGUAGE",
                       "event_date": "2023-04",
                       "publication_date": "2026-02-27",
                       "temporal_eligible": "ELIGIBLE",
                       "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
                       "physical_page": 56,
                       "quote": "Astron completed a “definitive feasibility study” in April 2023 for the Phase 1 operation within MIN5532",
-                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE"
+                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE",
+                      "native_result": "EXPLICIT_COMPLETION_LANGUAGE"
                     }
                   },
                   {
@@ -12022,14 +12022,14 @@
                   {
                     "development.read_milestone_evidence": {
                       "state": "COMPLETED",
-                      "reason": "EXPLICIT_COMPLETION_LANGUAGE",
                       "event_date": "2023-04",
                       "publication_date": "2026-02-27",
                       "temporal_eligible": "ELIGIBLE",
                       "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
                       "physical_page": 56,
                       "quote": "Astron completed a “definitive feasibility study” in April 2023 for the Phase 1 operation within MIN5532",
-                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE"
+                      "authority": "DISTINCT_DFS_SOURCE_NO_BFS_EQUIVALENCE",
+                      "native_result": "EXPLICIT_COMPLETION_LANGUAGE"
                     }
                   },
                   {
