@@ -21,6 +21,8 @@ _GEOMETRY = frozenset({"resource", "formula"})
 _CUES = {
     "deposit": r"\b(?:carbonatite|clay|ionic adsorption|alluvial|placer|laterite|regolith|monazite|hard[- ]rock|alkaline)\b",
     "forecast": r"\b(?:tpa|ktpa|per annum|per year|annual production|steady[- ]state)\b",
+    "geography": r"\b(?:latitude|longitude|coordinates?|easting|northing|GDA(?:94|2020)|MGA(?:94|2020)?|"
+                 r"tenements?|(?:exploration|mining) licen[cs]e)\b",
     "issuer": r"\b(?:ASX|LSE|TSX|AIM|listed|unlisted|operator|manager|tenement interest|ownership interest)\b",
     "resource": r"\b(?:JORC|MRE|(?:mineral|ore) resources?|TREO|cut[- ]?off)\b",
     "stage": r"\b(?:drill\w*|exploration|trial|assay\w*|study|commission\w*|production|DFS|PFS|FID)\b",

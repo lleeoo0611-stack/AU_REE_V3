@@ -1284,13 +1284,15 @@ def write_work_ledger(directory, cohort, initial, rows=None, details=None, suppl
     return receipt
 
 
-def _receipt_lane_checks(census):
+def _receipt_lane_checks(census, *, include_selection=False):
     checks = defaultdict(list)
     attributes = census.get("attribute_assessments", {})
     for row in attributes.get("cases", ()):
         family = {"DEPOSIT_TYPE": "deposit", "DEVELOPMENT_STAGE": "stage"}.get(row["attribute_kind"])
         if family:
             keys = ("case_id", "verdict", "reason", "source_sha256", "page", "assertion", "assessment", "evidence")
+            if include_selection:
+                keys += ("selection", "selection_blocker")
             checks[row["project_id"], family].append({key: row[key] for key in keys if key in row})
     for row in attributes.get("issuer_current_attributes", ()):
         checks[row["project_id"], row["column_id"]].append(row)
@@ -1748,6 +1750,240 @@ def write_purpose_followup(directory, output, store_paths, lane_paths=(), projec
     return receipt
 
 
+_PURPOSE_GAP_CODE = "PURPOSE_REVIEW_INSUFFICIENT"
+_PURPOSE_GAP_BASELINE = "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07"
+_PURPOSE_GAP_LEDGER = "ab75bab40eb80f93c1e2d30119b0fcd8dba51bcfda0eb86b2341e4ab1411c641"
+_PURPOSE_GAP_FAMILIES = {"deposit": 35, "geography": 68, "issuer": 69, "stage": 9}
+_PURPOSE_GAP_GATES = {
+    "deposit": "TYPED_DEPOSIT_PURPOSE", "geography": "LOCATION_PURPOSE",
+    "issuer": "ISSUER_LISTING_PURPOSE", "stage": "TYPED_STAGE_PURPOSE",
+}
+
+
+def purpose_gap_input(directory):
+    """Read the verified R79 disposition and legacy routes without reinterpreting historical values."""
+    stem = "census_archived_publication_release"
+    release, release_id = read_json(directory / f"{stem}_manifest_v1.json")
+    receipt, receipt_sha = read_json(directory / f"{stem}_receipt_v1.json")
+    disposition = _frozen_csv(directory / "census_r79_purpose_dispositions_v1.csv.gz")
+    proof = receipt["methods"]["purpose_work"]
+    if (release_id != _PURPOSE_GAP_BASELINE or receipt["release_id"] != release_id
+            or receipt["status"] != "PASS" or proof["status"] != "PASS"
+            or hash_bytes(disposition) != _PURPOSE_GAP_LEDGER
+            or proof["outputs_sha256"]["census_purpose_followup_dispositions.csv"] != _PURPOSE_GAP_LEDGER):
+        raise ValueError("Purpose gap review requires the frozen R79 release and disposition")
+    rows = keyed_recovery_rows(csv_input(disposition)[1], _PURPOSE_KEY)
+    historical, evidence, cohort, _, _, _ = purpose_followup_input(directory)
+    if rows.keys() != historical.keys():
+        raise ValueError("R79 disposition is not the frozen 1,180-key work cohort")
+    gaps = {key for key, row in rows.items() if row["reason"] == _PURPOSE_GAP_CODE}
+    population = Counter(rows[key]["family"] for key in gaps)
+    if population != {**_PURPOSE_GAP_FAMILIES, "formula": 479}:
+        raise ValueError("R79 generic reason cohort differs from the frozen denominators")
+    pins = {"disposition_sha256": _PURPOSE_GAP_LEDGER, "receipt_sha256": receipt_sha,
+            "source_manifest_sha256": release["source_manifest_hash"]}
+    return rows, evidence, cohort, gaps, pins
+
+
+def _read_gap_source(stores, digest):
+    for store in stores:
+        try:
+            return store.read(digest)
+        except FileNotFoundError:
+            continue
+    raise FileNotFoundError(digest)
+
+
+def _gap_reread(fixed, sources, profile, paths, ocr_model):
+    from au_ree_v3.cohort_reread import reread_cohort
+    from au_ree_v3.documents import DocumentCache, OCRConfig
+    from au_ree_v3.sources import ContentStore
+
+    stores = [ContentStore(path) for path in paths]
+    ocr = OCRConfig(ocr_model) if ocr_model else None
+    return reread_cohort(fixed, sources, profile, lambda digest: _read_gap_source(stores, digest), DocumentCache(), ocr)
+
+
+def _gap_build(directory, paths, cohort, v2):
+    previous, previous_display, candidate, manifest, candidate_display = paths
+    old_id, old_release = verified_release(previous, directory / "census_archived_publication_release_manifest_v1.json")
+    new_id, new_release = verified_release(candidate, manifest)
+    _, _, _, before, old_build, _ = v3_data(previous)
+    _, _, _, after, new_build, census = v3_data(candidate)
+    if (old_id != _PURPOSE_GAP_BASELINE or before.keys() != after.keys()
+            or old_release["output_hashes"] != old_build["scientific_artifacts"]
+            or new_release["output_hashes"] != new_build["scientific_artifacts"]
+            or (old_release["cutoff"], old_release["timezone"]) != (new_release["cutoff"], new_release["timezone"])):
+        raise ValueError("Purpose gap review needs matched verified Census releases")
+    old_site, old_display_sha = site_core_cells(previous_display, old_release["build_receipt_sha256"], old_id)
+    site, display_sha = site_core_cells(candidate_display, new_release["build_receipt_sha256"], new_id)
+    details = {"candidate_release_id": new_id, "build_receipt_sha256": new_release["build_receipt_sha256"],
+               "display_receipt_sha256": {"baseline": old_display_sha, "candidate": display_sha},
+               "verified_builds": {"baseline": projection_counts(previous, before, old_site),
+                                   "candidate": projection_counts(candidate, after, site)}}
+    if v2:
+        _, details["historical_value_comparison"] = historical_comparison_grid(v2, cohort, before, after, old_site, site)
+    observations = defaultdict(list)
+    for line in (candidate / "observations/observations.jsonl").read_bytes().splitlines():
+        row = json.loads(line)
+        if row.get("selected_for_census"):
+            observations[row["project_id"]].append(row)
+    return keyed_recovery_rows(after.values(), _PURPOSE_KEY), site, new_build, census, observations, details
+
+
+def _gap_cases(evidence, key, family, by_purpose, holders):
+    joined = [*by_purpose[key], *by_purpose[key[0], family]]
+    if family == "issuer" and key[0] in holders:
+        holder = holders[key[0]]
+        issuer = holder.get("issuer") or {}
+        if issuer.get("reason"):
+            joined.insert(0, {"project_id": key[0], "reason": issuer["reason"],
+                              "origin": "PROJECT_HOLDER_AND_LISTING_REVIEW", "holder_review": holder})
+    if family == "formula":
+        aliases = {"reported_oxide_sum_kt": "complete_oxide_sum_kt",
+                   "recalculated_magnet_oxide_kt": "magnet_recalculated_kt", "magnet_oxide_kt": "mreo_kt"}
+        if key[1] in aliases:
+            joined.extend(by_purpose[key[0], aliases[key[1]]])
+    return joined, evidence[key]["purpose_review_cases"]
+
+
+def _gap_typed_result(family, cases, reads):
+    usable = [row for row in reads if row["read_status"] == "PASS"]
+    ready = [row for row in cases if not row.get("selection_blocker") and (
+        row.get("verdict") == "VALIDATED" or row.get("status") == "PASS" or row.get("state") == "PASS"
+    )]
+    if ready:
+        return "3b", "NOT_RUN", "PROJECTION", "VALIDATED_TYPED_RESULT_NOT_PROJECTED"
+    reasons = list(dict.fromkeys(reason for row in cases if (
+        reason := row.get("selection_blocker") or row.get("reason")
+    ) and reason != _PURPOSE_GAP_CODE))
+    if not usable and not reasons:
+        return "3c", "BLOCKED", "ORIGINAL", "NO_SHA_VERIFIED_READABLE_NATIVE_OR_OFFICIAL_EDITION"
+    if not reasons:
+        return "3b", "NOT_RUN", _PURPOSE_GAP_GATES[family], "CURRENT_TYPED_PURPOSE_REVIEW_NOT_RUN"
+    reason = reasons[0]
+    if family == "geography":
+        reason = next((code for code in reasons if code != "NO_VERIFIED_PROJECT_TENEMENT_LIST"), reason)
+    return "3c", "BLOCKED", _PURPOSE_GAP_GATES[family], reason
+
+
+def _gap_formula_result(key, historical, current, cases, observations):
+    from au_ree_v3.census_composition_formulas import (
+        FORMULAS, OXIDES, REGISTRY_SHA256, historical_recipe, required_candidate_operands,
+    )
+    from au_ree_v3.oxide_derivations import FORMULA as MREO_FORMULA, OXIDE_FORMULA_REGISTRY_SHA256
+
+    domain = [row for row in cases if row.get("reason") and row.get("status") in {"INSUFFICIENT_CONTEXT", "SCIENTIFIC_CONFLICT"}]
+    method = historical_recipe({**historical, "historical_method": historical["v2_method"]})
+    recipes = [method] if method else [rule for rule in FORMULAS if key[1] in rule.outputs]
+    roles = {row["variable"] for row in observations}
+    support = [{"formula_id": rule.id, "formula_registry_sha256": REGISTRY_SHA256,
+                "required_roles": required_candidate_operands(rule, key[1])}
+               for rule in recipes]
+    if not recipes and key[1] == "magnet_oxide_kt":
+        support.append({"formula_id": MREO_FORMULA["id"], "formula_registry_sha256": OXIDE_FORMULA_REGISTRY_SHA256,
+                        "required_roles": ("ore_mt", "grade", "mreo_ppm")})
+    roles_present = roles | ({"any_disclosed_oxide"} if roles.intersection(OXIDES) else set())
+    for route in support:
+        route["required_roles_not_in_selected_observations"] = sorted(set(route["required_roles"]) - roles_present)
+    detail = {"registered_formula_routes": support, "selected_quantity_roles": sorted(roles),
+              "selected_input_observations": [row["observation_id"] for row in observations],
+              "canonical_projection_reason": current["reason"]}
+    if current["reason"] == "NO_SELECTED_MRE":
+        reason = "NO_SELECTED_MATCHED_MINERAL_RESOURCE_STATEMENT"
+    elif domain:
+        reason = domain[0]["reason"]
+    elif not recipes and key[1] == "magnet_oxide_kt":
+        reason = "MISSING_GOVERNED_SAME_STATEMENT_REPORTED_MAGNET_OXIDE_INPUT"
+    else:
+        reason = "NO_APPROVED_SAME_STATEMENT_FORMULA_INPUT_SET"
+    return ("3c", "BLOCKED", "FORMULA_INPUTS", reason), detail
+
+
+def _gap_row(row, current, site, assessment):
+    projected, value = _row_overlay(current, site)
+    if projected != "UNKNOWN":
+        reason = current["reason"] if current["value_state"] != "UNKNOWN" else "SOURCE_EVIDENCE_IN_VERIFIED_CANDIDATE_WEBSITE"
+        outcome = "RESOLVED", "PASS", "", reason
+    elif assessment:
+        outcome = assessment
+    elif row["execution_status"] == "PASS":
+        outcome = "3b", "NOT_RUN", "PROJECTION", "PRIOR_VERIFIED_PROJECTION_ABSENT_IN_CANDIDATE"
+    else:
+        outcome = tuple(row[field] for field in ("work_class", "execution_status", "first_open_gate", "reason"))
+    return {
+        **{field: row[field] for field in (*_PURPOSE_KEY, "family")},
+        "baseline_execution_status": row["execution_status"], "baseline_work_class": row["work_class"],
+        "baseline_first_open_gate": row["first_open_gate"], "baseline_reason": row["reason"],
+        "baseline_census_state": row["census_state"], "baseline_website_state": row["website_state"],
+        **dict(zip(("work_class", "execution_status", "first_open_gate", "reason"), outcome, strict=True)),
+        "census_state": current["value_state"], "census_value": current["value"], "website_state": projected,
+        "website_value": value, "data_role": current["data_role"],
+        "formal_science": current["value_state"] == "PRESENT" and current["value_origin"] in FORMAL_ORIGIN,
+    }
+
+
+def _gap_details(rows, gaps, historical, prior, current, site, assessments, observations, reread):
+    by_purpose = _receipt_lane_checks(assessments, include_selection=True)
+    holder_rows = assessments["attribute_assessments"].get("project_holder_review", {}).get("rows", ())
+    holders = {row["project_id"]: row for row in holder_rows}
+    details, combined = {}, {}
+    for key, row in sorted(rows.items()):
+        projection, overlay = current[key], site.get(":".join(key))
+        family = row["family"]
+        result, formula = None, None
+        if key in gaps:
+            current_checks, previous = _gap_cases(prior, key, family, by_purpose, holders)
+            reads = reread.get(key, ())
+            if family == "formula":
+                result, formula = _gap_formula_result(key, historical[key], projection, current_checks, observations[key[0]])
+            else:
+                result = _gap_typed_result(family, current_checks, reads)
+            details[key] = {"original_readback": reads, "previous_purpose_checks": previous,
+                            "current_purpose_checks": current_checks, "formula_inputs": formula,
+                            "canonical_projection": _projection_fields(projection, overlay)}
+        combined[key] = _gap_row(row, projection, overlay, result)
+    return combined, details
+
+
+def write_purpose_gap_details(directory, output, projections, source_path, profile_path, stores, *, ocr_model=None, v2=None):
+    """Resolve vague reasons against native source reread and the archived typed-purpose build."""
+    from au_ree_v3.registry import load_profile
+
+    rows, evidence, cohort, gaps, pins = purpose_gap_input(directory)
+    historical = keyed_recovery_rows(cohort["cells"], _PURPOSE_KEY)
+    after, site, build, census, observations, verified = _gap_build(directory, projections, cohort, v2)
+    profile = load_profile(profile_path)
+    sources, source_sha = read_json(source_path)
+    if build["input_artifacts"]["profile"] != profile.sha256 or build["input_artifacts"]["sources"] != source_sha:
+        raise ValueError("Purpose gap reread sources or profile differ from the checked candidate")
+    nonformula = {key for key in gaps if rows[key]["family"] != "formula"}
+    native, report = _gap_reread({key: historical[key] for key in nonformula}, sources, profile, stores, ocr_model)
+    combined, details = _gap_details(rows, gaps, historical, evidence, after, site, census, observations, native)
+    remaining = Counter(row["reason"] for row in combined.values() if row["reason"] == _PURPOSE_GAP_CODE)
+    pending = sum(row["execution_status"] == "NOT_RUN" for row in combined.values())
+    output.mkdir(parents=True, exist_ok=False)
+    disposition = output / "census_purpose_gap_dispositions.csv"
+    traces = output / "census_purpose_gap_evidence.json.gz"
+    write_csv(disposition, list(combined.values()))
+    traces.write_bytes(gzip.compress(json_bytes({"native_sources": report["sources"],
+                                                "cells": [{**combined[key], **details[key]} for key in sorted(details)]}), mtime=0))
+    receipt = {
+        "schema": "census-purpose-gap-details-v1", "status": "BLOCKED" if pending or remaining else "PASS",
+        "baseline_release_id": _PURPOSE_GAP_BASELINE, "baseline_pins": pins,
+        **verified, "source_manifest_sha256": source_sha, "profile_sha256": profile.sha256,
+        "target_nonformula_by_family": _PURPOSE_GAP_FAMILIES,
+        "formula_upstream_followups": len(gaps - nonformula), "total_frozen_keys": len(rows),
+        "native_coverage": report["coverage"], "generic_reason_remaining": sum(remaining.values()),
+        "not_run_remaining": pending, "execution_status": dict(Counter(row["execution_status"] for row in combined.values())),
+        "nonformula_status": dict(Counter(combined[key]["execution_status"] for key in nonformula)),
+        "first_blockers_by_family": _work_cross_table([combined[key] for key in gaps], "reason"),
+        "outputs_sha256": {path.name: hash_bytes(path.read_bytes()) for path in (disposition, traces)},
+    }
+    (output / "census_purpose_gap_receipt.json").write_bytes(json_bytes(receipt))
+    return receipt
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--v2-root",type=Path)
@@ -1768,6 +2004,10 @@ if __name__=="__main__":
                         help="Attach a Project and column keyed independent reread without changing formal admission")
     parser.add_argument("--purpose-followup", type=Path, metavar="ARCHIVED_RESEARCH_DIRECTORY",
                         help="Verify the fixed purpose and archive-proof cohorts against exact reread receipts")
+    parser.add_argument("--purpose-gap-details", type=Path, metavar="ARCHIVED_RESEARCH_DIRECTORY",
+                        help="Re-examine the R79 generic purpose reasons against an archived candidate")
+    parser.add_argument("--reread-profile", type=Path)
+    parser.add_argument("--reread-ocr-model", type=Path)
     parser.add_argument("--purpose-cas", type=Path, action="append", default=[], metavar="CONTENT_STORE")
     parser.add_argument("--purpose-source-manifest", type=Path, metavar="STAGED_SOURCE_MANIFEST",
                         help="Match staged purpose receipts before a candidate projection exists")
@@ -1780,6 +2020,14 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.v2_root and args.out.resolve().is_relative_to(args.v2_root.resolve()):
         raise ValueError("Never write inside the V2 reference directory")
+    if args.purpose_gap_details:
+        if not all((args.followup_projections, args.sources, args.reread_profile, args.purpose_cas)):
+            parser.error("--purpose-gap-details needs projections, sources, reread profile, and purpose CAS")
+        result = write_purpose_gap_details(args.purpose_gap_details, args.out, args.followup_projections,
+                                           args.sources, args.reread_profile, args.purpose_cas,
+                                           ocr_model=args.reread_ocr_model, v2=args.v2_root)
+        print({key: result[key] for key in ("status", "generic_reason_remaining", "not_run_remaining", "nonformula_status")})
+        raise SystemExit(result["status"] != "PASS")
     if args.purpose_followup:
         if args.work_ledger or args.work_ledger_results or not args.purpose_cas:
             parser.error("--purpose-followup requires --purpose-cas and a separate archived work-ledger command")

@@ -8,8 +8,9 @@ from au_ree_v3.cohort_admission import _best, _check, _marker_anchors, _marker_g
 from au_ree_v3.cohort_reread import _scan
 from au_ree_v3.documents import DocumentCache, PDFDocument
 from tools.census_v2_coverage_diagnostic import (
-    _independent_reread, _pending_work, _purpose_status, _typed_rule_failure, hash_bytes,
-    historical_value_comparison, purpose_followup_input, residual_category, work_ledger_input,
+    _gap_formula_result, _gap_typed_result, _independent_reread, _pending_work, _purpose_status,
+    _typed_rule_failure, hash_bytes, historical_value_comparison, purpose_followup_input,
+    purpose_gap_input, residual_category, work_ledger_input,
 )
 
 
@@ -167,6 +168,33 @@ class CohortAdmissionTest(TestCase):
         rows, evidence, _, pending, decision, _ = purpose_followup_input(directory)
         self.assertEqual((len(rows), len(evidence), len(pending), len(decision)), (1180, 1180, 175, 30))
         self.assertEqual((len(pending.intersection(decision)), len(pending | decision.keys())), (7, 198))
+
+    def test_purpose_gap_review_keeps_181_typed_keys_separate_from_formula_dependencies(self):
+        directory = Path(__file__).resolve().parents[1] / "docs/research"
+        rows, evidence, _, gaps, _ = purpose_gap_input(directory)
+        self.assertEqual((len(rows), len(evidence), len(gaps)), (1180, 1180, 660))
+        self.assertEqual(sum(rows[key]["family"] != "formula" for key in gaps), 181)
+
+    def test_purpose_gap_native_read_needs_a_typed_reason(self):
+        reads = [{"read_status": "PASS", "scoped_lexical_signals": 2}]
+        self.assertEqual(_gap_typed_result("geography", [], reads)[1], "NOT_RUN")
+        cases = [{"reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST"},
+                 {"reason": "SINGLE_DEPOSIT_POINT_DOES_NOT_COVER_FIXED_COMBINED_SCOPE"}]
+        self.assertEqual(_gap_typed_result("geography", cases, reads),
+                         ("3c", "BLOCKED", "LOCATION_PURPOSE", cases[1]["reason"]))
+        verified = {"verdict": "VALIDATED", "reason": "MILESTONE_BY_PUBLICATION"}
+        self.assertEqual(_gap_typed_result("stage", [verified], reads)[1], "NOT_RUN")
+        verified["selection_blocker"] = "CONFLICTING_TYPED_MILESTONE_ELIGIBILITY"
+        self.assertEqual(_gap_typed_result("stage", [verified], reads)[-1], verified["selection_blocker"])
+
+    def test_purpose_gap_formula_reports_missing_matching_operands_separately(self):
+        key = ("AU-01", "ceo2_kt")
+        method = {"v2_method": "ORE_MT_X_OXIDE_PPM_X_0_001", "column_id": key[1]}
+        result, detail = _gap_formula_result(key, method, {"reason": "NO_APPROVED_SELECTION"}, [],
+                                             [{"variable": "grade", "observation_id": "grade-input"}])
+        self.assertEqual(result[:3], ("3c", "BLOCKED", "FORMULA_INPUTS"))
+        route, = detail["registered_formula_routes"]
+        self.assertEqual(route["required_roles_not_in_selected_observations"], ["ceo2_ppm", "ore_mt"])
 
     def test_purpose_followup_needs_concrete_executed_review_and_verified_alternatives(self):
         row = {"work_class": "3b", "execution_status": "NOT_RUN", "first_open_gate": "ORIGINAL", "reason": "OLD"}
