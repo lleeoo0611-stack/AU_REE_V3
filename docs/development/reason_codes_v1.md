@@ -378,6 +378,7 @@
 | GOVERNED_SELECTION | RULE_LIMIT | 此量測由適用的研究規則選定。 | This is the measurement selected using the applicable research rules. |
 | GOVERNED_SELECTION_EXACT_UNIT_CONVERSION | RULE_LIMIT | 此欄格顯示規則選定量測，並精確轉換為 Census 單位。 | This is the selected measurement displayed in the Census unit using an exact conversion. |
 | GOVERNED_STATEMENT_CHECK_NOT_EXECUTED | ENGINEERING | 此次未執行「已依規則治理 聲明 check」的檢查。 | The run did not perform the check for governed statement check. |
+| GOVERNED_STATEMENT_OR_EDITION_NOT_REBOUND | RULE_LIMIT | 目前版次尚未驗證其與適用聲明或來源版次的連結。 | This version has no verified link to the governed statement or source edition. |
 | GOVERNED_TYPED_ROUTE_BELOW_PURPOSE_GATE | RULE_LIMIT | 研究規則判定：已依規則治理 typed 路徑 below 用途 gate。 | Governed typed route below purpose gate. |
 | GOVERNMENT_HOLDER_FIELD_AT_DATASET_EDITION | RULE_LIMIT | 研究規則判定：政府 持有人 欄位 at 資料集 版次。 | Government holder field at dataset edition. |
 | GOVERNMENT_REGISTERED_HOLDER_PRECEDENCE | RULE_LIMIT | 就法定礦權而言，優先採政府登記的持有人。 | The holder recorded in the government register takes precedence for legal title. |

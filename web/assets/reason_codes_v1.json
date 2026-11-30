@@ -1850,6 +1850,11 @@
       "en": "The run did not perform the check for governed statement check.",
       "zh-Hant": "此次未執行「已依規則治理 聲明 check」的檢查。"
     },
+    "GOVERNED_STATEMENT_OR_EDITION_NOT_REBOUND": {
+      "category": "RULE_LIMIT",
+      "en": "This version has no verified link to the governed statement or source edition.",
+      "zh-Hant": "目前版次尚未驗證其與適用聲明或來源版次的連結。"
+    },
     "GOVERNED_TYPED_ROUTE_BELOW_PURPOSE_GATE": {
       "category": "RULE_LIMIT",
       "en": "Governed typed route below purpose gate.",
