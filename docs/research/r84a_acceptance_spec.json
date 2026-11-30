@@ -1,0 +1,829 @@
+{
+  "artifacts": [
+    {
+      "category": "IDENTICAL",
+      "detail": "Frozen R83 archive manifest and historical identity remain verifiable.",
+      "namespace": "repository",
+      "path": "docs/research/census_mre_diagnosis_release_manifest_v1.json",
+      "sha256": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "research-build",
+      "path": "build_receipt.json",
+      "sha256": "7fc5aa804be511ece42016ffbc3eff6b8091151f2986bd54a6bed52d4c070fde"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "census/cell_status.csv",
+      "sha256": "3778f0e179a778f7ed5405276d95b0d66a208e52ecfad2565fa40c2152996157"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "census/census.csv",
+      "sha256": "3419d2f7feec12e4e968a9fde6dfd1b1d9087c6054c53ab46fdedb304989f745"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "census/census_receipt.json",
+      "sha256": "adc4b9aafcc24c5d561e6d53aad7d0cfcbd482e21f458730d20c730a1c5d29f0"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "decision/decision_receipt.json",
+      "sha256": "07f856489588d7b605b063c6040f30d23b8e69768c58ec7c1f0572bd6bd7fb5e"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "decision/mcda_inputs.json",
+      "sha256": "c334b6339602285491929cc25a1c4ba8399d5f047f42b0953aab58dd3563c24d"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "9e2fbe2040ce6581c47cbff65c8dd947d5237a06e5c82698dc0c8070b21ff124"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "observations/extraction.json",
+      "sha256": "cfc95691c2b0ac624cb092403a234c4ad7938964e14b10467b4d0c027e430d60"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Governing science is preserved even when historical comparison data are embedded in the sealed payload.",
+      "namespace": "research-build",
+      "path": "observations/observations.jsonl",
+      "sha256": "f748ba52296935caed6a4330b1ba13be996561178a96217d5e4a8464888b2aa7"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Use frozen R83 input bytes for the controlled replay.",
+      "namespace": "research-input",
+      "path": "bindings",
+      "sha256": "82e6487a8de5ebcb4780118994e25be732dc4773a2e1b820801f7e2fd51cd6a0"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Use frozen R83 input bytes for the controlled replay.",
+      "namespace": "research-input",
+      "path": "profile",
+      "sha256": "c47afe49adbe3376fc08bd4067b85a951e6c757605333194697e95d956c08544"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Use frozen R83 input bytes for the controlled replay.",
+      "namespace": "research-input",
+      "path": "sources",
+      "sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "acquisition_freeze_capture_edition_v1.json",
+      "sha256": "67d16762abef63bb5191d6d6ed61644ee87a1f083880807a31098c5daeadc184"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "census_applicability_bindings_v1.json",
+      "sha256": "3b68ce9ed608ea5888241ac34d8f209dd265fa783f10a9a120fdcc71f78bff60"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "census_attribute_batches_v10.json",
+      "sha256": "1af7e2f083a0fe9ba379f8bef1b99ab65a2107e4829cfaba92696161c6b6737e"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "census_attribute_bindings_v12.json",
+      "sha256": "2b654878ea4f14958d3e8578f09f2bfe324855179db8d5e7c224eaa9956a3b09"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "census_columns_v1.json",
+      "sha256": "c7f4ea7bbb49191559b611f1afc88ebbac2f262680f1cfa48d3d014b4f183058"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "census_composition_formulas_v1.json",
+      "sha256": "442dc8b94664293081c3ebf86c47ab18816a2a7ca0d74d8b36c760650f7cec98"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "census_oxide_derivations_v2.json",
+      "sha256": "e8d36d6854189bcfbc249a62e0c5e23c685bc712d4df8db24997283198542781"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "census_source_attributions_v1.json",
+      "sha256": "334d9c92cc57e19bea4852e2d9238cceb91d025761b7ab3e1153d378c7f7da10"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "deposit_classification_v9.json",
+      "sha256": "8bdcd788f08c52e4a80095acc6e9220c6f813c41c5cce5d1409385c8d01af4fc"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "development_milestone_bindings_v13.json",
+      "sha256": "fe76bfc88e43417089deccf95749284c0fd9a4b687f99276fd499fef2ffaa2e2"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "government_point_dataset_bindings_v4.json",
+      "sha256": "33f1835803a042bbea932fc3daaf03a755b65134a930ac59d34c065b2980c4b9"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "government_title_editions_v1.json",
+      "sha256": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "issuer_current_bindings_v6.json",
+      "sha256": "1777f9488b8d18b548fdc3750235e2691fb7c1437eeda13431a19bd975188ad6"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "project_holders_v3.json",
+      "sha256": "d1e4617642a42ea604155c552f3836bac42425d936bac18f76ebcb28a3b14ad8"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "project_registry_2026-11-28.json",
+      "sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Normalized active rules must remain equivalent; historical exact inputs are retained.",
+      "namespace": "frozen-profile-input",
+      "path": "source_seeds_2026-11-28.json",
+      "sha256": "7663487064e05992519298df832018b83b2cd6fe3baf70cda060530c9cc964ed"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Archived input to the annex.",
+      "namespace": "r83-replay-bundle",
+      "path": "science/decision_evidence_comparison.json",
+      "sha256": "c1f78d80e9461f84f74c91edceb540a9b934a72945c11b7a2dcb9e874192d413"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "Canonical JSON bytes of this member inside the exact archive.",
+      "json_pointer": "/variants/exclude_CAPTURE_AS_EDITION",
+      "namespace": "r83-replay-bundle",
+      "path": "science/decision_evidence_comparison.json",
+      "sha256": "603567d74b212be18cec3faac4a1384afbec235a39bf3265224d14836ab36275"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "Canonical JSON bytes of this member inside the exact archive.",
+      "json_pointer": "/variants/exclude_CAPTURE_AS_EDITION_and_EFFECTIVE_DATE_BY_PUBLICATION",
+      "namespace": "r83-replay-bundle",
+      "path": "science/decision_evidence_comparison.json",
+      "sha256": "fc5ead866d1d11fb4e315a25d1b2e9aa3e6021c2fcf8d4390049b85bc1136e36"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "Canonical JSON bytes of this member inside the exact archive.",
+      "json_pointer": "/variants/exclude_EFFECTIVE_DATE_BY_PUBLICATION",
+      "namespace": "r83-replay-bundle",
+      "path": "science/decision_evidence_comparison.json",
+      "sha256": "e91b50bcfb296125f25268b1fb19341acb5e20bcf2fa93508ed893fc0e5d3ccd"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Canonical JSON bytes of this member inside the exact archive.",
+      "json_pointer": "/variants/include",
+      "namespace": "r83-replay-bundle",
+      "path": "science/decision_evidence_comparison.json",
+      "sha256": "520ba92520484ba59ca5c1d1aedfa920eb59940a12a35015aa7b7fe227f6b375"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "Canonical bytes for the current panels, including scores, ranks, sensitivity and minimum-cohort gates.",
+      "json_pointer": "/panels",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "7000c75eec348c93e95f2d6219f0156639a2960e5c0dfc61dd2b159a0305dd34"
+    },
+    {
+      "category": "IDENTICAL",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/all_eligible",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "c554021a9232ae03813882d8bdc5b2c5b6f1980e68848eee663022f394416df5"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_all_flags",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "194d86848b6c89aeb77c57d0929169ebbde7d7a631e83849803981aabaeb0e6f"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_converted_cerium",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "c554021a9232ae03813882d8bdc5b2c5b6f1980e68848eee663022f394416df5"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_estimate_date_upper_bound",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "20abf168e0ca2547e9f15fa53b9929c87ca3ec90b9273fde710712f9a7237bf4"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_inferred_only",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "0eaa8d3bab403d6cc47803fde1fe4edd34c11e686feb476658a61674ee1beaff"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_non_treo_cutoff",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "c9ae8b48b69687d2278f9a60d47ca1be9ad7f0e9c3b90a69471692c01a420775"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_r80_method_flags",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "c554021a9232ae03813882d8bdc5b2c5b6f1980e68848eee663022f394416df5"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_treo_excl_ceo2",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "e18b472ba0f83cfb4f88fcb383ec7b0b2326db5026c847aaf1d6f1b50f76ef1e"
+    },
+    {
+      "category": "REMOVED_FLAG_COMPARISON",
+      "detail": "This comparison is a logical member of a preserved physical file. Individual scores move to the annex.",
+      "json_pointer": "/r1_policy_comparison/exclude_treo_without_y2o3",
+      "namespace": "research-build",
+      "path": "decision/mcda_results.json",
+      "sha256": "c554021a9232ae03813882d8bdc5b2c5b6f1980e68848eee663022f394416df5"
+    },
+    {
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Comparison panel wiring only.",
+      "namespace": "website",
+      "path": "assets/app.js",
+      "sha256": "4831b3ee4ca070928f627946cdb42cb3a273cf7f515462fa8128a92401810b80"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "assets/australia.geojson",
+      "sha256": "45e9b60001a6bbf856a289871de87ca79955038cf53fe7900bf8889dee1da643"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "assets/display.mjs",
+      "sha256": "50e82942d2de3e3a2b3a51393eb7fc65f0be90149059a25ce01e0bef4fd6a6e8"
+    },
+    {
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Comparison labels only, if needed.",
+      "namespace": "website",
+      "path": "assets/labels.mjs",
+      "sha256": "c782bed17bce6d252fecf3279fd1a33cce2a9d3e9c6939f5a4722d0d64308f9a"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "assets/reason_code_legacy_crosswalk_v1.json",
+      "sha256": "8123b89fe8b35e3cf445f0fead45d6f8779f461e2505b3c3be67ad194c03fbfd"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "assets/reason_codes_v1.json",
+      "sha256": "a667cacc8cbf8b489d20b4f0230b0327e1af0f9d9a69f01295f097026778cd1c"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "assets/reason_codes_v2.json",
+      "sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "assets/release.mjs",
+      "sha256": "c77dabe064c4720b4e6f0fd08b9bad11ff954d7c81b5e408c169e06fd7db7442"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "assets/styles.css",
+      "sha256": "ae69f3fc7790b31cc5b5735237212ce9c61d482e93e31cb4622c2fbfea2160a4"
+    },
+    {
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Comparison panel renderer only.",
+      "namespace": "website",
+      "path": "assets/views.mjs",
+      "sha256": "464710fd421b985954bbb667f03bc410f1543191addcb2f707bbb54c0aef4e06"
+    },
+    {
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Derived pointer digest only.",
+      "namespace": "website",
+      "path": "data/preview.json",
+      "sha256": "eaaf5cad1a245d8c706569669345cb601181eec72a0b01407add9c2a7277fcd5"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/publication_mode.json",
+      "sha256": "60f4d5cd8e2d064d8ca7648820b5c82f51ef46ca5a5c51e39f3f8abb9d3628d8"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/census.csv",
+      "sha256": "3419d2f7feec12e4e968a9fde6dfd1b1d9087c6054c53ab46fdedb304989f745"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/census.json",
+      "sha256": "ac2f16308ab082051f7525077ac3d8f90ff2cf559f8c095c289ccc678a537ccd"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/census_diagnostics.json",
+      "sha256": "5f07c8a21f6a2c703efe4e23594e93f5c7ae8351e7e560d51a2fed42d92fcb05"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/census_display.json",
+      "sha256": "958655448f6897014c12f7b833bb8507fbe4010a82c669a4bfc6c787c1c55817"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/census_display_extended.csv",
+      "sha256": "d9b173f246b2cc05ede0de3e7c3dbdebc68e61a3604ccb7af0b15c6441ef9223"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/census_evidence.json",
+      "sha256": "1ade7f49788cec44bdcbd205bca4914f773ff2d160f426fd3c55fce61cbe523c"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/coverage.json",
+      "sha256": "7ce497afbb19fb377dd89ed6c5ca011c012a936873ededb503b033d6f55e5dda"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/gis.geojson",
+      "sha256": "33ac19f88fc8f254db7f49b7915d202999aecf480ff6f1a18c00c40dd685171c"
+    },
+    {
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Derived MCDA comparison artifact hashes only.",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/manifest.json",
+      "sha256": "4cdec68afb82a8a65ac7a7198476af4da6f0821f581286d3b7d6da18fc7ac017"
+    },
+    {
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Current and strict display, with individual flag metrics in the annex.",
+      "namespace": "website",
+      "path": "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/mcda.json",
+      "sha256": "935ece8aa5ec713d85ee6a4f5839aa21ddc89e6e24ff15b18f18cb48ea2b109a"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/census.csv",
+      "sha256": "0af71563c422e520cc9daf75bf11c966e1d015680f4c177aa0a09e68120610e0"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/census.json",
+      "sha256": "aa9b7c5f9b4863a760c586bdf1d6a98f4e1731c624d5d5a864346c47a2957364"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/census_display.json",
+      "sha256": "c6b2154e1cdf6fa4b00b39d4b85ece3b8d6c0b8f9d4d241f24772e2a2b51f212"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/census_display_extended.csv",
+      "sha256": "a52fefee390e578a8e5b0cb4ce72c3c04e95a3592f7c1578efeba0237ddb24f2"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/census_evidence.json",
+      "sha256": "089e649d747891301b38abd4c8319be356213e6432f472d1a68336b2eb4bfc32"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/coverage.json",
+      "sha256": "e7d60f920f490682732bc376b3d9fe422e8565eed22dff576244f45fccc6c8a7"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/gis.geojson",
+      "sha256": "10964b73eefe23abc2dab5f4dae9e94de3d18738e5813d034134ef902d4165e6"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/manifest.json",
+      "sha256": "fc1966fd330bc180f22e8681aa23e2c5a2277ce2a8aa820bc64190dc4afc7357"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad/mcda.json",
+      "sha256": "2ef8cbb21724541e588cc172a5fb06a78995c66219d71935d6d870442f3fc757"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/census.csv",
+      "sha256": "0808863170ef6364c87a63c1c77553c795cee3362891d6eaafec9be439cec538"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/census.json",
+      "sha256": "f6e99441cc0c7eb6ccc7168a09f3ff4ef4e7ecf5227d3233b915603cb21bde4e"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/census_display.json",
+      "sha256": "603e1b448f4c60b94f59cc8390dccdbe7aa0192eac7d3d597ee3f0a840699d75"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/census_display_extended.csv",
+      "sha256": "a52fefee390e578a8e5b0cb4ce72c3c04e95a3592f7c1578efeba0237ddb24f2"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/census_evidence.json",
+      "sha256": "974e11338542af993d7a75dc225ac6949b373d124188c4af1a5f6f1cfd87f6e5"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/coverage.json",
+      "sha256": "522abb5170a40b85097ca1f18f70ffe674a48cd03b8740215ce8dc3a095b02c4"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/gis.geojson",
+      "sha256": "5ea55e511dbd45db72abd6998c9f3289c998d04c753b2cc5aa997977865caa2a"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/manifest.json",
+      "sha256": "0a640c067ef49e3672e1afea5dc0ff446f002c192295da0da416ede4b2c108e1"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8/mcda.json",
+      "sha256": "52f1cef5aeb9db62f5929e8b85f1c4cd9d106a7650935d5c4f50a1d335740dda"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/census.csv",
+      "sha256": "e925caffe0150f538210c4282c4b690752fffb4998330f18d848765139e604c5"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/census.json",
+      "sha256": "0e69bb02a574ffdc434f546eb0f4b1164212471b5438c169351bf28cc50d2646"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/census_display.json",
+      "sha256": "16e49c312b5a36dae7ad95a2c95b2003f641bed8b1c0c32bd689cc9dc391323d"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/census_display_extended.csv",
+      "sha256": "a52fefee390e578a8e5b0cb4ce72c3c04e95a3592f7c1578efeba0237ddb24f2"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/census_evidence.json",
+      "sha256": "4abbea44d307c8ac587cf5600391212eefa5f7977778dc35f2a73780a8f88e42"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/coverage.json",
+      "sha256": "674564c6159440201a0b3b2a1d9f75abaedd034da7c8393bb58b2ae8f1dfd87f"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/gis.geojson",
+      "sha256": "1778c0ea8d94400e25da9fe16d6daf700e9fc3622e9e56ee893b45b28a69c6f9"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/manifest.json",
+      "sha256": "8326ce5719007d17c0d00809b4e475965bba93ee96f9575961d2785e16b322d3"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07/mcda.json",
+      "sha256": "ee104c821e4427d7e842c467e030bd1942b1812270d4f369a956db45e633e55c"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/census.csv",
+      "sha256": "bec1b2c1f00503d14f80890e5ce215beffdc44ab4a0cf0ece67ff837a13863c2"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/census.json",
+      "sha256": "95f29cc65440df607d00f6d1c89fe1f0cf1825f1799d06001f7868629db8120b"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/census_display.json",
+      "sha256": "7d5e9c6e85c01a4535942604286e91f0a01095019a6689c50d0128636594e7f4"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/census_display_extended.csv",
+      "sha256": "8c9ded29d486482b8e38aabbe6ebb45e4a179a15d3aedb15a72653e283397204"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/census_evidence.json",
+      "sha256": "52726f8b24fd724ae2141f970b2ced0a132818b8e92e35f3166b628267441790"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/coverage.json",
+      "sha256": "df7c2155b2d7d829ac497d210c4ae498b38d4af70bdc3c0a26667ba82e6825d5"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/gis.geojson",
+      "sha256": "c4eab3535ca7236e9d0b965797c2124dd3f8b451859719cdc03c2f87038d0bfa"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/manifest.json",
+      "sha256": "c3720a500a82b6abe476437be62bbc6262a7897ffb6bf615bfc04f7fe5b442e1"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81/mcda.json",
+      "sha256": "30993bcacb0b679e4f877177cf107a69a3f17f4895a1bc38a5412726e2d502b4"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/census.csv",
+      "sha256": "4cec39bc13ff9b03e3ebae96de47890573e031610508e7751777c399af8aa9c8"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/census.json",
+      "sha256": "8e3507dc38a62ca37b04e8447cf3d25b719ef2d82b343ef5b5958430f2840d7c"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/census_display.json",
+      "sha256": "c9f03a792660635ac8aa88a5532920de82378a98856f662d81acc63db1a32ade"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/census_display_extended.csv",
+      "sha256": "a52fefee390e578a8e5b0cb4ce72c3c04e95a3592f7c1578efeba0237ddb24f2"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/census_evidence.json",
+      "sha256": "7b01eade6f5c65d2789725cf3ec687c63abc3465b946e2cff3458f9f7cc3f011"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/coverage.json",
+      "sha256": "5320ca1a0115ba13817e2c2e3c6befdfa4a46ea7d85dcb13f482d5212dc7f92a"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/gis.geojson",
+      "sha256": "4b8f13fe94d40c458eab4507e31525fac832614ac6ec4753064fe3fc9771653d"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/manifest.json",
+      "sha256": "606b85f7d69a84160c76dcff0de5c7d1af4b9310b5c1b7e7c888e8c3fc92b7e8"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c/mcda.json",
+      "sha256": "ef28bf9223f1b0c9d2539b87330853ff578a43781dd4466688ce89131e9fd75d"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/census.csv",
+      "sha256": "3c7cd22d4f0e3543f1191fc85ba4e0b71129c410621612f7490a8de953898292"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/census.json",
+      "sha256": "4922577d25f6264867bd704ea743cc352c6a73ce9fbaa32678dc73dce4c25db9"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/census_display.json",
+      "sha256": "d9dc304c7d1d91b793e1efae7f05a5ff88d141e32609e609a009b8a94d86c615"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/census_display_extended.csv",
+      "sha256": "a52fefee390e578a8e5b0cb4ce72c3c04e95a3592f7c1578efeba0237ddb24f2"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/census_evidence.json",
+      "sha256": "d5a883c0f62924a62ba1149cbae190abd8226657345378f7f38422b355dd7b04"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/coverage.json",
+      "sha256": "6d10a71fa28d05624261426de37dca682a3217e3a1896e33fc28048fd8a43f28"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/gis.geojson",
+      "sha256": "eea85a9ed0a308c2d2a1b33d2d3ba4fd7a7924f5c15f71c323b6b758f7a7707c"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/manifest.json",
+      "sha256": "4556b97c88ec481ae9ac9fe4df957e9c63b51ece90a8e491d7ed0b0c62251d83"
+    },
+    {
+      "category": "IDENTICAL",
+      "namespace": "website",
+      "path": "data/releases/c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75/mcda.json",
+      "sha256": "8ce6e566ee74ccad42888b82af82782c533a16a1e31cf8d5e7855ee45753bfa4"
+    },
+    {
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Comparison panel container only, if needed.",
+      "namespace": "website",
+      "path": "index.html",
+      "sha256": "08096e83eed3d1926f753a4b4a80cb14e2b3c5b0bab2fc273329465b232fff22"
+    }
+  ],
+  "base_main_commit": "6877c57213619bf15831689bba76d9ed12354c4c",
+  "new_artifacts": [
+    {
+      "artifact": "MCDA strict panels and comparison annex",
+      "categories": [
+        "STRICT_VARIANT",
+        "REMOVED_FLAG_COMPARISON"
+      ]
+    },
+    {
+      "artifact": "Policy index, decision mapping, effective policy configuration and verification receipts",
+      "categories": [
+        "NON_SCIENTIFIC"
+      ]
+    }
+  ],
+  "reference_cutoff": "2026-11-30",
+  "reference_release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "reference_science_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+  "round": "84A",
+  "schema": "research-artifact-equivalence-v1",
+  "scope": {
+    "census_cells": 4743,
+    "census_columns": 51,
+    "census_projects": 93,
+    "historical_website_versions": 7,
+    "science_artifacts": 8
+  },
+  "verification": {
+    "IDENTICAL": "Verify exact SHA-256 for preserved files and canonical JSON bytes for pinned logical members.",
+    "NON_SCIENTIFIC": "Record documentation and bookkeeping changes. Compare normalized effective policy JSON if moved.",
+    "REMOVED_FLAG_COMPARISON": "Preserve source and numeric leaves at original precision in the comparison annex, per JSON pointer.",
+    "STRICT_VARIANT": "No R83 combined variant excludes the complete active flag set. Recompute with an independent Oracle.",
+    "WEBSITE_COMPARISON_PANEL": "Compare the visible panel against the annex in Chromium and receipt the derived manifest hashes."
+  }
+}
