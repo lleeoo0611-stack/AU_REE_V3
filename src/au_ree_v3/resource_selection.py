@@ -7,11 +7,11 @@ import json
 
 from .comparability import TOTAL_REO_15, inventory_range, reported_inventory_bounds
 from .normalization import reported_interval
-from .observations import CATEGORY
+from .observations import CATEGORY, digest
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, RESOURCE_RULE
 from .resource_context import BoundStatement, Measurement
 from .resource_measurements import ResourceCell, ResourceStatement
-from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, NON_TREO_CUTOFF_ANALYTES
+from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, LINKED_RESOURCE_RULES, NON_TREO_CUTOFF_ANALYTES
 
 _CENSUS_FIELDS = frozenset(("ore_mt", "grade"))
 _RESOURCE_CATEGORIES = {CATEGORY, "INDICATED_INFERRED_TOTAL", "MEASURED_INDICATED_TOTAL"}
@@ -121,13 +121,10 @@ def _native_cell_issue(measurement: Measurement) -> tuple[str, str] | None:
 
 
 def _same_linked_report(measurements):
-    from .observations import digest
-    from .resource_statement_binding import RULE
-
     links = [json.loads(item.raw.original_payload).get("native_table_binding", {}).get("linked_statement")
              for item in measurements]
     proof = links[0]
-    if not isinstance(proof, dict) or proof.get("rule") != RULE or any(link != proof for link in links):
+    if not isinstance(proof, dict) or proof.get("rule") not in LINKED_RESOURCE_RULES or any(link != proof for link in links):
         return False
     if proof.get("link_sha256") != digest({key: value for key, value in proof.items() if key != "link_sha256"}):
         return False

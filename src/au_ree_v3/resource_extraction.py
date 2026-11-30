@@ -14,6 +14,7 @@ from .resource_measurements import (
 )
 from .resource_statement_binding import (
     first_publication_upper_bound, located_printed_reading, located_statement_quote, printed_resource_identity,
+    reviewed_cited_cutoff_resource,
     reviewed_linked_resource,
 )
 from .resource_policy import NON_TREO_CUTOFF_ANALYTES
@@ -623,6 +624,8 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
         raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_SOURCE_SHA_UNBOUND")
     if publication_date != binding.get("publication_date"):
         raise DocumentError("SCIENTIFIC_CONFLICT", "ISSUER_DISCLOSURE_DATE_MISMATCH")
+    if "cited_cutoff_tables" in binding:
+        return reviewed_cited_cutoff_resource(pages, binding, publication_date)
     if "linked_report" in binding:
         return reviewed_linked_resource(pages, binding, publication_date)
     document = PDFDocument(source_sha, pages, "native-pdf-layout")

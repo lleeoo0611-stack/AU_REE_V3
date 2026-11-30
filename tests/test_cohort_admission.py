@@ -1,11 +1,16 @@
 """Independent expectations for historical cohort triage, not a selection authority."""
 
 import json
+from pathlib import Path
 from unittest import TestCase
 
 from au_ree_v3.cohort_admission import _best, _check, _marker_anchors, _marker_groups, _purpose, _route_state, _text_checks
-from au_ree_v3.documents import PDFDocument
-from tools.census_v2_coverage_diagnostic import historical_value_comparison, residual_category
+from au_ree_v3.cohort_reread import _scan
+from au_ree_v3.documents import DocumentCache, PDFDocument
+from tools.census_v2_coverage_diagnostic import (
+    _independent_reread, _pending_work, _typed_rule_failure, hash_bytes, historical_value_comparison,
+    residual_category, work_ledger_input,
+)
 
 
 class CohortAdmissionTest(TestCase):
@@ -105,3 +110,54 @@ class CohortAdmissionTest(TestCase):
         self.assertEqual(residual_category([unavailable]), 1)
         recovered = {**unavailable, "acquisition_status": "EXACT_TEMPORAL_UNPROVEN"}
         self.assertEqual(residual_category([unavailable, recovered]), 3)
+
+    def test_qualification_failure_requires_an_exact_typed_and_scoped_route(self):
+        checks = {gate: _check("PASS", "VERIFIED") for gate in ("ORIGINAL", "COLUMN_ROLE", "SCOPE")}
+        checks["CHEMICAL_BASIS"] = _check("FAIL", "INCOMPATIBLE_CHEMISTRY")
+        self.assertEqual(list(_typed_rule_failure([{"formal": {"checks": checks}}])),
+                         [("CHEMICAL_BASIS", "INCOMPATIBLE_CHEMISTRY")])
+        checks["COLUMN_ROLE"] = _check("NOT_RUN", "NECESSARY_TYPED_READ_OUTSTANDING")
+        self.assertEqual(list(_typed_rule_failure([{"formal": {"checks": checks}}])), [])
+
+    def test_read_signal_alone_does_not_execute_purpose_gate(self):
+        row = {"family": "stage", "prior_category": "3"}
+        archived = {"v2_source_sha256": [self.original]}
+        audit = {"display": {"first_open_gate": "COLUMN_ROLE"}, "routes": []}
+        evidence = {"native_reread": [{"source_sha256": self.original, "read_status": "PASS",
+                                      "scoped_lexical_signals": 2, "native_role_cells": 0}],
+                    "purpose_review_cases": [], "projection_result": {"reason": "NO_APPROVED_SELECTION"}}
+        self.assertEqual(_pending_work(row, archived, audit, evidence)[:2], ("3b", "NOT_RUN"))
+        check = {"check": "TYPED_ATTRIBUTE_PURPOSE", "status": "BLOCKED", "reason": "SCOPED_ASSERTION_UNBOUND"}
+        independent = {"attempted_checks": [check], "replay_exact_overlap": ["b" * 64]}
+        evidence["independent_original_checks"] = [independent]
+        self.assertEqual(_pending_work(row, archived, audit, evidence)[:2], ("3b", "NOT_RUN"))
+        independent["replay_exact_overlap"].append(self.original)
+        self.assertEqual(_pending_work(row, archived, audit, evidence)[:2], ("3c", "BLOCKED"))
+        check["status"] = "NOT_RUN"
+        self.assertEqual(_pending_work(row, archived, audit, evidence)[:2], ("3b", "NOT_RUN"))
+        evidence["purpose_review_cases"].append({"reason": "HISTORICAL_OBSERVATION_DATE_MISSING"})
+        self.assertEqual(_pending_work(row, archived, audit, evidence)[:2], ("3c", "BLOCKED"))
+
+    def test_manifestless_archived_json_is_parsed_and_wrong_edition_remains_blocked(self):
+        original = b'{"features":[{"type":"Feature"}]}'
+        digest = hash_bytes(original)
+        read = _scan(digest, (), (), lambda _: original, DocumentCache(), None)
+        self.assertEqual((read["kind"], read["rows"], read["status"]), ("json", 1, "PASS"))
+        wrong = _scan(self.original, (), (), lambda _: original, DocumentCache(), None)
+        self.assertEqual((wrong["reason"], wrong["status"]), ("EXACT_SOURCE_SHA256_MISMATCH", "BLOCKED"))
+
+    def test_independent_lane_overlaps_only_replay_verified_source_editions(self):
+        other = "b" * 64
+        row = {"checked_original_sha256": [self.original, other], "status": "NOT_RUN"}
+        target = ({"source_sha256": self.original, "read_status": "PASS"}, {"source_sha256": other, "read_status": "BLOCKED"})
+        overlap, = _independent_reread((row,), target)
+        self.assertEqual(overlap["replay_exact_overlap"], [self.original])
+        self.assertEqual(overlap["status"], "NOT_RUN")
+
+    def test_frozen_work_ledger_retains_every_residual_key_and_actual_prior_status(self):
+        directory = Path(__file__).resolve().parents[1] / "docs/research"
+        cohort, initial = work_ledger_input(directory)
+        keys = lambda rows: {(row["project_id"], row["column_id"]) for row in rows}
+        self.assertEqual(len(keys(initial)), 1180)
+        self.assertEqual(keys(initial), keys(cohort["cells"]))
+        self.assertEqual(sum(row["prior_execution_status"] == "NOT_RUN" for row in initial), 266)

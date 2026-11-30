@@ -16,7 +16,7 @@ from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.development import (
     DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_V4, DATED_STUDY_POLICY_VERSION,
     EXPLORATION_LABELS, EXPLORATION_POLICY_VERSION, EXPLORATION_ROLE, EXPLORATION_RULES,
-    _classification, _review, exploration_code, read_exploration_evidence, read_milestone_evidence,
+    _classification, _review, bind_native_quote, exploration_code, read_exploration_evidence, read_milestone_evidence,
     reported_calendar_date, review_milestones,
 )
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
@@ -30,6 +30,23 @@ BINDINGS = ROOT / "config/research_profiles/development_milestone_bindings_v1.js
 
 
 class DevelopmentMilestoneTests(unittest.TestCase):
+    def test_native_repeat_can_be_located_in_a_unique_enclosing_statement(self):
+        first = "Mica Project had drilling results in August 2025."
+        second = "Quartz Project had drilling results in August 2025."
+        repeated = "drilling results in August 2025"
+        document = PDFDocument("a" * 64, (f"{first}\n\n{second}",), "fixture")
+        with self.assertRaisesRegex(DocumentError, "REVIEW_QUOTE_NOT_UNIQUE_ON_PAGE"):
+            bind_native_quote(document, "fixture", 1, repeated, "DRILL_RESULT")
+        anchor = bind_native_quote(document, "fixture", 1, repeated, "DRILL_RESULT", context=second)
+        self.assertEqual(anchor.text_span["start"], len(first) + 1 + second.index(repeated))
+        self.assertEqual(anchor.quote, repeated)
+        self.assertNotEqual(anchor.anchor_id, bind_native_quote(
+            document, "fixture", 1, repeated, "DRILL_RESULT", context=first,
+        ).anchor_id)
+        for invalid in (repeated, "Quartz had no results", f"{first} {second}"):
+            with self.subTest(context=invalid), self.assertRaisesRegex(DocumentError, "CONTEXT_NOT_UNIQUE"):
+                bind_native_quote(document, "fixture", 1, repeated, "DRILL_RESULT", context=invalid)
+
     def test_dated_exploration_reuses_selected_mre_split_without_a_d1_milestone(self):
         digest = "a" * 64
         proof = TemporalEvidence(digest, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-28", "fixture", "b" * 64)

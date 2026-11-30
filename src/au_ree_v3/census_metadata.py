@@ -18,6 +18,7 @@ from .registry import load_census_columns, load_profile, load_registry
 POLICY_FILENAME = "census_projection_policy_v1.json"
 POLICY_SCHEMA = "census-projection-policy-v1"
 POLICY_VERSION = "census-projection-v1"
+SOURCE_ATTRIBUTION_SCHEMA = "census-source-attributions-v1"
 SHA256 = re.compile(r"[0-9a-f]{64}")
 _COLUMN_ID = re.compile(r"[a-z][a-z0-9_]*")
 _POLICY_KEYS = {
@@ -146,7 +147,63 @@ def metadata_projection(definition: dict, *, include_attributes: bool = False, i
             or (include_geography and method == "verified_site_point"))
 
 
-def _source_metadata(manifest, manifest_sha, source_receipt) -> tuple[dict[str, dict], dict[str, str]]:
+def _original_attribution(binding, edition, content, cache):
+    from .development import bind_native_quote
+    from .documents import DocumentError
+    from .sources import IntegrityError
+
+    digest = edition["sha256"]
+    if edition["kind"] != "pdf" or digest != binding["source_sha256"]:
+        return None
+    try:
+        page = binding["page"]
+        document = cache.pdf(content.read(digest), digest, page)
+        anchor = bind_native_quote(document, edition["source_key"], page, binding["quote"], "DOCUMENT_SOURCE_ATTRIBUTION")
+    except (DocumentError, IntegrityError, FileNotFoundError):
+        return None
+    return anchor if binding["name"] in anchor.quote else None
+
+
+def _source_attribution_bindings(path):
+    raw = json.loads(path.read_bytes())
+    rows = raw["bindings"]
+    by_capture = {row["source_capture_sha256"]: row for row in rows}
+    if raw["schema"] != SOURCE_ATTRIBUTION_SCHEMA or len(by_capture) != len(rows):
+        raise ContractViolation("Source attributions require unique immutable capture IDs")
+    for row in rows:
+        if (set(row) != {"source_capture_sha256", "source_sha256", "page", "quote", "name"}
+                or not all(isinstance(row[key], str) and SHA256.fullmatch(row[key])
+                           for key in ("source_capture_sha256", "source_sha256"))
+                or type(row["page"]) is not int or row["page"] < 1
+                or not isinstance(row["name"], str) or not row["name"].strip()
+                or not isinstance(row["quote"], str) or row["name"] not in row["quote"]):
+            raise ContractViolation("Source attribution requires an exact source, page and publisher witness")
+    return by_capture
+
+
+def _add_original_names(results, winner_editions, path, assets):
+    from .documents import DocumentCache
+    from .sources import ContentStore
+
+    bindings, content, cache = _source_attribution_bindings(path), ContentStore(assets), DocumentCache()
+    checked = {}
+    for project, edition in winner_editions.items():
+        cells, capture = results[project], edition["receipt_sha256"]
+        binding = bindings.get(capture)
+        if not binding or "source_name" in cells:
+            continue
+        if capture not in checked:
+            checked[capture] = _original_attribution(binding, edition, content, cache)
+        if (anchor := checked[capture]) is not None:
+            source = cells["has_source_document"]
+            evidence = json.loads(source["metadata_evidence"])
+            evidence["source_attribution"] = anchor.to_dict()
+            cells["source_name"] = {**source, "value": binding["name"], "locator": anchor.locator,
+                                    "physical_page": anchor.page, "anchor_id": anchor.anchor_id,
+                                    "metadata_evidence": canonical_json(evidence)}
+
+
+def _source_metadata(manifest, manifest_sha, source_receipt, *, attribution_bindings=None, assets=None):
     if manifest is None or source_receipt is None:
         return {}, {}
     if not (isinstance(manifest_sha, str) and SHA256.fullmatch(manifest_sha)):
@@ -174,7 +231,7 @@ def _source_metadata(manifest, manifest_sha, source_receipt) -> tuple[dict[str, 
             url = public_source_url(event["requested_url"])
             publisher = event.get("publisher")
             choices[project_id].append((edition, url, publisher if isinstance(publisher, str) else None))
-    results = {}
+    results, winner_editions = {}, {}
     for project_id, captures in choices.items():
         edition, public_url, publisher = min(captures, key=lambda item: (
             not bool(item[1]), not bool(item[2]), item[0]["kind"] != "pdf", item[1] or "",
@@ -201,7 +258,10 @@ def _source_metadata(manifest, manifest_sha, source_receipt) -> tuple[dict[str, 
                 ("has_source_document", "是"), ("source_url", public_url), ("source_name", publisher),
             ) if isinstance(value, str) and value.strip()
         }
+        winner_editions[project_id] = edition
         reasons.pop(project_id, None)
+    if attribution_bindings and assets:
+        _add_original_names(results, winner_editions, attribution_bindings, assets)
     return results, {project_id: reason for project_id, (_, reason) in reasons.items()}
 
 
@@ -215,7 +275,8 @@ def prepare_census_metadata(
     registry = load_registry(settings.registry_path)
     policy = load_projection_policy(load_census_columns(settings.census_columns_path))
     snapshot = json.loads(settings.registry_path.read_bytes()).get("historical_reference", {}).get("historical_cutoff")
-    sources, reasons = _source_metadata(source_manifest, source_manifest_sha256, source_receipt)
+    sources, reasons = _source_metadata(source_manifest, source_manifest_sha256, source_receipt,
+                                        attribution_bindings=settings.census_source_attributions_path, assets=attribute_assets)
     headings = {row["column_id"]: row["display_name"] for row in policy.rows}
     cells = {}
     for project in registry.projects:

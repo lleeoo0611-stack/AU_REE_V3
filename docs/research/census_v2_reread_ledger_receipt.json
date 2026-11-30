@@ -1,0 +1,263 @@
+{
+  "audit_sha256": "16f446f1f8c276290262ada7b4e2be726fa8d929dffac78a21a44e12ce96ad29",
+  "candidate_release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad",
+  "class_transitions": {
+    "1": {
+      "1": 79,
+      "RESOLVED": 2
+    },
+    "3b": {
+      "3b": 150,
+      "3c": 624,
+      "RESOLVED": 60
+    },
+    "3c": {
+      "3b": 25,
+      "3c": 237,
+      "RESOLVED": 3
+    }
+  },
+  "cohort_sha256": "197e44b0c29f8cd67da1b9e0e3ebcd8e60f862a0eabdc6dea0a8a25f84b880ff",
+  "final_by_class": {
+    "1": 79,
+    "3b": 175,
+    "3c": 861,
+    "RESOLVED": 65
+  },
+  "final_by_execution_status": {
+    "BLOCKED": 940,
+    "NOT_RUN": 175,
+    "PASS": 65
+  },
+  "final_family_by_class": {
+    "deposit": {
+      "1": 5,
+      "3b": 38,
+      "3c": 100,
+      "RESOLVED": 2
+    },
+    "forecast": {
+      "1": 1,
+      "3b": 13,
+      "3c": 17,
+      "RESOLVED": 9
+    },
+    "formula": {
+      "1": 36,
+      "3c": 495
+    },
+    "geography": {
+      "1": 28,
+      "3c": 70,
+      "RESOLVED": 6
+    },
+    "issuer": {
+      "1": 1,
+      "3c": 71,
+      "RESOLVED": 2
+    },
+    "resource": {
+      "1": 8,
+      "3b": 59,
+      "3c": 23,
+      "RESOLVED": 2
+    },
+    "source": {
+      "RESOLVED": 16
+    },
+    "stage": {
+      "3b": 65,
+      "3c": 85,
+      "RESOLVED": 28
+    }
+  },
+  "final_family_by_open_gate": {
+    "deposit": {
+      "": 2,
+      "COLUMN_ROLE": 33,
+      "CUTOFF": 2,
+      "ORIGINAL": 108
+    },
+    "forecast": {
+      "": 9,
+      "COLUMN_ROLE": 18,
+      "CUTOFF": 3,
+      "ORIGINAL": 10
+    },
+    "formula": {
+      "COLUMN_ROLE": 164,
+      "CUTOFF": 12,
+      "ORIGINAL": 322,
+      "SCOPE": 33
+    },
+    "geography": {
+      "": 6,
+      "CUTOFF": 12,
+      "ORIGINAL": 86
+    },
+    "issuer": {
+      "": 2,
+      "COLUMN_ROLE": 30,
+      "CUTOFF": 3,
+      "ORIGINAL": 39
+    },
+    "resource": {
+      "": 2,
+      "COLUMN_ROLE": 42,
+      "CUTOFF": 4,
+      "ORIGINAL": 44
+    },
+    "source": {
+      "": 16
+    },
+    "stage": {
+      "": 28,
+      "COLUMN_ROLE": 47,
+      "CUTOFF": 7,
+      "ORIGINAL": 96
+    }
+  },
+  "fixed_keys": 1180,
+  "historical_production_target_status": "BLOCKED",
+  "historical_results_pending": 175,
+  "historical_value_comparison": {
+    "after": {
+      "EMPTY": 1115,
+      "EVIDENCE_UPDATED": 543,
+      "NA": 0,
+      "REFERENCE_OR_FORMAT_DIFFERENCE": 20,
+      "VALUE_MATCH": 822
+    },
+    "before": {
+      "EMPTY": 1180,
+      "EVIDENCE_UPDATED": 504,
+      "NA": 0,
+      "REFERENCE_OR_FORMAT_DIFFERENCE": 11,
+      "VALUE_MATCH": 805
+    }
+  },
+  "independent_lane_keys_matching_exact_sources": 451,
+  "independent_lane_receipts": {
+    "census-independent-context-work-ledger-adapter-v1": {
+      "receipt_sha256": "f1f00b36dca0ae919effa4b62457f7eba94c73ba7637fb19586aa6303993e3d4",
+      "source_manifest_sha256": "f2026e2fca68695309b0fb3473e7320a625d0b13abeb574a4a7c1eb43d10ac2f"
+    },
+    "census-original-attribute-reread-v1": {
+      "receipt_sha256": "ffaba0e3a7fb4cfd9dc8d16ff5557b8d2c9d5cbb45d44180aa5d90f36a35f26b",
+      "source_manifest_sha256": "9768cbdb955e50bb344e819c7467ddb8a2c1bce062be58445d594ba75af56bba"
+    }
+  },
+  "initial_by_class": {
+    "1": 81,
+    "3b": 834,
+    "3c": 265
+  },
+  "initial_family_by_class": {
+    "deposit": {
+      "1": 5,
+      "3b": 135,
+      "3c": 5
+    },
+    "forecast": {
+      "1": 1,
+      "3b": 35,
+      "3c": 4
+    },
+    "formula": {
+      "1": 36,
+      "3b": 330,
+      "3c": 165
+    },
+    "geography": {
+      "1": 28,
+      "3b": 12,
+      "3c": 64
+    },
+    "issuer": {
+      "1": 1,
+      "3b": 69,
+      "3c": 4
+    },
+    "resource": {
+      "1": 8,
+      "3b": 69,
+      "3c": 15
+    },
+    "source": {
+      "1": 2,
+      "3b": 14
+    },
+    "stage": {
+      "3b": 170,
+      "3c": 8
+    }
+  },
+  "initial_prior_execution_status": {
+    "BLOCKED": 914,
+    "NOT_RUN": 266
+  },
+  "native_reread_coverage": {
+    "blank_pdf_pages": 12,
+    "exact_source_bytes_verified": 253,
+    "exact_sources_read": 252,
+    "keys_with_source_read": 1180,
+    "native_pages_read": 11124,
+    "native_resource_rows": 93,
+    "ocr_attempted_pages": 12,
+    "ocr_candidate_pages": 9,
+    "targeted_sources": 263
+  },
+  "outputs_sha256": {
+    "census_v2_reread_cohort.json": "197e44b0c29f8cd67da1b9e0e3ebcd8e60f862a0eabdc6dea0a8a25f84b880ff",
+    "census_v2_reread_dispositions.csv": "b320dfd628bfe458a5e1ba311941c34dbeacc1b677ccb3d60d7443b6ab3b2ea6",
+    "census_v2_reread_evidence.json.gz": "b99a71edbd78cf3316d8de9fd12a363f2ed05b0bc6ceb3e49da9c0ba7e512a1a",
+    "census_v2_reread_initial.csv": "e3a4d996caa90ea62507f65811b3986b1f33e7de70e5a1d5ec350bad94f3c4c4",
+    "census_v2_reread_residual.csv": "dcc4437732e1f7818bc57ae486ae4893a14d61226226f2a3696dbc4872bbe1c3",
+    "census_v2_reread_supplemental.csv": "b9349d33083fa01777944f4a695edd05d2449f6367773728973c6a236cb6689f"
+  },
+  "schema": "census-v2-reread-work-ledger-v1",
+  "status": "PASS",
+  "supplemental_changed_keys": 60,
+  "verified_builds": {
+    "baseline": {
+      "applicable_denominator": 4743,
+      "canonical_present": 1291,
+      "formal_science": 43,
+      "mcda_comparable_keys": 7,
+      "mcda_complete_r1_s1": 2,
+      "mcda_complete_six_domain": 0,
+      "not_applicable": 0,
+      "present_by_role": {
+        "DESCRIPTIVE": 93,
+        "EVIDENCE_REFERENCE": 269,
+        "FORMAL_DERIVED": 16,
+        "FORMAL_OBSERVATION": 27,
+        "REGISTRY_IDENTITY": 93,
+        "VERIFIED_METADATA": 793
+      },
+      "verified_descriptive": 170,
+      "website_overlay_cells": 32,
+      "website_present": 1323
+    },
+    "candidate": {
+      "applicable_denominator": 4743,
+      "canonical_present": 1351,
+      "formal_science": 46,
+      "mcda_comparable_keys": 8,
+      "mcda_complete_r1_s1": 2,
+      "mcda_complete_six_domain": 0,
+      "not_applicable": 0,
+      "present_by_role": {
+        "DESCRIPTIVE": 93,
+        "EVIDENCE_REFERENCE": 286,
+        "FORMAL_DERIVED": 16,
+        "FORMAL_OBSERVATION": 30,
+        "REGISTRY_IDENTITY": 93,
+        "VERIFIED_METADATA": 833
+      },
+      "verified_descriptive": 212,
+      "website_overlay_cells": 39,
+      "website_present": 1390
+    }
+  }
+}

@@ -20,10 +20,13 @@ from au_ree_v3.fresh_research import BUILD_SCHEMA
 from au_ree_v3.project_attributes import DATED_STUDY_POLICY_SHA, matches_public_attribute_role
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.research_artifacts import ARTIFACTS
-from au_ree_v3.resource_policy import CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND, RESOURCE_POLICY_V3_SHA256
+from au_ree_v3.resource_policy import (
+    CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND,
+    RESOURCE_POLICY_V3_SHA256,
+)
 from au_ree_v3.web_publication import (
-    CANDIDATE, WebPublicationError, _coverage_view, _evidence, _gis_view, _public_url, _public_value, _published_context,
-    _same_estimate_date,
+    CANDIDATE, WebPublicationError, _allowed_public_evidence, _check_source_attribution, _coverage_view, _evidence,
+    _gis_view, _public_url, _public_value, _published_context, _same_estimate_date,
     export_web, verify_web_release,
 )
 
@@ -83,6 +86,47 @@ def _rewrite_with_pin(directory, name, change):
 
 
 class WebPublicationTests(unittest.TestCase):
+    def test_resource_presence_retains_statement_publication_bound_without_an_estimate_date(self):
+        source = "1" * 64
+        date = "2025-01-22"
+        proof = {"source_sha256": source, "date": date, "rule": FIRST_PUBLIC_RESOURCE_RULE,
+                 "mode": FIRST_PUBLICATION_UPPER_BOUND, "physical_page": 1,
+                 "locator": "PDF page 1", "quote": "First Mineral Resource Estimate"}
+        statement = {"effective_date": None, "effective_date_upper_bound": date,
+                     "estimate_date_evidence": proof, "research_flags": [ESTIMATE_DATE_UPPER_BOUND]}
+        row = {"source_sha256": source, "reason": "VERIFIED_TREO_RESOURCE_STATEMENT",
+               "evidence_state": "DESCRIPTIVE_ONLY", "effective_date": "",
+               "metadata_evidence": json.dumps({"statement": statement})}
+        entry = _evidence(row)
+        _allowed_public_evidence(entry)
+        self.assertNotIn("effective_date", entry)
+        self.assertEqual(entry["metadata"]["estimate_date_evidence"], proof)
+        self.assertTrue(_same_estimate_date(entry, {"metadata": {"estimate_date_evidence": proof}}))
+        self.assertFalse(_same_estimate_date(entry, {"effective_date": date}))
+
+    def test_publisher_quote_survives_public_verification_only_for_bound_source_name(self):
+        source, capture, anchor_id = "1" * 64, "2" * 64, "3" * 64
+        quote = "Example Minerals Limited, quarterly activities report"
+        witness = {"source_sha": source, "role": "DOCUMENT_SOURCE_ATTRIBUTION", "quote": quote}
+        metadata = {"evidence_type": "PROJECT_SOURCE_DISPLAY", "source_capture_sha256": capture,
+                    "source_sha256": source, "source_attribution": witness}
+        row = {"reason": "VERIFIED_PROJECT_SOURCE", "value_origin": "SOURCE_EVIDENCE", "source_sha256": source,
+               "temporal_status": "ELIGIBLE", "physical_page": "1", "locator": "PDF page 1",
+               "anchor_id": anchor_id, "metadata_evidence": json.dumps(metadata)}
+        entry = _evidence(row)
+        self.assertEqual(entry["metadata"]["source_attribution_quote"], quote)
+        _allowed_public_evidence(entry)
+        column = {"column_id": "source_name"}
+        cell = {"state": "PRESENT", "origin": "SOURCE_EVIDENCE", "value": "Example Minerals Limited"}
+        _check_source_attribution(column, cell, entry)
+        with self.assertRaisesRegex(WebPublicationError, "eligible publisher witness"):
+            _check_source_attribution({"column_id": "source_url"}, cell, entry)
+        with self.assertRaisesRegex(WebPublicationError, "eligible publisher witness"):
+            _check_source_attribution(column, cell, {**entry, "source_sha256": "4" * 64})
+        unbound = {**metadata, "source_attribution": {**witness, "source_sha": "4" * 64},
+                   "source_attribution_quote": quote}
+        self.assertNotIn("source_attribution_quote", _evidence({**row, "metadata_evidence": json.dumps(unbound)})["metadata"])
+
     def test_alternative_cutoff_proof_retains_original_amount_and_edition(self):
         source = "a" * 64
         witness = {"source_sha256": source, "physical_page": 5, "locator": "PDF page 5, line 26",

@@ -436,7 +436,42 @@ def bind_index_scope(document, source_key, project, witness):
         _phrase(re.sub(r"\s+Project$", "", parent, flags=re.I)), normalized, re.I,
     ):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_INDEX_NARROW_SCOPE_PARENT_UNBOUND")
-    return bind_native_quote(document, source_key, witness["page"], quote, "INDEXED_PROJECT_NAME")
+    return bind_native_quote(document, source_key, witness["page"], quote, "INDEXED_PROJECT_NAME",
+                             context=witness.get("context_quote"))
+
+
+def discover_named_project_witnesses(document, source_key, project):
+    """Locate reviewable native Project mentions in one already scoped issuer edition."""
+    aliases = tuple((alias, re.compile(_phrase(alias), re.I))
+                    for alias in sorted(index_scope_aliases(project), key=lambda item: (-len(item), item))
+                    if len(alias) >= 4)
+    discovered = set()
+    for page, native in enumerate(document.pages, 1):
+        if not any(pattern.search(_plain(native)) for _, pattern in aliases):
+            continue
+        for block in document.blocks(page):
+            context = _plain(block.text)
+            for quote in re.split(r"(?<=[.!?])\s+(?=[A-Z])", context):
+                witness = _discovered_scope_witness(document, source_key, project, quote, context, page, aliases)
+                if witness and (page, witness["quote"]) not in discovered:
+                    discovered.add((page, witness["quote"]))
+                    yield witness
+
+
+def _discovered_scope_witness(document, source_key, project, quote, context, page, aliases):
+    if len(quote) > 600 or _OTHER_PROJECT.search(quote):
+        return None
+    scope = next((alias for alias, pattern in aliases if pattern.search(quote)), None)
+    if not scope:
+        return None
+    witness = {"page": page, "scope": scope, "quote": quote}
+    if quote != context and _plain(document.pages[page - 1]).count(quote) > 1:
+        witness["context_quote"] = context
+    try:
+        bind_index_scope(document, source_key, project, witness)
+    except DocumentError:
+        return None
+    return witness
 
 
 def _operator_actor(issuer):

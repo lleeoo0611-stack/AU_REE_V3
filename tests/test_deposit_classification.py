@@ -102,6 +102,19 @@ def historical_comparison(repository):
 
 
 class DepositClassificationTests(unittest.TestCase):
+    def test_supplemental_cases_preserve_fixed_deposit_authority(self):
+        config = json.loads(ROUTES.read_bytes())
+        pin = config["source_manifest_sha256"]
+        original = load_deposit_routes(json.dumps(config), pin)
+        new = {**config["cases"][0], "case_id": "additional-scoped-original"}
+        config["supplemental_cases"] = [new]
+        extra = load_deposit_routes(json.dumps(config), pin)
+        self.assertEqual(extra[:-1], original)
+        self.assertEqual(extra[-1][1]["case_id"], new["case_id"])
+        config["supplemental_cases"].append(config["cases"][0])
+        with self.assertRaisesRegex(ContractViolation, "repeat a bound case identity"):
+            load_deposit_routes(json.dumps(config), pin)
+
     def test_parameter_pins_and_fixed_original_diagnostic_scope(self):
         data = ROUTES.read_bytes()
         config = json.loads(data)

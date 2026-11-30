@@ -101,7 +101,7 @@ _METADATA_FIELDS = {
     "issuer_index_code", "issuer_index_document_key", "issuer_index_sha256", "issuer_index_url",
     "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
     "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
-    "applicability_index_record_sha256",
+    "applicability_index_record_sha256", "source_attribution_quote",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
@@ -258,7 +258,9 @@ def _evidence(row: dict) -> dict:
             raise WebPublicationError("Evidence physical page must be positive")
         evidence["physical_page"] = page
     metadata = _json_field(row, "metadata_evidence")
-    if isinstance(metadata, dict) and (public := _public_metadata(metadata, row.get("source_sha256"))):
+    if isinstance(metadata, dict) and (public := _public_metadata(
+        metadata, row.get("source_sha256"), resource_presence=row.get("reason") == "VERIFIED_TREO_RESOURCE_STATEMENT",
+    )):
         evidence["metadata"] = public
     if origin in GOVERNMENT_COORDINATE_ORIGINS and isinstance(metadata, dict):
         evidence["crs"] = metadata["crs"]
@@ -417,12 +419,24 @@ def _public_tenement_evidence(metadata):
     return entries
 
 
-def _public_metadata(metadata, source):
+def _public_metadata(metadata, source, *, verify_projection=False, resource_presence=False):
     selected = _scalar_fields(metadata, _METADATA_FIELDS)
+    if not verify_projection:
+        selected.pop("source_attribution_quote", None)
+    attribution = metadata.get("source_attribution")
+    if (isinstance(attribution, dict) and attribution.get("source_sha") == source and _sha(source)
+            and attribution.get("role") == "DOCUMENT_SOURCE_ATTRIBUTION" and attribution.get("quote")
+            and _safe_text(attribution["quote"])):
+        selected["source_attribution_quote"] = attribution["quote"]
     if metadata.get("evidence_type") == TENEMENT_POINT_ROLE:
         selected["tenements"] = _public_tenement_evidence(metadata)
     if metadata.get("r1_resource_selection_policy_sha256") == RESOURCE_POLICY_V3_SHA256:
         selected.update(_method_context(metadata, source))
+    elif resource_presence:
+        statement = metadata if verify_projection else metadata.get("statement", {})
+        witness = _estimate_date_witness(statement, source, r1_research_flags(statement))
+        if witness:
+            selected.update(witness, research_flags=[ESTIMATE_DATE_UPPER_BOUND])
     if metadata.get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16" and metadata.get("anchor"):
         selected.update({
             "applicability_route": metadata["route"], "applicability_quote": metadata["anchor"]["quote"],
@@ -998,7 +1012,10 @@ def _allowed_public_evidence(row):
     if (
         scalars != set(filtered) or not _safe_text(row.get("reason")) or not _safe_text(row.get("evidence_state"))
         or ("physical_page" in row and (type(row["physical_page"]) is not int or row["physical_page"] < 1))
-        or ("metadata" in row and row["metadata"] != _public_metadata(row["metadata"], row.get("source_sha256")))
+        or ("metadata" in row and row["metadata"] != _public_metadata(
+            row["metadata"], row.get("source_sha256"), verify_projection=True,
+            resource_presence=row["reason"] == "VERIFIED_TREO_RESOURCE_STATEMENT",
+        ))
         or (row.get("effective_date") and (row.get("metadata") or {}).get("effective_date_upper_bound"))
         or any(key in row and row[key] != _id_list(row[key]) for key in ("input_observation_ids", "temporal_evidence_ids"))
     ):
@@ -1130,6 +1147,7 @@ def _check_public_census_cell(column, cell, project_id, row, evidence, used, man
     if cell["precision"] is not None and _precision({"precision": cell["precision"]}) != cell["precision"]:
         raise WebPublicationError("Invalid public Census precision")
     _allowed_public_evidence(entry)
+    _check_source_attribution(column, cell, entry)
     if state == "PRESENT" and entry["evidence_state"] == "VALIDATED_DESCRIPTIVE":
         _check_descriptive_census_evidence(column, cell, entry, manifest)
     if (entry.get("metadata") or {}).get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16":
@@ -1137,6 +1155,20 @@ def _check_public_census_cell(column, cell, project_id, row, evidence, used, man
             raise WebPublicationError("Scientific applicability evidence is outside a NOT_APPLICABLE Census cell")
         _check_applicability_evidence(column, entry, manifest)
     return entry
+
+
+def _check_source_attribution(column, cell, entry):
+    metadata = entry.get("metadata", {})
+    quote = metadata.get("source_attribution_quote")
+    if quote is not None and (
+        column.get("column_id") != "source_name" or cell["origin"] != "SOURCE_EVIDENCE"
+        or cell["state"] != "PRESENT" or not _safe_text(quote) or cell["value"] not in quote
+        or metadata.get("evidence_type") != "PROJECT_SOURCE_DISPLAY"
+        or not _sha(entry.get("source_sha256")) or metadata.get("source_sha256") != entry["source_sha256"]
+        or not _sha(metadata.get("source_capture_sha256")) or not _sha(entry.get("anchor_id"))
+        or entry.get("temporal_status") != "ELIGIBLE" or not entry.get("physical_page") or not entry.get("locator")
+    ):
+        raise WebPublicationError("Source attribution lacks an eligible publisher witness")
 
 
 def _check_census_composition(census, evidence, valid_ids, derived, used, direct):

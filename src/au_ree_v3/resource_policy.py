@@ -19,6 +19,13 @@ CERIUM_SPECIES_CONVERTED = "SPECIES_CONVERTED_CE2O3_TO_CEO2"
 FIRST_PUBLIC_RESOURCE_RULE = "first-public-resource-statement-v1"
 FIRST_PUBLICATION_UPPER_BOUND = "FIRST_PUBLICATION_UPPER_BOUND"
 NON_TREO_CUTOFF_ANALYTES = frozenset(("MREO", "NdPr", "Nb2O5", "P2O5", "THM", "TREO+Y2O3"))
+LINKED_RESOURCE_RULE = "reviewed-native-linked-resource-v1"
+CITED_CUTOFF_TABLE_RULE = "reviewed-cited-cutoff-tables-v1"
+_LINKED_CUTOFF_WITNESSES = {
+    LINKED_RESOURCE_RULE: ("cutoff", "summary_cutoff", "cutoff_value"),
+    CITED_CUTOFF_TABLE_RULE: ("citation", "grade_cutoff", "inventory_cutoff"),
+}
+LINKED_RESOURCE_RULES = frozenset(_LINKED_CUTOFF_WITNESSES)
 RESOURCE_POLICY_SHA256 = digest({
     "version": VERSION,
     "additional_jorc_category": INFERRED_ONLY,
@@ -78,3 +85,10 @@ def resource_flags(category, cutoff_analyte):
         "resource_confidence": category,
         "cutoff_basis": TREO_EXCL_CEO2 if cutoff_analyte == CERIUM_EXCLUDED_ANALYTE else cutoff_analyte,
     }
+
+
+def linked_report_cutoff_evidence(proof):
+    """Publish original threshold witnesses according to the bound statement rule."""
+    roles = _LINKED_CUTOFF_WITNESSES[proof["rule"]]
+    return {**proof["cutoff"], "source_sha256": proof["source_sha256"],
+            "witnesses": [proof["witnesses"][role] for role in roles]}

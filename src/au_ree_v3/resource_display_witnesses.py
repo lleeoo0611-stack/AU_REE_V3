@@ -5,7 +5,7 @@ from math import isfinite
 import re
 
 from .observations import NUMBER, digest, exact_value
-from .resource_statement_text import original_resource_quote, registered_resource_scope
+from .resource_statement_text import original_resource_quote, registered_resource_scope, reported_cutoff_matches
 from .table_geometry import mupdf_words, word_center_within
 
 RULE = "positioned-resource-display-witness-v1"
@@ -20,6 +20,7 @@ _STATEMENT = re.compile(
 # These are literal source layouts, independently checked against the page.
 _ROLES = {
     ("tonnes", "million"): ("ore_mt", "Mt", None),
+    ("tonnes", "(mt)"): ("ore_mt", "Mt", None),
     ("material", "mt"): ("ore_mt", "Mt", None),
     ("treo", "grade (ppm)"): ("grade", "ppm", "TREO"),
     ("treo", "contained tonnes"): ("contained_treo_kt", "t", "TREO"),
@@ -154,6 +155,10 @@ def positioned_resource_records(cases, *, editions, projects, content, cache):
                         "reported_header_locator": anchors["header_anchor"]["locator"],
                         "reported_unit_locator": anchors["unit_anchor"]["locator"],
                     }
+                    if cutoff := case.get("named_table_cutoff"):
+                        if not reported_cutoff_matches(cutoff, (scope["text"],)):
+                            raise ValueError("Reviewed cutoff differs from the named original table")
+                        context.update(reported_cutoff=cutoff["reported"], reported_cutoff_locator=scope["locator"])
                     if statement is not None:
                         context.update(reported_cutoff=f"{statement['cutoff']} ppm TREO",
                                        reported_cutoff_locator=scope["locator"],

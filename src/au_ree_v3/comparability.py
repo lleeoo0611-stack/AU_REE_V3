@@ -14,7 +14,7 @@ from .observations import CATEGORY, OXIDE_VARIABLES
 from .research_inputs import ResearchInput
 from .resource_policy import (
     CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256,
-    resource_flags, resource_method_context, supports_inferred_resource,
+    linked_report_cutoff_evidence, resource_flags, resource_method_context, supports_inferred_resource,
 )
 
 if TYPE_CHECKING:
@@ -285,10 +285,7 @@ def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False,
         context.update(resource_flags(contained.raw.category, context["cutoff_analyte"]))
         linked = payload.get("native_table_binding", {}).get("linked_statement")
         if linked:
-            context["reported_cutoff_evidence"] = {
-                **linked["cutoff"], "source_sha256": linked["source_sha256"],
-                "witnesses": [linked["witnesses"][role] for role in ("cutoff", "summary_cutoff", "cutoff_value")],
-            }
+            context["reported_cutoff_evidence"] = linked_report_cutoff_evidence(linked)
         elif context["cutoff_analyte"] == CERIUM_EXCLUDED_ANALYTE:
             context["resource_scope_filters"] = [
                 reference for reference in payload["statement_context"]

@@ -4,6 +4,7 @@ from calendar import monthrange
 from datetime import date, datetime, timedelta
 from hashlib import sha256
 from html import unescape
+from html.parser import HTMLParser
 import json
 import re
 
@@ -12,6 +13,7 @@ from .contracts.temporal import TemporalEvidence
 
 PUBLICATION_SCHEMA = "asx-publisher-edition-record-v1"
 INDEX_ROOT = "https://asx.api.markitdigital.com/asx-research/1.0"
+ARCHIVE_ROOT = "https://www.asx.com.au/asx/v2/statistics/announcements.do"
 _CODE = re.compile(r"[A-Z0-9]{3,6}")
 _DOCUMENT = re.compile(r"[0-9]+-[0-9]+-[A-Za-z0-9]+")
 _DATED_OFFICIAL_PDF = re.compile(r"https://announcements\.asx\.com\.au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+\.pdf")
@@ -31,6 +33,83 @@ def index_url(code):
 
 def is_index_url(url):
     return bool(re.fullmatch(rf"{re.escape(INDEX_ROOT)}/companies/{_CODE.pattern}/announcements\?count=200", url))
+
+
+def archive_index_url(code, year):
+    if not isinstance(code, str) or not _CODE.fullmatch(code) or type(year) is not int or not 2000 <= year <= 9999:
+        raise ValueError("Invalid registered ASX code or archive calendar year")
+    return f"{ARCHIVE_ROOT}?by=asxCode&asxCode={code}&timeframe=Y&year={year}"
+
+
+def is_dated_asx_pdf(url):
+    return bool(_DATED_OFFICIAL_PDF.fullmatch(url))
+
+
+class _ArchiveIndex(HTMLParser):
+    """Read headlines and immutable announcement IDs from the public archive table."""
+
+    def __init__(self):
+        super().__init__()
+        self.captions = []
+        self.period = []
+        self.row = None
+        self.field = None
+        self.table = False
+        self.records = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "span" and attributes.get("class") == "searchperiod":
+            self.field = self.period
+        elif tag == "table" and attributes.get("summary") == "Most recent company announcements":
+            self.table = True
+        elif self.table and tag == "caption":
+            self.field = self.captions
+        elif self.table and tag == "tr":
+            self.row = {"date": [], "headline": [], "cells": 0}
+        elif tag == "td" and self.row is not None:
+            self.row["cells"] += 1
+            if self.row["cells"] == 1:
+                self.field = self.row["date"]
+        elif tag == "a" and self.row is not None:
+            link = re.fullmatch(r"/asx/v2/statistics/displayAnnouncement\.do\?display=pdf&idsId=(\d{8})",
+                                attributes.get("href", ""))
+            if link:
+                self.row["key"] = link[1]
+                self.field = self.row["headline"]
+
+    def handle_data(self, data):
+        if self.field is not None:
+            self.field.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in {"a", "td", "caption"} or tag == "span" and self.field is self.period:
+            self.field = None
+        if tag == "tr" and self.row is not None:
+            if "key" in self.row:
+                self.records.append(self.row)
+            self.row = None
+        if tag == "table":
+            self.table = False
+
+
+def parse_archive_index(raw, code, year):
+    """Verify the advertised year and issuer, preserving only actual listed rows."""
+    parser = _ArchiveIndex()
+    parser.feed(raw.decode("utf-8"))
+    if (" ".join(" ".join(parser.captions).split()) != f"Announcements released as {code}"
+            or " ".join(" ".join(parser.period).split()) != f"Released between 01/01/{year} and 31/12/{year}"):
+        raise ValueError("Official historical index does not attest the requested company and year")
+    records = {}
+    for row in parser.records:
+        date_text = " ".join(row["date"]).strip().split(maxsplit=1)[0]
+        published = datetime.strptime(date_text, "%d/%m/%Y").date()
+        headline = " ".join(" ".join(row["headline"]).split())
+        headline = re.sub(r"\s+\d+\s+pages?.*$", "", headline, flags=re.I)
+        if published.year != year or row["key"] in records or not headline:
+            raise ValueError("Official historical index lacks a unique in-year announcement")
+        records[row["key"]] = {"document_id": row["key"], "archive_day": published.isoformat(), "headline": headline}
+    return sorted(records.values(), key=lambda row: (row["archive_day"], row["document_id"]), reverse=True)
 
 
 def file_url(document_key):

@@ -281,8 +281,10 @@ def _verdict(assertion, temporal, native_role_reason, policy_sha=POLICY_SHA):
 
 def _deposit_claim(binding, edition, document, proofs, cutoff):
     key, page = edition["source_key"], binding["page"]
-    statement = bind_native_quote(document, key, page, binding["quote"], "DEPOSIT_TYPE_CLAIM")
-    scope = bind_native_quote(document, key, page, binding["scope_quote"], "DEPOSIT_PROJECT_SCOPE")
+    statement = bind_native_quote(document, key, page, binding["quote"], "DEPOSIT_TYPE_CLAIM",
+                                  context=binding.get("quote_context"))
+    scope = bind_native_quote(document, key, page, binding["scope_quote"], "DEPOSIT_PROJECT_SCOPE",
+                              context=binding.get("scope_context"))
     if not (statement.text_span["start"] <= scope.text_span["start"]
             < scope.text_span["end"] <= statement.text_span["end"]):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "DEPOSIT_SCOPE_NOT_IN_TYPE_QUOTE")

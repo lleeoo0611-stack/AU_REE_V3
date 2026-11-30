@@ -12,8 +12,11 @@ import unittest
 from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
-from au_ree_v3.forecast import review_production_forecasts
-from au_ree_v3.official_geography import _point_index, review_official_point_candidates
+from au_ree_v3.census_metadata import prepare_census_metadata
+from au_ree_v3.forecast import forecast_display_facts, review_production_forecasts
+from au_ree_v3.official_geography import (_point_index, government_point_cells, review_government_dataset_points,
+                                         review_official_point_candidates)
+from au_ree_v3.registry import load_registry
 from au_ree_v3.sources import ContentStore, IntegrityError, validate_edition_proofs
 
 
@@ -21,6 +24,87 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ROOT / "config/research_profiles"
 ORACLE = ROOT / "tests/fixtures/production_forecast_context_oracle_v1.json"
 GOVERNMENT_FIXTURE = ROOT / "tests/fixtures/government_point_expansion_v1.zip"
+
+
+@unittest.skipUnless(all(os.environ.get(key) for key in ("AU_REE_R78_OTHER_MANIFEST", "AU_REE_R78_OTHER_CAS")),
+                     "exact Census original context source attachments required")
+class ExactCensusSourceContextTest(unittest.TestCase):
+    def test_attribution_keeps_capture_locator_and_annual_material_isolation(self):
+        manifest_path, assets = map(Path, (os.environ["AU_REE_R78_OTHER_MANIFEST"], os.environ["AU_REE_R78_OTHER_CAS"]))
+        manifest_bytes = manifest_path.read_bytes()
+        manifest = json.loads(manifest_bytes)
+        receipt = {"verified_capture_sha256": [row["receipt_sha256"] for row in manifest["editions"]]}
+        base = PROFILES / "au_ree_2026-11-28.json"
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / "profile.json"
+            definition = json.loads(base.read_bytes())
+            for pin in definition["inputs"].values():
+                shutil.copyfile(PROFILES / pin["path"], Path(folder) / pin["path"])
+            names = PROFILES / "census_source_attributions_v1.json"
+            shutil.copyfile(names, Path(folder) / names.name)
+            definition["inputs"]["census_source_attributions"] = {
+                "path": names.name, "sha256": sha256(names.read_bytes()).hexdigest(),
+            }
+            profile.write_text(json.dumps(definition), encoding="utf-8")
+            arguments = {"source_manifest_sha256": sha256(manifest_bytes).hexdigest(), "attribute_assets": assets}
+            legacy = prepare_census_metadata(base, manifest, receipt, **arguments)
+            augmented = prepare_census_metadata(profile, manifest, receipt, **arguments)
+            source_heading, = (row["display_name"] for row in legacy.policy.rows if row["column_id"] == "source_name")
+            names = {key: evidence for key, evidence in augmented.cells.items()
+                     if key[1] == source_heading and key not in legacy.cells}
+            self.assertEqual(len(names), 16)
+            self.assertEqual({key: value for key, value in augmented.cells.items() if key not in names}, legacy.cells)
+            for row in names.values():
+                anchor = json.loads(row["metadata_evidence"])["source_attribution"]
+                self.assertEqual((row["source_sha256"], row["physical_page"]), (anchor["source_sha"], anchor["page"]))
+                self.assertEqual((row["anchor_id"], anchor["role"]), (anchor["anchor_id"], "DOCUMENT_SOURCE_ATTRIBUTION"))
+                self.assertIn(row["value"], anchor["quote"])
+
+            forecasts = json.loads((PROFILES / "production_forecast_bindings_v7.json").read_bytes())
+            forecasts["source_manifest_sha256"] = arguments["source_manifest_sha256"]
+            forecast_path = Path(folder) / "forecasts.json"
+            forecast_path.write_text(json.dumps(forecasts), encoding="utf-8")
+            facts = forecast_display_facts(base, manifest_path, assets, forecast_path,
+                                           oracle_path=ROOT / "tests/fixtures/production_forecast_context_oracle_v4.json")
+            rates = {fact.value: fact for fact in facts if fact.field_id == "forecast_annual_rate_as_reported"}
+            self.assertEqual((len(facts), len(rates)), (51, 17))
+            self.assertEqual(rates["4 ktpa"].context["material_basis"], "RARE_EARTH_CONCENTRATE")
+            self.assertEqual(rates["990 t pa"].context["chemical_basis"], "NDPR_AS_REPORTED")
+            self.assertEqual(rates["3,041 tpa"].context["chemical_basis"], "UNKNOWN_CONTEXT")
+            self.assertEqual(rates["8,524 tpa"].context["chemical_basis"], "TREO")
+            self.assertEqual((rates["3,645 tpa"].context["material_basis"], rates["3,645 tpa"].context["chemical_basis"]),
+                             ("MREC", "TREO"))
+            self.assertEqual(rates["about 7,100 tonnes per annum"].context["material_basis"],
+                             "RARE_EARTH_ELEMENT_CONCENTRATE")
+
+    @unittest.skipUnless(all(os.environ.get(key) for key in (
+        "AU_REE_R78_OTHER_GEO_MANIFEST", "AU_REE_R78_OTHER_GEO_CAS",
+    )), "exact Department of Mines and issuer title attachments required")
+    def test_government_title_group_projection_preserves_existing_coordinates(self):
+        originals = ("AU_REE_R78_OTHER_MANIFEST", "AU_REE_R78_OTHER_CAS", "government_point_dataset_bindings_v2.json")
+        expanded = ("AU_REE_R78_OTHER_GEO_MANIFEST", "AU_REE_R78_OTHER_GEO_CAS", "government_point_dataset_bindings_v3.json")
+        registry = load_registry(PROFILES / "project_registry_2026-11-28.json")
+        projections = []
+        for manifest_key, cas_key, bindings in (originals, expanded):
+            source = Path(os.environ[manifest_key]).read_bytes()
+            geography = review_government_dataset_points(
+                PROFILES / bindings, json.loads(source), sha256(source).hexdigest(),
+                Path(os.environ[cas_key]), registry, "0" * 64,
+            )
+            projections.append(government_point_cells(geography))
+        before, after = projections
+        expected = {
+            "AU-3eaa906d8230334ef698": ("-30.720061", "118.055329"),
+            "AU-e50ba6a268ea89226495": ("-26.780201", "122.179158"),
+            "AU-e6d859a831ed5954b440": ("-31.952753", "122.277355"),
+        }
+        self.assertEqual((len(before), len(after)), (24, 30))
+        self.assertEqual({key: after[key] for key in before}, before)
+        for project, pair in expected.items():
+            for column, value in zip(("latitude", "longitude"), pair, strict=True):
+                row = after[project, column]
+                self.assertEqual((row["value"], row["value_origin"], row["comparable"]),
+                                 (value, "REPRESENTATIVE_POINT_TENEMENT", "NO"))
 
 
 class NativePointSchemaTest(unittest.TestCase):
