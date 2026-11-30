@@ -3,7 +3,8 @@
 import json
 import unittest
 
-from au_ree_v3.contracts.round_summary import R83_SUMMARY, round_summary_violations, validate_round_summary
+from au_ree_v3.blocker_forecast import census_v1_freeze_ready
+from au_ree_v3.contracts.round_summary import R83_SUMMARY, R84A_SUMMARY, round_summary_violations, validate_round_summary
 
 
 def round_summary():
@@ -77,3 +78,85 @@ class RoundSummaryTests(unittest.TestCase):
         current = {**adoption, "docs/research/round_summary_r84.json": b'{"schema":0,"schema":1}'}
         result = round_summary_violations(adoption, current)
         self.assertIn("duplicate keys", result["docs/research/round_summary_r84.json"][0])
+
+
+class GovernedPhaseTimingTests(unittest.TestCase):
+    @staticmethod
+    def governed_base():
+        return {"docs/development/au_ree_development_governance_v3.4.txt": b"adopted"}
+
+    @staticmethod
+    def timed_summary():
+        summary = round_summary()
+        summary["phase_timing"] = {"fetch": 0, "parse": 18.5, "development": 132,
+                                   "quick": 27, "full": 540, "reporting": 40}
+        summary["decisions"] = {"C-8": {"in_scope": 2, "passed": 1}}
+        return summary
+
+    def test_v34_adoption_requires_its_timed_summary(self):
+        adoption = self.governed_base()
+        self.assertIn(R84A_SUMMARY, round_summary_violations({}, adoption))
+        adoption[R84A_SUMMARY] = json.dumps(round_summary()).encode()
+        self.assertIn("phase_timing", round_summary_violations({}, adoption)[R84A_SUMMARY][0])
+        adoption[R84A_SUMMARY] = json.dumps(self.timed_summary()).encode()
+        self.assertEqual(round_summary_violations({}, adoption), {})
+
+    def test_suffixed_diagnostic_summary_validates_its_own_phases(self):
+        base = self.governed_base()
+        summary_path = "docs/research/round_summary_r84b.json"
+        summary = round_summary()
+        summary["phase_timing"] = {"parse": 16, "comparison": 2.5, "reporting": 13}
+        self.assertEqual(validate_round_summary(summary), [])
+        candidate = {**base, summary_path: json.dumps(summary).encode()}
+        self.assertEqual(round_summary_violations(base, candidate), {})
+        candidate[summary_path] = json.dumps(self.timed_summary()).encode()
+        self.assertIn("phase_timing", round_summary_violations(base, candidate)[summary_path][0])
+
+    def test_phase_timing_rejects_missing_negative_boolean_and_nonfinite_values(self):
+        for bad_value in (None, -0.1, True, float("inf"), float("nan")):
+            with self.subTest(value=bad_value):
+                summary = self.timed_summary()
+                summary["phase_timing"]["full"] = bad_value
+                self.assertTrue(any(error.startswith("phase_timing") for error in validate_round_summary(summary)))
+        summary = self.timed_summary()
+        del summary["phase_timing"]["full"]
+        self.assertTrue(any(error.startswith("phase_timing") for error in validate_round_summary(summary)))
+
+    @staticmethod
+    def forecast(*categories):
+        return {"schema": "census-blocker-forecast-v1", "release_id": "b" * 64,
+                "blocked_cells": len(categories), "blocking_reasons": [
+                    {"category": category, "blocking_reason": f"reason_{index}", "cells": 1}
+                    for index, category in enumerate(categories)]}
+
+    def test_stop_depends_only_on_complete_remaining_blocker_categories(self):
+        self.assertTrue(census_v1_freeze_ready(self.forecast()))
+        self.assertTrue(census_v1_freeze_ready(self.forecast("DATA_GAP", "ACCESS_BLOCK")))
+        self.assertFalse(census_v1_freeze_ready(self.forecast("DATA_GAP", "RULE_LIMIT")))
+        self.assertFalse(census_v1_freeze_ready(self.forecast("ACCESS_BLOCK", "ENGINEERING")))
+        forecast = self.forecast("DATA_GAP", "ACCESS_BLOCK")
+        forecast["blocking_reasons"].pop()
+        with self.assertRaisesRegex(ValueError, "every remaining cell"):
+            census_v1_freeze_ready(forecast)
+
+    def test_v34_report_matches_its_exact_forecast_and_release(self):
+        base = self.governed_base()
+        forecast_path = "docs/research/blocker_forecast_r85a.json"
+        summary_path = "docs/research/round_summary_r85a.json"
+        forecast = self.forecast("DATA_GAP", "ACCESS_BLOCK")
+        summary = self.timed_summary()
+        candidate = {**base, forecast_path: json.dumps(forecast).encode()}
+        self.assertIn(summary_path, round_summary_violations(base, candidate))
+        summary["census_v1_freeze_ready"] = False
+        candidate[summary_path] = json.dumps(summary).encode()
+        self.assertIn("census_v1_freeze_ready", round_summary_violations(base, candidate)[summary_path][0])
+        summary["census_v1_freeze_ready"] = True
+        candidate[summary_path] = json.dumps(summary).encode()
+        self.assertEqual(round_summary_violations(base, candidate), {})
+        observed = dict(candidate)
+        summary["census_v1_freeze_ready"] = False
+        candidate[summary_path] = json.dumps(summary).encode()
+        self.assertIn("census_v1_freeze_ready", round_summary_violations(observed, candidate)[summary_path][0])
+        forecast["release_id"] = "c" * 64
+        candidate[forecast_path] = json.dumps(forecast).encode()
+        self.assertIn("candidate recorded", round_summary_violations(base, candidate)[summary_path][0])

@@ -494,7 +494,7 @@ function updateDecision() {
     }
     return [name(id), ...new Set(notes)].join(" · ");
   };
-  renderDecision(byId("panel-detail"), panel, comparison ? reviewedName : name, t);
+  renderDecision(byId("panel-detail"), panel, comparison ? reviewedName : name, t, mcda.r1_comparison_annex);
 }
 
 function renderVersion() {
@@ -511,8 +511,10 @@ function renderVersion() {
   const r1Policy = byId("r1-policy");
   const comparison = current.data.mcda.r1_policy_comparison;
   byId("r1-comparison").hidden = !comparison;
-  const variants = r1ComparisonKeys(current.data.mcda.policy_version);
-  options(r1Policy, variants.filter(id => comparison?.[id]).map(id => [id, t("r1_" + id)]),
+  const variants = r1ComparisonKeys(current.data.mcda.policy_version, current.data.mcda.r1_comparison_annex);
+  options(r1Policy, variants.filter(id => comparison?.[id]).map(id => [
+    id, t(current.data.mcda.r1_comparison_annex && id === "all_eligible" ? "r1_include" : "r1_" + id),
+  ]),
     r1Policy.value || "all_eligible");
   options(panel, available.map(item => [item.id, panelLabels[item.id]?.[current.language === "en" ? 1 : 0] ?? item.id]),
     panel.value || available.find(item => item.status === "PASS")?.id);

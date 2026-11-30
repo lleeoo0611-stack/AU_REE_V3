@@ -1,9 +1,10 @@
 """Find native resource table rows before any Project or science admission."""
 
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 import re
 
 from .documents import DocumentError, PDFDocument
+from .pdf_parse_cache import parser_source_fingerprint
 from .resource_table_binding import (
     CellBinding, Span, bind_page_row, candidate_caption_type, candidate_numeric_spans, classify_source_row,
     column_spans_overlap, find_first_table_row, find_table_header, is_numbered_table_caption,
@@ -281,6 +282,26 @@ def _trailing(local, page, caption_line, start):
 def discover_page_rows(document: PDFDocument, *, page: int) -> tuple[NativeResourceRow, ...]:
     """Discover unambiguous candidate rows, retaining their original page and line."""
     local = tuple(document.locate(page).text.splitlines())
+    if document.parse_cache is None:
+        return _discover_rows(local, document, page)
+    parser = parser_source_fingerprint(
+        "native_table_discovery.py", "resource_table_binding.py", "resource_table_layout.py", "normalization.py",
+    )
+    return document.cached_view(
+        DISCOVERY_RULE, {"page": page, "layout_fingerprint": parser},
+        lambda: _discover_rows(local, document, page),
+        lambda rows: [asdict(row) for row in rows], _restored_rows,
+    )
+
+
+def _restored_rows(payload):
+    return tuple(NativeResourceRow(
+        **{**row, "cells": tuple(CellBinding.from_cache_payload(cell) for cell in row["cells"]),
+           "context_anchors": tuple(Span(**span) for span in row["context_anchors"])},
+    ) for row in payload)
+
+
+def _discover_rows(local, document, page):
     captions = [(line, is_numbered_table_caption(raw)) for line, raw in enumerate(local, start=1)
                 if is_numbered_table_caption(raw) or _short_caption(raw)]
     hits: dict[int, list[NativeResourceRow]] = {}

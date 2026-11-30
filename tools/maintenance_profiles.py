@@ -12,7 +12,9 @@ import re
 PROFILE_ROOT = "config/research_profiles/"
 RETIRED_ROOT = PROFILE_ROOT + "_retired/"
 RETIREMENT_INDEX = RETIRED_ROOT + "README.md"
-EXECUTABLE_ROOTS = ("src/", "tools/", "tests/", ".github/workflows/", "web/")
+EXECUTABLE_ROOTS = ("src/", "tools/", "tests/", ".github/workflows/", "web/", "config/research_policies/")
+CURRENT_ENTRY_POINT = "docs/development/CURRENT.md"
+FROZEN_PROFILE_INPUTS = "docs/research/census_frozen_profile_input_manifest_v1.json"
 REFERENCE_SUFFIXES = {".py", ".sh", ".yml", ".yaml", ".js", ".mjs", ".ts", ".toml", ".json"}
 GIT_OBJECT_ID = re.compile(r"[a-f0-9]{40}")
 SHA256 = re.compile(r"[a-f0-9]{64}")
@@ -90,25 +92,31 @@ def active_profiles(files):
             if path.startswith(PROFILE_ROOT) and not path.startswith(RETIRED_ROOT)}
 
 
-def profile_reachability(files, active, retired):
+def profile_reachability(files, base, active, retired):
     labels = defaultdict(set)
     by_digest = defaultdict(set)
     for label, raw in {**active, **retired}.items():
         labels[PurePosixPath(label).name].add(label)
         by_digest[sha256(raw).hexdigest()].add(label)
     pattern = reference_pattern(labels)
-    found = defaultdict(set)
+    found, frozen = defaultdict(set), defaultdict(set)
     for path, raw in files.items():
-        if path.startswith(EXECUTABLE_ROOTS) and PurePosixPath(path).suffix in REFERENCE_SUFFIXES:
+        if path == CURRENT_ENTRY_POINT or (path.startswith(EXECUTABLE_ROOTS) and PurePosixPath(path).suffix in REFERENCE_SUFFIXES):
             for match in executable_references(path, raw, pattern):
                 for label in labels[match]:
                     found[label].add(path)
-        for name, digest in manifest_references(research_manifest(path, raw)):
+        manifest = research_manifest(path, raw)
+        for name, digest in manifest_references(manifest):
             matches = by_digest[digest]
             if name:
                 matches = matches & {name}
             if len(matches) == 1:
-                found[next(iter(matches))].add(path)
+                label = next(iter(matches))
+                found[label].add(path)
+                # Historical input trees are still verified by historical_input_violations.
+                if (path == FROZEN_PROFILE_INPUTS and raw == base.get(path)
+                        and manifest["schema"] == "research-version-input-manifest-v1"):
+                    frozen[label].add(path)
     pending = deque(sorted(found))
     while pending:
         owner = pending.popleft()
@@ -119,7 +127,7 @@ def profile_reachability(files, active, retired):
                 if label not in found:
                     pending.append(label)
                 found[label].add(PROFILE_ROOT + owner)
-    return found
+    return found, frozen
 
 
 def active_successor(old, entries, active):
@@ -155,9 +163,10 @@ def profile_inventory(files, base):
     active = active_profiles(files)
     retired = {path.removeprefix(RETIRED_ROOT): raw for path, raw in files.items()
                if path.startswith(RETIRED_ROOT) and path != RETIREMENT_INDEX}
-    found = profile_reachability(files, active, retired)
+    found, frozen = profile_reachability(files, base, active, retired)
     return {"active_count": len(active), "referenced_count": len(active.keys() & found.keys()),
             "references": {label: sorted(found[label]) for label in sorted(found)},
             "unreferenced": sorted(active.keys() - found.keys()), "retired_count": len(retired),
-            "retired_still_referenced": sorted(retired.keys() & found.keys()),
+            "retired_still_referenced": sorted(label for label in retired if found.get(label, set()) - frozen.get(label, set())),
+            "retired_frozen_references": {label: sorted(frozen[label]) for label in sorted(retired.keys() & frozen.keys())},
             "retirement_violations": retirement_violations(files, base, retired, active)}

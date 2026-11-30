@@ -212,12 +212,15 @@ def criterion_exclusion_flags(code, row, holds, policy_version):
     return []
 
 
-def _comparison_rows(rows, holds, policy_version):
+def _comparison_rows(rows, holds, policy_version, *, evidence_flags=None):
     filtered, excluded = {}, {}
     for project, criteria in rows.items():
         project_rows, reasons = {}, {}
         for code, row in criteria.items():
             flags = criterion_exclusion_flags(code, row, holds, policy_version)
+            if evidence_flags and row["state"] == "COMPARABLE":
+                markers = evidence_flags(row)
+                flags = [flag for flag in holds if flag in flags or flag in markers]
             if flags:
                 reasons[code] = flags
                 row = {**row, "state": "UNKNOWN", "reason": code + "_SENSITIVITY_EXCLUDED_" + "_AND_".join(flags)}
@@ -228,12 +231,14 @@ def _comparison_rows(rows, holds, policy_version):
     return filtered, excluded
 
 
-def r1_policy_comparison(rows, policy):
-    """Re-run complete-case MCDA for the pinned eligibility cohorts."""
+def r1_policy_comparison(rows, policy, *, variants=None, evidence_flags=None):
+    """Re-run complete-case MCDA for chosen cohorts without changing selection or scoring."""
+    if variants is None:
+        variants = policy.get("r1_admission", {}).get("comparison_variants", {})
     comparison = {}
-    for name, holds in policy.get("r1_admission", {}).get("comparison_variants", {}).items():
+    for name, holds in variants.items():
         version = policy["policy_version"]
-        filtered, excluded = _comparison_rows(rows, holds, version)
+        filtered, excluded = _comparison_rows(rows, holds, version, evidence_flags=evidence_flags)
         matrices, rankings = _panels(filtered, policy)
         comparison[name] = {
             "r1_comparable_projects": sorted(project for project, cells in filtered.items() if cells["R1"]["state"] == "COMPARABLE"),

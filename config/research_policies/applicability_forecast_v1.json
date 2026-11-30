@@ -1,0 +1,61 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "72c324e8006938401f68864ea98ef98a35825da8c1a3ddd1854042d091b19756",
+      "path": "config/research_profiles/census_applicability_bindings_v1.json",
+      "sha256": "3b68ce9ed608ea5888241ac34d8f209dd265fa783f10a9a120fdcc71f78bff60"
+    },
+    {
+      "normalized_json_sha256": "a0e3e1f757644c1c5575aff5228dee7523482dbedc2a94b5a0c9fe4a93e6f20e",
+      "path": "config/research_profiles/production_forecast_bindings_v11.json",
+      "sha256": "4ef2105a63b69a92c058352b247b6c56ae916fccdbf63f8aad0d7640ed020084"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "docs/research/census_applicability_receipt_v3.json"
+      ],
+      "id": "H-16",
+      "implementation": [
+        "src/au_ree_v3/census_applicability.py",
+        "src/au_ree_v3/fresh_census.py"
+      ],
+      "legacy_decisions": [
+        16
+      ],
+      "name": "用途明確的不適用正面證據",
+      "parameters": {
+        "outcome": "NOT_APPLICABLE",
+        "window_months": 12
+      },
+      "rule": "資源及組成格須有截日前 12 個月原件明示尚無資源估算，或核驗 A1 加同期完整發行人索引查無該專案估算公告，才能記 NOT_APPLICABLE。其他證據不足依缺值狀態處理。"
+    },
+    {
+      "evidence": [
+        "tests/fixtures/production_forecast_context_oracle_v4.json"
+      ],
+      "id": "H-21",
+      "implementation": [
+        "src/au_ree_v3/forecast.py",
+        "src/au_ree_v3/display_package.py"
+      ],
+      "legacy_decisions": [
+        21
+      ],
+      "name": "只報 NdPr oxide 的候選註記",
+      "parameters": {
+        "display_role": "as_reported_forecast",
+        "populate_treo": false
+      },
+      "rule": "若原件只報 NdPr oxide 年產，候選網站依核驗的原件、位置、產品與期間顯示原報 NdPr oxide 文字。TREO 欄保留既有產品基準規則。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "H",
+  "title": "不適用與預測"
+}

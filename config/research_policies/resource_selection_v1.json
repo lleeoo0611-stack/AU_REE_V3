@@ -1,0 +1,262 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "02dd805de6bb2a53a4017944ea9be83bd0fb16c4279bf92f856575723b05ec33",
+      "path": "config/research_profiles/resource_bindings_v14.json",
+      "sha256": "82e6487a8de5ebcb4780118994e25be732dc4773a2e1b820801f7e2fd51cd6a0"
+    },
+    {
+      "normalized_json_sha256": "427c5bde0a5f306727e46179aa79468fcc37f4aa11f4770a062ae405362f7d79",
+      "path": "config/research_profiles/resource_statement_review_v10.json",
+      "sha256": "6d311f89ad165be57c51aaddd667e90eb661aed116736e6f265e6ff43027b666"
+    },
+    {
+      "normalized_json_sha256": "9e4b4c936e158113c2d64da4254e54b9dfefb359c9965441ad9b9cf7a724321b",
+      "path": "config/research_profiles/resource_table_geometry_review_v11.json",
+      "sha256": "ee315e35831be3640192a67b8aeb420c1de19080db56da2704e61f701bee8d97"
+    },
+    {
+      "normalized_json_sha256": "f1c219caa82d6bdfe21010304ccce72657c59817c6f99fd4115df342c8ab3322",
+      "path": "src/au_ree_v3/cerium_atomic_weights_v1.json",
+      "sha256": "41de601625edb27e3122c3fa13d65977f43e0b069a592eab7671f09744433941"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "tests/test_resource_method_decisions.py"
+      ],
+      "id": "C-8",
+      "implementation": [
+        "src/au_ree_v3/resource_statement_binding.py",
+        "src/au_ree_v3/contracts/temporal.py",
+        "src/au_ree_v3/resource_policy.py"
+      ],
+      "legacy_decisions": [
+        8
+      ],
+      "name": "直接首次公布的有效日上界",
+      "parameters": {
+        "consolidation": "retained_as_distinct_route",
+        "evidence_route": "exact_edition_first_disclosure",
+        "flag": "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+        "when_missing_effective_date": true
+      },
+      "rule": "無明示估算日，且同版原件與定位引文證明首次公布該聲明時，以精確的可證公開日作上界。保留空的估算有效日，並保存首次聲明與當日證明。"
+    },
+    {
+      "evidence": [
+        "docs/research/census_r1_method_original_audit_v1.json"
+      ],
+      "id": "C-2",
+      "implementation": [
+        "src/au_ree_v3/resource_selection.py",
+        "src/au_ree_v3/resource_policy.py"
+      ],
+      "legacy_decisions": [
+        2
+      ],
+      "name": "JORC 類別及 Inferred-only",
+      "parameters": {
+        "flag": "INFERRED_ONLY"
+      },
+      "rule": "先核驗 Primary JORC Mineral Resource 和原報類別。在該版本准入可核驗的 Inferred-only 資源並保留旗標。"
+    },
+    {
+      "evidence": [
+        "tests/test_resource_statement_qualifiers.py"
+      ],
+      "id": "C-25",
+      "implementation": [
+        "src/au_ree_v3/resource_extraction.py",
+        "src/au_ree_v3/resource_statement_binding.py"
+      ],
+      "legacy_decisions": [
+        25
+      ],
+      "name": "多 cutoff 的主報告數值",
+      "parameters": {
+        "preferred_roles": [
+          "reported",
+          "base_case"
+        ]
+      },
+      "rule": "同一聲明多門檻時，使用原件標示 reported 或 base case 的對應原始資源列。缺少核驗的指定列時維持受阻。"
+    },
+    {
+      "evidence": [
+        "tests/test_resource_relationships.py"
+      ],
+      "id": "C-3",
+      "implementation": [
+        "src/au_ree_v3/resource_selection.py",
+        "src/au_ree_v3/resource_policy.py"
+      ],
+      "legacy_decisions": [
+        3
+      ],
+      "name": "原報 TREO−CeO₂ cutoff",
+      "parameters": {
+        "flag": "CUTOFF_TREO_EXCL_CE"
+      },
+      "rule": "保留 TREO−CeO₂ cutoff 的量、單位、成分及作用範圍，並和原報全礦石 TREO 品位各自核驗。"
+    },
+    {
+      "evidence": [
+        "tests/test_resource_method_decisions.py"
+      ],
+      "id": "C-9",
+      "implementation": [
+        "src/au_ree_v3/resource_selection.py",
+        "src/au_ree_v3/resource_policy.py"
+      ],
+      "legacy_decisions": [
+        9
+      ],
+      "name": "其他核准的非 TREO cutoff",
+      "parameters": {
+        "flag": "CUTOFF_BASIS_NON_TREO",
+        "reported_analytes": [
+          "MREO",
+          "NdPr",
+          "Nb2O5",
+          "P2O5",
+          "THM",
+          "TREO+Y2O3"
+        ]
+      },
+      "rule": "在核准用途內保留 MREO、NdPr、Nb₂O₅、P₂O₅、THM、TREO＋Y₂O₃ 的原報成分、單位、門檻值和 Scope。"
+    },
+    {
+      "evidence": [
+        "docs/research/census_cerium_evidence_receipt_v1.json"
+      ],
+      "id": "C-12",
+      "implementation": [
+        "src/au_ree_v3/cerium_reconciliation.py",
+        "src/au_ree_v3/resource_policy.py"
+      ],
+      "legacy_decisions": [
+        12
+      ],
+      "name": "鈰物種換算",
+      "parameters": {
+        "converted_species": [
+          "Ce2O3",
+          "CeO2"
+        ],
+        "flag": "SPECIES_CONVERTED_CE2O3_TO_CEO2"
+      },
+      "rule": "用已固定原子量守恆，將已核驗的 Ce₂O₃ 分項轉成 CeO₂，且只替換 TREO 的鈰分項。保留原報分項、印刷區間、原 cutoff 及公式。"
+    },
+    {
+      "evidence": [
+        "docs/research/census_holder_purpose_release_receipt_v1.json"
+      ],
+      "id": "C-22",
+      "implementation": [
+        "src/au_ree_v3/resource_basis.py",
+        "src/au_ree_v3/resource_selection.py"
+      ],
+      "legacy_decisions": [
+        22
+      ],
+      "name": "原報 TREO 排除 Y₂O₃",
+      "parameters": {
+        "flag": "TREO_EXCLUDES_Y2O3"
+      },
+      "rule": "有原件明示不含 Y₂O₃ 的成分證據時，依該版本核准用途採認報告的 TREO 並保留原組成。"
+    },
+    {
+      "evidence": [
+        "tests/test_resource_basis.py"
+      ],
+      "id": "C-23",
+      "implementation": [
+        "src/au_ree_v3/resource_basis.py",
+        "src/au_ree_v3/resource_extraction.py"
+      ],
+      "legacy_decisions": [
+        23
+      ],
+      "name": "同列重礦物分母換算",
+      "parameters": {
+        "flag": "CONVERTED_FROM_HM_BASIS",
+        "required_basis": "paired_same_row"
+      },
+      "rule": "同列具有重礦物品位與原礦中的重礦物質量比例證據時，依印刷精度換算成全礦石品位。百分比資料以百分點乘積再除以 100。"
+    },
+    {
+      "evidence": [
+        "tests/test_resource_printed_precision.py"
+      ],
+      "id": "C-14",
+      "implementation": [
+        "src/au_ree_v3/resource_statement_binding.py",
+        "src/au_ree_v3/resource_measurements.py"
+      ],
+      "legacy_decisions": [
+        14
+      ],
+      "name": "同聲明印刷精度與表格優先",
+      "parameters": {
+        "flags": [
+          "PRINTED_PRECISION_RECONCILED",
+          "TABLE_PRECEDENCE"
+        ]
+      },
+      "rule": "在同一聲明、Scope、類別與材料的相符欄位，比較原報印刷精度區間。區間相容採較精細者，區間衝突採經核驗的原報表格並保留所有定位。"
+    },
+    {
+      "evidence": [
+        "docs/research/census_reaffirmed_estimate_r81_v1.json"
+      ],
+      "id": "C-24",
+      "implementation": [
+        "src/au_ree_v3/resource_adjudication.py",
+        "src/au_ree_v3/resource_context.py",
+        "src/au_ree_v3/store.py"
+      ],
+      "legacy_decisions": [
+        24
+      ],
+      "name": "與原始數值一致的重述",
+      "parameters": {
+        "flag": "REAFFIRMED_ESTIMATE"
+      },
+      "rule": "同一估算的重述須核驗原聲明範圍、原件、有效日或 C-30 依賴的同版原始發布證據及一致量值。使用重述來源呈現，保存原聲明的時間與量值血緣。"
+    },
+    {
+      "evidence": [
+        "tests/test_resource_publication_bound.py",
+        "docs/research/census_estimate_publication_bound_r82_v1.json"
+      ],
+      "id": "C-30",
+      "implementation": [
+        "src/au_ree_v3/resource_statement_binding.py",
+        "src/au_ree_v3/contracts/temporal.py",
+        "src/au_ree_v3/derivations.py",
+        "src/au_ree_v3/fresh_decision.py"
+      ],
+      "legacy_decisions": [
+        30
+      ],
+      "name": "原始估算公告的有效日上界",
+      "parameters": {
+        "consolidation": "retained_as_distinct_route",
+        "eligible_reaffirmation_origin": true,
+        "evidence_route": "publisher_edition_record",
+        "flag": "EFFECTIVE_DATE_BY_PUBLICATION",
+        "when_missing_effective_date": true
+      },
+      "rule": "缺有效日且能核實原始公布者，以出版者確切版次的公開日作上界。更新版需證明是該估算的原始公告。C-24 重述需另有適用同一截日而獨立合格的原始同版決定。原報有效日存在時保留該日期。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "C",
+  "title": "資源估算選值"
+}

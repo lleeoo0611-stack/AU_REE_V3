@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -11,6 +12,21 @@ EXIT_CODES = {"PASS": 0, "FAIL": 1, "BLOCKED": 2, "NOT_RUN": 3, "UNMEASURED": 4}
 
 
 def main(argv: list[str] | None = None) -> int:
+    cache_root = os.environ.get("AU_REE_V3_PDF_CACHE")
+    if not cache_root:
+        return _run(argv)
+
+    from .pdf_parse_cache import using_pdf_parse_cache
+
+    with using_pdf_parse_cache(Path(cache_root)) as cache:
+        result = _run(argv)
+        if report := os.environ.get("AU_REE_V3_PDF_CACHE_REPORT"):
+            payload = {"statistics": cache.statistics(), "inventory": cache.inventory()}
+            Path(report).write_text(json.dumps(payload, sort_keys=True) + "\n", encoding="utf-8")
+        return result
+
+
+def _run(argv: list[str] | None = None) -> int:
     parser = ArgumentParser(prog="au-ree-v3")
     commands = parser.add_subparsers(dest="command", required=True)
     replay = commands.add_parser("replay-resource", help="Replay a reviewed exact-source resource binding")
@@ -154,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     display.add_argument("--geography-base", type=Path, help="Exact parent source manifest for an expanded candidate")
     display.add_argument("--web-out", type=Path, help="Write an immutable candidate web release with the same verified display")
     display.add_argument("--diagnostics", type=Path, help="Attach the exact candidate Census diagnostics to the web export")
+    display.add_argument("--compact-mcda", action="store_true", help="Export current and strict comparisons with a numeric annex")
     export_web = research_commands.add_parser("export-web", help="Export immutable candidate web data")
     for argument in ("profile", "research-build", "out"):
         export_web.add_argument(f"--{argument}", type=Path, required=True)
@@ -161,6 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     export_web.add_argument("--release-root", type=Path, help="Exact archive index for a frozen candidate ID")
     export_web.add_argument("--mode", choices=("candidate",), default="candidate")
     export_web.add_argument("--diagnostics", type=Path, help="Attach the exact candidate Census diagnostics to the web export")
+    export_web.add_argument("--compact-mcda", action="store_true", help="Export current and strict comparisons with a numeric annex")
     verify_web = research_commands.add_parser("verify-web", help="Check a web release's files, hashes and lineage")
     verify_web.add_argument("--data", type=Path, required=True)
     verify_web.add_argument("--release-id")
@@ -402,7 +420,8 @@ def _run_research(args) -> dict:
             from .web_publication import export_web
 
             export_web(profile=args.profile, research_build=args.research_build, release_id=args.release_id,
-                       out=args.web_out, release_root=args.release_root, display=bundle, diagnostics=args.diagnostics)
+                       out=args.web_out, release_root=args.release_root, display=bundle, diagnostics=args.diagnostics,
+                       compact_mcda=args.compact_mcda)
         return receipt
     if args.operation in {"export-web", "verify-web"}:
         return _run_web_data(args)
@@ -459,7 +478,8 @@ def _run_web_data(args) -> dict:
 
     if args.operation == "export-web":
         manifest = export_web(profile=args.profile, research_build=args.research_build,
-                              release_id=args.release_id, out=args.out, release_root=args.release_root, diagnostics=args.diagnostics)
+                              release_id=args.release_id, out=args.out, release_root=args.release_root, diagnostics=args.diagnostics,
+                              compact_mcda=args.compact_mcda)
         directory = args.out / "releases" / manifest["release_id"]
     else:
         if args.release_id is not None and not SHA256.fullmatch(args.release_id):
