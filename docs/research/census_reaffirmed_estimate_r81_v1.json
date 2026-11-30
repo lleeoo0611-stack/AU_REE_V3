@@ -1,0 +1,676 @@
+{
+  "admitted_cells": 0,
+  "assessed_cells": 15,
+  "decision": 24,
+  "decision_outcomes": {
+    "BLOCKED": 15
+  },
+  "dispositions": [
+    {
+      "column_id": "has_treo_resource",
+      "date_role": "MONTH_PRECISION_MINERAL_RESOURCE_CAPTION",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "YANGIBANA_EXACT_ORIGINAL_DAY_AND_SAME_SCOPE_CHEMISTRY_UNBOUND",
+      "locator": "PDF page 14, lines 28-36",
+      "project_id": "AU-908fd6f4461622e89548",
+      "r80_first_open_gate": "ORIGINAL_ESTIMATE_AND_FULL_REPORTED_CHEMICAL_BASIS_UNBOUND",
+      "scope_review": "AU-908fd6f4461622e89548",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "MT_CLERE_PUBLICATION_DAY_IS_NOT_BOUND_ESTIMATE_DAY_OR_MATERIAL_BASIS",
+      "locator": "PDF page 7, lines 6-15",
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "r80_first_open_gate": "ORIGINAL_ESTIMATE_EFFECTIVE_DATE_AND_DRY_WHOLE_ORE_BASIS_UNBOUND",
+      "scope_review": "AU-a8258e4989c7bd95b7af",
+      "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+    },
+    {
+      "column_id": "has_treo_resource",
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "MT_CLERE_PUBLICATION_DAY_IS_NOT_BOUND_ESTIMATE_DAY_OR_MATERIAL_BASIS",
+      "locator": "PDF page 7, lines 6-15",
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "r80_first_open_gate": "ORIGINAL_ESTIMATE_EFFECTIVE_DATE_AND_DRY_WHOLE_ORE_BASIS_UNBOUND",
+      "scope_review": "AU-a8258e4989c7bd95b7af",
+      "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "date_role": "NO_SINGLE_ORIGINAL_EFFECTIVE_DAY_FOR_REVISED_COMBINED_SCOPE",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "SALAZAR_NEW_AND_HISTORICAL_SCOPE_DO_NOT_IDENTIFY_ONE_ORIGINAL_ESTIMATE",
+      "locator": "PDF page 7, lines 6-30",
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "r80_first_open_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+      "scope_review": "AU-bb565f5348679a46d4a0",
+      "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+    },
+    {
+      "column_id": "has_treo_resource",
+      "date_role": "NO_SINGLE_ORIGINAL_EFFECTIVE_DAY_FOR_REVISED_COMBINED_SCOPE",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "SALAZAR_NEW_AND_HISTORICAL_SCOPE_DO_NOT_IDENTIFY_ONE_ORIGINAL_ESTIMATE",
+      "locator": "PDF page 7, lines 6-30",
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "r80_first_open_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+      "scope_review": "AU-bb565f5348679a46d4a0",
+      "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+    },
+    {
+      "column_id": "ore_mt",
+      "date_role": "NO_SINGLE_ORIGINAL_EFFECTIVE_DAY_FOR_REVISED_COMBINED_SCOPE",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "SALAZAR_NEW_AND_HISTORICAL_SCOPE_DO_NOT_IDENTIFY_ONE_ORIGINAL_ESTIMATE",
+      "locator": "PDF page 7, lines 6-30",
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "r80_first_open_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+      "scope_review": "AU-bb565f5348679a46d4a0",
+      "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+    },
+    {
+      "column_id": "treo_grade_pct",
+      "date_role": "NO_SINGLE_ORIGINAL_EFFECTIVE_DAY_FOR_REVISED_COMBINED_SCOPE",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "SALAZAR_NEW_AND_HISTORICAL_SCOPE_DO_NOT_IDENTIFY_ONE_ORIGINAL_ESTIMATE",
+      "locator": "PDF page 7, lines 6-30",
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "r80_first_open_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+      "scope_review": "AU-bb565f5348679a46d4a0",
+      "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "KENNEDY_MATCHED_RESTATEMENT_BUT_ORIGINAL_ESTIMATE_EFFECTIVE_DAY_UNSTATED",
+      "locator": "PDF page 65, lines 7-28",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "r80_first_open_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+      "scope_review": "AU-cc4e217a90b7123dce0a",
+      "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+    },
+    {
+      "column_id": "has_treo_resource",
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "KENNEDY_MATCHED_RESTATEMENT_BUT_ORIGINAL_ESTIMATE_EFFECTIVE_DAY_UNSTATED",
+      "locator": "PDF page 65, lines 7-28",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "r80_first_open_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+      "scope_review": "AU-cc4e217a90b7123dce0a",
+      "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+    },
+    {
+      "column_id": "ore_mt",
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "KENNEDY_MATCHED_RESTATEMENT_BUT_ORIGINAL_ESTIMATE_EFFECTIVE_DAY_UNSTATED",
+      "locator": "PDF page 65, lines 7-28",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "r80_first_open_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+      "scope_review": "AU-cc4e217a90b7123dce0a",
+      "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+    },
+    {
+      "column_id": "treo_grade_pct",
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "KENNEDY_MATCHED_RESTATEMENT_BUT_ORIGINAL_ESTIMATE_EFFECTIVE_DAY_UNSTATED",
+      "locator": "PDF page 65, lines 7-28",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "r80_first_open_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+      "scope_review": "AU-cc4e217a90b7123dce0a",
+      "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "date_role": "MONTH_PRECISION_MINERAL_RESOURCE_CAPTION",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "NARRABURRA_MONTH_DATE_AND_SAME_STATEMENT_SCOPE_UNBOUND",
+      "locator": "PDF page 94, lines 7-32",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "r80_first_open_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+      "scope_review": "AU-d28382dfa82f1664065e",
+      "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+    },
+    {
+      "column_id": "has_treo_resource",
+      "date_role": "MONTH_PRECISION_MINERAL_RESOURCE_CAPTION",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "NARRABURRA_MONTH_DATE_AND_SAME_STATEMENT_SCOPE_UNBOUND",
+      "locator": "PDF page 94, lines 7-32",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "r80_first_open_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+      "scope_review": "AU-d28382dfa82f1664065e",
+      "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+    },
+    {
+      "column_id": "ore_mt",
+      "date_role": "MONTH_PRECISION_MINERAL_RESOURCE_CAPTION",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "NARRABURRA_MONTH_DATE_AND_SAME_STATEMENT_SCOPE_UNBOUND",
+      "locator": "PDF page 94, lines 7-32",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "r80_first_open_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+      "scope_review": "AU-d28382dfa82f1664065e",
+      "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+    },
+    {
+      "column_id": "treo_grade_pct",
+      "date_role": "MONTH_PRECISION_MINERAL_RESOURCE_CAPTION",
+      "disposition": "BLOCKED",
+      "estimate_effective_day": null,
+      "first_unresolved_cause": "NARRABURRA_MONTH_DATE_AND_SAME_STATEMENT_SCOPE_UNBOUND",
+      "locator": "PDF page 94, lines 7-32",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "r80_first_open_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+      "scope_review": "AU-d28382dfa82f1664065e",
+      "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+    }
+  ],
+  "native_documents_sha_verified": 11,
+  "native_pages_decoded": 417,
+  "parser": "pdftotext version 25.03.0",
+  "primary_blocker_counts": {
+    "KENNEDY_MATCHED_RESTATEMENT_BUT_ORIGINAL_ESTIMATE_EFFECTIVE_DAY_UNSTATED": 4,
+    "MT_CLERE_PUBLICATION_DAY_IS_NOT_BOUND_ESTIMATE_DAY_OR_MATERIAL_BASIS": 2,
+    "NARRABURRA_MONTH_DATE_AND_SAME_STATEMENT_SCOPE_UNBOUND": 4,
+    "SALAZAR_NEW_AND_HISTORICAL_SCOPE_DO_NOT_IDENTIFY_ONE_ORIGINAL_ESTIMATE": 4,
+    "YANGIBANA_EXACT_ORIGINAL_DAY_AND_SAME_SCOPE_CHEMISTRY_UNBOUND": 1
+  },
+  "r80_release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+  "r80_resource_receipt_sha256": "e9d358f0244923c428351333a3169e5bc1f790443304ac205fe1e4d31df1cc65",
+  "resource_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+  "schema": "census-reaffirmed-original-date-reread-v1",
+  "scope_evidence": {
+    "AU-908fd6f4461622e89548": {
+      "capture_sha256": [
+        "3a7098f1ed36ca2debf8a3bffa18d11a8eb4f09450a827946bf413ce3bf8e754"
+      ],
+      "date_role": "MONTH_PRECISION_MINERAL_RESOURCE_CAPTION",
+      "date_witness": "October 2023",
+      "evidence_quotes": [
+        {
+          "line": 28,
+          "page": 14,
+          "text": "Table 2: Total Yangibana Project JORC Code (2012) Mineral Resource, October 2023."
+        },
+        {
+          "line": 30,
+          "page": 14,
+          "text": "Category                                     M Tonnes             % TREO             % Nd2O3+Pr6O11          TREO t"
+        },
+        {
+          "line": 36,
+          "page": 14,
+          "text": "TOTAL                                                     29.93             0.93                0.32              276,955"
+        }
+      ],
+      "exact_estimate_effective_day": null,
+      "explanation": "The later issuer table identifies the October 2023 project total at month precision. It does not identify an exact original estimate day or authenticate an independently eligible original of the identical scope and complete chemical basis. The 2025 report date covers this edition only.",
+      "locator": "PDF page 14, lines 28-36",
+      "native_page_sha256": "3e41ee17cd186515ed1db489a656881e3c8f754d2a5dc24064587cbe27c5a5c9",
+      "physical_page": 14,
+      "prior_quote_exact_readback": true,
+      "project": "Yangibana",
+      "r81_acquisition_check": {
+        "evidence_quotes": [
+          {
+            "line": 48,
+            "page": 2,
+            "text": "announcement “Yangibana Ore Reserve Increase by 25%” dated 6 February 2023. The announcements are available to view on the Company’s website. The Company confirms that"
+          },
+          {
+            "line": 37,
+            "page": 5,
+            "text": "2. Refer ASX Announcement “Updated DFS Confirms De-Risked Pathway to Yangibana Stage 1 Production” dated 13 July 2026"
+          }
+        ],
+        "headline": "Annual General Meeting Presentation",
+        "originals_review_sha256": "4db652e7489a151139769e343097936b6d41bde2e0ccd5ea1df77c4334831d23",
+        "pages_decoded": 26,
+        "publication_date": "2026-11-27",
+        "reason": "Cites the February 2023 reserve and July 2026 DFS publication dates. The reserve and DFS citations do not establish the date of the October 2023 resource table.",
+        "receipt_sha256": "2fece97165b930de323b7fa0666d70eacb1109caa4e66e6e485978540c27c801",
+        "source_sha256": "d99baac492b2333215efaaacce5c6d147541aac4aa59a6a18b307fa250716f30"
+      },
+      "reason": "YANGIBANA_EXACT_ORIGINAL_DAY_AND_SAME_SCOPE_CHEMISTRY_UNBOUND",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+    },
+    "AU-a8258e4989c7bd95b7af": {
+      "archived_primary_native_review": {
+        "path": "config/research_profiles/public_source_version_native_review_v1.json",
+        "review_sha256": "f23afdb7c613d4d6dc9d96bfed3fe9006c58acf3d538fdb6e44809b734af2d03",
+        "source_editions": [
+          "25250b7516461b177ef74541eafc21f6a88161ac72e8f508b28097b51cb67589",
+          "b851d6be70185458340650c893126b02c8900e5d74dee81a437282cfc7948e96"
+        ],
+        "witnesses": [
+          {
+            "page": 1,
+            "quote": "maiden Mineral Resource estimate at the Tower Project, the first prospect",
+            "role": "PROJECT_SCOPE"
+          },
+          {
+            "page": 1,
+            "quote": "the Company’s flagship Mt Clere Project",
+            "role": "PARENT_PROJECT"
+          },
+          {
+            "page": 1,
+            "quote": "21 November 2022",
+            "role": "PUBLICATION_DATE"
+          },
+          {
+            "page": 2,
+            "quote": "Table 1. Tower project Mineral Resources estimate and Exploration Target.",
+            "role": "ESTIMATE_CAPTION"
+          },
+          {
+            "page": 2,
+            "quote": "Total(1) 101 840 517 267 233 607 2 32",
+            "role": "TOTAL_ROW"
+          },
+          {
+            "page": 2,
+            "quote": "Mineral Resources reported at a cut-off grade of 300 ppm TREO-CeO2",
+            "role": "PRIMARY_CUTOFF"
+          }
+        ]
+      },
+      "capture_sha256": [
+        "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46"
+      ],
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "date_witness": "21 November 2022",
+      "evidence_quotes": [
+        {
+          "line": 6,
+          "page": 7,
+          "text": "Tower Mineral Resource Summary"
+        },
+        {
+          "line": 11,
+          "page": 7,
+          "text": "Total(1)             101               840             517               267              233             607              2              32"
+        },
+        {
+          "line": 13,
+          "page": 7,
+          "text": "(1)    Mineral Resources previously reported to the ASX on 21 November 2022.titled “KTA Delivers Maiden Rare Earth Mineral Resource at Tower”. The"
+        },
+        {
+          "line": 14,
+          "page": 7,
+          "text": "Mineral Resource us based on a cut-off grade of 300 ppm TREO-CeO2. The Mineral resource are produced in accordance with the 2012 Edition of the"
+        },
+        {
+          "line": 15,
+          "page": 7,
+          "text": "Australian Code for Reporting of Mineral Resources and Ore Reserves (JORC 2012). The Company is not aware of any new information or data that"
+        }
+      ],
+      "exact_estimate_effective_day": null,
+      "explanation": "The footnote says 'previously reported to the ASX on 21 November 2022', a prior publication day. The archived maiden report review records no effective date. The footnote identifies a 300 ppm TREO minus CeO2 cutoff, and the restatement does not independently establish the original dry whole-ore material basis.",
+      "locator": "PDF page 7, lines 6-15",
+      "native_page_sha256": "288c523e922dfa933d5a7f5a96402c150b03d69f08888283774f2aeb6f350b2d",
+      "physical_page": 7,
+      "prior_quote_exact_readback": true,
+      "project": "Mt Clere (Tower)",
+      "r81_acquisition_check": {
+        "evidence_quotes": [
+          {
+            "line": 11,
+            "page": 10,
+            "text": "MT CLERE PROJECT"
+          },
+          {
+            "line": 12,
+            "page": 10,
+            "text": "No new material exploration activities for Mt Clere were carried out during the September 2026 quarter."
+          },
+          {
+            "line": 9,
+            "page": 13,
+            "text": "Mt Clere     E09/2357            100%                          -                       100%"
+          }
+        ],
+        "headline": "Quarterly Activities/Appendix 5B Cash Flow Report",
+        "originals_review_sha256": "4db652e7489a151139769e343097936b6d41bde2e0ccd5ea1df77c4334831d23",
+        "pages_decoded": 18,
+        "publication_date": "2026-10-30",
+        "reason": "Quarterly activity and tenement schedule evidence. No exact effective day for the Tower MRE.",
+        "receipt_sha256": "e850e0ac8a0ac5ec10307e90239fb5e702ae4adb03ba3985a4d67df9c0f56b8e",
+        "source_sha256": "da3fd636766201a869ffd80793546b6ab52fc680d08001af30a3d49eb1c0b79d"
+      },
+      "reason": "MT_CLERE_PUBLICATION_DAY_IS_NOT_BOUND_ESTIMATE_DAY_OR_MATERIAL_BASIS",
+      "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+    },
+    "AU-bb565f5348679a46d4a0": {
+      "capture_sha256": [
+        "9f70d974225fbc5c3105626b9c3b11bb4605046f903a6aa97e099c9d52189134"
+      ],
+      "date_role": "NO_SINGLE_ORIGINAL_EFFECTIVE_DAY_FOR_REVISED_COMBINED_SCOPE",
+      "date_witness": null,
+      "evidence_quotes": [
+        {
+          "line": 6,
+          "page": 7,
+          "text": "Newmont and O’Connor clay hosted Rare Earth Element (REE) deposits (Table 1)."
+        },
+        {
+          "line": 19,
+          "page": 7,
+          "text": "123        1145         49          192          32           5.5"
+        },
+        {
+          "line": 22,
+          "page": 7,
+          "text": "O’Connor         Inferred         107        1216         61          195          11           2.3"
+        },
+        {
+          "line": 24,
+          "page": 7,
+          "text": "TOTAL                           230        1178         55          193          22           4.0"
+        },
+        {
+          "line": 26,
+          "page": 7,
+          "text": "* TREO = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 + Tm2O3 + Yb2O3 + Lu2O3"
+        },
+        {
+          "line": 30,
+          "page": 7,
+          "text": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource"
+        }
+      ],
+      "exact_estimate_effective_day": null,
+      "explanation": "The combined 230 Mt total joins the revised Newmont estimate and previously reported O’Connor Inferred resource. Neither component's earlier reporting date establishes an exact shared estimate day for this combined statement.",
+      "locator": "PDF page 7, lines 6-30",
+      "native_page_sha256": "adc63084ae347539323014a8441b7ea0faa537c382a28019140d6c76ff043e0b",
+      "physical_page": 7,
+      "prior_quote_exact_readback": true,
+      "project": "Salazar (Newmont and O’Connor)",
+      "r81_acquisition_check": {
+        "evidence_quotes": [
+          {
+            "line": 16,
+            "page": 2,
+            "text": "Figure 1: Air core drilling and sampling, southern extensions of scandium mineralisation, Newmont Deposit, Salazar Project"
+          },
+          {
+            "line": 7,
+            "page": 4,
+            "text": "Figure 3: Previous and 2026 program scandium intersections, Northern Newmont. Analysis results have been received"
+          }
+        ],
+        "headline": "High Grade Scandium in First Salazar Drilling Results",
+        "originals_review_sha256": "4db652e7489a151139769e343097936b6d41bde2e0ccd5ea1df77c4334831d23",
+        "pages_decoded": 20,
+        "publication_date": "2026-11-25",
+        "reason": "A drill-results edition names Salazar and describes Newmont scandium assays. It does not establish an exact effective day shared by the combined MRE.",
+        "receipt_sha256": "c13fc9d4fe216a5fc72a7b9d6be40650cc74b3416e26f103eb7ff90951a162fe",
+        "source_sha256": "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115"
+      },
+      "reason": "SALAZAR_NEW_AND_HISTORICAL_SCOPE_DO_NOT_IDENTIFY_ONE_ORIGINAL_ESTIMATE",
+      "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+    },
+    "AU-cc4e217a90b7123dce0a": {
+      "capture_sha256": [
+        "07f46decdff67d447ca58ee63b85f5833d6853306afc66eb04e22c30a1d76340"
+      ],
+      "date_role": "FIRST_ASX_ANNOUNCEMENT_DAY",
+      "date_witness": "4 July 2024",
+      "evidence_quotes": [
+        {
+          "line": 7,
+          "page": 65,
+          "text": "On 4 July 2024, the Company reported its maiden Inferred Mineral Resource estimate for the Kennedy Project in"
+        },
+        {
+          "line": 8,
+          "page": 65,
+          "text": "Queensland. No new Mineral Resource estimates have been reported during the year, and the Company confirms that there"
+        },
+        {
+          "line": 9,
+          "page": 65,
+          "text": "have been no changes to the previously reported Mineral Resource estimate."
+        },
+        {
+          "line": 11,
+          "page": 65,
+          "text": "Table 1: Kennedy Project Inferred Mineral Resource Estimate"
+        },
+        {
+          "line": 17,
+          "page": 65,
+          "text": "325     150      93      530    32     120    27      4.1     22     3.7    22     4.2    12      1.8     12     1.7    110   1,000"
+        },
+        {
+          "line": 23,
+          "page": 65,
+          "text": "475     88       110     650    39     150    33      5.0     27     4.4    25     4.9    14      2.1     14     2.0    130   1,200"
+        },
+        {
+          "line": 25,
+          "page": 65,
+          "text": "TREO = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 + Tm2O3 + Yb2O3 + Lu2O3 + Y2O3"
+        }
+      ],
+      "exact_estimate_effective_day": null,
+      "explanation": "The annual report says the issuer reported the maiden estimate on 4 July 2024. The matching primary PDF bears that same date on its cover and does not label it as the estimate effective date. Both cutoff alternatives reproduce the annual report, and the primary PDF explicitly selects both for resource reporting. Neither arithmetic agreement nor two verified publication witnesses identifies the exact original effective day.",
+      "locator": "PDF page 65, lines 7-28",
+      "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+      "original_edition": {
+        "capture_treatment": "REVIEW_CAS; not bound to an admissible release selection",
+        "decision_24_admission": "REQUIRES_ORIGINAL_ESTIMATE_EFFECTIVE_DATE",
+        "dual_cutoff_witness": {
+          "line": 7,
+          "page": 8,
+          "text": "selection of TREO-CeO2 cut-off grades of 325 and 475 ppm for resource reporting reflects the"
+        },
+        "edition_scope": "Kennedy Inferred Mineral Resource",
+        "effective_day": null,
+        "estimate_caption_date_matches": [],
+        "estimate_date_role_search": "\\b(?:(?:effective|estimate|estimation)\\s+date|date\\s+of\\s+(?:the\\s+)?(?:estimate|estimation)|(?:estimate|estimated)\\s+as\\s+(?:at|of))\\b",
+        "explicit_role_matches": [],
+        "native_quantity_agreements": {
+          "325": {
+            "annual": {
+              "line": 17,
+              "ore_mt": "150",
+              "physical_page": 65,
+              "treo_ppm": "1,000"
+            },
+            "matching_full_printed_row": [
+              "325",
+              "150",
+              "93",
+              "530",
+              "32",
+              "120",
+              "27",
+              "4.1",
+              "22",
+              "3.7",
+              "22",
+              "4.2",
+              "12",
+              "1.8",
+              "12",
+              "1.7",
+              "110",
+              "1,000"
+            ],
+            "ore_mt": "150",
+            "original": {
+              "line": 9,
+              "ore_mt": "150",
+              "physical_page": 6,
+              "treo_ppm": "1,000"
+            },
+            "treo_ppm": "1,000"
+          },
+          "475": {
+            "annual": {
+              "line": 23,
+              "ore_mt": "88",
+              "physical_page": 65,
+              "treo_ppm": "1,200"
+            },
+            "matching_full_printed_row": [
+              "475",
+              "88",
+              "110",
+              "650",
+              "39",
+              "150",
+              "33",
+              "5.0",
+              "27",
+              "4.4",
+              "25",
+              "4.9",
+              "14",
+              "2.1",
+              "14",
+              "2.0",
+              "130",
+              "1,200"
+            ],
+            "ore_mt": "88",
+            "original": {
+              "line": 11,
+              "ore_mt": "88",
+              "physical_page": 6,
+              "treo_ppm": "1,200"
+            },
+            "treo_ppm": "1,200"
+          }
+        },
+        "pages_reviewed": 16,
+        "publication_date": "2024-07-04",
+        "publication_witness": {
+          "line": 2,
+          "page": 1,
+          "text": "4 July 2024"
+        },
+        "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+        "source_url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf"
+      },
+      "physical_page": 65,
+      "prior_quote_exact_readback": true,
+      "project": "Kennedy",
+      "r81_acquisition_check": {
+        "evidence_quotes": [
+          {
+            "line": 16,
+            "page": 20,
+            "text": "Running in parallel: disciplined M&A across multiple opportunities, and a pathway forward for Kennedy value realisation"
+          }
+        ],
+        "headline": "Investor Presentation - December 2026",
+        "originals_review_sha256": "4db652e7489a151139769e343097936b6d41bde2e0ccd5ea1df77c4334831d23",
+        "pages_decoded": 22,
+        "publication_date": "2026-11-30",
+        "reason": "A strategy slide mentions future Kennedy value realisation. This edition does not characterize the July 2024 estimate date.",
+        "receipt_sha256": "8d90e3896a70e9cb293480a4d961bad2178dbccfaa1ae26d870cab596800bcfd",
+        "source_sha256": "c5889a8b37198669d3cccddee234995ca49ed5b5b10a70743f05fd492cd0bed8"
+      },
+      "reason": "KENNEDY_MATCHED_RESTATEMENT_BUT_ORIGINAL_ESTIMATE_EFFECTIVE_DAY_UNSTATED",
+      "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+    },
+    "AU-d28382dfa82f1664065e": {
+      "capture_sha256": [
+        "db78bc2def2fa1772f9972c16413f58a996f8a05402a277d3f44621c027db8fd"
+      ],
+      "date_role": "MONTH_PRECISION_MINERAL_RESOURCE_CAPTION",
+      "date_witness": "4/2023",
+      "evidence_quotes": [
+        {
+          "line": 7,
+          "page": 94,
+          "text": "The Narraburra Mineral Resource Estimate is set out in the Table 132 below:"
+        },
+        {
+          "line": 8,
+          "page": 94,
+          "text": "Narraburra Rare Earth Oxide (REO) Mineral Resources - 4/2023"
+        },
+        {
+          "line": 9,
+          "page": 94,
+          "text": "Weathered regolith (above fresh granitic bed-rock)"
+        },
+        {
+          "line": 22,
+          "page": 94,
+          "text": "ALL                 Indicated                    300.00   47.6     50%    513.40      779.86    454.69      325.17        126.25     37.56     12.37"
+        },
+        {
+          "line": 26,
+          "page": 94,
+          "text": "ALL                 Inferred                     300.00   47.4     50%    487.18      697.89    434.60      263.28        135.34     28.28      9.82"
+        },
+        {
+          "line": 30,
+          "page": 94,
+          "text": "ALL                 Ind + Inf                    300.00   94.9            500.31      738.95    444.66      294.28        130.79     32.93     11.10"
+        },
+        {
+          "line": 32,
+          "page": 94,
+          "text": "Table 1: Narraburra Mineral Resource Estimation figures"
+        }
+      ],
+      "exact_estimate_effective_day": null,
+      "explanation": "The April 2023 table caption has month precision only. The weathered-regolith 94.9 Mt resource total cannot be joined to element or reserve quantities of different original scope to supply a shared exact day.",
+      "locator": "PDF page 94, lines 7-32",
+      "native_page_sha256": "463884c3f0c14ecdde0e320ad1467353f727aa4855fe5287e170fc697c38b427",
+      "physical_page": 94,
+      "prior_quote_exact_readback": true,
+      "project": "Narraburra",
+      "r81_acquisition_check": {
+        "evidence_quotes": [
+          {
+            "line": 1,
+            "page": 1,
+            "text": "Appendix 3Y"
+          }
+        ],
+        "headline": "Change of Director's Interest Notice - Read",
+        "originals_review_sha256": "4db652e7489a151139769e343097936b6d41bde2e0ccd5ea1df77c4334831d23",
+        "pages_decoded": 3,
+        "publication_date": "2026-11-30",
+        "reason": "The reviewed director interest notice contains no Narraburra or Mineral Resource text.",
+        "receipt_sha256": "a4fcb388e64f74ee128750ff3d4998747b36bc724c58645b1520fda664c9a933",
+        "source_sha256": "38a238b811fe0af1a6302390e7c1b2668567f98bea5833abc9dd4979dcb776fc"
+      },
+      "reason": "NARRABURRA_MONTH_DATE_AND_SAME_STATEMENT_SCOPE_UNBOUND",
+      "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+    }
+  },
+  "scopes": 5,
+  "source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+  "status": "PASS"
+}
