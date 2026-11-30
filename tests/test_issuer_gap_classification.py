@@ -99,3 +99,31 @@ class IssuerGapClassificationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RollingGapClassificationTests(unittest.TestCase):
+    def test_current_no_index_evidence_does_not_prove_c(self):
+        from au_ree_v3.issuer_gap_classification import _verified_rolling_gap
+
+        baseline = {"r79_primary_gap": "NO_SCOPED_WITNESS_IN_REVIEWED_ORIGINALS"}
+        holder = {"issuer": {"listing_status": "UNKNOWN", "reason": "EXCHANGE_BINDING_MISSING"}}
+        record = {"verification": "EXACT_OFFICIAL_INDEX", "url": "https://example.test", "rows": 25,
+                  "observed_days": ["2025-01-01"], "requested_record_limit": 200}
+        result = _verified_rolling_gap(baseline, holder, {}, [record], "2023-12-01", "2026-11-30")
+        self.assertEqual(result[:2], ("UNRESOLVED", "LOW"))
+        capped = [{**record, "rows": 200}]
+        result = _verified_rolling_gap(baseline, holder, {}, capped, "2023-12-01", "2026-11-30")
+        self.assertEqual(result[:2], ("UNRESOLVED", "LOW"))
+        holder["issuer"]["reason"] = "EXACT_CUTOFF_DIRECTORY_HAS_NO_CODE_DELISTING_NEEDS_AFFIRMATIVE_EVIDENCE"
+        result = _verified_rolling_gap(baseline, holder, {}, capped, "2023-12-01", "2026-11-30")
+        self.assertEqual(result[:2], ("C", "HIGH"))
+        self.assertEqual(result[4]["uncovered_years"], [2023, 2024, 2025])
+
+    def test_verified_archives_close_the_capped_live_index_gap(self):
+        from au_ree_v3.issuer_gap_classification import _native_index_coverage_gap
+
+        record = {"verification": "EXACT_OFFICIAL_INDEX", "url": "https://example.test", "rows": 200,
+                  "observed_days": ["2025-01-01"], "requested_record_limit": 200}
+        archives = [{"verification": "EXACT_OFFICIAL_ARCHIVE_YEAR", "year": year,
+                     "url": f"https://example.test/{year}"} for year in (2023, 2024, 2025)]
+        self.assertIsNone(_native_index_coverage_gap([record, *archives], "2023-12-01", "2026-11-30"))

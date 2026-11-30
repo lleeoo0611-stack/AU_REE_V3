@@ -368,6 +368,40 @@ class WebPublicationTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertFalse(_public_url(url))
 
+    def test_historical_government_snapshot_urls_require_the_exact_public_query(self):
+        ga = ("https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/"
+              "MapServer/5/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson")
+        wa = (
+            "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/"
+            "Industry_and_Mining_WFS/MapServer/0/query?f=json&where="
+            "%28UPPER%28site_commo%29+LIKE+%27%25REE%25%27+OR+UPPER%28site_commo%29+LIKE+"
+            "%27%25RARE+EARTH%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25MONAZITE%25%27+OR+"
+            "UPPER%28site_commo%29+LIKE+%27%25XENOTIME%25%27+OR+UPPER%28commodity%29+LIKE+"
+            "%27%25REE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25RARE+EARTH%25%27+OR+"
+            "UPPER%28commodity%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28commodity%29+LIKE+"
+            "%27%25XENOTIME%25%27%29&outFields=%2A&returnGeometry=true&resultOffset=0&"
+            "resultRecordCount=500&orderByFields=site_code"
+        )
+        for url in (ga, wa):
+            with self.subTest(url=url):
+                self.assertTrue(_public_value("資料來源URL", url))
+                self.assertEqual(_evidence({"source_url": url})["source_url"], url)
+                self.assertFalse(_public_url(url.replace("https:", "http:", 1)))
+                self.assertFalse(_public_url(url + "&token=private"))
+                self.assertFalse(_public_url(url + "#partial"))
+        for url in (
+            ga.replace("services.ga.gov.au", "elsewhere.gov.au"),
+            ga.replace("/5/query", "/6/query"),
+            ga.replace("where=1%3D1", "where=5%3D5"),
+            ga.replace("f=pjson", "f=json"),
+            ga + "&outSR=4283",
+            wa.replace("Industry_and_Mining_WFS", "Other_WFS"),
+            wa.replace("resultOffset=0", "resultOffset=500"),
+            wa.replace("MONAZITE", "OTHER"),
+        ):
+            with self.subTest(url=url):
+                self.assertFalse(_public_url(url))
+
     def test_reference_counts_do_not_inflate_metadata_or_formal_science(self):
         project = "AU-" + "a" * 20
         columns = [{"id": name, "column_id": name} for name in ("專案ID", "開發商", "有TREO資源估計")]

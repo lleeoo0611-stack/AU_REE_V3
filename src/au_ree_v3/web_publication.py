@@ -82,6 +82,19 @@ _GOVERNMENT_POINT_QUERIES = {
     ("services.slip.wa.gov.au", "/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query"):
         ("WA_MINEDEX", "7844", re.compile(r"site_code IN \('S[0-9]{7}'(?:,'S[0-9]{7}'){0,99}\)")),
 }
+_MINEDEX_REE_SNAPSHOT_FILTER = "(" + " OR ".join(
+    f"UPPER({field}) LIKE '%{material}%'"
+    for field in ("site_commo", "commodity")
+    for material in ("REE", "RARE EARTH", "MONAZITE", "XENOTIME")
+) + ")"
+_GOVERNMENT_SNAPSHOT_QUERIES = {
+    ("services.ga.gov.au", "/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5/query"):
+        {"where": "1=1", "outfields": "*", "outsr": "4283", "returngeometry": "true", "f": "pjson"},
+    ("public-services.slip.wa.gov.au",
+     "/public/rest/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/0/query"):
+        {"where": _MINEDEX_REE_SNAPSHOT_FILTER, "f": "json", "outfields": "*", "returngeometry": "true",
+         "resultoffset": "0", "resultrecordcount": "500", "orderbyfields": "site_code"},
+}
 _INTERNAL_PATH = re.compile(r"(?:file://|(?:^|[\s'\"])(?:/(?:tmp|workspace|home|root|mnt)/|[A-Za-z]:[\\/]))", re.I)
 _CREDENTIAL = re.compile(r"(?i)(?:bearer\s+[A-Za-z0-9._~+/=-]+|(?:api[_-]?key|secret|password|token)\s*[:=]\s*\S+)")
 _EVIDENCE_FIELDS = {
@@ -105,6 +118,10 @@ _METADATA_FIELDS = {
     "version_reference_sha256", "scope_reference_sha256", "scope_reference_locator", "scope_reference_url",
     "coordinate_method", "calculation_crs",
     "issuer_index_code", "issuer_index_document_key", "issuer_index_sha256", "issuer_index_url",
+    "research_cutoff", "issuer_announcement_window_months", "announcement_window_start", "announcement_cutoff",
+    "announcement_age_months", "issuer_asx_directory_source_sha256", "issuer_asx_directory_source_capture_sha256",
+    "issuer_asx_directory_source_url", "issuer_asx_directory_edition_date", "issuer_asx_directory_csv_row",
+    "issuer_asx_directory_legal_name",
     "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
     "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
     "applicability_index_record_sha256", "source_attribution_quote", "archived_publication_upper_bound",
@@ -177,6 +194,10 @@ def _public_query(parsed):
     query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
     if tenement_publication_url(parsed.geturl()):
         return True
+    snapshot = _GOVERNMENT_SNAPSHOT_QUERIES.get((parsed.hostname, parsed.path))
+    if snapshot is not None:
+        return (parsed.scheme == "https" and parsed.port is None and not parsed.fragment
+                and len(query) == len(snapshot) and dict(query) == snapshot)
     if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
         return _government_point_query(parsed, query) is not None
     if is_index_url(parsed.geturl()):
@@ -209,7 +230,7 @@ def _scalar_fields(row: dict, keys: set[str]) -> dict:
         key: value for key, value in row.items() if key in keys and value not in (None, "")
         and (type(value) in {bool, int, float} and (not isinstance(value, float) or math.isfinite(value))
              or _safe_text(value))
-        and (key not in {"source_url", "scope_reference_url", "issuer_index_url"} or _public_url(value))
+        and (key not in {"source_url", "scope_reference_url", "issuer_index_url", "issuer_asx_directory_source_url"} or _public_url(value))
     }
 
 
@@ -1244,6 +1265,16 @@ def _check_applicability_evidence(column, entry, manifest):
         raise WebPublicationError("Public Census inapplicability lacks the official issuer index and A1 proof")
 
 
+def _check_study_evidence_dates(metadata, cutoff):
+    if metadata.get("research_cutoff", cutoff) != cutoff:
+        raise WebPublicationError("Source display differs from the candidate cutoff")
+    if metadata.get("announcement_cutoff", cutoff) != cutoff:
+        raise WebPublicationError("Issuer evidence age differs from the candidate cutoff")
+    directory_day = metadata.get("issuer_asx_directory_edition_date")
+    if directory_day is not None and date.fromisoformat(directory_day) > date.fromisoformat(cutoff):
+        raise WebPublicationError("Issuer directory is dated after the candidate cutoff")
+
+
 def _check_public_census_cell(column, cell, project_id, row, evidence, used, manifest):
     heading = column["id"]
     value, state, lineage_id = cell["value"], cell["state"], cell["lineage_id"]
@@ -1261,6 +1292,7 @@ def _check_public_census_cell(column, cell, project_id, row, evidence, used, man
         raise WebPublicationError("Invalid public Census precision")
     _allowed_public_evidence(entry)
     _check_source_attribution(column, cell, entry)
+    _check_study_evidence_dates(entry.get("metadata", {}), manifest["cutoff"])
     archive = entry.get("metadata", {}).get("archived_publication_sources", ())
     if any(row["archived_publication_upper_bound"] >= manifest["cutoff"] for row in archive):
         raise WebPublicationError("Archived public original lacks a proven upper bound before the cutoff")

@@ -89,6 +89,17 @@ export function evidenceDetails(entry, cell, t, status) {
   append("sourceQuote", entry.quote);
   append("scope", entry.scope ?? entry.scope_id);
   append("effective", entry.effective_date);
+  append("cutoff", entry.metadata?.research_cutoff);
+  const announcement = entry.metadata;
+  if (Number.isInteger(announcement?.announcement_age_months)) {
+    append("issuerWindow", t("announcementAge").replace("{months}", announcement.announcement_age_months));
+  }
+  const directory = announcement?.issuer_asx_directory_edition_date;
+  if (directory) {
+    append("exchangeDirectory", [announcement.issuer_asx_directory_legal_name, directory].filter(Boolean).join(" · "));
+    appendSource("sourceUrl", announcement.issuer_asx_directory_source_url);
+    append("sourceSha", announcement.issuer_asx_directory_source_sha256, true);
+  }
   const estimateBound = entry.metadata?.estimate_date_evidence;
   if (estimateBound) {
     append("estimateDateUpperBound", [estimateBound.date, estimateBound.locator, estimateBound.quote].join(" · "));

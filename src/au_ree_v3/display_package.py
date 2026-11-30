@@ -16,7 +16,7 @@ from .fresh_research import verify_source_manifest
 from .publication import load_release
 from .registry import load_census_columns, load_profile, load_registry
 from .research_delta import ResearchBuild
-from .sources import ContentStore, require_source_expansion
+from .sources import ContentStore, require_rolling_source_expansion, require_source_expansion
 
 RECEIPT = "display_package_receipt.json"
 
@@ -149,7 +149,11 @@ def _opt_in_context(profile, sources, assets, forecast, geography, geography_bas
         geo_rules, expanded_manifest, expanded_assets = geography
         if geography_base is not None:
             base_doc, base_sha = _read(geography_base)
-            require_source_expansion(base_doc, _read(sources)[0], base_sha)
+            current, _ = _read(sources)
+            if base_doc["cutoff"] == current["cutoff"]:
+                require_source_expansion(base_doc, current, base_sha)
+            else:
+                require_rolling_source_expansion(base_doc, current, base_sha, store=ContentStore(assets))
             pins["geography_base_manifest"] = base_sha
         review = official_geography_evidence(geo_rules, geography_base or sources, assets, expanded_manifest, expanded_assets)
         pins.update(geography_rules=_sha(geo_rules.read_bytes()), expanded_review_manifest=_sha(expanded_manifest.read_bytes()))

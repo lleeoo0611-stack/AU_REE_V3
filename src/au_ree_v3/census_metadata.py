@@ -264,6 +264,8 @@ def _source_metadata(manifest, manifest_sha, source_receipt, *, attribution_bind
             "scope": "PROJECT_REFERENCE_ONLY", "display_only": True,
             **archived_publication_metadata(decision),
         }
+        if "acquisition_freeze_sha256" in manifest:
+            evidence["research_cutoff"] = manifest["cutoff"]
         if archived := _archived_sources(captures):
             evidence["archived_publication_sources"] = archived
         common = {
@@ -355,6 +357,7 @@ def prepare_census_metadata(
 
         holder_rows, holding_receipt = review_project_holders(
             settings.project_holders_path, settings, registry, source_manifest, source_receipt, attribute_assets, attributes,
+            issuer_reviews=(attribute_receipt or {}).get("issuer_current_attributes"),
         )
     applicability, applicability_receipt = None, None
     if settings.census_applicability_path:

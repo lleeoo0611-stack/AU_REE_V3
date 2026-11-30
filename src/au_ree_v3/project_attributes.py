@@ -522,7 +522,7 @@ def matches_public_attribute_role(kind, column_id, value, scope, metadata):
         policy = metadata.get("policy_sha256")
         if not (column == column_id and role and scope and issuer_status.issuer_policy_supports(policy, kind, role)):
             return False
-        if policy == issuer_status.INDEX_POLICY_SHA and not issuer_status.matches_public_index(metadata, kind, value):
+        if issuer_status.is_index_policy(policy) and not issuer_status.matches_public_index(metadata, kind, value):
             return False
         if kind == "UNLISTED_COMPANY":
             return value == "否"
@@ -788,10 +788,12 @@ def _matches_attribute_scope_reference(saved, policy):
 
 def _matches_attribute_index_reference(assertion, anchors, temporal, saved, policy):
     proof = saved.get("issuer_index_evidence")
-    if policy != issuer_status.INDEX_POLICY_SHA:
+    if not issuer_status.is_index_policy(policy):
         return not any(key.startswith("issuer_index_") for key in saved)
     return bool(
-        issuer_status.index_assertion_matches(assertion, anchors, temporal, proof, saved.get("scope_evidence"))
+        issuer_status.index_assertion_matches(
+            assertion, anchors, temporal, proof, saved.get("scope_evidence"), policy=policy,
+        )
         and all(saved.get(key) == value for key, value in issuer_status.public_index_fields(proof).items())
     )
 
@@ -950,8 +952,9 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
         receipt.update(batch_routes_sha256=sha256(batch_data).hexdigest(), batch_policy_sha256=NATIVE_POLICY_SHA)
     if issuer_rows is not None:
         receipt.update(issuer_current_attributes=issuer_rows, issuer_current_policy_sha256=issuer_status.POLICY_SHA)
-        if any(row.get("index_policy_sha256") for row in issuer_rows):
-            receipt["issuer_index_policy_sha256"] = issuer_status.INDEX_POLICY_SHA
+        index_policies = {row["index_policy_sha256"] for row in issuer_rows if "index_policy_sha256" in row}
+        if index_policies:
+            receipt["issuer_index_policy_sha256"], = index_policies
         if any(row.get("operator_policy_sha256") for row in issuer_rows):
             receipt["issuer_operator_policy_sha256"] = issuer_status.OPERATOR_POLICY_SHA
     if deposit_data:

@@ -14,13 +14,16 @@ from .contracts import ContractViolation, canonical_json, require_text
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .development import bind_native_quote, reported_calendar_date
 from .documents import DocumentCache, DocumentError
+from .exchange_listing import asx_removal_pins, exchange_listing_pins, load_asx_directory, review_asx_removals
 from .geography import review_registered_tenement_holders
+from .issuer_publication import completed_months, current_window_start
 from .issuer_status import index_scope_aliases
 from .registry import SHA256
 from .sources import ContentStore, validate_capture_proof, validate_edition_proofs
 
 
 SCHEMA = "project-holders-v1"
+ROLLING_SCHEMA = "project-holders-v2"
 ISSUER_SCHEDULE = "ISSUER_TENEMENT_SCHEDULE"
 LISTING_STATES = frozenset({"LISTED", "UNLISTED_PRIVATE", "UNLISTED_GOVERNMENT", "DELISTED", "UNKNOWN"})
 _FUTURE_OR_FORMER = re.compile(
@@ -91,7 +94,7 @@ def _check_holder(holder):
 def _binding_rows(path, settings, registry):
     payload = path.read_bytes()
     spec = json.loads(payload)
-    if (spec.get("schema") != SCHEMA or spec.get("cutoff") != settings.research_cutoff.isoformat()
+    if (spec.get("schema") not in {SCHEMA, ROLLING_SCHEMA} or spec.get("cutoff") != settings.research_cutoff.isoformat()
             or spec.get("timezone") != str(settings.timezone)):
         raise ContractViolation("Project holder table uses another study cutoff or contract")
     projects = {project.project_id: project.name for project in registry.projects}
@@ -105,15 +108,19 @@ def _binding_rows(path, settings, registry):
 
 def project_holder_source_shas(path):
     """Return exact external profile source objects for the release closure."""
-    government = json.loads(path.read_bytes()).get("government_wa")
-    if not government:
-        return set()
-    digests = {government[section][key] for section in ("data", "metadata")
-               for key in ("source_sha256", "receipt_sha256")}
-    if len(digests) != 4 or any(not isinstance(value, str) or not SHA256.fullmatch(value) for value in digests):
-        raise ContractViolation("Government holder publication requires four immutable source objects")
+    document = json.loads(path.read_bytes())
+    government = document.get("government_wa")
+    digests = set()
+    if government:
+        digests.update(government[section][key] for section in ("data", "metadata")
+                       for key in ("source_sha256", "receipt_sha256"))
+        if len(digests) != 4 or any(not isinstance(value, str) or not SHA256.fullmatch(value) for value in digests):
+            raise ContractViolation("Government holder publication requires four immutable source objects")
+    if pin := exchange_listing_pins(path):
+        digests.update((pin["source_sha256"], pin["receipt_sha256"]))
+    for pin in asx_removal_pins(document).values():
+        digests.update((pin["archive_sha256"], pin["capture_sha256"]))
     return digests
-
 
 def _check_binding_row(row, name):
     issuer = row["issuer"]
@@ -317,11 +324,105 @@ def _current_issuer(project, source, attributes):
             "status_date": ticker["publication_date"], "evidence": known}
 
 
-def _review_row(project, spec, editions, verified, content, cache, settings, attributes):
+def _rolling_issuer_reviews(rows):
+    reviewed = {}
+    for row in rows or ():
+        key = row["project_id"]
+        if proof := row.get("verified_announcement"):
+            if key in reviewed and proof != reviewed[key]:
+                raise ContractViolation("Holder review found conflicting verified issuer announcements")
+            reviewed[key] = proof
+    return reviewed
+
+
+def _dated_removal_source(binding, project, edition, verified, content, cache, settings):
+    if (not edition or edition["receipt_sha256"] not in verified or edition["kind"] != "pdf"
+            or project.project_id not in edition["project_ids"]
+            or edition["sha256"] != binding["source_sha256"]):
+        return None
+    proofs = validate_edition_proofs(content, edition, settings.timezone)
+    publisher_days = {proof.public_on for proof in proofs if proof.kind == "PUBLISHER_EDITION_RECORD"}
+    beginning = current_window_start(settings.research_cutoff, settings.issuer_announcement_window_months).isoformat()
+    cutoff = settings.research_cutoff.isoformat()
+    if (publisher_days != {binding["public_on"]} or not beginning <= binding["public_on"] <= cutoff
+            or edition["temporal_decision"]["status"] != "ELIGIBLE"):
+        return None
+    document = cache.pdf(content.read(edition["sha256"]), edition["sha256"])
+    anchors = {role: bind_native_quote(document, edition["source_key"], row["page"], row["quote"],
+                                      f"DELISTED_ISSUER_{role.upper()}")
+               for role, row in binding["witnesses"].items()}
+    return anchors
+
+
+def _associated_removal_issuer(binding, project, edition, anchors, settings):
+    code, issuer = binding["code"], binding["issuer"]
+    scope = anchors["scope"]
+    if (not _has(anchors["identity"].quote, issuer) or not _has(anchors["identity"].quote, code)
+            or not _has(anchors["exchange"].quote, "ASX") or not _has(anchors["exchange"].quote, code)
+            or not _has(scope.quote, code)
+            or not any(_has(scope.quote, alias) for alias in _project_title_aliases(project))):
+        return None
+    return {"public_on": binding["public_on"], "source_sha256": edition["sha256"],
+            "capture_sha256": edition["receipt_sha256"], "source_url": edition["url"],
+            "issuer": issuer, "code": code, "scope": project.name, "scope_quote": scope.quote,
+            "scope_locator": scope.locator, "authority": "EXACT_DATED_ASX_PROJECT_ISSUER_BEFORE_REMOVAL",
+            "announcement_age_months": completed_months(date.fromisoformat(binding["public_on"]), settings.research_cutoff),
+            "issuer_announcement_window_months": settings.issuer_announcement_window_months,
+            "independent_issuer_anchors": [anchor.to_dict() for anchor in anchors.values()]}
+
+
+def _review_removal_scopes(document, registry, editions, verified, content, cache, settings, removals):
+    projects = {project.project_id: project for project in registry.projects}
+    result = {}
+    for binding in document.get("exchange_removal_scopes", ()):
+        project_id, code = binding["project_id"], binding["code"]
+        if project_id not in projects or code not in removals or project_id in result:
+            raise ContractViolation("Exchange removal scope is not a unique study Project and confirmed code action")
+        edition = editions.get(binding["source_capture_sha256"])
+        try:
+            anchors = _dated_removal_source(binding, projects[project_id], edition, verified, content, cache, settings)
+        except (OSError, ValueError):
+            continue
+        if anchors and binding["public_on"] <= removals[code]["archive_day"]:
+            proof = _associated_removal_issuer(binding, projects[project_id], edition, anchors, settings)
+            if proof:
+                result[project_id] = proof
+    return result
+
+
+def _rolling_current_issuer(project, source, attributes, directory, publication, removals):
+    issuer = _current_issuer(project, source, attributes)
+    code = issuer["ticker"] or (publication or {}).get("code") or project.listing_code
+    legal = issuer["legal_name"] or (publication or {}).get("issuer")
+    directory_reason = (directory.status(code, legal) if directory else "EXACT_CUTOFF_EXCHANGE_DIRECTORY_UNAVAILABLE")
+    exchange = directory.find(code, legal) if directory and code and legal else None
+    if exchange and issuer["listing_status"] == "LISTED":
+        return {**issuer, "status_date": exchange["edition_date"], "directory_evidence": exchange,
+                "announcement_date": (publication or {}).get("public_on", issuer["status_date"]),
+                "verified_announcement": publication}
+    removal = removals.get(code)
+    if (removal and publication and legal and directory and code not in directory.rows
+            and directory.edition["temporal_decision"]["status"] == "ELIGIBLE"
+            and publication["code"] == code and publication["public_on"] <= removal["archive_day"]):
+        return {**issuer, "legal_name": legal, "listing_status": "DELISTED", "exchange": "ASX", "ticker": None,
+                "reason": "EXACT_PROJECT_ISSUER_AND_AFFIRMATIVE_EXCHANGE_REMOVAL",
+                "verified_announcement": publication, "status_date": removal["archive_day"],
+                "exchange_removal_evidence": removal, "exchange_code_lead": code}
+    if exchange:
+        directory_reason = "EXCHANGE_MATCH_NEEDS_VALIDATED_CENSUS_ISSUER_ASSERTIONS"
+    return {**issuer, "legal_name": legal, "listing_status": "UNKNOWN", "exchange": None, "ticker": None,
+            "reason": directory_reason, "prior_listing_reason": source["reason"],
+            "verified_announcement": publication, "exchange_code_lead": code, "exchange_code_removal_lead": removal}
+
+
+def _review_row(project, spec, editions, verified, content, cache, settings, attributes, *, rolling=None):
     results = [_verify_holder(claim, project, editions, verified, content, cache, settings)
                for claim in spec["holders"]]
     selected, conflicts = _selected_holders(results)
-    issuer = _current_issuer(project, spec["issuer"], attributes)
+    issuer = (_rolling_current_issuer(
+        project, spec["issuer"], attributes, rolling[0], rolling[1].get(project.project_id), rolling[2],
+    )
+              if rolling else _current_issuer(project, spec["issuer"], attributes))
     operator = _attributable_entity_cell(project.project_id, "developer", attributes)
     return {
         "project_id": project.project_id, "project_name": project.name, "state": project.state,
@@ -495,7 +596,7 @@ def _tag_registered(row, holdings, reason):
                                             "registered": government, "issuer_reported": candidates})
 
 
-def review_project_holders(path, settings, registry, manifest, source_receipt, assets, attributes):
+def review_project_holders(path, settings, registry, manifest, source_receipt, assets, attributes, *, issuer_reviews=None):
     """Re-run holding claims and record current issuer/operator results without mixing entity roles."""
     if manifest is None or source_receipt is None or not assets:
         raise ContractViolation("Holder review requires the pinned manifest and exact source CAS")
@@ -503,10 +604,17 @@ def review_project_holders(path, settings, registry, manifest, source_receipt, a
     content, cache = ContentStore(assets), DocumentCache()
     editions = {edition["receipt_sha256"]: edition for edition in manifest["editions"]}
     verified = frozenset(source_receipt["verified_capture_sha256"])
-    rows = [_review_row(project, bindings[project.project_id], editions, verified, content, cache, settings, attributes)
-            for project in registry.projects]
+    document = json.loads(path.read_bytes())
+    rolling = None
+    if document["schema"] == ROLLING_SCHEMA:
+        removals = review_asx_removals(document, settings, content)
+        earlier = _review_removal_scopes(document, registry, editions, verified, content, cache, settings, removals)
+        publications = {**earlier, **_rolling_issuer_reviews(issuer_reviews)}
+        rolling = load_asx_directory(path, settings, content), publications, removals
+    rows = [_review_row(project, bindings[project.project_id], editions, verified, content, cache, settings, attributes,
+                        rolling=rolling) for project in registry.projects]
     registered = _registered_holdings(settings, manifest, content)
-    spec = json.loads(path.read_bytes()).get("government_wa")
+    spec = document.get("government_wa")
     projects = {project.project_id: project for project in registry.projects}
     wa = _verified_wa_cases(spec, rows, registered, projects, editions, verified, content, cache, settings) if spec else {}
     for row in rows:
@@ -516,7 +624,7 @@ def review_project_holders(path, settings, registry, manifest, source_receipt, a
         _tag_registered(row, combined, "GOVERNMENT_HOLDER_FIELD_AT_DATASET_EDITION" if combined else reason)
         row.update(registered_holding_history=history, government_title_review=gov_rows)
     return rows, {
-        "schema": SCHEMA, "bindings_sha256": digest, "projects": len(rows),
+        "schema": document["schema"], "bindings_sha256": digest, "projects": len(rows),
         "cutoff": settings.research_cutoff.isoformat(), "timezone": str(settings.timezone),
         "listing_status_counts": dict(Counter(row["issuer"]["listing_status"] for row in rows)),
         "listing_unknown_reasons": {row["project_id"]: row["issuer"]["reason"] for row in rows
@@ -529,6 +637,10 @@ def review_project_holders(path, settings, registry, manifest, source_receipt, a
                                                  for item in (*row["holders"], *row["registered_holders"]))),
         "holder_sources": sorted({item["evidence"]["source_sha256"] for row in rows for item in row["holders"]}),
         "rows": rows,
+        **({"exchange_directory": rolling[0].edition if rolling[0] else None,
+            "exchange_directory_rows": len(rolling[0].rows) if rolling[0] else 0,
+            "verified_scoped_announcements": len(rolling[1]),
+            "exchange_code_removals": rolling[2]} if rolling else {}),
     }
 
 
