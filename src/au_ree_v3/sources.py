@@ -873,8 +873,9 @@ def require_rolling_source_expansion(fixed, expanded, fixed_sha, *, store: Conte
         if {**old, "temporal_decision": current["temporal_decision"]} != current:
             raise ValueError("Rolling expansion changes a fixed source edition")
         proofs = validate_edition_proofs(store, old, zone)
-        if (_document_time(old, proofs, fixed["cutoff"]) != old["temporal_decision"]
-                or _document_time(current, proofs, expanded["cutoff"]) != current["temporal_decision"]):
+        if (_json_bytes(_document_time(old, proofs, fixed["cutoff"])) != _json_bytes(old["temporal_decision"])
+                or _json_bytes(_document_time(current, proofs, expanded["cutoff"]))
+                != _json_bytes(current["temporal_decision"])):
             raise ValueError("Rolling source expansion changes a temporal decision without evidence")
     return len(original), len(combined)
 

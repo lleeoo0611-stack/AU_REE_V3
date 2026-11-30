@@ -111,7 +111,11 @@ class RollingGapClassificationTests(unittest.TestCase):
                   "observed_days": ["2025-01-01"], "requested_record_limit": 200}
         result = _verified_rolling_gap(baseline, holder, {}, [record], "2023-12-01", "2026-11-30")
         self.assertEqual(result[:2], ("UNRESOLVED", "LOW"))
-        result = _verified_rolling_gap(baseline, holder, {}, [{**record, "rows": 200}], "2023-12-01", "2026-11-30")
+        capped = [{**record, "rows": 200}]
+        result = _verified_rolling_gap(baseline, holder, {}, capped, "2023-12-01", "2026-11-30")
+        self.assertEqual(result[:2], ("UNRESOLVED", "LOW"))
+        holder["issuer"]["reason"] = "EXACT_CUTOFF_DIRECTORY_HAS_NO_CODE_DELISTING_NEEDS_AFFIRMATIVE_EVIDENCE"
+        result = _verified_rolling_gap(baseline, holder, {}, capped, "2023-12-01", "2026-11-30")
         self.assertEqual(result[:2], ("C", "HIGH"))
         self.assertEqual(result[4]["uncovered_years"], [2023, 2024, 2025])
 
