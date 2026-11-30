@@ -58,3 +58,13 @@
 | 15 | 礦權中心點當代表點 | 沒有礦場或礦床點時，可用該 Project 礦權的中心點當座標，標 `REPRESENTATIVE_POINT_TENEMENT`，記礦權號與資料集版本日（時間證據比照決定 4）。進 Census 展示，**不進 MCDA**。一個 Project 有多個礦權時，只在礦權清單可由原件綁定到該 Project 時才算，記錄用了哪幾個礦權與計算方式。 |
 | 16 | 不適用路徑 | 資源與組成類欄位在有**正面證據**時記為 `NOT_APPLICABLE`：(a) 發行人在截日前 12 個月內的公告明示該 Project 尚無資源估算；或 (b) 該 Project 已核驗為 A1（決定 11），且發行人公告索引在同一期間內查無該 Project 的資源估算公告。兩者都要記證據位置。沒有正面證據的仍是 `UNKNOWN`，不得因為「查不到」就記不適用。 |
 | 17 | 開發商角色 | 發行人在截日前 12 個月內的原件中，同時 (a) 持有該 Project 礦權權益，且 (b) 自述為該 Project 的 operator 或 manager，就算開發商，標 `ISSUER_SELF_DESCRIBED_OPERATOR`，記兩段證據位置。只持有權益、沒有自述營運角色的，維持受阻。 |
+
+## 2026-11-30 的 V2 封存時間證據授權
+
+本次授權來自使用者在 R79 開發對話中要求「開始進行r79開發」，並按其採用的 R79 執行稿實施。執行稿 SHA-256 為 `3676ef058a6d49baf193067c793a3ff2bfc7780ed28d60aa138d0ec29b43073d`，基準為 PR #78 合併提交 `e7f3823c2158256d8202b40bbe398a28279069b7`。適用範圍為 R79 研究截日、五個固定原件 SHA 與其 30 個關聯格，證據契約為 `v2-archived-publication-v1`。[適用範圍與逐件原件驗證](../research/census_archived_publication_originals_v1.json)
+
+| # | 決定 | 原附件內容 |
+| --- | --- | --- |
+| 18 | V2 封存同版原件的時間證據 | 原件位元組的 SHA 與公開 repo `lleeoo0611-stack/AU_REE_V2` 已封存快照的 SHA 完全相同，該快照的 commit 早於研究截日，且 V2 記錄了取得時的公開 URL，就視為截日前已公開，標 `V2_ARCHIVED_PRECUTOFF_CAPTURE`。要記 V2 commit、快照路徑、URL。進 Census；MCDA 另報排除此旗標的對照。不同 SHA 的版本不適用。 |
+
+經核准的五份原件已在兩個重播場景保留相同原始位元組和 Git 血緣。決定 18 的開啟場景將確切版次的封存日作為公開時間上界，排除場景在選值前移除該時間證據。現行數值、Scope、材料、化學及 MCDA 用途驗證繼續執行。[時間證據驗證器](../../src/au_ree_v3/archived_publication.py) · [時間關卡](../../src/au_ree_v3/contracts/temporal.py)

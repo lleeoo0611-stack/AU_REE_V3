@@ -26,6 +26,8 @@ from .contracts.temporal import TemporalEvidence, evaluate_temporal
 _SHA256 = re.compile(r"[a-f0-9]{64}")
 SCHEMA = "fresh-source-manifest-v1"
 CAPTURE_SCHEMA = "public-response-capture-v1"
+ARCHIVED_SOURCE_EVENT = "V2_ARCHIVE_RESTORED"
+SOURCE_EDITION_EVENTS = frozenset({"PUBLIC_CAPTURED", ARCHIVED_SOURCE_EVENT})
 
 
 class IntegrityError(ValueError):
@@ -274,6 +276,8 @@ def validate_capture_proof(store: ContentStore, receipt_sha256: str, source_sha2
 
 def validate_edition_proofs(store: ContentStore, edition: dict, timezone: ZoneInfo) -> tuple[TemporalEvidence, ...]:
     """Verify exact edition lineage, including the first and current capture clocks."""
+    if "archived_publication_reference_sha256" in edition:
+        return _validate_archived_edition(store, edition, timezone)
     verified = {}
     publisher = []
     for claim in edition["temporal_evidence"]:
@@ -333,6 +337,106 @@ def add_publisher_edition_proof(store: ContentStore, edition: dict, record: dict
                                  observation_role="DOCUMENT", acquired_at=edition["acquired_at"],
                                  reacquired_at=edition["reacquired_at"], evidence=proofs)
     return {**updated, "temporal_decision": temporal.to_dict()}
+
+
+def _archived_event(record, reference):
+    return {
+        "schema": "archived-source-edition-v1", "status": ARCHIVED_SOURCE_EVENT, "method": "PINNED_V2_GIT_EXPORT",
+        "requested_url": record["url"], "final_url": record["url"], "project_ids": record["project_ids"],
+        "source_key": record["source_key"], "kind": record["kind"], "sha256": record["source_sha256"],
+        "bytes": record["bytes"], "acquired_at": record["acquired_at"],
+        "archived_publication_reference_sha256": reference,
+    }
+
+
+def _archived_edition_identity(event, receipt):
+    source, key = event["sha256"], event["source_key"]
+    return {
+        "edition_id": sha256(_json_bytes([event["requested_url"], source])).hexdigest(),
+        "source_key": key, "source_keys": [key], "project_ids": event["project_ids"], "publisher": None,
+        "url": event["requested_url"], "final_url": event["final_url"], "kind": event["kind"], "sha256": source,
+        "bytes": event["bytes"], "source_version": source, "integrity": "EXACT_SHA", "version_status": "EXACT_SHA_REUSED",
+        "same_url_predecessor_sha256": [], "source_changed": False, "historical_reference_sha256": [source],
+        "receipt_sha256": receipt, "publication_date": None, "available_date": None, "acquired_at": event["acquired_at"],
+        "reacquired_at": None, "event_acquired_at": event["acquired_at"],
+        "archived_publication_reference_sha256": event["archived_publication_reference_sha256"],
+    }
+
+
+def _validate_archived_edition(store, edition, timezone):
+    from .archived_publication import verify_archived_publication
+
+    reference = edition["archived_publication_reference_sha256"]
+    record = json.loads(store.read(reference))
+    proof = verify_archived_publication(record, original=store.read(edition["sha256"]), timezone=timezone,
+                                       reference_sha=reference)
+    event = _archived_event(record, reference)
+    receipt = edition["receipt_sha256"]
+    identity = _archived_edition_identity(event, receipt)
+    if json.loads(store.read(receipt)) != event or any(edition.get(key) != value for key, value in identity.items()):
+        raise IntegrityError("Archived source edition disagrees with its fixed Project and Git evidence")
+    if edition["temporal_evidence"] == [asdict(proof)]:
+        return (proof,)
+    if edition["temporal_evidence"] != []:
+        raise IntegrityError("Archived edition requires the exact reviewed time proof or an evidence-free comparison")
+    return ()
+
+
+def validate_archived_manifest_policy(manifest):
+    """Check that restored lineage and admission mode agree before source use."""
+    restored = [edition for edition in manifest["editions"] if "archived_publication_reference_sha256" in edition]
+    policy = manifest.get("archived_publication_policy")
+    if not restored and policy is None:
+        return
+    from .archived_publication import ARCHIVED_PUBLICATION_SCHEMA
+
+    if (not restored or not isinstance(policy, dict) or set(policy) != {"version", "admit_archived_time"}
+            or policy["version"] != ARCHIVED_PUBLICATION_SCHEMA or type(policy["admit_archived_time"]) is not bool
+            or any(bool(edition["temporal_evidence"]) != policy["admit_archived_time"] for edition in restored)):
+        raise IntegrityError("Restored editions disagree with the archived time policy")
+
+
+def restore_archived_source_editions(profile_path, baseline, records, out, *, store, admit_archived_time):
+    """Append reviewed V2 editions without recording a network acquisition or replacing an R78 capture."""
+    profile, ids, _ = _profile_inputs(profile_path)
+    content = ContentStore(store)
+    fixed_bytes = baseline.read_bytes()
+    fixed = json.loads(fixed_bytes)
+    cutoff = profile.research_cutoff.isoformat()
+    if (fixed["schema"], fixed["profile_id"], fixed["cutoff"], fixed["timezone"]) != (
+        SCHEMA, profile.profile_id, cutoff, profile.timezone.key,
+    ):
+        raise IntegrityError("Archived editions must extend the same research profile")
+    events, editions = list(fixed["events"]), list(fixed["editions"])
+    seen = {e["receipt_sha256"] for e in editions}
+    from .archived_publication import ARCHIVED_PUBLICATION_SCHEMA, verify_archived_publication
+
+    for record in sorted(records, key=lambda value: value["source_sha256"]):
+        source = record["source_sha256"]
+        payload = _json_bytes(record) + b"\n"
+        reference = sha256(payload).hexdigest()
+        proof = verify_archived_publication(record, original=content.read(source), timezone=profile.timezone,
+                                           reference_sha=reference, cutoff=cutoff)
+        if not set(record["project_ids"]) <= set(ids):
+            raise IntegrityError("Archived edition binds an unknown Project")
+        content.put(payload)
+        event = _archived_event(record, reference)
+        receipt = content.put(_json_bytes(event))
+        if receipt in seen:
+            raise IntegrityError("Archive restoration repeats a source receipt")
+        seen.add(receipt)
+        edition = _archived_edition_identity(event, receipt)
+        proofs = (proof,) if admit_archived_time else ()
+        decision = evaluate_temporal(source_sha256=source, cutoff=cutoff, observation_role="DOCUMENT",
+                                     acquired_at=edition["acquired_at"], evidence=proofs)
+        editions.append({**edition, "temporal_evidence": [asdict(item) for item in proofs],
+                         "temporal_decision": decision.to_dict()})
+        events.append({**event, "receipt_sha256": receipt})
+    fixed_sha = content.put(fixed_bytes)
+    inputs = [*fixed.get("input_manifests", ()), {"sha256": fixed_sha, "purpose": "FROZEN_SOURCE_CONTROL"}]
+    return _write_manifest(profile, ids, events, editions, content, None, out, input_manifests=inputs,
+                           archived_publication_policy={"version": ARCHIVED_PUBLICATION_SCHEMA,
+                                                        "admit_archived_time": admit_archived_time})
 
 
 def _profile_inputs(profile_path: Path):
@@ -406,7 +510,7 @@ def _projects(ids: tuple[str, ...], events: list[dict], edition_by_receipt: dict
     inventory = []
     for project in ids:
         attempts = observed[project]
-        acquired = [event for event in attempts if event["status"] == "PUBLIC_CAPTURED"]
+        acquired = [event for event in attempts if event["status"] in SOURCE_EDITION_EVENTS]
         reachable = [event for event in attempts if event["status"] == "SOURCE_LOCATOR_REACHABLE"]
         if not attempts:
             status = "NOT_SEARCHED"
@@ -642,6 +746,8 @@ def _write_manifest(profile, ids, events, editions, primary, replica, out, **met
     digests = {edition["sha256"] for edition in editions}
     for edition in editions:
         digests.update(proof["reference_sha256"] for proof in edition["temporal_evidence"])
+        if "archived_publication_reference_sha256" in edition:
+            digests.update((edition["receipt_sha256"], edition["archived_publication_reference_sha256"]))
     replica_receipt = _replica_inventory(primary, replica, digests)
     result = {
         "schema": SCHEMA,
@@ -717,6 +823,7 @@ def combine_acquisition(
     events = []
     editions = []
     readbacks = set()
+    archival_mode = None
     seen_input_digests = set()
     for path in manifests:
         data = path.read_bytes()
@@ -730,11 +837,17 @@ def combine_acquisition(
         ):
             raise IntegrityError(f"Acquisition manifest has a different research profile: {path}")
         evidence_inputs.append({"sha256": digest, "purpose": raw.get("purpose", "PRIMARY_PROFILE_ACQUISITION")})
+        validate_archived_manifest_policy(raw)
+        mode = raw.get("archived_publication_policy")
+        if archival_mode is not None and mode is not None and mode != archival_mode:
+            raise IntegrityError("Cannot combine different archived time comparison modes")
+        if mode is not None:
+            archival_mode = mode
         successful = {}
         for event in raw["events"]:
             if not event["project_ids"] or not set(event["project_ids"]) <= project_ids:
                 raise IntegrityError("Source event references a project outside the frozen cohort")
-            if event["status"] == "PUBLIC_CAPTURED":
+            if event["status"] in SOURCE_EDITION_EVENTS:
                 capture_id = event["receipt_sha256"]
                 preserved = {key: val for key, val in event.items() if key != "receipt_sha256"}
                 if json.loads(primary.read(capture_id)) != preserved or capture_id in successful:
@@ -750,8 +863,10 @@ def combine_acquisition(
                 raise IntegrityError(f"Source edition disagrees with immutable capture {capture_id}")
             proofs = validate_edition_proofs(primary, edition, profile.timezone)
             readbacks.update(proof.reference_sha256 for proof in proofs)
-            if capture_id not in {proof.reference_sha256 for proof in proofs}:
+            if event["status"] != ARCHIVED_SOURCE_EVENT and capture_id not in {proof.reference_sha256 for proof in proofs}:
                 raise IntegrityError(f"Source edition lacks evidence from its own acquisition: {capture_id}")
+            if event["status"] == ARCHIVED_SOURCE_EVENT:
+                readbacks.update((capture_id, edition["archived_publication_reference_sha256"]))
             recomputed = evaluate_temporal(
                 source_sha256=edition["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
                 acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
@@ -767,4 +882,5 @@ def combine_acquisition(
         raise ValueError("Supply at least one acquisition manifest")
     return _write_manifest(profile, ids, events, editions, primary, replica, out,
                            input_manifests=evidence_inputs,
-                           primary_readback={"status": "PASS", "verified_objects": len(readbacks)})
+                           primary_readback={"status": "PASS", "verified_objects": len(readbacks)},
+                           **({"archived_publication_policy": archival_mode} if archival_mode is not None else {}))

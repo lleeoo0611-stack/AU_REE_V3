@@ -101,12 +101,14 @@ _METADATA_FIELDS = {
     "issuer_index_code", "issuer_index_document_key", "issuer_index_sha256", "issuer_index_url",
     "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
     "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
-    "applicability_index_record_sha256", "source_attribution_quote",
+    "applicability_index_record_sha256", "source_attribution_quote", "archived_publication_upper_bound",
+    "temporal_evidence_flag",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
     "effective_date", "effective_date_upper_bound", "material_basis", "quantity", "reported_chemical_label", "reporting_standard",
     "scope_id", "source_sha256", "statement_id", "resource_confidence", "cutoff_basis",
+    "archived_publication_upper_bound", "temporal_evidence_flag",
 }
 _PRECISION_FIELDS = {"decimal_places", "raw_value", "raw_unit", "unit", "mode", "token", "rounding_half_width", "lower", "upper"}
 
@@ -430,6 +432,8 @@ def _public_metadata(metadata, source, *, verify_projection=False, resource_pres
         selected["source_attribution_quote"] = attribution["quote"]
     if metadata.get("evidence_type") == TENEMENT_POINT_ROLE:
         selected["tenements"] = _public_tenement_evidence(metadata)
+    if "archived_publication_sources" in metadata:
+        selected["archived_publication_sources"] = _public_archived_sources(metadata)
     if metadata.get("r1_resource_selection_policy_sha256") == RESOURCE_POLICY_V3_SHA256:
         selected.update(_method_context(metadata, source))
     elif resource_presence:
@@ -450,6 +454,30 @@ def _public_metadata(metadata, source, *, verify_projection=False, resource_pres
             selected["applicability_publisher_record_sha256"] = metadata["publisher_record_sha256"]
         selected = _scalar_fields(selected, _METADATA_FIELDS)
     return selected
+
+
+def _public_archived_sources(metadata):
+    items = metadata["archived_publication_sources"]
+    ids = {"source_sha256", "source_capture_sha256", "reference_sha256", "temporal_decision_id"}
+    fields = ids | {"source_url", "archived_publication_upper_bound"}
+    covered = metadata.get("verified_distinct_source_count")
+    if (metadata.get("evidence_type") not in {"PROJECT_SOURCE_DISPLAY", "BOUNDED_METADATA_SUMMARY"}
+            or not isinstance(items, list) or not items or type(covered) is not int or len(items) > covered):
+        raise WebPublicationError("Archived publication sources lack verified Project provenance")
+    for row in items:
+        if (not isinstance(row, dict) or set(row) != fields or not all(_sha(row[key]) for key in ids)
+                or not _public_url(row["source_url"])):
+            raise WebPublicationError("Archived publication source lacks an exact bound original")
+        bound = row["archived_publication_upper_bound"]
+        try:
+            if date.fromisoformat(bound).isoformat() != bound:
+                raise ValueError(bound)
+        except (TypeError, ValueError) as error:
+            raise WebPublicationError("Archived publication requires a calendar day upper bound") from error
+    keys = [row["source_sha256"] for row in items]
+    if keys != sorted(set(keys)):
+        raise WebPublicationError("Archived publication sources must have unique ordered SHA values")
+    return items
 
 
 def _column_view(headings) -> tuple[list[dict], str | None]:
@@ -1148,6 +1176,9 @@ def _check_public_census_cell(column, cell, project_id, row, evidence, used, man
         raise WebPublicationError("Invalid public Census precision")
     _allowed_public_evidence(entry)
     _check_source_attribution(column, cell, entry)
+    archive = entry.get("metadata", {}).get("archived_publication_sources", ())
+    if any(row["archived_publication_upper_bound"] >= manifest["cutoff"] for row in archive):
+        raise WebPublicationError("Archived public original lacks a proven upper bound before the cutoff")
     if state == "PRESENT" and entry["evidence_state"] == "VALIDATED_DESCRIPTIVE":
         _check_descriptive_census_evidence(column, cell, entry, manifest)
     if (entry.get("metadata") or {}).get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16":

@@ -20,7 +20,10 @@ from .oxide_derivations import OXIDE_FORMULA_REGISTRY_SHA256, OXIDE_RELEASE_PIN,
 from .research_artifacts import ARTIFACTS
 from .research_environment import environment_lock
 from .registry import ResearchProfile, load_census_columns, load_profile, load_registry
-from .sources import ContentStore, SCHEMA as SOURCE_SCHEMA, validate_edition_proofs
+from .sources import (
+    ARCHIVED_SOURCE_EVENT, SOURCE_EDITION_EVENTS, ContentStore, SCHEMA as SOURCE_SCHEMA,
+    validate_archived_manifest_policy, validate_edition_proofs,
+)
 from .store import SCHEMA_VERSION, Store
 
 BUILD_SCHEMA = "fresh-research-build-v1"
@@ -42,7 +45,8 @@ def _verified_edition(profile, edition, event, content):
     ) != (source_sha256, edition["url"], edition["final_url"], edition["project_ids"]):
         raise ValueError("source edition does not bind the exact capture event and Projects")
     proofs = validate_edition_proofs(content, edition, profile.timezone)
-    if not proofs:
+    archived = event["status"] == ARCHIVED_SOURCE_EVENT
+    if archived != ("archived_publication_reference_sha256" in edition) or (not proofs and not archived):
         raise ValueError("captured source edition requires public capture proof")
     capture = json.loads(content.read(receipt_sha))
     if any(capture.get(key) != value for key, value in event.items() if key != "receipt_sha256"):
@@ -64,6 +68,7 @@ def verify_source_manifest(profile, source_manifest: dict, registry, content: Co
         != (profile.profile_id, profile.research_cutoff.isoformat(), profile.timezone.key)
     ):
         raise ValueError("source manifest does not belong to the pinned fresh profile")
+    validate_archived_manifest_policy(source_manifest)
 
     project_ids = {project.project_id for project in registry.projects}
     events_by_project = defaultdict(list)
@@ -74,7 +79,7 @@ def verify_source_manifest(profile, source_manifest: dict, registry, content: Co
             raise ValueError("source event links missing, duplicate, or out-of-cohort Project IDs")
         for project_id in event_projects:
             events_by_project[project_id].append(event)
-        if event["status"] == "PUBLIC_CAPTURED":
+        if event["status"] in SOURCE_EDITION_EVENTS:
             key = event["receipt_sha256"]
             if key in event_by_capture:
                 raise ValueError("source manifest capture receipt is repeated")
@@ -121,7 +126,7 @@ def verify_source_manifest(profile, source_manifest: dict, registry, content: Co
         if project_id not in project_ids or project_id in project_statuses:
             raise ValueError("source inventory contains a duplicate or unknown Project ID")
         events = events_by_project[project_id]
-        acquired = {event["sha256"] for event in events if event["status"] == "PUBLIC_CAPTURED"}
+        acquired = {event["sha256"] for event in events if event["status"] in SOURCE_EDITION_EVENTS}
         eligible = {digest for digest in acquired if (project_id, digest) in reported_eligible_pairs}
         if (
             row["attempt_count"] != len(events) or set(row["source_sha256"]) != acquired

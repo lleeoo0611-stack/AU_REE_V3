@@ -7,7 +7,7 @@ import json
 import re
 
 from .contracts import ContractViolation, Entity, EvidenceAnchor, Record, Source, canonical_json
-from .contracts.temporal import TemporalDecision, evaluate_temporal
+from .contracts.temporal import TemporalDecision, archived_publication_metadata, evaluate_temporal
 from .attribute_batches import (
     DEPOSIT_TYPES as NATIVE_DEPOSIT_TYPES, POLICY_SHA as NATIVE_POLICY_SHA,
     POLICY_VERSION as NATIVE_POLICY_VERSION, NativeClaimDeclined, load_routes, native_claim_matches, read_native_claim,
@@ -577,6 +577,7 @@ def _project_attribute(evidence, selection, receipt_sha):
         "assessment": evidence.assessment.to_dict(), "selection": selection.to_dict(),
         "temporal_decision": temporal.to_dict(),
         "anchors": [ref.to_dict() for ref in evidence.anchors],
+        **archived_publication_metadata(temporal.to_dict()),
     }
     if proof := evidence.scope_evidence:
         provenance.update(scope_evidence=proof, scope_reference_sha256=proof["anchor"]["source_sha"],

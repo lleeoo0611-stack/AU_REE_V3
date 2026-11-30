@@ -15,7 +15,8 @@ ELIGIBLE = "ELIGIBLE"
 INELIGIBLE = "INELIGIBLE"
 CANDIDATE = "CANDIDATE"
 CONFLICT = "CONFLICT"
-PUBLIC_EVIDENCE_KINDS = frozenset({"ARCHIVED_PUBLIC_CAPTURE", "PUBLISHER_EDITION_RECORD"})
+ARCHIVED_V2_PUBLICATION = "V2_ARCHIVED_PRECUTOFF_CAPTURE"
+PUBLIC_EVIDENCE_KINDS = frozenset({"ARCHIVED_PUBLIC_CAPTURE", "PUBLISHER_EDITION_RECORD", ARCHIVED_V2_PUBLICATION})
 AVAILABILITY_ROLES = frozenset({"UNCLASSIFIED", "REGISTRY_SELECTION"})
 OBSERVATION_ROLES = frozenset({
     "DOCUMENT", "HISTORICAL_MEASUREMENT", "HISTORICAL_EVENT", "FORECAST", "ENGINEERING_PLAN",
@@ -103,11 +104,16 @@ class TemporalDecision:
     evidence_ids: tuple[str, ...]
     matching_evidence_ids: tuple[str, ...]
     historical_date_upper_bound: str | None = None
+    archived_publication_upper_bound: str | None = None
+    relies_on_archived_publication: bool | None = None
 
     def to_dict(self) -> dict:
         result = asdict(self)
         if self.historical_date_upper_bound is None:
             del result["historical_date_upper_bound"]
+        if self.archived_publication_upper_bound is None:
+            del result["archived_publication_upper_bound"]
+            del result["relies_on_archived_publication"]
         return result
 
 
@@ -134,6 +140,28 @@ def _checked_historical_upper_bound(token, role, effective, event, publication):
     return start, end
 
 
+def _archived_publication_context(matching, cutoff, status):
+    archived = [date_bounds(proof.public_on)[1] for proof in matching.values()
+                if proof.kind == ARCHIVED_V2_PUBLICATION]
+    if not archived:
+        return {}
+    independently_public = any(proof.kind != ARCHIVED_V2_PUBLICATION and date_bounds(proof.public_on)[1] <= cutoff
+                               for proof in matching.values())
+    return {"archived_publication_upper_bound": min(archived).isoformat(),
+            "relies_on_archived_publication": status == ELIGIBLE and not independently_public}
+
+
+def archived_publication_metadata(decision: dict) -> dict:
+    """Expose an archived public upper bound and the evidence used for eligibility."""
+    bound = decision.get("archived_publication_upper_bound")
+    if bound is None:
+        return {}
+    result = {"archived_publication_upper_bound": bound}
+    if decision.get("relies_on_archived_publication"):
+        result["temporal_evidence_flag"] = ARCHIVED_V2_PUBLICATION
+    return result
+
+
 def evaluate_temporal(
     *, source_sha256: str, cutoff: str, publication_date: str | None = None,
     available_date: str | None = None, availability_role: str = "UNCLASSIFIED",
@@ -156,7 +184,8 @@ def evaluate_temporal(
     )
     acquired, reacquired = _timestamp(acquired_at), _timestamp(reacquired_at)
     supplied = {item.evidence_id: item for item in evidence}
-    matching = {key: item for key, item in supplied.items() if item.source_sha256 == source_sha256}
+    matching = {key: item for key, item in supplied.items() if item.source_sha256 == source_sha256
+                and (item.kind != ARCHIVED_V2_PUBLICATION or date_bounds(item.public_on)[1] < cutoff_start)}
     proofs = [date_bounds(item.public_on) for item in matching.values()]
     earliest = min((end for _, end in proofs), default=None)
     conflict = _chronology_conflict(publication, reported, available, availability_role, acquired, reacquired, proofs)
@@ -197,4 +226,5 @@ def evaluate_temporal(
     }
     if historical_date_upper_bound is not None:
         inputs["historical_date_upper_bound"] = historical_date_upper_bound
+    inputs.update(_archived_publication_context(matching, cutoff_start, status))
     return TemporalDecision(decision_id=_fingerprint(inputs), **inputs)

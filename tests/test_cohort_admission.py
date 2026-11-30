@@ -8,8 +8,8 @@ from au_ree_v3.cohort_admission import _best, _check, _marker_anchors, _marker_g
 from au_ree_v3.cohort_reread import _scan
 from au_ree_v3.documents import DocumentCache, PDFDocument
 from tools.census_v2_coverage_diagnostic import (
-    _independent_reread, _pending_work, _typed_rule_failure, hash_bytes, historical_value_comparison,
-    residual_category, work_ledger_input,
+    _independent_reread, _pending_work, _purpose_status, _typed_rule_failure, hash_bytes,
+    historical_value_comparison, purpose_followup_input, residual_category, work_ledger_input,
 )
 
 
@@ -161,3 +161,47 @@ class CohortAdmissionTest(TestCase):
         self.assertEqual(len(keys(initial)), 1180)
         self.assertEqual(keys(initial), keys(cohort["cells"]))
         self.assertEqual(sum(row["prior_execution_status"] == "NOT_RUN" for row in initial), 266)
+
+    def test_purpose_followup_preserves_distinct_and_overlapping_frozen_scopes(self):
+        directory = Path(__file__).resolve().parents[1] / "docs/research"
+        rows, evidence, _, pending, decision, _ = purpose_followup_input(directory)
+        self.assertEqual((len(rows), len(evidence), len(pending), len(decision)), (1180, 1180, 175, 30))
+        self.assertEqual((len(pending.intersection(decision)), len(pending | decision.keys())), (7, 198))
+
+    def test_purpose_followup_needs_concrete_executed_review_and_verified_alternatives(self):
+        row = {"work_class": "3b", "execution_status": "NOT_RUN", "first_open_gate": "ORIGINAL", "reason": "OLD"}
+        missing_alternative = "b" * 64
+        original = {"source_sha256": self.original, "read_status": "PASS", "scoped_lexical_signals": 1, "native_role_cells": 0}
+        alternative = {**original, "source_sha256": missing_alternative}
+        blocker = {"check": "SCOPE", "status": "BLOCKED", "reason": "other project", "method": "selector-v1",
+                   "quote": "Named subject is a neighboring deposit", "source_sha256": self.original}
+        lane = {"status": "BLOCKED", "checked_original_sha256": [self.original], "attempted_checks": [blocker]}
+        checked = {self.original: "PASS"}
+        self.assertEqual(_purpose_status(row, [original], [lane], checked, True, None, None),
+                         ("3c", "BLOCKED", "SCOPE", "other project"))
+        self.assertEqual(_purpose_status(row, [original, alternative], [lane], checked, True, None, None)[:2],
+                         ("3b", "NOT_RUN"))
+        lane["checked_original_sha256"].append(missing_alternative)
+        checked[missing_alternative] = "PASS"
+        self.assertEqual(_purpose_status(row, [original, alternative], [lane], checked, True, None, None)[:2],
+                         ("3b", "NOT_RUN"))
+        blocker["source_sha256s"] = [self.original, missing_alternative]
+        self.assertEqual(_purpose_status(row, [original, alternative], [lane], checked, True, None, None)[:2],
+                         ("3c", "BLOCKED"))
+        blocker.pop("quote")
+        self.assertEqual(_purpose_status(row, [original], [lane], checked, True, None, None)[:2], ("3b", "NOT_RUN"))
+
+    def test_purpose_followup_keeps_temporal_success_and_typed_rejection_separate(self):
+        row = {"work_class": "3b", "execution_status": "NOT_RUN", "first_open_gate": "CUTOFF", "reason": "OLD"}
+        result = {"check": "CUTOFF", "status": "PASS", "reason": "qualified archival evidence", "method": "temporal-gate",
+                  "evidence": {"source_sha256": self.original, "locator": self.locator}}
+        lane = {"status": "PASS", "checked_original_sha256": [self.original], "attempted_checks": [result]}
+        checked = {self.original: "PASS"}
+        self.assertEqual(_purpose_status(row, (), [{**lane, "receipt_purpose": "TEMPORAL"}], checked, True, None, None),
+                         ("3b", "NOT_RUN", "CUTOFF", "OLD"))
+        result.update(check="CHEMICAL_BASIS", status="FAIL", reason="unapproved chemistry")
+        lane["status"] = "FAIL"
+        self.assertEqual(_purpose_status(row, (), [lane], checked, True, None, None)[:2], ("3b", "NOT_RUN"))
+        result["typed_observation"] = {"printed_grade": "0.22% REO", "locator": self.locator}
+        self.assertEqual(_purpose_status(row, (), [lane], checked, True, None, None),
+                         ("3a", "FAIL", "CHEMICAL_BASIS", "unapproved chemistry"))

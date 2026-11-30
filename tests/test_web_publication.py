@@ -86,6 +86,24 @@ def _rewrite_with_pin(directory, name, change):
 
 
 class WebPublicationTests(unittest.TestCase):
+    def test_project_source_archive_bound_does_not_become_publication_date(self):
+        source = "1" * 64
+        archive = {
+            "source_sha256": source, "source_capture_sha256": "2" * 64, "reference_sha256": "3" * 64,
+            "temporal_decision_id": "4" * 64, "source_url": "https://example.org/report.pdf",
+            "archived_publication_upper_bound": "2026-11-25",
+        }
+        metadata = {"evidence_type": "BOUNDED_METADATA_SUMMARY", "verified_distinct_source_count": 3,
+                    "archived_publication_sources": [archive]}
+        row = {"reason": "BOUNDED_METADATA_SUMMARY", "metadata_evidence": json.dumps(metadata)}
+        entry = _evidence(row)
+        self.assertEqual(entry["metadata"]["archived_publication_sources"], [archive])
+        self.assertNotIn("publication_date", entry)
+        _allowed_public_evidence(entry)
+        invalid = {**archive, "archived_publication_upper_bound": "2026-02-31"}
+        with self.assertRaisesRegex(WebPublicationError, "calendar day"):
+            _evidence({**row, "metadata_evidence": json.dumps({**metadata, "archived_publication_sources": [invalid]})})
+
     def test_resource_presence_retains_statement_publication_bound_without_an_estimate_date(self):
         source = "1" * 64
         date = "2025-01-22"

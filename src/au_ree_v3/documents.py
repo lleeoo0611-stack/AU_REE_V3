@@ -1,10 +1,11 @@
 """Build reusable source-bound document views from verified original editions."""
 
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 from html.parser import HTMLParser
 import io
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -191,6 +192,56 @@ class _HTMLFragments(HTMLParser):
             self.fragments.append(LocatedText(self.source_sha256, locator, data, "HTML_TEXT"))
 
 
+EMBEDDED_ARTICLE_RULE = "literal-publisher-article-v1"
+_ARTICLE_DECLARATION = re.compile(r"\s*var\s+articleBody\b")
+_ARTICLE_LITERAL = re.compile(r'\s*var\s+articleBody\s*=\s*("(?:[^"\\\x00-\x1f]|\\[^\r\n])*")\s*;\s*')
+_ARTICLE_ESCAPE = re.compile(r"\\(?:x([0-9a-fA-F]{2})|.)", re.DOTALL)
+
+
+class _ArticleDeclaration(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.in_script = False
+        self.declarations = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self.in_script = not attrs
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_script = False
+
+    def handle_data(self, data):
+        if self.in_script and _ARTICLE_DECLARATION.match(data):
+            self.declarations.append((data, self.getpos()))
+
+
+def _verified_embedded_article(content, source_sha256):
+    container = _ArticleDeclaration()
+    container.feed(_decoded(content))
+    container.close()
+    if len(container.declarations) != 1:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_EMBEDDED_ARTICLE_DECLARATION_REQUIRED")
+    declaration, (line, column) = container.declarations[0]
+    match = _ARTICLE_LITERAL.fullmatch(declaration)
+    if match is None:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EMBEDDED_ARTICLE_IS_NOT_A_SINGLE_LITERAL")
+    try:
+        literal = _ARTICLE_ESCAPE.sub(lambda token: r"\u00" + token[1] if token[1] else token[0], match[1])
+        decoded = json.loads(literal)
+    except (ValueError, TypeError) as err:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EMBEDDED_ARTICLE_ENCODING_UNSUPPORTED") from err
+    if not isinstance(decoded, str) or not re.fullmatch(r"\s*<html\b[^>]*>.*</html\s*>\s*", decoded, re.DOTALL | re.I):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EMBEDDED_ARTICLE_DOCUMENT_UNBOUND")
+    parser = _HTMLFragments(source_sha256)
+    parser.feed(decoded)
+    parser.close()
+    location = f"HTML script content line {line}, character {column + 1}, literal articleBody"
+    return HTMLDocument(source_sha256, tuple(replace(fragment, locator=f"{location}; decoded {fragment.locator}",
+                                                    method=EMBEDDED_ARTICLE_RULE) for fragment in parser.fragments))
+
+
 @dataclass(frozen=True, slots=True)
 class CSVDocument:
     source_sha256: str
@@ -252,6 +303,7 @@ class DocumentCache:
         self._pdf: dict[str, tuple[str, ...]] = {}
         self._full_pdf: set[str] = set()
         self._html: dict[str, HTMLDocument] = {}
+        self._embedded_html: dict[str, HTMLDocument] = {}
         self._csv: dict[str, CSVDocument] = {}
         self._ocr: dict[tuple[str, int, OCRRuntime], OCRPage] = {}
         self._pdf_runtime: str | None = None
@@ -318,6 +370,13 @@ class DocumentCache:
             parser.close()
             self._html[source_sha256] = HTMLDocument(source_sha256, tuple(parser.fragments))
         return self._html[source_sha256]
+
+    def embedded_html(self, content: bytes, source_sha256: str) -> HTMLDocument:
+        """Read one publisher-literal HTML body from verified original bytes."""
+        _verified_content(content, source_sha256)
+        if source_sha256 not in self._embedded_html:
+            self._embedded_html[source_sha256] = _verified_embedded_article(content, source_sha256)
+        return self._embedded_html[source_sha256]
 
     def csv(self, content: bytes, source_sha256: str) -> CSVDocument:
         _verified_content(content, source_sha256)

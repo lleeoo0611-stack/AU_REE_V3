@@ -1,0 +1,66 @@
+{
+  "census_column_count": 51,
+  "census_member_disclosure": true,
+  "decision_policy_version": "fresh-decision-policy-v3",
+  "inputs": {
+    "attribute_batches": {
+      "path": "census_attribute_batches_v8.json",
+      "sha256": "a74d2dd54648217e62e5f704a99f19767b9a35028bd57c6c3b0e1bb26384f7d7"
+    },
+    "attribute_bindings": {
+      "path": "census_attribute_bindings_v10.json",
+      "sha256": "d05a938b1f73c7513e2bea33be55c32453488995c4041cd321ea8c2979f5c4b2"
+    },
+    "attribute_deposit_classification": {
+      "path": "deposit_classification_v6.json",
+      "sha256": "36661c79b4a8d3117c32b113e707685ca20b77ca05bac017ee899245e92be67f"
+    },
+    "attribute_milestones": {
+      "path": "development_milestone_bindings_v10.json",
+      "sha256": "80bddb3504e669592bce4c1cd38186722a9c825748935834baf7dec7424a8ccb"
+    },
+    "census_applicability": {
+      "path": "census_applicability_bindings_v1.json",
+      "sha256": "3b68ce9ed608ea5888241ac34d8f209dd265fa783f10a9a120fdcc71f78bff60"
+    },
+    "census_columns": {
+      "path": "census_columns_v1.json",
+      "sha256": "c7f4ea7bbb49191559b611f1afc88ebbac2f262680f1cfa48d3d014b4f183058"
+    },
+    "census_composition_formulas": {
+      "path": "census_composition_formulas_v1.json",
+      "sha256": "442dc8b94664293081c3ebf86c47ab18816a2a7ca0d74d8b36c760650f7cec98"
+    },
+    "census_source_attributions": {
+      "path": "census_source_attributions_v1.json",
+      "sha256": "334d9c92cc57e19bea4852e2d9238cceb91d025761b7ab3e1153d378c7f7da10"
+    },
+    "government_geography": {
+      "path": "government_point_dataset_bindings_v3.json",
+      "sha256": "fd01a83757a2c6172bae704b50dfe91dea1bc50d3b1ff3ce3fd2650c76c4aec5"
+    },
+    "issuer_status": {
+      "path": "issuer_current_bindings_v5.json",
+      "sha256": "4b882126fcea6f70817ff6b0cf2590f8bc5b8ddcf93e1aba6a2bcfed0b55d7b4"
+    },
+    "oxide_derivation_policy": {
+      "path": "census_oxide_derivations_v2.json",
+      "sha256": "e8d36d6854189bcfbc249a62e0c5e23c685bc712d4df8db24997283198542781"
+    },
+    "project_registry": {
+      "path": "project_registry_2026-11-28.json",
+      "sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c"
+    },
+    "source_seed_catalog": {
+      "path": "source_seeds_2026-11-28.json",
+      "sha256": "7663487064e05992519298df832018b83b2cd6fe3baf70cda060530c9cc964ed"
+    }
+  },
+  "legacy_replay": "LEGACY_DIAGNOSTIC_ONLY",
+  "profile_id": "au-ree-2026-11-28",
+  "project_count": 93,
+  "research_cutoff": "2026-11-28",
+  "resource_selection_policy_sha256": "b6c88100bce30504a670550eac18d2d9f19fee78dca23cd376d4c42c74e69da9",
+  "schema_version": "fresh-research-baseline-v1",
+  "timezone": "Asia/Taipei"
+}

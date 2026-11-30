@@ -215,6 +215,8 @@ def _input_objects(source_manifest: dict, excluded_receipts: set[str]) -> set[st
         objects.add(edition["sha256"])
         if edition.get("receipt_sha256"):
             objects.add(edition["receipt_sha256"])
+        if edition.get("archived_publication_reference_sha256"):
+            objects.add(edition["archived_publication_reference_sha256"])
         objects.update(proof["reference_sha256"] for proof in edition.get("temporal_evidence", ()))
     return objects
 
