@@ -194,7 +194,8 @@ def _research_projections(
 
 def _attribute_resource_selections(settings, database, extraction):
     bindings_path = settings.attribute_milestones_path
-    if not bindings_path or not json.loads(bindings_path.read_bytes()).get("exploration_bindings"):
+    exploration_bindings = bindings_path and json.loads(bindings_path.read_bytes()).get("exploration_bindings")
+    if not (settings.census_applicability_path or exploration_bindings):
         return None
     if extraction["release_id"] is None:
         return {}
@@ -258,6 +259,8 @@ def build_research(
         profile, settings, out, db, extraction, source_receipt["project_statuses"], metadata,
     )
     artifact_hashes = {name: _sha(out / name) for name in ARTIFACTS}
+    from .official_geography import government_geography_uses_tenements
+
     result = {
         "schema": BUILD_SCHEMA, "profile_id": settings.profile_id, "research_cutoff": settings.research_cutoff.isoformat(),
         "code_commit": code_commit, "project_registry_hash": registry.sha256,
@@ -266,7 +269,8 @@ def build_research(
         "evidence_policy_version": "public-response-capture-v1", "parser_version": extraction["parser"],
         "database_schema": SCHEMA_VERSION, "selection_rules_hash": extraction["rules_sha256"],
         "input_artifacts": {"profile": _sha(profile), "bindings": _sha(bindings), "sources": source_sha},
-        "environment": environment_lock(include_gdal=settings.government_geography_path is not None),
+        "environment": environment_lock(include_gdal=settings.government_geography_path is not None,
+                                        include_ogrinfo=government_geography_uses_tenements(settings.government_geography_path)),
         "scientific_artifacts": artifact_hashes,
         "gates": {"F0": "PASS", "F1": source_receipt["status"], "F2": extraction["status"], "F3": census["status"]},
         "scientific_output_count": census["formal_scientific_cells"],

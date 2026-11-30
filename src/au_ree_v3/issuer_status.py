@@ -10,7 +10,7 @@ from .contracts import EvidenceAnchor, canonical_json
 from .contracts.temporal import TemporalDecision, TemporalEvidence, evaluate_temporal
 from .development import bind_native_quote
 from .documents import DocumentCache, DocumentError
-from .issuer_publication import current_window_start, file_url, index_url, parse_index, select_latest
+from .issuer_publication import NSW_PUBLIC_ATTACHMENT, current_window_start, file_url, index_url, parse_index, select_latest
 from .sources import ContentStore, IntegrityError, validate_edition_proofs
 
 
@@ -58,7 +58,48 @@ INDEX_POLICY = {
     "historical_policy_sha256": POLICY_SHA,
 }
 INDEX_POLICY_SHA = sha256(canonical_json(INDEX_POLICY).encode()).hexdigest()
-POLICY_VERSIONS = {POLICY_SHA: POLICY_VERSION, INDEX_POLICY_SHA: INDEX_POLICY_VERSION}
+OPERATOR_SCOPE_SCHEMA = "issuer-current-attributes-v4"
+OPERATOR_POLICY_VERSION = "census-issuer-self-described-operator-v1"
+OPERATOR_ROLE = "ISSUER_SELF_DESCRIBED_OPERATOR"
+_OPERATOR_INTEREST = "ISSUER_PROJECT_TENEMENT_INTEREST"
+_OPERATOR_RELATION = "ISSUER_PROJECT_OPERATOR_RELATIONSHIP"
+_OPERATOR_IDENTITY = "ISSUER_OPERATOR_DOCUMENT_IDENTITY"
+_OPERATOR_TABLE_PROJECT = "ISSUER_OPERATOR_LEASE_SCHEDULE_PROJECT"
+_OPERATOR_TABLE_LEASES = "ISSUER_OPERATOR_LEASE_SCHEDULE_IDENTIFIERS"
+_ISSUER_CERTIFICATION = rf"\bcertify\b.+\bon behalf of (?P<issuer>{_LEGAL_ENTITY})\.?$"
+_OPERATOR_TABLE = {
+    "project": (_OPERATOR_TABLE_PROJECT, r"Name Of Operation\s+(?P<body>.+)"),
+    "leases": (_OPERATOR_TABLE_LEASES, r"Mining Leases? #\s+(?P<body>ML\s*\d+(?:/\d+)?(?:\s*(?:&|and|,)\s*ML\s*\d+(?:/\d+)?)*)"),
+    "tenement_interest": (_OPERATOR_INTEREST, r"Name Of Holder Of Mining Lease\s+(?P<body>.+)"),
+    "operation": (_OPERATOR_RELATION, r"Name Of Operator\s+(?P<body>.+)"),
+}
+_TENURE = (
+    r"(?:tenements?|(?:mining|mineral|retention|exploration|prospecting) (?:licen[cs]es?|leases?|permits?|rights?)"
+    r"|(?:ML|EL|RL)\s*\d+(?:/\d+)?)"
+)
+_CURRENT_ROLE_EXCLUSIONS = re.compile(
+    r"\b(?:not|no longer|former(?:ly)?|previous(?:ly)?|ceased|was|were|had|sold|disposed|unless|if|may|could|"
+    r"planned|planning|expects?|intends?|agreement to|earning|earn.in|on behalf of|adjacent|adjoining|nearby|"
+    r"according to|said|reported by|infrastructure access)\b|\b0\s?%", re.I,
+)
+_ROLE_CLAUSE = r"[^.!?;:]{0,120}?"
+_OPERATING_ACTION = (
+    r"(?:operates?|manages?|(?:is|are|acts? as) (?:the )?(?:(?:project|joint venture|JV) )?"
+    r"(?:operator|manager)(?: and (?:operator|manager))? (?:of|for))"
+)
+_INTEREST_ACTION = r"(?:holds?|owns?|retains?|(?:has|have) (?:(?:an?|[1-9][\d.]*\s?(?:%|per cent)) )interest in)"
+OPERATOR_POLICY = {
+    "version": OPERATOR_POLICY_VERSION, "months": 12, "field": "DEVELOPER", "role": OPERATOR_ROLE,
+    "purpose": "CENSUS_DISPLAY", "proof": "EXACT_ISSUER_DOCUMENT_WITH_PUBLISHER_EDITION_DATE",
+    "anchors": [_OPERATOR_IDENTITY, _OPERATOR_INTEREST, _OPERATOR_RELATION],
+    "tenure": _TENURE, "operating_action": _OPERATING_ACTION, "interest_action": _INTEREST_ACTION,
+    "role_clause": _ROLE_CLAUSE, "exclusions": _CURRENT_ROLE_EXCLUSIONS.pattern, "previous_policy_sha256": INDEX_POLICY_SHA,
+    "signed_lease_schedule": _OPERATOR_TABLE, "certification_pattern": _ISSUER_CERTIFICATION,
+    "lease_schedule_publication": NSW_PUBLIC_ATTACHMENT,
+}
+OPERATOR_POLICY_SHA = sha256(canonical_json(OPERATOR_POLICY).encode()).hexdigest()
+POLICY_VERSIONS = {POLICY_SHA: POLICY_VERSION, INDEX_POLICY_SHA: INDEX_POLICY_VERSION,
+                   OPERATOR_POLICY_SHA: OPERATOR_POLICY_VERSION}
 INDEX_FIELDS = ("ASX_CODE", "UNLISTED_COMPANY")
 INDEX_SCOPE_ROLES = ("INDEXED_PROJECT_NAME", "INDEXED_PROJECT_TENEMENT")
 
@@ -238,6 +279,8 @@ class CurrentAttribute:
 
     @property
     def policy_sha256(self):
+        if self.role == OPERATOR_ROLE:
+            return OPERATOR_POLICY_SHA
         return INDEX_POLICY_SHA if self.index_evidence else POLICY_SHA
 
 
@@ -277,8 +320,12 @@ def index_assertion_matches(assertion, anchors, temporal, index_evidence, scope_
     return scope_evidence is not None and _index_tenement_matches(assertion, anchors, temporal, scope_evidence)
 
 
-def issuer_policy_supports(policy, kind):
-    return policy == POLICY_SHA or policy == INDEX_POLICY_SHA and kind in INDEX_FIELDS
+def issuer_policy_supports(policy, kind, role=None):
+    if policy == OPERATOR_POLICY_SHA:
+        return kind == "DEVELOPER" and role in {None, OPERATOR_ROLE}
+    return kind in FIELDS and (policy == POLICY_SHA or policy == INDEX_POLICY_SHA and kind in INDEX_FIELDS) and (
+        role is None or role in FIELDS[kind][1]
+    )
 
 
 def public_index_fields(index):
@@ -390,6 +437,180 @@ def bind_index_scope(document, source_key, project, witness):
     ):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_INDEX_NARROW_SCOPE_PARENT_UNBOUND")
     return bind_native_quote(document, source_key, witness["page"], quote, "INDEXED_PROJECT_NAME")
+
+
+def _operator_actor(issuer):
+    form = r"(?:\s+(?:pty\.?\s+)?(?:limited|ltd\.?|inc\.?|nl|plc)\b)?"
+    return rf"(?:{_phrase(_core_name(issuer))}{form}|\bthe company\b|\bwe\b)"
+
+
+def _operator_roles(issuer, scope):
+    actor, subject = _operator_actor(issuer), _phrase(scope)
+    suffix = r"(?: [\w–-]+){0,4} (?:Project|Mine|Joint Venture|JV)"
+    named = rf"{subject}(?:{suffix})?"
+    active = (rf"{actor}\s+(?:(?:owns?|holds?) (?:and |& ))?{_OPERATING_ACTION}\s+(?:(?:the|its|our) )?"
+              rf"{named}(?:$|[.,:;]|\s+(?:at|in|on|with|under|for)\b)")
+    direct = rf"{named}\s+(?:is |are )?(?:operated|managed) by\s+{actor}(?!['’])"
+    related = rf"{named}\s+(?:{_TENURE})\b|\b(?:{_TENURE})\s+(?:for|of|at|within|covering|forming) (?:the )?{named}"
+    holds = rf"{actor}\s+{_INTEREST_ACTION}\s+{_ROLE_CLAUSE}(?:{related})"
+    held = rf"(?:{related}){_ROLE_CLAUSE}\b(?:is |are )?(?:held|owned) by\s+{actor}(?!['’])"
+    return {role: re.compile(expression, re.I) for role, expression in (
+        (_OPERATOR_INTEREST, rf"(?:{holds}|{held})"), (_OPERATOR_RELATION, rf"(?:{active}|{direct})"),
+    )}
+
+
+def _declares_own_role(anchor, pattern):
+    quote = _plain(anchor.quote)
+    return (not _CURRENT_ROLE_EXCLUSIONS.search(quote) and not _TRANSITION.search(quote)
+            and not _OTHER_PROJECT.search(quote) and pattern.search(quote) is not None)
+
+
+def operator_assertion_matches(assertion, anchors, temporal):
+    """Recheck issuer identity and both scoped role quotes in Census lineage."""
+    publication = temporal.get("earliest_proven_public_date")
+    if (not publication or temporal.get("observation_role") != "DOCUMENT"
+            or assertion.role != OPERATOR_ROLE or assertion.attribute_kind != "DEVELOPER"
+            or assertion.publication_date != publication or not anchors or anchors[0].page not in {1, 2}):
+        return False
+    cutoff, publication = date.fromisoformat(temporal["cutoff"]), date.fromisoformat(publication)
+    if not current_window_start(cutoff) <= publication <= cutoff:
+        return False
+    if assertion.controlled_term != _operator_witness_issuer(anchors, assertion.scope):
+        return False
+    return True
+
+
+def _operator_witness_issuer(anchors, scope):
+    roles = tuple(anchor.role for anchor in anchors)
+    primary = (_OPERATOR_IDENTITY, _OPERATOR_INTEREST, _OPERATOR_RELATION)
+    if roles == (*primary, _OPERATOR_TABLE_PROJECT, _OPERATOR_TABLE_LEASES):
+        return _lease_schedule_issuer(anchors, scope)
+    if roles != primary:
+        return None
+    issuer, interest, operation = anchors
+    if not _separate_operator_witnesses(interest, operation):
+        return None
+    patterns = _operator_roles(issuer.quote, scope)
+    if all(
+        _declares_own_role(anchor, patterns[anchor.role]) for anchor in (interest, operation)
+    ):
+        return issuer.quote
+    return None
+
+
+def _lease_schedule_issuer(anchors, scope):
+    identity, interest, operation, name, leases = anchors
+    ordered = name, operation, leases, interest, identity
+    offsets = [anchor.text_span["start"] for anchor in ordered]
+    if len({anchor.page for anchor in ordered}) != 1 or sorted(set(offsets)) != offsets:
+        return None
+    statement = _plain(identity.quote)
+    certified = re.search(_ISSUER_CERTIFICATION, statement, re.I)
+    if not certified or not re.search(_phrase(scope), statement, re.I):
+        return None
+    rows = {_OPERATOR_TABLE[field][0]: re.fullmatch(_OPERATOR_TABLE[field][1], _plain(anchor.quote), re.I)
+            for field, anchor in zip(("project", "leases", "tenement_interest", "operation"), (name, leases, interest, operation))}
+    if not all(rows.values()) or not re.search(_phrase(scope), rows[_OPERATOR_TABLE_PROJECT]["body"], re.I):
+        return None
+    issuer = certified["issuer"]
+    if all(rows[role]["body"].casefold() == issuer.casefold() for role in (_OPERATOR_INTEREST, _OPERATOR_RELATION)):
+        return issuer
+    return None
+
+
+def matches_public_operator(metadata, value):
+    native = metadata.get("native_value", "")
+    match = re.search(_ISSUER_CERTIFICATION, _plain(native), re.I)
+    return bool(value) and value == (match["issuer"] if match else native)
+
+
+def _separate_operator_witnesses(interest, operation):
+    return _plain(interest.quote) != _plain(operation.quote) and (
+        interest.page != operation.page or interest.text_span["start"] != operation.text_span["start"]
+    )
+
+
+def _bind_operator_roles(document, edition, project, witness, issuer_name):
+    scope = witness["scope"]
+    if scope not in index_scope_aliases(project):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_OPERATOR_PROJECT_SCOPE_UNBOUND")
+    source_key, identity = edition["source_key"], witness["issuer"]
+    if issuer_name is None:
+        return _bind_lease_schedule_roles(document, source_key, witness)
+    if identity["page"] not in {1, 2} or _core_name(identity["quote"]).casefold() != _core_name(issuer_name).casefold():
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_OPERATOR_IDENTITY_UNBOUND")
+    issuer = bind_native_quote(document, source_key, identity["page"], identity["quote"], _OPERATOR_IDENTITY)
+    patterns = _operator_roles(issuer.quote, scope)
+    anchors = []
+    for field, role in (("tenement_interest", _OPERATOR_INTEREST), ("operation", _OPERATOR_RELATION)):
+        locator = witness[field]
+        anchor = bind_native_quote(document, source_key, locator["page"], locator["quote"], role)
+        if not _declares_own_role(anchor, patterns[role]):
+            raise DocumentError("EVIDENCE_INSUFFICIENT", f"{role}_UNBOUND")
+        anchors.append(anchor)
+    if not _separate_operator_witnesses(*anchors):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_OPERATOR_INDEPENDENT_ANCHORS_UNAVAILABLE")
+    return CurrentAttribute("DEVELOPER", OPERATOR_ROLE, issuer.quote, scope, (issuer, *anchors))
+
+
+def _bind_lease_schedule_roles(document, source_key, witness):
+    identity = witness["issuer"]
+    anchors = [bind_native_quote(document, source_key, identity["page"], identity["quote"], _OPERATOR_IDENTITY)]
+    for field in ("tenement_interest", "operation", "project", "leases"):
+        role, _ = _OPERATOR_TABLE[field]
+        locator = witness[field]
+        anchors.append(bind_native_quote(document, source_key, locator["page"], locator["quote"], role))
+    issuer = _lease_schedule_issuer(anchors, witness["scope"])
+    if not issuer or anchors[0].page not in {1, 2}:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "SIGNED_ISSUER_LEASE_SCHEDULE_UNBOUND")
+    return CurrentAttribute("DEVELOPER", OPERATOR_ROLE, issuer, witness["scope"], tuple(anchors))
+
+
+def _operator_index_publication(proofs, witness, content, settings):
+    if witness.get("publication_authority") == NSW_PUBLIC_ATTACHMENT:
+        for proof in proofs:
+            if proof.kind == "PUBLISHER_EDITION_RECORD" and proof.reference_sha256 == witness["publisher_proof_sha256"]:
+                record = json.loads(content.read(proof.reference_sha256))
+                if record["kind"] == NSW_PUBLIC_ATTACHMENT:
+                    return None, proof.public_on
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_OPERATOR_PLANNING_PORTAL_WITNESS_UNBOUND")
+    index = _official_index_witness(proofs, witness["code"], content, settings)
+    if index["document_key"] != witness["document_key"]:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_OPERATOR_DOCUMENT_KEY_MISMATCH")
+    return index["issuer"], index["public_on"]
+
+
+def _published_operator_issuer(proofs, witness, content, settings, edition):
+    issuer, publication = _operator_index_publication(proofs, witness, content, settings)
+    temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=settings.research_cutoff.isoformat(),
+                                 observation_role="DOCUMENT", acquired_at=edition["acquired_at"],
+                                 reacquired_at=edition["reacquired_at"], evidence=proofs)
+    cutoff = settings.research_cutoff
+    if (temporal.status != "ELIGIBLE" or temporal.earliest_proven_public_date != publication
+            or not current_window_start(cutoff) <= date.fromisoformat(publication) <= cutoff):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_OPERATOR_PUBLICATION_DAY_UNBOUND")
+    return issuer, temporal
+
+
+def _review_operator_scope(settings, case, project, editions, verified, content, cache):
+    witness = case.get("operator_scope")
+    if not witness:
+        return None, None, None, case["operator_lookup_reason"]
+    capture = witness["capture_sha256"]
+    edition = editions.get(capture)
+    if (not edition or capture not in verified or project.project_id not in edition["project_ids"]
+            or witness["expected_source_sha256"] != edition["sha256"]):
+        return None, edition, None, "ISSUER_OPERATOR_VERIFIED_EDITION_UNAVAILABLE"
+    try:
+        proofs = validate_edition_proofs(content, edition, settings.timezone)
+        issuer, temporal = _published_operator_issuer(proofs, witness, content, settings, edition)
+        document = cache.pdf(content.read(edition["sha256"]), edition["sha256"])
+        claim = _bind_operator_roles(document, edition, project, witness, issuer)
+    except DocumentError as error:
+        return None, edition, None, str(error)
+    except (OSError, IntegrityError):
+        return None, edition, None, "ISSUER_OPERATOR_ORIGINAL_REPLAY_BLOCKED"
+    return claim, edition, temporal, None
 
 
 def _tenement_scope_claims(document, edition, project, issuer, ticker, case, verified_scope):
@@ -598,12 +819,16 @@ def _conflicting_issuer_routes(case, existing, indexed):
 def review_issuer_status(settings, projects, editions, verified, content, cache):
     """Read the version-pinned disposition plan and reverify every positive publication."""
     spec = json.loads(settings.issuer_status_path.read_bytes())
-    has_index = spec["schema"] == INDEX_SCOPE_SCHEMA
-    if (spec["schema"] not in {SCHEMA, TENEMENT_SCOPE_SCHEMA, INDEX_SCOPE_SCHEMA}
+    has_operator = spec["schema"] == OPERATOR_SCOPE_SCHEMA
+    has_index = has_operator or spec["schema"] == INDEX_SCOPE_SCHEMA
+    if (spec["schema"] not in {SCHEMA, TENEMENT_SCOPE_SCHEMA, INDEX_SCOPE_SCHEMA, OPERATOR_SCOPE_SCHEMA}
             or spec["cutoff"] != settings.research_cutoff.isoformat()
             or spec["policy_sha256"] != POLICY_SHA
-            or has_index and spec.get("index_policy_sha256") != INDEX_POLICY_SHA):
+            or has_index and spec.get("index_policy_sha256") != INDEX_POLICY_SHA
+            or has_operator and spec.get("operator_policy_sha256") != OPERATOR_POLICY_SHA):
         raise ValueError("Current-issuer policy does not match the pinned research cutoff")
+    if has_operator and {case["project_id"] for case in spec["cases"] if "DEVELOPER" in case["targets"]} != set(projects):
+        raise ValueError("Current-issuer operator plan must dispose every registered Project")
     found, rows, cases = [], [], set()
     for case in spec["cases"]:
         key, digest = case["project_id"], case.get("capture_sha256")
@@ -638,13 +863,20 @@ def review_issuer_status(settings, projects, editions, verified, content, cache)
                 kind_reason = index_reason
             if issuer_conflict and kind in INDEX_FIELDS:
                 claim, kind_reason = None, "CONFLICTING_CURRENT_ISSUER_LINKS"
+            operator_target = has_operator and kind == "DEVELOPER"
+            if operator_target:
+                claim, selected_edition, selected_temporal, kind_reason = _review_operator_scope(
+                    settings, case, project, editions, verified, content, cache,
+                )
             outcome = "VERIFIED_ORIGINAL_CURRENT_ATTRIBUTE" if claim else _holder_outcome(kind, kind_reason)
             row = {"project_id": key, "column_id": column, "attribute_kind": kind, "baseline_reason": baseline_reason,
-                   "capture_sha256": selected_edition["receipt_sha256"] if selected_edition else digest,
+                   "capture_sha256": selected_edition["receipt_sha256"] if selected_edition else None if operator_target else digest,
                    "source_sha256": selected_edition["sha256"] if selected_edition else None,
                    "reason": outcome, "status": "PASS" if claim else "FAIL" if (outcome or "").startswith("CONFLICTING_") else "BLOCKED"}
             if has_index and kind in INDEX_FIELDS:
                 row["index_policy_sha256"] = INDEX_POLICY_SHA
+            if operator_target:
+                row["operator_policy_sha256"] = OPERATOR_POLICY_SHA
             if claim:
                 found.append((row, claim, selected_edition, selected_temporal))
             rows.append(row)

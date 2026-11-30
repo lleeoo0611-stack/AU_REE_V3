@@ -2,7 +2,8 @@
 
 from unittest import TestCase
 
-from au_ree_v3.cohort_admission import _best, _check, _purpose, _route_state, _text_checks
+from au_ree_v3.cohort_admission import _best, _check, _marker_anchors, _marker_groups, _purpose, _route_state, _text_checks
+from au_ree_v3.documents import PDFDocument
 
 
 class CohortAdmissionTest(TestCase):
@@ -47,3 +48,25 @@ class CohortAdmissionTest(TestCase):
         self.assertEqual(_purpose(_text_checks(text), "PASS")["first_open_gate"], "COLUMN_ROLE")
         text["temporal_decision"]["status"] = "INELIGIBLE"
         self.assertEqual(_purpose(_text_checks(text), "PASS")["status"], "FAIL")
+
+    def test_no_structured_route_reports_original_check_unexecuted(self):
+        result = _best([], "display")
+        self.assertEqual((result["status"], result["first_open_gate"]), ("NOT_RUN", "ORIGINAL"))
+
+    def test_archived_markers_require_source_and_physical_page(self):
+        key = ("AU-01", "礦石蘊藏量_Mt")
+        row = {"v2_source_sha256": [self.original], "v2_page": "2", "v2_markers": ["Total 10 Mt", "TREO grade"]}
+        group = _marker_groups({key: row})
+        self.assertEqual(group[self.original], [(key, 2, row["v2_markers"])])
+        self.assertFalse(_marker_groups({key: {**row, "v2_source_sha256": [self.original, "b" * 64]}}))
+
+    def test_exact_page_quote_rebinding_never_uses_a_number_on_another_page(self):
+        pages = ("Measured 2 Mt, TREO grade", "Total 10 Mt at 840 ppm TREO grade")
+        document = PDFDocument(self.original, pages, "fixture")
+        bad, result = _marker_anchors(document, self.original, 1, ["Total 10 Mt", "TREO grade"])
+        self.assertFalse(bad)
+        self.assertEqual(result["reason"], "ARCHIVED_MARKER_MISMATCH_ON_EXACT_NATIVE_PAGE")
+        anchors, result = _marker_anchors(document, self.original, 2, ["Total 10 Mt", "TREO grade"])
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(len(anchors), 2)
+        self.assertTrue(all(anchor.startswith("PDF page 2,") for anchor in anchors))

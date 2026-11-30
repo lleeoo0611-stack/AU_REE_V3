@@ -48,6 +48,7 @@ _ROLES = {
                           "CURRENT_AS_OF_CUTOFF", "NOT_COMPLETED", "INSUFFICIENT_CONTEXT", "EARLY_WORKS",
                           STUDY_RESULTS_RELEASED, EXPLORATION_ROLE},
     **{kind: roles for kind, (_, roles) in issuer_status.FIELDS.items()},
+    "DEVELOPER": issuer_status.FIELDS["DEVELOPER"][1] | {issuer_status.OPERATOR_ROLE},
 }
 _SUPPORTED_ROLES = {"DEPOSIT_TYPE": {"CONFIRMED_DEPOSIT_TYPE"}, "DEVELOPMENT_STAGE": {"COMPLETED", "ATTAINED"}}
 _SUPPORTED_STAGES = {"PFS", "DFS"}
@@ -233,8 +234,8 @@ def _verdict(assertion, temporal, native_role_reason, policy_sha=POLICY_SHA):
         ), temporal.reason
     if assertion.attribute_kind in issuer_status.FIELDS:
         return ("VALIDATED", "VERIFIED_ORIGINAL_CURRENT_ATTRIBUTE") if (
-            issuer_status.issuer_policy_supports(policy_sha, assertion.attribute_kind) and assertion.scope_kind == "PROJECT"
-            and assertion.role in issuer_status.FIELDS[assertion.attribute_kind][1]
+            issuer_status.issuer_policy_supports(policy_sha, assertion.attribute_kind, assertion.role)
+            and assertion.scope_kind == "PROJECT"
         ) else ("EVIDENCE_INSUFFICIENT", "ISSUER_ATTRIBUTE_ROLE_OR_PURPOSE_NOT_SUPPORTED")
     if policy_sha == EXPLORATION_POLICY_SHA:
         if (assertion.attribute_kind == "DEVELOPMENT_STAGE" and assertion.role == EXPLORATION_ROLE
@@ -467,9 +468,9 @@ def matches_public_attribute_role(kind, column_id, value, scope, metadata):
     """Verify public labels against the historical and dated study roles."""
     role = metadata.get("attribute_role")
     if kind in issuer_status.FIELDS:
-        column, roles = issuer_status.FIELDS[kind]
+        column, _ = issuer_status.FIELDS[kind]
         policy = metadata.get("policy_sha256")
-        if column != column_id or role not in roles or not scope or not issuer_status.issuer_policy_supports(policy, kind):
+        if not (column == column_id and role and scope and issuer_status.issuer_policy_supports(policy, kind, role)):
             return False
         if policy == issuer_status.INDEX_POLICY_SHA and not issuer_status.matches_public_index(metadata, kind, value):
             return False
@@ -477,6 +478,8 @@ def matches_public_attribute_role(kind, column_id, value, scope, metadata):
             return value == "否"
         if kind == "ASX_CODE":
             return isinstance(value, str) and re.fullmatch(r"[A-Z0-9]{3,6}", value) is not None
+        if policy == issuer_status.OPERATOR_POLICY_SHA:
+            return issuer_status.matches_public_operator(metadata, value)
         return bool(value) and value == metadata.get("native_value")
     if metadata.get("policy_sha256") == DEPOSIT_METHOD_SHA:
         return kind == "DEPOSIT_TYPE" and bool(scope) and any(
@@ -660,6 +663,8 @@ def _attribute_policy_lineage_matches(assertion, anchors, temporal, saved, polic
         return deposit_claim_matches(assertion, anchors)
     if policy == issuer_status.POLICY_SHA:
         return issuer_status.assertion_matches(assertion, anchors, temporal, saved.get("scope_evidence"))
+    if policy == issuer_status.OPERATOR_POLICY_SHA:
+        return saved.get("scope_evidence") is None and issuer_status.operator_assertion_matches(assertion, anchors, temporal)
     if version := _DATED_STUDY_VERSIONS.get(policy):
         return _dated_attribute_matches(assertion, anchors, temporal, version)
     if policy == EXPLORATION_POLICY_SHA:
@@ -850,6 +855,8 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
         receipt.update(issuer_current_attributes=issuer_rows, issuer_current_policy_sha256=issuer_status.POLICY_SHA)
         if any(row.get("index_policy_sha256") for row in issuer_rows):
             receipt["issuer_index_policy_sha256"] = issuer_status.INDEX_POLICY_SHA
+        if any(row.get("operator_policy_sha256") for row in issuer_rows):
+            receipt["issuer_operator_policy_sha256"] = issuer_status.OPERATOR_POLICY_SHA
     if deposit_data:
         receipt.update(deposit_classification_sha256=sha256(deposit_data).hexdigest(),
                        deposit_classification_policy_sha256=DEPOSIT_METHOD_SHA)

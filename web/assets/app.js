@@ -315,10 +315,12 @@ function cellButton(projectId, col, item) {
   const trigger = node("button", item.value ?? displayState(item.state), item.state === "PRESENT" ? "cell-button" : "cell-button missing");
   trigger.type = "button";
   const display = col.definition && item.state === "PRESENT";
-  const hint = item.reported ? t(item.derived ? "derivedPreviewBadge" : "reportedPreviewBadge") : (display ? t("SOURCE_REPORTED_DISPLAY") : "");
+  const representative = item.origin === "REPRESENTATIVE_POINT_TENEMENT";
+  const hint = representative ? t("representativeTenement")
+    : item.reported ? t(item.derived ? "derivedPreviewBadge" : "reportedPreviewBadge") : (display ? t("SOURCE_REPORTED_DISPLAY") : "");
   trigger.setAttribute("aria-label", [label(col), item.value ?? displayState(item.state), hint].filter(Boolean).join(" · "));
   if (hint) trigger.title = hint;
-  if (item.reported) trigger.append(node("span", hint, "reported-census-badge"));
+  if (item.reported || representative) trigger.append(node("span", hint, "reported-census-badge"));
   trigger.addEventListener("click", () => openEvidence(projectId, col, item));
   return trigger;
 }

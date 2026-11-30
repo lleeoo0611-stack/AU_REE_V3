@@ -1,0 +1,1459 @@
+{
+  "cases": [
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "PTR",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "d7cbac05738ee6d9a82eac6e27f04550f68a925bc0babfe83b54571b48615a92",
+        "code": "PTR",
+        "document_key": "2924-03155851-2A1707210",
+        "expected_source_sha256": "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa",
+        "page": 9,
+        "quote": "The Company’s Comet Project is historically noted for its numerous gold occurrences however early-stage greenfields drilling has identified significant Rare Earths hosted in shallow clays over large areas, at 3 Prospect sites.",
+        "scope": "Comet"
+      },
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-02d486d425ca0792bdc5",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [
+        "ASX_CODE",
+        "UNLISTED_COMPANY"
+      ],
+      "capture_sha256": "35b9173fb7ec84d1b8bb039c6dc4a4321632fcc2234e2fc0c55ce650ba2a90cc",
+      "code": "ITM",
+      "index_lookup_reason": "NO_ANNOUNCEMENT_IN_WINDOW",
+      "lookup_status": null,
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-0832169526bb5ec07626",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      },
+      "tenement_scope": {
+        "capture_sha256": "8f349a5205b2c3d9a787665921f930100f85f1206d9d6fc77a37dc66a68604bf",
+        "expected_current_sha256": "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0",
+        "issuer_name": {
+          "page": 9,
+          "quote": "iTech Minerals Ltd"
+        },
+        "project_scope": {
+          "page": 2,
+          "quote": "The Franklyn Prospect is within EL 6160 and is 100% held by SA Exploration Pty Ltd, a wholly-owned subsidiary of iTech Minerals Ltd (ASX: ITM or Company)."
+        },
+        "schedule_header": {
+          "page": 8,
+          "quote": "Tenement table Tenement Number Project Area % Interest Held at end For personal use only of quarter"
+        },
+        "schedule_row": {
+          "page": 8,
+          "quote": "EL 6160 Nackara Arc 100%"
+        },
+        "source_sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+        "ticker": {
+          "page": 9,
+          "quote": "iTech Minerals Ltd (ASX: ITM, iTech or Company)"
+        }
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "WCN",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "MQR",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "ae94972f14e266b1c14735ce8d898054af3726cf89c54510e88cde8f9e02224d",
+        "code": "MQR",
+        "document_key": "2924-03155024-6A1352298",
+        "expected_source_sha256": "3e44a4f822d9e89feea391d0384a3d04734b16f021175ba0c8d430f538cfcab8",
+        "page": 5,
+        "quote": "Redlings Rare Earths Project (WA) No on-ground exploration was undertaken during the Quarter.",
+        "scope": "Redlings"
+      },
+      "lookup_status": "ANNOUNCEMENT_ISSUER_UNPROVEN",
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-12cc237ae66c7a6508ca",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ARU",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "0410cc18ddc030bae56b963bfc16c543cd373bafddc6f15eddc8c1dc7a2016db",
+        "code": "ARU",
+        "document_key": "2924-03156073-6A1352796",
+        "expected_source_sha256": "ebe26c472ae5edbc9f880fb7c72633bbba72031463dc85a93f88e4fb9f5da3d2",
+        "page": 1,
+        "quote": "The September quarter marks another milestone for Arafura and our Nolans Project.",
+        "scope": "Nolans"
+      },
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-1345edd8165c10930e94",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "IDA",
+      "index_lookup_reason": "CURRENT_REGION_OR_GOLD_SUBSCOPE_REE_SCOPE_UNBOUND",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-14f7cb8ca1fcd58f536c",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "OWNERSHIP_REFERENCE_DOES_NOT_ESTABLISH_CURRENT_DEVELOPER",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "VHM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "ANNOUNCEMENT_ISSUER_UNPROVEN",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-176852ef1348ac10d154",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "OD6",
+      "index_lookup_reason": "HTTP_400",
+      "lookup_status": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "NFM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "VTM",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "947a64766728dbb90ac1464fc582a1587dae49aa16d321bf3f5886f01504fc8e",
+        "code": "VTM",
+        "document_key": "2924-03155883-6A1352720",
+        "expected_source_sha256": "7ef69f3c15015b2d4112340d174ab6fc17f9f95c2e3808fe2679810f2fcdc653",
+        "page": 1,
+        "quote": "for its 100%-owned North Stanmore Heavy Rare Earth Project near Cue, Western Australia.",
+        "scope": "North Stanmore Heavy Rare Earth"
+      },
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "OD6",
+      "index_lookup_reason": "HTTP_400",
+      "lookup_status": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-2262a37ca19531f08da3",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "HAS",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "targets": {
+        "ASX_CODE": "PUBLIC_EVIDENCE_MISSING",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "HRE",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "IGO",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-2af694147ae21c393820",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "ASM",
+      "index_lookup_reason": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ATR",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "PROJECT_ROLE_HAS_DIFFERENT_SCOPE_OR_ACTOR",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "lookup_status": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "HISTORICAL_PRIVATE_STATUS_NEEDS_CUTOFF_EVIDENCE"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "MRD",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PUBLIC_EVIDENCE_MISSING"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ILU",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-3a0020b6daf659f62138",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "CRS",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-3eaa906d8230334ef698",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "AHK",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "5b9ca2e8d308c1d39553da5750fc98098a0e3f70ccd905773a6754c1e327950a",
+        "code": "AHK",
+        "document_key": "2924-03155008-2A1706863",
+        "expected_source_sha256": "9976b3edf18cfcca78d849be1ec54d3d1b164a25a680a9b448f5acc7d773ea76",
+        "page": 2,
+        "quote": "Ark Mines Limited (ASX: AHK) (‘AHK’ or the ‘Company’) reports the outcomes of an updated Scoping Study for its 100%-owned Sandy Mitchell Rare Earths and Heavy Minerals Project in Far North Queensland. The Study was prepared by MEC Mining (MEC) with input from IHC Mining, Mineral Technologies and the Company, and is based on the Mineral Resource Estimate announced on 22 September 2026.",
+        "scope": "Sandy Mitchell Rare Earths and Heavy Minerals"
+      },
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "targets": {
+        "ASX_CODE": "PUBLIC_EVIDENCE_MISSING",
+        "DEVELOPER": "PUBLIC_EVIDENCE_MISSING",
+        "UNLISTED_COMPANY": "PUBLIC_EVIDENCE_MISSING"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "VHM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "ANNOUNCEMENT_ISSUER_UNPROVEN",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-410159af7b79ea498ec2",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "GDM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-41ee0148c804293cfc39",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "RAS",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-4286ab9c245effb445ff",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "lookup_status": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-430f216ca620b69af5f9",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "CORPORATE_FORM_DOES_NOT_ESTABLISH_CURRENT_PRIVATE_LISTING_STATUS"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ADC",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-447261eed0e81eae88bf",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "CRI",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "AR3",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "245050f774018789cad1ed6c8fef168f0feffb829a2db01a9f9c9cfcdde722c0",
+        "code": "AR3",
+        "document_key": "2924-03162937-2A1711144",
+        "expected_source_sha256": "1da77016b884a6e0de8671c132a7285a1bff8159a0db5f4f3dd59c587540c908",
+        "page": 9,
+        "quote": "AR3's Koppamurra Rare Earths Project in South Australia and Victoria is a significant deposit of light and heavy rare earths, now underpinned by a Pre-Feasibility Study and maiden Ore Reserve, and supported by the Australian Government through a $5 million grant to accelerate development.",
+        "scope": "Koppamurra"
+      },
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-49b538453133bd968e8d",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "HRE",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "a7bf9054c77ce1c31c503028ae502d14f38888da6b1a86f4887ee18ef2e1d16e",
+        "code": "HRE",
+        "document_key": "2924-03154920-3A705285",
+        "expected_source_sha256": "4303ea06a60e483b74ca9bf2d8926ca4d186c0b05db45ff48d8ca8cab7966b80",
+        "page": 2,
+        "quote": "Subron Rare Earths Project (formerly ‘Cowalinya’), located in south-central Western Australia, on non- farming unallocated Crown land 110km NNE of the port of Esperance and 350km south of the Kalgoorlie Rare Earth Processing Facility (Figure 1). The project hosts a JORC Inferred Resource",
+        "scope": "Cowalinya"
+      },
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-4ec1fb08563b42352d29",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ILU",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "72710cff4deedfb13accf08d682cc926ef535e48545d1e9f06e3f46c05834978",
+        "code": "ILU",
+        "document_key": "2924-03157073-6A1353246",
+        "expected_source_sha256": "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+        "page": 2,
+        "quote": "This presentation contains production targets in relation to Iluka’s Wimmera and Balranald projects.",
+        "scope": "Balranald"
+      },
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "operator_scope": {
+        "capture_sha256": "d28aa0080c025e5407a5f36218fba43306131d5db3e67aed7c1f472951b20ad1",
+        "expected_source_sha256": "739fb4afb677bc1b05a8e510ab5d8c7a1c2ea30cd1b36df73472789cc4d8b4f9",
+        "issuer": {
+          "page": 2,
+          "quote": "I, Brendan Isaacs, certify that this audit report is a true and accurate record of the compliance status of Balranald Mineral Sands Project for the period 1 January 2025 to 31 December 2025 and that I am authorised to make this statement on behalf of Iluka Resources Limited."
+        },
+        "leases": {
+          "page": 2,
+          "quote": "Mining Leases # ML 1736 & ML 1855"
+        },
+        "operation": {
+          "page": 2,
+          "quote": "Name Of Operator Iluka Resources Limited"
+        },
+        "project": {
+          "page": 2,
+          "quote": "Name Of Operation Balranald Mineral Sands Mine"
+        },
+        "publication_authority": "NSW_PLANNING_PORTAL_PUBLIC_ATTACHMENT",
+        "publisher_proof_sha256": "60d9f517c538375956a93ccfcbea4c4faa94c0d60267b4c91f6ea9d4462bb655",
+        "scope": "Balranald Mineral Sands",
+        "tenement_interest": {
+          "page": 2,
+          "quote": "Name Of Holder Of Mining Lease Iluka Resources Limited"
+        }
+      },
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "MTM",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-574465211976ec57b1ef",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "EMU",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "OWNERSHIP_REFERENCE_DOES_NOT_ESTABLISH_CURRENT_DEVELOPER",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "CY5",
+      "index_lookup_reason": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-630885ed0d74d8641d6c",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "ZMI",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-645024d708baf5b52bc2",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "LU7",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "ANNOUNCEMENT_ISSUER_UNPROVEN",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-68da41afe874c3bd66d4",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "ITM",
+      "index_lookup_reason": "NO_ANNOUNCEMENT_IN_WINDOW",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-6a5615e0ed95d955c2dd",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "VHM",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "57ef701d59a1e4910fdaed9a51c4926c661df15d9d8cc4c436443d8174742a89",
+        "code": "VHM",
+        "document_key": "2924-03151428-3A704645",
+        "expected_source_sha256": "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+        "page": 4,
+        "quote": "Further de-risking of the Goschen Project by improving geological confidence, advancing mineral processing knowledge, generating offtake samples and supporting future MRE updates ▸ The twin-hole program returned mean Total Heavy Mineral (THM) grades 5.6% higher in Area 1 and 3.6% higher in Area 3 than the corresponding historical VHM drilling results, within the mineralised horizons",
+        "scope": "Area 1"
+      },
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "GG1",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-6f0ecda27d291720036d",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "WCN",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "lookup_status": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "CORPORATE_FORM_DOES_NOT_ESTABLISH_CURRENT_PRIVATE_LISTING_STATUS"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "AIV",
+      "index_lookup_reason": "CURRENT_PDF_NAMES_GOLD_PROJECT_REE_SCOPE_UNBOUND",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-7135b2eb1d3f193da9a6",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "EMU",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "OWNERSHIP_REFERENCE_DOES_NOT_ESTABLISH_CURRENT_DEVELOPER",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "STA",
+      "index_lookup_reason": "HTTP_400",
+      "lookup_status": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "lookup_status": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "PROJECT_ROLE_IS_EQUIPMENT_OPERATOR",
+      "project_id": "AU-7537d9555628040fab40",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "HISTORICAL_PRIVATE_STATUS_NEEDS_CUTOFF_EVIDENCE"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "BPM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-75fe0f1a81005bd19586",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "MEK",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-785536db5ff12c25350d",
+      "targets": {
+        "ASX_CODE": "PUBLIC_EVIDENCE_MISSING",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "HRE",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-794821a2df9b7a244f96",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "OWNERSHIP_REFERENCE_DOES_NOT_ESTABLISH_CURRENT_DEVELOPER",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "FUN",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PUBLIC_EVIDENCE_MISSING"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "EMU",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-81b21bdd06796fa2217d",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "AIV",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "c16869ad42e11274eb9f32a412758dadd8bcd777903e69cba6398098717e0a71",
+        "code": "AIV",
+        "document_key": "2924-03157383-2A1708008",
+        "expected_source_sha256": "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5",
+        "page": 1,
+        "quote": "Australian gold and critical minerals explorer ActivEX Limited (ASX: AIV) (\"ActivEX\" or \"the Company\") is pleased to report encouraging laboratory assay results from its latest exploration program at the Aramac Project in Central Queensland, highlighting the project's critical and base metal prospectivity and supporting further investigation of its rare earth element (REE) potential.",
+        "scope": "Aramac"
+      },
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-88dfe58aac214c33e576",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "MRR",
+      "index_lookup_reason": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-8c5887498873bf838e09",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "DRE",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "HAS",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "OPERATOR_IS_DECLARED_BY_ANOTHER_ISSUER",
+      "project_id": "AU-908fd6f4461622e89548",
+      "targets": {
+        "ASX_CODE": "PUBLIC_EVIDENCE_MISSING",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "lookup_status": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-97137ef07af49e3607b2",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "CORPORATE_FORM_DOES_NOT_ESTABLISH_CURRENT_PRIVATE_LISTING_STATUS"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "REE",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-9b667066e6eb66753005",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "NTU",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "201b016f13dbfed897863aa3b89a8a5ae6b1bd385a5b59d223bc4113e67ea5c8",
+        "code": "NTU",
+        "document_key": "2924-03156323-6A1352914",
+        "expected_source_sha256": "ccbbd1938e4c0f8e7ae6a78645be0c20a91af86070f3aaf2a19c6e1c26afaa4d",
+        "page": 18,
+        "quote": "Wolverine is the Company's flagship deposit within the Project and is considered one of Australia's highest-grade dysprosium and terbium deposits.",
+        "scope": "Wolverine"
+      },
+      "lookup_status": "ANNOUNCEMENT_ISSUER_UNPROVEN",
+      "operator_lookup_reason": "ISSUER_TENEMENT_INTEREST_WITHOUT_OPERATOR_ATTESTATION",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "ACM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "KTA",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "WCN",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-a9b72e86940271be45a3",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "BAK",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "d78da833742290812c4aae47c9a1bdffd82e9cf501e24f8ca625ab65634967bb",
+        "code": "BAK",
+        "document_key": "2924-03167651-6A1357479",
+        "expected_source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+        "page": 23,
+        "quote": "The Company’s flagship Barkly Project in Australia’s Northern Territory spans 5,030 km² and is held 100% by Barkly Rare Earths.",
+        "scope": "Barkly"
+      },
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "ISSUER_TENEMENT_INTEREST_WITHOUT_OPERATOR_ATTESTATION",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ENR",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-af44c2bd1173b453953f",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "PUBLIC_EVIDENCE_MISSING",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "MEK",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-b2dadf9c8046c3c68a02",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "MOH",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "CORPORATE_FORM_DOES_NOT_ESTABLISH_CURRENT_PRIVATE_LISTING_STATUS"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "WCN",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-b3ae34ac85d16018bd4b",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "CZL",
+      "index_lookup_reason": "HTTP_400",
+      "lookup_status": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-b50a5b57669586191c33",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "WC1",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "ad5cf98f4c94596e506c8193d0bcf648653870e966e3294f116d8f012286b196",
+        "code": "WC1",
+        "document_key": "2924-03166076-6A1356802",
+        "expected_source_sha256": "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115",
+        "page": 1,
+        "quote": "West Cobar Metals Limited (ASX: WC1) has received the first assays from its first dedicated scandium drilling program at its 100%-owned Salazar Project, approximately 130 km northeast of Esperance in Western Australia.",
+        "scope": "Salazar"
+      },
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "NWM",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "50a9066d2923cfa007b530f33308b0d1bc3646bc095de1f4ddce32cadea1ab39",
+        "code": "NWM",
+        "document_key": "2924-03155118-6A1352342",
+        "expected_source_sha256": "4a06e3fb5b9c56055cd8ad7720b1ee12a419e83dad48f9538704d9b2aeeb0cf2",
+        "page": 10,
+        "quote": "which extends over 40 km across the Company's Arunta West project tenement.",
+        "scope": "Arunta West"
+      },
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-c4391f8d2a6690076436",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "TAR",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-c5e94422a89a23f82408",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "WA1",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "b0d8ab23d9bf4b0ac4b605fba1bd8761faf2465c221d4137060011dcf5ddc4a4",
+        "code": "WA1",
+        "document_key": "2924-03164759-6A1356261",
+        "expected_source_sha256": "22cb49faacd466f0dd19d17d87164e5af2e4260c9003d497e252408db17b0229",
+        "page": 1,
+        "quote": "Project Status to the 100% owned Luni Niobium Project (Luni or the Project) under the Western Australian Lead Agency Framework.",
+        "scope": "Luni"
+      },
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "ISSUER_ROLE_PROSPECTIVE",
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "DEV",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "CUF",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-cefbde90dc34312547d3",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "NYM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "GA8",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "EMU",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "OWNERSHIP_REFERENCE_DOES_NOT_ESTABLISH_CURRENT_DEVELOPER",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "ABX",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "lookup_status": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "CORPORATE_FORM_DOES_NOT_ESTABLISH_CURRENT_PRIVATE_LISTING_STATUS"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "OBT",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "OPERATOR_LEAD_PREDATES_WINDOW",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "NIM",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "GCX",
+      "index_lookup_reason": "HTTP_400",
+      "lookup_status": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d99cf357d160df73387c",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ENV",
+      "index_lookup_reason": "HTTP_400",
+      "lookup_status": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PUBLIC_EVIDENCE_MISSING"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "CRI",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "TMB",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-e50ba6a268ea89226495",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "EG1",
+      "index_lookup_reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-e6d859a831ed5954b440",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "MTM",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-ee34781b030807146e64",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "ASR",
+      "index_lookup_reason": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": "LYC",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "operator_lookup_reason": "OPERATOR_AND_TENURE_LEADS_DO_NOT_BIND_SAME_LEGAL_ENTITY",
+      "project_id": "AU-efff91a06cf344122d88",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [
+        "UNLISTED_COMPANY"
+      ],
+      "capture_sha256": "54c0bedcbc47e836da44164e3fd9478cdc794e751cbd8ecb41c2174568b1dc23",
+      "code": "HAV",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "54c0bedcbc47e836da44164e3fd9478cdc794e751cbd8ecb41c2174568b1dc23",
+        "code": "HAV",
+        "document_key": "2924-03168113-2A1713563",
+        "expected_source_sha256": "2e37946540201bf4a1a05d29736191f384af6616403b56c4c6fe2e1d7d6cf296",
+        "page": 13,
+        "quote": "Kalkaroo: Kalkaroo Copper Pty Ltd, a wholly owned subsidiary of Havilah Resources Limited",
+        "scope": "Kalkaroo"
+      },
+      "lookup_status": null,
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-f46f6d53e7196650495d",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "WCN",
+      "index_lookup_reason": "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED",
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-f81823bd8ba271840345",
+      "targets": {
+        "ASX_CODE": "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER",
+        "DEVELOPER": "ISSUER_DEVELOPER_NOT_VERIFIED_AT_ROUND76",
+        "UNLISTED_COMPANY": "DECISION_10_CURRENT_LISTING_REVIEW"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "AZC",
+      "index_lookup_reason": "HTTP_400",
+      "lookup_status": "HTTP_400",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-fb4e914f86102baa414a",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "HISTORICAL_OPERATOR_NEEDS_CURRENT_SCOPE_AND_DATE",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    },
+    {
+      "capture_sha256": null,
+      "code": null,
+      "index_lookup_reason": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "lookup_status": "NO_REGISTERED_ASX_ISSUER_INDEX",
+      "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN",
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "targets": {
+        "ASX_CODE": "DECISION_10_CURRENT_LISTING_REVIEW",
+        "DEVELOPER": "HISTORICAL_OPERATOR_NEEDS_CURRENT_SCOPE_AND_DATE",
+        "UNLISTED_COMPANY": "HISTORICAL_PRIVATE_STATUS_NEEDS_CUTOFF_EVIDENCE"
+      }
+    },
+    {
+      "assessed_kinds": [],
+      "capture_sha256": null,
+      "code": "ILU",
+      "index_lookup_reason": "EXACT_IN_WINDOW_NAMED_PROJECT_SCOPE",
+      "index_scope": {
+        "capture_sha256": "72710cff4deedfb13accf08d682cc926ef535e48545d1e9f06e3f46c05834978",
+        "code": "ILU",
+        "document_key": "2924-03157073-6A1353246",
+        "expected_source_sha256": "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+        "page": 2,
+        "quote": "This presentation contains production targets in relation to Iluka’s Wimmera and Balranald projects.",
+        "scope": "Wimmera"
+      },
+      "lookup_status": "SUBJECT_AMBIGUOUS",
+      "operator_lookup_reason": "ISSUER_OPERATOR_AND_TENEMENT_PAIR_UNBOUND",
+      "project_id": "AU-ff758cad5beb276d327d",
+      "targets": {
+        "ASX_CODE": "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE",
+        "DEVELOPER": "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED",
+        "UNLISTED_COMPANY": "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF"
+      }
+    }
+  ],
+  "cutoff": "2026-11-28",
+  "funnel_sha256": "e42f2466941846a6d5512143199cc543fe59f0b8dc30d339e90b55b310fb4c4d",
+  "index_policy_sha256": "51d87790eaa10566373bbf4c7bbc4affb3ed53c7deed53f328cb067788d9f277",
+  "operator_policy_sha256": "95919d58b9b28e037bf4dc8cd792c69a425b08096b1a50f1621fcb01e47c3ae9",
+  "policy_sha256": "15d7a04e36007c25a36c4b6b54f6ec0a58b9a39ea27cf1e1ac78c8d55b54ec0c",
+  "schema": "issuer-current-attributes-v4"
+}

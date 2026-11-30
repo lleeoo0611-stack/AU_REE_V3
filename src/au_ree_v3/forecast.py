@@ -28,7 +28,15 @@ if TYPE_CHECKING:
 SCHEMA = "source-bound-production-forecasts-v1"
 _CONTEXT_ORACLE_SHA256 = "3db34d7949618bf2a27fde25fbd5d17d17fb2952c82fc7a3d27dc519c1bde3c9"
 _CONTEXT_ORACLE_V2_SHA256 = "d2af32c8cc08509e7d8eeb58306c8427c65b38b611eb0a87c34b58715644a871"
+_CONTEXT_ORACLE_V3_SHA256 = "338c54fa3b8b92f7c8fe722c1ebce081a1397dd715c54a28ddda79d4e18bdc4c"
 _ANNUAL_NDPR_TARGET = rf"\bAverage {NUMBER} tpa NdPr production during years [0-9]+-[0-9]+"
+_PRODUCT_AVERAGE_NOTE = (
+    "Average production is calculated as the arithmetic annual average following the anticipated two year ramp up "
+    "period and excluding the final years of production from low grade stockpiles"
+)
+_PRODUCT_TABLE_NDPR = rf"Average REO\* Product \(%\) \(%\) \(t\) NdPr Oxide >?{NUMBER}% >?{NUMBER}% "
+_PRODUCT_TABLE_SEG_HRE = rf"SEG/HRE Oxide >?{NUMBER}% >?{NUMBER}% {NUMBER}"
+_PRODUCT_TABLE_PERIOD = rf" \* {re.escape(_PRODUCT_AVERAGE_NOTE)}\."
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +80,17 @@ _SCENARIOS = {
     "POST_RAMP_UP_AVERAGE_NDPR_OXIDE": StudyScenario(
         "FORECAST", "annual_ndpr_oxide", "NDPR_OXIDE", "tonnes per annum", "NDPR_OXIDE", "NDPR_OXIDE",
         re.compile(rf"\bAverage annual production (?P<token>{NUMBER}) tonnes per annum of NdPr oxide\b", re.I),
+    ),
+    "PRODUCT_TABLE_POST_RAMP_NDPR_OXIDE": StudyScenario(
+        "FORECAST", "annual_ndpr_oxide", "NDPR_OXIDE", "tonnes per annum", "NDPR_OXIDE", "NDPR_OXIDE",
+        re.compile(_PRODUCT_TABLE_NDPR + rf"(?P<token>{NUMBER}) {_PRODUCT_TABLE_SEG_HRE} Total {NUMBER}"
+                   + _PRODUCT_TABLE_PERIOD, re.I),
+    ),
+    "PRODUCT_TABLE_POST_RAMP_AGGREGATE_REO": StudyScenario(
+        "FORECAST", "annual_rare_earth_oxide_products", "RARE_EARTH_OXIDE_PRODUCTS", "tonnes per annum",
+        "RARE_EARTH_OXIDE_PRODUCTS", "REO",
+        re.compile(_PRODUCT_TABLE_NDPR + rf"{NUMBER} {_PRODUCT_TABLE_SEG_HRE} Total (?P<token>{NUMBER})"
+                   + _PRODUCT_TABLE_PERIOD, re.I),
     ),
     "TARGET_WINDOW_AVERAGE_NDPR_OXIDE": StudyScenario(
         "FORECAST", "annual_ndpr_oxide", "NDPR_OXIDE", "tpa", "NDPR_OXIDE", "NDPR_OXIDE",
@@ -292,6 +311,7 @@ def verify_forecast_context(production, frozen_sources, assets, oracle_path):
     scope = {
         "native-production-forecast-context-oracle-v1": "FIXED_144",
         "native-production-forecast-context-oracle-v2": "FIXED_NATIVE_EDITION",
+        "native-production-forecast-context-oracle-v3": "FIXED_NATIVE_EDITION",
     }.get(oracle["schema"])
     if scope is None:
         raise ValueError("Unknown forecast context oracle")
@@ -357,6 +377,8 @@ _DISPLAY_PRODUCT = {
         "heavy rare earth enriched flotation concentrate", "Heavy rare earth enriched flotation concentrate (wet)",
     ),
     "POST_RAMP_UP_AVERAGE_NDPR_OXIDE": ("NdPr oxide", "NdPr oxide"),
+    "PRODUCT_TABLE_POST_RAMP_NDPR_OXIDE": ("NdPr Oxide", "NdPr oxide"),
+    "PRODUCT_TABLE_POST_RAMP_AGGREGATE_REO": ("Average REO*", "Rare earth oxide products (aggregate)"),
     "TARGET_WINDOW_AVERAGE_NDPR_OXIDE": ("NdPr oxide", "NdPr oxide"),
     "LIFE_OF_MINE_TARGET_AVERAGE_NDPR_OXIDE": ("NdPr oxide", "NdPr oxide"),
 }
@@ -387,7 +409,7 @@ def forecast_display_facts(profile: Path, sources: Path, assets: Path, bindings:
     """Project independently corroborated study context into display-only fields."""
     from .census_display import DisplayFact
 
-    if _file_sha256(oracle_path) not in {_CONTEXT_ORACLE_SHA256, _CONTEXT_ORACLE_V2_SHA256}:
+    if _file_sha256(oracle_path) not in {_CONTEXT_ORACLE_SHA256, _CONTEXT_ORACLE_V2_SHA256, _CONTEXT_ORACLE_V3_SHA256}:
         raise ValueError("Forecast display requires the registered independent native context oracle")
     production = _production_forecast_review(profile, sources, assets, bindings)
     verified = verify_forecast_context(production, sources, assets, oracle_path)

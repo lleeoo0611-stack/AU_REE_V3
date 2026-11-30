@@ -1,8 +1,9 @@
-"""Replay official ASX announcement order and exact-edition publication dates."""
+"""Replay official announcement order and exact-edition publication dates."""
 
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 from hashlib import sha256
+from html import unescape
 import json
 import re
 
@@ -14,6 +15,12 @@ INDEX_ROOT = "https://asx.api.markitdigital.com/asx-research/1.0"
 _CODE = re.compile(r"[A-Z0-9]{3,6}")
 _DOCUMENT = re.compile(r"[0-9]+-[0-9]+-[A-Za-z0-9]+")
 _DATED_OFFICIAL_PDF = re.compile(r"https://announcements\.asx\.com\.au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+\.pdf")
+NSW_PUBLIC_ATTACHMENT = "NSW_PLANNING_PORTAL_PUBLIC_ATTACHMENT"
+_NSW_INDEX = re.compile(r"https://www\.planningportal\.nsw\.gov\.au/[a-z0-9-]+")
+_NSW_ATTACHMENT = re.compile(
+    r"https://majorprojects\.planningportal\.nsw\.gov\.au/prweb/PRRestService/mp/01/getContent"
+    r"\?AttachRef=[A-Z0-9-]+%21(?P<file_day>\d{8})T\d{6}\.\d{3}\+GMT",
+)
 
 
 def index_url(code):
@@ -72,8 +79,33 @@ def select_latest(issuer, cutoff, timezone):
     return latest[0], None
 
 
+def _nsw_public_attachment(record, receipt, timezone):
+    index = record["index"]
+    url, body = index["url"], index["body"]
+    if (not _NSW_INDEX.fullmatch(url) or index["final_url"] != url or index["http_status"] != 200
+            or sha256(body.encode("utf-8")).hexdigest() != index["sha256"]):
+        raise ValueError("Planning Portal witness does not reproduce the captured official public record")
+    matches = re.findall(r"<article\b[^>]*>(.*?)</article>", body, re.S)
+    if len(matches) != 1:
+        raise ValueError("Planning Portal attachment lacks a unique official index entry")
+    article = matches[0]
+    dates = re.findall(r'<time\s+datetime="([^"]+)"', article)
+    hrefs = re.findall(r'<h3>Content Url</h3>\s*<a href="([^"]+)"', article)
+    if (len(dates) != 1 or len(hrefs) != 1 or not re.search(r"<h3>Is Public</h3>\s*On\s*</div>", article)
+            or unescape(hrefs[0]) != receipt["final_url"] or receipt["requested_url"] != receipt["final_url"]):
+        raise ValueError("Planning Portal index does not identify an exact public attachment")
+    attachment = _NSW_ATTACHMENT.fullmatch(receipt["final_url"])
+    submitted = datetime.fromisoformat(dates[0])
+    if not attachment or submitted.utcoffset() is None:
+        raise ValueError("Planning Portal attachment lacks a dated immutable version")
+    published = submitted.astimezone(timezone).date()
+    if date.fromisoformat(attachment["file_day"]) > published:
+        raise ValueError("Planning Portal index date predates the referenced attachment version")
+    return published, url
+
+
 def verify_publisher_edition(record, *, receipt, edition, timezone, reference_sha):
-    """An immutable document key or dated ASX edition URL binds publisher time to captured bytes."""
+    """An official versioned locator binds publisher time to captured bytes."""
     if (record.get("schema") != PUBLICATION_SCHEMA or record["source_sha256"] != edition["sha256"]
             or record["capture_sha256"] != edition["receipt_sha256"] or edition.get("same_url_predecessor_sha256")
             or receipt["requested_url"] != edition["url"] or receipt["final_url"] != edition["final_url"]):
@@ -95,6 +127,8 @@ def verify_publisher_edition(record, *, receipt, edition, timezone, reference_sh
         if match is None:
             raise ValueError("Source lacks a dated official ASX PDF edition path")
         published, reference = date.fromisoformat(match[1]), receipt["final_url"]
+    elif record["kind"] == NSW_PUBLIC_ATTACHMENT:
+        published, reference = _nsw_public_attachment(record, receipt, timezone)
     else:
         raise ValueError("Unknown official ASX publication evidence")
     return TemporalEvidence(edition["sha256"], "PUBLISHER_EDITION_RECORD", published.isoformat(), reference, reference_sha)

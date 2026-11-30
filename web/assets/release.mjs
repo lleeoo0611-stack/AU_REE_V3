@@ -143,10 +143,12 @@ function checkGeography(gis, census, columnIds, evidence) {
       && isRecord(props) && sites.has(props.project_id) && feature.id === props.project_id
       && !checked.has(props.project_id));
     const [lon, lat] = [longitudeIndex, latitudeIndex].map(index => sites.get(props.project_id)[index]);
-    const government = lon.origin === "GOVERNMENT_SITE_POINT";
+    const representative = lon.origin === "REPRESENTATIVE_POINT_TENEMENT";
+    const government = representative || lon.origin === "GOVERNMENT_SITE_POINT";
+    const allowedRoles = representative ? ["REPRESENTATIVE_POINT_TENEMENT"] : government ? officialRoles : locationRoles;
     check(lon.state === "PRESENT" && lat.state === "PRESENT"
       && (government || ["FORMAL_DIRECT","FORMAL_SELECTION"].includes(lon.origin)) && lon.origin === lat.origin
-      && (government ? officialRoles : locationRoles).includes(props.geometry_role)
+      && allowedRoles.includes(props.geometry_role)
       && lon.lineage_id === props.longitude_lineage_id && lat.lineage_id === props.latitude_lineage_id
       && Number(lon.value) === longitude && Number(lat.value) === latitude);
     const left = evidence.entries[lon.lineage_id], right = evidence.entries[lat.lineage_id];
@@ -156,11 +158,18 @@ function checkGeography(gis, census, columnIds, evidence) {
       && shared.every(key => left[key] && left[key] === right[key]));
     if (government) {
       check([left, right].every(item => item.evidence_state === "VALIDATED_DESCRIPTIVE"
-        && item.metadata?.evidence_type === "GOVERNMENT_SITE_POINT" && item.metadata.display_only === true
+        && item.metadata?.evidence_type === lon.origin && item.metadata.display_only === true
         && shaPattern.test(item.metadata.version_reference_sha256)
         && /^\d{4}-\d{2}(?:-\d{2})?$/.test(item.metadata.dataset_version_date))
         && ["version_reference_sha256", "dataset_version_date", "native_id"].every(key =>
           left.metadata[key] && left.metadata[key] === right.metadata[key]));
+    }
+    if (representative) {
+      check(left.metadata.coordinate_method === "UNION_AREA_CENTROID_AUSTRALIAN_ALBERS_TO_WGS84"
+        && left.metadata.calculation_crs === "EPSG:3577" && left.metadata.version_reference_sha256 === left.source_sha256
+        && Array.isArray(left.metadata.tenements) && left.metadata.tenements.length > 0
+        && left.metadata.tenements.map(row => row.licence).join(", ") === left.metadata.native_id
+        && JSON.stringify(left.metadata.tenements) === JSON.stringify(right.metadata.tenements));
     }
     checked.add(props.project_id);
   }

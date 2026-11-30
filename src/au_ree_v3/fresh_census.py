@@ -11,6 +11,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .census import COLUMNS
+from .census_applicability import (
+    EVIDENCE_TYPE as APPLICABILITY_EVIDENCE, applicability_cell, applies_to, validate_applicability_cell,
+)
 from .census_metadata import CensusMetadata, SHA256, coverage_report, metadata_projection, public_source_url
 from .census_science import magnet_disclosure_cells, project_science_views, resource_presence_cells
 from .comparability import census_quantity, resource_context, resource_observation_compatible
@@ -303,6 +306,12 @@ def _enrich_cell(row, definition, metadata, has_resource):
     if row["value_state"] == "PRESENT":
         row["lineage_id"] = projected_lineage_id(row)
     elif row["value_state"] == "UNKNOWN":
+        evidence = (metadata.applicability or {}).get(row["project_id"])
+        if (evidence and not has_resource and applies_to(definition)
+                and row["reason"] not in {"CONFLICTING_SELECTED_CONTEXT", "SCIENTIFIC_CONFLICT"}):
+            row.update(applicability_cell(evidence))
+            row["lineage_id"] = projected_lineage_id(row)
+            return row
         row["reason"] = _unknown_reason(row, definition, metadata, has_resource)
         row["evidence_state"] = {
             "SOURCE_UNAVAILABLE": "SOURCE_UNAVAILABLE", "NOT_SEARCHED": "NOT_SEARCHED",
@@ -355,14 +364,22 @@ def projected_lineage_id(cell: dict) -> str:
     return sha256(canonical_json(fields).encode("utf-8")).hexdigest()
 
 
+def _validate_cell_inapplicability(cell, definition):
+    evidence = json.loads(cell["metadata_evidence"] or "{}")
+    if evidence.get("applicability") != "AFFIRMATIVELY_INAPPLICABLE":
+        raise ValueError("Census applicability requires affirmative evidence")
+    if evidence.get("evidence_type") == APPLICABILITY_EVIDENCE:
+        validate_applicability_cell(cell, definition, evidence)
+        if cell["lineage_id"] != projected_lineage_id(cell) or cell["column_id"] != definition["column_id"]:
+            raise ValueError("Census applicability lacks column-level lineage")
+
+
 def validate_projected_cell(cell, definition):
     state, value = cell["value_state"], cell["value"]
     if state not in {"PRESENT", "UNKNOWN", "NOT_APPLICABLE"} or not cell["evidence_state"]:
         raise ValueError("Census projection requires both cell and evidence states")
     if state == "NOT_APPLICABLE":
-        evidence = json.loads(cell["metadata_evidence"] or "{}")
-        if evidence.get("applicability") != "AFFIRMATIVELY_INAPPLICABLE":
-            raise ValueError("Census applicability requires affirmative evidence")
+        _validate_cell_inapplicability(cell, definition)
     if state != "PRESENT":
         return
     if cell["lineage_id"] != projected_lineage_id(cell) or cell["column_id"] != definition["column_id"]:
@@ -381,7 +398,7 @@ def validate_projected_cell(cell, definition):
         raise ValueError("Census URL is not a public HTTPS reference")
     if definition["source_edition_required"] and not SHA256.fullmatch(cell["source_sha256"]):
         raise ValueError("Census projection lacks an exact source edition")
-    if cell["value_origin"] == "GOVERNMENT_SITE_POINT":
+    if cell["value_origin"] in {"GOVERNMENT_SITE_POINT", "REPRESENTATIVE_POINT_TENEMENT"}:
         from .official_geography import validate_government_point_cell
 
         if definition["projection_method"] != "verified_site_point" or cell["evidence_state"] != "VALIDATED_DESCRIPTIVE":
@@ -501,6 +518,10 @@ def _receipt(out, axes, release_id, release_mode, cells, metadata, science_views
             receipt["attribute_assessments"] = metadata.attribute_receipt
         if metadata.geography_receipt is not None:
             receipt["government_geography"] = metadata.geography_receipt
+        if metadata.applicability_receipt is not None:
+            affected = Counter(row["project_id"] for row in cells if row["value_state"] == "NOT_APPLICABLE")
+            receipt["scientific_applicability"] = {**metadata.applicability_receipt,
+                "not_applicable_cells": sum(affected.values()), "not_applicable_cells_by_project": dict(affected)}
     if science_views is not None:
         receipt["science_views"] = science_views
     if origins["FORMAL_DERIVED"]:

@@ -6,13 +6,36 @@ import subprocess
 import tempfile
 import unittest
 from zipfile import ZipFile
+from zoneinfo import ZoneInfo
 
-from au_ree_v3.geography import ROLE, _read_layer, inventory_tenements
+from au_ree_v3.geography import ROLE, _read_layer, _tenement_centroid, inventory_tenements, tenement_publication_url
 from au_ree_v3.sources import IntegrityError
 
 
 @unittest.skipUnless(shutil.which("ogrinfo") and shutil.which("ogr2ogr"), "GDAL tools unavailable")
 class TenementLayerTest(unittest.TestCase):
+    def test_equal_area_union_does_not_count_the_same_area_twice(self):
+        def rectangle(west, east):
+            boundary = [[west, -29], [east, -29], [east, -30], [west, -30], [west, -29]]
+            return {"crs": "EPSG:4283", "geometry": {"type": "Polygon", "coordinates": [boundary]}}
+
+        first, second = rectangle(116, 117), rectangle(117, 119)
+        point = _tenement_centroid([first, second])
+        self.assertEqual(point, _tenement_centroid([second, first, first]))
+        self.assertAlmostEqual(float(point["wgs84"][0]), 117.5, delta=0.01)
+        self.assertAlmostEqual(float(point["wgs84"][1]), -29.5, delta=0.01)
+
+    def test_tenement_edition_url_requires_the_exact_public_wa_download(self):
+        endpoint = "https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_GDA2020_shp.zip"
+        archive = "https://web.archive.org/web/20260911005540id_/"
+        self.assertEqual(tenement_publication_url(f"{archive}{endpoint}?ts=20260911085537"), "2026-09-11")
+        late = archive.replace("20260911005540", "20261128165540")
+        self.assertEqual(tenement_publication_url(late + endpoint, ZoneInfo("Asia/Taipei")), "2026-11-29")
+        self.assertEqual(tenement_publication_url(endpoint), "DIRECT")
+        self.assertIsNone(tenement_publication_url(f"{archive}{endpoint}?credential=hidden"))
+        self.assertIsNone(tenement_publication_url(archive + endpoint.replace("windows.net", "windows.net.example.org")))
+        self.assertIsNone(tenement_publication_url(archive.replace("20260911", "20261131") + endpoint))
+
     def test_exact_native_id_and_crs_preserve_polygon(self):
         geojson = {
             "type": "FeatureCollection", "features": [{

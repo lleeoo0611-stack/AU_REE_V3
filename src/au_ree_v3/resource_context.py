@@ -13,7 +13,7 @@ from .comparability import TOTAL_REO_15
 from .observations import digest
 from .research_inputs import NATIVE_RESOURCE_CANDIDATE
 from .resource_extraction import STRATEGIES
-from .resource_measurements import ResourceCell, ResourceStatement
+from .resource_measurements import PRINTED_PRECISION_EVIDENCE, ResourceCell, ResourceStatement
 from .resource_policy import ESTIMATE_DATE_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES, resource_method_context
 from .resource_statement_binding import located_statement_quote
 from .resource_statement_text import reported_cutoff_matches
@@ -52,6 +52,8 @@ class Measurement:
                 row["same_statement_precision_conflict"] = conflict
         if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"} & payload.keys():
             row.update(resource_method_context(payload, self.raw.category))
+        if PRINTED_PRECISION_EVIDENCE in payload:
+            row[PRINTED_PRECISION_EVIDENCE] = payload[PRINTED_PRECISION_EVIDENCE]
         return row
 
 
@@ -310,19 +312,29 @@ def bind_context(
 ) -> list[BoundStatement]:
     """Bind one source case and record failures without invalidating independent cases."""
     source = capture.source
+    execution_binding = binding
+    if binding.get("precision_source_edition_sha256") not in {source.sha256, None}:
+        execution_binding = {key: value for key, value in binding.items() if key != "precision_source_edition_sha256"}
     try:
-        decoded = STRATEGIES[binding["strategy"]](capture.pdf.pages, binding, source.publication_date)
+        decoded = STRATEGIES[binding["strategy"]](capture.pdf.pages, execution_binding, source.publication_date)
     except DocumentError as error:
         describe_document_error(case, error)
         return []
     if binding["strategy"] == NATIVE_STRATEGY and (image_review := binding.get("treo_image_context")):
         decoded = tuple(_review_image(item, image_review, capture, case) for item in decoded)
     if binding.get("composition_table") or binding.get("oxide_aggregate_review"):
-        decoded = tuple(_bind_composition(item, binding, capture, case) for item in decoded)
+        decoded = tuple(_bind_composition(item, execution_binding, capture, case) for item in decoded)
     if binding.get("cerium_reconciliation"):
         decoded = _reconcile_cerium(decoded, binding, capture, case)
     if method_decisions:
         decoded = tuple(_bind_declared_cutoff(item, binding, capture.pdf) for item in decoded)
+    if "precision_source_edition_sha256" in execution_binding:
+        events = {}
+        for item in decoded:
+            for cell in item.measurements:
+                if proof := (cell.evidence_context or {}).get(PRINTED_PRECISION_EVIDENCE):
+                    events[digest(proof)] = proof
+        case[PRINTED_PRECISION_EVIDENCE] = list(events.values())
     bound = [
         _bound_statement(item, project, source, binding, capture.proofs, cutoff, rules_sha, capture.reacquired_at)
         for item in decoded

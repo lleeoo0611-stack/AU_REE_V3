@@ -503,6 +503,15 @@ def audit_r1_policy_transition(before, after, delta):
     }
 
 
+def audit_fixed_r1_variants(roots, inputs, results, policy, read):
+    if policy["policy_version"] != "fresh-decision-policy-v3":
+        return {}
+    receipts = (read(root / "decision/decision_receipt.json") for root in roots)
+    baseline, candidate = (verify_r1_policy_cohorts(matrix, result, receipt)
+                           for matrix, result, receipt in zip(inputs, results, receipts, strict=True))
+    return {"baseline_seven_variants": baseline, "seven_variants": candidate}
+
+
 def audit(before, after, delta, policy_path, *, sources=None, cas=None):
     from verify_display_research_equivalence import read, sha_file
 
@@ -547,6 +556,7 @@ def audit(before, after, delta, policy_path, *, sources=None, cas=None):
         "comparable_keys_before_after": [len(previous), len(current)],
         "added_comparable_keys": sorted(added), "withdrawn_comparable_keys": sorted(removed),
         "retained_comparable_key_changes": _retained_criterion_changes(old, new, previous & current),
+        **audit_fixed_r1_variants((before, after), (old, new), (before_result, after_result), policy, read),
         "hypotheses": {
             "new_independent_r1_or_s1": {"net": net, "target": 1, **hypothesis(net >= 1)},
             "complete_r1_and_s1_panel": {"before": len(checked[_PANEL]["before_projects"]), "after": complete, "target": 3,

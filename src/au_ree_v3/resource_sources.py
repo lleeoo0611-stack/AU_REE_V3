@@ -13,10 +13,13 @@ from .observations import digest
 from .research_inputs import (
     CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
 )
+from .resource_measurements import PRINTED_PRECISION_POLICY_SHA256
 from .sources import ContentStore, IntegrityError, SCHEMA as ACQUISITION_SCHEMA, validate_edition_proofs
 
 SCHEMA = "fresh-resource-extraction-v1"
 NATIVE_STRATEGY = "native-resource-table-v1"
+_PRECISION_STRATEGIES = {"narrative-and-cited-table-v1", "cutoff-series-and-detail-tables-v1",
+                         "corroborated-ppm-narrative-total-v1", "classified-section-totals-v1", NATIVE_STRATEGY}
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +104,19 @@ def plan_source_editions(spec: dict, manifest: dict, manifest_sha: str) -> Sourc
     native = [binding for binding in spec["bindings"] if binding["strategy"] == NATIVE_STRATEGY]
     for binding in native:
         _validate_native_binding(binding)
+    pin = spec.get("printed_precision_policy_sha256")
+    if pin not in {None, PRINTED_PRECISION_POLICY_SHA256}:
+        raise ValueError("Unknown printed resource precision policy")
+    for binding in spec["bindings"]:
+        if "precision_source_edition_sha256" in binding:
+            edition = binding["precision_source_edition_sha256"]
+            if (pin is None or binding["strategy"] not in _PRECISION_STRATEGIES or not isinstance(edition, str)
+                    or len(edition) != 64 or any(character not in "0123456789abcdef" for character in edition)):
+                raise ValueError("Printed precision requires a supported exact-edition binding and pinned policy")
+        if "precision_original_quotes" in binding and (
+                binding["strategy"] != NATIVE_STRATEGY or binding.get("precision_source_edition_sha256") != binding["source_sha256"]
+                or binding.get("research_use") != NATIVE_RESOURCE_CANDIDATE):
+            raise ValueError("Native quotation-based precision requires the exact candidate-only edition")
     rules_sha = digest([RESOURCE_RULE, CENSUS_RESOURCE_RULE, spec] if native else [RESOURCE_RULE, spec])
     return SourcePlan(spec, manifest_sha, rules_sha, native, matched_editions(spec, manifest))
 
@@ -113,6 +129,7 @@ def _last_pages(matches: list[tuple[dict, dict, Entity]]) -> dict[str, int]:
             binding.get("composition_table", {}).get("page", 1),
             binding.get("treo_image_context", {}).get("physical_page", 1),
             binding.get("table", {}).get("header_page", 1),
+            *(row["page"] for row in binding.get("precision_original_quotes", {}).get("readings", ())),
             *(item["page"] for item in binding.get("context", ())),
             *(link[name]["page"] for link in binding.get("context_links", ())
               for name in ("start", "end", "reference") if name in link),

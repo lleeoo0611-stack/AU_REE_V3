@@ -85,7 +85,7 @@ export function evidenceDetails(entry, cell, t, status) {
   append("sourceSha", entry.source_sha256, true);
   append("page", entry.physical_page);
   append("locator", entry.locator);
-  append("raw", nativeValue(entry));
+  append(entry.geometry_role === "REPRESENTATIVE_POINT_TENEMENT" ? "projectedCentroid" : "raw", nativeValue(entry));
   append("sourceQuote", entry.quote);
   append("scope", entry.scope ?? entry.scope_id);
   append("effective", entry.effective_date);
@@ -101,6 +101,19 @@ export function evidenceDetails(entry, cell, t, status) {
   append("formula", entry.formula ?? entry.derivation);
   append("precision", cell.precision);
   append("sourcePrecisionReview", entry.metadata?.precision_review);
+  const printed = entry.metadata?.printed_precision_reconciliation;
+  if (printed) {
+    if (printed.flag) append("printedPrecisionEvidence", t(printed.flag));
+    for (const [index, position] of printed.positions.entries()) {
+      const interval = `${position.normalized_rounding_interval.join(" – ")} ${printed.comparison_unit}`;
+      const marker = index === printed.selected_reading ? "✓ " : "";
+      append("printedPrecisionEvidence", `${marker}${position.token} ${position.raw_unit} · ${position.locator} · ${interval} · ${position.quote}`);
+    }
+  }
+  if (entry.context?.printed_precision_flag) {
+    append("printedPrecisionEvidence", t(entry.context.printed_precision_flag));
+    append("printedPrecisionEvidence", entry.context.printed_precision_readings);
+  }
   if (entry.metadata?.resource_confidence === "INFERRED_ONLY") {
     append("resourceConfidence", t("inferredOnly"));
   }
@@ -114,10 +127,20 @@ export function evidenceDetails(entry, cell, t, status) {
   if (conversion) {
     append("convertedCerium", [conversion.factor, ...conversion.definition.map(witness => witness.locator)].join(" · "));
   }
-  if (entry.metadata?.evidence_type === "GOVERNMENT_SITE_POINT") {
+  if (["GOVERNMENT_SITE_POINT", "REPRESENTATIVE_POINT_TENEMENT"].includes(entry.metadata?.evidence_type)) {
     append("datasetVersion", [entry.metadata.dataset, entry.metadata.dataset_version_date].join(" · "));
     append("nativeCrs", entry.metadata.native_crs);
     append("nativeFeature", entry.metadata.native_id);
+  }
+  if (entry.metadata?.evidence_type === "REPRESENTATIVE_POINT_TENEMENT") {
+    append("representativeTenement", t("representativeTenementContext"));
+    append("coordinateMethod", t(entry.metadata.coordinate_method));
+    append("calculationCrs", entry.metadata.calculation_crs);
+    for (const title of entry.metadata.tenements) {
+      appendSource("tenementScopeSource", title.source_url);
+      append("tenementScopeEvidence", [title.licence, title.licence_status, title.locator, title.quote]);
+      append("scopeReferenceSha", title.source_sha256, true);
+    }
   }
   append("inputs", entry.input_observation_ids ?? entry.observation_ids);
   append("observationId", entry.observation_id, true);
@@ -142,6 +165,12 @@ export function evidenceDetails(entry, cell, t, status) {
     appendSource("issuerIndex", entry.metadata?.issuer_index_url);
     append("issuerIndexSha", entry.metadata?.issuer_index_sha256, true);
     append("issuerIndexDocument", entry.metadata?.issuer_index_document_key);
+  }
+  if (entry.metadata?.evidence_type === "RESOURCE_APPLICABILITY_DECISION_16") {
+    append("sourceQuote", entry.metadata.applicability_quote);
+    append("publicationDate", entry.metadata.applicability_public_on);
+    appendSource("issuerIndex", entry.metadata.issuer_index_url);
+    append("issuerIndexSha", entry.metadata.issuer_index_sha256, true);
   }
   return details;
 }
@@ -196,8 +225,12 @@ export function renderMap(canvas, outline, geographic, coverage, side, names, t,
     }
     for (const point of geographic.features) {
       const [x, y] = coordinates(point.geometry.coordinates, canvas);
-      ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI);
-      ctx.fillStyle = "#134c40"; ctx.fill();
+      const representative = point.properties.geometry_role === "REPRESENTATIVE_POINT_TENEMENT";
+      ctx.beginPath();
+      if (representative) {
+        ctx.moveTo(x, y - 7); ctx.lineTo(x + 7, y); ctx.lineTo(x, y + 7); ctx.lineTo(x - 7, y); ctx.closePath();
+      } else ctx.arc(x, y, 6, 0, 2 * Math.PI);
+      ctx.fillStyle = representative ? "#9c6011" : "#134c40"; ctx.fill();
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
     }
   }
@@ -214,8 +247,10 @@ export function renderMap(canvas, outline, geographic, coverage, side, names, t,
     const list = node("ul");
     for (const point of geographic.features) {
       const id = point.properties.project_id;
+      const representative = point.properties.geometry_role === "REPRESENTATIVE_POINT_TENEMENT";
       const button = node("button", names(id), "button secondary");
       button.type = "button";
+      if (representative) button.append(node("span", t("representativeTenement"), "reported-census-badge"));
       button.addEventListener("click", () => openPoint(id));
       const item = node("li");
       item.append(button);
