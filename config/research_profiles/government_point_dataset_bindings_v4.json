@@ -1,0 +1,408 @@
+{
+  "schema": "government-point-dataset-edition-v2",
+  "cutoff": "2026-11-30",
+  "timezone": "Asia/Taipei",
+  "fixed_cohort_sha256": "e42f2466941846a6d5512143199cc543fe59f0b8dc30d339e90b55b310fb4c4d",
+  "fixed_project_ids": [
+    "AU-1103c5aa8bb63077ac61",
+    "AU-1c907e00c797bf8b3ce1",
+    "AU-2a3a86a4d971e9f9838d",
+    "AU-2fc429d0556dfa0b95c4",
+    "AU-329908ab8d4c1d1d3e03",
+    "AU-4286ab9c245effb445ff",
+    "AU-447261eed0e81eae88bf",
+    "AU-524c37fc04cf47bf8dca",
+    "AU-557f0c9ad81bf84bbb6d",
+    "AU-574465211976ec57b1ef",
+    "AU-5ea2535a2de9a1a3327e",
+    "AU-630885ed0d74d8641d6c",
+    "AU-645024d708baf5b52bc2",
+    "AU-7157ac0201b7d1e93ff7",
+    "AU-73549b8a9b1c6faf55eb",
+    "AU-7537d9555628040fab40",
+    "AU-8c5887498873bf838e09",
+    "AU-9d967ecaac6e02fc76a5",
+    "AU-af44c2bd1173b453953f",
+    "AU-cae6c11543b0da5f840d",
+    "AU-cc4e217a90b7123dce0a",
+    "AU-d0ce731e1d8198ffaf58",
+    "AU-d1aeb21e18e60fe8e32e",
+    "AU-fb4e914f86102baa414a",
+    "AU-fe65cb1bd28eacb7a67f",
+    "AU-ff758cad5beb276d327d"
+  ],
+  "point_responses": {
+    "GA_CRITICAL_DEPOSITS": {
+      "source_sha256": "06a304830deed954a9c22f51e41a3d4eca0c970d3f9cfda13b79ea77dbbfbba2",
+      "receipt_sha256": "241d4f79bbd76306e5ef532692214d316fd9c4d529dbc4479cda9a611387dfb6"
+    },
+    "GA_CRITICAL_LAYER_5": {
+      "source_sha256": "e989d34ae1a58d5195661fb7d8e3b357677a7aa192ffa0bb8cb56d93ada98533",
+      "receipt_sha256": "1c2e36d320d3ed6234fdb1a3324c1efa5fea26e53a9a7f5f9970defe65a5d6bc"
+    },
+    "GA_CRITICAL_LAYER_6": {
+      "source_sha256": "442c2bbd715db8f1030be80edb6261b4eb58ab6fb40df411cbb46f8423a2f35b",
+      "receipt_sha256": "abd1978f175b65b147eade4dd127abd497628e009061ccd372325120e1b0d516"
+    },
+    "WA_MINEDEX": {
+      "source_sha256": "6f0db2a7aa03e42896960d0f02d04bbe57f77961f0046a8fde35da6688641e73",
+      "receipt_sha256": "5ee9584e504564dd29551bc24811c5a85519f4564fe933e0916b759b3086e0bf"
+    }
+  },
+  "publisher_metadata": {
+    "GA_CRITICAL_DEPOSITS": {
+      "source_sha256": "ab93bcdf011f41431a167f898d8bf43db1c74d1b363c95debfecdde6f9e34af8",
+      "receipt_sha256": "d7e1a3cca6688c4ded2e48ae61b65190607e3f91da3cfb48ba1f077ca4ec86c3"
+    },
+    "GA_CRITICAL_LAYER_5": {
+      "source_sha256": "9cd5f4a700c68f60ddd424991fb949bed4db892f356065940514eb2ba2723e3d",
+      "receipt_sha256": "1325bbb7cc7d287914fa0ce3e7a83cd0293129dc5867b6138ee8ca8083c4c6c9"
+    },
+    "GA_CRITICAL_LAYER_6": {
+      "source_sha256": "5465655c14ea6e96e0a1dd7518bfbbbf9fcc0ae8ec1a56531ba989f913cdc54a",
+      "receipt_sha256": "1398d448deca79fcbe5082ad6fa2c1c5de11fe41b1a000713dc9c7a2c86b16c1"
+    },
+    "WA_MINEDEX": {
+      "source_sha256": "8028cf64ebf22118a6a17d9b84ad10da1f9951d1e3aec62f7a1c3d0d7eb165d7",
+      "receipt_sha256": "d35cabe1e8224b3ac611ff31929ef332479b164daf2d71663008ee650eaed5d3"
+    }
+  },
+  "publisher_release_reference": {
+    "GA_CITATION": {
+      "source_sha256": "82668f7aec81c25bcb50ce1a5cee7331dc17d5386fbeea892e23555e2c7ee1ed",
+      "receipt_sha256": "0db06e8bf599f06018bb7bdcd2a99b54f3d3f9dee5771031dd5c2e9c1b345027"
+    }
+  },
+  "cases": [
+    {
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0241284"
+    },
+    {
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0241636"
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2429,
+      "issuer_point_link": {
+        "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "page": 14,
+        "same_site_marker": "Brockman",
+        "project_quote": "presented here have not been materially modified. Resources are shown for the main Brockman Project",
+        "distinctive_subsite_quote": "The Brockman Mineral Resource estimate was first reported in September 2011"
+      }
+    },
+    {
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "dataset": "GA_CRITICAL_LAYER_5",
+      "native_id": 2275
+    },
+    {
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "dataset": "GA_CRITICAL_LAYER_5",
+      "native_id": 2286
+    },
+    {
+      "project_id": "AU-4286ab9c245effb445ff",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2591,
+      "issuer_point_link": {
+        "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+        "page": 2,
+        "same_site_marker": "Burracoppin",
+        "project_quote": "inferred Mineral Resource Estimate at our 100% owned Burracoppin Project",
+        "distinctive_subsite_quote": "Table 1. Burracoppin Inferred Mineral Resource Estimate of Rare Earth Oxides"
+      }
+    },
+    {
+      "project_id": "AU-447261eed0e81eae88bf",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2264,
+      "issuer_point_link": {
+        "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+        "page": 4,
+        "same_site_marker": "Goschen Central",
+        "project_quote": "The Goschen Central Project is held within EL5278, located approximately 50 km",
+        "distinctive_subsite_quote": "Goschen Central is a heavy mineral sand and rare earth element project located in the Murray Basin of"
+      }
+    },
+    {
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "dataset": "GA_CRITICAL_LAYER_5",
+      "native_id": 2262
+    },
+    {
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0240847"
+    },
+    {
+      "project_id": "AU-574465211976ec57b1ef",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0236174",
+      "scope_hold": "SPLINTER_ISSUER_OR_TENEMENT_POINT_LINK_NOT_AVAILABLE"
+    },
+    {
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0242510"
+    },
+    {
+      "project_id": "AU-630885ed0d74d8641d6c",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0242605"
+    },
+    {
+      "project_id": "AU-645024d708baf5b52bc2",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0243532"
+    },
+    {
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0241932"
+    },
+    {
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "dataset": "GA_CRITICAL_LAYER_6",
+      "native_id": 2676
+    },
+    {
+      "project_id": "AU-7537d9555628040fab40",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2193,
+      "issuer_point_link": {
+        "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+        "page": 5,
+        "same_site_marker": "Fingerboards",
+        "project_quote": "The Fingerboards Critical Minerals Project is located within the Glenaladale deposit in",
+        "distinctive_subsite_quote": "Fingerboards Project — Jobs Guide 2"
+      }
+    },
+    {
+      "project_id": "AU-8c5887498873bf838e09",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0241370"
+    },
+    {
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0241230"
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2419,
+      "scope_hold": "PROJECT_SCOPE_MULTIPLE_NAMED_DEPOSITS_WITHOUT_REPRESENTATIVE_POINT"
+    },
+    {
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0240036"
+    },
+    {
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2238,
+      "issuer_point_link": {
+        "source_sha256": "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376",
+        "page": 9,
+        "same_site_marker": "Kennedy",
+        "project_quote": "Kennedy Rare Earth Project (100%)",
+        "distinctive_subsite_quote": "The Kennedy Project in North Queensland is an ionic adsorption clay-hosted rare earth deposit with an Inferred"
+      }
+    },
+    {
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "dataset": "WA_MINEDEX",
+      "native_id": "S0240148",
+      "issuer_point_link": {
+        "source_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "page": 1,
+        "same_site_marker": "Yttria",
+        "project_quote": "Yttria Rare Earth Elements (REE) Deposit in the Goldfields of Western Australia",
+        "distinctive_subsite_quote": "(MRE) for its 100%-owned Yttria Rare Earth Element (REE) Deposit, located on its Mt Stirling Project near"
+      },
+      "native_project_id": "J06598"
+    },
+    {
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2199,
+      "scope_hold": "SINGLE_DEPOSIT_POINT_DOES_NOT_COVER_FIXED_COMBINED_SCOPE"
+    },
+    {
+      "project_id": "AU-fb4e914f86102baa414a",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2282,
+      "issuer_point_link": {
+        "source_sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+        "page": 3,
+        "same_site_marker": "WIM150",
+        "project_quote": "About the WIM150 Project",
+        "distinctive_subsite_quote": "Resources (Australia) Pty Ltd. The WIM150 deposit,"
+      }
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2303,
+      "issuer_point_link": {
+        "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+        "page": 5,
+        "same_site_marker": "Copi",
+        "project_quote": "Copi Mineral Sands Project Scoping Report",
+        "distinctive_subsite_quote": "R.W. Corkery & Co. Pty Limited (RWC) to describe the proposed Copi Mineral Sands Project"
+      }
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2294,
+      "issuer_point_link": {
+        "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+        "page": 1,
+        "same_site_marker": "WIM100",
+        "project_quote": "WIM100 Mineral Resource estimate increase",
+        "distinctive_subsite_quote": "Iluka announces a Mineral Resource estimate update for the WIM100 deposit following additional"
+      }
+    }
+  ],
+  "representative_tenements": {
+    "schema": "wa-tenement-evidence-v1",
+    "cutoff": "2026-11-30",
+    "timezone": "Asia/Taipei",
+    "layers": {
+      "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90": "EPSG:7844",
+      "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278": "EPSG:4283"
+    },
+    "bindings": [
+      {
+        "project_id": "AU-794821a2df9b7a244f96",
+        "project_marker": "Perenjori project",
+        "issuer_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+        "issuer_page": 12,
+        "issuer_lines": [
+          [
+            5,
+            6
+          ]
+        ],
+        "layer_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "licences": [
+          "E 70/6397",
+          "E 70/6398",
+          "E 59/2905"
+        ]
+      },
+      {
+        "project_id": "AU-b31d00e2272ffa6ccbd3",
+        "project_marker": "Peak Charles Project",
+        "issuer_sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+        "issuer_page": 8,
+        "issuer_lines": [
+          [
+            36,
+            38
+          ]
+        ],
+        "layer_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "licences": [
+          "E 74/695",
+          "E 63/2162",
+          "E 63/2163",
+          "E 74/694",
+          "E 74/766",
+          "E 63/2344"
+        ]
+      },
+      {
+        "project_id": "AU-cefbde90dc34312547d3",
+        "project_marker": "North Dam Project",
+        "issuer_sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+        "issuer_page": 1,
+        "issuer_lines": [
+          [
+            33,
+            35
+          ]
+        ],
+        "layer_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "licences": [
+          "E 15/1495"
+        ]
+      },
+      {
+        "project_id": "AU-d0827cf51def7e0014fc",
+        "project_marker": "Rocky Gully",
+        "issuer_sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+        "issuer_page": 70,
+        "issuer_lines": [
+          [
+            8,
+            12
+          ]
+        ],
+        "layer_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "licences": [
+          "E 70/5037",
+          "E 70/6140"
+        ]
+      },
+      {
+        "project_id": "AU-e50ba6a268ea89226495",
+        "project_marker": "Achilles",
+        "issuer_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+        "issuer_page": 73,
+        "issuer_lines": [
+          [
+            26,
+            27
+          ]
+        ],
+        "layer_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "licences": [
+          "E 38/3153",
+          "E 38/3741"
+        ]
+      },
+      {
+        "project_id": "AU-e6d859a831ed5954b440",
+        "project_marker": "Kenny Lithium Project",
+        "issuer_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+        "issuer_page": 43,
+        "issuer_lines": [
+          [
+            41,
+            41
+          ]
+        ],
+        "layer_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "licences": [
+          "E 63/1888"
+        ]
+      },
+      {
+        "project_id": "AU-3eaa906d8230334ef698",
+        "project_marker": "Mukinbudin",
+        "issuer_sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5",
+        "issuer_page": 12,
+        "issuer_lines": [
+          [
+            5,
+            5
+          ]
+        ],
+        "layer_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "licences": [
+          "E 70/5939"
+        ]
+      }
+    ],
+    "unbound_projects": {}
+  }
+}

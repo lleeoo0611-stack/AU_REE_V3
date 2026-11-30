@@ -1,5 +1,6 @@
 """Verify Census current attributes from the newest official issuer announcement."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
 from hashlib import sha256
@@ -10,7 +11,10 @@ from .contracts import EvidenceAnchor, canonical_json
 from .contracts.temporal import TemporalDecision, TemporalEvidence, evaluate_temporal
 from .development import bind_native_quote
 from .documents import DocumentCache, DocumentError
-from .issuer_publication import NSW_PUBLIC_ATTACHMENT, current_window_start, file_url, index_url, parse_index, select_latest
+from .exchange_listing import ASX_DIRECTORY, canonical_issuer_name, load_asx_directory
+from .issuer_publication import (
+    NSW_PUBLIC_ATTACHMENT, completed_months, current_window_start, file_url, index_url, parse_index, select_latest,
+)
 from .sources import ContentStore, IntegrityError, validate_edition_proofs
 
 
@@ -34,6 +38,9 @@ _TRANSITION = re.compile(r"\b(?:will|would|proposed|option|subject to|conditiona
 _DELISTING = re.compile(r"\b(?:was|has been|is)\s+(?:delisted from|removed from)\s+(?:the\s+)?ASX\b", re.I)
 _INDEX_DELISTING = re.compile(r"\b(?:delisting|removal from (?:the )?official list)\b", re.I)
 _OTHER_PROJECT = re.compile(r"\b(?:adjoining|adjacent to|analogue|formerly held|formerly owned|peer project)\b", re.I)
+_NON_PROJECT_SUFFIX = re.compile(
+    r"^[\s-]+(?:(?:craton|province|region|basin)\b|resources?\s+(?:(?:limited|ltd|plc|NL)\b|\(ASX:))", re.I,
+)
 _LEGAL_ENTITY = r"[A-Z][A-Za-z0-9&' .-]{1,72}?(?:Pty\.? +)?(?:Limited|Ltd\.?|Inc\.?|NL|PLC)\b"
 _TENEMENT_INTEREST_HEADER = re.compile(
     r"^Tenement table Tenement Number Project Area % Interest Held at end(?: For personal use only)? of quarter$", re.I,
@@ -58,6 +65,17 @@ INDEX_POLICY = {
     "historical_policy_sha256": POLICY_SHA,
 }
 INDEX_POLICY_SHA = sha256(canonical_json(INDEX_POLICY).encode()).hexdigest()
+ROLLING_SCOPE_SCHEMA = "issuer-current-attributes-v5"
+ROLLING_INDEX_POLICY_VERSION = "census-issuer-rolling-index-selection-v1"
+ROLLING_INDEX_POLICY = {
+    "version": ROLLING_INDEX_POLICY_VERSION,
+    "months": "PROFILE_ISSUER_ANNOUNCEMENT_WINDOW_MONTHS",
+    "scope_witness": "NEWEST_VERIFIED_EXACT_ISSUER_EDITION_NAMING_REGISTERED_PROJECT_OR_VERIFIED_TENEMENT",
+    "status_witness": "OFFICIAL_ASX_DIRECTORY_EXACT_LEGAL_NAME_AND_TICKER",
+    "age": "COMPLETED_CALENDAR_MONTHS_AS_OF_RESEARCH_CUTOFF",
+    "historical_policy_sha256": INDEX_POLICY_SHA,
+}
+ROLLING_INDEX_POLICY_SHA = sha256(canonical_json(ROLLING_INDEX_POLICY).encode()).hexdigest()
 OPERATOR_SCOPE_SCHEMA = "issuer-current-attributes-v4"
 OPERATOR_POLICY_VERSION = "census-issuer-self-described-operator-v1"
 OPERATOR_ROLE = "ISSUER_SELF_DESCRIBED_OPERATOR"
@@ -99,7 +117,8 @@ OPERATOR_POLICY = {
 }
 OPERATOR_POLICY_SHA = sha256(canonical_json(OPERATOR_POLICY).encode()).hexdigest()
 POLICY_VERSIONS = {POLICY_SHA: POLICY_VERSION, INDEX_POLICY_SHA: INDEX_POLICY_VERSION,
-                   OPERATOR_POLICY_SHA: OPERATOR_POLICY_VERSION}
+                   OPERATOR_POLICY_SHA: OPERATOR_POLICY_VERSION,
+                   ROLLING_INDEX_POLICY_SHA: ROLLING_INDEX_POLICY_VERSION}
 INDEX_FIELDS = ("ASX_CODE", "UNLISTED_COMPANY")
 INDEX_SCOPE_ROLES = ("INDEXED_PROJECT_NAME", "INDEXED_PROJECT_TENEMENT")
 
@@ -281,10 +300,12 @@ class CurrentAttribute:
     def policy_sha256(self):
         if self.role == OPERATOR_ROLE:
             return OPERATOR_POLICY_SHA
-        return INDEX_POLICY_SHA if self.index_evidence else POLICY_SHA
+        if not self.index_evidence:
+            return POLICY_SHA
+        return ROLLING_INDEX_POLICY_SHA if "issuer_announcement_window_months" in self.index_evidence else INDEX_POLICY_SHA
 
 
-def _witness_matches(reference, temporal, anchor):
+def _witness_matches(reference, temporal, anchor, months):
     try:
         publication = date.fromisoformat(reference["public_on"])
         cutoff = date.fromisoformat(temporal["cutoff"])
@@ -296,7 +317,7 @@ def _witness_matches(reference, temporal, anchor):
                                     scoped_url, reference["record_sha256"])
     except (KeyError, TypeError, ValueError):
         return False
-    return (current_window_start(cutoff) <= publication <= cutoff
+    return (current_window_start(cutoff, months) <= publication <= cutoff
             and temporal["status"] == "ELIGIBLE" and temporal["observation_role"] == "DOCUMENT"
             and temporal["source_sha256"] == anchor.source_sha and reference["index_url"] == index_url(code)
             and temporal.get("earliest_proven_public_date") == reference["public_on"]
@@ -305,33 +326,109 @@ def _witness_matches(reference, temporal, anchor):
             and bool(reference["issuer"].strip()))
 
 
-def index_assertion_matches(assertion, anchors, temporal, index_evidence, scope_evidence=None):
+def index_assertion_matches(assertion, anchors, temporal, index_evidence, scope_evidence=None, *, policy=INDEX_POLICY_SHA):
     if not index_evidence or assertion.attribute_kind not in INDEX_FIELDS or not anchors:
         return False
     anchor = anchors[0]
     code = index_evidence.get("code")
     expected_value = code if assertion.attribute_kind == "ASX_CODE" else "ASX_LISTED"
+    months = index_evidence.get("issuer_announcement_window_months") if policy == ROLLING_INDEX_POLICY_SHA else 12
+    if policy == ROLLING_INDEX_POLICY_SHA and not _rolling_reference_matches(index_evidence, temporal):
+        return False
     if (assertion.controlled_term != expected_value or assertion.source_term != anchor.quote
             or assertion.publication_date != index_evidence.get("public_on")
-            or anchor.role not in INDEX_SCOPE_ROLES or not _witness_matches(index_evidence, temporal, anchor)):
+            or anchor.role not in INDEX_SCOPE_ROLES or not _witness_matches(index_evidence, temporal, anchor, months)):
         return False
     if anchor.role == "INDEXED_PROJECT_NAME":
         return scope_evidence is None and bool(re.search(_phrase(assertion.scope), _plain(anchor.quote), re.I))
-    return scope_evidence is not None and _index_tenement_matches(assertion, anchors, temporal, scope_evidence)
+    if scope_evidence is None or not _index_tenement_matches(assertion, anchors, temporal, scope_evidence):
+        return False
+    if policy == ROLLING_INDEX_POLICY_SHA:
+        historical = _PROJECT_TENEMENT.fullmatch(_plain(scope_evidence["anchor"]["quote"]))
+        return bool(historical and _same_tenement_issuer(historical, index_evidence))
+    return True
+
+
+def is_index_policy(policy):
+    return policy in (INDEX_POLICY_SHA, ROLLING_INDEX_POLICY_SHA)
 
 
 def issuer_policy_supports(policy, kind, role=None):
     if policy == OPERATOR_POLICY_SHA:
         return kind == "DEVELOPER" and role in {None, OPERATOR_ROLE}
-    return kind in FIELDS and (policy == POLICY_SHA or policy == INDEX_POLICY_SHA and kind in INDEX_FIELDS) and (
+    return kind in FIELDS and (policy == POLICY_SHA or is_index_policy(policy) and kind in INDEX_FIELDS) and (
         role is None or role in FIELDS[kind][1]
     )
 
 
+def _announcement_dates(publication, cutoff, months):
+    return {
+        "issuer_announcement_window_months": months,
+        "announcement_window_start": current_window_start(cutoff, months).isoformat(),
+        "announcement_cutoff": cutoff.isoformat(),
+        "announcement_age_months": completed_months(publication, cutoff),
+    }
+
+
+def _announcement_dates_match(metadata, publication_date, cutoff_date):
+    try:
+        cutoff, publication = date.fromisoformat(cutoff_date), date.fromisoformat(publication_date)
+        months = metadata["issuer_announcement_window_months"]
+        if type(months) is not int or months < 1 or not current_window_start(cutoff, months) <= publication <= cutoff:
+            return False
+        return all(metadata.get(key) == value for key, value in _announcement_dates(publication, cutoff, months).items())
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
+
+
+_ASX_PUBLIC_FIELDS = ("source_sha256", "source_capture_sha256", "source_url", "edition_date", "csv_row", "legal_name")
+
+
+def _rolling_reference_matches(index, temporal):
+    listing = index.get("asx_listing", {})
+    listing_time = listing.get("temporal_decision", {})
+    return (
+        _announcement_dates_match(index, index.get("public_on"), temporal["cutoff"])
+        and listing.get("exchange") == "ASX"
+        and listing.get("ticker") == index.get("code")
+        and bool(canonical_issuer_name(listing.get("legal_name")))
+        and canonical_issuer_name(listing.get("legal_name")) == canonical_issuer_name(index.get("issuer"))
+        and listing.get("source_url") == ASX_DIRECTORY
+        and listing_time.get("status") == "ELIGIBLE"
+        and listing_time.get("observation_role") == "HISTORICAL_MEASUREMENT"
+        and listing_time.get("effective_date") == listing.get("edition_date")
+        and listing_time.get("source_sha256") == listing.get("source_sha256")
+        and listing_time.get("earliest_proven_public_date") == listing.get("edition_date")
+        and listing_time.get("cutoff") == temporal["cutoff"]
+    )
+
+
 def public_index_fields(index):
-    return {f"issuer_index_{key}": index[field] for key, field in (
+    fields = {f"issuer_index_{key}": index[field] for key, field in (
         ("code", "code"), ("url", "index_url"), ("sha256", "index_sha256"), ("document_key", "document_key"),
     )}
+    if "issuer_announcement_window_months" in index:
+        dates = _announcement_dates(
+            date.fromisoformat(index["public_on"]), date.fromisoformat(index["announcement_cutoff"]),
+            index["issuer_announcement_window_months"],
+        )
+        fields.update(dates)
+        fields.update({f"issuer_asx_directory_{key}": index["asx_listing"][key] for key in _ASX_PUBLIC_FIELDS})
+    return fields
+
+
+def _public_directory_matches(metadata):
+    try:
+        version = date.fromisoformat(metadata["issuer_asx_directory_edition_date"])
+        cutoff = date.fromisoformat(metadata["announcement_cutoff"])
+        row = metadata["issuer_asx_directory_csv_row"]
+        return (version <= cutoff and type(row) is int and row > 1
+                and bool(metadata["issuer_asx_directory_legal_name"].strip())
+                and metadata["issuer_asx_directory_source_url"] == ASX_DIRECTORY
+                and all(re.fullmatch(r"[a-f0-9]{64}", metadata[f"issuer_asx_directory_{key}"])
+                        for key in ("source_sha256", "source_capture_sha256")))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
 
 
 def matches_public_index(metadata, kind, value):
@@ -341,6 +438,11 @@ def matches_public_index(metadata, kind, value):
         valid_url = metadata["issuer_index_url"] == index_url(code)
         file_url(metadata["issuer_index_document_key"])
     except (KeyError, TypeError, ValueError):
+        return False
+    if metadata.get("policy_sha256") == ROLLING_INDEX_POLICY_SHA and not (
+        _announcement_dates_match(metadata, metadata.get("publication_date"), metadata.get("announcement_cutoff"))
+        and _public_directory_matches(metadata)
+    ):
         return False
     return valid_url and isinstance(digest, str) and bool(re.fullmatch(r"[a-f0-9]{64}", digest)) and (
         kind == "UNLISTED_COMPANY" or kind == "ASX_CODE" and code == value
@@ -461,7 +563,8 @@ def discover_named_project_witnesses(document, source_key, project):
 def _discovered_scope_witness(document, source_key, project, quote, context, page, aliases):
     if len(quote) > 600 or _OTHER_PROJECT.search(quote):
         return None
-    scope = next((alias for alias, pattern in aliases if pattern.search(quote)), None)
+    scope = next((alias for alias, pattern in aliases
+                  if any(not _NON_PROJECT_SUFFIX.match(quote[match.end():]) for match in pattern.finditer(quote))), None)
     if not scope:
         return None
     witness = {"page": page, "scope": scope, "quote": quote}
@@ -692,7 +795,23 @@ def _read_tenement_scope(scope, project, editions, verified, content, cache, set
     return anchor, temporal, source
 
 
-def _index_tenement_witness(witness, document, edition, project, editions, verified, content, cache, settings):
+def _same_tenement_issuer(historical, index):
+    return (
+        historical["code"].upper() == index["code"]
+        and canonical_issuer_name(historical["issuer"]) == canonical_issuer_name(index["issuer"])
+    )
+
+
+def _pinned_tenement_project(witness, historical, project, rolling_index):
+    if rolling_index and not _same_tenement_issuer(historical, rolling_index):
+        return False
+    if historical["project"] in index_scope_aliases(project):
+        return True
+    return bool(witness.get("legacy_tenement_scope") and re.match(_phrase(historical["project"]), project.name, re.I))
+
+
+def _index_tenement_witness(witness, document, edition, project, editions, verified, content, cache, settings,
+                            *, rolling_index=None):
     reference, temporal, source = _read_tenement_scope(witness["tenement_identity"], project, editions, verified,
                                                        content, cache, settings)
     key = edition["source_key"]
@@ -703,7 +822,7 @@ def _index_tenement_witness(witness, document, edition, project, editions, verif
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_INDEX_TENEMENT_SCHEDULE_UNBOUND")
     historical = _PROJECT_TENEMENT.fullmatch(_plain(reference.quote))
     current = _TENEMENT_INTEREST_ROW.fullmatch(_plain(anchor.quote))
-    if not (historical and current and historical["project"] in index_scope_aliases(project)
+    if not (historical and current and _pinned_tenement_project(witness, historical, project, rolling_index)
             and _plain(historical["tenement"]).upper() == _plain(current["tenement"]).upper()):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_INDEX_TENEMENT_PROJECT_UNBOUND")
     return historical["project"], (anchor, header), {
@@ -713,17 +832,17 @@ def _index_tenement_witness(witness, document, edition, project, editions, verif
     }
 
 
-def _official_index_witness(proofs, code, content, settings):
+def _official_index_witness(proofs, code, content, settings, *, months=12, include_instant=False):
     cutoff = settings.research_cutoff
-    beginning = current_window_start(cutoff)
+    beginning = current_window_start(cutoff, months)
     for proof in proofs:
         if proof.kind != "PUBLISHER_EDITION_RECORD":
             continue
         record = json.loads(content.read(proof.reference_sha256))
-        if record["kind"] != "ASX_OFFICIAL_INDEX" or record["code"] != code:
+        if record["kind"] != "ASX_OFFICIAL_INDEX" or code is not None and record["code"] != code:
             continue
         index = record["index"]
-        issuer = parse_index(index["body"], code)
+        issuer = parse_index(index["body"], record["code"])
         publication = date.fromisoformat(proof.public_on)
         if not beginning <= publication <= cutoff:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_INDEX_SCOPE_OUTSIDE_WINDOW")
@@ -732,9 +851,13 @@ def _official_index_witness(proofs, code, content, settings):
             and _INDEX_DELISTING.search(row.get("headline", "")) for row in issuer["items"]
         ):
             raise DocumentError("SCIENTIFIC_CONFLICT", "CONFLICTING_CURRENT_LISTING_EVIDENCE")
-        return {"code": issuer["symbol"], "issuer": issuer["displayName"], "index_url": index["url"],
-                "index_sha256": index["sha256"], "document_key": record["document_key"],
-                "record_sha256": proof.reference_sha256, "public_on": proof.public_on}
+        witness = {"code": issuer["symbol"], "issuer": issuer["displayName"], "index_url": index["url"],
+                   "index_sha256": index["sha256"], "document_key": record["document_key"],
+                   "record_sha256": proof.reference_sha256, "public_on": proof.public_on}
+        if include_instant:
+            witness["publication_instant"] = next(row["date"] for row in issuer["items"]
+                                                  if row["documentKey"] == record["document_key"])
+        return witness
     raise DocumentError("EVIDENCE_INSUFFICIENT", "OFFICIAL_ISSUER_INDEX_WITNESS_UNAVAILABLE")
 
 
@@ -760,10 +883,14 @@ def indexed_listing_claims(settings, case, project, edition, editions, verified,
     else:
         scope, reference = witness["scope"], None
         anchors = (bind_index_scope(document, edition["source_key"], project, witness),)
+    return _index_claims(index, scope, anchors, reference), temporal
+
+
+def _index_claims(index, scope, anchors, reference):
     return {
         "ASX_CODE": CurrentAttribute("ASX_CODE", "ISSUER_TICKER_ATTESTED", index["code"], scope, anchors, reference, index),
         "UNLISTED_COMPANY": CurrentAttribute("UNLISTED_COMPANY", "ASX_ISSUER_LISTED", "ASX_LISTED", scope, anchors, reference, index),
-    }, temporal
+    }
 
 
 def current_claims(document, edition, project, issuer, ticker):
@@ -851,9 +978,157 @@ def _conflicting_issuer_routes(case, existing, indexed):
     return has_listing and indexed and case["code"] != indexed["ASX_CODE"].controlled
 
 
+def _pinned_rolling_scope(case, index, edition):
+    witness = case.get("index_scope")
+    if witness and (witness["expected_source_sha256"], witness["document_key"]) == (edition["sha256"], index["document_key"]):
+        return witness
+    witness = case.get("tenement_scope")
+    if witness and witness["expected_current_sha256"] == edition["sha256"]:
+        return {"page": witness["schedule_row"]["page"], "quote": witness["schedule_row"]["quote"],
+                "header": witness["schedule_header"]["quote"], "tenement_identity": witness, "legacy_tenement_scope": True}
+    return None
+
+
+def _rolling_project_scope(settings, case, project, edition, index, document, editions, verified, content, cache):
+    source_key = edition["source_key"]
+    witness = _pinned_rolling_scope(case, index, edition)
+    if witness and "tenement_identity" in witness:
+        return _index_tenement_witness(
+            witness, document, edition, project, editions, verified, content, cache, settings, rolling_index=index,
+        )
+    accepted_codes = {project.listing_code, case.get("code"), (case.get("index_scope") or {}).get("code")}
+    if index["code"] not in accepted_codes:
+        names = (index["issuer"], _core_name(index["issuer"]))
+        if _project_evidence(document, source_key, project, names)[2] is None:
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_PROJECT_RELATIONSHIP_NOT_ATTESTED")
+    if not witness:
+        witness = next(discover_named_project_witnesses(document, source_key, project), None)
+    if not witness:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_INDEX_PROJECT_SCOPE_UNBOUND")
+    anchor = bind_index_scope(document, source_key, project, witness)
+    return witness["scope"], (anchor,), None
+
+
+def _read_rolling_edition(settings, case, project, edition, editions, verified, content, cache):
+    source = edition["sha256"]
+    months = settings.issuer_announcement_window_months
+    proofs = validate_edition_proofs(content, edition, settings.timezone)
+    index = _official_index_witness(proofs, None, content, settings, months=months, include_instant=True)
+    cutoff = settings.research_cutoff
+    temporal = evaluate_temporal(
+        source_sha256=source, cutoff=cutoff.isoformat(), publication_date=index["public_on"], observation_role="DOCUMENT",
+        acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
+    )
+    if temporal.status != "ELIGIBLE" or temporal.earliest_proven_public_date != index["public_on"]:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_INDEX_PUBLICATION_DAY_UNBOUND")
+    index.update(_announcement_dates(date.fromisoformat(index["public_on"]), cutoff, months))
+    document = cache.pdf(content.read(source), source)
+    scope, anchors, reference = _rolling_project_scope(
+        settings, case, project, edition, index, document, editions, verified, content, cache,
+    )
+    return index, edition, temporal, scope, anchors, reference
+
+
+def _latest_rolling_edition(settings, case, project, eligible_editions, editions, verified, content, cache):
+    candidates, errors = {}, set()
+    for edition in eligible_editions:
+        try:
+            candidate = _read_rolling_edition(settings, case, project, edition, editions, verified, content, cache)
+        except DocumentError as error:
+            errors.add(str(error))
+            continue
+        except (OSError, IntegrityError, KeyError, TypeError, ValueError):
+            errors.add("ISSUER_INDEX_ORIGINAL_REPLAY_BLOCKED")
+            continue
+        index = candidate[0]
+        instant = datetime.fromisoformat(index["publication_instant"])
+        key = (index["code"], index["document_key"], edition["sha256"])
+        candidates.setdefault(instant, {})[key] = candidate
+    if not candidates:
+        if len(errors) == 1:
+            return None, next(iter(errors))
+        return None, "NO_VERIFIED_IN_WINDOW_NAMED_PROJECT_ANNOUNCEMENT" if errors else case["index_lookup_reason"]
+    latest = candidates[max(candidates)]
+    if len(latest) != 1:
+        return None, "CONFLICTING_CURRENT_ANNOUNCEMENT_ORDER"
+    return next(iter(latest.values())), None
+
+
+def _listing_disposition(directory, candidate, reason):
+    if candidate is None:
+        return {}, None, None, reason, None
+    index, edition, temporal, scope, anchors, reference = candidate
+    announcement = {
+        "capture_sha256": edition["receipt_sha256"], "source_sha256": edition["sha256"], "source_url": edition["url"],
+        "scope": scope, "scope_locator": anchors[0].locator, "scope_quote": anchors[0].quote,
+        **{key: index[key] for key in ("code", "issuer", "public_on", "publication_instant",
+                                      "announcement_age_months", "issuer_announcement_window_months")},
+    }
+    if directory is None:
+        return {}, edition, temporal, "ASX_CUTOFF_DIRECTORY_UNAVAILABLE", announcement
+    listing = directory.find(index["code"], index["issuer"])
+    if listing is None:
+        return {}, edition, temporal, directory.status(index["code"], index["issuer"]), announcement
+    index = {**index, "asx_listing": listing}
+    return _index_claims(index, scope, anchors, reference), edition, temporal, None, announcement
+
+
+def _rolling_row(case, kind, disposition, policy_key, policy):
+    claim, edition, _, reason = disposition
+    outcome = "VERIFIED_ORIGINAL_CURRENT_ATTRIBUTE" if claim else reason
+    return {"project_id": case["project_id"], "column_id": FIELDS[kind][0], "attribute_kind": kind,
+            "baseline_reason": case["targets"].get(kind, "ROLLING_ISSUER_EVIDENCE_REVIEW"),
+            "capture_sha256": edition["receipt_sha256"] if edition else None,
+            "source_sha256": edition["sha256"] if edition else None,
+            "reason": outcome, "status": "PASS" if claim else "FAIL" if (outcome or "").startswith("CONFLICTING_") else "BLOCKED",
+            policy_key: policy}
+
+
+def _review_rolling_issuer_status(spec, settings, projects, editions, verified, content, cache):
+    cases = {case["project_id"]: case for case in spec["cases"]}
+    if (spec["cutoff"] != settings.research_cutoff.isoformat() or spec["policy_sha256"] != POLICY_SHA
+            or spec.get("index_policy_sha256") != INDEX_POLICY_SHA or spec.get("operator_policy_sha256") != OPERATOR_POLICY_SHA
+            or spec.get("rolling_index_policy_sha256") != ROLLING_INDEX_POLICY_SHA
+            or len(cases) != len(spec["cases"]) or set(cases) != set(projects)):
+        raise ValueError("Rolling issuer policy must match the profile and cover every registered Project")
+    directory = load_asx_directory(settings.project_holders_path, settings, content)
+    by_project = defaultdict(list)
+    for capture in sorted(verified & editions.keys()):
+        edition = editions[capture]
+        if edition["kind"] == "pdf" and any(
+            proof["kind"] == "PUBLISHER_EDITION_RECORD" for proof in edition["temporal_evidence"]
+        ):
+            for key in edition["project_ids"]:
+                by_project[key].append(edition)
+    rows, found = [], []
+    for key, case in cases.items():
+        project = projects[key]
+        candidate, reason = _latest_rolling_edition(settings, case, project, by_project[key], editions, verified, content, cache)
+        claims, edition, temporal, reason, announcement = _listing_disposition(directory, candidate, reason)
+        for kind in INDEX_FIELDS:
+            claim = claims.get(kind)
+            row = _rolling_row(case, kind, (claim, edition, temporal, reason), "index_policy_sha256", ROLLING_INDEX_POLICY_SHA)
+            if announcement:
+                row["verified_announcement"] = announcement
+            rows.append(row)
+            if claim:
+                found.append((row, claim, edition, temporal))
+        operator = _review_operator_scope(settings, case, project, editions, verified, content, cache)
+        row = _rolling_row(case, "DEVELOPER", operator, "operator_policy_sha256", OPERATOR_POLICY_SHA)
+        rows.append(row)
+        claim, edition, temporal, _ = operator
+        if claim:
+            found.append((row, claim, edition, temporal))
+    return rows, found
+
+
 def review_issuer_status(settings, projects, editions, verified, content, cache):
     """Read the version-pinned disposition plan and reverify every positive publication."""
     spec = json.loads(settings.issuer_status_path.read_bytes())
+    if spec["schema"] == ROLLING_SCOPE_SCHEMA:
+        return _review_rolling_issuer_status(spec, settings, projects, editions, verified, content, cache)
+    if getattr(settings, "issuer_announcement_window_months", 12) != 12:
+        raise ValueError("The pinned current-issuer binding contract requires its historical twelve-month window")
     has_operator = spec["schema"] == OPERATOR_SCOPE_SCHEMA
     has_index = has_operator or spec["schema"] == INDEX_SCOPE_SCHEMA
     if (spec["schema"] not in {SCHEMA, TENEMENT_SCOPE_SCHEMA, INDEX_SCOPE_SCHEMA, OPERATOR_SCOPE_SCHEMA}

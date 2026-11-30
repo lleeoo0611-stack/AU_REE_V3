@@ -1,0 +1,2867 @@
+{
+  "fixed_previous_leads": {
+    "fixed_title_oracle_receipt_sha256": "5db3eb6c8a8067d9095f88ded8a1961520334394125fefcc9f7918b51b7706c8",
+    "prior_scope_targets": 15,
+    "prior_source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+    "rows": [
+      {
+        "holder": "VHM Ltd",
+        "layer": "VIC_MINERAL_TENEMENTS",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "R81_WFS_504_AND_EDITION_UNBOUND_TO_R80_FEATURE_BYTES",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "active": "Current",
+          "expl_dt": "2028-06-17T00:00:00Z",
+          "grantl_dt": "2023-06-18T00:00:00Z",
+          "own_name": "VHM Ltd",
+          "tno": "EL006666"
+        },
+        "project_id": "AU-176852ef1348ac10d154",
+        "project_name": "Nowie Rare Earths and Mineral Sands Project — VHM",
+        "project_title_scope": {
+          "line": 47,
+          "page": 7,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "EL 6664 North West VHM Ltd Cannie Current 618 18/06/2023 17/06/2028 Victoria EL 6666 North West VHM Ltd Nowie Current 447 18/06/2018 17/06/2028 Victoria EL 6769 North West VHM Ltd Exploration Current 1041 27/08/2018 27/08/2028",
+          "scope_role": "PROJECT_TENEMENT_SCHEDULE",
+          "source_capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+          "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20240124/pdf/05zp8vjn8q8p9f.pdf",
+          "title_quote": "EL 6666 North West VHM Ltd Nowie Current 447 18/06/2018 17/06/2028"
+        },
+        "r80_native_location": [
+          "features[2].properties",
+          "features[3].properties"
+        ],
+        "r80_source_sha256": "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a",
+        "r80_source_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844",
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EL006666"
+      },
+      {
+        "holder": "AUSTRALIAN STRATEGIC MATERIALS (HOLDINGS) LIMITED",
+        "layer": "NSW_TITLES_TITLE_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED_AND_RESOURCE_FOOTPRINT_NOT_PROVEN",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "expiry_date": "2027-01-21",
+          "grant_date": "1999-01-21",
+          "holder": "AUSTRALIAN STRATEGIC MATERIALS (HOLDINGS) LIMITED",
+          "last_renewed": "2021-05-03",
+          "title": "EL5548",
+          "title_code": "EL",
+          "title_no": "5548"
+        },
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "project_name": "Dubbo Project",
+        "project_title_scope": {
+          "line": 33,
+          "page": 87,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "FINANCIAL REPORT EL 6319 100% Equity Dubbo, NSW EL 5548 100% Equity (Australian Strategic Materials Ltd) EL 7631 100% Equity (Australian Strategic Materials Ltd) ML 1724 100% Equity (Australian Strategic Materials Ltd)",
+          "scope_role": "PROJECT_ADJACENT_EXPLORATION_PORTFOLIO",
+          "source_capture_sha256": "97dc16705b9887874d9833069676b4488193bc28ebad6fe09928959f849be6aa",
+          "source_sha256": "2ffb042eac40c2cc0c56f5948dd2d06788b88f4a16fe15eb73d01acdc970972a",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20181025/pdf/43zmg28pb600f1.pdf",
+          "title_quote": "Dubbo, NSW EL 5548 100% Equity (Australian Strategic Materials Ltd)"
+        },
+        "r80_source_sha256": "e70bbdac43de05d00884a69724d841825d7e7ab519aa93ef0980188869bc3b82",
+        "r80_source_url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.578273+00:00",
+          "location": "features[0].properties",
+          "properties": {
+            "expiry_date": "2027-01-21",
+            "grant_date": "1999-01-21",
+            "holder": "AUSTRALIAN STRATEGIC MATERIALS (HOLDINGS) LIMITED",
+            "last_renewed": "2021-05-03",
+            "title": "EL5548",
+            "title_code": "EL",
+            "title_no": "5548"
+          },
+          "receipt_sha256": "81e447c917db0fd3a556c2d797932987d920e902b0e51007758499ec80ab5c7d",
+          "source_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+          "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EL5548"
+      },
+      {
+        "holder": "AUSTRALIAN STRATEGIC MATERIALS (HOLDINGS) LIMITED",
+        "layer": "NSW_TITLES_TITLE_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "expiry_date": "2036-12-18",
+          "grant_date": "2015-12-18",
+          "holder": "AUSTRALIAN STRATEGIC MATERIALS (HOLDINGS) LIMITED",
+          "last_renewed": "2015-12-18",
+          "title": "ML1724",
+          "title_code": "ML",
+          "title_no": "1724"
+        },
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "project_name": "Dubbo Project",
+        "project_title_scope": {
+          "line": 21,
+          "page": 384,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "this to a pre-feasibility level in H1 2026. For this Report, SRK has reviewed the scoping study-level heap leach option for mining at the Dubbo Project. The Dubbo Project is located within mining lease ML 1724, which was granted on 18 December For personal use only",
+          "scope_role": "RESOURCE_AREA_MINING_LEASE",
+          "source_capture_sha256": "21ef315ecc3955addd4e0219cccb65da5fd13ce7db4e15fe98effe200d7ee6f5",
+          "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260518/pdf/06zplyjb1dl7hh.pdf",
+          "title_quote": "The Dubbo Project is located within mining lease ML 1724, which was granted on 18 December"
+        },
+        "r80_source_sha256": "e70bbdac43de05d00884a69724d841825d7e7ab519aa93ef0980188869bc3b82",
+        "r80_source_url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.578273+00:00",
+          "location": "features[2].properties",
+          "properties": {
+            "expiry_date": "2036-12-18",
+            "grant_date": "2015-12-18",
+            "holder": "AUSTRALIAN STRATEGIC MATERIALS (HOLDINGS) LIMITED",
+            "last_renewed": "2015-12-18",
+            "title": "ML1724",
+            "title_code": "ML",
+            "title_no": "1724"
+          },
+          "receipt_sha256": "81e447c917db0fd3a556c2d797932987d920e902b0e51007758499ec80ab5c7d",
+          "source_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+          "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "ML1724"
+      },
+      {
+        "holder": "Ark Mines Ltd",
+        "layer": "QUEENSLAND_EPM_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "approvedate": 1661126400000,
+          "authorisedholdername": "Ark Mines Ltd",
+          "displayname": "EPM 28013",
+          "expirydate": 1818806400000,
+          "permitname": "Sandy Creek",
+          "permitstatus": "Granted"
+        },
+        "project_id": "AU-3eb7131e4daea18a60a0",
+        "project_name": "Sandy Mitchell Rare Earths and Heavy Minerals Project — As at 22 September 2026 resource scope",
+        "project_title_scope": {
+          "line": 9,
+          "page": 20,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "2026. Review of Operations During the financial year, the Company focused on the ongoing development of its 147 km2 EPM 28013 Sandy Mitchell (“Sandy Mitchell” or the “Project”) advanced Rare Earths Project in North Queensland. On 25 August 2025 the Company announced that the Queensland government owned Critical Minerals and Battery Technology Fund (“QCMBTF”) would invest $4,500,000 in Ark to advance development at Sandy Mitchell. The QCMBTF is",
+          "scope_role": "PROJECT_EXPLORATION_PERMIT",
+          "source_capture_sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260930/pdf/074ptqy2vylmy7.pdf",
+          "title_quote": "During the financial year, the Company focused on the ongoing development of its 147 km2 EPM 28013 Sandy Mitchell"
+        },
+        "r80_source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+        "r80_source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.723453+00:00",
+          "location": "features[4].attributes",
+          "properties": {
+            "approvedate": 1661126400000,
+            "authorisedholdername": "Ark Mines Ltd",
+            "displayname": "EPM 28013",
+            "expirydate": 1818806400000,
+            "permitname": "Sandy Creek",
+            "permitstatus": "Granted"
+          },
+          "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+          "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+          "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EPM 28013"
+      },
+      {
+        "holder": "VHM Ltd",
+        "layer": "VIC_MINERAL_TENEMENTS",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "R81_WFS_504_AND_EDITION_UNBOUND_TO_R80_FEATURE_BYTES",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "active": "Current",
+          "expl_dt": "2028-05-17T00:00:00Z",
+          "grantl_dt": "2023-05-18T00:00:00Z",
+          "own_name": "VHM Ltd",
+          "tno": "EL006419"
+        },
+        "project_id": "AU-410159af7b79ea498ec2",
+        "project_name": "Cannie Critical Mineral Project — VHM",
+        "project_title_scope": {
+          "line": 10,
+          "page": 15,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "RL 6806 NW Victoria VHM Ltd Goschen Current 296 10/01/2020 09/01/2027 EL 6419 NW Victoria VHM Ltd Cannie Current 443 18/05/2018 17/05/2028 EL 6664 NW Victoria VHM Ltd Cannie Current 618 18/06/2018 17/06/2028",
+          "scope_role": "PROJECT_TENEMENT_SCHEDULE",
+          "source_capture_sha256": "a9d7de019a47360e37aa146c03a7f08d177f072eb20e3ab58b579e4e216e24a9",
+          "source_sha256": "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+          "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03151428-3A704645",
+          "title_quote": "EL 6419 NW Victoria VHM Ltd Cannie Current 443 18/05/2018 17/05/2028"
+        },
+        "r80_native_location": [
+          "features[0].properties"
+        ],
+        "r80_source_sha256": "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a",
+        "r80_source_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844",
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EL006419"
+      },
+      {
+        "holder": "VHM Ltd",
+        "layer": "VIC_MINERAL_TENEMENTS",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "R81_WFS_504_AND_EDITION_UNBOUND_TO_R80_FEATURE_BYTES",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "active": "Current",
+          "expl_dt": "2028-06-17T00:00:00Z",
+          "grantl_dt": "2023-06-18T00:00:00Z",
+          "own_name": "VHM Ltd",
+          "tno": "EL006664"
+        },
+        "project_id": "AU-410159af7b79ea498ec2",
+        "project_name": "Cannie Critical Mineral Project — VHM",
+        "project_title_scope": {
+          "line": 12,
+          "page": 15,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "EL 6419 NW Victoria VHM Ltd Cannie Current 443 18/05/2018 17/05/2028 EL 6664 NW Victoria VHM Ltd Cannie Current 618 18/06/2018 17/06/2028 EL 6666 NW Victoria VHM Ltd Nowie Current 447 18/06/2018 17/06/2028",
+          "scope_role": "PROJECT_TENEMENT_SCHEDULE",
+          "source_capture_sha256": "a9d7de019a47360e37aa146c03a7f08d177f072eb20e3ab58b579e4e216e24a9",
+          "source_sha256": "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+          "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03151428-3A704645",
+          "title_quote": "EL 6664 NW Victoria VHM Ltd Cannie Current 618 18/06/2018 17/06/2028"
+        },
+        "r80_native_location": [
+          "features[1].properties"
+        ],
+        "r80_source_sha256": "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a",
+        "r80_source_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844",
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EL006664"
+      },
+      {
+        "holder": "GDM CAPE PTY LTD",
+        "layer": "QUEENSLAND_EPM_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "approvedate": 1525305600000,
+          "authorisedholdername": "GDM CAPE PTY LTD",
+          "displayname": "EPM 26646",
+          "expirydate": 1840838400000,
+          "permitname": "NEW GOLDFIELD",
+          "permitstatus": "Granted"
+        },
+        "project_id": "AU-41ee0148c804293cfc39",
+        "project_name": "New Goldfield Li–REE Exploration Project — Cape",
+        "project_title_scope": {
+          "line": 8,
+          "page": 1,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "GDM adds potential for Lithium, REE at its Cape Project Great Divide Mining Ltd (the Company or GDM) (ASX:GDM), a new Queensland gold, antimony and critical metals explorer, provides an update following early exploration activities conducted at the Company’s Cape Project within the New Goldfield tenement, EPM 26646. Key Points:",
+          "scope_role": "PROJECT_EXPLORATION_PERMIT",
+          "source_capture_sha256": "cac7b485ef78c45bd44236b9fc7b84162fe50d729058e163ffa070b9b21f533e",
+          "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20240321/pdf/061qm87971z2zx.pdf",
+          "title_quote": "Project within the New Goldfield tenement, EPM 26646."
+        },
+        "r80_source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+        "r80_source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.723453+00:00",
+          "location": "features[1].attributes",
+          "properties": {
+            "approvedate": 1525305600000,
+            "authorisedholdername": "GDM CAPE PTY LTD",
+            "displayname": "EPM 26646",
+            "expirydate": 1840838400000,
+            "permitname": "NEW GOLDFIELD",
+            "permitstatus": "Granted"
+          },
+          "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+          "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+          "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EPM 26646"
+      },
+      {
+        "holder": "ILUKA RESOURCES LIMITED",
+        "layer": "NSW_TITLES_TITLE_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "expiry_date": "2037-05-09",
+          "grant_date": "2016-05-09",
+          "holder": "ILUKA RESOURCES LIMITED",
+          "last_renewed": "2016-05-09",
+          "title": "ML1736",
+          "title_code": "ML",
+          "title_no": "1736"
+        },
+        "project_id": "AU-524c37fc04cf47bf8dca",
+        "project_name": "Balranald Mineral Sands Project",
+        "project_title_scope": {
+          "line": 4,
+          "page": 11,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "APPENDIX 2 – WEST BALRANALD MINERAL RESOURCE ESTIMATE The West Balranald Deposit is situated in Western NSW approximately 8km to the NW of the township of Balranald. The West Balranald deposit is located predominantly within tenement ML1736 while the northern and southern extremities extend in to EL7450, both exclusively held by Iluka Resources. The West Balranald strand is ~29km in length when interpreted above a 3% HM cut-off. The width of",
+          "scope_role": "PRIMARY_RESOURCE_DEPOSIT_TENEMENT",
+          "source_capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+          "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt9k5xy3ktnj.pdf",
+          "title_quote": "of Balranald. The West Balranald deposit is located predominantly within tenement ML1736 while the"
+        },
+        "r80_source_sha256": "e70bbdac43de05d00884a69724d841825d7e7ab519aa93ef0980188869bc3b82",
+        "r80_source_url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.578273+00:00",
+          "location": "features[3].properties",
+          "properties": {
+            "expiry_date": "2037-05-09",
+            "grant_date": "2016-05-09",
+            "holder": "ILUKA RESOURCES LIMITED",
+            "last_renewed": "2016-05-09",
+            "title": "ML1736",
+            "title_code": "ML",
+            "title_no": "1736"
+          },
+          "receipt_sha256": "81e447c917db0fd3a556c2d797932987d920e902b0e51007758499ec80ab5c7d",
+          "source_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+          "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "ML1736"
+      },
+      {
+        "holder": "WANDOO TENEMENTS PTY LTD",
+        "layer": "QUEENSLAND_EPM_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "approvedate": 1652659200000,
+          "authorisedholdername": "WANDOO TENEMENTS PTY LTD",
+          "displayname": "EPM 28000",
+          "expirydate": 1810339200000,
+          "permitname": "NUTGROVE",
+          "permitstatus": "Granted"
+        },
+        "project_id": "AU-6f0ecda27d291720036d",
+        "project_name": "Nutgrove REE Project",
+        "project_title_scope": {
+          "line": 6,
+          "page": 3,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "Critical Minerals Rare Earth Elements (REE) Green & Gold Minerals holds exploration licence EPM28000 over the Nutgrove REE discovery, located For personal use only 80km north of Toowoomba in southern Queensland. Rock chip sampling has identified a 2km diameter circular anomaly with a best result of 1.44% Total Rare Earth Oxides (TREO)1, with heavy REE",
+          "scope_role": "DISCOVERY_AREA_EXPLORATION_PERMIT",
+          "source_capture_sha256": "3a72537e7dbd5c5ce65d1b9218c82c91880f55c436313b9cd35b0002503e3da5",
+          "source_sha256": "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126",
+          "source_url": "https://investorpa.com/announcement-pdf/20251030/212822.pdf",
+          "title_quote": "Green & Gold Minerals holds exploration licence EPM28000 over the Nutgrove REE discovery, located"
+        },
+        "r80_source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+        "r80_source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.723453+00:00",
+          "location": "features[2].attributes",
+          "properties": {
+            "approvedate": 1652659200000,
+            "authorisedholdername": "WANDOO TENEMENTS PTY LTD",
+            "displayname": "EPM 28000",
+            "expirydate": 1810339200000,
+            "permitname": "NUTGROVE",
+            "permitstatus": "Granted"
+          },
+          "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+          "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+          "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EPM 28000"
+      },
+      {
+        "holder": "GILBERTON GOLD PTY LTD",
+        "layer": "QUEENSLAND_EPM_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "approvedate": 1396915200000,
+          "authorisedholdername": "GILBERTON GOLD PTY LTD",
+          "displayname": "EPM 18623",
+          "expirydate": 1870214400000,
+          "permitname": "",
+          "permitstatus": "Granted"
+        },
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "project_name": "Gilberton REE Exploration Project — ActivEX",
+        "project_title_scope": {
+          "line": 25,
+          "page": 82,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "EPM 18623 Gilberton 100% EPM 26232 Gum Flat 100% EPM 26307 Split Rock 100% EPM 27805 Cleanskin Creek 100%",
+          "scope_role": "PROJECT_TENEMENT_SCHEDULE",
+          "source_capture_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+          "source_sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+          "title_quote": "EPM 18623 Gilberton 100%"
+        },
+        "r80_source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+        "r80_source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.723453+00:00",
+          "location": "features[0].attributes",
+          "properties": {
+            "approvedate": 1396915200000,
+            "authorisedholdername": "GILBERTON GOLD PTY LTD",
+            "displayname": "EPM 18623",
+            "expirydate": 1870214400000,
+            "permitname": "",
+            "permitstatus": "Granted"
+          },
+          "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+          "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+          "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EPM 18623"
+      },
+      {
+        "holder": "ACTIVEX LIMITED",
+        "layer": "QUEENSLAND_EPM_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "approvedate": 1716422400000,
+          "authorisedholdername": "ACTIVEX LIMITED",
+          "displayname": "EPM 28644",
+          "expirydate": 1874102400000,
+          "permitname": "Fortuna",
+          "permitstatus": "Granted"
+        },
+        "project_id": "AU-88dfe58aac214c33e576",
+        "project_name": "Aramac Rare Earth Element Project — ActivEX",
+        "project_title_scope": {
+          "line": 21,
+          "page": 6,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "At the Aramac REE Project, the granting of EPM 28644 has allowed us to advance exploration activities, revealing promising rare earth and base metal targets. Meanwhile, the Esk Copper and Gold Project in Southeast Queensland remains under review by several interested parties, reflecting the strategic value of our diversified portfolio.",
+          "scope_role": "PROJECT_EXPLORATION_PERMIT",
+          "source_capture_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+          "source_sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+          "title_quote": "At the Aramac REE Project, the granting of EPM 28644 has allowed us to advance exploration activities,"
+        },
+        "r80_source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+        "r80_source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.723453+00:00",
+          "location": "features[5].attributes",
+          "properties": {
+            "approvedate": 1716422400000,
+            "authorisedholdername": "ACTIVEX LIMITED",
+            "displayname": "EPM 28644",
+            "expirydate": 1874102400000,
+            "permitname": "Fortuna",
+            "permitstatus": "Granted"
+          },
+          "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+          "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+          "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EPM 28644"
+      },
+      {
+        "holder": "COPPER GREEN PTY LTD",
+        "layer": "QUEENSLAND_EPM_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "approvedate": 1658188800000,
+          "authorisedholdername": "COPPER GREEN PTY LTD",
+          "displayname": "EPM 28009",
+          "expirydate": 1815868800000,
+          "permitname": "Mt Garnet",
+          "permitstatus": "Granted"
+        },
+        "project_id": "AU-cc4e217a90b7123dce0a",
+        "project_name": "Kennedy Rare Earths Project",
+        "project_title_scope": {
+          "line": 67,
+          "page": 61,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "E52/3672 Granted 0% - subject to earn in for all E52/3983 Granted mineral rights. E52/4051 Granted QLD Kennedy EPM28009 Granted 100% EPM28012 Granted 100% EPM28727 Granted 100% EPM28728 Granted 100%",
+          "scope_role": "PROJECT_TENEMENT_SCHEDULE",
+          "source_capture_sha256": "07f46decdff67d447ca58ee63b85f5833d6853306afc66eb04e22c30a1d76340",
+          "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20250916/pdf/06p94znwqvhxry.pdf",
+          "title_quote": "QLD Kennedy EPM28009 Granted 100%"
+        },
+        "r80_source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+        "r80_source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.723453+00:00",
+          "location": "features[3].attributes",
+          "properties": {
+            "approvedate": 1658188800000,
+            "authorisedholdername": "COPPER GREEN PTY LTD",
+            "displayname": "EPM 28009",
+            "expirydate": 1815868800000,
+            "permitname": "Mt Garnet",
+            "permitstatus": "Granted"
+          },
+          "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+          "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+          "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EPM 28009"
+      },
+      {
+        "holder": "CRITICAL RARE EARTHS PTY LTD",
+        "layer": "NSW_TITLES_TITLE_GRANTED",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "EXACT_NATIVE_FEATURE_EDITION_DATE_UNATTESTED",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "expiry_date": "2030-12-18",
+          "grant_date": "2015-12-18",
+          "holder": "CRITICAL RARE EARTHS PTY LTD",
+          "last_renewed": "2025-02-04",
+          "title": "EL8420",
+          "title_code": "EL",
+          "title_no": "8420"
+        },
+        "project_id": "AU-d28382dfa82f1664065e",
+        "project_name": "Narraburra Rare Earths Project",
+        "project_title_scope": {
+          "line": 22,
+          "page": 8,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "ELA6637 is located approximately 340km west of Sydney and 12km north of Temora in central west NSW (refer ﬁgure 4 below). The area under application lies directly adjacent to EL8420 which hosts the Narraburra Rare Earth Project1. The application area is over 40 units for a total of 112km2 and is host to three diﬀerent Devonian aged granites and Cenozoic",
+          "scope_role": "PROJECT_EXPLORATION_PERMIT",
+          "source_capture_sha256": "db78bc2def2fa1772f9972c16413f58a996f8a05402a277d3f44621c027db8fd",
+          "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+          "source_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/g/ASX_GRL_2023.pdf",
+          "title_quote": "EL8420 which hosts the Narraburra Rare Earth Project1."
+        },
+        "r80_source_sha256": "e70bbdac43de05d00884a69724d841825d7e7ab519aa93ef0980188869bc3b82",
+        "r80_source_url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29",
+        "r81_native": {
+          "acquired_at": "2026-11-30T13:49:59.578273+00:00",
+          "location": "features[1].properties",
+          "properties": {
+            "expiry_date": "2030-12-18",
+            "grant_date": "2015-12-18",
+            "holder": "CRITICAL RARE EARTHS PTY LTD",
+            "last_renewed": "2025-02-04",
+            "title": "EL8420",
+            "title_code": "EL",
+            "title_no": "8420"
+          },
+          "receipt_sha256": "81e447c917db0fd3a556c2d797932987d920e902b0e51007758499ec80ab5c7d",
+          "source_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+          "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+        },
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EL8420"
+      },
+      {
+        "holder": "Basin Minerals Holdings Pty Ltd",
+        "layer": "VIC_MINERAL_TENEMENTS",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "R81_WFS_504_AND_EDITION_UNBOUND_TO_R80_FEATURE_BYTES",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "active": "Current",
+          "expl_dt": "2029-09-22T00:00:00Z",
+          "grantl_dt": "2024-09-23T00:00:00Z",
+          "own_name": "Basin Minerals Holdings Pty Ltd",
+          "tno": "EL006966"
+        },
+        "project_id": "AU-ff758cad5beb276d327d",
+        "project_name": "Wimmera Mineral Sands Project — Iluka WIM100",
+        "project_title_scope": {
+          "line": 9,
+          "page": 24,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "Mineral Type, reference name/number, location and ownership including agreements or material Iluka’s WIM100 deposit is located approximately 30km southwest of Horsham tenement and issues with third parties such as joint ventures, partnerships, overriding royalties, native in western Victoria. land tenure title interests, historical sites, wilderness or national park and environmental settings. The WIM100 deposit is predominantly located within RL006904, granted on 20 status December 2021, with minor extension to the south into EL006966 and to the south west into RL006906. The tenements are held by Basin Minerals Holdings Pty Ltd, a wholly-owned subsidiary of Iluka Resources Limited. Tenement Status",
+          "scope_role": "RESOURCE_DEPOSIT_MINOR_EXTENSION",
+          "source_capture_sha256": "7678b998dd6882d03df860ef75210f94ca119e1bef05843455cc6b7210e55fc2",
+          "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+          "source_url": "https://www.marketindex.com.au/data-api/api/v1/announcements/XASX%3AILU%3A6A1308937/pdf/inline/wim100-mineral-resource-estimate-increase",
+          "title_quote": "status December 2021, with minor extension to the south into EL006966 and to the"
+        },
+        "r80_native_location": [
+          "features[4].properties"
+        ],
+        "r80_source_sha256": "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a",
+        "r80_source_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844",
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "EL006966"
+      },
+      {
+        "holder": "Basin Minerals Holdings Pty Ltd",
+        "layer": "VIC_MINERAL_TENEMENTS",
+        "native_version_status": "PUBLICATION_VERSION_UNBOUND_TO_EXACT_FEATURE_EDITION",
+        "official_admission_reason": "R81_WFS_504_AND_EDITION_UNBOUND_TO_R80_FEATURE_BYTES",
+        "official_admission_status": "CANDIDATE",
+        "prior_native_fields": {
+          "active": "Current",
+          "expl_dt": "2030-06-26T00:00:00Z",
+          "grantl_dt": "2023-06-27T00:00:00Z",
+          "own_name": "Basin Minerals Holdings Pty Ltd",
+          "tno": "RL006906"
+        },
+        "project_id": "AU-ff758cad5beb276d327d",
+        "project_name": "Wimmera Mineral Sands Project — Iluka WIM100",
+        "project_title_scope": {
+          "line": 10,
+          "page": 24,
+          "project_alias_on_page": true,
+          "project_near_title": true,
+          "quote": "tenement and issues with third parties such as joint ventures, partnerships, overriding royalties, native in western Victoria. land tenure title interests, historical sites, wilderness or national park and environmental settings. The WIM100 deposit is predominantly located within RL006904, granted on 20 status December 2021, with minor extension to the south into EL006966 and to the south west into RL006906. The tenements are held by Basin Minerals Holdings Pty Ltd, a wholly-owned subsidiary of Iluka Resources Limited. Tenement Status",
+          "scope_role": "RESOURCE_DEPOSIT_MINOR_EXTENSION_DISTINCT_WIM50N_TENEMENT",
+          "source_capture_sha256": "7678b998dd6882d03df860ef75210f94ca119e1bef05843455cc6b7210e55fc2",
+          "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+          "source_url": "https://www.marketindex.com.au/data-api/api/v1/announcements/XASX%3AILU%3A6A1308937/pdf/inline/wim100-mineral-resource-estimate-increase",
+          "title_quote": "south west into RL006906. The tenements are held by Basin Minerals Holdings"
+        },
+        "r80_native_location": [
+          "features[10].properties"
+        ],
+        "r80_source_sha256": "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a",
+        "r80_source_url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844",
+        "scope_native_receipt_status": "VERIFIED_PROJECT_TENEMENT_SCOPE",
+        "title": "RL006906"
+      }
+    ],
+    "schema": "au-ree-v3-government-title-lead-review-v1",
+    "scope_status_counts": {
+      "VERIFIED_PROJECT_TENEMENT_SCOPE": 15
+    },
+    "stage": "R81",
+    "verified_distinct_scope_original_sha256": 25
+  },
+  "government_data_transfer": {
+    "distinct_host_count": 16,
+    "http_status_counts": {
+      "200": 21,
+      "202": 4,
+      "403": 1,
+      "404": 1,
+      "504": 1
+    },
+    "last_completed_at": "2026-11-30T13:58:12.582920+00:00",
+    "minimum_observed_same_host_spacing_seconds": 3.05012,
+    "raw_bytes_in_cas_only": true,
+    "request_count": 28,
+    "requests": [
+      {
+        "acquisition_completed_at": "2026-11-30T13:49:59.669474+00:00",
+        "attempted_at": "2026-11-30T13:49:58.101395+00:00",
+        "bytes": 15846,
+        "host": "services.slip.wa.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "WA_DMIRS003_LAYER",
+        "last_modified": null,
+        "receipt_sha256": "21c926f34ec5c9b9da0af8455bf8a11c6df29864de5b14c6436ba66cb97a7b24",
+        "response_mime": "application/json",
+        "seconds": 1.569,
+        "sha256": "d9cbc9782c471024965541fd62bf80cc4e3947dcc1b7cc6584845f19f5a493d5",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3?f=json"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:49:59.723453+00:00",
+        "attempted_at": "2026-11-30T13:49:58.103389+00:00",
+        "bytes": 1948,
+        "host": "spatial-gis.information.qld.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "QLD_NATIVE_EPM_TITLE_OWNERS",
+        "last_modified": null,
+        "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+        "response_mime": "application/json",
+        "seconds": 1.621,
+        "sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:50:09.624236+00:00",
+        "attempted_at": "2026-11-30T13:49:58.105224+00:00",
+        "host": "opendata.maps.vic.gov.au",
+        "http_status": 504,
+        "label": "VIC_KNOWN_TITLE_OWNERS",
+        "redirect_url": null,
+        "seconds": 11.52,
+        "status": "HTTP_REQUEST_FAILED",
+        "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&propertyName=tno%2Cown_name%2Cactive%2Cstatus%2Cgrantl_dt%2Cexpl_dt&count=40&CQL_FILTER=tno+IN+%28%27EL006419%27%2C%27EL006664%27%2C%27EL006666%27%2C%27MIN007256%27%2C%27RL006806%27%2C%27MIN005532%27%29"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:49:59.578273+00:00",
+        "attempted_at": "2026-11-30T13:49:58.106032+00:00",
+        "bytes": 1388,
+        "host": "public-gs.geoscience.nsw.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "NSW_NATIVE_TITLE_OWNERS_FIXED_PROPERTIES",
+        "last_modified": null,
+        "receipt_sha256": "81e447c917db0fd3a556c2d797932987d920e902b0e51007758499ec80ab5c7d",
+        "response_mime": "application/json",
+        "seconds": 1.473,
+        "sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:49:59.400691+00:00",
+        "attempted_at": "2026-11-30T13:49:58.106965+00:00",
+        "bytes": 21970,
+        "host": "data.sa.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "SA_DATA",
+        "last_modified": null,
+        "receipt_sha256": "c10e8d28741959769ad7d9cf7e15c0e61596f15247364a6374654f0402a3d717",
+        "response_mime": "application/json",
+        "seconds": 1.295,
+        "sha256": "14f201b1edc23dc6594c274ad8e8828ad64c237f421ebf91d04a33f183fc47fc",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://data.sa.gov.au/data/api/3/action/package_search?q=Mineral%20Exploration%20Licences"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:49:59.289914+00:00",
+        "attempted_at": "2026-11-30T13:49:58.110417+00:00",
+        "bytes": 11822,
+        "host": "data.nt.gov.au",
+        "http_status": 200,
+        "kind": "html",
+        "label": "NT_DATA",
+        "last_modified": null,
+        "receipt_sha256": "33ab6ac4fe184bd8b87be8f6aa4356364ba22e90b8c0eebed463b80951fe7175",
+        "response_mime": "text/html",
+        "seconds": 1.182,
+        "sha256": "2346cbd7850c9432e9c3d524adfe8c811b3363c69dd856144fcbba1fa45a775d",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://data.nt.gov.au/dataset?search=Mineral%20titles"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:50:02.027316+00:00",
+        "attempted_at": "2026-11-30T13:50:01.151536+00:00",
+        "bytes": 14017,
+        "host": "services.slip.wa.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "WA_SCOPED_LIVE_TITLES",
+        "last_modified": null,
+        "receipt_sha256": "4f89b2833312f2a0b88949ec0105066af6eec992538fe1fe8c52d8fc9254035e",
+        "response_mime": "application/json",
+        "seconds": 0.877,
+        "sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+45%2F4266%27%2C%27E+59%2F2714%27%2C%27E+59%2F2715%27%2C%27E+59%2F2742%27%2C%27E+63%2F1469%27%2C%27E+63%2F1496%27%2C%27E+63%2F1972%27%2C%27E+63%2F2056%27%2C%27E+63%2F2115%27%2C%27E+63%2F2144%27%2C%27E+63%2F2145%27%2C%27E+63%2F2151%27%2C%27E+63%2F2185%27%2C%27E+63%2F2214%27%2C%27E+63%2F2289%27%2C%27E+63%2F2290%27%2C%27E+63%2F2291%27%2C%27E+63%2F2292%27%2C%27E+69%2F3904%27%2C%27E+69%2F3905%27%2C%27E+69%2F3907%27%2C%27E+70%2F4988%27%2C%27E+70%2F5037%27%2C%27E+70%2F5168%27%2C%27E+70%2F5169%27%2C%27E+70%2F5875%27%2C%27E+70%2F6136%27%2C%27E+70%2F6140%27%2C%27E+70%2F6146%27%2C%27E+70%2F6519%27%2C%27E+70%2F6520%27%2C%27E+74%2F690%27%2C%27E+74%2F691%27%2C%27E+77%2F3009%27%2C%27E+80%2F4820%27%2C%27E+80%2F5031%27%2C%27E+80%2F5032%27%2C%27E+80%2F5169%27%2C%27E+80%2F5173%27%2C%27E+80%2F5469%27%2C%27E+80%2F5470%27%2C%27E+80%2F5522%27%2C%27E+80%2F5656%27%2C%27E+80%2F5897%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%2C%27M+38%2F326%27%2C%27M+38%2F327%27%2C%27M+38%2F58%27%2C%27M+38%2F59%27%2C%27M+80%2F627%27%2C%27M+80%2F650%27%2C%27P+80%2F1626%27%2C%27P+80%2F1628%27%2C%27P+80%2F1629%27%2C%27P+80%2F1630%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:02.467366+00:00",
+        "attempted_at": "2026-11-30T13:52:00.130154+00:00",
+        "bytes": 63465,
+        "host": "discover.data.vic.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "VIC_ALTERNATIVE_CATALOGUE",
+        "last_modified": null,
+        "receipt_sha256": "31e61fa17517c51453278e645db988f07b72a88b0ed6cb13ac2767d772c043f1",
+        "response_mime": "application/json",
+        "seconds": 2.338,
+        "sha256": "2a60747298b74b67ff46633f258da14a2edd4942ed2fd59bb902a5247c7c9a8d",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://discover.data.vic.gov.au/api/3/action/package_search?q=mineral%20tenements"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:01.682027+00:00",
+        "attempted_at": "2026-11-30T13:52:00.131741+00:00",
+        "bytes": 6868,
+        "host": "data.sa.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "SA_TITLES_DOWNLOAD_CATALOGUE",
+        "last_modified": null,
+        "receipt_sha256": "d3eacd9ddb82e4d6071fd4351efbe453e4c0e0f857b47ab198e46914493374cd",
+        "response_mime": "application/json",
+        "seconds": 1.551,
+        "sha256": "a7471e89976eb6b8500983321a0aa10d7bf3c0ab88f3b3192861113674372995",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://data.sa.gov.au/data/api/3/action/package_search?q=mineral%20tenements&rows=35"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:02.093132+00:00",
+        "attempted_at": "2026-11-30T13:52:00.132144+00:00",
+        "bytes": 3247,
+        "host": "map.sarig.sa.gov.au",
+        "http_status": 200,
+        "kind": "html",
+        "label": "SA_CATALOGUE_DOWNLOAD_LANDING",
+        "last_modified": null,
+        "receipt_sha256": "aec3d3c520a0cc03dba4fca144240d1cdca84c6c0c12c215a3bebf07b9338e1b",
+        "response_mime": "text/html",
+        "seconds": 1.963,
+        "sha256": "10d40ff196d27939ed21fa243e0e845fa96fd2d9214a7d689444baaad36f8f7b",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://map.sarig.sa.gov.au/Shortcut/MineralTenements"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:02.191075+00:00",
+        "attempted_at": "2026-11-30T13:52:00.133844+00:00",
+        "bytes": 150801,
+        "host": "www.data.qld.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "QLD_TITLE_CURRENT_PUBLICATION",
+        "last_modified": null,
+        "receipt_sha256": "009d0ecec7d496e48ec99b9355c22c1c2a6c35ca1f20ffd154cc510967680a9f",
+        "response_mime": "application/json",
+        "seconds": 2.059,
+        "sha256": "4dde16bb5a0c13e87448955b2769384a4bb1a69752bf5d7f7e1d88b062bcc130",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://www.data.qld.gov.au/api/3/action/package_search?q=exploration%20permits%20for%20minerals&rows=35"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:01.460404+00:00",
+        "attempted_at": "2026-11-30T13:52:00.138362+00:00",
+        "bytes": 214,
+        "host": "data.nt.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "NT_TITLES_CATALOGUE_API",
+        "last_modified": null,
+        "receipt_sha256": "4cfc3ef4585eacc8bf5d00f53719524bc5b6d311c5398a746cff16fa7f4ea04a",
+        "response_mime": "application/json",
+        "seconds": 1.324,
+        "sha256": "3d0d9394563021109df62fb9e8ec71db05a2ed944dd7d8df7af28f0d0df30af5",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://data.nt.gov.au/api/3/action/package_search?q=tenement&rows=35"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:01.769976+00:00",
+        "attempted_at": "2026-11-30T13:52:00.143036+00:00",
+        "bytes": 360984,
+        "host": "data.nsw.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "NSW_TITLE_CURRENT_PUBLICATION",
+        "last_modified": null,
+        "receipt_sha256": "f7c8f8337eec58b5cabf5778188fe898c86b7ff2fc02f4e11d389fd5cf5d2c74",
+        "response_mime": "application/json",
+        "seconds": 1.63,
+        "sha256": "dd598b582d02105d52dbfcf09d9728af6f1dab94a1d1bbaed1e9a5b39ada7aa3",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://data.nsw.gov.au/data/api/3/action/package_search?q=mining%20and%20exploration%20titles&rows=35"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:01.603621+00:00",
+        "attempted_at": "2026-11-30T13:52:00.173485+00:00",
+        "bytes": 2691,
+        "host": "public-gs.geoscience.nsw.gov.au",
+        "http_status": 200,
+        "kind": "xml",
+        "label": "NSW_GRANTED_TITLE_LAYER_AUTHORITY",
+        "last_modified": null,
+        "receipt_sha256": "cec2bf412f9c3816d054838f1c40701966a80c35b670123cb7b0db63806f83a7",
+        "response_mime": "application/gml+xml",
+        "seconds": 1.432,
+        "sha256": "34b8e07804e2982b8e18ad3c64c9654151ed180735b53ce375d6affec3ab4c74",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=mining-and-exploration%3Atitles_title_granted"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:52:02.162502+00:00",
+        "attempted_at": "2026-11-30T13:52:00.177057+00:00",
+        "bytes": 7497,
+        "host": "spatial-gis.information.qld.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "QLD_EPM_LAYER_AUTHORITY",
+        "last_modified": null,
+        "receipt_sha256": "6ef747a74005cb0afcd1deadc42275f60ed623d20ef5249541b25073fbf17a87",
+        "response_mime": "application/json",
+        "seconds": 1.986,
+        "sha256": "a2102165a89232e395e9846bb90a8be4e41119d992388e7871f5023fcbada99a",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3?f=json"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:53:48.001446+00:00",
+        "attempted_at": "2026-11-30T13:53:46.190664+00:00",
+        "bytes": 166582,
+        "host": "datashare.maps.vic.gov.au",
+        "http_status": 200,
+        "kind": "html",
+        "label": "VIC_OFFICIAL_DATASHARE_DOWNLOAD",
+        "last_modified": null,
+        "receipt_sha256": "9f39cbae87e9da0a77b7d19a604d7fc39e5c1584c744e9697c2842f050f2ca98",
+        "response_mime": "text/html",
+        "seconds": 1.813,
+        "sha256": "89d896285234df5ade964916caa412e58f04fc8bafba02ac26d849f380a926cf",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://datashare.maps.vic.gov.au/search?md=aeb60861-f25e-534e-b946-2f90f3fcb674"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:53:47.534406+00:00",
+        "attempted_at": "2026-11-30T13:53:46.192620+00:00",
+        "host": "gs.geoscience.nsw.gov.au",
+        "http_status": 404,
+        "label": "NSW_OFFICIAL_CURRENT_TITLES_DOWNLOAD",
+        "redirect_url": null,
+        "seconds": 1.342,
+        "status": "HTTP_REQUEST_FAILED",
+        "url": "https://gs.geoscience.nsw.gov.au/geoserver/gsnsw/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=gsnsw:bl_title&outputFormat=csv"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:53:48.454118+00:00",
+        "attempted_at": "2026-11-30T13:53:46.193240+00:00",
+        "bytes": 27533,
+        "host": "map.sarig.sa.gov.au",
+        "http_status": 200,
+        "kind": "html",
+        "label": "SA_OFFICIAL_DOWNLOAD_VIEW",
+        "last_modified": "Sun, 13 Apr 2025 21:44:34 GMT",
+        "receipt_sha256": "2270e735fea7894267394f54b49e069c4f1f643781c8b0b99fdc5123f50a7306",
+        "response_mime": "text/html",
+        "seconds": 2.263,
+        "sha256": "988248182d8a1e15ed550930cb45849afe1b6d6b326e64ff82e0822b0b8c45a7",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://map.sarig.sa.gov.au/MapViewer/index103.html?magic=yes&v=20261127"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:53:48.003295+00:00",
+        "attempted_at": "2026-11-30T13:53:46.197526+00:00",
+        "bytes": 64559,
+        "host": "data.nt.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "NT_CATALOGUE_MINING_OR_TENURE",
+        "last_modified": null,
+        "receipt_sha256": "74420851902b66eebaecb9b3f03efa0afc350650b63ad881c972a0cca2711080",
+        "response_mime": "application/json",
+        "seconds": 1.812,
+        "sha256": "201a9145b49ac4b31cdfa133d406bdddfbf071ae7c6b0b1de78aa4d4e7d0cd0c",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://data.nt.gov.au/api/3/action/package_search?q=mining%20OR%20mineral%20OR%20tenure&rows=35"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:53:48.097648+00:00",
+        "attempted_at": "2026-11-30T13:53:46.206757+00:00",
+        "bytes": 416892,
+        "host": "www.data.qld.gov.au",
+        "http_status": 200,
+        "kind": "json",
+        "label": "QLD_CURRENT_RESOURCE_AUTHORITY_DATASET",
+        "last_modified": null,
+        "receipt_sha256": "1c14c8443512eb6c3df55159c580f1f919895ffb6c78e782af287e0edf472888",
+        "response_mime": "application/json",
+        "seconds": 1.894,
+        "sha256": "c73a23a7269e5da13bd919b5b63e4802eb49a2fb92f9abf0438cdbb2455070ec",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://www.data.qld.gov.au/api/3/action/package_search?q=resource%20authority%20permit%20reports&rows=50"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:53:46.727060+00:00",
+        "attempted_at": "2026-11-30T13:53:46.208057+00:00",
+        "bytes": 113,
+        "host": "www.arcgis.com",
+        "http_status": 200,
+        "kind": "json",
+        "label": "QLD_GOVERNMENT_AUTHORITATIVE_ITEM",
+        "last_modified": null,
+        "receipt_sha256": "1b426fb83c40ff2923ae7bc5db01edb17c7a4b1134c30a98c966a743170db9d2",
+        "response_mime": "application/json",
+        "seconds": 0.521,
+        "sha256": "65915fb331b297e9907690d5a715a75062b6dc04c3bae84bfdae5fc17e705d5c",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://www.arcgis.com/sharing/rest/content/items/517ab364716d4ed2ba7a1e26bbeceebb?f=json"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:58:12.582920+00:00",
+        "attempted_at": "2026-11-30T13:57:34.296405+00:00",
+        "bytes": 9476389,
+        "host": "geoscience.nt.gov.au",
+        "http_status": 200,
+        "kind": "zip",
+        "label": "NT_OFFICIAL_MINERAL_TITLES_KML",
+        "last_modified": "Sat, 28 Nov 2026 20:41:41 GMT",
+        "receipt_sha256": "4a73fdfeafdbb47e10f3ca016c601e0df12c7effdfafa3dd59924d33cf0d7a8f",
+        "response_mime": "application/x-zip-compressed",
+        "seconds": 38.374,
+        "sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/NT_MineralTitles_kml.zip"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:57:35.489272+00:00",
+        "attempted_at": "2026-11-30T13:57:34.297853+00:00",
+        "host": "catalog.sarig.sa.gov.au",
+        "http_status": 403,
+        "label": "SA_CATALOGUE_TENEMENT_EXPORT",
+        "redirect_url": null,
+        "seconds": 1.192,
+        "status": "ACCESS_RESTRICTION_HOST_HALTED",
+        "url": "https://catalog.sarig.sa.gov.au/"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:57:36.154570+00:00",
+        "attempted_at": "2026-11-30T13:57:34.298980+00:00",
+        "bytes": 113005,
+        "host": "metashare.maps.vic.gov.au",
+        "http_status": 200,
+        "kind": "xml",
+        "label": "VIC_METASHARE_TENEMENT_RECORD",
+        "last_modified": null,
+        "receipt_sha256": "f384d4e19ed122dab123cf95270c1128dfce53aacdb1265186e9ea2f9f777bd1",
+        "response_mime": "application/xml",
+        "seconds": 1.858,
+        "sha256": "66001430672c9cb93e9e35375691cd90cccb51b780dbdf6b23642499ef5e4537",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://metashare.maps.vic.gov.au/geonetwork/srv/api/records/aeb60861-f25e-534e-b946-2f90f3fcb674"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:57:35.108083+00:00",
+        "attempted_at": "2026-11-30T13:57:34.299888+00:00",
+        "bytes": 0,
+        "host": "www.data.qld.gov.au",
+        "http_status": 202,
+        "kind": "html",
+        "label": "QLD_OFFICIAL_2026_OCTOBER_RENEWALS",
+        "last_modified": null,
+        "receipt_sha256": "b67f085605cd0ce71a82b4fe235d4986cbd618dc5813d1f8518c0dedb21c7a4d",
+        "response_mime": "text/html",
+        "seconds": 0.809,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": "CAPTURED_UNVERIFIED_MEDIA",
+        "url": "https://www.data.qld.gov.au/dataset/4b57b250-ac21-4fa1-95c4-19143bb44190/resource/1a083d6a-bc85-4360-a149-3bf02aaa4093/download/renewals-report-october-2026.xlsx",
+        "validation_error": "Public response does not prove the exact source edition"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:57:37.836494+00:00",
+        "attempted_at": "2026-11-30T13:57:37.350046+00:00",
+        "bytes": 0,
+        "host": "www.data.qld.gov.au",
+        "http_status": 202,
+        "kind": "html",
+        "label": "QLD_OFFICIAL_2026_OCTOBER_TRANSFERS",
+        "last_modified": null,
+        "receipt_sha256": "f7c59943fb57fe43a70499844d2a8839235dc84219f66f7c5fec275e0180296c",
+        "response_mime": "text/html",
+        "seconds": 0.492,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": "CAPTURED_UNVERIFIED_MEDIA",
+        "url": "https://www.data.qld.gov.au/dataset/9b8d4317-a31a-4b84-972c-b0b652788fee/resource/3ee8cfe5-c7c6-43d5-9c6d-ecdc113e294f/download/transfers-approved-october-2026.xlsx",
+        "validation_error": "Public response does not prove the exact source edition"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:57:40.859317+00:00",
+        "attempted_at": "2026-11-30T13:57:40.400181+00:00",
+        "bytes": 0,
+        "host": "www.data.qld.gov.au",
+        "http_status": 202,
+        "kind": "html",
+        "label": "QLD_OFFICIAL_2025_RENEWALS",
+        "last_modified": null,
+        "receipt_sha256": "6108c1d3b5f0689cbdd2eae451d1549cc474eed915ea96fd7ad320ebd6142dd1",
+        "response_mime": "text/html",
+        "seconds": 0.46,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": "CAPTURED_UNVERIFIED_MEDIA",
+        "url": "https://www.data.qld.gov.au/dataset/4b57b250-ac21-4fa1-95c4-19143bb44190/resource/7be8d738-b563-434c-a4cb-8107b62dd173/download/renewals-report-2025.xlsx",
+        "validation_error": "Public response does not prove the exact source edition"
+      },
+      {
+        "acquisition_completed_at": "2026-11-30T13:57:44.190555+00:00",
+        "attempted_at": "2026-11-30T13:57:43.450301+00:00",
+        "bytes": 0,
+        "host": "www.data.qld.gov.au",
+        "http_status": 202,
+        "kind": "html",
+        "label": "QLD_OFFICIAL_2025_TRANSFERS",
+        "last_modified": null,
+        "receipt_sha256": "b3003e5088dc72f90a3dd8c00b8dcd32a07cc44d74f8d47164be4cd4eebc1e62",
+        "response_mime": "text/html",
+        "seconds": 0.741,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": "CAPTURED_UNVERIFIED_MEDIA",
+        "url": "https://www.data.qld.gov.au/dataset/9b8d4317-a31a-4b84-972c-b0b652788fee/resource/6cd27ac0-31cc-4bb1-ba8c-92312819c7bf/download/transfers-approved-report-2025.xlsx",
+        "validation_error": "Public response does not prove the exact source edition"
+      }
+    ],
+    "requests_after_access_stop": 0,
+    "status_counts": {
+      "ACCESS_RESTRICTION_HOST_HALTED": 1,
+      "CAPTURED_UNVERIFIED_MEDIA": 4,
+      "HTTP_REQUEST_FAILED": 2,
+      "RESPONSE_CAPTURED": 21
+    }
+  },
+  "jurisdiction_outcomes": {
+    "NSW": {
+      "alternate_catalogue_resource": "HTTP_404",
+      "fixed_title_count": 4,
+      "formal_additions": 0,
+      "native_generated_response_clock_role": "RESPONSE_GENERATION_NOT_DATA_EDITION",
+      "native_rereads": 4
+    },
+    "NT": {
+      "archive_entry": "NT_MineralTitles_kml.kml",
+      "archive_entry_datetime": [
+        2026,
+        11,
+        29,
+        6,
+        11,
+        16
+      ],
+      "archive_uncompressed_bytes": 117805455,
+      "authority_catalogue_sha256": "201a9145b49ac4b31cdfa133d406bdddfbf071ae7c6b0b1de78aa4d4e7d0cd0c",
+      "checked_distinct_title_count": 35,
+      "current_granted_distinct_title_count": 27,
+      "native_matched_distinct_titles": 34,
+      "native_placemark_count": 30483,
+      "native_status_counts": {
+        "Current": 7644,
+        "Historical": 22768,
+        "In Moratorium": 6,
+        "NO_STATUS": 65
+      },
+      "official_admission_reason": "PUBLISHER_PACKAGING_TIME_CORROBORATED_NATIVE_EFFECTIVE_EDITION_TIME_NOT_EXPLICITLY_ATTESTED",
+      "official_admission_status": "CANDIDATE",
+      "packaging_time_evidence": {
+        "difference_seconds": 25,
+        "http_last_modified_darwin": "2026-11-29T06:11:41+09:30",
+        "native_zip_member_darwin_assuming_local_clock": "2026-11-29T06:11:16+09:30"
+      },
+      "projects": [
+        {
+          "project_id": "AU-1345edd8165c10930e94",
+          "scope_term": "Nolans",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20200721000000",
+                    "DT_EXPIRY": "20450720000000",
+                    "DT_GRNT": "20200721000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "ARAFURA NOLANS PROJECT PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "ML26659",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495531"
+                  },
+                  "placemark": 5799,
+                  "schema": "#kml_schema_ft_MIN_TITLE_PROD_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20200721000000",
+                    "DT_EXPIRY": "20450720000000",
+                    "DT_GRNT": "20200721000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AUSTRALIAN MINING & EXPLORATION TITLE SERVICES PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "ML26659",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495530"
+                  },
+                  "placemark": 5800,
+                  "schema": "#kml_schema_ft_MIN_TITLE_PROD_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 98,
+                  "quote": "leases on which the Project will be built. Arafura has an obligation to pay compensation to native title holders for any interference with their native title rights and interests. Arafura is seeking to settle such compensation through the process of negotiation via the Central Land Council (CLC) as part of the Nolans Project (ML 26659) Native Title Agreement (with accompanying Section 31 Agreement) and Nolans Project (Southern Titles) Indigenous Land Use Agreement (ILUA). It is anticipated that the agreement or agreements will be in place during the first half of 2019.",
+                  "source_capture_sha256": "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91",
+                  "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20190207/pdf/442fgrbxqwrxdd.pdf",
+                  "title_quote": "Nolans Project (ML 26659) Native Title Agreement (with accompanying Section 31 Agreement) and"
+                }
+              ],
+              "tenement_id": "ML26659",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230801000000",
+                    "DT_EXPIRY": "20450720000000",
+                    "DT_GRNT": "20230801000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "ARAFURA NOLANS PROJECT PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "ML33107",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "496695"
+                  },
+                  "placemark": 5755,
+                  "schema": "#kml_schema_ft_MIN_TITLE_PROD_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230801000000",
+                    "DT_EXPIRY": "20450720000000",
+                    "DT_GRNT": "20230801000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AUSTRALIAN MINING & EXPLORATION TITLE SERVICES PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "ML33107",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "496694"
+                  },
+                  "placemark": 5756,
+                  "schema": "#kml_schema_ft_MIN_TITLE_PROD_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 14,
+                  "quote": "Ltd ML33107 Nolans, NT Arafura Mineral Lease 100% 100% Nolans Project Pty Ltd",
+                  "source_capture_sha256": "8c69cbd544f088833f749bf204f04050aa963f75b3b4c3eb4023b89e62cfbde8",
+                  "source_sha256": "1015a12c4459f8a43c0dd735ddd1603971b6785997a9c7955dfcbf9ce1e84fc2",
+                  "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/64425/2026/RNS/64425_rns_2026-10-30_04faeca9-e33e-4783-b0c9-9583aebf843a.pdf",
+                  "title_quote": "ML33107 Nolans, NT Arafura Mineral Lease 100% 100%"
+                }
+              ],
+              "tenement_id": "ML33107",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-203b4d90e5c23a323610",
+          "scope_term": "Harts Range",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250130000000",
+                    "DT_EXPIRY": "20270129000000",
+                    "DT_GRNT": "20190130000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARFUSS CORPORATION PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32046",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "500990"
+                  },
+                  "placemark": 3175,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250130000000",
+                    "DT_EXPIRY": "20270129000000",
+                    "DT_GRNT": "20190130000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AURORA TENEMENT CONSULTING PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32046",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "500989"
+                  },
+                  "placemark": 3176,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [],
+              "tenement_id": "EL32046",
+              "title_release_status": "NO_SAME_PROJECT_DIRECT_SCOPE_LOCATOR"
+            },
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_GRNT": "20210330000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "MICRONISED MINERAL SOLUTIONS PTY LTD",
+                    "STATUS": "Historical",
+                    "TITLEID": "EL32406",
+                    "TS_TYPE": "Ceased",
+                    "UNIQ_ID": "8703"
+                  },
+                  "placemark": 15742,
+                  "schema": "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 52,
+                  "quote": "Ltd vendors (or their nominee). • Upon commercial production from material processed using Metallium Ltd developed technologies at Harts Range project, Metallium Ltd will receive to the extent set out below: o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513. o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and EL34147. The additional consideration payable to Metallium Ltd to acquire the Pomme Project and exercise the option granted",
+                  "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+                  "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf",
+                  "title_quote": "o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513."
+                }
+              ],
+              "tenement_id": "EL32406",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 2,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20210902000000",
+                    "DT_EXPIRY": "20270901000000",
+                    "DT_GRNT": "20210902000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "85",
+                    "PTY_NAME": "AUDAX HOLDINGS PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32513",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495926"
+                  },
+                  "placemark": 2105,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20210902000000",
+                    "DT_EXPIRY": "20270901000000",
+                    "DT_GRNT": "20210902000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "15",
+                    "PTY_NAME": "BARFUSS CORPORATION PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32513",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495925"
+                  },
+                  "placemark": 2106,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20210902000000",
+                    "DT_EXPIRY": "20270901000000",
+                    "DT_GRNT": "20210902000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AURORA TENEMENT CONSULTING PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32513",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495924"
+                  },
+                  "placemark": 2107,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 52,
+                  "quote": "Ltd vendors (or their nominee). • Upon commercial production from material processed using Metallium Ltd developed technologies at Harts Range project, Metallium Ltd will receive to the extent set out below: o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513. o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and EL34147. The additional consideration payable to Metallium Ltd to acquire the Pomme Project and exercise the option granted",
+                  "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+                  "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf",
+                  "title_quote": "o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513."
+                }
+              ],
+              "tenement_id": "EL32513",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250521000000",
+                    "DT_EXPIRY": "20310520000000",
+                    "DT_GRNT": "20250521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "AUDAX HOLDINGS PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL34022",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "497617"
+                  },
+                  "placemark": 1731,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250521000000",
+                    "DT_EXPIRY": "20310520000000",
+                    "DT_GRNT": "20250521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AURORA TENEMENT CONSULTING PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL34022",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "497616"
+                  },
+                  "placemark": 1732,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 52,
+                  "quote": "• Upon commercial production from material processed using Metallium Ltd developed technologies at Harts Range project, Metallium Ltd will receive to the extent set out below: o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513. o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and EL34147. The additional consideration payable to Metallium Ltd to acquire the Pomme Project and exercise the option granted includes $150,000 in cash and a further $200,000 worth of shares in the Company. Under the option agreement,",
+                  "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+                  "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf",
+                  "title_quote": "o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and"
+                }
+              ],
+              "tenement_id": "EL34022",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_GRNT": "20260115000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "AUDAX HOLDINGS PTY LTD",
+                    "STATUS": "Historical",
+                    "TITLEID": "EL34109",
+                    "TS_TYPE": "Ceased",
+                    "UNIQ_ID": "14212"
+                  },
+                  "placemark": 21304,
+                  "schema": "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 52,
+                  "quote": "• Upon commercial production from material processed using Metallium Ltd developed technologies at Harts Range project, Metallium Ltd will receive to the extent set out below: o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513. o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and EL34147. The additional consideration payable to Metallium Ltd to acquire the Pomme Project and exercise the option granted includes $150,000 in cash and a further $200,000 worth of shares in the Company. Under the option agreement,",
+                  "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+                  "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf",
+                  "title_quote": "o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and"
+                }
+              ],
+              "tenement_id": "EL34109",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_GRNT": "20260115000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "AUDAX HOLDINGS PTY LTD",
+                    "STATUS": "Historical",
+                    "TITLEID": "EL34110",
+                    "TS_TYPE": "Ceased",
+                    "UNIQ_ID": "14211"
+                  },
+                  "placemark": 21303,
+                  "schema": "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 52,
+                  "quote": "• Upon commercial production from material processed using Metallium Ltd developed technologies at Harts Range project, Metallium Ltd will receive to the extent set out below: o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513. o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and EL34147. The additional consideration payable to Metallium Ltd to acquire the Pomme Project and exercise the option granted includes $150,000 in cash and a further $200,000 worth of shares in the Company. Under the option agreement,",
+                  "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+                  "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf",
+                  "title_quote": "o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and"
+                }
+              ],
+              "tenement_id": "EL34110",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260205000000",
+                    "DT_EXPIRY": "20320204000000",
+                    "DT_GRNT": "20260205000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "AUDAX HOLDINGS PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL34147",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "497916"
+                  },
+                  "placemark": 1865,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260205000000",
+                    "DT_EXPIRY": "20320204000000",
+                    "DT_GRNT": "20260205000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AURORA TENEMENT CONSULTING PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL34147",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "497915"
+                  },
+                  "placemark": 1866,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 52,
+                  "quote": "Range project, Metallium Ltd will receive to the extent set out below: o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513. o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and EL34147. The additional consideration payable to Metallium Ltd to acquire the Pomme Project and exercise the option granted includes $150,000 in cash and a further $200,000 worth of shares in the Company. Under the option agreement, the Company may at its sole discretion terminate the option provided that the Company has spent at least $100,000",
+                  "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+                  "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf",
+                  "title_quote": "EL34147."
+                }
+              ],
+              "tenement_id": "EL34147",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260611000000",
+                    "DT_EXPIRY": "20320610000000",
+                    "DT_GRNT": "20260611000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "AUDAX HOLDINGS PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL34273",
+                    "TS_TYPE": "Issued",
+                    "UNIQ_ID": "498263"
+                  },
+                  "placemark": 2392,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260611000000",
+                    "DT_EXPIRY": "20320610000000",
+                    "DT_GRNT": "20260611000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AURORA TENEMENT CONSULTING PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL34273",
+                    "TS_TYPE": "Issued",
+                    "UNIQ_ID": "498262"
+                  },
+                  "placemark": 2393,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [],
+              "tenement_id": "EL34273",
+              "title_release_status": "NO_SAME_PROJECT_DIRECT_SCOPE_LOCATOR"
+            },
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [],
+              "scope_witnesses": [],
+              "tenement_id": "ML100479",
+              "title_release_status": "UNMATCHED_EXACT_NATIVE_TITLE"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-2ab3e8eb7b5784e64f9b",
+          "scope_term": "Duke",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20240902000000",
+                    "DT_EXPIRY": "20280901000000",
+                    "DT_GRNT": "20220902000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AUSTRALIAN MINING & EXPLORATION TITLE SERVICES PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL33101",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500810"
+                  },
+                  "placemark": 2556,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20240902000000",
+                    "DT_EXPIRY": "20280901000000",
+                    "DT_GRNT": "20220902000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "HEAVY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL33101",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500811"
+                  },
+                  "placemark": 2714,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 11,
+                  "quote": "E59/2905 – Perenjori WA, Australia 100% E63/1972 – Cowalinya WA, Australia 100% E63/2144 – Cowalinya WA, Australia 100% EL33101 – Duke NT, Australia 100% EL33194 – Duke NT, Australia 100% * U, Sc and REE rights only. Subject to meeting earn-in expenditure obligations. ** U rights only. Subject to meeting earn-in expenditure obligations.",
+                  "source_capture_sha256": "b7d678b0f4006f9f895f03d70fffcd7de02b8d8b5caa131403f66a8708916d48",
+                  "source_sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06py49c2g3fm9t.pdf",
+                  "title_quote": "EL33101 – Duke NT, Australia 100%"
+                }
+              ],
+              "tenement_id": "EL33101",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250112000000",
+                    "DT_EXPIRY": "20290111000000",
+                    "DT_GRNT": "20230112000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "AUSTRALIAN MINING & EXPLORATION TITLE SERVICES PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL33194",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "501165"
+                  },
+                  "placemark": 2401,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250112000000",
+                    "DT_EXPIRY": "20290111000000",
+                    "DT_GRNT": "20230112000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "HEAVY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL33194",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "501166"
+                  },
+                  "placemark": 2584,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 11,
+                  "quote": "E63/1972 – Cowalinya WA, Australia 100% E63/2144 – Cowalinya WA, Australia 100% EL33101 – Duke NT, Australia 100% EL33194 – Duke NT, Australia 100% * U, Sc and REE rights only. Subject to meeting earn-in expenditure obligations. ** U rights only. Subject to meeting earn-in expenditure obligations.",
+                  "source_capture_sha256": "b7d678b0f4006f9f895f03d70fffcd7de02b8d8b5caa131403f66a8708916d48",
+                  "source_sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06py49c2g3fm9t.pdf",
+                  "title_quote": "EL33194 – Duke NT, Australia 100%"
+                }
+              ],
+              "tenement_id": "EL33194",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-430f216ca620b69af5f9",
+          "scope_term": "Charley Creek South-East",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_GRNT": "20220809000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "URO CORPORATION PTY LTD",
+                    "STATUS": "Historical",
+                    "TITLEID": "EL33006",
+                    "TS_TYPE": "Ceased",
+                    "UNIQ_ID": "2184"
+                  },
+                  "placemark": 8250,
+                  "schema": "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 1,
+                  "quote": "Charley Creek South-East Project Partial Relinquishment Report EL33006 09 August 2022- 22 August 2024",
+                  "source_capture_sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0",
+                  "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757",
+                  "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/081c4a79-20e1-475e-9c5a-53105d57aed9/content",
+                  "title_quote": "EL33006"
+                }
+              ],
+              "tenement_id": "EL33006",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-70fc8a7de18ad8209c32",
+          "scope_term": "Charley Creek North-East",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260819000000",
+                    "DT_EXPIRY": "20280808000000",
+                    "DT_GRNT": "20220809000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "URO CORPORATION PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL33000",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "503003"
+                  },
+                  "placemark": 2474,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260819000000",
+                    "DT_EXPIRY": "20280808000000",
+                    "DT_GRNT": "20220809000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "URO CORPORATION PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL33000",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "503004"
+                  },
+                  "placemark": 2707,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 1,
+                  "quote": "Charley Creek North-East Project Partial Relinquishment Report EL33000 09 August 2022- 22 August 2024",
+                  "source_capture_sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb",
+                  "source_sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a",
+                  "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/96bd706a-287d-48dc-86f8-37301544145e/content",
+                  "title_quote": "EL33000"
+                }
+              ],
+              "tenement_id": "EL33000",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-97137ef07af49e3607b2",
+          "scope_term": "Charley Creek North",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_GRNT": "20220805000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "URO CORPORATION PTY LTD",
+                    "STATUS": "Historical",
+                    "TITLEID": "EL33004",
+                    "TS_TYPE": "Ceased",
+                    "UNIQ_ID": "2185"
+                  },
+                  "placemark": 8251,
+                  "schema": "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 1,
+                  "quote": "Charley Creek North Project Partial Relinquishment Report EL33004 05 August 2022- 22 August 2024",
+                  "source_capture_sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166",
+                  "source_sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+                  "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/9850665d-8b10-4b1d-8568-212867bd6782/content",
+                  "title_quote": "EL33004"
+                }
+              ],
+              "tenement_id": "EL33004",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "scope_term": "Barkly",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230605000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32452",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500340"
+                  },
+                  "placemark": 2547,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230605000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32452",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500339"
+                  },
+                  "placemark": 2548,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 6,
+                  "quote": "ID the of quarter quarter quarter EL32452 - 100% 100% EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100%",
+                  "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+                  "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+                  "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+                  "title_quote": "EL32452 - 100% 100%"
+                }
+              ],
+              "tenement_id": "EL32452",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32453",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500343"
+                  },
+                  "placemark": 2554,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32453",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500342"
+                  },
+                  "placemark": 2555,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 6,
+                  "quote": "quarter quarter EL32452 - 100% 100% EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100%",
+                  "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+                  "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+                  "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+                  "title_quote": "EL32453 - 100% 100%"
+                }
+              ],
+              "tenement_id": "EL32453",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32454",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500346"
+                  },
+                  "placemark": 2552,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32454",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500345"
+                  },
+                  "placemark": 2553,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 6,
+                  "quote": "quarter EL32452 - 100% 100% EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100%",
+                  "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+                  "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+                  "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+                  "title_quote": "EL32454 - 100% 100%"
+                }
+              ],
+              "tenement_id": "EL32454",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20210521000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32455",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495769"
+                  },
+                  "placemark": 2166,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20210521000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32455",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495768"
+                  },
+                  "placemark": 2167,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 6,
+                  "quote": "EL32452 - 100% 100% EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100% EL32474 - 100% 100%",
+                  "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+                  "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+                  "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+                  "title_quote": "Barkly Project EL32455 - 100% 100%"
+                }
+              ],
+              "tenement_id": "EL32455",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20210521000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32456",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495772"
+                  },
+                  "placemark": 2164,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20210521000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32456",
+                    "TS_TYPE": "Grant",
+                    "UNIQ_ID": "495771"
+                  },
+                  "placemark": 2165,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 6,
+                  "quote": "EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100% EL32474 - 100% 100% EL32529 - 100% 100%",
+                  "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+                  "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+                  "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+                  "title_quote": "EL32456 - 100% 100%"
+                }
+              ],
+              "tenement_id": "EL32456",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32473",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500348"
+                  },
+                  "placemark": 2463,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32473",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500349"
+                  },
+                  "placemark": 2587,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 6,
+                  "quote": "EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100% EL32474 - 100% 100% EL32529 - 100% 100% EL32530 - 100% 100%",
+                  "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+                  "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+                  "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+                  "title_quote": "EL32473 - 100% 100%"
+                }
+              ],
+              "tenement_id": "EL32473",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32474",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500352"
+                  },
+                  "placemark": 2559,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230606000000",
+                    "DT_EXPIRY": "20270520000000",
+                    "DT_GRNT": "20210521000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32474",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500351"
+                  },
+                  "placemark": 2561,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 6,
+                  "quote": "Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100% EL32474 - 100% 100% EL32529 - 100% 100% EL32530 - 100% 100% EL32531 - 100% 100%",
+                  "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+                  "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+                  "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+                  "title_quote": "EL32474 - 100% 100%"
+                }
+              ],
+              "tenement_id": "EL32474",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230705000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32529",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500422"
+                  },
+                  "placemark": 2410,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230705000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32529",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500421"
+                  },
+                  "placemark": 2411,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 134,
+                  "quote": "EL32453 Barkly Current 21/05/2021 20/05/2027 657 5,000.00 36,743.00 EL32452 Barkly Current 21/05/2021 20/05/2027 725 5,000.00 40,544.00 EL32535 Buntine Current 29/06/2021 28/06/2027 91 5,000.00 5,430.00 EL32529 Buntine Current 29/06/2021 28/06/2027 434 5,000.00 24,435.00 EL33162 Buntine Current 3/11/2022 2/11/2028 62 5,000.00 2,053.00",
+                  "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+                  "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+                  "title_quote": "EL32529 Buntine Current 29/06/2021 28/06/2027 434 5,000.00 24,435.00"
+                }
+              ],
+              "tenement_id": "EL32529",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230705000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32530",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500407"
+                  },
+                  "placemark": 2493,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230705000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32530",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500406"
+                  },
+                  "placemark": 2494,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 134,
+                  "quote": "EL32534 Buntine Current 29/06/2021 28/06/2027 91 5,000.00 5,430.00 EL32532 Buntine Current 29/06/2021 28/06/2027 127 5,000.00 7,421.00 EL32531 Buntine Current 29/06/2021 28/06/2027 39 5,000.00 2,534.00 EL32530 Buntine Current 29/06/2021 28/06/2027 216 5,000.00 12,308.00 In 2021, Barkly Rare Earths applied for and received approval for its Mine Management Plan (MMP; 1101-01) for drilling at Kiana, Vanadis and Benmara (Figure 3-2). The approved MMP disclosed and demonstrated all known historical sites,",
+                  "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+                  "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+                  "title_quote": "EL32530 Buntine Current 29/06/2021 28/06/2027 216 5,000.00 12,308.00"
+                }
+              ],
+              "tenement_id": "EL32530",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230705000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32531",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500410"
+                  },
+                  "placemark": 2489,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230705000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32531",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500409"
+                  },
+                  "placemark": 2490,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 134,
+                  "quote": "EL33086 Buntine Current 3/11/2022 2/11/2028 407 5,000.00 11,487.00 EL32534 Buntine Current 29/06/2021 28/06/2027 91 5,000.00 5,430.00 EL32532 Buntine Current 29/06/2021 28/06/2027 127 5,000.00 7,421.00 EL32531 Buntine Current 29/06/2021 28/06/2027 39 5,000.00 2,534.00 EL32530 Buntine Current 29/06/2021 28/06/2027 216 5,000.00 12,308.00 In 2021, Barkly Rare Earths applied for and received approval for its Mine Management Plan (MMP; 1101-01) for drilling at",
+                  "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+                  "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+                  "title_quote": "EL32531 Buntine Current 29/06/2021 28/06/2027 39 5,000.00 2,534.00"
+                }
+              ],
+              "tenement_id": "EL32531",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230706000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "BARKLY RARE EARTHS LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32532",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500413"
+                  },
+                  "placemark": 2487,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20230706000000",
+                    "DT_EXPIRY": "20270628000000",
+                    "DT_GRNT": "20210629000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "M & M WALTER CONSULTING",
+                    "STATUS": "Current",
+                    "TITLEID": "EL32532",
+                    "TS_TYPE": "Reduction Retained",
+                    "UNIQ_ID": "500412"
+                  },
+                  "placemark": 2488,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 123,
+                  "quote": "At Buntine, all assessed samples are historical and none were collected by Barkly Rare Earths. Daylight Jack Minerals Pty Ltd submitted a total of 94 rock-chip samples to ALS Chemex for four-acid digest ICP-AES (method ME-ICP61), and these samples are from an area that overlaps Barkly Rare Earths’ target corridors in EL33162 and EL32532. Historical rock-chip data highlight anomalism in Zn, Pb, Co, Cu, and Mn. The anomalous rock-chip samples occur along a 9-km north-trending outcrop of the Blue Hole Formation (Mesoproterozoic siliciclastic rocks) and overlying Cenozoic",
+                  "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+                  "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+                  "title_quote": "samples are from an area that overlaps Barkly Rare Earths’ target corridors in EL33162 and EL32532."
+                }
+              ],
+              "tenement_id": "EL32532",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-d1e3e2803f3c4287f6db",
+          "scope_term": "Charley Creek South",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_GRNT": "20220805000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "URO CORPORATION PTY LTD",
+                    "STATUS": "Historical",
+                    "TITLEID": "EL33054",
+                    "TS_TYPE": "Ceased",
+                    "UNIQ_ID": "2191"
+                  },
+                  "placemark": 8257,
+                  "schema": "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 1,
+                  "quote": "GR 617/22 Charley Creek South Project Group Annual Report EL33054 and EL33055 05 August 2022- 04 August 2023",
+                  "source_capture_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+                  "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+                  "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/8d21ecb5-d25c-47ed-ad23-f612ec6564c9/content",
+                  "title_quote": "EL33054 and EL33055"
+                }
+              ],
+              "tenement_id": "EL33054",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 0,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_GRNT": "20220805000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "URO CORPORATION PTY LTD",
+                    "STATUS": "Historical",
+                    "TITLEID": "EL33055",
+                    "TS_TYPE": "Ceased",
+                    "UNIQ_ID": "2180"
+                  },
+                  "placemark": 8246,
+                  "schema": "#kml_schema_ft_TITLES_MIN_HISTORICAL"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 1,
+                  "quote": "GR 617/22 Charley Creek South Project Group Annual Report EL33054 and EL33055 05 August 2022- 04 August 2023",
+                  "source_capture_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+                  "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+                  "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/8d21ecb5-d25c-47ed-ad23-f612ec6564c9/content",
+                  "title_quote": "EL33054 and EL33055"
+                }
+              ],
+              "tenement_id": "EL33055",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        },
+        {
+          "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+          "scope_term": "Charley Creek REE",
+          "titles": [
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260207000000",
+                    "DT_EXPIRY": "20280206000000",
+                    "DT_GRNT": "20050207000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "ENOVA MINING LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL24281",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502446"
+                  },
+                  "placemark": 3313,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260207000000",
+                    "DT_EXPIRY": "20280206000000",
+                    "DT_GRNT": "20050207000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL24281",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502447"
+                  },
+                  "placemark": 3314,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 68,
+                  "quote": "Area Tenement Name / Location Owner (km2) EL 24281 Charley Creek CNPL 100% 116.60 EL 25230 Cockroach Dam CNPL 100% 289.00 EL 27358 Hamilton Downs CNPL 100% 25.17 EL 31947 Cloughs Dam CNPL 100% 59.57",
+                  "source_capture_sha256": "f59abe60bc755f7503e4f9b11e54847aa7c6994bddd590cab16452c228c32b32",
+                  "source_sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06y0hcbbtb35mm.pdf",
+                  "title_quote": "EL 24281 Charley Creek CNPL 100% 116.60"
+                }
+              ],
+              "tenement_id": "EL24281",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20251109000000",
+                    "DT_EXPIRY": "20271108000000",
+                    "DT_GRNT": "20061109000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL25230",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502025"
+                  },
+                  "placemark": 3674,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20251109000000",
+                    "DT_EXPIRY": "20271108000000",
+                    "DT_GRNT": "20061109000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "ENOVA MINING LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL25230",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502024"
+                  },
+                  "placemark": 3675,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 68,
+                  "quote": "Tenement Name / Location Owner (km2) EL 24281 Charley Creek CNPL 100% 116.60 EL 25230 Cockroach Dam CNPL 100% 289.00 EL 27358 Hamilton Downs CNPL 100% 25.17 EL 31947 Cloughs Dam CNPL 100% 59.57 Charley Creek 1 490.34",
+                  "source_capture_sha256": "f59abe60bc755f7503e4f9b11e54847aa7c6994bddd590cab16452c228c32b32",
+                  "source_sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06y0hcbbtb35mm.pdf",
+                  "title_quote": "EL 25230 Cockroach Dam CNPL 100% 289.00"
+                }
+              ],
+              "tenement_id": "EL25230",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20251117000000",
+                    "DT_EXPIRY": "20271116000000",
+                    "DT_GRNT": "20091117000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL27358",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502028"
+                  },
+                  "placemark": 3645,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20251117000000",
+                    "DT_EXPIRY": "20271116000000",
+                    "DT_GRNT": "20091117000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "ENOVA MINING LIMITED",
+                    "STATUS": "Current",
+                    "TITLEID": "EL27358",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502027"
+                  },
+                  "placemark": 3646,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 68,
+                  "quote": "(km2) EL 24281 Charley Creek CNPL 100% 116.60 EL 25230 Cockroach Dam CNPL 100% 289.00 EL 27358 Hamilton Downs CNPL 100% 25.17 EL 31947 Cloughs Dam CNPL 100% 59.57 Charley Creek 1 490.34 EL 28434 Hamilton Homestead CNPL 56.28% / EMR 43.72% 12.08",
+                  "source_capture_sha256": "f59abe60bc755f7503e4f9b11e54847aa7c6994bddd590cab16452c228c32b32",
+                  "source_sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06y0hcbbtb35mm.pdf",
+                  "title_quote": "EL 27358 Hamilton Downs CNPL 100% 25.17"
+                }
+              ],
+              "tenement_id": "EL27358",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 1,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250129000000",
+                    "DT_EXPIRY": "20270128000000",
+                    "DT_GRNT": "20190129000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "100",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL31947",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "501183"
+                  },
+                  "placemark": 3578,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20250129000000",
+                    "DT_EXPIRY": "20270128000000",
+                    "DT_GRNT": "20190129000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL31947",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "501182"
+                  },
+                  "placemark": 3579,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 68,
+                  "quote": "EL 24281 Charley Creek CNPL 100% 116.60 EL 25230 Cockroach Dam CNPL 100% 289.00 EL 27358 Hamilton Downs CNPL 100% 25.17 EL 31947 Cloughs Dam CNPL 100% 59.57 Charley Creek 1 490.34 EL 28434 Hamilton Homestead CNPL 56.28% / EMR 43.72% 12.08 EL 29789 Mulga Bore CNPL 56.28% / EMR 43.72% 12.61",
+                  "source_capture_sha256": "f59abe60bc755f7503e4f9b11e54847aa7c6994bddd590cab16452c228c32b32",
+                  "source_sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06y0hcbbtb35mm.pdf",
+                  "title_quote": "EL 31947 Cloughs Dam CNPL 100% 59.57"
+                }
+              ],
+              "tenement_id": "EL31947",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 2,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260728000000",
+                    "DT_EXPIRY": "20280727000000",
+                    "DT_GRNT": "20110728000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL28434",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502914"
+                  },
+                  "placemark": 3185,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260728000000",
+                    "DT_EXPIRY": "20280727000000",
+                    "DT_GRNT": "20110728000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "43.72",
+                    "PTY_NAME": "ESSENTIAL MINING RESOURCES PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL28434",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502915"
+                  },
+                  "placemark": 3186,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260728000000",
+                    "DT_EXPIRY": "20280727000000",
+                    "DT_GRNT": "20110728000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "56.28",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL28434",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502916"
+                  },
+                  "placemark": 3187,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 68,
+                  "quote": "EL 27358 Hamilton Downs CNPL 100% 25.17 EL 31947 Cloughs Dam CNPL 100% 59.57 Charley Creek 1 490.34 EL 28434 Hamilton Homestead CNPL 56.28% / EMR 43.72% 12.08 EL 29789 Mulga Bore CNPL 56.28% / EMR 43.72% 12.61 Charley Creek 2 24.69 For personal use only",
+                  "source_capture_sha256": "f59abe60bc755f7503e4f9b11e54847aa7c6994bddd590cab16452c228c32b32",
+                  "source_sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06y0hcbbtb35mm.pdf",
+                  "title_quote": "EL 28434 Hamilton Homestead CNPL 56.28% / EMR 43.72% 12.08"
+                }
+              ],
+              "tenement_id": "EL28434",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            },
+            {
+              "current_granted_holder_match_count": 2,
+              "native_matches": [
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260725000000",
+                    "DT_EXPIRY": "20280724000000",
+                    "DT_GRNT": "20130725000000",
+                    "HLD_TYPE": "Agent",
+                    "PCT": "0",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL29789",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502918"
+                  },
+                  "placemark": 3188,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260725000000",
+                    "DT_EXPIRY": "20280724000000",
+                    "DT_GRNT": "20130725000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "43.72",
+                    "PTY_NAME": "ESSENTIAL MINING RESOURCES PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL29789",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502919"
+                  },
+                  "placemark": 3219,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                },
+                {
+                  "native_fields": {
+                    "DT_EFFECT": "20260725000000",
+                    "DT_EXPIRY": "20280724000000",
+                    "DT_GRNT": "20130725000000",
+                    "HLD_TYPE": "Holder",
+                    "PCT": "56.28",
+                    "PTY_NAME": "CROSSLAND NICKEL PTY LTD",
+                    "STATUS": "Current",
+                    "TITLEID": "EL29789",
+                    "TS_TYPE": "Renew Retained",
+                    "UNIQ_ID": "502920"
+                  },
+                  "placemark": 3220,
+                  "schema": "#kml_schema_ft_MIN_TITLE_EXPL_GRNT"
+                }
+              ],
+              "scope_witnesses": [
+                {
+                  "page": 68,
+                  "quote": "EL 31947 Cloughs Dam CNPL 100% 59.57 Charley Creek 1 490.34 EL 28434 Hamilton Homestead CNPL 56.28% / EMR 43.72% 12.08 EL 29789 Mulga Bore CNPL 56.28% / EMR 43.72% 12.61 Charley Creek 2 24.69 For personal use only",
+                  "source_capture_sha256": "f59abe60bc755f7503e4f9b11e54847aa7c6994bddd590cab16452c228c32b32",
+                  "source_sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+                  "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06y0hcbbtb35mm.pdf",
+                  "title_quote": "EL 29789 Mulga Bore CNPL 56.28% / EMR 43.72% 12.61"
+                }
+              ],
+              "tenement_id": "EL29789",
+              "title_release_status": "NATIVE_SCOPE_LINK_NEEDS_REVIEW"
+            }
+          ]
+        }
+      ],
+      "schema": "nt-government-title-package-review-v1",
+      "scoped_project_count": 9,
+      "selected_role_filter": "Current native granted layer with HLD_TYPE=Holder. The latest native transaction may be a grant, issue, renewal, or retained title reduction. Agent and historical roles are excluded from counts",
+      "source": {
+        "acquisition_completed_at": "2026-11-30T13:58:12.582920+00:00",
+        "attempted_at": "2026-11-30T13:57:34.296405+00:00",
+        "bytes": 9476389,
+        "host": "geoscience.nt.gov.au",
+        "http_status": 200,
+        "kind": "zip",
+        "label": "NT_OFFICIAL_MINERAL_TITLES_KML",
+        "last_modified": "Sat, 28 Nov 2026 20:41:41 GMT",
+        "receipt_sha256": "4a73fdfeafdbb47e10f3ca016c601e0df12c7effdfafa3dd59924d33cf0d7a8f",
+        "response_mime": "application/x-zip-compressed",
+        "seconds": 38.374,
+        "sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65",
+        "status": "RESPONSE_CAPTURED",
+        "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/NT_MineralTitles_kml.zip"
+      }
+    },
+    "QLD": {
+      "fixed_title_count": 6,
+      "formal_additions": 0,
+      "native_metadata_describes_granted_and_application_permits": true,
+      "native_rereads": 6,
+      "official_item_error": "ARCGIS_ITEM_NOT_EXISTING_OR_ACCESSIBLE",
+      "official_transition_reports": "HTTP_202_EMPTY_RESPONSE_4"
+    },
+    "SA": {
+      "alternative": "DATA_SA_CATALOGUE_TO_SARIG_VIEWER",
+      "alternative_download": "CATALOGUE_HOST_HTTP_403_STOPPED",
+      "formal_additions": 0,
+      "title_feature_packages_saved": 0
+    },
+    "VIC": {
+      "alternative": "DATAVIC_DATASHARE_ORDER_INTERFACE_AND_METASHARE_METADATA",
+      "alternative_exact_feature_edition_match": false,
+      "alternative_publisher_publication_token": "2026-11-30T05:51:11",
+      "fixed_title_count": 5,
+      "formal_additions": 0,
+      "native_rereads": 0,
+      "primary_wfs": "HTTP_504_ON_SINGLE_RETRY"
+    },
+    "WA": {
+      "authority_capture_sha256": "21c926f34ec5c9b9da0af8455bf8a11c6df29864de5b14c6436ba66cb97a7b24",
+      "authority_source_sha256": "d9cbc9782c471024965541fd62bf80cc4e3947dcc1b7cc6584845f19f5a493d5",
+      "latest_public_reread_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+      "native_authority": "WA_DMIRS003_TENGRAPH",
+      "native_edition_change_vs_R80": false,
+      "native_edition_date": "2026-11-27",
+      "native_title_count": 35,
+      "new_native_title_count": 0,
+      "source_capture_sha256": "4f89b2833312f2a0b88949ec0105066af6eec992538fe1fe8c52d8fc9254035e"
+    }
+  },
+  "schema": "government-title-source-review-r81-v1",
+  "study_cutoff": "2026-11-30",
+  "timezone": "Asia/Taipei"
+}

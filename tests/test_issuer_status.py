@@ -2,20 +2,26 @@ import json
 import unittest
 from datetime import date
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.development import bind_native_quote
 from au_ree_v3.documents import DocumentError, PDFDocument
+from au_ree_v3.exchange_listing import ASX_DIRECTORY, ASXDirectory
 from au_ree_v3.issuer_publication import (
-    NSW_PUBLIC_ATTACHMENT, PUBLICATION_SCHEMA, file_url, index_url, is_index_url, parse_index, select_latest,
+    NSW_PUBLIC_ATTACHMENT, PUBLICATION_SCHEMA, completed_months, current_window_start, file_url,
+    index_url, is_index_url, parse_index, select_latest,
     verify_publisher_edition,
 )
 from au_ree_v3.issuer_status import (
-    INDEX_POLICY_SHA, OPERATOR_POLICY_SHA, OPERATOR_ROLE, _bind_operator_roles, _tenement_scope_claims,
+    INDEX_POLICY_SHA, OPERATOR_POLICY_SHA, OPERATOR_ROLE, POLICY_SHA, ROLLING_INDEX_POLICY_SHA, ROLLING_SCOPE_SCHEMA,
+    _bind_operator_roles, _tenement_scope_claims,
     assertion_matches, bind_index_scope, current_claims, discover_named_project_witnesses, index_assertion_matches,
-    issuer_policy_supports, operator_assertion_matches,
+    issuer_policy_supports, matches_public_index, operator_assertion_matches, public_index_fields, review_issuer_status,
 )
 
 
@@ -26,6 +32,115 @@ ZONE = ZoneInfo("Asia/Taipei")
 def claim(text):
     doc = PDFDocument(SHA, (text,), "synthetic")
     return current_claims(doc, {"source_key": "issuer-test"}, SimpleNamespace(name="Beacon Project"), "Acacia Metals Ltd", "ACA")
+
+
+class RollingIssuerStatusTest(unittest.TestCase):
+    project = SimpleNamespace(name="Beacon Project", project_id="beacon", listing_code="ACA")
+    issuer = "Acacia Metals Ltd"
+    cutoff = date(2026, 11, 30)
+    case = {
+        "project_id": "beacon", "code": "ACA", "index_lookup_reason": "NO_VERIFIED_EDITION",
+        "operator_lookup_reason": "EXACT_CURRENT_ISSUER_PUBLICATION_UNPROVEN", "targets": {},
+    }
+
+    def test_calendar_age_uses_completed_months_and_clamps_short_months(self):
+        self.assertEqual(current_window_start(date(2028, 2, 29), 36), date(2025, 3, 1))
+        self.assertEqual(current_window_start(self.cutoff), date(2025, 12, 1))
+        self.assertEqual(current_window_start(self.cutoff, 36), date(2023, 12, 1))
+        self.assertEqual(completed_months(date(2026, 1, 31), date(2026, 2, 28)), 1)
+        self.assertEqual(completed_months(date(2026, 1, 31), date(2026, 2, 27)), 0)
+
+    def directory(self, listed_name):
+        digest = "c" * 64
+        day = self.cutoff.isoformat()
+        proof = TemporalEvidence(digest, "PUBLISHER_EDITION_RECORD", day, f"sha256:{digest}#row:1", digest)
+        decision = evaluate_temporal(source_sha256=digest, cutoff=day, effective_date=day, evidence=(proof,))
+        return ASXDirectory(
+            {"exchange": "ASX", "edition_date": day, "source_url": ASX_DIRECTORY, "source_sha256": digest,
+             "source_capture_sha256": "e" * 64, "temporal_decision": decision.to_dict()},
+            {"ACA": {"legal_name": listed_name, "csv_row": 4, "quote": f"{listed_name},ACA,Materials"}},
+        )
+
+    def review(self, directory, months, announcements):
+        spec = {
+            "schema": ROLLING_SCOPE_SCHEMA, "cutoff": self.cutoff.isoformat(), "policy_sha256": POLICY_SHA,
+            "index_policy_sha256": INDEX_POLICY_SHA, "operator_policy_sha256": OPERATOR_POLICY_SHA,
+            "rolling_index_policy_sha256": ROLLING_INDEX_POLICY_SHA, "cases": [self.case],
+        }
+        documents, editions, records = {}, {}, {}
+        for number, (day, text) in enumerate(announcements):
+            digest = sha256(text.encode()).hexdigest()
+            capture, proof_digest = (sha256(f"{name}{number}".encode()).hexdigest() for name in ("capture", "proof"))
+            key = f"2924-0310000{number}-3A9999{number}"
+            proof = TemporalEvidence(digest, "PUBLISHER_EDITION_RECORD", day, f"{index_url('ACA')}#{key}", proof_digest)
+            index_body = json.dumps({"data": {"symbol": "ACA", "displayName": self.issuer, "xid": "x", "items": [
+                {"date": day + "T00:00:00Z", "documentKey": key},
+            ]}})
+            records[proof_digest] = json.dumps({
+                "kind": "ASX_OFFICIAL_INDEX", "code": "ACA", "document_key": key, "index": {
+                    "body": index_body, "url": index_url("ACA"), "sha256": sha256(index_body.encode()).hexdigest(),
+                },
+            }).encode()
+            records[digest] = text.encode()
+            editions[capture] = {
+                "kind": "pdf", "sha256": digest, "receipt_sha256": capture, "url": file_url(key),
+                "source_key": "issuer-test", "project_ids": [self.project.project_id],
+                "acquired_at": "2026-11-30T12:00:00Z", "reacquired_at": "2026-11-30T13:00:00Z",
+                "temporal_evidence": [{"kind": "PUBLISHER_EDITION_RECORD"}], "proofs": (proof,),
+            }
+            documents[digest] = PDFDocument(digest, (text,), "synthetic")
+        cache = SimpleNamespace(pdf=lambda _, digest: documents[digest])
+        with TemporaryDirectory() as directory_path:
+            path = Path(directory_path) / "issuer.json"
+            path.write_text(json.dumps(spec), encoding="utf-8")
+            settings = SimpleNamespace(research_cutoff=self.cutoff, timezone=ZONE, issuer_status_path=path,
+                                       project_holders_path=None, issuer_announcement_window_months=months)
+            with (patch("au_ree_v3.issuer_status.load_asx_directory", return_value=directory),
+                  patch("au_ree_v3.issuer_status.validate_edition_proofs",
+                        side_effect=lambda _, edition, __: edition["proofs"])):
+                return review_issuer_status(settings, {"beacon": self.project}, editions, set(editions),
+                                            SimpleNamespace(read=records.__getitem__), cache)
+
+    def test_newest_verified_project_announcement_uses_filing_day_and_official_listing(self):
+        announcements = [
+            ("2024-05-12", "Our Beacon Project was named in the exploration update."),
+            ("2025-04-14", "Our Beacon Project returned new assays."),
+            ("2026-11-29", "The Company announces the AGM results."),
+            ("2026-12-01", "Our Beacon Project issued a further update."),
+        ]
+        directory = self.directory("ACACIA METALS LIMITED")
+        rows, found = self.review(directory, 36, announcements)
+        self.assertEqual(len(found), 2)
+        row, claim, _, temporal = found[0]
+        self.assertEqual(row["verified_announcement"]["public_on"], "2025-04-14")
+        self.assertEqual(row["verified_announcement"]["announcement_age_months"], 19)
+        self.assertEqual(temporal.earliest_proven_public_date, "2025-04-14")
+        self.assertEqual(temporal.reacquired_at, "2026-11-30T13:00:00Z")
+        self.assertIsNone(temporal.effective_date)
+        self.assertEqual(claim.policy_sha256, ROLLING_INDEX_POLICY_SHA)
+        metadata = {"policy_sha256": claim.policy_sha256, "publication_date": temporal.publication_date,
+                    **public_index_fields(claim.index_evidence)}
+        self.assertTrue(matches_public_index(metadata, "ASX_CODE", "ACA"))
+        self.assertFalse(matches_public_index({**metadata, "announcement_age_months": 0}, "ASX_CODE", "ACA"))
+        self.assertFalse(matches_public_index({**metadata, "issuer_asx_directory_edition_date": "2026-12-01"},
+                                              "ASX_CODE", "ACA"))
+        assertion = SimpleNamespace(attribute_kind=claim.kind, controlled_term=claim.controlled, scope=claim.scope,
+                                    source_term=claim.anchors[0].quote, publication_date=temporal.publication_date)
+        self.assertTrue(index_assertion_matches(assertion, claim.anchors, temporal.to_dict(), claim.index_evidence,
+                                                policy=claim.policy_sha256))
+        self.assertFalse(self.review(directory, 12, announcements)[1])
+        mismatch_rows, mismatch_claims = self.review(self.directory("Garnet Metals Ltd"), 36, announcements)
+        self.assertFalse(mismatch_claims)
+        self.assertEqual(mismatch_rows[0]["reason"], "EXCHANGE_CODE_ENTITY_DIFFERS_FROM_VERIFIED_PROJECT_ISSUER")
+        self.assertEqual(mismatch_rows[0]["verified_announcement"], row["verified_announcement"])
+
+    def test_separate_exact_editions_with_tied_publication_are_not_silently_selected(self):
+        rows, found = self.review(self.directory(self.issuer), 36, [
+            ("2024-05-12", "Our Beacon Project released assay results."),
+            ("2024-05-12", "Our Beacon Project confirmed an exploration update."),
+        ])
+        self.assertFalse(found)
+        self.assertEqual(rows[0]["reason"], "CONFLICTING_CURRENT_ANNOUNCEMENT_ORDER")
 
 
 class SelfDescribedOperatorTest(unittest.TestCase):
@@ -44,6 +159,8 @@ class SelfDescribedOperatorTest(unittest.TestCase):
         anchor = bind_index_scope(document, "edition", self.project, witnesses[0])
         self.assertEqual(anchor.quote, owned)
         self.assertEqual(anchor.text_span["start"], len(neighbouring) + 1)
+        regional = PDFDocument(SHA, ("Our tenements cover the Beacon Craton Province in central Australia.",), "fixture")
+        self.assertEqual(tuple(discover_named_project_witnesses(regional, "edition", self.project)), ())
 
     def bind(self, interest=None, operation=None, *, issuer=None, scope="Beacon"):
         tenure, activity = interest or self.interest, operation or self.operation
