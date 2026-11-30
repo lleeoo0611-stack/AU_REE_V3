@@ -7,7 +7,9 @@ from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
-from tools.audit_rolling_census import change_reason, checked_typed_decision, json_bytes, pinned_inputs, recheck
+from tools.audit_rolling_census import (
+    ORDER_ONLY, change_reason, checked_typed_decision, json_bytes, pinned_inputs, recheck, reported_value_member,
+)
 
 
 PROFILE = SimpleNamespace(research_cutoff=date(2026, 2, 18), issuer_announcement_window_months=12)
@@ -39,6 +41,17 @@ class RollingCensusAuditTest(unittest.TestCase):
         updated["website_value"] = "4"
         announcement = {"verified_announcement": {"public_on": "2024-12-15"}, "source_sha256": SOURCE}
         self.assertEqual(change_reason(VALUE, updated, (), PROFILE, NEW_PROFILE, announcement), "ISSUER_WINDOW_EXPANDED")
+
+    def test_display_order_with_same_raw_facts_is_not_a_scientific_value_change(self):
+        old_fact = {"value": "NdPr", "source_sha256": SOURCE, "context": {"temporal_decision_id": "before"}}
+        new_fact = {**old_fact, "context": {"temporal_decision_id": "after"}}
+        self.assertEqual(reported_value_member(old_fact), reported_value_member(new_fact))
+        projection = {**VALUE, "value": "", "website_reported_members": ["same-a", "same-b"]}
+        before = {**projection, "website_value": "NdPr | TREO"}
+        after = {**projection, "website_value": "TREO | NdPr"}
+        self.assertEqual(change_reason(before, after, (), PROFILE, NEW_PROFILE, {}), ORDER_ONLY)
+        altered = {**after, "website_reported_members": ["same-a", "different-b"]}
+        self.assertEqual(change_reason(before, altered, (), PROFILE, NEW_PROFILE, {}), "UNEXPLAINED_VALUE_CHANGE")
 
     def test_frozen_holdout_and_work_keys_remain_pinned(self):
         history = Path(__file__).resolve().parents[1] / "docs/research"

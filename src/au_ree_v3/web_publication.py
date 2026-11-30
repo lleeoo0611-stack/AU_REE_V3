@@ -82,6 +82,19 @@ _GOVERNMENT_POINT_QUERIES = {
     ("services.slip.wa.gov.au", "/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query"):
         ("WA_MINEDEX", "7844", re.compile(r"site_code IN \('S[0-9]{7}'(?:,'S[0-9]{7}'){0,99}\)")),
 }
+_MINEDEX_REE_SNAPSHOT_FILTER = "(" + " OR ".join(
+    f"UPPER({field}) LIKE '%{material}%'"
+    for field in ("site_commo", "commodity")
+    for material in ("REE", "RARE EARTH", "MONAZITE", "XENOTIME")
+) + ")"
+_GOVERNMENT_SNAPSHOT_QUERIES = {
+    ("services.ga.gov.au", "/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5/query"):
+        {"where": "1=1", "outfields": "*", "outsr": "4283", "returngeometry": "true", "f": "pjson"},
+    ("public-services.slip.wa.gov.au",
+     "/public/rest/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/0/query"):
+        {"where": _MINEDEX_REE_SNAPSHOT_FILTER, "f": "json", "outfields": "*", "returngeometry": "true",
+         "resultoffset": "0", "resultrecordcount": "500", "orderbyfields": "site_code"},
+}
 _INTERNAL_PATH = re.compile(r"(?:file://|(?:^|[\s'\"])(?:/(?:tmp|workspace|home|root|mnt)/|[A-Za-z]:[\\/]))", re.I)
 _CREDENTIAL = re.compile(r"(?i)(?:bearer\s+[A-Za-z0-9._~+/=-]+|(?:api[_-]?key|secret|password|token)\s*[:=]\s*\S+)")
 _EVIDENCE_FIELDS = {
@@ -181,6 +194,10 @@ def _public_query(parsed):
     query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
     if tenement_publication_url(parsed.geturl()):
         return True
+    snapshot = _GOVERNMENT_SNAPSHOT_QUERIES.get((parsed.hostname, parsed.path))
+    if snapshot is not None:
+        return (parsed.scheme == "https" and parsed.port is None and not parsed.fragment
+                and len(query) == len(snapshot) and dict(query) == snapshot)
     if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
         return _government_point_query(parsed, query) is not None
     if is_index_url(parsed.geturl()):

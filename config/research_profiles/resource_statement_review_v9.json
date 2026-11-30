@@ -21,7 +21,7 @@
       "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
     }
   ],
-  "historical_sqlite_sha256": "812169bde2b625ae51e8af7a34fd431a38e8d487d37fd309644ead174a2aad84",
+  "historical_sqlite_sha256": "338ce2c6cea9cc6332cbc04836e79d2cf7f3dadcb9f927a60ec5d7ecd047e196",
   "schema": "resource-statement-review-v1",
   "source_manifest_sha256": "75ae103affe21f192da814f049b8672d926a2e38945909fa7216f7b9bd378b63"
 }

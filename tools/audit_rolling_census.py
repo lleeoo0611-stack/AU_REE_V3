@@ -26,6 +26,7 @@ DECISION_INPUTS = (
     "acquired_at", "reacquired_at", "effective_date", "event_date", "reported_publication_date",
     "historical_date_upper_bound",
 )
+ORDER_ONLY = "DISPLAY_ORDER_CHANGED_WITH_IDENTICAL_REPORTED_FACTS"
 OPTIONAL_SERIALIZED_FIELDS = ("historical_date_upper_bound", "archived_publication_upper_bound", "relies_on_archived_publication")
 
 
@@ -148,6 +149,12 @@ def cell_value(cell, site):
     return (cell["value"], site["value"] if cell["value_state"] == "UNKNOWN" and site else cell["value"])
 
 
+def reported_value_member(record):
+    """Hash the reported fact without release-dependent temporal decision IDs."""
+    context = {key: value for key, value in record["context"].items() if key != "temporal_decision_id"}
+    return hash_bytes(json_bytes({**record, "context": context}))
+
+
 def projection(cell, site):
     fields = ("value", "value_state", "value_origin", "reason", "source_sha256", "locator",
               "temporal_status", "temporal_decision_id", "data_role", "rules_sha256")
@@ -159,12 +166,17 @@ def projection(cell, site):
     if site and cell["value_state"] == "UNKNOWN":
         result["website_source_sha256"] = sorted({r["source_sha256"] for r in site["reported"] if r.get("source_sha256")})
         result["website_locators"] = sorted({r["locator"] for r in site["reported"] if r.get("locator")})
+        result["website_reported_members"] = sorted(reported_value_member(row) for row in site["reported"])
     return result
 
 
 def change_reason(before, current, edition_checks, prior_profile, current_profile, issuer):
     if (before["value"], before["website_value"]) == (current["value"], current["website_value"]):
         return None
+    members = current.get("website_reported_members")
+    if (before["value"] == current["value"] and members and members == before.get("website_reported_members")
+            and Counter(before["website_value"].split(" | ")) == Counter(current["website_value"].split(" | "))):
+        return ORDER_ONLY
     if (before.get("verified_source_count") != current.get("verified_source_count")
             and current.get("verified_source_count") is not None):
         return "VERIFIED_SOURCE_INVENTORY_COUNT_CHANGED"
@@ -292,6 +304,8 @@ def write_ledger(args):
     rows, values, issuer = compare_cells(cohort, previous, holdout, prior, current, captures, projects, typed_projects,
                                          (old_profile, profile))
     changed = differences(values)
+    order_changes = [row for row in changed if row["reason"] == ORDER_ONLY]
+    changed = [row for row in changed if row["reason"] != ORDER_ONLY]
     issuer_changed = differences(issuer)
     execution = Counter(row["execution_status"] for row in rows)
     statuses = Counter(row["historical_time_result"] for row in rows)
@@ -301,7 +315,8 @@ def write_ledger(args):
                         and not any(row["reason"] in unexplained for row in changed)) else "BLOCKED"
     ledger = {"schema": "rolling-census-time-ledger-v1", "before_release": prior[4], "after_release": current[4],
               "source_captures": captures, "typed_temporal_decisions": typed, "cells": rows,
-              "fixed_value_holdout_changes": changed, "holder_or_issuer_projection_changes": issuer_changed}
+              "fixed_value_holdout_changes": changed, "fixed_display_order_changes": order_changes,
+              "holder_or_issuer_projection_changes": issuer_changed}
     args.out.mkdir(parents=True, exist_ok=True)
     output = args.out / "census_rolling_cutoff_ledger_v1.json.gz"
     output.write_bytes(gzip.compress(json_bytes(ledger), mtime=0))
@@ -313,7 +328,7 @@ def write_ledger(args):
                    item["evaluation"] for item in typed.values()), "fixed_work_keys": len(rows), "execution": execution,
                "not_run": execution["NOT_RUN"], "generic_purpose_blockers": generic,
                "historical_scope_temporal_outcomes": statuses, "fixed_holdout_keys": len(values),
-               "fixed_holdout_value_changes": len(changed),
+               "fixed_holdout_value_changes": len(changed), "fixed_holdout_display_order_changes": len(order_changes),
                "fixed_holdout_reasons": Counter(row["reason"] for row in changed),
                "holder_or_issuer_comparison_keys": len(issuer), "holder_or_issuer_value_changes": len(issuer_changed),
                "files": {output.name: {"bytes": output.stat().st_size, "sha256": hash_bytes(output.read_bytes())}}}
