@@ -16,4 +16,4 @@
 
 以 `python -m au_ree_v3.ocr_model_benchmark` 在同一留出集比較已核驗模型。每份語料清冊用 `--corpus` 登記，每個可讀的 CAS 用 `--input-cas` 登記。用 `--stock-fast`、`--stock-best`、`--tuned` 傳入相對應的英文模型。模型缺件時保留其個別驗收狀態。執行 `python -m au_ree_v3.ocr_model_training` 前，在實驗設定固定 stock best 模型、官方 tesstrain 版本及行框工具的 SHA。訓練另需固定的 Tesseract 執行檔與 `lstm.train` 設定。 [OCR 模型實驗設定](../../config/research_profiles/ocr_extraction_experiment_v1.json)
 
-以 `python -m au_ree_v3.table_role_corpus` 從封存的 Census、R85 固定工作格、原件與 Stage 3／5／6 標註重建資料。在離線環境用 `tools/evaluate_table_role_model.py` 執行列欄分類試驗。將有原件定位的標註、逐格試驗母體、同版來源清冊、原件 CAS 與固定 R85 建置指定給 `--labeled`、`--targets`、`--sources`、`--cas`、`--build`。分類模型、留出預測與逐格關卡收據保存於實驗 CAS。研究採納仍依模型比較門檻及原件確定性關卡執行。
+以 `python -m au_ree_v3.table_role_corpus` 從封存的 Census、R85 固定工作格、原件與 Stage 3／5／6 標註重建資料。在離線環境用 `tools/evaluate_table_role_model.py` 執行列欄分類試驗。將有原件定位的標註、逐格試驗母體、同版來源清冊、原件 CAS 與固定 R85 建置指定給 `--labeled`、`--targets`、`--sources`、`--cas`、`--build`。用 `--bindings` 傳入該封存的正式資源原件綁定，並用 `--ocr-audit` 傳入同版的 OCR 分段收據。分類模型、留出預測與逐格關卡收據保存於實驗 CAS。研究採納仍依模型比較門檻及原件確定性關卡執行。

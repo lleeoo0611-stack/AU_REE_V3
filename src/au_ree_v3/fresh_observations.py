@@ -163,7 +163,7 @@ def extract_sources(
         required_pages[components.REVIEW["source_sha256"]] = components.REVIEW["dry_basis"]["physical_page"]
     reader = ResourceSourceReader(assets, plan, DocumentCache(), required_pages=required_pages)
     cases, statements = bind_source_plan(plan, reader, method_decisions=method_decisions,
-                                               extended_methods=extended_methods, classified_oxide=classified_oxide)
+                                         extended_methods=extended_methods, classified_oxide=classified_oxide)
     proposal = propose_selections(statements, r1_v2=resource_policy_sha256 is not None, method_decisions=method_decisions,
                                   extended_methods=extended_methods)
     result, rows = prepare_report(plan, reader, cases, statements, proposal)

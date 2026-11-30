@@ -209,24 +209,25 @@ class AuthorizedResourceTrials:
     def assess(self, project, digest, column, original):
         address = project, digest
         if address not in self.addresses:
-            return {"status": "NOT_RUN", "reason": "NO_APPROVED_SELECTION", "authorized_same_edition_binding": False}
+            return {"status": "NOT_RUN", "reason": "PROJECT_SCOPE_UNBOUND", "authorized_same_edition_binding": False}
         records = self._bound_records()
         matches = [(measurement, case) for measurement, case in records[address]
                    if _same_native_measurement(measurement, original)]
         if len(matches) != 1:
-            reason = "NO_EXACT_GOVERNED_VALUE_ASSESSMENT" if not matches else "SAME_NATIVE_VALUE_HAS_MULTIPLE_GOVERNED_MATCHES"
+            reason = "EVIDENCE_UNBOUND" if not matches else "VALUE_CONFLICT"
             return {"status": "NOT_RUN", "reason": reason, "authorized_same_edition_binding": True,
                     "official_source_cases": self.cases_by_address[address]}
         measurement, case = matches[0]
         result = {"authorized_same_edition_binding": True, "case_id": case, "observation_id": measurement.raw.observation_id,
                   "resource_scope_id": measurement.raw.scope_id, "temporal_decision_id": measurement.validation.temporal_decision_id}
         if measurement.validation.outcome != "VALIDATED":
-            return {**result, "status": "FAIL", "reason": measurement.validation.reason}
+            return {**result, "status": "FAIL", "reason": "VALIDATION_INCOMPLETE",
+                    "validation_detail": measurement.validation.reason}
         if self.selected.get(measurement.raw.observation_id) != measurement:
-            return {**result, "status": "FAIL", "reason": "EXACT_GOVERNED_VALUE_NOT_SELECTED"}
+            return {**result, "status": "FAIL", "reason": "NO_APPROVED_SELECTION"}
         if column not in {"ore_mt", "treo_grade_pct", "contained_treo_kt"}:
             return {**result, "status": "NOT_RUN", "reason": "NO_APPROVED_SELECTION"}
-        return {**result, "status": "PASS", "reason": "EXACT_GOVERNED_OBSERVATION_VALIDATED_AND_SELECTED"}
+        return {**result, "status": "PASS", "reason": "FORMAL_VALUE_SELECTED"}
 
 
 class TableRoleTrials:
@@ -261,7 +262,7 @@ class TableRoleTrials:
     def _document(self, digest, project, extent):
         address = digest, project
         if not self.editions[address]:
-            raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_ELIGIBLE_PROJECT_EDITION_UNBOUND")
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "SOURCE_VERSION_UNBOUND")
         if address not in self.proof_checks or digest not in self.documents:
             body = self.cas.read(digest)
             reader = CheckedSourceBody(self.cas, digest, body)
@@ -270,11 +271,11 @@ class TableRoleTrials:
                                for edition in self.editions[address])
                 self.proof_checks[address] = [item for item in proofs if item["status"] == "ELIGIBLE"]
             if not self.proof_checks[address]:
-                raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_ELIGIBLE_PROJECT_EDITION_UNBOUND")
+                raise DocumentError("EVIDENCE_INSUFFICIENT", "SOURCE_CUTOFF_UNPROVEN")
             if digest not in self.documents:
                 self.documents[digest] = self.cache.pdf(body, digest, last_page=extent)
         if not self.proof_checks[address]:
-            raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_ELIGIBLE_PROJECT_EDITION_UNBOUND")
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "SOURCE_CUTOFF_UNPROVEN")
         return self.documents[digest], self.proof_checks[address]
 
     def _native_table(self, doc, lines, page, row, caption):
@@ -292,22 +293,27 @@ class TableRoleTrials:
         try:
             doc, decisions = self._document(digest, project, extents[digest])
             if not 1 <= page <= len(doc.pages):
-                raise DocumentError("EVIDENCE_INSUFFICIENT", "ORIGINAL_LINE_UNAVAILABLE")
+                raise DocumentError("EVIDENCE_INSUFFICIENT", "LOCATION_UNBOUND")
             lines = doc.pages[page - 1].splitlines()
             result["source_temporal_decision_ids"] = sorted({decision["decision_id"] for decision in decisions})
             if (address := _position(lines, instance)) is None:
-                raise DocumentError("EVIDENCE_INSUFFICIENT", "NATIVE_TABLE_CAPTION_UNBOUND")
+                raise DocumentError("EVIDENCE_INSUFFICIENT", "RESOURCE_STATEMENT_UNBOUND")
             row, caption = address
             result.update(row_line=row, caption_line=caption)
             bound, qualifiers = self._native_table(doc, lines, page, row, caption)
-        except (DocumentError, IntegrityError, OSError) as error:
-            return {**result, "disposition": "BLOCKED", "blocked_reason": str(error)}
+        except DocumentError as error:
+            return {**result, "disposition": "BLOCKED", "blocked_reason": "EVIDENCE_UNBOUND",
+                    "binding_detail": str(error)}
+        except IntegrityError:
+            return {**result, "disposition": "BLOCKED", "blocked_reason": "SOURCE_INTEGRITY_FAILED"}
+        except OSError:
+            return {**result, "disposition": "BLOCKED", "blocked_reason": "SOURCE_UNAVAILABLE"}
         result["qualifiers"] = {key: item["status"] for key, item in qualifiers["roles"].items()}
         variables, _ = _target(cell["column_id"])
         options = [field for field in bound if field.variable in variables and _matches_cell(instance, field)]
         result["reproduced_native_variables"] = sorted({field.variable for field in options})
         if len(options) != 1:
-            return {**result, "disposition": "BLOCKED", "blocked_reason": "NO_DIRECT_VALUE_ROLE_FOR_TARGET_FIELD"}
+            return {**result, "disposition": "BLOCKED", "blocked_reason": "FIELD_BINDING_UNBOUND"}
         original = options[0]
         result["native_numeric_locator"] = original.value.locator
         result["native_unit"] = original.unit
@@ -318,10 +324,11 @@ class TableRoleTrials:
         result["independent_admission"] = admission = self.admission.assess(project, digest, cell["column_id"], original)
         if admission["status"] == "PASS":
             return {**result, "disposition": "PASS", "original_observation_id": admission["observation_id"]}
-        return {**result, "disposition": "BLOCKED", "blocked_reason": admission["reason"]}
+        return {**result, "disposition": admission["status"], "blocked_reason": admission["reason"]}
 
     def _compare_cell(self, model, cell, extents, predictions):
-        summaries = {method: {"suggestions": 0, "passed": False, "native_fields_reproduced": 0, "independently_admitted_or_rejected": False} for method in ("rule", "model")}
+        summaries = {method: {"suggestions": 0, "passed": False, "native_fields_reproduced": 0,
+                              "independently_admitted_or_rejected": False} for method in ("rule", "model")}
         candidates, verified = [], {}
         for item in cell["candidates"]:
             if item["project_id"] != cell["project_id"]:
