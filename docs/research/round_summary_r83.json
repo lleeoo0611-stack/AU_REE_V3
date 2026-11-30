@@ -2,16 +2,29 @@
   "base_commit": "ccfe68b71d551efb71567f05bcc50a086f579a00",
   "candidate_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
   "ci": {
-    "commit": null,
+    "commit": "458d478aeba25b888746d6b88fa48a9d282a1130",
+    "elapsed_seconds": 99.0,
     "jobs": {
-      "Browser interaction and release integrity": "NOT_RUN",
-      "Development governance": "NOT_RUN",
-      "Exact resource integration": "NOT_RUN",
-      "Frozen reference integrity": "NOT_RUN",
-      "Static and unit": "NOT_RUN",
-      "verify": "NOT_RUN"
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success",
+      "verify": "success"
     },
-    "runs": []
+    "prior_attempt": {
+      "commit": "543389a9842c698f454f5e09c8a1fada84231004",
+      "detail": "10 historical annotations lacked their exact archival mapping. Fixed before this verified run.",
+      "governance_run": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46466464391",
+      "outcome": "FAIL"
+    },
+    "runner_seconds": 208.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467616172",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467615857",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467616005",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467615868"
+    ],
+    "scope": "Exact verified PR head before summary-only recording"
   },
   "completion": {
     "current": {
