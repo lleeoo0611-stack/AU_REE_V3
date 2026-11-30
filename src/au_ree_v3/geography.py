@@ -40,6 +40,7 @@ _TENEMENT_DOWNLOAD = re.compile(
 )
 _TENEMENT_ARCHIVE = re.compile(r"/web/(\d{14})id_/(https://.+)")
 _TENEMENT_HOST = "warsydprdstadasc.blob.core.windows.net"
+_TENEMENT_HOLDER_FIELDS = tuple(f"HOLDER{index}" for index in range(1, 10))
 
 _POINT_ROLES = {"mine": "OFFICIAL_MINE_POINT", "deposit": "OFFICIAL_DEPOSIT_POINT",
                 "mineral deposit": "OFFICIAL_DEPOSIT_POINT", "prospect": "PROSPECT"}
@@ -68,11 +69,14 @@ def linked_geography_edition(editions, sha, project, kind):
     return min(matches, key=lambda e: (e["acquired_at"], e["edition_id"]))
 
 
-def _read_layer(payload, titles, expected_crs):
+def _read_layer(payload, titles, expected_crs, *, include_holders=False):
     if not titles or any(not _LICENCE.fullmatch(title) for title in titles):
         raise ValueError("Expected public WA licence identifiers")
     joined = ",".join(f"'{title}'" for title in sorted(titles))
-    query = (f"SELECT TENID,FMT_TENID,TYPE,SURVSTATUS,TENSTATUS,EXTRACT_DA FROM {_LAYER} "
+    fields = "TENID,FMT_TENID,TYPE,SURVSTATUS,TENSTATUS,EXTRACT_DA"
+    if include_holders:
+        fields += "," + ",".join(("HOLDERCNT", *_TENEMENT_HOLDER_FIELDS))
+    query = (f"SELECT {fields} FROM {_LAYER} "
              f"WHERE FMT_TENID IN ({joined})")
     # Give OGR a read-only local view of exactly the bytes the CAS verified.
     with TemporaryDirectory() as directory:
@@ -269,7 +273,7 @@ def _tenement_centroid(locations):
     return points
 
 
-def _tenement_group(binding, manifest, editions, content, cache, timezone, layer):
+def _verified_tenement_group(binding, manifest, editions, content, cache, timezone, layer):
     government = linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
     archive_date = tenement_publication_url(government["final_url"], timezone)
     if archive_date is None or not tenement_publication_url(government["url"]):
@@ -306,6 +310,16 @@ def _tenement_group(binding, manifest, editions, content, cache, timezone, layer
     if decision.status != "ELIGIBLE":
         return None, decision.reason, rows
     ordered = sorted(rows, key=lambda row: row["licence"])
+    return (government, ordered, version_date, version_id, publisher_proof, decision), None, rows
+
+
+def _tenement_group(binding, manifest, editions, content, cache, timezone, layer):
+    verified, reason, rows = _verified_tenement_group(binding, manifest, editions, content, cache, timezone, layer)
+    if verified is None:
+        return None, reason, rows
+    government, ordered, version_date, version_id, publisher_proof, decision = verified
+    native, dictionary = layer
+    source = government["sha256"]
     points = _tenement_centroid(ordered)
     selected = {"dataset": TENEMENT_DATASET, "native_name": binding["project_marker"],
                 "native_id": ", ".join(row["licence"] for row in ordered), "native_crs": native[0],
@@ -321,6 +335,62 @@ def _tenement_group(binding, manifest, editions, content, cache, timezone, layer
                                                          "precision", "project_link")}
                               for row in ordered]}
     return selected, TENEMENT_POINT_ROLE, rows
+
+
+def _native_registered_holders(verified, layer):
+    government, rows, version_date, version_id, publisher_proof, decision = verified
+    (_, features), dictionary = layer
+    for row in rows:
+        properties = features[row["licence"]][0]["properties"]
+        names = [(field, properties[field].strip()) for field in _TENEMENT_HOLDER_FIELDS
+                 if isinstance(properties.get(field), str) and properties[field].strip()]
+        if not names or properties.get("HOLDERCNT") != len(names) or properties["TENSTATUS"] != "LIVE":
+            continue
+        for field, name in names:
+            yield {"legal_name": name, "native_holder_text": name, "tenement_id": row["licence"],
+                   "interest_pct": None, "status": "VERIFIED", "record_type": "GOVERNMENT_REGISTERED_TITLE_FIELD",
+                   "registered_government_holder": True, "title_status": properties["TENSTATUS"],
+                   "evidence": {"kind": TENEMENT_DATASET, "effective_on": version_date, "edition_id": version_id,
+                                "source_sha256": government["sha256"], "source_url": government["url"],
+                                "source_capture_sha256": government["receipt_sha256"], "locator": row["locator"],
+                                "field": field, "quote": name, "version_witness": dictionary,
+                                "project_link": row["project_link"], "publisher_evidence_id": publisher_proof.evidence_id},
+                   "temporal_decision": json.loads(canonical_json(decision.to_dict()))}
+
+
+def review_registered_tenement_holders(spec, manifest, content):
+    """Reopen WA title-holder fields using the existing Project, edition and D4 verification."""
+    timezone, cache = ZoneInfo(manifest["timezone"]), DocumentCache()
+    if (spec["schema"], spec["cutoff"], spec["timezone"]) != (SCHEMA, manifest["cutoff"], manifest["timezone"]):
+        raise IntegrityError("Title-holder bindings do not use the same exact study")
+    editions, grouped = defaultdict(list), defaultdict(list)
+    for edition in manifest["editions"]:
+        editions[edition["sha256"]].append(edition)
+    for binding in spec["bindings"]:
+        grouped[binding["layer_sha256"]].append(binding)
+    reports = {}
+    for digest, bindings in sorted(grouped.items()):
+        reports.update(_registered_layer_holders(digest, bindings, spec, manifest, editions, content, cache, timezone))
+    return reports
+
+
+def _registered_layer_holders(digest, bindings, spec, manifest, editions, content, cache, timezone):
+    try:
+        payload = content.read(digest)
+        titles = {title for binding in bindings for title in binding["licences"]}
+        layer = _read_layer(payload, titles, spec["layers"][digest], include_holders=True)
+        native = layer, _tenement_version_dictionary(payload, cache)
+    except (OSError, BadZipFile, DocumentError, IntegrityError, KeyError, ValueError, subprocess.SubprocessError):
+        return {binding["project_id"]: ([], "GOVERNMENT_TITLE_HOLDER_EDITION_UNAVAILABLE") for binding in bindings}
+    result = {}
+    for binding in bindings:
+        try:
+            verified, reason, _ = _verified_tenement_group(binding, manifest, editions, content, cache, timezone, native)
+            rows = list(_native_registered_holders(verified, native)) if verified else []
+        except (OSError, DocumentError, IntegrityError, KeyError, ValueError, subprocess.SubprocessError):
+            rows, reason = [], "PROJECT_TENEMENT_HOLDER_VERIFICATION_FAILED"
+        result[binding["project_id"]] = (rows, "GOVERNMENT_HOLDER_FIELD_AT_DATASET_EDITION" if rows else reason)
+    return result
 
 
 def review_tenement_representatives(spec, manifest, editions, content, registry, site_projects, release_id):

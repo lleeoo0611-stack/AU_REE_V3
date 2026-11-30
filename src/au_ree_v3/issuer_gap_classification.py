@@ -299,3 +299,55 @@ def classify_issuer_gaps(issuer_pack: Path, applicability_receipt: Path, release
     (out / "issuer_gap_classification_v1.csv").write_bytes(data)
     (out / "issuer_gap_classification_receipt_v1.json").write_text(canonical_json(receipt) + "\n", encoding="utf-8")
     return receipt
+
+
+def _purpose_gap_class(baseline, holder):
+    """Use a closed category only where the retained sources establish its predicate."""
+    listing = holder["issuer"]["listing_status"]
+    lifecycle = baseline["lifecycle_status"]
+    primary = baseline["primary_gap"]
+    if lifecycle in {"SOLD", "MERGED", "CEASED"} and json.loads(baseline["lifecycle_evidence"]):
+        return "F", "VERIFIED_PROJECT_LIFECYCLE", "VERIFY_SUCCESSOR_OR_TERMINAL_PROJECT_STATUS"
+    if listing in {"UNLISTED_PRIVATE", "UNLISTED_GOVERNMENT"}:
+        return "A", "VERIFIED_NON_LISTED_PROJECT_ENTITY", "REVIEW_RELEVANT_PUBLIC_NON_EXCHANGE_DISCLOSURES"
+    if primary == "SOURCE_ACCESS_RESTRICTED":
+        return "D", primary, "CHECK_ALTERNATE_PUBLIC_OR_ARCHIVED_ROUTE"
+    if baseline["scope_gap"] == "DIFFERENT_PROJECT_SCOPE_ATTESTED":
+        return "E", "DIFFERENT_PROJECT_SCOPE_ATTESTED", "REVIEW_EXACT_PROJECT_OR_TENEMENT_SOURCES"
+    if baseline["index_coverage"] == "COMPLETE_WINDOW_ALL_RELEVANT_ORIGINALS_VERIFIED":
+        return "B", "COMPLETE_INDEX_NO_SCOPED_MENTION", "REVIEW_EVIDENCE_BASIS_FOR_ANY_ABSENCE_CLAIM"
+    if baseline["index_coverage"] in {"NO_INDEX_RECORD", "COVERAGE_NOT_ATTESTED_FOR_ABSENCE"}:
+        return "C", baseline["index_coverage"], "CLOSE_NATIVE_ISSUER_INDEX_COVERAGE"
+    return "UNCLASSIFIED", "INSUFFICIENT_EVIDENCE_FOR_A_TO_F", baseline["next_evidence_action"]
+
+
+def reclassify_issuer_gaps(archived_csv, holders_receipt, out, *, expected_sha256, expected_count):
+    """Reclassify the fixed missing-source cohort by verified holder/issuer coverage and scope."""
+    payload = archived_csv.read_bytes()
+    if sha256(payload).hexdigest() != expected_sha256:
+        raise IntegrityError("Issuer gap reclassification requires the fixed previous CSV SHA-256")
+    baselines = list(csv.DictReader(StringIO(payload.decode("utf-8"), newline="")))
+    holders = _project_rows(holders_receipt["rows"])
+    source_keys = {row["project_id"] for row in baselines}
+    if len(source_keys) != len(baselines) or len(baselines) != expected_count or not source_keys <= holders.keys():
+        raise IntegrityError("Issuer gap reclassification differs from the fixed missing-source Project cohort")
+    rows = []
+    for baseline in baselines:
+        holder = holders[baseline["project_id"]]
+        category, reason, action = _purpose_gap_class(baseline, holder)
+        rows.append({
+            "project_id": baseline["project_id"], "project_name": baseline["project_name"],
+            "primary_class": category, "reason": reason, "next_action": action,
+            "governed_listing_status": holder["issuer"]["listing_status"], "issuer": holder["issuer"],
+            "r79_primary_gap": baseline["primary_gap"], "r79_index_coverage": baseline["index_coverage"],
+            "r79_index_evidence": json.loads(baseline["index_evidence"]),
+            "r79_scope_gap": baseline["scope_gap"], "r79_lifecycle_status": baseline["lifecycle_status"],
+            "r79_evidence_summary": json.loads(baseline["evidence_summary"]),
+        })
+    data = _csv_bytes(rows)
+    out.write_bytes(data)
+    observed = Counter(row["primary_class"] for row in rows)
+    return {"schema": "issuer-gap-classification-v2", "projects": len(rows), "prior_csv_sha256": expected_sha256,
+            "holder_bindings_sha256": holders_receipt["bindings_sha256"], "output_sha256": sha256(data).hexdigest(),
+            "class_counts": {key: observed.get(key, 0) for key in (*"ABCDEF", "UNCLASSIFIED")},
+            "retained_prior_primary_gap_counts": dict(Counter(row["r79_primary_gap"] for row in rows))}
