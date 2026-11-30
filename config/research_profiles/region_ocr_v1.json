@@ -1,0 +1,11 @@
+{
+  "schema": "region-ocr-policy-v1",
+  "engine": "tesseract 5.5.0",
+  "renderer": "PyMuPDF 1.26.6 / MuPDF 1.26.11",
+  "language": "eng",
+  "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "dpi": 200,
+  "allowed_dpi": [200, 400, 600],
+  "page_segmentation_mode": 6,
+  "minimum_word_confidence": "80"
+}

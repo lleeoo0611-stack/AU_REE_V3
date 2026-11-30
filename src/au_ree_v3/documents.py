@@ -291,6 +291,11 @@ def _verified_content(content: bytes, source_sha256: str) -> None:
         raise DocumentError("SCIENTIFIC_CONFLICT", "WRONG_SHA", observed_sha256=observed)
 
 
+def verify_document_sha(content: bytes, source_sha256: str) -> None:
+    """Use the common original-byte check before rendering independent views."""
+    _verified_content(content, source_sha256)
+
+
 def _decoded(content: bytes) -> str:
     try:
         return content.decode("utf-8-sig")
@@ -311,9 +316,19 @@ def _ocr_text(content: bytes, page: int, config: OCRConfig) -> str:
         ["pdftoppm", "-f", str(page), "-l", str(page), "-r", str(config.dpi), "-singlefile", "-png", "-"],
         input=content, capture_output=True, check=True, timeout=30,
     ).stdout
+    return run_tesseract(image, config)
+
+
+def ocr_engine_version() -> str:
+    """Read the Tesseract runtime identifier used by both OCR views."""
+    return _version("tesseract", "--version")
+
+
+def run_tesseract(image: bytes, config: OCRConfig, *, tsv: bool = False) -> str:
+    """Recognize one raster through the configured language model."""
     result = subprocess.run(
         ["tesseract", "stdin", "stdout", "--tessdata-dir", str(config.model_path.parent),
-         "-l", config.model_path.stem, "--psm", str(config.page_segmentation_mode)],
+         "-l", config.model_path.stem, "--psm", str(config.page_segmentation_mode), *(("tsv",) if tsv else ())],
         input=image, capture_output=True, check=True, timeout=60,
     )
     return result.stdout.decode("utf-8")
@@ -399,7 +414,7 @@ class DocumentCache:
         try:
             model_sha = hashlib.sha256(config.model_path.read_bytes()).hexdigest()
             if self._ocr_tools is None:
-                self._ocr_tools = (_version("tesseract", "--version"), _version("pdftoppm", "-v"))
+                self._ocr_tools = (ocr_engine_version(), _version("pdftoppm", "-v"))
         except (OSError, subprocess.SubprocessError):
             return tuple(OCRPage(page, "BLOCKED", reason="OCR_RUNTIME_OR_MODEL_UNAVAILABLE")
                          for page in unreadable)
