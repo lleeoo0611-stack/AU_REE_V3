@@ -1,5 +1,6 @@
 """Audit coded output contracts without treating prose or source labels as codes."""
 
+import csv
 import gzip
 from io import BytesIO
 import json
@@ -68,6 +69,25 @@ def secondary():
                 "DATE_CHECK", "LEGAL_HOLDER_UNATTESTED", "NO_ELIGIBLE_HOLDER", "PUBLICATION_DATE_MISSING",
             })
             self.assertEqual(uses["LEGAL_HOLDER_UNATTESTED"], "receipts.tar.gz!nested/output.csv.gz:2:reason")
+
+    def test_census_delta_scans_a_formal_formula_purpose_without_changing_its_native_value(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            receipt = root / "delta.csv"
+            value = "CENSUS_COMPOSITION_DERIVATION"
+            cell = {"value_state": "PRESENT", "value_origin": "FORMAL_DERIVED",
+                    "evidence_state": "FORMAL_DERIVED", "reason": value, "formula_id": "verified-formula",
+                    "formula_sha256": "f" * 64, "input_observation_ids": json.dumps(["a" * 64, "b" * 64]),
+                    "temporal_status": "ELIGIBLE"}
+            with receipt.open("w", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(("after_reason", "after_state", "after_cell", "blocking_reason"))
+                writer.writerow((value, "PRESENT", json.dumps(cell), ""))
+                writer.writerow((value, "UNKNOWN", json.dumps(cell), ""))
+            uses = UseRegistry()
+            scan_receipts(root, uses, (receipt,))
+            self.assertEqual(uses.locations["FORMAL_VALUE_DERIVED"], {"delta.csv:2:after_reason"})
+            self.assertEqual(uses.locations[value], {"delta.csv:3:after_reason"})
 
     def test_index_matches_canonical_bilingual_catalog(self):
         root = Path(__file__).resolve().parents[1]
