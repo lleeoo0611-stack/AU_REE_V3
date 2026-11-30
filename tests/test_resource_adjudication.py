@@ -9,6 +9,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from au_ree_v3.comparability import TOTAL_REO_15
+from au_ree_v3.census_science import census_science_views
+from au_ree_v3.contracts import ResearchRelease
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.fresh_observations import extract_sources
 from au_ree_v3.resource_adjudication import (
@@ -17,6 +19,7 @@ from au_ree_v3.resource_adjudication import (
 from au_ree_v3.resource_measurements import ResourceCell, ResourceStatement
 from au_ree_v3.resource_policy import RESOURCE_POLICY_V4_SHA256
 from au_ree_v3.resource_selection import _preferred_native_report
+from au_ree_v3.store import Store
 
 REPORT_SHA = "a" * 64
 ORIGINAL_SHA = "b" * 64
@@ -119,7 +122,8 @@ class ResourceAdjudicationTests(unittest.TestCase):
         if not manifest or not assets:
             self.skipTest("Exact governed Splinter Rock CAS and manifest are required")
         versioned = json.loads(Path("config/research_profiles/resource_bindings_v11.json").read_bytes())
-        case_ids = {"splinter-rock-reported-base-cutoff-resource", "jupiter-september-2026-direct-resource"}
+        case_ids = {"splinter-rock-reported-base-cutoff-resource", "jupiter-september-2026-direct-resource",
+                    "redlings-maiden-cited-cutoff-resource"}
         versioned["bindings"] = [item for item in versioned["bindings"] if item["case_id"] in case_ids]
         with TemporaryDirectory() as folder:
             path = Path(folder)
@@ -127,6 +131,13 @@ class ResourceAdjudicationTests(unittest.TestCase):
             selected.write_text(json.dumps(versioned))
             result = extract_sources(selected, Path(manifest), Path(assets), path / "store.sqlite", path / "audit",
                                      code_commit="a" * 40, resource_policy_sha256=RESOURCE_POLICY_V4_SHA256)
+            with Store(path / "store.sqlite", trusted_temporal_evidence_ids=result["trusted_temporal_evidence_ids"]) as store:
+                release = store.get(ResearchRelease, result["release_id"])
+                presence = census_science_views(store, release, ("有TREO資源估計",))["verified_resource_presence"]
+        redlings = presence["AU-12cc237ae66c7a6508ca"]
+        self.assertEqual(redlings["value"], "是")
+        self.assertIsNone(redlings["statement"]["effective_date"])
+        self.assertEqual(redlings["statement"]["effective_date_upper_bound"], "2025-01-22")
         decisions = {item["case_id"]: item for item in result["census_resource_admission"]}
         admission = decisions["splinter-rock-reported-base-cutoff-resource"]
         self.assertNotEqual(admission["verdict"], "SELECTED")
