@@ -21,7 +21,7 @@ from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
 from .comparability import TOTAL_REO_15
 from .contracts import canonical_json
-from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, tenement_publication_url
+from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, government_title_publication_query, tenement_publication_url
 from .official_geography import GOVERNMENT_COORDINATE_ORIGINS, GOVERNMENT_POINT_ORIGIN
 from .fresh_decision import (
     R1_COMPARISON_VERSIONS, RESOURCE_METHOD_COMPARISONS, criterion_exclusion_flags, load_policy,
@@ -192,6 +192,8 @@ def _government_point_query(parsed, query):
 
 def _public_query(parsed):
     query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
+    if (title_query := government_title_publication_query(parsed, query)) is not None:
+        return title_query
     if tenement_publication_url(parsed.geturl()):
         return True
     snapshot = _GOVERNMENT_SNAPSHOT_QUERIES.get((parsed.hostname, parsed.path))
@@ -200,9 +202,7 @@ def _public_query(parsed):
                 and len(query) == len(snapshot) and dict(query) == snapshot)
     if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
         return _government_point_query(parsed, query) is not None
-    if is_index_url(parsed.geturl()):
-        return True
-    return all(_safe_text(value) and (key in _URL_QUERY_KEYS
+    return is_index_url(parsed.geturl()) or all(_safe_text(value) and (key in _URL_QUERY_KEYS
                or (parsed.hostname, key, value) in _PUBLIC_SOURCE_QUERY_EXCEPTIONS) for key, value in query)
 
 

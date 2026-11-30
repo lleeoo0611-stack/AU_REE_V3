@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 from au_ree_v3.census_display import DisplayFact, display_csv, display_document, load_display_columns
 from au_ree_v3.contracts import canonical_json
@@ -401,6 +402,36 @@ class WebPublicationTests(unittest.TestCase):
         ):
             with self.subTest(url=url):
                 self.assertFalse(_public_url(url))
+
+    def test_registered_title_links_keep_only_the_read_only_native_queries(self):
+        wa = "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query"
+        wa_query = {
+            "where": "fmt_tenid IN ('E 15/1495','M 20/543')",
+            "outFields": "fmt_tenid,tenid,tenstatus,holdercnt,holder1,holder2,holder3,holder4,holder5,holder6,holder7,holder8,holder9,"
+                         "grantdate,startdate,enddate,extract_da",
+            "returnGeometry": "false", "f": "json",
+        }
+        nsw = "https://public-gs.geoscience.nsw.gov.au/geoserver/ows"
+        nsw_query = {
+            "service": "WFS", "version": "2.0.0", "request": "GetFeature",
+            "typeNames": "mining-and-exploration:titles_title_granted", "outputFormat": "application/json", "count": "20",
+            "propertyName": "title,holder,grant_date,expiry_date,last_renewed,title_code,title_no",
+            "CQL_FILTER": "title_no IN ('1724','5548')",
+        }
+        for endpoint, fields in ((wa, wa_query), (nsw, nsw_query)):
+            with self.subTest(endpoint=endpoint):
+                url = f"{endpoint}?{urlencode(fields)}"
+                self.assertEqual(_evidence({"source_url": url})["source_url"], url)
+                for bad in (endpoint, endpoint + "?id=123", url + "#preview", url + "&token=hidden", url + "&VERSION=2.0.0",
+                            url.replace("https://", "https://example:secret@"), url.replace("https://", "http://")):
+                    self.assertFalse(_public_url(bad), bad)
+        for endpoint, fields in (
+            (wa, {**wa_query, "where": "fmt_tenid IN ('E 15/1495') OR 1=1"}),
+            (wa, {**wa_query, "returnGeometry": "true"}),
+            (nsw, {**nsw_query, "CQL_FILTER": "title_no IN ('AB123')"}),
+            (nsw, {**nsw_query, "typeNames": "mining-and-exploration:other"}),
+        ):
+            self.assertFalse(_public_url(f"{endpoint}?{urlencode(fields)}"))
 
     def test_reference_counts_do_not_inflate_metadata_or_formal_science(self):
         project = "AU-" + "a" * 20
