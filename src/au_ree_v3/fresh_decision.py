@@ -16,7 +16,7 @@ from .contracts import ContractViolation, ResearchRelease, canonical_json
 from .decision import LEAVE_OUT_VERSION, POINT_METHOD_VERSION, leave_one_out, rank_panel
 from .registry import load_profile, load_registry
 from .research_inputs import ResearchInputReader, checked_research_inputs
-from .resource_policy import RELEASE_PIN as R1_POLICY_RELEASE_PIN
+from .resource_policy import EFFECTIVE_DATE_BY_PUBLICATION, RELEASE_PIN as R1_POLICY_RELEASE_PIN
 
 POLICY_FILENAME = "fresh_decision_policy_v1.json"
 POLICY_SHA256 = "b8dd516b6f6a765f3a656630d91315061ff0a27bf2c57bef41c92a2dc80abf19"
@@ -179,11 +179,12 @@ def _panels(rows, policy):
     return inputs, results
 
 
-def r1_research_flags(context):
-    """Validate the exact flag vocabulary carried by governed R1 context."""
+def r1_research_flags(context, *, allow_census_publication_bound=False):
+    """Validate method flags for governed R1 or the Census evidence display."""
     flags = context.get("research_flags", ())
+    allowed = R1_RESEARCH_FLAGS | {EFFECTIVE_DATE_BY_PUBLICATION} if allow_census_publication_bound else R1_RESEARCH_FLAGS
     if (not isinstance(flags, (list, tuple)) or any(
-            not isinstance(flag, str) or flag not in R1_RESEARCH_FLAGS for flag in flags)
+            not isinstance(flag, str) or flag not in allowed for flag in flags)
             or len(flags) != len(set(flags))):
         raise ValueError("R1 research flags must contain distinct reviewed identifiers")
     return tuple(flags)

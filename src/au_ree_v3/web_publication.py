@@ -486,7 +486,7 @@ def _published_reaffirmed_estimate(proof, source):
 
 def _method_context(metadata, source):
     try:
-        flags = r1_research_flags(metadata)
+        flags = r1_research_flags(metadata, allow_census_publication_bound=True)
         witness = _estimate_date_witness(metadata, source, flags)
     except WebPublicationError:
         raise
@@ -544,9 +544,9 @@ def _public_metadata(metadata, source, *, verify_projection=False, resource_pres
         selected.update(_method_context(metadata, source))
     elif resource_presence:
         statement = metadata if verify_projection else metadata.get("statement", {})
-        witness = _estimate_date_witness(statement, source, r1_research_flags(statement))
+        witness = _estimate_date_witness(statement, source, r1_research_flags(statement, allow_census_publication_bound=True))
         if witness:
-            selected.update(witness, research_flags=[flag for flag in r1_research_flags(statement) if flag in {EFFECTIVE_DATE_BY_PUBLICATION, ESTIMATE_DATE_UPPER_BOUND}])
+            selected.update(witness, research_flags=[flag for flag in r1_research_flags(statement, allow_census_publication_bound=True) if flag in {EFFECTIVE_DATE_BY_PUBLICATION, ESTIMATE_DATE_UPPER_BOUND}])
     if metadata.get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16" and metadata.get("anchor"):
         selected.update({
             "applicability_route": metadata["route"], "applicability_quote": metadata["anchor"]["quote"],
