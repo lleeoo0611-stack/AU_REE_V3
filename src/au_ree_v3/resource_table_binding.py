@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, replace
+from dataclasses import replace
 import re
 import unicodedata
 
 from .documents import DocumentError, PDFDocument
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER
+from .resource_table_layout import CellBinding, Column, Span
+from .resource_table_layout import DETECTION_RULE as DETECTION_RULE, RULE as RULE
 
-RULE = "native-resource-table-layout-v1"
-DETECTION_RULE = "native-resource-table-detection-v5"
 _CAPTION = re.compile(r"^\s*(?:table|figure)\s+[A-Z]?\d+(?:[.-]\d+)*\b", re.I)
 _RESOURCE = re.compile(r"\bmineral\s+resources?\b", re.I)
 _REVIEWED_RESOURCE_HEADING = re.compile(r"\s*mineral resource estimate\s*", re.I)
@@ -100,66 +100,6 @@ _PHYSICAL_HOLDS = (
     (re.compile(r"\b(?:density|volume|P2O5|Nb2O5|ZrO2|U3O8|ThO2|Sc2O3|Ta2O5|ThU|BD)\b", re.I),
      "OTHER_ANALYTE_OR_PHYSICAL_QUANTITY"),
 )
-
-
-@dataclass(frozen=True, slots=True)
-class Span:
-    physical_page: int
-    line: int
-    start_column: int
-    end_column: int
-    text: str
-
-    @property
-    def locator(self) -> str:
-        return f"PDF page {self.physical_page}, line {self.line}, columns {self.start_column}-{self.end_column}"
-
-    def to_dict(self) -> dict:
-        return {**asdict(self), "locator": self.locator}
-
-
-@dataclass(frozen=True, slots=True)
-class Column:
-    variable: str
-    unit: str
-    header: Span
-    unit_label: Span | None
-    chemical_basis: str | None
-    parent_header: Span | None = None
-    header_tiers: tuple[Span, ...] = ()
-    shared_unit: bool = False
-
-
-@dataclass(frozen=True, slots=True)
-class CellBinding:
-    variable: str | None
-    unit: str | None
-    chemical_basis: str | None
-    value: Span
-    caption: tuple[Span, ...]
-    header: Span | None
-    unit_label: Span | None
-    reason: str
-    raw_rounding_interval: tuple[str, str] | None = None
-    parent_header: Span | None = None
-    header_tiers: tuple[Span, ...] = ()
-    layout_method: str | None = None
-    alignment_offsets: tuple[int, ...] = ()
-    footnote_marker: Span | None = None
-
-    def to_dict(self) -> dict:
-        return {
-            "rule": RULE, "variable": self.variable, "native_unit": self.unit, "chemical_basis": self.chemical_basis,
-            "value_anchor": self.value.to_dict(), "caption_anchors": [anchor.to_dict() for anchor in self.caption],
-            "header_anchor": self.header.to_dict() if self.header else None,
-            "unit_anchor": self.unit_label.to_dict() if self.unit_label else None,
-            "reason": self.reason, "raw_rounding_interval": self.raw_rounding_interval,
-            **({"parent_header_anchor": self.parent_header.to_dict()} if self.parent_header else {}),
-            **({"detection_rule": DETECTION_RULE, "layout_method": self.layout_method,
-                "header_tier_anchors": [span.to_dict() for span in self.header_tiers],
-                "source_alignment_offsets": self.alignment_offsets} if self.layout_method else {}),
-            **({"footnote_marker_anchor": self.footnote_marker.to_dict()} if self.footnote_marker else {}),
-        }
 
 
 def is_numbered_table_caption(text: str) -> bool:
