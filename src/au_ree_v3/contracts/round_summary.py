@@ -17,7 +17,8 @@ _GOVERNANCE_R34 = "docs/development/au_ree_development_governance_v3.4.txt"
 GOVERNANCE_ADOPTION_SUMMARIES = {_GOVERNANCE_R33: R83_SUMMARY, _GOVERNANCE_R34: R84A_SUMMARY}
 _PHASES = frozenset({"fetch", "parse", "development", "quick", "full", "reporting"})
 _DIAGNOSTIC_PHASES = frozenset({"parse", "comparison", "reporting"})
-_PHASE_FIELDS = {"84b": _DIAGNOSTIC_PHASES}
+_MODEL_EXPERIMENT_PHASES = _PHASES | {"training", "evaluation"}
+_PHASE_FIELDS = {"84b": _DIAGNOSTIC_PHASES, "86": _MODEL_EXPERIMENT_PHASES}
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 _DIGEST = re.compile(r"[0-9a-f]{64}")
 _DECISION_ID = re.compile(r"(?:[A-H]-)?[1-9][0-9]*")
@@ -91,7 +92,7 @@ def _nonnegative_number(value):
 def _phase_timing(timing, required):
     if not isinstance(timing, dict):
         return False
-    allowed = (required,) if required is not None else (_PHASES, _DIAGNOSTIC_PHASES)
+    allowed = (required,) if required is not None else (_PHASES, _DIAGNOSTIC_PHASES, _MODEL_EXPERIMENT_PHASES)
     return timing.keys() in allowed and all(_nonnegative_number(seconds) for seconds in timing.values())
 
 

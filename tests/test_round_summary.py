@@ -112,6 +112,17 @@ class GovernedPhaseTimingTests(unittest.TestCase):
         candidate[summary_path] = json.dumps(self.timed_summary()).encode()
         self.assertIn("phase_timing", round_summary_violations(base, candidate)[summary_path][0])
 
+    def test_extraction_experiment_requires_measured_training_and_evaluation_phases(self):
+        base = self.governed_base()
+        path = "docs/research/round_summary_r86.json"
+        summary = self.timed_summary()
+        candidate = {**base, path: json.dumps(summary).encode()}
+        self.assertIn("phase_timing", round_summary_violations(base, candidate)[path][0])
+        summary["phase_timing"].update(training=17.4, evaluation=5.3)
+        candidate[path] = json.dumps(summary).encode()
+        self.assertEqual(validate_round_summary(summary), [])
+        self.assertEqual(round_summary_violations(base, candidate), {})
+
     def test_phase_timing_rejects_missing_negative_boolean_and_nonfinite_values(self):
         for bad_value in (None, -0.1, True, float("inf"), float("nan")):
             with self.subTest(value=bad_value):
