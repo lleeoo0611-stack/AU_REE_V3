@@ -824,6 +824,60 @@ def _document_time(edition, proofs, cutoff):
     ).to_dict()
 
 
+
+def _has_rolling_manifest_ancestor(expanded, fixed, fixed_sha, store):
+    identity = ("schema", "profile_id", "timezone")
+    pending = [expanded]
+    visited = set()
+    while pending:
+        child = pending.pop()
+        for reference in child.get("input_manifests", ()):
+            digest = reference["sha256"]
+            if digest == fixed_sha:
+                parent = fixed
+            else:
+                try:
+                    parent = json.loads(store.read(digest))
+                except FileNotFoundError:
+                    continue
+            if any(parent[key] != child[key] for key in identity):
+                continue
+            if parent["cutoff"] > child["cutoff"]:
+                continue
+            if parent["cutoff"] != child["cutoff"] and child.get("prior_cutoff") != parent["cutoff"]:
+                continue
+            if digest == fixed_sha:
+                return True
+            if digest not in visited:
+                visited.add(digest)
+                pending.append(parent)
+    return False
+
+
+def require_rolling_source_expansion(fixed, expanded, fixed_sha, *, store: ContentStore):
+    """Verify a dated source superset against the immutable manifest ancestry."""
+    identity = ("schema", "profile_id", "timezone")
+    if (fixed["schema"] != SCHEMA or any(fixed[key] != expanded[key] for key in identity)
+            or date.fromisoformat(fixed["cutoff"]) >= date.fromisoformat(expanded["cutoff"])):
+        raise ValueError("Rolling source expansion requires a later cutoff in the same research profile")
+    if _manifest_project_ids(fixed) != _manifest_project_ids(expanded):
+        raise ValueError("Rolling expansion changes the project cohort")
+    if not _has_rolling_manifest_ancestor(expanded, fixed, fixed_sha, store):
+        raise ValueError("Rolling expansion lacks the exact prior manifest ancestry")
+    original, combined = _capture_map(fixed), _capture_map(expanded)
+    if not original.keys() < combined.keys():
+        raise ValueError("Rolling expansion must preserve all captures and add new captures")
+    zone = ZoneInfo(fixed["timezone"])
+    for capture, old in original.items():
+        current = combined[capture]
+        if {**old, "temporal_decision": current["temporal_decision"]} != current:
+            raise ValueError("Rolling expansion changes a fixed source edition")
+        proofs = validate_edition_proofs(store, old, zone)
+        if (_document_time(old, proofs, fixed["cutoff"]) != old["temporal_decision"]
+                or _document_time(current, proofs, expanded["cutoff"]) != current["temporal_decision"]):
+            raise ValueError("Rolling source expansion changes a temporal decision without evidence")
+    return len(original), len(combined)
+
 def combine_acquisition(
     profile_path: Path, manifests: list[Path], out: Path, *, store: Path, replica: Path | None = None, prior_cutoff: str | None = None,
 ) -> dict:

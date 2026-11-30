@@ -6,11 +6,14 @@ import json
 import os
 from pathlib import Path
 import shutil
+from tempfile import TemporaryDirectory
 import unittest
 
 from au_ree_v3.documents import DocumentCache
 from au_ree_v3.resource_extraction import native_resource_table
-from au_ree_v3.sources import SCHEMA, require_source_expansion
+from au_ree_v3.sources import (
+    ContentStore, SCHEMA, _document_time, require_rolling_source_expansion, require_source_expansion,
+)
 
 
 class ExpandedSourceScopeTests(unittest.TestCase):
@@ -31,6 +34,47 @@ class ExpandedSourceScopeTests(unittest.TestCase):
             require_source_expansion(fixed, changed, "verified-fixed-manifest")
         with self.assertRaisesRegex(ValueError, "does not identify the fixed input"):
             require_source_expansion(fixed, expanded, "another-manifest")
+
+
+    def test_forward_cutoff_requires_checksum_ancestry_and_identical_editions(self):
+        earlier, later = "2026-11-28", "2026-11-30"
+        edition = {
+            "receipt_sha256": "a" * 64, "sha256": "1" * 64,
+            "acquired_at": "2026-11-28T12:00:00+08:00", "reacquired_at": None, "temporal_evidence": [],
+        }
+        edition["temporal_decision"] = _document_time(edition, (), earlier)
+        fixed = {
+            "schema": SCHEMA, "profile_id": "fixed", "cutoff": earlier, "timezone": "Asia/Taipei",
+            "projects": [{"project_id": "P"}], "editions": [edition],
+        }
+        fixed_sha = sha256(json.dumps(fixed).encode()).hexdigest()
+        rolled_edition = {**edition, "temporal_decision": _document_time(edition, (), later)}
+        with TemporaryDirectory() as tmp:
+            store = ContentStore(Path(tmp))
+            rolled = {**fixed, "cutoff": later, "prior_cutoff": earlier,
+                      "input_manifests": [{"sha256": fixed_sha}], "editions": [rolled_edition]}
+            rolled_sha = store.put(json.dumps(rolled).encode())
+            current = {**rolled, "input_manifests": [{"sha256": rolled_sha}],
+                       "editions": [rolled_edition, {"receipt_sha256": "b" * 64, "sha256": "2" * 64}]}
+            assess = require_rolling_source_expansion
+            self.assertEqual(assess(fixed, current, fixed_sha, store=store), (1, 2))
+            detached = {**current, "input_manifests": [{"sha256": "3" * 64}]}
+            with self.assertRaisesRegex(ValueError, "lacks the exact prior manifest ancestry"):
+                assess(fixed, detached, fixed_sha, store=store)
+            no_transition = {**rolled, "prior_cutoff": None}
+            no_transition_sha = store.put(json.dumps(no_transition).encode())
+            with self.assertRaisesRegex(ValueError, "lacks the exact prior manifest ancestry"):
+                assess(fixed, {**current, "input_manifests": [{"sha256": no_transition_sha}]}, fixed_sha, store=store)
+            changed = deepcopy(current)
+            changed["editions"][0]["sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "changes a fixed source edition"):
+                assess(fixed, changed, fixed_sha, store=store)
+            changed = deepcopy(current)
+            changed["editions"][0]["temporal_decision"] = edition["temporal_decision"]
+            with self.assertRaisesRegex(ValueError, "changes a temporal decision without evidence"):
+                assess(fixed, changed, fixed_sha, store=store)
+            with self.assertRaisesRegex(ValueError, "requires a later cutoff"):
+                assess(fixed, {**current, "cutoff": earlier}, fixed_sha, store=store)
 
 
 @unittest.skipUnless(os.environ.get("AU_REE_SCOPED_RESOURCE_ASSETS") and shutil.which("pdftotext"),
