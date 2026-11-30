@@ -338,7 +338,24 @@ function sensitivityRows(panel, names) {
   return rows;
 }
 
-export function renderDecision(detail, panel, names, t) {
+function decisionAnnex(annex, panel, t) {
+  const panelPrefix = `/panels/${panel.id}/`;
+  const entries = annex.rows.filter(row => row.metric.startsWith(panelPrefix) || !row.metric.startsWith("/panels/"));
+  const columns = annex.columns.map(column => {
+    const label = t(`r1_${column.id}`);
+    return label === `r1_${column.id}` ? column.excludes.join(" + ") || column.id : label;
+  });
+  const rows = entries.map(row => [
+    row.metric.startsWith(panelPrefix) ? row.metric.slice(panelPrefix.length) : row.metric.slice(1),
+    ...row.values.map(value => value ?? "—"),
+  ]);
+  const details = node("details");
+  details.id = "r1-annex";
+  details.append(node("summary", t("r1Annex")), makeTable([t("r1Metric"), ...columns], rows));
+  return details;
+}
+
+export function renderDecision(detail, panel, names, t, annex) {
   detail.replaceChildren();
   if (!panel) return;
   detail.append(node("h3", `${t("cohort")} ${panel.eligible_count} · ${t("minimum")} ${panel.minimum_cohort}`));
@@ -359,5 +376,6 @@ export function renderDecision(detail, panel, names, t) {
       ["scenario", "removed", "project", "rank", "rankChange"].map(t), sensitive,
     ) : node("p", t("noSensitivity")));
   }
+  if (annex) detail.append(decisionAnnex(annex, panel, t));
   detail.append(node("p", t("legacyT1")), node("p", t("shadowT1")));
 }

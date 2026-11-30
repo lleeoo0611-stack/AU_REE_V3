@@ -1,0 +1,1147 @@
+{
+  "base_commit": "6877c57213619bf15831689bba76d9ed12354c4c",
+  "blocker_categories": {
+    "DATA_GAP": 698,
+    "ENGINEERING": 44,
+    "RULE_LIMIT": 338
+  },
+  "candidate_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "60bacf2aacbce94744d39ea96d84b8e2099a6434",
+    "elapsed_bounds": {
+      "elapsed_s": 116.0,
+      "first_job_started_at": "2026-11-30T17:41:11Z",
+      "last_job_completed_at": "2026-11-30T17:43:07Z"
+    },
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runner_seconds": 227.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049502",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049339",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049663",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049866"
+    ],
+    "scope": "Observed GitHub PR check results for the cited exact code revision."
+  },
+  "completion": {
+    "artifact_acceptance": {
+      "achieved": true,
+      "reason": "八項科學產物、建置收據、目前 MCDA、比較附表與網站白名單逐項比對。",
+      "status": "PASS"
+    },
+    "config_count": {
+      "achieved": true,
+      "reason": "納入主題檔後的有效設定為 118→117。",
+      "status": "PASS"
+    },
+    "final_ci": {
+      "achieved": true,
+      "reason": "受驗提交 60bacf2 的所有適用遠端 CI 已實際執行並通過。",
+      "status": "PASS"
+    },
+    "governance_ci": {
+      "achieved": true,
+      "reason": "受驗提交 60bacf2 的所有適用遠端 CI 已實際執行並通過。",
+      "status": "PASS"
+    },
+    "policy_index": {
+      "achieved": true,
+      "reason": "八個主題涵蓋 30 項。D8 與 D30 的日期證據行為不同，分列於 C-8、C-30。",
+      "status": "PASS"
+    },
+    "quick_full": {
+      "achieved": true,
+      "reason": "已記錄 quick 及合併前全套驗證牆鐘時間。",
+      "status": "PASS"
+    },
+    "report": {
+      "achieved": true,
+      "reason": "單頁文字報告記錄實測、差異及後續工作。",
+      "status": "PASS"
+    },
+    "research_replay": {
+      "achieved": true,
+      "reason": "F0–F4、雙 CAS 產物及 R77–R83 每版八項科學結果。",
+      "status": "PASS"
+    },
+    "round_summary": {
+      "achieved": true,
+      "reason": "六個階段、固定科學基準、文件生命週期及驗收狀態已登記。",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1401,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 52,
+    "validated_descriptive": 265,
+    "website_present": 1435
+  },
+  "cutoff": "2026-11-30",
+  "decisions": {},
+  "engineering": {
+    "comparison": [
+      {
+        "duplicate_function_groups": 4,
+        "edges": 647,
+        "modules": 116
+      },
+      {
+        "duplicate_function_groups": 4,
+        "edges": 660,
+        "modules": 119
+      }
+    ],
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 0.083412,
+    "settings": {
+      "after_active": 117,
+      "after_live_profiles": 109,
+      "after_retired": 43,
+      "before_active": 118,
+      "before_live_profiles": 118,
+      "before_retired": 34,
+      "retired_exact_bytes_verified": 9,
+      "theme_policy_files": 8
+    },
+    "src_python_loc": 788,
+    "tests_python_loc": 423,
+    "tools_python_loc": 176
+  },
+  "file_lifecycle": {
+    "git_name_status": [
+      "M\t.github/pull_request_template.md",
+      "M\t.github/workflows/development-governance.yml",
+      "M\tAGENTS.md",
+      "M\tREADME.md",
+      "A\tconfig/research_policies/applicability_forecast_v1.json",
+      "A\tconfig/research_policies/deposit_type_v1.json",
+      "A\tconfig/research_policies/derived_quantities_v1.json",
+      "A\tconfig/research_policies/development_stage_v1.json",
+      "A\tconfig/research_policies/issuer_holders_v1.json",
+      "A\tconfig/research_policies/location_v1.json",
+      "A\tconfig/research_policies/resource_selection_v1.json",
+      "A\tconfig/research_policies/time_evidence_v1.json",
+      "M\tconfig/research_profiles/_retired/README.md",
+      "R100\tconfig/research_profiles/production_forecast_bindings_v6.json\tconfig/research_profiles/_retired/production_forecast_bindings_v6.json",
+      "R100\tconfig/research_profiles/production_forecast_bindings_v8.json\tconfig/research_profiles/_retired/production_forecast_bindings_v8.json",
+      "R100\tconfig/research_profiles/production_forecast_bindings_v9.json\tconfig/research_profiles/_retired/production_forecast_bindings_v9.json",
+      "R100\tconfig/research_profiles/resource_statement_review_v6.json\tconfig/research_profiles/_retired/resource_statement_review_v6.json",
+      "R100\tconfig/research_profiles/resource_statement_review_v7.json\tconfig/research_profiles/_retired/resource_statement_review_v7.json",
+      "R100\tconfig/research_profiles/resource_statement_review_v8.json\tconfig/research_profiles/_retired/resource_statement_review_v8.json",
+      "R100\tconfig/research_profiles/resource_statement_review_v9.json\tconfig/research_profiles/_retired/resource_statement_review_v9.json",
+      "R100\tconfig/research_profiles/resource_table_geometry_review_v7.json\tconfig/research_profiles/_retired/resource_table_geometry_review_v7.json",
+      "R100\tconfig/research_profiles/resource_table_geometry_review_v9.json\tconfig/research_profiles/_retired/resource_table_geometry_review_v9.json",
+      "M\tdocs/development/CURRENT.md",
+      "A\tdocs/development/au_ree_development_governance_v3.4.txt",
+      "M\tdocs/development/research_method_decisions_v1.md",
+      "A\tdocs/development/research_method_policies_v2.md",
+      "A\tdocs/development/research_validation.md",
+      "A\tdocs/research/r84a_acceptance_spec.json",
+      "M\tsrc/au_ree_v3/blocker_forecast.py",
+      "M\tsrc/au_ree_v3/cli.py",
+      "M\tsrc/au_ree_v3/contracts/round_summary.py",
+      "A\tsrc/au_ree_v3/decision_comparison.py",
+      "M\tsrc/au_ree_v3/documents.py",
+      "M\tsrc/au_ree_v3/fresh_decision.py",
+      "M\tsrc/au_ree_v3/native_table_discovery.py",
+      "A\tsrc/au_ree_v3/pdf_parse_cache.py",
+      "A\tsrc/au_ree_v3/research_verification.py",
+      "M\tsrc/au_ree_v3/resource_table_layout.py",
+      "M\tsrc/au_ree_v3/table_geometry.py",
+      "M\tsrc/au_ree_v3/web_publication.py",
+      "A\ttests/test_decision_comparison.py",
+      "M\ttests/test_maintenance_audit.py",
+      "A\ttests/test_pdf_parse_cache.py",
+      "A\ttests/test_research_check.py",
+      "A\ttests/test_research_method_policies.py",
+      "M\ttests/test_round_summary.py",
+      "M\ttools/maintenance_audit.py",
+      "M\ttools/maintenance_profiles.py",
+      "A\ttools/research_check.py",
+      "A\ttools/verify_consolidated_decision.py",
+      "M\tweb/assets/app.js",
+      "M\tweb/assets/labels.mjs",
+      "M\tweb/assets/release.mjs",
+      "M\tweb/assets/views.mjs",
+      "M\tweb/tests/browser.mjs",
+      "A\tdocs/research/r84a_consolidation_report.md",
+      "A\tdocs/research/round_summary_r84a.json"
+    ],
+    "reason": "衍生解析快取與驗證命令、主題政策索引、MCDA 比較呈現、治理條款、封存設定或其對應測試與收據。"
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "phase_timing": {
+    "development": 1333.0,
+    "fetch": 0.0,
+    "full": 488.807,
+    "parse": 4.196,
+    "quick": 6.507,
+    "reporting": 0.057326
+  },
+  "schema": "round-summary-v1",
+  "timing_basis": {
+    "development": "Acceptance spec to last code/config commit; overlaps parallel validation.",
+    "parse": "Timed parsing and verified readback for the fixed 8-PDF / 137-page benchmark. Full run reports cache counters and stage wall time.",
+    "reporting": "Report generation interval; excludes human review."
+  },
+  "validation": {
+    "R83_pdf_microbenchmark": {
+      "baseline_code": "6877c57",
+      "fixture_count": 8,
+      "fixtures": [
+        {
+          "last_page": 1,
+          "source_sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4"
+        },
+        {
+          "last_page": 94,
+          "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+        },
+        {
+          "last_page": 7,
+          "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+        },
+        {
+          "last_page": 2,
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "last_page": 14,
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "last_page": 8,
+          "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+        },
+        {
+          "last_page": 2,
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "last_page": 9,
+          "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a"
+        }
+      ],
+      "max_rss_kib": 147572,
+      "method": "aged R83 original parser modules vs R84A opt-in, two sequential process-local views, fixed exact CAS sources",
+      "pass_a": {
+        "artifact_cache": null,
+        "native_pdf_parser_calls": 8,
+        "output_sha256": "cfedf60a4a88d086f275bb8433ae775612099a7207ba362fecd2600a679d5079",
+        "wall_seconds": 1.6412
+      },
+      "pass_b": {
+        "artifact_cache": null,
+        "native_pdf_parser_calls": 8,
+        "output_sha256": "cfedf60a4a88d086f275bb8433ae775612099a7207ba362fecd2600a679d5079",
+        "wall_seconds": 1.8096
+      },
+      "physical_pages_in_requested_views": 137
+    },
+    "R83_reference_suite_wall_seconds": [
+      981,
+      335.53
+    ],
+    "R83_science_cost": {
+      "build": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 121492,
+        "system_seconds": 11.652664,
+        "user_seconds": 77.210652,
+        "wall_seconds": 87.65772661299707
+      },
+      "replay-a": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 120252,
+        "system_seconds": 17.772582,
+        "user_seconds": 79.432783,
+        "wall_seconds": 97.0589770919978
+      },
+      "replay-b": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 120568,
+        "system_seconds": 17.952972,
+        "user_seconds": 77.725624,
+        "wall_seconds": 95.6455580289985
+      }
+    },
+    "R84A_pdf_cache": {
+      "build": {
+        "hits": 82,
+        "misses": 163,
+        "unavailable": 0
+      },
+      "replay-a": {
+        "hits": 245,
+        "misses": 0,
+        "unavailable": 0
+      },
+      "replay-b": {
+        "hits": 245,
+        "misses": 0,
+        "unavailable": 0
+      }
+    },
+    "R84A_pdf_microbenchmark": {
+      "baseline_code": "6877c57",
+      "fixture_count": 8,
+      "fixtures": [
+        {
+          "last_page": 1,
+          "source_sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4"
+        },
+        {
+          "last_page": 94,
+          "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+        },
+        {
+          "last_page": 7,
+          "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+        },
+        {
+          "last_page": 2,
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "last_page": 14,
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "last_page": 8,
+          "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+        },
+        {
+          "last_page": 2,
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "last_page": 9,
+          "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a"
+        }
+      ],
+      "max_rss_kib": 130992,
+      "method": "aged R83 original parser modules vs R84A opt-in, two sequential process-local views, fixed exact CAS sources",
+      "pass_a": {
+        "artifact_cache": {
+          "hits": 0,
+          "misses": 28,
+          "unavailable": 0
+        },
+        "native_pdf_parser_calls": 8,
+        "output_sha256": "cfedf60a4a88d086f275bb8433ae775612099a7207ba362fecd2600a679d5079",
+        "wall_seconds": 3.8606
+      },
+      "pass_b": {
+        "artifact_cache": {
+          "hits": 28,
+          "misses": 0,
+          "unavailable": 0
+        },
+        "native_pdf_parser_calls": 0,
+        "output_sha256": "cfedf60a4a88d086f275bb8433ae775612099a7207ba362fecd2600a679d5079",
+        "wall_seconds": 0.3349
+      },
+      "physical_pages_in_requested_views": 137,
+      "replica_inventory_sha256": "2e53c00e30941af3ea89b390451376a777112c3a507319292ea46d06ee1de57c",
+      "replication_seconds": 0.0452,
+      "verified_replica_objects": 28
+    },
+    "R84A_science_cost": {
+      "build": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 124972,
+        "system_seconds": 9.099793,
+        "user_seconds": 56.887584,
+        "wall_seconds": 65.12712059600017
+      },
+      "replay-a": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 137648,
+        "system_seconds": 3.949683,
+        "user_seconds": 18.664159,
+        "wall_seconds": 22.713577665999765
+      },
+      "replay-b": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 137860,
+        "system_seconds": 6.260403,
+        "user_seconds": 19.981816,
+        "wall_seconds": 26.328786944999592
+      }
+    },
+    "browser": {
+      "annex_visible_numeric_metrics": 88,
+      "current_rank_and_sensitivity_tables": 3,
+      "current_release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+      "previous_release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+      "runtime": "156.0.8078.79",
+      "screenshot_sha256": "4b25b29f80520c348a9b4150dfa886f7f18f7c6e8a0dd42650a66a8088f44356",
+      "status": "PASS",
+      "strict_rank_and_sensitivity_tables": 0
+    },
+    "cache_replica": {
+      "identity_sha256": "792e0a073327a2f65f09a94697618e3ba76374b6b4c1faac757920959b5670e9",
+      "objects": 163,
+      "status": "PASS"
+    },
+    "census_delta": {
+      "F4": "NOT_RUN",
+      "F5": "NOT_RUN",
+      "after_comparable_project_criteria": 9,
+      "after_formal_census_cells": 52,
+      "before_comparable_project_criteria": 9,
+      "before_formal_census_cells": 52,
+      "census_change_counts": {
+        "UNCHANGED": 4743
+      },
+      "compared_census_cells": 4743,
+      "net_comparable_project_criteria": 0,
+      "observation_counts": {
+        "after": {
+          "candidate_count": 69,
+          "selected_count": 46,
+          "validated_count": 52
+        },
+        "before": {
+          "candidate_count": 69,
+          "selected_count": 46,
+          "validated_count": 52
+        }
+      },
+      "outputs_sha256": {
+        "census_delta.csv": "2efa8029f7e9e93d7bda3ba5b8d140e35a2a1584e9c9cd31359450aca29031cb",
+        "cohort_and_mcda.json": "e60bb2a8ecc0378ab6316048f180574d04f0b3119d6adec094d34662343b8c73",
+        "comparability_delta.json": "ebc9b0ab3d0f289f7e282bca429d6e22b751612bc113f705eb8132bd6593e767",
+        "release_and_replay.json": "d22b2171394b953d8112acd28cc7b44b3db014ed7e532956b177d91858ae25d7"
+      },
+      "panels": {
+        "issuer_resource_composition": {
+          "after_eligible_count": 2,
+          "after_status": "PASS"
+        },
+        "issuer_resource_infrastructure": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "issuer_resource_study": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "resource_infrastructure_pilot": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "six_domain": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        }
+      },
+      "profile_id": "au-ree-2026-11-28",
+      "research_cutoff": "2026-11-30",
+      "schema": "research-delta-v1",
+      "status": "PASS"
+    },
+    "code_commit": "1a9a07957285aadec48d86e1eec3cdf6abff1e8c",
+    "decision": {
+      "annex": {
+        "columns": 19,
+        "matched_archived_numbers": {
+          "exclude_CAPTURE_AS_EDITION": 95,
+          "exclude_CAPTURE_AS_EDITION_and_EFFECTIVE_DATE_BY_PUBLICATION": 95,
+          "exclude_EFFECTIVE_DATE_BY_PUBLICATION": 95,
+          "exclude_all_flags": 10,
+          "exclude_converted_cerium": 94,
+          "exclude_estimate_date_upper_bound": 94,
+          "exclude_inferred_only": 94,
+          "exclude_non_treo_cutoff": 94,
+          "exclude_r80_method_flags": 94,
+          "exclude_treo_excl_ceo2": 10,
+          "exclude_treo_without_y2o3": 94,
+          "include": 95
+        },
+        "matched_archived_total": 964,
+        "published_numbers": 1641,
+        "sha256": "51aaef7e73fe35c23fadda6b2871ebf7238d8b876245a15db0ed1692da28b69e"
+      },
+      "current_comparison_sha256": "c554021a9232ae03813882d8bdc5b2c5b6f1980e68848eee663022f394416df5",
+      "current_panels_sha256": "7000c75eec348c93e95f2d6219f0156639a2960e5c0dfc61dd2b159a0305dd34",
+      "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+      "schema": "consolidated-decision-verification-v1",
+      "status": "PASS",
+      "strict_oracle": {
+        "excluded_criteria": {
+          "AU-0098e17a63e7c05c213f": {
+            "R1": [
+              "CUTOFF_TREO_EXCL_CE"
+            ]
+          },
+          "AU-12cc237ae66c7a6508ca": {
+            "R1": [
+              "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+              "INFERRED_ONLY"
+            ]
+          },
+          "AU-4ec1fb08563b42352d29": {
+            "R1": [
+              "CUTOFF_TREO_EXCL_CE",
+              "INFERRED_ONLY"
+            ]
+          },
+          "AU-6d807eb7caec9db0f35e": {
+            "R1": [
+              "CUTOFF_BASIS_NON_TREO"
+            ]
+          },
+          "AU-ad64122c217f0dbfabc8": {
+            "R1": [
+              "CUTOFF_BASIS_NON_TREO",
+              "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+              "INFERRED_ONLY"
+            ]
+          }
+        },
+        "flags": [
+          "CAPTURE_AS_EDITION",
+          "CONVERTED_FROM_HM_BASIS",
+          "CUTOFF_BASIS_NON_TREO",
+          "CUTOFF_TREO_EXCL_CE",
+          "DERIVED_CONTAINED",
+          "EFFECTIVE_DATE_BY_PUBLICATION",
+          "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+          "INFERRED_ONLY",
+          "INTERPRETED_DEPOSIT_STYLE",
+          "MILESTONE_BY_PUBLICATION",
+          "PRIMARY_REPORTED_CUTOFF",
+          "REAFFIRMED_ESTIMATE",
+          "SPECIES_CONVERTED_CE2O3_TO_CEO2",
+          "TREO_EXCLUDES_Y2O3",
+          "V2_ARCHIVED_PRECUTOFF_CAPTURE"
+        ],
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 1,
+            "eligible_projects": [
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "leave_one_out": {},
+            "minimum_cohort": 2,
+            "point_rankings": {},
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "leave_one_out": {},
+            "minimum_cohort": 2,
+            "point_rankings": {},
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "leave_one_out": {},
+            "minimum_cohort": 2,
+            "point_rankings": {},
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "leave_one_out": {},
+            "minimum_cohort": 2,
+            "point_rankings": {},
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "leave_one_out": {},
+            "minimum_cohort": 2,
+            "point_rankings": {},
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_comparable_projects": [
+          "AU-9bd8e5ed8408cd84d876",
+          "AU-efff91a06cf344122d88"
+        ],
+        "status": "PASS"
+      },
+      "strict_sha256": "7983358e5ae143381738e94432839c6ecf314d873205e370d056aa6203c3cf0a",
+      "web_mcda_sha256": "f58c25d99d42fc3781ba2b24cd0611a50a3568e348641c11f391d4a345ccfc1c"
+    },
+    "execution_scope": {
+      "cli_export": {
+        "checked_artifacts": 6,
+        "manifest_sha256": "aaa9a295f3ec86817df4d979ed3813278c56288221e9883489393726d779664f",
+        "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+        "release_status": "RESEARCH_CANDIDATE",
+        "status": "PASS"
+      },
+      "later_changes": "Verification launcher move, nine pinned profile retirements, and documentation. Later changes covered by quick and maintenance checks on the final file set.",
+      "later_quick_stage_count": 8,
+      "local_full_replay_commits": [
+        "5675d55bda9fe6b3e9079bbb04dddb45b6100880",
+        "5675d55bda9fe6b3e9079bbb04dddb45b6100880"
+      ]
+    },
+    "full": {
+      "mode": "full",
+      "plan_sha256": "8740db3cb82329173b5fd1ff04294962ac889d4685e9d6145b29ad5626722ab9",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "receipt_sha256": "7fc5aa804be511ece42016ffbc3eff6b8091151f2986bd54a6bed52d4c070fde",
+          "stage": "build",
+          "status": "PASS",
+          "wall_seconds": 65.62763021499995
+        },
+        {
+          "receipt_sha256": "47769cb10f9dbfea63afb52f215b915a577236a289d3e9bd0f53b27e413a07f9",
+          "stage": "replay_a",
+          "status": "PASS",
+          "wall_seconds": 23.124648422002792
+        },
+        {
+          "receipt_sha256": "09c0e597c67e162e4279a561c9d5a8313b74c95f1830a974550d6b7941930141",
+          "stage": "replay_b",
+          "status": "PASS",
+          "wall_seconds": 27.341747862003103
+        },
+        {
+          "receipt_sha256": "c74abec1f9ac92c5c5d2a0dfb7ab472a93153daec0a64c01b03aa47a062647fd",
+          "stage": "oracle",
+          "status": "PASS",
+          "wall_seconds": 3.3156893870036583
+        },
+        {
+          "stage": "tests",
+          "status": "PASS",
+          "wall_seconds": 329.5016548429994
+        },
+        {
+          "receipt_sha256": "f7f60fd6b1b33927687075381f4d7eca79d599c5c47c15975db5f9498585a09e",
+          "stage": "chromium",
+          "status": "PASS",
+          "wall_seconds": 39.89414618999581
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 488.8070661180027
+    },
+    "full_suite_count": 1,
+    "history": {
+      "compared_artifacts_per_release": 8,
+      "replay_process_seconds": 536.696513,
+      "results": [
+        {
+          "artifact_sha256": {
+            "census/cell_status.csv": "2c35ad45092128147dcc1d9d27630bfa185f62ce95b19c27c28f7a2f2132a1aa",
+            "census/census.csv": "bec1b2c1f00503d14f80890e5ce215beffdc44ab4a0cf0ece67ff837a13863c2",
+            "census/census_receipt.json": "91c3327720a6c7be5ee18abde0b498d3be2bf3b422b99e9ad029caa0044db9ee",
+            "decision/decision_receipt.json": "f7fb200709f0eb3d964d61f5fe030e56e4bbc2f644ee0a0b56fe5eaea4ebffed",
+            "decision/mcda_inputs.json": "c9e7f3f5b80eefe25d17375e2b17a7ed9f0b988f87f991b4a1ed2a9ea036f7d4",
+            "decision/mcda_results.json": "6c9f487d3e5fce9fd965e12bc0fa211307b0beddf63c4344267430c82ae617f0",
+            "observations/extraction.json": "86011f985b1d028a476587f31939388ee8951acebf1eab5b9f89eb9b6a9011bf",
+            "observations/observations.jsonl": "91d507a0a07307d939487265792ce473e46ab893dd1baeb9da7e234313f9e0b2"
+          },
+          "code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+          "exit_code": 0,
+          "peak_rss_kib": 107352,
+          "receipt_sha256": "0699b22fee4b0eea70c20c70a981267cf44737bf300b10357c308396fe6696b1",
+          "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+          "required_objects": 466,
+          "round": 77,
+          "status": "PASS",
+          "wall_seconds": 53.24349625600007
+        },
+        {
+          "artifact_sha256": {
+            "census/cell_status.csv": "efac44534a9bc1f03588302e453bd040849ad0516a1cdc5cc7a9ca9cb4dbca0b",
+            "census/census.csv": "0af71563c422e520cc9daf75bf11c966e1d015680f4c177aa0a09e68120610e0",
+            "census/census_receipt.json": "da41318691566649f927f1787ae93b2b9e3f56f08b1ab7bccd64cffc4074248a",
+            "decision/decision_receipt.json": "5b261910dea8a0ff41c4595178d22a96341b8c5a7d9c853d217c556b4506a025",
+            "decision/mcda_inputs.json": "f69f0452bc4caf60f958634aac53e5b769397e7d6576c3d2c2c82725cb8b483c",
+            "decision/mcda_results.json": "282b935bfbd5c47a5a7ae9ef7940d55d5b3b348b205479cef11319d07345fd9f",
+            "observations/extraction.json": "0e7110e81640bcbb2a0e0aa200ec8ccfa2e54f5e1fd8e072865c8cce14899147",
+            "observations/observations.jsonl": "f4acaf53f329b4cadbce1a9417dea358bfa0484ad6b30cc7b04101ee57b410b5"
+          },
+          "code_commit": "4e456b900dca552e3795893eb8972b346e24bf84",
+          "exit_code": 0,
+          "peak_rss_kib": 108552,
+          "receipt_sha256": "6dceafb9ff95916389dad87ce89e69477f253452ba30925ee85aef0e0ba17cc1",
+          "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad",
+          "required_objects": 622,
+          "round": 78,
+          "status": "PASS",
+          "wall_seconds": 67.24568713299959
+        },
+        {
+          "artifact_sha256": {
+            "census/cell_status.csv": "13729d0267291972e071279d6c2aecd870a2185821b5db8ed61bbc0ed7bdd901",
+            "census/census.csv": "e925caffe0150f538210c4282c4b690752fffb4998330f18d848765139e604c5",
+            "census/census_receipt.json": "86c114ca41f464d9dc0c0d8e4356928eab1cc6e6bb2d3f2b8f3840f32d1b63ea",
+            "decision/decision_receipt.json": "953ecc57451afce0d6a8daaaeaa2c616700e37cd2fdc416428793c69f74c5a09",
+            "decision/mcda_inputs.json": "4a9f72e37e812fbd63bf929897a400e480b222f2bfcffddb9fae0461a403ea24",
+            "decision/mcda_results.json": "2b5c140831f37686117447c213db1c9e017180f96c8e8d950b61250b03662e70",
+            "observations/extraction.json": "b1ddc4e08f1343a4cee98accfcc71ad1c2cbe6d71fa2bc71b3132f5bbc3f3a3e",
+            "observations/observations.jsonl": "f4acaf53f329b4cadbce1a9417dea358bfa0484ad6b30cc7b04101ee57b410b5"
+          },
+          "code_commit": "e3b4d79839b9058362fd8cd506e2db14b8493eb3",
+          "exit_code": 0,
+          "peak_rss_kib": 109020,
+          "receipt_sha256": "c34769f6c8b3e2f0e571a76059cbb6d97352e4059427e1f34351750953a4291c",
+          "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+          "required_objects": 635,
+          "round": 79,
+          "status": "PASS",
+          "wall_seconds": 64.26166235600249
+        },
+        {
+          "artifact_sha256": {
+            "census/cell_status.csv": "13a052597b65203a8bb13597827d74ef93e76b46e70a343418c811baa99bef03",
+            "census/census.csv": "0808863170ef6364c87a63c1c77553c795cee3362891d6eaafec9be439cec538",
+            "census/census_receipt.json": "09e75ebd03b6eb82267bf69df44ed50b6e06e37d537896ac17c3494d10fce2a2",
+            "decision/decision_receipt.json": "5de58ccae0a941e6cbd09e1f9e15b5a29b5a9470790b015bc0030337b3e80c7b",
+            "decision/mcda_inputs.json": "dd4df51bce9da413c1b2a027dc948efe842b87d496b93c6772dae3d7ba6d1dc6",
+            "decision/mcda_results.json": "46019d351857bb00383a9c13d72b985dc016f12303f5b8b1607cc3fe598394ef",
+            "observations/extraction.json": "23795bae3b6dc6962e898a3df1a90ba80d924db580f533c60fd65144fcf4a4b7",
+            "observations/observations.jsonl": "51617cac32ce2e8e6e5905410bd903eaeb67502f845d7211bfd26e66cb11eacb"
+          },
+          "code_commit": "7ed1229fb40bc43de9da44a12527ffb4dd3e3f8a",
+          "exit_code": 0,
+          "peak_rss_kib": 116184,
+          "receipt_sha256": "4b5af1a1536e05357fe21594b9604bc4d3cd94f141f211e129594882f71e47ce",
+          "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+          "required_objects": 640,
+          "round": 80,
+          "status": "PASS",
+          "wall_seconds": 79.2172965130012
+        },
+        {
+          "artifact_sha256": {
+            "census/cell_status.csv": "9a8f49a4cf874b7c262fb98c96dfe4a594ef26e592c265d45ca3ae5d567eef8b",
+            "census/census.csv": "3c7cd22d4f0e3543f1191fc85ba4e0b71129c410621612f7490a8de953898292",
+            "census/census_receipt.json": "677bf7d2dc02010c8ae1649a57ff6029e9a446ed03b71606f944aec44ac81031",
+            "decision/decision_receipt.json": "d181ca9c918c9f3ca9fc0180dd1afca1b63d9928f733975f63080644231244ee",
+            "decision/mcda_inputs.json": "b5a2ad1379f6650e10cd9c8c98a58f37ca4220e323b3d34381645a72dec15bc4",
+            "decision/mcda_results.json": "14f77cee9484de322f330940e3bf6209369aacd69f6cd1f4e719545ed1204f02",
+            "observations/extraction.json": "f56a30bd2bf90bf852e39eb9f10e1e0e989de3376e646f77855cc2d1fd3caae5",
+            "observations/observations.jsonl": "51617cac32ce2e8e6e5905410bd903eaeb67502f845d7211bfd26e66cb11eacb"
+          },
+          "code_commit": "03721884eb942b8fa36d97084aeca8737cbf6044",
+          "exit_code": 0,
+          "peak_rss_kib": 116252,
+          "receipt_sha256": "ecc433a666f27114d4750c11afe171539994ac0ea4848240334492e7d61dc818",
+          "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+          "required_objects": 696,
+          "round": 81,
+          "status": "PASS",
+          "wall_seconds": 83.84190898200177
+        },
+        {
+          "artifact_sha256": {
+            "census/cell_status.csv": "5b63878fc317ab4c0888bff587ce2fa41d0a3cdc26142c3bd6b31a8f2f2e8f17",
+            "census/census.csv": "4cec39bc13ff9b03e3ebae96de47890573e031610508e7751777c399af8aa9c8",
+            "census/census_receipt.json": "eb6a5da619a12c1c0ca2f2e8a7c6d96411fb5c73553cd26206fdb3339b4cf81d",
+            "decision/decision_receipt.json": "3760f9a7ee815f1bb6bb526785c439685246d3ede012b6d12137b769da9da41e",
+            "decision/mcda_inputs.json": "0d8eab9891be7a6ee03c5576cedf0059cfc173e7367419becfc68d2fc0e4941b",
+            "decision/mcda_results.json": "77e4a8439c2b74a5ab73acdc580b45e97e27ee2380cdd9bf884f77323e5ae59a",
+            "observations/extraction.json": "f35f22b74c7de651d9b936a0631d456c214545de944230c121f0cee853970a57",
+            "observations/observations.jsonl": "14cf6260c79484ef5a0616b2d56d35de53683f0506fa64ce74182efa356bfaac"
+          },
+          "code_commit": "122f5770a5663f892c11b5fe21eec853c5a0998f",
+          "exit_code": 0,
+          "peak_rss_kib": 120228,
+          "receipt_sha256": "2a10dd855fc1a3b33b02f9ca5b0d6cf1b74ffc3f796afe8bb20bfa84bb84dd6d",
+          "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+          "required_objects": 704,
+          "round": 82,
+          "status": "PASS",
+          "wall_seconds": 93.54936396200355
+        },
+        {
+          "artifact_sha256": {
+            "census/cell_status.csv": "3778f0e179a778f7ed5405276d95b0d66a208e52ecfad2565fa40c2152996157",
+            "census/census.csv": "3419d2f7feec12e4e968a9fde6dfd1b1d9087c6054c53ab46fdedb304989f745",
+            "census/census_receipt.json": "adc4b9aafcc24c5d561e6d53aad7d0cfcbd482e21f458730d20c730a1c5d29f0",
+            "decision/decision_receipt.json": "07f856489588d7b605b063c6040f30d23b8e69768c58ec7c1f0572bd6bd7fb5e",
+            "decision/mcda_inputs.json": "c334b6339602285491929cc25a1c4ba8399d5f047f42b0953aab58dd3563c24d",
+            "decision/mcda_results.json": "9e2fbe2040ce6581c47cbff65c8dd947d5237a06e5c82698dc0c8070b21ff124",
+            "observations/extraction.json": "cfc95691c2b0ac624cb092403a234c4ad7938964e14b10467b4d0c027e430d60",
+            "observations/observations.jsonl": "f748ba52296935caed6a4330b1ba13be996561178a96217d5e4a8464888b2aa7"
+          },
+          "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+          "exit_code": 0,
+          "peak_rss_kib": 120416,
+          "receipt_sha256": "0f932f7de8e8ba2cb60809924757369c6f381dae82f47fc0e3179bd80d721644",
+          "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+          "required_objects": 704,
+          "round": 83,
+          "status": "PASS",
+          "wall_seconds": 95.33709748600086
+        }
+      ],
+      "schema": "offline-frozen-release-readback-v1",
+      "status": "PASS",
+      "wall_seconds_including_recovery": 515
+    },
+    "oracle": {
+      "absolute_score_tolerance": "5E-14",
+      "added_comparable_keys": [],
+      "baseline_build_sha256": "7fc5aa804be511ece42016ffbc3eff6b8091151f2986bd54a6bed52d4c070fde",
+      "candidate_build_sha256": "7fc5aa804be511ece42016ffbc3eff6b8091151f2986bd54a6bed52d4c070fde",
+      "census": {
+        "after_evidence_states": {
+          "DESCRIPTIVE_ONLY": 1084,
+          "EVIDENCE_INSUFFICIENT": 3342,
+          "FORMAL_DERIVED": 21,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 265
+        },
+        "before_evidence_states": {
+          "DESCRIPTIVE_ONLY": 1084,
+          "EVIDENCE_INSUFFICIENT": 3342,
+          "FORMAL_DERIVED": 21,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 265
+        },
+        "changed_axes": {
+          "any_cell_change": 0
+        },
+        "keys": 4743
+      },
+      "comparable_keys_before_after": [
+        9,
+        9
+      ],
+      "criterion_grid_keys_before_after": [
+        837,
+        837
+      ],
+      "hypotheses": {
+        "complete_r1_and_s1_panel": {
+          "after": 2,
+          "before": 2,
+          "reason": "BASELINE_SELF_COMPARISON",
+          "status": "NOT_RUN",
+          "target": 3
+        },
+        "new_independent_r1_or_s1": {
+          "net": 0,
+          "reason": "BASELINE_SELF_COMPARISON",
+          "status": "NOT_RUN",
+          "target": 1
+        }
+      },
+      "manifests": [
+        "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+        "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e"
+      ],
+      "panels": {
+        "issuer_resource_composition": {
+          "after_projects": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-9bd8e5ed8408cd84d876"
+          ],
+          "baseline": {
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24
+          },
+          "before_projects": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-9bd8e5ed8408cd84d876"
+          ],
+          "current_fixed": {
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24
+          },
+          "current_full": {
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24
+          },
+          "fixed_status": "PASS"
+        },
+        "issuer_resource_infrastructure": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        },
+        "issuer_resource_study": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        },
+        "resource_infrastructure_pilot": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        },
+        "six_domain": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        }
+      },
+      "policy_sha256": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "retained_comparable_key_changes": {
+        "lineage_only_keys": [],
+        "scientifically_revised_keys": []
+      },
+      "schema": "fixed-and-expanded-panel-oracle-v1",
+      "scientific_yield": {
+        "changed_selections_independent_original_readback": "PASS",
+        "derived_keys_revised": [],
+        "derived_keys_withdrawn": [],
+        "derived_records_before_after": [
+          21,
+          21
+        ],
+        "distinct_validated_original_observation_ids_added": [],
+        "distinct_validated_original_observation_ids_withdrawn": [],
+        "formal_selection_changes": [],
+        "formal_selection_keys_before_after": [
+          46,
+          46
+        ],
+        "formal_selection_keys_withdrawn": [],
+        "new_formula_proofs": [],
+        "sqlite_integrity_and_foreign_keys": "PASS"
+      },
+      "status": "PASS",
+      "withdrawn_comparable_keys": []
+    },
+    "pr_ci_receipt_sha256": "018467ad90142a14530482e7b3233244ac3d7ca514483e5390fa4174f9491157",
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.032033333998697344
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 2.273601687003975
+        },
+        {
+          "stage": "test_pdf_parse_cache.py",
+          "status": "PASS",
+          "wall_seconds": 3.0278278359983233
+        },
+        {
+          "stage": "test_research_check.py",
+          "status": "PASS",
+          "wall_seconds": 0.16445993499655742
+        },
+        {
+          "stage": "test_decision_comparison.py",
+          "status": "PASS",
+          "wall_seconds": 0.2646582379966276
+        },
+        {
+          "stage": "test_research_method_policies.py",
+          "status": "PASS",
+          "wall_seconds": 0.26469658900168724
+        },
+        {
+          "stage": "test_round_summary.py",
+          "status": "PASS",
+          "wall_seconds": 0.16492955399735365
+        },
+        {
+          "stage": "test_maintenance_audit.py",
+          "status": "PASS",
+          "wall_seconds": 0.3149381990006077
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 6.50720015099796
+    },
+    "reference_compiler_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+    "scientific_artifact_sha256": {
+      "census/cell_status.csv": "3778f0e179a778f7ed5405276d95b0d66a208e52ecfad2565fa40c2152996157",
+      "census/census.csv": "3419d2f7feec12e4e968a9fde6dfd1b1d9087c6054c53ab46fdedb304989f745",
+      "census/census_receipt.json": "adc4b9aafcc24c5d561e6d53aad7d0cfcbd482e21f458730d20c730a1c5d29f0",
+      "decision/decision_receipt.json": "07f856489588d7b605b063c6040f30d23b8e69768c58ec7c1f0572bd6bd7fb5e",
+      "decision/mcda_inputs.json": "c334b6339602285491929cc25a1c4ba8399d5f047f42b0953aab58dd3563c24d",
+      "decision/mcda_results.json": "9e2fbe2040ce6581c47cbff65c8dd947d5237a06e5c82698dc0c8070b21ff124",
+      "observations/extraction.json": "cfc95691c2b0ac624cb092403a234c4ad7938964e14b10467b4d0c027e430d60",
+      "observations/observations.jsonl": "f748ba52296935caed6a4330b1ba13be996561178a96217d5e4a8464888b2aa7"
+    },
+    "sha256": {
+      "full-cache-replication.json": "0d6249d3adb4bd448510f01de23a9db7b229d8b61d2384f203d5c33ce0dd68c8",
+      "full-chromium.json": "f7f60fd6b1b33927687075381f4d7eca79d599c5c47c15975db5f9498585a09e",
+      "full-comparison_receipt.json": "00faf8fb259fcd3328823e8ce4db0496c9ce32477fd3843c748e8d368dc32bc1",
+      "full-oracle.json": "c74abec1f9ac92c5c5d2a0dfb7ab472a93153daec0a64c01b03aa47a062647fd",
+      "full-website-artifacts.json": "2feed211aa3283b9ad6e84f99f32f505280f1bb3a65b35fd238334a5ba98d1e7",
+      "full.json": "f753b840fac9c108eceaa1a9eadcbcd47932f0ac6fb5ee6757bb665c4b14e5b0",
+      "history/history-summary.json": "4f98a1d3caec7cf96145c138adf3b53019119cc9a145910b906c231258b4fed8",
+      "mcda-test/verified.json": "3f0e08cf423ce4353ba1af333e5ef9a5a92987ea12aa8bcd0008c50ae52521f0",
+      "quick-final.json": "39530030de36217ffb9d9490658cf5a75160daa602745b98e35f188b060766b3"
+    },
+    "unit_test_counts": [
+      791
+    ],
+    "website": {
+      "browser_validator_outside_scope_sha256": "bd3e03a41bb56b5dc9a7cbdb8d81b0d839ab1ec2ba9165c5473d96e2615857a4",
+      "changed_website_assets": {
+        "assets/app.js": {
+          "baseline_sha256": "4831b3ee4ca070928f627946cdb42cb3a273cf7f515462fa8128a92401810b80",
+          "category": "WEBSITE_COMPARISON_PANEL",
+          "sha256": "d0a191fe7ad38b5a9d7a5f89690c04a9a38ce04193e13592fa60b16573502260"
+        },
+        "assets/labels.mjs": {
+          "baseline_sha256": "c782bed17bce6d252fecf3279fd1a33cce2a9d3e9c6939f5a4722d0d64308f9a",
+          "category": "WEBSITE_COMPARISON_PANEL",
+          "sha256": "48ff0c7523841064c7c430ea7a147d0d8876ce8ee8dae0ccd34b0d994d0b7ef9"
+        },
+        "assets/release.mjs": {
+          "baseline_sha256": "c77dabe064c4720b4e6f0fd08b9bad11ff954d7c81b5e408c169e06fd7db7442",
+          "category": "WEBSITE_COMPARISON_PANEL",
+          "sha256": "696a8e6cb0472ba5b021fa1598138d2346674cb9df8416452cd47a257db54bab"
+        },
+        "assets/views.mjs": {
+          "baseline_sha256": "464710fd421b985954bbb667f03bc410f1543191addcb2f707bbb54c0aef4e06",
+          "category": "WEBSITE_COMPARISON_PANEL",
+          "sha256": "55fb30b7b0cbb092219d9f0e52779bd4f9b5400bd93a563906fc756c35107087"
+        },
+        "data/preview.json": {
+          "baseline_sha256": "eaaf5cad1a245d8c706569669345cb601181eec72a0b01407add9c2a7277fcd5",
+          "category": "WEBSITE_COMPARISON_PANEL",
+          "sha256": "ce053747b645b4ebcdfa91ece3d0921842dcd5ca4832cfeebea9a361564afc47"
+        },
+        "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/manifest.json": {
+          "baseline_sha256": "4cdec68afb82a8a65ac7a7198476af4da6f0821f581286d3b7d6da18fc7ac017",
+          "category": "WEBSITE_COMPARISON_PANEL",
+          "sha256": "6fb630b6a76c0c8362836b3a83a5bcb8e6230574286065ae6211df757870312d"
+        },
+        "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/mcda.json": {
+          "baseline_sha256": "935ece8aa5ec713d85ee6a4f5839aa21ddc89e6e24ff15b18f18cb48ea2b109a",
+          "category": "WEBSITE_COMPARISON_PANEL",
+          "sha256": "f58c25d99d42fc3781ba2b24cd0611a50a3568e348641c11f391d4a345ccfc1c"
+        }
+      },
+      "current_release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+      "files_checked": 77,
+      "manifest_sha256": "6fb630b6a76c0c8362836b3a83a5bcb8e6230574286065ae6211df757870312d",
+      "mcda_sha256": "f58c25d99d42fc3781ba2b24cd0611a50a3568e348641c11f391d4a345ccfc1c",
+      "previous_release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+      "status": "PASS"
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1060,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 110,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 192,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

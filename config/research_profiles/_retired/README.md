@@ -4,6 +4,8 @@
 
 R77–R81 的凍結候選各以原來的程式提交、研究設定與 CAS 重播。詳見[凍結版本的設定輸入清冊](../../../docs/research/census_frozen_profile_input_manifest_v1.json)。較早回讀若需要原始路徑，可在該研究程式提交的獨立 `git worktree` 執行。相同檔案在基準 `9f155de` 的舊路徑仍可用 `git show 9f155de:config/research_profiles/<原檔名>` 取回並核對 SHA。
 
+R84A 把只由 R77–R81 凍結輸入清冊引用的 9 份展示設定移入此目錄。每個舊設定依清冊的 `input_tree_commit:path` 恢復，原始路徑和 SHA 以該提交的 Git blob 核對。現行設定、程式、工具與測試的引用仍須保留在現行路徑。
+
 | 退役原檔 | 現行後續設定 | 處置理由 |
 | --- | --- | --- |
 | `au_ree_census_evidence_fill_v3.json` | `au_ree_census_evidence_fill_v5.json` | 由同功能的後續設定接手，舊證據與規則設定留供歷史回讀。 |
@@ -40,3 +42,12 @@ R77–R81 的凍結候選各以原來的程式提交、研究設定與 CAS 重�
 | `yangibana_resource_source_routes_v1.json` | `resource_bindings_v12.json` | Yangibana 的探查路徑保留歷史；現行統一綁定使用真實所選原件。 |
 | `yin_resource_source_routes_v1.json` | `resource_bindings_v12.json` | Yin 的探查路徑保留歷史；現行統一綁定原件和 Yin Ironstone Complex 資源範圍。 |
 | `yttria_reacquired_resource_review_v1.json` | `resource_table_geometry_review_v10.json` | 保留歷史單案回讀設定；現行原生表格複核統一依幾何欄位與 Scope 規則。 |
+| `production_forecast_bindings_v6.json` | `production_forecast_bindings_v11.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `production_forecast_bindings_v8.json` | `production_forecast_bindings_v11.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `production_forecast_bindings_v9.json` | `production_forecast_bindings_v11.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `resource_statement_review_v6.json` | `resource_statement_review_v10.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `resource_statement_review_v7.json` | `resource_statement_review_v10.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `resource_statement_review_v8.json` | `resource_statement_review_v10.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `resource_statement_review_v9.json` | `resource_statement_review_v10.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `resource_table_geometry_review_v7.json` | `resource_table_geometry_review_v11.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |
+| `resource_table_geometry_review_v9.json` | `resource_table_geometry_review_v11.json` | 只供已封存展示重播，由原始版本的 Git 路徑及指紋還原。 |

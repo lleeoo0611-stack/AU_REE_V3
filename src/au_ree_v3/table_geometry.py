@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-from dataclasses import dataclass
+from contextlib import ExitStack, contextmanager
+from dataclasses import asdict, dataclass
+from functools import lru_cache
+from hashlib import sha256
+from importlib.metadata import version
 from io import BytesIO
 from math import isfinite
 import re
-from typing import Iterator
+from typing import Callable, Iterator
 
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES
+from .pdf_parse_cache import PDFViewKey, active_pdf_parse_cache, parser_source_fingerprint
 from .resource_table_binding import (
     candidate_header_role, candidate_header_unit, candidate_number_match, has_held_resource_header,
     has_non_resource_material_header, normalize_table_label, resource_heading_type,
@@ -374,10 +378,13 @@ class GeometryReader:
     method: str
     document: object
     page_count: int
+    cached_page: Callable[[int], tuple[GeometryRow, ...]] | None = None
 
     def page(self, number: int) -> tuple[GeometryRow, ...]:
         if type(number) is not int or not 1 <= number <= self.page_count:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "PHYSICAL_PAGE_MISSING")
+        if self.cached_page is not None:
+            return self.cached_page(number)
         if self.method == "pymupdf":
             words = tuple(mupdf_words(self.document[number - 1]))
             lines = tuple(group_line_cells(line) for line in group_words_by_line(words))
@@ -392,7 +399,7 @@ class GeometryReader:
 
 
 @contextmanager
-def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
+def _open_original_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
     """Read original PDF pages with a locally installed geometry backend."""
     if method == "pymupdf":
         import pymupdf
@@ -418,6 +425,56 @@ def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
             yield GeometryReader(method, document, len(document.pages))
     else:
         raise ValueError(f"Unknown PDF table geometry backend {method!r}")
+
+
+def _cached_count(value):
+    if type(value) is not int or value < 0:
+        raise ValueError("Invalid geometry page count")
+    return value
+
+
+def _box_fields(value, *fields):
+    return {field: tuple(value[field]) if value[field] is not None else None for field in fields}
+
+
+def _restored_geometry_rows(payload):
+    return tuple(GeometryRow(
+        **{**row, **_box_fields(row, "bbox", "caption_bbox"), "cells": tuple(GeometryCell(
+            **{**cell, **_box_fields(cell, "bbox", "header_bbox", "unit_bbox")},
+        ) for cell in row["cells"])},
+    ) for row in payload)
+
+
+@contextmanager
+def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
+    """Read source-aligned geometry, opening the backend only for missing views."""
+    cache = active_pdf_parse_cache()
+    if cache is None or method not in METHODS:
+        with _open_original_geometry(body, method) as reader:
+            yield reader
+        return
+    runtime = version(method)
+    implementation = parser_source_fingerprint("table_geometry.py", "resource_table_binding.py", "normalization.py")
+    digest = sha256(body).hexdigest()
+    engine_parameters = {"pdfminer.six": version("pdfminer.six")} if method == "pdfplumber" else {}
+
+    def lookup(parameters, compute, encode, decode):
+        key = PDFViewKey(digest, method, runtime, implementation, {"view": RULE, **engine_parameters, **parameters})
+        return cache.get_or_build(key, compute, encode, decode)
+
+    with ExitStack() as stack:
+        @lru_cache(maxsize=1)
+        def reader():
+            return stack.enter_context(_open_original_geometry(body, method))
+
+        def cached_page(number):
+            return lookup(
+                {"page": number}, lambda: reader().page(number),
+                lambda rows: [asdict(row) for row in rows], _restored_geometry_rows,
+            )
+
+        page_count = lookup({"page_count": True}, lambda: reader().page_count, int, _cached_count)
+        yield GeometryReader(method, None, page_count, cached_page)
 
 
 # Original spellings used by the column-role experiment and geometry tests.

@@ -1,0 +1,59 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "b34b9766b27caeebb7bb7ba0a6addaec5cab5eee7e3b4061beb7c045dd1ceb53",
+      "path": "config/research_profiles/development_milestone_bindings_v13.json",
+      "sha256": "fe76bfc88e43417089deccf95749284c0fd9a4b687f99276fd499fef2ffaa2e2"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "docs/research/census_exploration_stage_receipt_v1.json"
+      ],
+      "id": "E-5",
+      "implementation": [
+        "src/au_ree_v3/development.py",
+        "src/au_ree_v3/project_attributes.py"
+      ],
+      "legacy_decisions": [
+        5,
+        11
+      ],
+      "name": "現行探勘與有證據的里程碑",
+      "parameters": {
+        "census_exploration_codes": [
+          "A1",
+          "A2"
+        ],
+        "exploration_eligible_for_d1": false
+      },
+      "rule": "有日期且可綁定專案範圍的探勘活動可展示 A1 或 A2。分界依有無正式選定 MRE。A1、A2 供 Census，B1 以上及 D1 依既有驗證。"
+    },
+    {
+      "evidence": [
+        "tests/test_development.py"
+      ],
+      "id": "E-20",
+      "implementation": [
+        "src/au_ree_v3/development.py",
+        "src/au_ree_v3/project_attributes.py"
+      ],
+      "legacy_decisions": [
+        20
+      ],
+      "name": "已發布研究結果的完成上界",
+      "parameters": {
+        "flag": "MILESTONE_BY_PUBLICATION"
+      },
+      "rule": "證明發行人實際發布具範圍的 MRE、Scoping、PFS、DFS 結果後，以公布日作為完成事件上界。未完成的計畫或進度敘述須保留原角色。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "E",
+  "title": "開發階段"
+}

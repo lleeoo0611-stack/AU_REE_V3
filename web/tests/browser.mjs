@@ -321,16 +321,16 @@ async function checkDecisionPanel(page, panel) {
   await page.selectOption("#panel", panel.id);
   await expectText(page, "#panel-detail", new RegExp(`完整樣本 ${panel.eligible_count}\\b`));
   if (panel.status === "PASS") {
-    assert((await page.locator("#panel-detail table").count()) >= 2);
+    assert((await page.locator("#panel-detail > .table-scroll table").count()) >= 2);
   } else {
     await expectText(page, "#panel-detail", new RegExp(panel.status));
-    assert.equal(await page.locator("#panel-detail table").count(), 0);
+    assert.equal(await page.locator("#panel-detail > .table-scroll table").count(), 0);
   }
 }
 
 async function checkR1Policies(page, decision) {
   const comparison = decision.r1_policy_comparison;
-  const ids = r1ComparisonKeys(decision.policy_version);
+  const ids = r1ComparisonKeys(decision.policy_version, decision.r1_comparison_annex);
   assert.equal(Object.keys(comparison).length, ids.length);
   assert(await page.isVisible("#r1-comparison"));
   assert.deepEqual(await page.locator("#r1-policy option").evaluateAll(rows => rows.map(row => row.value)), ids);
@@ -343,6 +343,17 @@ async function checkR1Policies(page, decision) {
     results[id] = {r1_projects:projects.length, panels:panels.length};
   }
   await page.selectOption("#r1-policy", "all_eligible");
+  if (decision.r1_comparison_annex) {
+    const annex = page.locator("#r1-annex");
+    await annex.locator("summary").click();
+    assert(await annex.locator("table").isVisible());
+    const expected = decision.r1_comparison_annex.rows.find(row => row.metric === "/r1_comparable_count");
+    const row = annex.locator("tbody tr").filter({hasText: /^r1_comparable_count/});
+    assert.deepEqual(await row.locator("td").allTextContents(), [
+      "r1_comparable_count", ...expected.values.map(value => value ?? "—"),
+    ]);
+    results.annex_numbers = decision.r1_comparison_annex.columns.reduce((sum, column) => sum + column.numbers, 0);
+  }
   return results;
 }
 
