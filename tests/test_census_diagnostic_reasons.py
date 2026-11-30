@@ -20,3 +20,14 @@ class CensusBlockerForecastTest(TestCase):
         options = forecast["blocking_reasons"][0]["decision_questions"][0]["options"]
         self.assertEqual(options[0]["estimated_additional_cells"], 0)
         self.assertEqual(options[1]["estimated_additional_cells"], [0, 1])
+
+    def test_issuer_history_maps_to_a_registered_gate_not_an_outcome(self):
+        from au_ree_v3.census_diagnostic_reasons import add_census_reasons
+
+        after = {"reason": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED", "value": "", "value_state": "UNKNOWN"}
+        row = {"project_id": "p", "after": after, "r80_first_open_gate": "ISSUER_LISTING_PURPOSE",
+               "reason": "ISSUER_IDENTITY_UNBOUND", "exact_historical_capture_refs": [], "project_capture_refs": []}
+        codes = {key: {} for key in (after["reason"], "VALIDATION", "ISSUER_IDENTITY_UNBOUND")}
+        value, = add_census_reasons({"cells": [row]}, [], codes, {})["cells"]
+        self.assertEqual(value["blocking_gate"], "VALIDATION")
+        self.assertEqual(value["blocking_reason"], "ISSUER_IDENTITY_UNBOUND")
