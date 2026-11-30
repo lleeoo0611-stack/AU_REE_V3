@@ -299,6 +299,25 @@ class WebReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(web_release.WebsiteReleaseError, "undeclared or missing files"):
             web_release.verify_site(site=self.formal, mode="formal")
 
+    def test_reason_catalog_is_fingerprinted_and_required_when_imported(self):
+        relative = "assets/reason_codes_v1.json"
+        catalog = self.frontend / relative
+        catalog.unlink()
+        web_release.build_empty_formal_site(frontend=self.frontend, site=self.formal)
+        self.assertNotIn(relative, web_release.verify_site(site=self.formal, mode="formal")["files"])
+
+        (self.frontend / "assets/views.mjs").write_text('import catalog from "./reason_codes_v1.json" with {type: "json"};')
+        site = self.root / "site-with-reasons"
+        with self.assertRaisesRegex(web_release.WebsiteReleaseError, "plain site file: reason_codes_v1.json"):
+            web_release.build_empty_formal_site(frontend=self.frontend, site=site)
+        payload = b'{"codes":{}}'
+        catalog.write_bytes(payload)
+        web_release.build_empty_formal_site(frontend=self.frontend, site=site)
+        self.assertEqual(web_release.verify_site(site=site, mode="formal")["files"][relative], _digest(payload))
+        (site / relative).unlink()
+        with self.assertRaisesRegex(web_release.WebsiteReleaseError, "undeclared or missing files"):
+            web_release.verify_site(site=site, mode="formal")
+
     def test_formal_upload_refuses_tampered_frontend(self):
         self._published_fixture(self.first, self.existing, None)
         self._sync(self.first)

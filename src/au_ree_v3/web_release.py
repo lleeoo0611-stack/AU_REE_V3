@@ -25,8 +25,11 @@ _LEGACY_STATIC_FILES = (
     "index.html", "assets/app.js", "assets/labels.mjs", "assets/release.mjs", "assets/views.mjs",
     "assets/styles.css", "assets/australia.geojson",
 )
-_DISPLAY_MODULE = "assets/display.mjs"
-STATIC_FILES = (*_LEGACY_STATIC_FILES, _DISPLAY_MODULE)
+_OPTIONAL_STATIC_FILE_IMPORTERS = {
+    "assets/display.mjs": ("assets/app.js", "assets/release.mjs"),
+    "assets/reason_codes_v1.json": ("assets/views.mjs",),
+}
+STATIC_FILES = (*_LEGACY_STATIC_FILES, *_OPTIONAL_STATIC_FILE_IMPORTERS)
 MODES = {"candidate": ("preview.json", "RESEARCH_CANDIDATE"), "formal": ("latest.json", "FORMAL_CURRENT")}
 
 
@@ -149,11 +152,13 @@ def _check_layout(site: Path, mode: str) -> None:
 
 
 def _static_files(frontend: Path) -> tuple[str, ...]:
-    module = frontend / _DISPLAY_MODULE
-    imports_display = any(b"display.mjs" in _read(frontend / path) for path in ("assets/app.js", "assets/release.mjs"))
-    if module.exists() or module.is_symlink() or imports_display:
-        return STATIC_FILES
-    return _LEGACY_STATIC_FILES
+    required = list(_LEGACY_STATIC_FILES)
+    for name, importers in _OPTIONAL_STATIC_FILE_IMPORTERS.items():
+        asset = frontend / name
+        token = asset.name.encode()
+        if asset.exists() or asset.is_symlink() or any(token in _read(frontend / path) for path in importers):
+            required.append(name)
+    return tuple(required)
 
 
 def _frontend_payloads(frontend: Path) -> dict[str, bytes]:
