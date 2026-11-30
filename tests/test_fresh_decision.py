@@ -15,7 +15,7 @@ from au_ree_v3.contracts import (
 from au_ree_v3.contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalEvidence, evaluate_temporal
 from au_ree_v3.comparability import MREO_BASIS, MREO_VARIABLE, OXIDE_VARIABLES
 from au_ree_v3.decision import average_ranks, rank_panel
-from au_ree_v3.fresh_decision import POLICY_V2, POLICY_V3, build_decision, load_policy, r1_policy_comparison
+from au_ree_v3.fresh_decision import POLICY_V2, POLICY_V3, POLICY_V4, build_decision, load_policy, r1_policy_comparison
 from au_ree_v3.store import Store
 
 PROJECT_IDS = ("AU-" + "1" * 20, "AU-" + "2" * 20, "AU-" + "3" * 20)
@@ -200,6 +200,27 @@ def _seed(store, sources, *, mismatched_composition=False, experimental=False,
 
 
 class FreshDecisionTests(unittest.TestCase):
+    def test_r80_method_comparison_filters_each_affected_criterion(self):
+        old, policy = load_policy(POLICY_V3), load_policy(POLICY_V4)
+        self.assertEqual({key for key in old if old[key] != policy[key]}, {"policy_version", "r1_admission"})
+        missing = {"state": "UNKNOWN", "reason": "NO_EVIDENCE", "utility": None}
+        rows = {}
+        flags = [("R1", "TREO_EXCLUDES_Y2O3"), ("S1", "CONVERTED_FROM_HM_BASIS"), None, None]
+        for index, annotation in enumerate(flags):
+            row = dict.fromkeys(policy["criteria"], missing)
+            for code in ("R1", "S1"):
+                selected = [annotation[1]] if annotation and annotation[0] == code else []
+                row[code] = {"state": "COMPARABLE", "reason": "FORMAL", "utility": index / 4,
+                             "scientific_context": {"research_flags": selected}}
+            rows[str(index)] = row
+        variants = r1_policy_comparison(rows, policy)
+        self.assertEqual(variants["all_eligible"]["panels"]["issuer_resource_composition"]["eligible_count"], 4)
+        self.assertEqual(variants["exclude_treo_without_y2o3"]["excluded_criteria"], {"0": {"R1": ["TREO_EXCLUDES_Y2O3"]}})
+        pair = variants["exclude_r80_method_flags"]
+        self.assertEqual(pair["r1_comparable_projects"], ["1", "2", "3"])
+        self.assertEqual(pair["excluded_criteria"]["1"], {"S1": ["CONVERTED_FROM_HM_BASIS"]})
+        self.assertEqual(pair["panels"]["issuer_resource_composition"]["eligible_projects"], ["2", "3"])
+
     def test_r1_v3_seven_sensitivity_cohorts_preserve_weights_and_complete_cases(self):
         old, policy = load_policy(POLICY_V2), load_policy(POLICY_V3)
         changed = {key for key, value in old.items() if value != policy[key]}

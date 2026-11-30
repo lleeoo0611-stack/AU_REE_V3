@@ -12,6 +12,8 @@ from .documents import DocumentError
 from .comparability import TOTAL_REO_15
 from .observations import digest
 from .research_inputs import NATIVE_RESOURCE_CANDIDATE
+from .resource_adjudication import PRIMARY_REPORTED_CUTOFF, cutoff_identity, reaffirmed_estimate, reported_primary_cutoff
+from .resource_basis import HEAVY_MINERAL_RULE
 from .resource_extraction import STRATEGIES
 from .resource_measurements import PRINTED_PRECISION_EVIDENCE, ResourceCell, ResourceStatement
 from .resource_policy import ESTIMATE_DATE_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES, resource_method_context
@@ -50,7 +52,9 @@ class Measurement:
                        denominator_basis=self.raw.denominator_basis, reviewed_oxide_table=review)
             if conflict := payload.get("same_statement_precision_conflict"):
                 row["same_statement_precision_conflict"] = conflict
-        if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"} & payload.keys():
+        if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation",
+            "reaffirmed_estimate_evidence", "reported_base_cutoff_evidence", "resource_chemistry_evidence",
+            "heavy_mineral_conversion"} & payload.keys():
             row.update(resource_method_context(payload, self.raw.category))
         if PRINTED_PRECISION_EVIDENCE in payload:
             row[PRINTED_PRECISION_EVIDENCE] = payload[PRINTED_PRECISION_EVIDENCE]
@@ -81,15 +85,29 @@ def _method_payload(statement):
         fields["reported_cutoff_evidence"] = statement.reported_cutoff_evidence
     if statement.chemical_reconciliation:
         fields["chemical_reconciliation"] = statement.chemical_reconciliation
+    fields.update({key: value for key, value in (
+        ("reaffirmed_estimate_evidence", statement.reaffirmed_estimate_evidence),
+        ("reported_base_cutoff_evidence", statement.reported_base_cutoff_evidence),
+        ("resource_chemistry_evidence", statement.chemistry_evidence),
+    ) if value is not None})
     if flags:
         fields["research_flags"] = sorted(flags)
     return fields
 
 
 def _normalization_payload(cell, observation_id):
+    if cell.material_correction:
+        return {"formula": cell.material_correction["formula"], "input_observation_ids": [observation_id]}
     if cell.chemical_correction:
         return {"formula": cell.chemical_correction["formula"], "input_observation_ids": [observation_id]}
     return {"formula": "reported_value * factor", "factor": cell.factor, "input_observation_ids": [observation_id]}
+
+
+def _normalized_bases(cell, raw):
+    if cell.material_correction:
+        return "WHOLE_ORE", "WHOLE_ORE", HEAVY_MINERAL_RULE
+    version = "cerium-statement-reconciliation-v1" if cell.chemical_correction else "exact-reported-unit-conversion-v1"
+    return raw.material_basis, raw.denominator_basis, version
 
 
 def _make_cell(
@@ -134,6 +152,7 @@ def _make_cell(
             **(cell.evidence_context or {}),
             **_method_payload(statement),
             **({"chemical_correction": cell.chemical_correction} if cell.chemical_correction is not None else {}),
+            **({"heavy_mineral_conversion": cell.material_correction} if cell.material_correction else {}),
             **({
                 "research_use": binding.get("research_use", NATIVE_RESOURCE_CANDIDATE),
                 "resource_class": statement.resource_class,
@@ -146,13 +165,12 @@ def _make_cell(
         },
     )
     candidate_id = digest(["fresh-resource-normalization-v1", observation_id, cell.value, cell.normalized_unit])
+    material, denominator, transform = _normalized_bases(cell, raw)
     candidate = NormalizedObservation(
         candidate_id=candidate_id, observation_id=observation_id,
-        value=cell.value, unit=cell.normalized_unit, material_basis=raw.material_basis,
+        value=cell.value, unit=cell.normalized_unit, material_basis=material,
         chemical_basis=(cell.chemical_correction or {}).get("normalized_chemical_basis", raw.chemical_basis),
-        denominator_basis=raw.denominator_basis,
-        transform_version=("cerium-statement-reconciliation-v1" if cell.chemical_correction
-                           else "exact-reported-unit-conversion-v1"),
+        denominator_basis=denominator, transform_version=transform,
     )
     outcome_by_date = {"ELIGIBLE": "VALIDATED", "CANDIDATE": "EVIDENCE_INSUFFICIENT",
                        "INELIGIBLE": "AFTER_CUTOFF", "CONFLICT": "SCIENTIFIC_CONFLICT"}
@@ -174,6 +192,8 @@ def _make_cell(
 
 
 def _date_basis(statement):
+    if statement.reaffirmed_estimate_evidence:
+        return "ORIGINAL_ESTIMATE_EFFECTIVE_DATE_FROM_REAFFIRMATION"
     if statement.effective_date:
         return "EFFECTIVE_DATE_FROM_DOCUMENT"
     if statement.effective_date_upper_bound:
@@ -188,7 +208,7 @@ def _bound_statement(
     native = binding["strategy"] == NATIVE_STRATEGY
     scope_cutoff = format(Decimal(statement.cutoff).normalize(), "f") if statement.cutoff is not None else None
     if native:
-        materials = {cell.material_basis for cell in statement.measurements}
+        materials = {"WHOLE_ORE" if cell.material_correction else cell.material_basis for cell in statement.measurements}
         material = materials.pop() if len(materials) == 1 else None
     else:
         material = "WHOLE_ORE"
@@ -306,15 +326,46 @@ def _bind_declared_cutoff(statement, binding, document):
     return replace(statement, reported_cutoff_evidence=evidence)
 
 
+def _apply_reviewed_purpose(statement, binding, capture, original_cases):
+    review = binding.get("reaffirmed_estimate")
+    if review is not None:
+        original = original_cases.get(review["original_case_id"], ())
+        statement = reaffirmed_estimate(
+            capture.pdf, review, statement, original[0] if len(original) == 1 else None, capture.source.publication_date,
+        )
+    if review := binding.get("reported_base_cutoff"):
+        cutoff = binding["cutoff"]
+        if cutoff_identity(statement) != (Decimal(cutoff["value"]), cutoff["unit"], cutoff["analyte"]):
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "REPORTED_BASE_CUTOFF_DOES_NOT_BIND_NATIVE_ROW")
+        proof = reported_primary_cutoff(capture.pdf, review, scope=statement.scope, cutoff=cutoff)
+        statement = replace(statement, reported_base_cutoff_evidence=proof,
+                            research_flags=tuple(sorted({*statement.research_flags, PRIMARY_REPORTED_CUTOFF})))
+    return statement
+
+
+def _review_native_purposes(decoded, binding, capture, case, original_cases):
+    try:
+        review = tuple(_apply_reviewed_purpose(item, binding, capture, original_cases) for item in decoded)
+    except DocumentError as error:
+        case["reviewed_resource_purpose"] = {"status": error.outcome, "reason": str(error)}
+        field = "conflict" if error.outcome == "SCIENTIFIC_CONFLICT" else "evidence_issue"
+        return tuple(replace(statement, measurements=tuple(replace(cell, **{field: str(error)})
+                                                           for cell in statement.measurements)) for statement in decoded)
+    case["reviewed_resource_purpose"] = {"status": "VERIFIED_ORIGINAL_EVIDENCE"}
+    return review
+
+
 def bind_context(
     binding: dict, project: Entity, capture: CapturedSource, case: dict, *, cutoff: str, rules_sha: str,
-    method_decisions: bool = False,
+    method_decisions: bool = False, extended_methods: bool = False, original_cases=None,
 ) -> list[BoundStatement]:
     """Bind one source case and record failures without invalidating independent cases."""
     source = capture.source
     execution_binding = binding
     if binding.get("precision_source_edition_sha256") not in {source.sha256, None}:
         execution_binding = {key: value for key, value in binding.items() if key != "precision_source_edition_sha256"}
+    if extended_methods:
+        execution_binding = {**execution_binding, "extended_methods": True}
     try:
         decoded = STRATEGIES[binding["strategy"]](capture.pdf.pages, execution_binding, source.publication_date)
     except DocumentError as error:
@@ -328,6 +379,8 @@ def bind_context(
         decoded = _reconcile_cerium(decoded, binding, capture, case)
     if method_decisions:
         decoded = tuple(_bind_declared_cutoff(item, binding, capture.pdf) for item in decoded)
+    if extended_methods and {"reported_base_cutoff", "reaffirmed_estimate"} & binding.keys():
+        decoded = _review_native_purposes(decoded, binding, capture, case, original_cases or {})
     if "precision_source_edition_sha256" in execution_binding:
         events = {}
         for item in decoded:

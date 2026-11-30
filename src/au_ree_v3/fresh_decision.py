@@ -23,15 +23,22 @@ POLICY_SHA256 = "b8dd516b6f6a765f3a656630d91315061ff0a27bf2c57bef41c92a2dc80abf1
 POLICY_V1 = "fresh-decision-policy-v1"
 POLICY_V2 = "fresh-decision-policy-v2"
 POLICY_V3 = "fresh-decision-policy-v3"
-R1_COMPARISON_VERSIONS = frozenset({POLICY_V2, POLICY_V3})
-R1_RESEARCH_FLAGS = frozenset({
-    "INFERRED_ONLY", "CUTOFF_TREO_EXCL_CE", "CUTOFF_BASIS_NON_TREO",
-    "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION", "SPECIES_CONVERTED_CE2O3_TO_CEO2",
+POLICY_V4 = "fresh-decision-policy-v4"
+R1_COMPARISON_VERSIONS = frozenset({POLICY_V2, POLICY_V3, POLICY_V4})
+RESOURCE_METHOD_COMPARISONS = frozenset({POLICY_V3, POLICY_V4})
+R80_RESEARCH_FLAGS = frozenset({
+    "INTERPRETED_DEPOSIT_STYLE", "MILESTONE_BY_PUBLICATION", "TREO_EXCLUDES_Y2O3",
+    "CONVERTED_FROM_HM_BASIS", "REAFFIRMED_ESTIMATE", "DERIVED_CONTAINED",
 })
+R1_RESEARCH_FLAGS = R80_RESEARCH_FLAGS | {
+    "INFERRED_ONLY", "CUTOFF_TREO_EXCL_CE", "CUTOFF_BASIS_NON_TREO",
+    "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION", "SPECIES_CONVERTED_CE2O3_TO_CEO2", "PRIMARY_REPORTED_CUTOFF",
+}
 _POLICIES = {
     POLICY_V1: (POLICY_FILENAME, POLICY_SHA256),
     POLICY_V2: ("fresh_decision_policy_v2.json", "ca996acae6155bbe98bcc4d2653d5a4595c21ebfd1e251cddc26b84d5ac18f44"),
     POLICY_V3: ("fresh_decision_policy_v3.json", "2b06e30f1d76bdf1f472f21c9b18a9787f36828ff9514ba155dcdf46b633e1e6"),
+    POLICY_V4: ("fresh_decision_policy_v4.json", "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8"),
 }
 
 
@@ -185,29 +192,52 @@ def r1_research_flags(context):
 def r1_exclusion_flags(context, holds, policy_version):
     """Identify tested assumptions without reinterpreting the reported inventory."""
     context = context or {}
-    if policy_version == POLICY_V3:
+    if policy_version in RESOURCE_METHOD_COMPARISONS:
         markers = r1_research_flags(context)
     else:
         markers = context.get("resource_confidence"), context.get("cutoff_basis")
     return [flag for flag in holds if flag in markers]
 
 
+def criterion_exclusion_flags(code, row, holds, policy_version):
+    """Return explicit policy flags on an otherwise comparable criterion."""
+    if row["state"] != "COMPARABLE":
+        return []
+    if code == "R1":
+        return r1_exclusion_flags(row["scientific_context"], holds, policy_version)
+    if policy_version == POLICY_V4:
+        markers = r1_research_flags(row.get("scientific_context") or {})
+        return [flag for flag in holds if flag in R80_RESEARCH_FLAGS and flag in markers]
+    return []
+
+
+def _comparison_rows(rows, holds, policy_version):
+    filtered, excluded = {}, {}
+    for project, criteria in rows.items():
+        project_rows, reasons = {}, {}
+        for code, row in criteria.items():
+            flags = criterion_exclusion_flags(code, row, holds, policy_version)
+            if flags:
+                reasons[code] = flags
+                row = {**row, "state": "UNKNOWN", "reason": code + "_SENSITIVITY_EXCLUDED_" + "_AND_".join(flags)}
+            project_rows[code] = row
+        filtered[project] = project_rows
+        if reasons:
+            excluded[project] = reasons
+    return filtered, excluded
+
+
 def r1_policy_comparison(rows, policy):
-    """Re-run the existing complete-case MCDA for the pinned eligibility cohorts."""
+    """Re-run complete-case MCDA for the pinned eligibility cohorts."""
     comparison = {}
     for name, holds in policy.get("r1_admission", {}).get("comparison_variants", {}).items():
-        filtered, excluded = {}, {}
-        for project, criteria in rows.items():
-            r1 = criteria["R1"]
-            reasons = r1_exclusion_flags(r1["scientific_context"], holds, policy["policy_version"])
-            if r1["state"] == "COMPARABLE" and reasons:
-                excluded[project] = reasons
-                r1 = {**r1, "state": "UNKNOWN", "reason": "R1_SENSITIVITY_EXCLUDED_" + "_AND_".join(reasons)}
-            filtered[project] = {**criteria, "R1": r1}
+        version = policy["policy_version"]
+        filtered, excluded = _comparison_rows(rows, holds, version)
         matrices, rankings = _panels(filtered, policy)
         comparison[name] = {
             "r1_comparable_projects": sorted(project for project, cells in filtered.items() if cells["R1"]["state"] == "COMPARABLE"),
-            "excluded_projects": excluded,
+            "excluded_projects": {project: reasons["R1"] for project, reasons in excluded.items() if "R1" in reasons},
+            **({"excluded_criteria": excluded} if version == POLICY_V4 else {}),
             "panels": {key: {**result, "eligible_projects": matrices[key]["eligible_projects"]} for key, result in rankings.items()},
         }
     return comparison
@@ -219,6 +249,7 @@ def r1_comparison_summary(comparison):
         "r1_comparable_projects": variant["r1_comparable_projects"],
         "r1_comparable_count": len(variant["r1_comparable_projects"]),
         "excluded_projects": variant["excluded_projects"],
+        **({"excluded_criteria": variant["excluded_criteria"]} if "excluded_criteria" in variant else {}),
         "panels": {panel: {key: row[key] for key in ("status", "eligible_count", "eligible_projects", "minimum_cohort")}
                    for panel, row in variant["panels"].items()},
     } for name, variant in comparison.items()}

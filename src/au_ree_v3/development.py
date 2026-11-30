@@ -48,6 +48,16 @@ DATED_STUDY_POLICY_VERSION = "census-dated-study-event-v1"
 DATED_STUDY_POLICY_V2 = "census-dated-study-event-v2"
 DATED_STUDY_POLICY_V3 = "census-dated-study-event-v3"
 DATED_STUDY_POLICY_V4 = "census-dated-study-event-v4"
+PUBLICATION_MILESTONE_POLICY = "census-milestone-publication-v1"
+PUBLICATION_MILESTONE_ROLE = "MILESTONE_BY_PUBLICATION"
+PUBLICATION_MILESTONE_STAGES = STUDY_STAGES | {"MRE"}
+_PUBLICATION_ACT = re.compile(
+    r"\b(?:is pleased to (?:announce|report|release|advise)|announces|reports|releases|publishes|"
+    r"(?:has )?(?:released|published)|has completed)\b", re.I,
+)
+_PUBLICATION_NOTICE = re.compile(r"\b(?:(?:ASX|RNS)\s+(?:announcement|release)|market announcement|media release)\b", re.I)
+_ASX_ISSUER = re.compile(r"\b(?:Limited|Ltd)\b.{0,115}(?:\b(?:ASX|RNS)\s*:\s*[A-Z0-9]{2,8}\b|\bthe Company\b)", re.I)
+_MILESTONE_RESULT = re.compile(r"\b\d+(?:[.,]\d+)*\s*(?:Mt|kt|ppm|tpa|ktpa|years?|%)(?=\s|$|[,.;])", re.I)
 _ATTACHED_EXCHANGE = re.compile(
     r"\bCompany Announcements Office Australian Securities Exchange(?: Limited)?\b"
     r".{0,180}\battached a Market Release titled\b", re.I,
@@ -295,6 +305,71 @@ def _scope_anchors(binding, document, key, page, statement):
     if gap > 160:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_NOT_LOCAL_TO_MILESTONE")
     return scope, None
+
+
+def publication_milestone_policy_definition():
+    return {
+        "stages": {stage: _STAGE_TERMS[stage] for stage in sorted(PUBLICATION_MILESTONE_STAGES)},
+        "publisher": _ASX_ISSUER.pattern, "publication_action": _PUBLICATION_ACT.pattern,
+        "publication_notice": _PUBLICATION_NOTICE.pattern, "outcome_value": _MILESTONE_RESULT.pattern,
+        "planned": _FUTURE.pattern, "negated": _NEGATED.pattern, "uncertain": _UNCERTAIN_STUDY_RELEASE.pattern,
+        "event_date_role": "REPORT_PUBLICATION", "completion_date_role": "UPPER_BOUND_ONLY",
+    }
+
+
+def publication_milestone_matches(stage, token, anchors):
+    """A dated issuance binds the completion upper bound to publication of the actual report."""
+    by_role = {anchor.role: anchor for anchor in anchors}
+    statement, scope, publication, issuer, title, outcome = (by_role.get(role) for role in (
+        "DEVELOPMENT_STAGE_CLAIM", "DEVELOPMENT_PROJECT_SCOPE", "DEVELOPMENT_PUBLICATION_DATE",
+        "DEVELOPMENT_PUBLICATION_ISSUER", "DEVELOPMENT_PUBLICATION_TITLE", "DEVELOPMENT_PUBLISHED_RESULT",
+    ))
+    if not (all((statement, scope, publication, issuer, title, outcome)) and stage in PUBLICATION_MILESTONE_STAGES
+            and token and len({(anchor.source_sha, anchor.page) for anchor in by_role.values()}) == 1):
+        return False
+    pattern = r"\b(?:MRE|Mineral Resource(?: Estimate)?)\b" if stage == "MRE" else _STAGE_TERMS[stage]
+    claim = statement.quote
+    outcome_is_study_evidence = (re.search(pattern, outcome.quote, re.I) if stage == "MRE" else
+                                 re.search(r"\b(?:NPV|IRR|capex|production|mine life|operating cost)\b", outcome.quote, re.I))
+    return bool(
+        token in publication.quote and _PUBLICATION_NOTICE.search(publication.quote)
+        and _ASX_ISSUER.search(issuer.quote) and _PUBLICATION_ACT.search(claim)
+        and not any(rule.search(claim) for rule in (_FUTURE, _NEGATED, _UNCERTAIN_STUDY_RELEASE))
+        and re.search(pattern, claim, re.I) and re.search(pattern, title.quote, re.I)
+        and scope.quote.casefold() in title.quote.casefold() and _MILESTONE_RESULT.search(outcome.quote)
+        and outcome_is_study_evidence
+        and statement.text_span["start"] <= issuer.text_span["start"] < issuer.text_span["end"] <= statement.text_span["end"]
+        and statement.text_span["start"] <= scope.text_span["start"] < scope.text_span["end"] <= statement.text_span["end"]
+    )
+
+
+def publication_calendar_date(token):
+    """Keep a publication day, including native day-of-month ordinal text."""
+    return reported_calendar_date(re.sub(r"^(\d{1,2})(?:st|nd|rd|th)(?= )", r"\1", token)) if token else None
+
+
+def read_publication_milestone(binding, edition, document, proofs, cutoff):
+    """Read a source-bound milestone under Decision 20 without feeding the D1 reader."""
+    key, page = edition["source_key"], binding["page"]
+    anchors = tuple(bind_native_quote(document, key, page, binding[field], role,
+                                      context=binding.get(f"{field}_context"))
+                    for field, role in (
+        ("quote", "DEVELOPMENT_STAGE_CLAIM"), ("scope_quote", "DEVELOPMENT_PROJECT_SCOPE"),
+        ("publication_quote", "DEVELOPMENT_PUBLICATION_DATE"), ("issuer_quote", "DEVELOPMENT_PUBLICATION_ISSUER"),
+        ("title_quote", "DEVELOPMENT_PUBLICATION_TITLE"), ("result_quote", "DEVELOPMENT_PUBLISHED_RESULT"),
+    ))
+    token = binding["publication_date_token"]
+    if not publication_milestone_matches(binding["stage"], token, anchors):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_REPORT_PUBLICATION_OR_OUTCOME_UNBOUND")
+    published = publication_calendar_date(token)
+    if len(published or "") != 10:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_PUBLICATION_REQUIRES_REPORTED_DAY")
+    temporal = evaluate_temporal(
+        source_sha256=edition["sha256"], cutoff=cutoff, observation_role="HISTORICAL_EVENT",
+        publication_date=published, reported_publication_date=published, event_date=published,
+        acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
+    )
+    return published, token, anchors, temporal
 
 
 def _event_claim(binding, statement, publication_anchor, published_date, attachment=()):

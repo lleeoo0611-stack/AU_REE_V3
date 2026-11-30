@@ -93,8 +93,10 @@ export function evidenceDetails(entry, cell, t, status) {
   if (estimateBound) {
     append("estimateDateUpperBound", [estimateBound.date, estimateBound.locator, estimateBound.quote].join(" · "));
   }
-  const methodFlags = entry.metadata?.research_flags?.filter(flag => Object.hasOwn(r1FlagLabels, flag));
-  if (methodFlags?.length) append("r1Policy", methodFlags.map(flag => t(r1FlagLabels[flag])).join(" · "));
+  const methodFlags = [...new Set([...(entry.metadata?.research_flags ?? []),
+    entry.metadata?.research_method_flag])].filter(flag => Object.hasOwn(r1FlagLabels, flag));
+  if (methodFlags.length) append("r1Policy", methodFlags.map(flag => t(r1FlagLabels[flag])).join(" · "));
+  append("completionDateUpperBound", entry.metadata?.completion_date_upper_bound);
   append("chemical", entry.chemical_basis);
   append("material", entry.material_basis);
   append("denominator", entry.denominator_basis);
@@ -135,6 +137,26 @@ export function evidenceDetails(entry, cell, t, status) {
   const conversion = entry.metadata?.chemical_reconciliation;
   if (conversion) {
     append("convertedCerium", [conversion.factor, ...conversion.definition.map(witness => witness.locator)].join(" · "));
+  }
+  const excludingYttria = entry.metadata?.resource_chemistry_evidence;
+  if (excludingYttria) {
+    append("treoWithoutYttria", excludingYttria.reported_treo_members.join(" + "));
+    for (const witness of excludingYttria.witnesses) append("sourceStatement", `${witness.locator} · ${witness.quote}`);
+  }
+  const heavyMineral = entry.metadata?.heavy_mineral_conversion;
+  if (heavyMineral) {
+    append("convertedHeavyMineral", [heavyMineral.formula, `${heavyMineral.normalized_decimal} ${heavyMineral.grade_unit}`].join(" · "));
+    for (const span of [heavyMineral.grade_value, heavyMineral.hm_value]) append("sourceStatement", `${span.locator} · ${span.text}`);
+  }
+  const reaffirmation = entry.metadata?.reaffirmed_estimate_evidence;
+  if (reaffirmation) {
+    append("reaffirmedEstimate", [reaffirmation.effective_date, reaffirmation.restatement.locator].join(" · "));
+    append("sourceSha", reaffirmation.original_source_sha256, true);
+    appendSource("sourceUrl", reaffirmation.original_source_url);
+  }
+  const primaryCutoff = entry.metadata?.reported_base_cutoff_evidence;
+  if (primaryCutoff) {
+    append("reportedBaseCutoff", primaryCutoff.witness.quote);
   }
   if (["GOVERNMENT_SITE_POINT", "REPRESENTATIVE_POINT_TENEMENT"].includes(entry.metadata?.evidence_type)) {
     append("datasetVersion", [entry.metadata.dataset, entry.metadata.dataset_version_date].join(" · "));

@@ -15,6 +15,7 @@ from .attribute_batches import (
 from .deposit_classification import (
     ADAPTER as DEPOSIT_METHOD_ADAPTER, APPROVED_LABELS as DEPOSIT_METHOD_LABELS, CLAY_ROLE,
     DESCRIPTION_ROLE as DEPOSIT_DESCRIPTION_ROLE,
+    INTERPRETED_ROLE, INTERPRETED_SHA, INTERPRETED_VERSION, interpreted_deposit_matches, read_interpreted_deposit,
     POLICY_SHA as DEPOSIT_METHOD_SHA, POLICY_VERSION as DEPOSIT_METHOD_VERSION,
     SPECULATIVE_ROLE, deposit_claim_matches, load_deposit_routes, read_deposit_claim,
 )
@@ -22,10 +23,12 @@ from .development import (
     DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_V4, DATED_STUDY_POLICY_VERSION,
     EXPLORATION_LABELS, EXPLORATION_POLICY_SHA, EXPLORATION_POLICY_VERSION, EXPLORATION_ROLE,
     FILED_STUDY_WITNESSES, SCHEMA as MILESTONES_SCHEMA,
+    PUBLICATION_MILESTONE_POLICY, PUBLICATION_MILESTONE_ROLE, PUBLICATION_MILESTONE_STAGES,
     STUDY_RESULTS_RELEASED,
     STUDY_STAGES, bind_native_quote, calendar_precedes, dated_study_matches, dated_study_policy_definition,
     exploration_activity_matches, exploration_code, exploration_date_role, read_exploration_evidence, read_milestone_evidence,
-    reported_calendar_date,
+    publication_calendar_date, publication_milestone_matches, publication_milestone_policy_definition,
+    read_publication_milestone, reported_calendar_date,
 )
 from .documents import DocumentCache, DocumentError
 from . import issuer_status
@@ -43,10 +46,10 @@ _STAGE_TERMS = {
     "DFS": "已完成最終可行性研究", "Construction": "已開始建設", "Production": "已開始生產",
 }
 _ROLES = {
-    "DEPOSIT_TYPE": {"EXPLORATION_MODEL", "HOST_DESCRIPTION", "CONFIRMED_DEPOSIT_TYPE", CLAY_ROLE},
+    "DEPOSIT_TYPE": {"EXPLORATION_MODEL", "HOST_DESCRIPTION", "CONFIRMED_DEPOSIT_TYPE", CLAY_ROLE, INTERPRETED_ROLE},
     "DEVELOPMENT_STAGE": {"MENTIONED", "PLANNED", "ONGOING", "COMPLETED", "ATTAINED",
                           "CURRENT_AS_OF_CUTOFF", "NOT_COMPLETED", "INSUFFICIENT_CONTEXT", "EARLY_WORKS",
-                          STUDY_RESULTS_RELEASED, EXPLORATION_ROLE},
+                          STUDY_RESULTS_RELEASED, EXPLORATION_ROLE, PUBLICATION_MILESTONE_ROLE},
     **{kind: roles for kind, (_, roles) in issuer_status.FIELDS.items()},
     "DEVELOPER": issuer_status.FIELDS["DEVELOPER"][1] | {issuer_status.OPERATOR_ROLE},
 }
@@ -83,11 +86,18 @@ _DATED_STUDY_POLICY_SHAS = {
     for version in (DATED_STUDY_POLICY_VERSION, DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_V4)
 }
 DATED_STUDY_POLICY_SHA = _DATED_STUDY_POLICY_SHAS[DATED_STUDY_POLICY_VERSION]
+PUBLICATION_MILESTONE_SHA = sha256(canonical_json({
+    "version": PUBLICATION_MILESTONE_POLICY, "decision": 20, "purpose": _DECISION_SCOPE,
+    "role": PUBLICATION_MILESTONE_ROLE, "scope": "PROJECT", "labels": _STAGE_TERMS,
+    "native_rules": publication_milestone_policy_definition(),
+}).encode()).hexdigest()
 _DATED_STUDY_VERSIONS = {digest: version for version, digest in _DATED_STUDY_POLICY_SHAS.items()}
 _ATTRIBUTE_POLICIES = {
     POLICY_SHA: POLICY_VERSION, NATIVE_POLICY_SHA: NATIVE_POLICY_VERSION, DEPOSIT_METHOD_SHA: DEPOSIT_METHOD_VERSION,
     **_DATED_STUDY_VERSIONS,
     EXPLORATION_POLICY_SHA: EXPLORATION_POLICY_VERSION,
+    INTERPRETED_SHA: INTERPRETED_VERSION,
+    PUBLICATION_MILESTONE_SHA: PUBLICATION_MILESTONE_POLICY,
     **issuer_status.POLICY_VERSIONS,
 }
 _DEPOSIT_LABELS = {
@@ -237,6 +247,8 @@ def _verdict(assertion, temporal, native_role_reason, policy_sha=POLICY_SHA):
             issuer_status.issuer_policy_supports(policy_sha, assertion.attribute_kind, assertion.role)
             and assertion.scope_kind == "PROJECT"
         ) else ("EVIDENCE_INSUFFICIENT", "ISSUER_ATTRIBUTE_ROLE_OR_PURPOSE_NOT_SUPPORTED")
+    if policy_sha in {INTERPRETED_SHA, PUBLICATION_MILESTONE_SHA}:
+        return _purpose_attribute_verdict(assertion, policy_sha)
     if policy_sha == EXPLORATION_POLICY_SHA:
         if (assertion.attribute_kind == "DEVELOPMENT_STAGE" and assertion.role == EXPLORATION_ROLE
                 and assertion.scope_kind == "PROJECT" and assertion.event_date):
@@ -277,6 +289,22 @@ def _verdict(assertion, temporal, native_role_reason, policy_sha=POLICY_SHA):
     if resolution is None:
         return "EVIDENCE_INSUFFICIENT", "NO_CONTEXT_EXACT_TEXT_MAPPING"
     return "VALIDATED", "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY"
+
+
+def _purpose_attribute_verdict(assertion, policy):
+    if policy == INTERPRETED_SHA and (
+        assertion.attribute_kind == "DEPOSIT_TYPE" and assertion.role == INTERPRETED_ROLE
+        and assertion.scope_kind == "NAMED_PROJECT_DEPOSIT" and assertion.controlled_term in DEPOSIT_METHOD_LABELS
+    ):
+        return "VALIDATED", INTERPRETED_ROLE
+    if policy == PUBLICATION_MILESTONE_SHA and (
+        assertion.attribute_kind == "DEVELOPMENT_STAGE" and assertion.role == PUBLICATION_MILESTONE_ROLE
+        and assertion.controlled_term in PUBLICATION_MILESTONE_STAGES and assertion.scope_kind == "PROJECT"
+        and not _DATED_STUDY_NARROW.search(assertion.scope) and not _DATED_STUDY_NARROW.search(assertion.source_term)
+        and assertion.event_date == assertion.publication_date
+    ):
+        return "VALIDATED", PUBLICATION_MILESTONE_ROLE
+    return "EVIDENCE_INSUFFICIENT", "TYPED_ATTRIBUTE_OUTSIDE_AUTHORIZED_PURPOSE"
 
 
 def _deposit_claim(binding, edition, document, proofs, cutoff):
@@ -330,8 +358,10 @@ def _attribute_evidence(binding, kind, entity, edition, document, proofs, cutoff
     exploration_mre = None
     if "adapter" in binding:
         if binding["adapter"] == DEPOSIT_METHOD_ADAPTER:
-            claim = read_deposit_claim(binding, edition, document)
-            policy = DEPOSIT_METHOD_SHA
+            if binding.get("decision") == 19:
+                claim, policy = read_interpreted_deposit(binding, edition, document), INTERPRETED_SHA
+            else:
+                claim, policy = read_deposit_claim(binding, edition, document), DEPOSIT_METHOD_SHA
         else:
             claim = read_native_claim(binding, edition, document)
             policy = NATIVE_POLICY_SHA
@@ -354,6 +384,10 @@ def _attribute_evidence(binding, kind, entity, edition, document, proofs, cutoff
         term, event, token, publication, anchors, temporal, exploration_mre = _exploration_evidence(
             binding, edition, document, proofs, cutoff, resource_selections,
         )
+    elif binding.get("event_policy") == PUBLICATION_MILESTONE_POLICY:
+        policy, role, reason = PUBLICATION_MILESTONE_SHA, PUBLICATION_MILESTONE_ROLE, PUBLICATION_MILESTONE_ROLE
+        publication, token, anchors, temporal = read_publication_milestone(binding, edition, document, proofs, cutoff)
+        event = publication
     else:
         policy = _DATED_STUDY_POLICY_SHAS.get(binding.get("event_policy"), POLICY_SHA)
         role, reason, _, event, token, publication, anchors, temporal = read_milestone_evidence(
@@ -402,6 +436,8 @@ def _eligible_cases(spec, milestones):
     ) for binding in bindings]
     cases.extend(("DEVELOPMENT_STAGE", {**row, "event_policy": EXPLORATION_POLICY_VERSION, "scope_kind": "PROJECT"})
                  for row in milestones.get("exploration_bindings", ()))
+    cases.extend(("DEVELOPMENT_STAGE", {**row, "event_policy": PUBLICATION_MILESTONE_POLICY, "scope_kind": "PROJECT"})
+                 for row in milestones.get("publication_milestone_bindings", ()))
     if len({binding["case_id"] for _, binding in cases}) != len(cases):
         raise ContractViolation("Duplicate attribute case ID")
     return cases
@@ -436,6 +472,10 @@ def _select_attributes(evidence_by_case, release, profile_sha, manifest_sha, his
     for (project, kind), candidates in sorted(choices.items()):
         milestone = [pair for pair in candidates if pair[1].assertion.role != EXPLORATION_ROLE]
         candidates = milestone or candidates
+        existing = [pair for pair in candidates if pair[1].assertion.role not in {
+            INTERPRETED_ROLE, PUBLICATION_MILESTONE_ROLE,
+        }]
+        candidates = existing or candidates
         exact = {evidence.assertion.assertion_id for _, evidence in candidates}
         if len(exact) != 1:
             unresolved[project, kind] = "CONFLICTING_ELIGIBLE_ATTRIBUTE_ASSERTIONS"
@@ -455,15 +495,23 @@ def _attribute_values(assertion):
         column, _ = issuer_status.FIELDS[assertion.attribute_kind]
         return {column: "否" if column == "unlisted_company" else code}
     if assertion.attribute_kind == "DEPOSIT_TYPE":
-        return {"deposit_type_code": code, "deposit_type": _DEPOSIT_LABELS[code]}
+        return _deposit_values(code, assertion.role)
     return _stage_values(code, assertion.role, assertion.event_date_token, assertion.scope)
+
+
+def _deposit_values(code, role):
+    label = _DEPOSIT_LABELS[code]
+    if role == INTERPRETED_ROLE:
+        label += "（原報地質解釋）"
+    return {"deposit_type_code": code, "deposit_type": label}
 
 
 def _stage_values(code, role, date_token, scope):
     labels = (_STUDY_RELEASE_LABELS if role == STUDY_RESULTS_RELEASED else
               EXPLORATION_LABELS if role == EXPLORATION_ROLE else _STAGE_TERMS)
+    displayed_date = f"不晚於 {date_token}" if role == PUBLICATION_MILESTONE_ROLE else date_token
     return {"development_stage_code": code, "development_stage_category": labels[code],
-            "development_stage": f"{labels[code]}（{date_token} · {scope}）"}
+            "development_stage": f"{labels[code]}（{displayed_date} · {scope}）"}
 
 
 def matches_public_attribute_role(kind, column_id, value, scope, metadata):
@@ -489,6 +537,8 @@ def matches_public_attribute_role(kind, column_id, value, scope, metadata):
             and {"deposit_type": label, "deposit_type_code": code}.get(column_id) == value
             for code, label in DEPOSIT_METHOD_LABELS.items()
         )
+    if metadata.get("policy_sha256") in {INTERPRETED_SHA, PUBLICATION_MILESTONE_SHA}:
+        return _public_purpose_attribute_matches(kind, column_id, value, scope, metadata)
     if metadata.get("policy_sha256") == EXPLORATION_POLICY_SHA:
         return _public_exploration_matches(kind, column_id, value, scope, metadata)
     if metadata.get("policy_sha256") not in _DATED_STUDY_VERSIONS:
@@ -506,6 +556,27 @@ def matches_public_attribute_role(kind, column_id, value, scope, metadata):
     return bool(event and not calendar_precedes(publication, event)) and any(
         _stage_values(code, role, date_token, scope).get(column_id) == value
                for code in _STUDY_RELEASE_LABELS)
+
+
+def _public_purpose_attribute_matches(kind, column, value, scope, metadata):
+    role = metadata.get("attribute_role")
+    if not scope or metadata.get("research_method_flag") != role:
+        return False
+    if metadata["policy_sha256"] == INTERPRETED_SHA:
+        return kind == "DEPOSIT_TYPE" and role == INTERPRETED_ROLE and any(
+            _deposit_values(code, role).get(column) == value for code in DEPOSIT_METHOD_LABELS
+        )
+    if kind != "DEVELOPMENT_STAGE" or role != PUBLICATION_MILESTONE_ROLE:
+        return False
+    token = metadata.get("event_date_token")
+    try:
+        reported = publication_calendar_date(token)
+    except (ValueError, TypeError):
+        return False
+    return bool(reported and len(reported) == 10
+                and reported == metadata.get("completion_date_upper_bound") == metadata.get("publication_date")
+                and any(_stage_values(code, role, token, scope).get(column) == value
+                        for code in PUBLICATION_MILESTONE_STAGES))
 
 
 def _public_exploration_matches(kind, column, value, scope, metadata):
@@ -590,6 +661,7 @@ def _project_attribute(evidence, selection, receipt_sha):
         provenance["exploration_date_role"] = exploration_date_role(
             assertion.event_date_token, anchor, evidence.anchors[2:],
         )
+    provenance.update(_purpose_attribute_metadata(assertion))
     common = {
         "value_origin": "SOURCE_EVIDENCE", "value_state": "PRESENT", "evidence_state": ATTRIBUTE_EVIDENCE_STATE,
         "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY", "source_sha256": source.sha256,
@@ -602,6 +674,12 @@ def _project_attribute(evidence, selection, receipt_sha):
         "temporal_policy_version": temporal.policy_version, "metadata_evidence": canonical_json(provenance),
     }
     return {(assertion.project_id, key): {**common, "value": value} for key, value in _attribute_values(assertion).items()}
+
+
+def _purpose_attribute_metadata(assertion):
+    if assertion.role == PUBLICATION_MILESTONE_ROLE:
+        return {"research_method_flag": assertion.role, "completion_date_upper_bound": assertion.publication_date}
+    return {"research_method_flag": assertion.role} if assertion.role == INTERPRETED_ROLE else {}
 
 
 def validate_attribute_cell(cell):
@@ -664,6 +742,10 @@ def _attribute_policy_lineage_matches(assertion, anchors, temporal, saved, polic
         return native_claim_matches(assertion, anchors)
     if policy == DEPOSIT_METHOD_SHA:
         return deposit_claim_matches(assertion, anchors)
+    if policy == INTERPRETED_SHA:
+        return saved.get("research_method_flag") == INTERPRETED_ROLE and interpreted_deposit_matches(assertion, anchors)
+    if policy == PUBLICATION_MILESTONE_SHA:
+        return _publication_milestone_lineage_matches(assertion, anchors, temporal, saved)
     if policy == issuer_status.POLICY_SHA:
         return issuer_status.assertion_matches(assertion, anchors, temporal, saved.get("scope_evidence"))
     if policy == issuer_status.OPERATOR_POLICY_SHA:
@@ -679,6 +761,18 @@ def _attribute_policy_lineage_matches(assertion, anchors, temporal, saved, polic
             )
         )
     return True
+
+
+def _publication_milestone_lineage_matches(assertion, anchors, temporal, saved):
+    """Publication is the observed event; completion is bounded above by its day."""
+    return (
+        all(saved.get(key) == value for key, value in _purpose_attribute_metadata(assertion).items())
+        and len(assertion.publication_date or "") == 10
+        and temporal["observation_role"] == "HISTORICAL_EVENT"
+        and assertion.event_date == publication_calendar_date(assertion.event_date_token) == temporal["event_date"]
+        and temporal["publication_date"] == assertion.publication_date
+        and publication_milestone_matches(assertion.controlled_term, assertion.event_date_token, anchors)
+    )
 
 
 def _matches_attribute_scope_reference(saved, policy):
@@ -863,4 +957,8 @@ def review_attributes(settings, registry, manifest, manifest_sha, source_receipt
     if deposit_data:
         receipt.update(deposit_classification_sha256=sha256(deposit_data).hexdigest(),
                        deposit_classification_policy_sha256=DEPOSIT_METHOD_SHA)
+        if json.loads(deposit_data)["schema"] == INTERPRETED_VERSION:
+            receipt["interpreted_deposit_policy_sha256"] = INTERPRETED_SHA
+    if milestones.get("publication_milestone_bindings"):
+        receipt["publication_milestone_policy_sha256"] = PUBLICATION_MILESTONE_SHA
     return cells, receipt

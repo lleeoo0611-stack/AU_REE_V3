@@ -13,8 +13,9 @@ from .contracts import canonical_json
 from .observations import CATEGORY, OXIDE_VARIABLES
 from .research_inputs import ResearchInput
 from .contracts.temporal import archived_publication_metadata
+from .resource_basis import replay_heavy_mineral_grade, verified_yttrium_exclusion
 from .resource_policy import (
-    CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256,
+    CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
     linked_report_cutoff_evidence, resource_flags, resource_method_context, supports_inferred_resource,
 )
 
@@ -139,7 +140,8 @@ def scientific_context(item: ResearchInput) -> dict:
         "source_sha256": item.source.sha256,
         **archived_publication_metadata(item.temporal_trace),
     }
-    if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"} & payload.keys():
+    if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation", "resource_chemistry_evidence",
+        "heavy_mineral_conversion", "reaffirmed_estimate_evidence", "reported_base_cutoff_evidence"} & payload.keys():
         context.update(resource_method_context(payload, raw.category))
     return context
 
@@ -206,7 +208,21 @@ def _jorc_resource(item: ResearchInput, *, r1_v2=False, method_decisions=False) 
     )
 
 
-def _resource_scope_rejection(bundle: tuple[ResearchInput, ...], *, r1_v2=False, method_decisions=False) -> str | None:
+def _extended_resource_basis_allowed(bundle, extended_methods):
+    payloads = [json.loads(item.raw.original_payload) for item in bundle]
+    bases = [payload.get("resource_chemistry_evidence") for payload in payloads]
+    converted = [payload.get("heavy_mineral_conversion") for payload in payloads]
+    if not extended_methods:
+        return not (any(bases) or any(converted))
+    if not any(bases):
+        return True
+    return all(bases[0] == proof and verified_yttrium_exclusion(
+        proof, (item.source.sha256, item.scope.name, payload.get("treo_members", ())), TOTAL_REO_15,
+    ) for item, proof, payload in zip(bundle, bases, payloads, strict=True))
+
+
+def _resource_scope_rejection(bundle: tuple[ResearchInput, ...], *, r1_v2=False, method_decisions=False,
+                              extended_methods=False) -> str | None:
     """Apply the same source/scope checks to direct and shadow resource use."""
     if len({_statement_identity(item) for item in bundle}) != 1:
         return "RESOURCE_STATEMENT_SCOPE_OR_SOURCE_MISMATCH"
@@ -214,6 +230,8 @@ def _resource_scope_rejection(bundle: tuple[ResearchInput, ...], *, r1_v2=False,
         return "ISSUER_JORC_RESOURCE_AND_CUTOFF_REQUIRED"
     if len({resource_context(item) for item in bundle}) != 1:
         return "RESOURCE_CATEGORY_OR_CUTOFF_MISMATCH"
+    if not _extended_resource_basis_allowed(bundle, extended_methods):
+        return "RESOURCE_CHEMISTRY_OR_MATERIAL_POLICY_MISMATCH"
     if not all(resource_observation_compatible(item, r1_v2=r1_v2) for item in bundle):
         return "RESOURCE_QUANTITY_BASIS_OR_UNIT_MISMATCH"
     return None
@@ -253,9 +271,21 @@ def _corrected_inventory_agrees(ore, grade, contained, proof):
     return ore_value > 0 and grade_low > 0 and contained_low > 0 and low <= contained_high and contained_low <= high
 
 
-def _reported_inventory_issue(ore, grade, contained, *, method_decisions):
+def _hm_inventory_agrees(ore, grade, contained):
+    _, grade_low, grade_high = replay_heavy_mineral_grade(grade.raw, grade.candidate, grade.scope.name)
+    ore_value, ore_half = _reported(ore)
+    contained_value, contained_half = _reported(contained)
+    low, high = inventory_range((ore_value - ore_half, ore_value + ore_half), (grade_low, grade_high),
+                                percent=grade.candidate.unit == "%")
+    return low <= contained_value + contained_half and contained_value - contained_half <= high
+
+
+def _reported_inventory_issue(ore, grade, contained, *, method_decisions, extended_methods=False):
     try:
-        if method_decisions and (proof := json.loads(grade.raw.original_payload).get("chemical_reconciliation")):
+        payload = json.loads(grade.raw.original_payload)
+        if extended_methods and payload.get("heavy_mineral_conversion"):
+            return None if _hm_inventory_agrees(ore, grade, contained) else "REPORTED_CONTAINED_OUTSIDE_ROUNDING_INTERVAL"
+        if method_decisions and (proof := payload.get("chemical_reconciliation")):
             return None if _corrected_inventory_agrees(ore, grade, contained, proof) else "REPORTED_CONTAINED_OUTSIDE_ROUNDING_INTERVAL"
         ore_value, ore_half = _reported(ore)
         grade_value, grade_half = _reported(grade)
@@ -269,7 +299,8 @@ def _reported_inventory_issue(ore, grade, contained, *, method_decisions):
     return None if low <= inventory <= high else "REPORTED_CONTAINED_OUTSIDE_ROUNDING_INTERVAL"
 
 
-def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False, method_decisions=False) -> Comparison:
+def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False, method_decisions=False,
+                    extended_methods=False) -> Comparison:
     """Admit reported inventory only as part of a complete same-statement bundle."""
     if not all(by_variable.get(name) for name in RESOURCE_VARIABLES):
         return Comparison("INCOMPLETE_SELECTED_RESOURCE_BUNDLE")
@@ -277,9 +308,11 @@ def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False,
         return Comparison("AMBIGUOUS_SELECTED_RESOURCE_BUNDLE")
     bundle = tuple(by_variable[name][0] for name in RESOURCE_VARIABLES)
     ore, grade, contained = bundle
-    if (reason := _resource_scope_rejection(bundle, r1_v2=r1_v2, method_decisions=method_decisions)) is not None:
+    if (reason := _resource_scope_rejection(bundle, r1_v2=r1_v2, method_decisions=method_decisions,
+                                           extended_methods=extended_methods)) is not None:
         return Comparison(reason, inputs=bundle)
-    if reason := _reported_inventory_issue(ore, grade, contained, method_decisions=method_decisions):
+    if reason := _reported_inventory_issue(ore, grade, contained, method_decisions=method_decisions,
+                                           extended_methods=extended_methods):
         return Comparison(reason, inputs=bundle)
     context = scientific_context(contained)
     payload = json.loads(contained.raw.original_payload)
@@ -295,6 +328,8 @@ def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False,
             ]
     if method_decisions:
         context.update(resource_method_context(payload, contained.raw.category))
+    if extended_methods and (conversion := json.loads(grade.raw.original_payload).get("heavy_mineral_conversion")):
+        context["heavy_mineral_conversion"] = conversion
     return Comparison(
         "RELEASE_BOUND_COMPARABLE_SELECTION", contained.candidate.value, contained.candidate.unit,
         contained.raw.raw_value, bundle, context,
@@ -551,7 +586,9 @@ def evaluate_comparability(
     for project_id in project_ids:
         by_variable = by_project[project_id]
         legacy_inventory = resource_bundle(by_variable)
-        inventory = resource_bundle(by_variable, r1_v2=True, method_decisions=r1_pin == RESOURCE_POLICY_V3_SHA256) if r1_v2 else legacy_inventory
+        inventory = resource_bundle(by_variable, r1_v2=True,
+                                    method_decisions=r1_pin in {RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256},
+                                    extended_methods=r1_pin == RESOURCE_POLICY_V4_SHA256) if r1_v2 else legacy_inventory
         comparisons = {"R1": inventory, "S1": composition_comparison(by_variable, legacy_inventory, policy["s1_admission"])}
         if blocked_reason:
             comparisons = {code: Comparison(blocked_reason) for code in comparisons}
@@ -618,6 +655,11 @@ def _resource_semantics_and_evidence(item: ResearchInput) -> tuple["SemanticCont
         if members == tuple(sorted(TOTAL_REO_15)) and (not treo_members or treo_members == members):
             treo_members = members
             references = [dict(reference) for reference in payload["statement_context"]]
+    if native and chemical_basis == "TREO" and (exclusion := payload.get("resource_chemistry_evidence")):
+        members = tuple(payload.get("treo_members", ()))
+        if verified_yttrium_exclusion(exclusion, (item.source.sha256, item.scope.name, members), TOTAL_REO_15):
+            treo_members = tuple(sorted(members))
+            references = [dict(witness) for witness in exclusion["witnesses"]]
     if native and chemical_basis == "TREO" and (reconciliation := payload.get("chemical_reconciliation")):
         verify_cerium_ledger(raw, item.scope.name, reconciliation)
         treo_members = tuple(reconciliation["source_treo_members"])

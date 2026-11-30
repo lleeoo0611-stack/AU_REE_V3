@@ -11,8 +11,10 @@ from .documents import DocumentError
 
 
 POLICY_VERSION = "census-deposit-classification-v1"
+INTERPRETED_VERSION = "census-deposit-classification-v2"
 ADAPTER = "APPROVED_DEPOSIT_CLASSIFICATION"
 CLAY_ROLE = "CLAY_HOST_IONIC_NOT_CONFIRMED"
+INTERPRETED_ROLE = "INTERPRETED_DEPOSIT_STYLE"
 SPECULATIVE_ROLE = "SPECULATIVE_DEPOSIT_STYLE"
 DESCRIPTION_ROLE = "SOURCE_REPORTED_DEPOSIT_CONTEXT"
 APPROVED_LABELS = {
@@ -36,6 +38,21 @@ V2_BLOBS = {
     "config/researcher_rule_decisions.json": "fd0811034a5bfaeb5ea0a4a4a442a0e0dd14b166e343b2134f7227030ace6802",
 }
 _TENTATIVE = re.compile(r"\b(?:may|might|could|potential|prospective|possible|exploration model|under investigation)\b", re.I)
+_NON_ASSERTION = re.compile(r"\b(?:not|no|never|comparable|analogous|similar|unlike|compared|whether)\b", re.I)
+_INTERPRETATION = re.compile(r"\b(?:interpreted to be|hosted (?:in|within|by)|associated with)\b", re.I)
+_ASSERTED_HOST_STYLE = re.compile(r"\b(?:is (?:a|an)|confirms (?:high[- ]grade )?)\s*", re.I)
+_ISSUER_AUTHORITY = re.compile(r"\b(?:Limited|Ltd)\b.{0,110}\b(?:ASX|RNS|the Company)\b", re.I)
+_EXCHANGE_NOTICE = re.compile(r"\b(?:ASX|RNS)\s+(?:ANNOUNCEMENT|RELEASE)\b", re.I)
+_COMPETENT_DECLARATION = re.compile(r"\bCompetent Person\b", re.I)
+_COMPETENT_CREDENTIAL = re.compile(r"\b(?:MAusIMM|FAusIMM|Australian Institute of Mining and Metallurgy|AIG)\b", re.I)
+_STYLE_WORDING = {
+    "CARBONATITE_HOSTED_REO": r"\bcarbonatite(?: dykes?| system| regolith| host)?\b",
+    "IONIC_ADSORPTION_CLAY_HOSTED_REE": r"\bionic[- ]adsorption (?:clay|rare earths?)\b",
+    "iac": r"\bclay(?:[- ]hosted| zones?)?\b",
+    "hard": r"\bhard[- ]rock\b",
+    "placer": r"\bplacer\b",
+    "HEAVY_MINERAL_SANDS": r"\bheavy mineral sands?\b",
+}
 _CONFIRMED_CLAY = re.compile(r"\b(?:identified|confirmed|discovered)\b.{0,100}\bclay[- ]hosted\s+rare earth", re.I)
 _DIRECT_TYPES = {
     "CARBONATITE_HOSTED_REO": re.compile(r"\bconfirmed the discovery of a new niobium-\s*REE mineralised carbonatite system\b", re.I),
@@ -54,11 +71,20 @@ POLICY_SHA = sha256(canonical_json({
     "tentative": _TENTATIVE.pattern, "confirmed_clay": _CONFIRMED_CLAY.pattern,
     "declared_types": {term: pattern.pattern for term, pattern in _DIRECT_TYPES.items()},
 }).encode()).hexdigest()
+INTERPRETED_SHA = sha256(canonical_json({
+    "version": INTERPRETED_VERSION, "decision": 19, "labels": APPROVED_LABELS,
+    "role": INTERPRETED_ROLE, "purpose": "CENSUS_DISPLAY_ONLY", "assertion": _INTERPRETATION.pattern,
+    "excluded": _NON_ASSERTION.pattern, "tentative": _TENTATIVE.pattern, "meaning": _STYLE_WORDING,
+    "asserted_host_style": _ASSERTED_HOST_STYLE.pattern, "issuer": _ISSUER_AUTHORITY.pattern,
+    "issuer_notice": _EXCHANGE_NOTICE.pattern,
+    "competent_declaration": _COMPETENT_DECLARATION.pattern, "competent_credential": _COMPETENT_CREDENTIAL.pattern,
+    "witnesses": ["ISSUER_OR_COMPETENT_PERSON", "PUBLICATION", "NAMED_SCOPE", "INTERPRETATION", "EXACT_VERSIONED_SYNONYM"],
+}).encode()).hexdigest()
 
 
 def load_deposit_routes(data, manifest_sha):
     spec = json.loads(data)
-    if (spec["schema"] != POLICY_VERSION or spec["source_manifest_sha256"] != manifest_sha
+    if (spec["schema"] not in {POLICY_VERSION, INTERPRETED_VERSION} or spec["source_manifest_sha256"] != manifest_sha
             or spec["v2_ref"] != V2_REF or spec["v2_blob_sha256"] != V2_BLOBS
             or spec["baseline_funnel_sha256"] != BASELINE_FUNNEL_SHA):
         raise ContractViolation("Deposit rules require their pinned V2 authority and V3 source cohort")
@@ -74,7 +100,30 @@ def load_deposit_routes(data, manifest_sha):
     cases = [*spec["cases"], *spec.get("supplemental_cases", ())]
     if len({row["case_id"] for row in cases}) != len(cases):
         raise ContractViolation("Supplemental deposit cases repeat a bound case identity")
-    return [("DEPOSIT_TYPE", {**row, "adapter": ADAPTER, "legacy_rules": values}) for row in cases]
+    routes = [{**row, "adapter": ADAPTER, "legacy_rules": values} for row in cases]
+    if spec["schema"] == INTERPRETED_VERSION:
+        routes.extend(_interpreted_routes(spec, {row["case_id"] for row in cases}))
+    elif "interpreted_synonyms" in spec or "interpreted_cases" in spec:
+        raise ContractViolation("Interpreted deposit mappings require their governed schema")
+    return [("DEPOSIT_TYPE", row) for row in routes]
+
+
+def _interpreted_routes(spec, existing_ids):
+    cases, synonyms = spec["interpreted_cases"], spec["interpreted_synonyms"]
+    examples = {row["case_id"]: row for row in cases}
+    terms = {row["term"].casefold(): row for row in synonyms}
+    if (len(examples) != len(cases) or len(terms) != len(synonyms) or existing_ids.intersection(examples)
+            or not {row["example_case_id"] for row in synonyms} <= set(examples)
+            or not {row["synonym"]["quote"].casefold() for row in cases} <= set(terms)):
+        raise ContractViolation("Interpreted deposit rules require distinct sourced examples and case IDs")
+    for term, rule in terms.items():
+        example = examples.get(rule["example_case_id"])
+        if (not term or not example or rule["code"] not in _STYLE_WORDING
+                or term != example["synonym"]["quote"].casefold()
+                or not _interpretation_matches(example["statement"]["quote"], term, rule["code"])):
+            raise ContractViolation("Interpreted deposit synonym lacks a matching original example")
+    return [{**row, "adapter": ADAPTER, "decision": 19, "interpreted_code": terms[row["synonym"]["quote"].casefold()]["code"]}
+            for row in cases]
 
 
 def legacy_deposit_match(text, project_id, rules, *, host_review=None, selected_ore_sha=None):
@@ -116,6 +165,76 @@ def _within(statement, item):
             and child.get("end_line", 0) <= parent.get("end_line", 0)
             and all(isinstance(span.get(key), int) for span in (parent, child) for key in ("start", "end"))
             and parent["start"] <= child["start"] < child["end"] <= parent["end"])
+
+
+def _interpretation_matches(claim, term, code):
+    pattern = _STYLE_WORDING.get(code)
+    if not pattern or _NON_ASSERTION.search(claim) or _TENTATIVE.search(claim):
+        return False
+    interpretation = rf"{_INTERPRETATION.pattern}(?: (?:associated with|a|an|the|weathered))*\s+"
+    return bool(re.search(pattern, term, re.I) and re.search(
+        rf"(?:{interpretation}|{_ASSERTED_HOST_STYLE.pattern}){re.escape(term)}\b", claim, re.I,
+    ))
+
+
+def _interpreted_anchors(binding, edition, document):
+    key = edition["source_key"]
+    roles = {
+        "statement": "DEPOSIT_METHOD_CLASSIFICATION_QUOTE", "scope": "DEPOSIT_METHOD_PROJECT_SCOPE",
+        "synonym": "DEPOSIT_METHOD_INTERPRETED_SYNONYM",
+    }
+    try:
+        return [_anchor(document, key, binding[name], role) for name, role in roles.items()]
+    except DocumentError as error:
+        fallback = binding.get("region_fallback")
+        if not fallback or str(error) not in {
+            "REVIEW_QUOTE_NOT_UNIQUE_ON_PAGE", "REVIEW_QUOTE_CONTEXT_NOT_UNIQUE_ON_PAGE",
+        }:
+            raise
+        region = NativeRegion(page=binding["page"], **fallback)
+        return [region.anchor(document, key, binding[name]["quote"], role) for name, role in roles.items()]
+
+
+def read_interpreted_deposit(binding, edition, document):
+    statement, scope, synonym = anchors = _interpreted_anchors(binding, edition, document)
+    code = binding["interpreted_code"]
+    if not (_within(statement, scope) and _within(statement, synonym)
+            and _interpretation_matches(statement.quote, synonym.quote, code)):
+        raise NativeClaimDeclined("EVIDENCE_INSUFFICIENT", "NO_ASSERTED_SCOPED_DEPOSIT_INTERPRETATION", anchors)
+    key = edition["source_key"]
+    if "competent_person" in binding and "issuer" in binding:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "AMBIGUOUS_INTERPRETATION_AUTHORITY")
+    authority = (_anchor(document, key, binding["competent_person"], "DEPOSIT_METHOD_COMPETENT_PERSON")
+                 if "competent_person" in binding else _anchor(document, key, binding["issuer"], "DEPOSIT_METHOD_ISSUER"))
+    published = _anchor(document, key, binding["publication"], "DEPOSIT_METHOD_PUBLICATION_DATE")
+    token = binding["publication"]["date_token"]
+    if token not in published.quote or not _interpreted_authority(authority, published, scope):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "INTERPRETATION_ISSUER_DATE_OR_AUTHORITY_UNBOUND")
+    return BatchClaim(code, INTERPRETED_ROLE, scope.quote, "NAMED_PROJECT_DEPOSIT", reported_calendar_date(token),
+                      None, None, (*anchors, authority, published))
+
+
+def _interpreted_authority(authority, published, scope):
+    if not authority or not published or authority.source_sha != published.source_sha:
+        return False
+    if authority.role == "DEPOSIT_METHOD_COMPETENT_PERSON":
+        return bool(scope.quote.casefold() in authority.quote.casefold() and _COMPETENT_DECLARATION.search(authority.quote)
+                    and _COMPETENT_CREDENTIAL.search(authority.quote))
+    return bool(published.page <= authority.page <= published.page + 1 and _ISSUER_AUTHORITY.search(authority.quote)
+                and _EXCHANGE_NOTICE.search(published.quote))
+
+
+def interpreted_deposit_matches(assertion, anchors):
+    roles = {anchor.role: anchor for anchor in anchors}
+    statement, scope, synonym, issuer, publication = (roles.get(role) for role in (
+        "DEPOSIT_METHOD_CLASSIFICATION_QUOTE", "DEPOSIT_METHOD_PROJECT_SCOPE",
+        "DEPOSIT_METHOD_INTERPRETED_SYNONYM", "DEPOSIT_METHOD_ISSUER", "DEPOSIT_METHOD_PUBLICATION_DATE",
+    ))
+    return bool(statement and scope and synonym and scope.quote == assertion.scope
+                and statement.quote == assertion.source_term and _within(statement, scope)
+                and _within(statement, synonym)
+                and _interpreted_authority(issuer or roles.get("DEPOSIT_METHOD_COMPETENT_PERSON"), publication, scope)
+                and _interpretation_matches(statement.quote, synonym.quote, assertion.controlled_term))
 
 
 def _v3_role(binding, claim, match):

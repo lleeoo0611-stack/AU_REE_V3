@@ -68,3 +68,20 @@
 | 18 | V2 封存同版原件的時間證據 | 原件位元組的 SHA 與公開 repo `lleeoo0611-stack/AU_REE_V2` 已封存快照的 SHA 完全相同，該快照的 commit 早於研究截日，且 V2 記錄了取得時的公開 URL，就視為截日前已公開，標 `V2_ARCHIVED_PRECUTOFF_CAPTURE`。要記 V2 commit、快照路徑、URL。進 Census；MCDA 另報排除此旗標的對照。不同 SHA 的版本不適用。 |
 
 經核准的五份原件已在兩個重播場景保留相同原始位元組和 Git 血緣。決定 18 的開啟場景將確切版次的封存日作為公開時間上界，排除場景在選值前移除該時間證據。現行數值、Scope、材料、化學及 MCDA 用途驗證繼續執行。[時間證據驗證器](../../src/au_ree_v3/archived_publication.py) · [時間關卡](../../src/au_ree_v3/contracts/temporal.py)
+
+## 2026-11-30 的持有人與 Census 用途授權
+
+研究者賴力維 2026-11-30 決定。使用者交付 R80 附件，並授權在符合開發治理規範 v3.1 時執行。附件 SHA-256 為 `f3d7c9641e73ae96f00f33d41af31ddb2636f5927292f2bd98f64d89a297098b`，基準為 `2cbed5e8e29fc3cc4caafc99e57c9d7a689e0c3c`。適用於 2026-11-28（Asia/Taipei）截日的 93 案，並以 R79 的 1,180 格凍結清冊核對證據。
+
+| # | 決定 | 原附件內容 |
+|---|---|---|
+| 19 | 礦床類型的地質解釋句 | 接受發行人或合資格人士的地質解釋句（interpreted to be／hosted in／associated with），用固定的同義詞表對到既有核准代碼，標 `INTERPRETED_DEPOSIT_STYLE`。同義詞表寫進礦床設定檔的新版本，逐條附出處例句。否定句、比較句不算，例如「not … comparable with conventional clay-hosted」。同頁引文不唯一時，改用版面區塊（`NATIVE_PDF_LAYOUT_REGION`）定位，仍不唯一才擋。 |
+| 20 | 里程碑公告即完成事件 | 發行人發布 MRE、Scoping、PFS、DFS 報告的公告，視為該里程碑已完成，事件日期取「不晚於公告日」，標 `MILESTONE_BY_PUBLICATION`。只適用於報告本身的發布；「計畫進行」「預計完成」不算。 |
+| 21 | 年產預測只報 NdPr oxide | 不進 TREO 欄，51 欄不變。網站候選在該格加註「原件只報 NdPr oxide：X t/yr」，附原件 SHA、頁碼、引文。 |
+| 22 | TREO 不含 Y₂O₃ | 接受為 TREO，標 `TREO_EXCLUDES_Y2O3`。MCDA 另報排除此旗標的對照。 |
+| 23 | 重礦物基準品位 | 原件同時給出重礦物品位（HM %）時，換算成全礦石品位＝ TREO%（of HM）× HM%，標 `CONVERTED_FROM_HM_BASIS`。沒給 HM % 就維持空白。 |
+| 24 | 重述的舊估算 | 後續報告重述的 MRE，若數字與原始估算一致，就接受。有效日期取原始估算日，來源記重述文件，標 `REAFFIRMED_ESTIMATE`。原始估算日查不到就擋。 |
+| 25 | 多個邊界品位 | 取發行人標示為 reported 或 base case 的那一個；沒有標示就擋。 |
+| 26 | 同列計算含量 | 同一列有噸數與 TREO 品位時，照決定 7 的核准公式算含量（噸數 × 品位），標 `DERIVED_CONTAINED`。不同列、不同 Scope 的數字不得相乘。 |
+
+`TREO%` 與 `HM%` 均以比例相乘，使用百分點資料時除以 100。里程碑公告日保存為完成日期上界。原估算有效日、公開日期、抵達系統的取得日期維持各自語義。礦權持有人與上市發行人各有證據及日期，D1 依既有規則。

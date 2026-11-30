@@ -321,6 +321,12 @@ function cellButton(projectId, col, item) {
   trigger.setAttribute("aria-label", [label(col), item.value ?? displayState(item.state), hint].filter(Boolean).join(" · "));
   if (hint) trigger.title = hint;
   if (item.reported || representative) trigger.append(node("span", hint, "reported-census-badge"));
+  if (item.ndprOnlyNotes) {
+    const rates = [...new Set(item.ndprOnlyNotes.map(fact => `${fact.raw_token} t/yr`))].join(" | ");
+    const note = `${t("ndprOnlyForecastNote")} · ${rates}`;
+    trigger.setAttribute("aria-label", `${trigger.getAttribute("aria-label")} · ${note}`);
+    trigger.append(node("span", note, "reported-census-badge"));
+  }
   trigger.addEventListener("click", () => openEvidence(projectId, col, item));
   return trigger;
 }

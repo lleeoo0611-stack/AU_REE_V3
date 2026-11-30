@@ -209,9 +209,11 @@ function checkPanels(panels, projectIds) {
 export function r1ComparisonKeys(version) {
   const base = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2"];
   if (version === "fresh-decision-policy-v2") return [...base, "exclude_both"];
-  if (version === "fresh-decision-policy-v3") {
-    return [...base, "exclude_non_treo_cutoff", "exclude_estimate_date_upper_bound",
-      "exclude_converted_cerium", "exclude_all_flags"];
+  const reviewed = [...base, "exclude_non_treo_cutoff", "exclude_estimate_date_upper_bound",
+    "exclude_converted_cerium", "exclude_all_flags"];
+  if (version === "fresh-decision-policy-v3") return reviewed;
+  if (version === "fresh-decision-policy-v4") {
+    return [...reviewed, "exclude_treo_without_y2o3", "exclude_r80_method_flags"];
   }
   return [];
 }

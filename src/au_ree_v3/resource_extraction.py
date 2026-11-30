@@ -9,6 +9,11 @@ import unicodedata
 from .documents import DocumentError, PDFDocument
 from .normalization import reported_interval
 from .observations import CATEGORY, NUMBER, exact_value, read_resource
+from .resource_basis import (
+    HEAVY_MINERAL_MASS_FRACTION, explicit_heavy_mineral_grade, heavy_mineral_conversion, original_basis_witness,
+    yttrium_exclusion_proof,
+)
+from .comparability import TOTAL_REO_15
 from .resource_measurements import (
     CANONICAL_UNITS, VARIABLES, ResourceCell, ResourceStatement, check_resource_estimate, reconcile_printed_resource_cells,
 )
@@ -17,7 +22,7 @@ from .resource_statement_binding import (
     reviewed_cited_cutoff_resource,
     reviewed_linked_resource,
 )
-from .resource_policy import NON_TREO_CUTOFF_ANALYTES
+from .resource_policy import CONVERTED_FROM_HM_BASIS, NON_TREO_CUTOFF_ANALYTES, TREO_EXCLUDES_Y2O3
 from .resource_statement_text import (
     cutoff_note_groups, explicit_cutoff_literals, flatten_report_text, has_jorc_2012_statement,
     reported_cutoff_matches, reported_date_matches, reported_treo_species, row_note_marker,
@@ -366,6 +371,9 @@ _BULK_MATERIAL = re.compile(
     r"tonnages?[^.]{0,48}dry\s+(?:weight\s+)?basis|dry\s+tonnage\s+basis|contained\s*\(in[- ]situ\)\s+resources)\b", re.I,
 )
 _NON_BULK = re.compile(r"\b(?:heavy\s+mineral|concentrat(?:e|es|ion)|wet\s+tonnage)\b", re.I)
+_REPORTED_HM_MASS_FRACTION = re.compile(
+    r"\b(?:total\s+HM|THM|total heavy minerals?)\b[^.]{0,110}\bpercent(?:age)?\s+of\s+(?:the\s+)?total material\b", re.I,
+)
 _CLASSIFICATIONS = ("MEASURED", "INDICATED", "INFERRED")
 _ORIGINAL_CLASS_ROW = re.compile(r"^\s*(Measured|Indicated|Inferred)\s{2,}(?=[0-9-]|[–—])", re.I)
 
@@ -617,6 +625,68 @@ def _native_printed_ore(statement, document, binding):
     return replace(statement, measurements=tuple(cells))
 
 
+def _heavy_mineral_row(document, scope, mapped, context, roles):
+    by_role = {item[0].variable: item for item in mapped}
+    grade = by_role.get("grade")
+    if not grade:
+        return None, None
+    cell, header, _ = grade
+    parent = cell.parent_header.text if cell.parent_header else ""
+    if not explicit_heavy_mineral_grade(f"{header.text} {parent}"):
+        return None, None
+    material_notes = roles.get("MATERIAL_BASIS", ())
+    witnesses = [anchor for page, quote in context if quote in material_notes
+                 and (_BULK_MATERIAL.search(quote) or _REPORTED_HM_MASS_FRACTION.search(quote))
+                 and (anchor := original_basis_witness(document, page, quote))]
+    if HEAVY_MINERAL_MASS_FRACTION not in by_role or len(witnesses) != 1:
+        return None, "SAME_ROW_HEAVY_MINERAL_GRADE_AND_BULK_FRACTION_UNBOUND"
+    try:
+        return heavy_mineral_conversion(document, scope, grade, by_role[HEAVY_MINERAL_MASS_FRACTION], witnesses[0]), None
+    except DocumentError as error:
+        return None, str(error)
+
+
+def _reviewed_quantity_bases(document, binding, mapped, context, roles, members, material, issues):
+    if binding.get("extended_methods") is not True:
+        return material, None, None, ()
+    grades = [header for cell, header, _ in mapped if cell.variable in {"grade", "contained_treo_kt"}]
+    definitions = [(page, quote) for page, quote in context if quote in roles.get("CHEMICAL_DEFINITION", ())]
+    scope = binding.get("scope_name")
+    proof = yttrium_exclusion_proof(document, scope, grades, definitions, members, TOTAL_REO_15)
+    conversion, failure = _heavy_mineral_row(document, scope, mapped, context, roles)
+    flags = []
+    if proof:
+        flags.append(TREO_EXCLUDES_Y2O3)
+        if "TREO_CHEMICAL_DEFINITION_UNBOUND" in issues:
+            issues.remove("TREO_CHEMICAL_DEFINITION_UNBOUND")
+    if conversion:
+        material = "WHOLE_ORE"
+        flags.append(CONVERTED_FROM_HM_BASIS)
+        if "WHOLE_ORE_MATERIAL_BASIS_UNBOUND" in issues:
+            issues.remove("WHOLE_ORE_MATERIAL_BASIS_UNBOUND")
+    if failure:
+        issues.append(failure)
+    return material, proof, conversion, tuple(flags)
+
+
+def _measurement_material(variable, whole_material, conversion):
+    basis = "HEAVY_MINERAL" if conversion and variable == "grade" else whole_material
+    return basis, basis if variable == "grade" or variable.endswith("_ppm") else None
+
+
+def _check_native_bundle(cells, conversion):
+    """Leave normalized whole-ore reconciliation to the method's precision-aware gate."""
+    if conversion:
+        return cells
+    bundle = {item.variable: item for item in cells}
+    if all(variable in bundle for variable in VARIABLES):
+        try:
+            check_resource_estimate(tuple(bundle[variable] for variable in VARIABLES), native_precision=True)
+        except DocumentError as error:
+            return [replace(cell, conflict=str(error)) for cell in cells]
+    return cells
+
+
 def native_resource_table(pages: tuple[str, ...], binding: dict, publication_date: str | None) -> tuple[ResourceStatement, ...]:
     """Extract original numeric cells from proven native layout, without selecting research values."""
     source_sha = binding.get("source_sha256")
@@ -648,9 +718,14 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
             issues.append("MINERAL_RESOURCE_SCOPE_REQUIRED")
         if not binding.get("scope_name"):
             issues.append("SITE_RESOURCE_SCOPE_UNBOUND")
+        material, chemistry_proof, conversion, flags = _reviewed_quantity_bases(
+            document, binding, mapped, context, roles, members, material, issues,
+        )
         row_anchor = document.locate(binding["page"], line=index)
         cells = []
         for cell, header, unit in mapped:
+            if cell.variable == HEAVY_MINERAL_MASS_FRACTION:
+                continue
             evidence = cell.to_dict()
             interval, significant_figures = _publisher_precision(
                 cell.value.text, cell.raw_rounding_interval, roles.get("PRECISION", ()),
@@ -660,28 +735,25 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
                             unbound_native_numeric_tokens=[item.value.to_dict() for item in unbound],
                             contextual_holds=issues, context_links_not_established=disconnected)
             issue = issues[0] if issues else None
-            chemistry = cell.chemical_basis or ("TREO" if members and material == "WHOLE_ORE" else None)
+            chemistry = cell.chemical_basis or ("TREO" if (members or chemistry_proof) and material == "WHOLE_ORE" else None)
+            raw_material, denominator = _measurement_material(cell.variable, material, conversion)
             cells.append(ResourceCell(
                 cell.variable, cell.value.text, cell.unit, cell.value.physical_page, binding["table"]["caption"],
                 request["label"], header.text, row_anchor.text,
                 conflict=vintage_gap or ("MATERIAL_BASIS_NOT_WHOLE_ORE"
                                           if material == "HEAVY_MINERAL_OR_CONCENTRATE" else None),
                 chemical_basis=chemistry, evidence_issue=issue, evidence_context={"native_table_binding": evidence},
-                material_basis=material, denominator_basis=material if cell.variable == "grade" or cell.variable.endswith("_ppm") else None,
+                material_basis=raw_material, denominator_basis=denominator,
+                material_correction=conversion if cell.variable == "grade" else None,
             ))
-        bundle = {item.variable: item for item in cells}
-        if all(variable in bundle for variable in VARIABLES):
-            try:
-                check_resource_estimate(tuple(bundle[variable] for variable in VARIABLES), native_precision=True)
-            except DocumentError as error:
-                cells = [replace(cell, conflict=str(error)) for cell in cells]
+        cells = _check_native_bundle(cells, conversion)
         statement = ResourceStatement(
             binding.get("scope_name") or "Unbound resource scope", cutoff.get("value"), effective,
             request.get("primary") is True and kind == "MINERAL_RESOURCE" and category == request["category"],
             tuple(cells), context,
             category or "UNKNOWN_CLASSIFICATION", cutoff.get("unit"), cutoff.get("analyte"),
             binding.get("reported_chemical_label"), members, "JORC 2012" if jorc else None, kind, date_evidence,
-            cutoff_evidence,
+            cutoff_evidence, research_flags=flags, chemistry_evidence=chemistry_proof,
         )
         results.append(_native_printed_ore(statement, document, binding))
     return tuple(results)

@@ -33,7 +33,7 @@ from .derived_value_admission import validate_scientific_derivation
 from .resource_policy import (
     CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
     ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, RELEASE_PIN,
-    RESOURCE_POLICY_V3_SHA256,
+    RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
 )
 from .semantics import SemanticAssessment, SemanticStatus, assess_semantic_use
 
@@ -71,6 +71,25 @@ def _validate_resource_chemistry(raw, candidate, scope):
         replay_cerium_quantity(raw, candidate, scope, proof)
     except (ArithmeticError, KeyError, TypeError, ValueError) as error:
         raise ContractViolation("Resource chemistry normalization could not be replayed") from error
+
+
+def _verified_resource_material(raw, candidate, scope, anchor):
+    payload = json.loads(raw.original_payload)
+    if "heavy_mineral_conversion" not in payload:
+        return False
+    from .resource_basis import replay_heavy_mineral_grade
+
+    try:
+        replay_heavy_mineral_grade(raw, candidate, scope)
+        proof = payload["heavy_mineral_conversion"]
+        witnesses = (proof["grade_value"], proof["hm_value"])
+        if any(witness["physical_page"] != anchor.page or
+               anchor.quote[witness["start_column"] - 1:witness["end_column"]] != witness["text"]
+               for witness in witnesses):
+            raise ValueError("Heavy-mineral inputs must match exact spans of their native row anchor")
+    except (ArithmeticError, KeyError, TypeError, ValueError) as error:
+        raise ContractViolation("Resource material normalization could not be replayed") from error
+    return True
 
 _MIGRATIONS = {
     1: (
@@ -565,14 +584,17 @@ class Store:
             raise ContractViolation("this evidence profile requires anchored evidence from the same source page")
         if raw.raw_value is None or candidate.value is None:
             raise ContractViolation("validated observations require a reported and normalized value")
-        _validate_resource_chemistry(raw, candidate, self._required(ResourceScope, raw.scope_id).name)
+        scope = self._required(ResourceScope, raw.scope_id).name
+        _validate_resource_chemistry(raw, candidate, scope)
         if assessment.comparable:
             bases = (
                 (candidate.material_basis, raw.material_basis),
                 (candidate.chemical_basis, raw.chemical_basis),
                 (candidate.denominator_basis, raw.denominator_basis),
             )
-            if any(normalized != original for normalized, original in bases):
+            changed_basis = any(normalized != original for normalized, original in bases)
+            verified_conversion = _verified_resource_material(raw, candidate, scope, raw_anchor)
+            if changed_basis and not verified_conversion:
                 raise ContractViolation("this evidence profile does not authorize unbound basis changes")
             if not raw.statement_id or not raw.category or "exploration target" in raw.category.casefold().replace("_", " "):
                 raise ContractViolation("comparable resource values require an identifiable non-target statement and category")
@@ -643,8 +665,11 @@ class Store:
         raw = self.raw_for_candidate(validation.candidate_id)
         payload = json.loads(raw.original_payload)
         methods = {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"}
-        if (methods & payload.keys()
-                and (release.result_fingerprints or {}).get(RELEASE_PIN) != RESOURCE_POLICY_V3_SHA256):
+        extended = {"reaffirmed_estimate_evidence", "reported_base_cutoff_evidence", "resource_chemistry_evidence",
+                    "heavy_mineral_conversion"}
+        resource_policy = (release.result_fingerprints or {}).get(RELEASE_PIN)
+        if (methods & payload.keys() and resource_policy not in {RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256}
+                or extended & payload.keys() and resource_policy != RESOURCE_POLICY_V4_SHA256):
             raise ContractViolation("New resource methods require their governed release policy")
         declared_use = payload.get("research_use")
         if declared_use == NATIVE_RESOURCE_CANDIDATE:

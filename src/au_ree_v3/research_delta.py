@@ -19,7 +19,7 @@ from .census_science import (
 from .comparability import census_quantity
 from .contracts import canonical_json
 from .fresh_census import FORMAL_CENSUS_ORIGINS, PROJECTION_SCHEMA, STATUS_FIELDS, validate_projected_cell
-from .fresh_decision import POLICY_V1, POLICY_V2, POLICY_V3, load_policy, policy_sha256, scenario_weights, score_panel
+from .fresh_decision import POLICY_V1, POLICY_V2, POLICY_V3, POLICY_V4, load_policy, policy_sha256, scenario_weights, score_panel
 from .publication import ContentReplica, load_release
 from .registry import PROJECT_ID_COLUMN
 from .research_artifacts import ARTIFACTS
@@ -749,7 +749,7 @@ def _decision_policy_change(before, after, approved):
     previous, current = before["policy"], after["policy"]
     locked = {"policy_version", "r1_admission"}
     previous_version, current_version = before["policy_version"], after["policy_version"]
-    transitions = {(POLICY_V1, POLICY_V2), (POLICY_V2, POLICY_V3)}
+    transitions = {(POLICY_V1, POLICY_V2), (POLICY_V2, POLICY_V3), (POLICY_V3, POLICY_V4)}
     if ((previous_version, current_version) not in transitions or any(
             row["policy"] != load_policy(row["policy_version"]) or row["policy_sha256"] != policy_sha256(row["policy_version"])
             for row in (before, after))
