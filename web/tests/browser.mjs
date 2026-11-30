@@ -682,12 +682,18 @@ async function checkReportedCensus(page) {
       assert.equal(alternate.state, "CANDIDATE");
       assert(!context.census_column_id && newCensus.columns.some(col => col.column_id === context.reviewed_census_column_id));
       await page.fill("#search", alternate.project_id);
+      await expectText(page, "#table-count", /^1 \/ 93/);
       if (!(await list.evaluate(element => element.open))) await list.locator("summary").click();
-      await list.getByRole("button").filter({hasText: alternate.label}).first().click();
+      const projectRows = doc.review_only.filter(row => row.project_id === alternate.project_id);
+      const buttons = list.locator("li button");
+      assert.equal(await buttons.count(), projectRows.length);
+      const button = buttons.nth(projectRows.indexOf(alternate));
+      assert((await button.textContent()).includes(alternate.label));
+      await button.click();
       const evidence = await dialog.textContent();
       for (const witness of [alternate.locator, alternate.scope, alternate.source_sha256, alternate.source_capture_sha256,
         context.reported_cutoff, context.reported_cutoff_locator]) {
-        assert(witness && evidence.includes(witness));
+        assert(witness && evidence.includes(witness), `${alternate.label}: missing edition witness ${witness}`);
       }
       await page.keyboard.press("Escape");
     }
