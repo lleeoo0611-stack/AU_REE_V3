@@ -149,7 +149,8 @@ def _word_from_tsv(row, image, minimum):
     return OCRWord(row["text"].strip(), row["conf"], conf < minimum, hierarchy, bbox, (left, top, east, south))
 
 
-def _tsv_words(tsv, image, minimum):
+def words_from_tesseract_tsv(tsv, image, minimum):
+    """Decode raster-relative OCR words into source display coordinates."""
     rows = csv.DictReader(StringIO(tsv), delimiter="\t", quoting=csv.QUOTE_NONE)
     required = {"level", "text", "conf", "left", "top", "width", "height", "block_num", "par_num", "line_num", "word_num"}
     if not required.issubset(rows.fieldnames or ()):
@@ -232,7 +233,7 @@ class RegionOCRReader:
                 self.policy.language, dpi, self.policy.page_segmentation_mode),
             self.policy.renderer, self.renderer_fingerprint, self.engine_fingerprint,
             self.policy.sha256, image.sha256, image.raster_origin, image.raster_size,
-            _tsv_words(tsv, image, self.policy.minimum_word_confidence), self.policy.minimum_word_confidence,
+            words_from_tesseract_tsv(tsv, image, self.policy.minimum_word_confidence), self.policy.minimum_word_confidence,
         )
 
 

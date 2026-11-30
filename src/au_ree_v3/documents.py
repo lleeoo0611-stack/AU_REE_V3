@@ -324,11 +324,12 @@ def ocr_engine_version() -> str:
     return _version("tesseract", "--version")
 
 
-def run_tesseract(image: bytes, config: OCRConfig, *, tsv: bool = False) -> str:
+def run_tesseract(image: bytes, config: OCRConfig, *, tsv: bool = False, whitelist: str | None = None) -> str:
     """Recognize one raster through the configured language model."""
+    filters = ["-c", f"tessedit_char_whitelist={whitelist}"] if whitelist is not None else []
     result = subprocess.run(
         ["tesseract", "stdin", "stdout", "--tessdata-dir", str(config.model_path.parent),
-         "-l", config.model_path.stem, "--psm", str(config.page_segmentation_mode), *(("tsv",) if tsv else ())],
+         "-l", config.model_path.stem, "--psm", str(config.page_segmentation_mode), *filters, *(("tsv",) if tsv else ())],
         input=image, capture_output=True, check=True, timeout=60,
     )
     return result.stdout.decode("utf-8")
