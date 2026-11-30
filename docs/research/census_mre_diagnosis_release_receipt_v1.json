@@ -1,0 +1,241 @@
+{
+  "candidate_web": {
+    "bytes": 2532,
+    "sha256": "4cdec68afb82a8a65ac7a7198476af4da6f0821f581286d3b7d6da18fc7ac017"
+  },
+  "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+  "coverage": {
+    "census_present": 1401,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 52,
+    "validated_descriptive": 265,
+    "website_present": 1435
+  },
+  "diagnosis": {
+    "cas_witnesses": 206,
+    "cases_by_category": {
+      "DATA_GAP": 19,
+      "ENGINEERING": 3,
+      "RULE_LIMIT": 5
+    },
+    "cases_by_first_blocker": {
+      "CHEMICAL_BASIS_MISMATCH": 1,
+      "CHEMICAL_BASIS_UNBOUND": 2,
+      "CUTOFF_CONFLICT": 1,
+      "ESTIMATE_DATE_UNBOUND": 2,
+      "FORMAL_SCOPE_MISMATCH": 1,
+      "JORC_CLASSIFICATION_UNBOUND": 1,
+      "MATERIAL_BASIS_UNBOUND": 1,
+      "RESOURCE_QUANTITY_PAIR_UNBOUND": 2,
+      "RESOURCE_SCOPE_CONFLICT": 1,
+      "RESOURCE_STATEMENT_CONFLICT": 1,
+      "ROUNDING_CONFLICT": 2,
+      "SOURCE_NOT_ACQUIRED": 2,
+      "SOURCE_RESTATES_ESTIMATE": 7,
+      "UNSUPPORTED_CUTOFF_BASIS": 2,
+      "VALUE_NOT_REPORTED": 1
+    },
+    "fixed_missing_cells": 444,
+    "projects": 27
+  },
+  "engineering_formal_new": [
+    {
+      "column_id": "contained_treo_kt",
+      "formula_id": "",
+      "locator": "PDF page 20, line 39, columns 145-147; Table 5: Sensitivity of the Inferred Mineral Resource inside the pit shell to the MREO cut-off; 570 (reported); Contained",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": "Barkly Inferred Mineral Resource Vanadis and Benmara at 570 ppm MREO",
+      "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+      "state": "FORMAL_DIRECT",
+      "statement_id": "0348a08a9cee7d87a8b3e8cad338be44d589e674df50810cb9de6b0151da7360",
+      "unit": "kt TREO",
+      "value": "421"
+    },
+    {
+      "column_id": "ore_mt",
+      "formula_id": "",
+      "locator": "PDF page 20, line 39, columns 55-57; Table 5: Sensitivity of the Inferred Mineral Resource inside the pit shell to the MREO cut-off; 570 (reported); Tonnage",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": "Barkly Inferred Mineral Resource Vanadis and Benmara at 570 ppm MREO",
+      "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+      "state": "FORMAL_DIRECT",
+      "statement_id": "0348a08a9cee7d87a8b3e8cad338be44d589e674df50810cb9de6b0151da7360",
+      "unit": "Mt",
+      "value": "205"
+    },
+    {
+      "column_id": "treo_grade_pct",
+      "formula_id": "",
+      "locator": "PDF page 20, line 39, columns 99-103; Table 5: Sensitivity of the Inferred Mineral Resource inside the pit shell to the MREO cut-off; 570 (reported); TREO (ppm)",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": "Barkly Inferred Mineral Resource Vanadis and Benmara at 570 ppm MREO",
+      "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+      "state": "FORMAL_DIRECT",
+      "statement_id": "0348a08a9cee7d87a8b3e8cad338be44d589e674df50810cb9de6b0151da7360",
+      "unit": "%",
+      "value": "0.2058"
+    }
+  ],
+  "files": {
+    "blocker_forecast_r83.json": {
+      "bytes": 33778,
+      "sha256": "d2a0ec67afa70ab459ed87d855c54226ce219ca10674299b7497661e985043b9"
+    },
+    "census_mre_diagnosis_release_manifest_v1.json": {
+      "bytes": 218052,
+      "sha256": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9"
+    },
+    "census_mre_diagnosis_replay_v1.tar.gz": {
+      "bytes": 2732510,
+      "sha256": "7347e9724d5f9906f318011b26ff192e59c1fb0279a1651bb26cc3b2d6bd818c"
+    },
+    "census_resource_scope_reconciliation_r83_v1.json": {
+      "bytes": 23106,
+      "sha256": "cbbc8a3dad9bc1b41c8b1f55bfcf134ee3f78caaaa03ecc3f3bc172af3d8ebab"
+    },
+    "census_rolling_cutoff_audit_v3.json": {
+      "bytes": 2593,
+      "sha256": "8752898d959e45edb94701ebb2dffc294b7ea4611c74460abed7a7ce10331960"
+    },
+    "census_rolling_cutoff_ledger_v3.json.gz": {
+      "bytes": 190533,
+      "sha256": "33f580ab36cacbe890bc6a9c98a1e8176f7c689042ac1abc8dc039a88f0af3aa"
+    },
+    "mre_diagnosis_evidence_r83_v1.json": {
+      "bytes": 117042,
+      "sha256": "d13efa6380b7c264267c6829ea2f99a479995fb81976e0335758ce405a680be7"
+    },
+    "mre_diagnosis_r83_v1.csv": {
+      "bytes": 144863,
+      "sha256": "1f04ddf3355c047e8a88f4b0aed93019fadc75a2db74a075dc26c44a2488e3d2"
+    }
+  },
+  "frozen_ledger": {
+    "bytes": 184797,
+    "sha256": "9a64eef7a11c1d992a463b25c2d434b3db7c6b519e08a2dcb706bd4b9845227c"
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "local_replay_supplement": {
+    "code_archive_sha256": "fc17560b8e0556b03c574caf3b25b2436befaee3e4b867e3028baa174125168d",
+    "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+    "existing_objects": "Restore identical SHA objects from the verified R82 CAS before sealing R83.",
+    "git_code_recovery": "git archive --format=tar CODE_COMMIT > STORE/objects/CODE_ARCHIVE_SHA256",
+    "new_objects": [
+      "07f856489588d7b605b063c6040f30d23b8e69768c58ec7c1f0572bd6bd7fb5e",
+      "3419d2f7feec12e4e968a9fde6dfd1b1d9087c6054c53ab46fdedb304989f745",
+      "3778f0e179a778f7ed5405276d95b0d66a208e52ecfad2565fa40c2152996157",
+      "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+      "7fc5aa804be511ece42016ffbc3eff6b8091151f2986bd54a6bed52d4c070fde",
+      "82e6487a8de5ebcb4780118994e25be732dc4773a2e1b820801f7e2fd51cd6a0",
+      "9e2fbe2040ce6581c47cbff65c8dd947d5237a06e5c82698dc0c8070b21ff124",
+      "adc4b9aafcc24c5d561e6d53aad7d0cfcbd482e21f458730d20c730a1c5d29f0",
+      "c334b6339602285491929cc25a1c4ba8399d5f047f42b0953aab58dd3563c24d",
+      "cfc95691c2b0ac624cb092403a234c4ad7938964e14b10467b4d0c027e430d60",
+      "f748ba52296935caed6a4330b1ba13be996561178a96217d5e4a8464888b2aa7"
+    ],
+    "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+    "schema": "local-replay-supplement-v1",
+    "supplement_bytes": 999591,
+    "supplement_sha256": "7b2112d72ba3cf70b8c4b2d4c4ee7fdf63304cbc991bf9cc9ccce050eade0ba8"
+  },
+  "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "reused_frozen_inputs": {
+    "historical_recovery": [
+      "c47afe49adbe3376fc08bd4067b85a951e6c757605333194697e95d956c08544  config/research_profiles/au_ree_census_evidence_fill_v12.json",
+      "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e  /dev/shm/au-ree-r82/sources-final/source_manifest.json"
+    ],
+    "legacy_rule_catalog": {
+      "bytes": 277296,
+      "sha256": "a667cacc8cbf8b489d20b4f0230b0327e1af0f9d9a69f01295f097026778cd1c"
+    },
+    "profile": "c47afe49adbe3376fc08bd4067b85a951e6c757605333194697e95d956c08544",
+    "source_capture": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e"
+  },
+  "schema": "census-mre-diagnosis-release-receipt-v1",
+  "source_acquisition_requests": 0,
+  "source_manifest": {
+    "bytes": 1383770,
+    "sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e"
+  },
+  "validation": {
+    "candidate_work_wall_s": 981,
+    "complete_runs": 1,
+    "exact_corrected_fixture_coverage": "PASS",
+    "exact_full_invocation_status": "FAIL",
+    "exact_test_total": 770,
+    "exact_test_wall_s": 335.532,
+    "fixture_corrections": [
+      {
+        "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+        "fixture_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+        "status": "PASS",
+        "test": "test_live_issuer_regions_and_report_results"
+      },
+      {
+        "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+        "fixture_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+        "status": "PASS",
+        "test": "test_real_fixed_project_coordinates_and_candidate_isolation"
+      },
+      {
+        "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+        "fixture_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+        "status": "PASS",
+        "test": "test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+      },
+      {
+        "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+        "fixture_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+        "status": "PASS",
+        "test": "test_exact_publisher_designations_are_bound_even_when_other_qualification_differs"
+      },
+      {
+        "code_commit": "e33845185d0a0eadf367638821c89b75f7b17542",
+        "fixture_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+        "status": "PASS",
+        "test": "test_census_admission_and_conflict_from_exact_originals"
+      }
+    ],
+    "historical_cold_replays": {
+      "r77": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81"
+      },
+      "r78": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad"
+      },
+      "r79": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07"
+      },
+      "r80": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8"
+      },
+      "r81": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75"
+      },
+      "r82": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c"
+      }
+    }
+  },
+  "web_diagnostics_commit": "87b274b99ba9ede92d84090cf062f040f3492f95"
+}
