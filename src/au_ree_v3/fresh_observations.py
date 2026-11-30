@@ -1,5 +1,6 @@
 """Coordinate resource extraction, evidence binding, and governed persistence."""
 
+import json
 from pathlib import Path
 
 from . import component_derivations as components
@@ -37,6 +38,14 @@ def _oxide_registry_pin(requested, documents, result):
     return requested if reviewed else None
 
 
+def _selection_proof_ids(item):
+    ids = {proof.evidence_id for proof in item.validation.temporal_evidence}
+    context = json.loads(item.raw.original_payload).get("reaffirmed_estimate_evidence") or {}
+    if context.get("original_estimate_date_evidence"):
+        ids.update(context["original_temporal_decision"]["matching_evidence_ids"])
+    return ids
+
+
 def _persist_release(
     database: Path, plan: SourcePlan, statements: list[BoundStatement], proposal: SelectionProposal,
     originals: dict[str, bytes], fingerprint: str, code_commit: str,
@@ -49,7 +58,7 @@ def _persist_release(
 ) -> tuple[ResearchRelease, dict]:
     selected = proposal.selected
     decisions = tuple(sorted({item.validation.temporal_decision_id for item in selected.values()}))
-    proofs = tuple(sorted({proof.evidence_id for item in selected.values() for proof in item.validation.temporal_evidence}))
+    proofs = tuple(sorted({proof for item in selected.values() for proof in _selection_proof_ids(item)}))
     identity = [SCHEMA, code_commit, plan.rules_sha, plan.manifest_sha, fingerprint]
     fingerprints = {"admission_plan": fingerprint}
     for key, pin in ((RELEASE_REGISTRY_PIN, census_derivation_registry_sha256),

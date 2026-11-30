@@ -40,6 +40,18 @@ _TENEMENT_DOWNLOAD = re.compile(
 )
 _TENEMENT_ARCHIVE = re.compile(r"/web/(\d{14})id_/(https://.+)")
 _TENEMENT_HOST = "warsydprdstadasc.blob.core.windows.net"
+_PUBLIC_TITLE_QUERIES = {
+    ("services.slip.wa.gov.au", "/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query"): (
+        {"outfields": "fmt_tenid,tenid,tenstatus,holdercnt,holder1,holder2,holder3,holder4,holder5,holder6,holder7,holder8,holder9,"
+                      "grantdate,startdate,enddate,extract_da", "returngeometry": "false", "f": "json"},
+        "where", re.compile(r"fmt_tenid IN \('[A-Z]{1,3} [0-9]{1,3}/[0-9]{1,8}'(?:,'[A-Z]{1,3} [0-9]{1,3}/[0-9]{1,8}')*\)"),
+    ),
+    ("public-gs.geoscience.nsw.gov.au", "/geoserver/ows"): (
+        {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typenames": "mining-and-exploration:titles_title_granted",
+         "outputformat": "application/json", "count": "20", "propertyname": "title,holder,grant_date,expiry_date,last_renewed,title_code,title_no"},
+        "cql_filter", re.compile(r"title_no IN \('[0-9]{1,9}'(?:,'[0-9]{1,9}')*\)"),
+    ),
+}
 _TENEMENT_HOLDER_FIELDS = tuple(f"HOLDER{index}" for index in range(1, 10))
 
 _POINT_ROLES = {"mine": "OFFICIAL_MINE_POINT", "deposit": "OFFICIAL_DEPOSIT_POINT",
@@ -211,6 +223,20 @@ def inventory_tenements(bindings_path: Path, sources_path: Path, store: Path, ou
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(canonical_json(result) + "\n", encoding="utf-8")
     return result
+
+
+def government_title_publication_query(parsed, query):
+    """Recognize supported public title-read URLs without widening other source routes."""
+    route = _PUBLIC_TITLE_QUERIES.get((parsed.hostname, parsed.path))
+    if route is None:
+        return None
+    if parsed.scheme != "https" or parsed.netloc != parsed.hostname or parsed.fragment:
+        return False
+    fixed, filter_field, pattern = route
+    values = dict(query)
+    selection = values.pop(filter_field, None)
+    return (len(query) == len(values) + 1 and values == fixed
+            and selection is not None and pattern.fullmatch(selection) is not None)
 
 
 def tenement_publication_url(url, research_timezone=UTC):

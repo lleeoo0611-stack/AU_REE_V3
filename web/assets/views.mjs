@@ -1,5 +1,6 @@
 import {publicSourceURL} from "./release.mjs";
 import {r1FlagLabels} from "./labels.mjs";
+import reasonCatalog from "./reason_codes_v1.json" with {type: "json"};
 
 export function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -71,7 +72,9 @@ export function evidenceDetails(entry, cell, t, status) {
   append("value", cell.value ?? status);
   append("provenance", cell.origin);
   append("evidenceState", entry.evidence_state);
-  append("reason", entry.reason);
+  const reason = Object.hasOwn(reasonCatalog.codes, entry.reason) ? reasonCatalog.codes[entry.reason] : null;
+  const language = document.documentElement.lang === "en" ? "en" : "zh-Hant";
+  append("reason", reason ? reason[language] + " (" + entry.reason + ")" : entry.reason);
   const appendSource = (term, raw, page) => {
     const url = publicSourceURL(raw, page);
     if (!url) return;

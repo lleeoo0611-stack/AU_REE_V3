@@ -4,10 +4,11 @@ from dataclasses import replace
 from decimal import Decimal
 import re
 
+from .contracts.temporal import TemporalDecision
 from .documents import DocumentError
 from .normalization import exact_unit_exponent
 from .observations import digest, exact_value
-from .resource_policy import RESOURCE_POLICY_V4_SHA256
+from .resource_policy import EFFECTIVE_DATE_PUBLICATION_RULE, RESOURCE_POLICY_V4_SHA256
 from .resource_statement_binding import located_statement_quote
 from .resource_statement_text import CUTOFF_TERM, explicit_cutoff_literals, flatten_report_text
 
@@ -107,7 +108,7 @@ def _estimate_identity(statement):
             statement.resource_class, tuple(sorted(statement.treo_members)))
 
 
-def _quantity_witnesses(report, original):
+def _quantity_witnesses(report, original, *, carry_bound):
     accepted = {item.raw.variable: item for item in original.measurements}
     return [{
         "variable": cell.variable, "unit": cell.normalized_unit, "normalized_value": cell.value,
@@ -116,10 +117,43 @@ def _quantity_witnesses(report, original):
         "original_selection_anchor": accepted[cell.variable].anchor.to_dict(),
         "original_reported_value": accepted[cell.variable].raw.raw_value,
         "original_reported_unit": accepted[cell.variable].raw.raw_unit,
+        **({"original_validation_id": accepted[cell.variable].validation.validation_id} if carry_bound else {}),
     } for cell in report.measurements]
 
 
-def reaffirmed_estimate(document, review, report, original, publication_date):
+def publication_bound_origin(certificate, proof, source_sha, reported_on):
+    """Read a replayable D30 origin only from the exact D24 estimate bridge."""
+    if not proof or not certificate:
+        return None
+    if (not isinstance(certificate, dict) or not isinstance(proof, dict)
+            or certificate.get("policy_sha256") != RESOURCE_POLICY_V4_SHA256
+            or certificate.get("source_sha256") != source_sha
+            or certificate.get("original_source_sha256") != proof.get("source_sha256")
+            or certificate.get("effective_date") is not None
+            or proof.get("estimate_publication_policy") != EFFECTIVE_DATE_PUBLICATION_RULE
+            or certificate.get("original_estimate_date_evidence") != proof
+            or certificate.get("proof_sha256") != digest({key: value for key, value in certificate.items()
+                                                          if key != "proof_sha256"})):
+        raise ValueError("invalid versioned reaffirmation publication bound")
+    data = certificate["original_temporal_decision"]
+    original = TemporalDecision(**{**data, "evidence_ids": tuple(data["evidence_ids"]),
+                                   "matching_evidence_ids": tuple(data["matching_evidence_ids"])})
+    if (original.source_sha256 == source_sha or original.source_sha256 != proof["source_sha256"]
+            or original.historical_date_upper_bound != proof["date"]
+            or not isinstance(reported_on, str) or not proof["date"] < reported_on):
+        raise ValueError("original publication bound must predate the distinct reaffirmation")
+    return original
+
+
+def _unreported_original_bound(original, policy):
+    proof = original.statement.estimate_date_evidence or {}
+    enabled = policy == proof.get("estimate_publication_policy") == EFFECTIVE_DATE_PUBLICATION_RULE
+    if enabled and original.decision.historical_bound_publication_rule == policy:
+        return proof
+    return None
+
+
+def reaffirmed_estimate(document, review, report, original, publication_date, *, estimate_publication_policy=None):
     """Keep restatement source identity and require the original scoped effective date and quantities."""
     witness = _located(document, review)
     reference = review.get("scope_reference")
@@ -127,12 +161,16 @@ def reaffirmed_estimate(document, review, report, original, publication_date):
             or not _RESTATE.search(flatten_report_text(witness["quote"]))):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_REAFFIRMATION_AND_SCOPE_UNBOUND")
     if (original is None or original.decision.status != "ELIGIBLE" or not original.statement.primary
-            or original.statement.reaffirmed_estimate_evidence or not original.statement.effective_date):
+            or original.statement.reaffirmed_estimate_evidence):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "REQUIRES_ORIGINAL_ESTIMATE_EFFECTIVE_DATE")
     effective = original.statement.effective_date
+    original_bound = None if effective else _unreported_original_bound(original, estimate_publication_policy)
+    if not (effective or original_bound):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "REQUIRES_ORIGINAL_ESTIMATE_EFFECTIVE_DATE")
     original_pub = original.source.publication_date
+    earliest = effective or original_bound["date"]
     if (document.source_sha256 == original.source.sha256 or not original_pub or not publication_date
-            or not effective <= original_pub < publication_date):
+            or not earliest <= original_pub < publication_date):
         raise DocumentError("SCIENTIFIC_CONFLICT", "REAFFIRMED_PUBLICATION_ORDER_UNBOUND")
     if (report.estimate_date_evidence or report.effective_date not in (None, effective)
             or _estimate_identity(report) != _estimate_identity(original.statement)
@@ -142,11 +180,12 @@ def reaffirmed_estimate(document, review, report, original, publication_date):
         "policy_sha256": RESOURCE_POLICY_V4_SHA256, "original_source_sha256": original.source.sha256,
         "original_source_url": original.source.url, "original_statement_id": original.statement_id,
         "source_sha256": document.source_sha256, "effective_date": effective,
-        "restatement": witness, "measurements": _quantity_witnesses(report, original),
+        "restatement": witness, "measurements": _quantity_witnesses(report, original, carry_bound=bool(original_bound)),
         "original_temporal_decision": original.decision.to_dict(),
+        **({"original_estimate_date_evidence": original_bound} if original_bound else {}),
     }
     measurements = tuple(_with_original_date(cell) for cell in report.measurements)
-    return replace(report, effective_date=effective, measurements=measurements,
+    return replace(report, effective_date=effective, estimate_date_evidence=original_bound, measurements=measurements,
                    reaffirmed_estimate_evidence={**certificate, "proof_sha256": digest(certificate)},
                    research_flags=tuple(sorted({*report.research_flags, REAFFIRMED_ESTIMATE})))
 

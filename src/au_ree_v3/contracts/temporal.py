@@ -16,6 +16,7 @@ INELIGIBLE = "INELIGIBLE"
 CANDIDATE = "CANDIDATE"
 CONFLICT = "CONFLICT"
 ARCHIVED_V2_PUBLICATION = "V2_ARCHIVED_PRECUTOFF_CAPTURE"
+HISTORICAL_RESOURCE_PUBLICATION_RULE = "resource-effective-date-publication-bound-v1"
 PUBLIC_EVIDENCE_KINDS = frozenset({"ARCHIVED_PUBLIC_CAPTURE", "PUBLISHER_EDITION_RECORD", ARCHIVED_V2_PUBLICATION})
 AVAILABILITY_ROLES = frozenset({"UNCLASSIFIED", "REGISTRY_SELECTION"})
 OBSERVATION_ROLES = frozenset({
@@ -104,6 +105,8 @@ class TemporalDecision:
     evidence_ids: tuple[str, ...]
     matching_evidence_ids: tuple[str, ...]
     historical_date_upper_bound: str | None = None
+    historical_bound_publication_rule: str | None = None
+    historical_bound_origin_decision_id: str | None = None
     archived_publication_upper_bound: str | None = None
     relies_on_archived_publication: bool | None = None
 
@@ -111,6 +114,10 @@ class TemporalDecision:
         result = asdict(self)
         if self.historical_date_upper_bound is None:
             del result["historical_date_upper_bound"]
+        if self.historical_bound_publication_rule is None:
+            del result["historical_bound_publication_rule"]
+        if self.historical_bound_origin_decision_id is None:
+            del result["historical_bound_origin_decision_id"]
         if self.archived_publication_upper_bound is None:
             del result["archived_publication_upper_bound"]
             del result["relies_on_archived_publication"]
@@ -130,14 +137,36 @@ def _chronology_conflict(publication, reported, available, role, acquired, reacq
     return None
 
 
-def _checked_historical_upper_bound(token, role, effective, event, publication):
+def _checked_historical_upper_bound(token, role, effective, event, publication, origin):
     if token is None:
         return None
     start, end = date_bounds(token)
     if (role != "HISTORICAL_MEASUREMENT" or effective or event or start != end
-            or publication != (start, end)):
-        raise ValueError("a historical upper bound needs the stated publication day and no estimate day")
+            or (origin is None and publication != (start, end))
+            or (origin is not None and (publication is None or end >= publication[0]))):
+        raise ValueError("a historical upper bound needs the original publication day and no estimate day")
     return start, end
+
+
+def _verified_bound_day(upper_bound, earliest, matching, publication_rule):
+    if upper_bound is None:
+        return True
+    if earliest != upper_bound[1]:
+        return False
+    if publication_rule is None:
+        return True
+    return any(proof.kind == "PUBLISHER_EDITION_RECORD" and proof.public_on == upper_bound[1].isoformat()
+               for proof in matching.values())
+
+
+def _validate_bound_origin(origin, token, source, cutoff):
+    if (origin.status != ELIGIBLE or origin.source_sha256 == source or origin.cutoff != cutoff
+            or origin.observation_role != "HISTORICAL_MEASUREMENT" or origin.effective_date is not None
+            or origin.historical_bound_origin_decision_id is not None
+            or origin.historical_bound_publication_rule != HISTORICAL_RESOURCE_PUBLICATION_RULE
+            or (origin.historical_date_upper_bound, origin.publication_date, origin.earliest_proven_public_date)
+            != (token, token, token)):
+        raise ValueError("reaffirmation requires an independently eligible original publication bound")
 
 
 def _archived_publication_context(matching, cutoff, status):
@@ -169,6 +198,8 @@ def evaluate_temporal(
     effective_date: str | None = None, event_date: str | None = None,
     reported_publication_date: str | None = None, observation_role: str = "HISTORICAL_MEASUREMENT",
     evidence: Iterable[TemporalEvidence] = (), historical_date_upper_bound: str | None = None,
+    historical_bound_publication_rule: str | None = None,
+    historical_bound_origin: TemporalDecision | None = None,
 ) -> TemporalDecision:
     """Bind a decision to the unaltered inputs, evidence, policy and cutoff."""
     if not _SHA256.fullmatch(source_sha256):
@@ -191,15 +222,25 @@ def evaluate_temporal(
     conflict = _chronology_conflict(publication, reported, available, availability_role, acquired, reacquired, proofs)
 
     upper_bound = _checked_historical_upper_bound(
-        historical_date_upper_bound, observation_role, effective, event, publication,
+        historical_date_upper_bound, observation_role, effective, event, publication, historical_bound_origin,
     )
+    if historical_bound_publication_rule is not None and (
+        not upper_bound or historical_bound_publication_rule != HISTORICAL_RESOURCE_PUBLICATION_RULE
+    ):
+        raise ValueError("historical publication bound requires a supported evidence rule")
+    if historical_bound_origin is not None:
+        if historical_bound_publication_rule != HISTORICAL_RESOURCE_PUBLICATION_RULE:
+            raise ValueError("reaffirmation publication bound needs its versioned policy")
+        _validate_bound_origin(historical_bound_origin, historical_date_upper_bound, source_sha256, cutoff)
     historical = observation_role in {"HISTORICAL_MEASUREMENT", "HISTORICAL_EVENT"}
     historical_dates = [bounds for bounds in (effective, event, upper_bound) if bounds] if historical else []
     if conflict:
         status, reason = CONFLICT, conflict
     elif any(bounds and bounds[0] > cutoff_end for bounds in (publication, reported)):
         status, reason = INELIGIBLE, "PUBLICATION_AFTER_CUTOFF"
-    elif upper_bound and earliest != upper_bound[1]:
+    elif historical_bound_origin is None and not _verified_bound_day(
+        upper_bound, earliest, matching, historical_bound_publication_rule,
+    ):
         status, reason = CANDIDATE, "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION"
     elif historical and not historical_dates:
         status, reason = CANDIDATE, "HISTORICAL_OBSERVATION_DATE_MISSING"
@@ -226,5 +267,9 @@ def evaluate_temporal(
     }
     if historical_date_upper_bound is not None:
         inputs["historical_date_upper_bound"] = historical_date_upper_bound
+    if historical_bound_publication_rule is not None:
+        inputs["historical_bound_publication_rule"] = historical_bound_publication_rule
+    if historical_bound_origin is not None:
+        inputs["historical_bound_origin_decision_id"] = historical_bound_origin.decision_id
     inputs.update(_archived_publication_context(matching, cutoff_start, status))
     return TemporalDecision(decision_id=_fingerprint(inputs), **inputs)

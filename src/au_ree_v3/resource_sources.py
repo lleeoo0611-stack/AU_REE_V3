@@ -14,7 +14,7 @@ from .research_inputs import (
     CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
 )
 from .resource_measurements import PRINTED_PRECISION_POLICY_SHA256
-from .resource_policy import RESOURCE_POLICY_V4_SHA256
+from .resource_policy import EFFECTIVE_DATE_PUBLICATION_RULE, RESOURCE_POLICY_V4_SHA256
 from .sources import ContentStore, IntegrityError, SCHEMA as ACQUISITION_SCHEMA, validate_edition_proofs
 
 SCHEMA = "fresh-resource-extraction-v1"
@@ -77,6 +77,11 @@ def _validate_native_binding(binding: dict) -> None:
     uses = {CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE}
     if binding.get("research_use", NATIVE_RESOURCE_CANDIDATE) not in uses:
         raise ValueError("Unknown native resource research use")
+    if "estimate_publication_policy" in binding and (
+        binding["estimate_publication_policy"] != EFFECTIVE_DATE_PUBLICATION_RULE
+        or not ("first_publication" in binding or "reaffirmed_estimate" in binding)
+    ):
+        raise ValueError("Unknown or unbound estimate publication policy")
     if any(key in binding for key in ("first_publication", "cerium_reconciliation", "cited_cutoff_tables",
                                       "reaffirmed_estimate", "reported_base_cutoff")):
         capture = binding.get("source_capture_sha256")
@@ -157,6 +162,8 @@ def _last_pages(matches: list[tuple[dict, dict, Entity]]) -> dict[str, int]:
             binding.get("treo_image_context", {}).get("physical_page", 1),
             binding.get("table", {}).get("header_page", 1),
             *(binding.get(name, {}).get("page", 1) for name in ("reaffirmed_estimate", "reported_base_cutoff")),
+            *(witness["page"] for witness in binding.get("first_publication", {}).values()
+              if isinstance(witness, dict) and "page" in witness),
             *(row["page"] for row in binding.get("precision_original_quotes", {}).get("readings", ())),
             *(item["page"] for item in binding.get("context", ())),
             *(value["page"] for value in binding.get("cited_cutoff_tables", {}).values()

@@ -1,6 +1,7 @@
 """Reconcile witnessed detailed resource rows with a directly reported total."""
 
 from decimal import Decimal
+from datetime import date
 import re
 from statistics import median
 
@@ -11,7 +12,7 @@ from .observations import NUMBER, digest, exact_value
 from .resource_measurements import ResourceCell, ResourceStatement, VARIABLES, check_resource_estimate
 from .resource_policy import (
     CERIUM_EXCLUDED_ANALYTE, CITED_CUTOFF_TABLE_RULE, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE,
-    INFERRED_ONLY, LINKED_RESOURCE_RULE,
+    EFFECTIVE_DATE_PUBLICATION_RULE, INFERRED_ONLY, LINKED_RESOURCE_RULE,
 )
 from .resource_table_binding import Span, is_numbered_table_caption, original_line_span
 from .resource_statement_text import flatten_report_text, has_jorc_2012_statement, reported_cutoff_matches, reported_date_matches
@@ -22,6 +23,15 @@ _FIRST_DISCLOSURE = re.compile(
 )
 _PUBLISHES_UPDATE = re.compile(r"\bis pleased to (?:report|announce) an updated\b.{0,30}\bmineral resource\b", re.I)
 _FIRST_UPDATE = re.compile(r"\bthis first update of (?:our|the)\b.{0,50}\bmineral resource from\b", re.I)
+_ANNOUNCES_UPDATE = re.compile(
+    r"\b(?:announce|announces) (?:a|an) mineral resource estimate (?:\(mre\) )?update\b"
+    r"|^mineral resource estimate doubles at\b", re.I,
+)
+_DISTINCT_EARLIER_ESTIMATE = re.compile(
+    r"\b(?:mre|mineral resource estimate) has (?:doubled|increased from|decreased from)\b.{0,40}"
+    r"\bpreviously announced mineral resource estimate\b", re.I,
+)
+_ASX_EARLIER_DATE = re.compile(r"\brefer ASX announcement ([0-9]{1,2})/([0-9]{1,2})/([0-9]{2}|[0-9]{4})\b", re.I)
 _REPUBLICATION = re.compile(r"\b(?:previously|originally|prior|reissued|reproduced|superseded)\b", re.I)
 _CITED_AMOUNTS = re.compile(
     rf"\bstands at\s+({NUMBER})\s*Mt\s+at\s+({NUMBER})\s*ppm\s+TREO"
@@ -73,6 +83,29 @@ def printed_resource_identity(statement, document, variable, chemistry, denomina
             "chemical_basis": chemistry, "denominator_basis": denominator}
 
 
+def _original_estimate_update(document, spec, declaration, publication):
+    """Prove the fresh estimate and its expressly distinct earlier ASX edition."""
+    if not _ANNOUNCES_UPDATE.search(declaration["quote"]):
+        return None
+    page = declaration["physical_page"]
+    earlier = located_statement_quote(document, page, spec["earlier_estimate"])
+    reference = located_statement_quote(document, page, spec["earlier_announcement"])
+    if not earlier or not reference or not _DISTINCT_EARLIER_ESTIMATE.search(earlier["quote"]):
+        return None
+    match = _ASX_EARLIER_DATE.search(reference["quote"])
+    if not match:
+        return None
+    day, month, year = map(int, match.groups())
+    try:
+        earlier_day = date(2000 + year if year < 100 else year, month, day)
+    except ValueError:
+        return None
+    if earlier_day >= date.fromisoformat(publication):
+        return None
+    return {"earlier_estimate": earlier, "earlier_announcement": reference,
+            "earlier_publication_date": earlier_day.isoformat()}
+
+
 def first_publication_upper_bound(document, binding, caption, *, effective_date):
     """Bind an exact issuer first-disclosure witness to the selected resource caption."""
     spec = binding.get("first_publication")
@@ -94,16 +127,21 @@ def first_publication_upper_bound(document, binding, caption, *, effective_date)
             or _REPUBLICATION.search(quote)
             or claim["page"] > caption[0].physical_page or date_quote["page"] != 1):
         return None
+    date_policy = binding.get("estimate_publication_policy")
     update_witness = None
     if not _FIRST_DISCLOSURE.search(quote):
-        if not _PUBLISHES_UPDATE.search(quote) or "first_update" not in spec:
-            return None
-        update = spec["first_update"]
-        update_witness = located_statement_quote(document, update["page"], update["quote"])
-        if (not update_witness or not _FIRST_UPDATE.search(update_witness["quote"])
-                or not claim["page"] <= update["page"] <= caption[0].physical_page):
+        if date_policy == EFFECTIVE_DATE_PUBLICATION_RULE and "earlier_estimate" in spec:
+            update_witness = _original_estimate_update(document, spec, witness, publication)
+        elif _PUBLISHES_UPDATE.search(quote) and "first_update" in spec:
+            update = spec["first_update"]
+            update_witness = located_statement_quote(document, update["page"], update["quote"])
+            if (update_witness and (not _FIRST_UPDATE.search(update_witness["quote"])
+                                    or not claim["page"] <= update["page"] <= caption[0].physical_page)):
+                update_witness = None
+        if not update_witness:
             return None
     return {
+        **({"estimate_publication_policy": date_policy} if date_policy else {}),
         **witness, "rule": FIRST_PUBLIC_RESOURCE_RULE, "mode": FIRST_PUBLICATION_UPPER_BOUND, "date": publication,
         "scope_reference": spec["scope_reference"], "caption_evidence": [span.to_dict() for span in caption],
         "date_witness": date_witness,

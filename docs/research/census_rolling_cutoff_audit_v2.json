@@ -1,0 +1,43 @@
+{
+  "cutoff": "2026-11-30",
+  "display_sha256": "60a21086a34e2dc74fc55c117424e473bb8d97a1088e9bb487e9460e1dbe87c3",
+  "execution": {
+    "BLOCKED": 1061,
+    "FAIL": 10,
+    "PASS": 109
+  },
+  "files": {
+    "census_rolling_cutoff_ledger_v2.json.gz": {
+      "bytes": 184797,
+      "sha256": "9a64eef7a11c1d992a463b25c2d434b3db7c6b519e08a2dcb706bd4b9845227c"
+    }
+  },
+  "fixed_holdout_display_order_changes": 0,
+  "fixed_holdout_keys": 475,
+  "fixed_holdout_reasons": {
+    "NEW_OR_UPDATED_VERIFIED_EVIDENCE": 6
+  },
+  "fixed_holdout_value_changes": 6,
+  "fixed_work_keys": 1180,
+  "generic_purpose_blockers": 0,
+  "historical_scope_temporal_outcomes": {
+    "EXACT_EDITION_TIME_ELIGIBLE_SUBJECT_TO_TYPED_PURPOSE": 996,
+    "HISTORICAL_EXACT_EDITION_NOT_LINKED_AT_NEW_CUTOFF": 184
+  },
+  "holder_or_issuer_comparison_keys": 372,
+  "holder_or_issuer_value_changes": 5,
+  "not_run": 0,
+  "prior_cutoff": "2026-11-30",
+  "prior_display_sha256": "e40f8be2213f46d0dc107fc33c316825919bd9a42a767c7fa4bc69db80a32365",
+  "prior_release": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+  "project_scoped_editions": 289,
+  "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+  "schema": "rolling-census-audit-v1",
+  "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+  "source_verification": "PASS",
+  "status": "PASS",
+  "temporal_typed_evaluations": {
+    "EXECUTED_BY_TYPED_VALIDATOR_IN_VERIFIED_BUILD": 22,
+    "RECOMPUTED_FROM_EXACT_CAPTURE": 139
+  }
+}

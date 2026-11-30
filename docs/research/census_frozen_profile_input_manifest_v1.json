@@ -1,0 +1,246 @@
+{
+  "releases": [
+    {
+      "code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+      "input_tree_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+      "profile_inputs": {
+        "bindings": {
+          "path": "config/research_profiles/resource_bindings_v9.json",
+          "sha256": "ff59a4edf5fc868c281ff804e28c20ec4e9afd0c8629e08110dc5e403bf33d54"
+        },
+        "census_applicability_bindings_v1.json": {
+          "path": "config/research_profiles/census_applicability_bindings_v1.json",
+          "sha256": "3b68ce9ed608ea5888241ac34d8f209dd265fa783f10a9a120fdcc71f78bff60"
+        },
+        "census_attribute_batches_v6.json": {
+          "path": "config/research_profiles/census_attribute_batches_v6.json",
+          "sha256": "3276787fb2d12d75320f5ca687926a0bf7aa6269b7579c149cacfa5b86aa24ab"
+        },
+        "census_attribute_bindings_v8.json": {
+          "path": "config/research_profiles/census_attribute_bindings_v8.json",
+          "sha256": "749ed749010128cb71a8826b1d265f8eb5b89d9a97c8ece8ac2e9c006ca094c7"
+        },
+        "census_columns_v1.json": {
+          "path": "config/research_profiles/census_columns_v1.json",
+          "sha256": "c7f4ea7bbb49191559b611f1afc88ebbac2f262680f1cfa48d3d014b4f183058"
+        },
+        "census_composition_formulas_v1.json": {
+          "path": "config/research_profiles/census_composition_formulas_v1.json",
+          "sha256": "442dc8b94664293081c3ebf86c47ab18816a2a7ca0d74d8b36c760650f7cec98"
+        },
+        "census_oxide_derivations_v2.json": {
+          "path": "config/research_profiles/census_oxide_derivations_v2.json",
+          "sha256": "e8d36d6854189bcfbc249a62e0c5e23c685bc712d4df8db24997283198542781"
+        },
+        "deposit_classification_v4.json": {
+          "path": "config/research_profiles/deposit_classification_v4.json",
+          "sha256": "1f22d7efabe6defb8ab7aa13d73c546def9dc718769cf253a40c25827c4dc3dc"
+        },
+        "development_milestone_bindings_v8.json": {
+          "path": "config/research_profiles/development_milestone_bindings_v8.json",
+          "sha256": "3fd86cfa3db51e02da8d694e176b09d466aa09c2cfcf6bb8194b53fa9b3adb40"
+        },
+        "government_point_dataset_bindings_v2.json": {
+          "path": "config/research_profiles/government_point_dataset_bindings_v2.json",
+          "sha256": "9e5ec1fb5c3b171b6daabffded9f514d93caf7538be21d93161acf5d8b17917f"
+        },
+        "issuer_current_bindings_v4.json": {
+          "path": "config/research_profiles/issuer_current_bindings_v4.json",
+          "sha256": "ded371adea9201a3f33f81aa5152f1caea2be5fc6c7f57bf61817f100d1bcd62"
+        },
+        "profile": {
+          "path": "config/research_profiles/au_ree_census_evidence_fill_v7.json",
+          "sha256": "7735f868f4afedb1359909b22a4f9308d3f1e558ebc473f3fc6b9ee75d7c5fed"
+        },
+        "project_registry_2026-11-28.json": {
+          "path": "config/research_profiles/project_registry_2026-11-28.json",
+          "sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c"
+        },
+        "source_seeds_2026-11-28.json": {
+          "path": "config/research_profiles/source_seeds_2026-11-28.json",
+          "sha256": "7663487064e05992519298df832018b83b2cd6fe3baf70cda060530c9cc964ed"
+        }
+      },
+      "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+      "role": "research_release",
+      "round": "R77",
+      "source_receipt": "release_manifest.json",
+      "source_receipt_sha256": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81"
+    },
+    {
+      "code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+      "input_tree_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+      "profile_inputs": {
+        "columns": {
+          "path": "config/research_profiles/census_display_columns_v2.json",
+          "sha256": "78141d89bead000ed0b0d96bf9c1e1f236633644896d9630b407d2dc2177bf2d"
+        },
+        "forecast_rules": {
+          "path": "config/research_profiles/production_forecast_bindings_v6.json",
+          "sha256": "97e2c26cbdb6b5ef97c281118c24ad0876ca91e1aa550929bc5bdb4122b97e50"
+        },
+        "geography_rules": {
+          "path": "config/research_profiles/official_geography_bindings_v1.json",
+          "sha256": "4b018f0e45fa4df49de200a960538c6238bf9c9704f5cb416f8f896a4eb657f0"
+        },
+        "resource_statement_review": {
+          "path": "config/research_profiles/resource_statement_review_v6.json",
+          "sha256": "6661cecd17817f7bd31c279c7ac930c2e3d66c965fd436937d5d9f9fa6e4e39b"
+        },
+        "table_geometry_review": {
+          "path": "config/research_profiles/resource_table_geometry_review_v7.json",
+          "sha256": "a4641e4ffb472f07410656ed4adb0b6ad25dd501c14643407b97fea29229a9ce"
+        }
+      },
+      "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+      "role": "candidate_display",
+      "round": "R77",
+      "source_receipt": "display_package_receipt.json",
+      "source_receipt_sha256": "416e9f516f5d1515e8bc2764c3525e2681e1f2d83dc0072bded2ba708422249a"
+    },
+    {
+      "code_commit": "4e456b900dca552e3795893eb8972b346e24bf84",
+      "input_tree_commit": "4e456b900dca552e3795893eb8972b346e24bf84",
+      "profile_inputs": {
+        "columns": {
+          "path": "config/research_profiles/census_display_columns_v2.json",
+          "sha256": "78141d89bead000ed0b0d96bf9c1e1f236633644896d9630b407d2dc2177bf2d"
+        },
+        "forecast_rules": {
+          "path": "config/research_profiles/production_forecast_bindings_v7.json",
+          "sha256": "bf157ec5f2be75e2b7f61360b5acbb091f2b2736893893b8045df98995406c8c"
+        },
+        "geography_rules": {
+          "path": "config/research_profiles/official_geography_bindings_v1.json",
+          "sha256": "4b018f0e45fa4df49de200a960538c6238bf9c9704f5cb416f8f896a4eb657f0"
+        },
+        "resource_statement_review": {
+          "path": "config/research_profiles/resource_statement_review_v7.json",
+          "sha256": "e9b2b24388100f793648294b0775b25670be631a409d732fa2546fd7a8d4094f"
+        },
+        "table_geometry_review": {
+          "path": "config/research_profiles/resource_table_geometry_review_v8.json",
+          "sha256": "3499daea5630e879e3e03589655ffbe1b64a82a840a9424e2c559d1e3d2ba2d7"
+        }
+      },
+      "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad",
+      "role": "candidate_display",
+      "round": "R78",
+      "source_receipt": "display_package_receipt.json",
+      "source_receipt_sha256": "05248831db7f09eea58c63957d5e5b0e42dc6a0ec6b642c55a64ebf9382d8c5f"
+    },
+    {
+      "code_commit": "e3b4d79839b9058362fd8cd506e2db14b8493eb3",
+      "input_tree_commit": "e3b4d79839b9058362fd8cd506e2db14b8493eb3",
+      "profile_inputs": {
+        "columns": {
+          "path": "config/research_profiles/census_display_columns_v2.json",
+          "sha256": "78141d89bead000ed0b0d96bf9c1e1f236633644896d9630b407d2dc2177bf2d"
+        },
+        "forecast_rules": {
+          "path": "config/research_profiles/production_forecast_bindings_v8.json",
+          "sha256": "993ef735515548efc7d98bc3af392e1734b097ac35c8dc2c2559a2ca07bed16d"
+        },
+        "geography_rules": {
+          "path": "config/research_profiles/official_geography_bindings_v1.json",
+          "sha256": "4b018f0e45fa4df49de200a960538c6238bf9c9704f5cb416f8f896a4eb657f0"
+        },
+        "resource_statement_review": {
+          "path": "config/research_profiles/resource_statement_review_v8.json",
+          "sha256": "12bd3878e38e337bd5cffac135403834de8b4de660c1c32e1ddf4f194c2dc31c"
+        },
+        "table_geometry_review": {
+          "path": "config/research_profiles/resource_table_geometry_review_v9.json",
+          "sha256": "40ddef4a634065fa98740a2681fa503bb78d4de56af6d21e13788cb0381a8ddd"
+        }
+      },
+      "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+      "role": "candidate_display",
+      "round": "R79",
+      "source_receipt": "display_package_receipt.json",
+      "source_receipt_sha256": "518a0b49bbb2c27585d629a1311295d61d97de66f8627c26cb6ca16a459318fe"
+    },
+    {
+      "code_commit": "7ed1229fb40bc43de9da44a12527ffb4dd3e3f8a",
+      "input_tree_commit": "7ed1229fb40bc43de9da44a12527ffb4dd3e3f8a",
+      "profile_inputs": {
+        "columns": {
+          "path": "config/research_profiles/census_display_columns_v2.json",
+          "sha256": "78141d89bead000ed0b0d96bf9c1e1f236633644896d9630b407d2dc2177bf2d"
+        },
+        "forecast_rules": {
+          "path": "config/research_profiles/production_forecast_bindings_v9.json",
+          "sha256": "d8b3f23e7da44695dd48b6ed582ff9530696d1b80eee9b99572024512cebf83a"
+        },
+        "geography_rules": {
+          "path": "config/research_profiles/official_geography_bindings_v1.json",
+          "sha256": "4b018f0e45fa4df49de200a960538c6238bf9c9704f5cb416f8f896a4eb657f0"
+        },
+        "resource_statement_review": {
+          "path": "config/research_profiles/resource_statement_review_v8.json",
+          "sha256": "12bd3878e38e337bd5cffac135403834de8b4de660c1c32e1ddf4f194c2dc31c"
+        },
+        "table_geometry_review": {
+          "path": "config/research_profiles/resource_table_geometry_review_v9.json",
+          "sha256": "40ddef4a634065fa98740a2681fa503bb78d4de56af6d21e13788cb0381a8ddd"
+        }
+      },
+      "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+      "role": "candidate_display",
+      "round": "R80",
+      "source_receipt": "display_package_receipt.json",
+      "source_receipt_sha256": "edf7f1910a7df0ac9983e0be6a5fb5f478c3ee116a862effccfbceb94a7826af"
+    },
+    {
+      "code_commit": "03721884eb942b8fa36d97084aeca8737cbf6044",
+      "input_tree_commit": "33ac9119087b331fc60811f8c43d3a08e830d38c",
+      "profile_inputs": {
+        "columns": {
+          "path": "config/research_profiles/census_display_columns_v2.json",
+          "sha256": "78141d89bead000ed0b0d96bf9c1e1f236633644896d9630b407d2dc2177bf2d"
+        },
+        "forecast_rules": {
+          "path": "config/research_profiles/production_forecast_bindings_v10.json",
+          "sha256": "eebbaa6b7946f9ac28e4cfc7625f4736abf6feff877946f7826c6db2edd38739"
+        },
+        "geography_rules": {
+          "path": "config/research_profiles/official_geography_bindings_v1.json",
+          "sha256": "4b018f0e45fa4df49de200a960538c6238bf9c9704f5cb416f8f896a4eb657f0"
+        },
+        "resource_statement_review": {
+          "path": "config/research_profiles/resource_statement_review_v9.json",
+          "sha256": "0281bca998f62032723302a42d9ffaffe5682dbfed8aeee2dc496deb4076bfa4"
+        },
+        "table_geometry_review": {
+          "path": "config/research_profiles/resource_table_geometry_review_v10.json",
+          "sha256": "572f488cfec46648fcdb9563f042bf32bc1b5d9a85acd5eb1c44b5723cd80761"
+        }
+      },
+      "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+      "role": "candidate_display",
+      "round": "R81",
+      "source_receipt": "display_package_receipt.json",
+      "source_receipt_sha256": "e40f8be2213f46d0dc107fc33c316825919bd9a42a767c7fa4bc69db80a32365"
+    },
+    {
+      "code_commit": "03721884eb942b8fa36d97084aeca8737cbf6044",
+      "input_tree_commit": "03721884eb942b8fa36d97084aeca8737cbf6044",
+      "profile_inputs": {
+        "bindings": {
+          "path": "config/research_profiles/resource_bindings_v12.json",
+          "sha256": "3bd368e0cfed5c83e1054038144d623e485e46ca0615806ac306d11d0c5ab475"
+        },
+        "profile": {
+          "path": "config/research_profiles/au_ree_census_evidence_fill_v11_12month_comparator.json",
+          "sha256": "4398d6e656e0727539e48d9ffa4b915cea695ded5bccc599c272e4aed6fc9ebc"
+        }
+      },
+      "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+      "role": "twelve_month_counterfactual",
+      "round": "R81",
+      "source_receipt": "build_receipt.json",
+      "source_receipt_sha256": "930c68521b38b844bc1b9b6bdbe186b7c3fd2637abdd083611010b0ebd88c1c3"
+    }
+  ],
+  "schema": "research-version-input-manifest-v1"
+}

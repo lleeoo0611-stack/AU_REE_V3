@@ -21,7 +21,7 @@ from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
 from .comparability import TOTAL_REO_15
 from .contracts import canonical_json
-from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, tenement_publication_url
+from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, government_title_publication_query, tenement_publication_url
 from .official_geography import GOVERNMENT_COORDINATE_ORIGINS, GOVERNMENT_POINT_ORIGIN
 from .fresh_decision import (
     R1_COMPARISON_VERSIONS, RESOURCE_METHOD_COMPARISONS, criterion_exclusion_flags, load_policy,
@@ -39,7 +39,7 @@ from .resource_measurements import (
 )
 from .resource_basis import verified_yttrium_exclusion
 from .resource_policy import (
-    CERIUM_SPECIES_CONVERTED, CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND,
+    CERIUM_SPECIES_CONVERTED, CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND, EFFECTIVE_DATE_BY_PUBLICATION, EFFECTIVE_DATE_PUBLICATION_RULE,
     FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES,
     RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
 )
@@ -121,7 +121,7 @@ _METADATA_FIELDS = {
     "research_cutoff", "issuer_announcement_window_months", "announcement_window_start", "announcement_cutoff",
     "announcement_age_months", "issuer_asx_directory_source_sha256", "issuer_asx_directory_source_capture_sha256",
     "issuer_asx_directory_source_url", "issuer_asx_directory_edition_date", "issuer_asx_directory_csv_row",
-    "issuer_asx_directory_legal_name",
+    "issuer_asx_directory_legal_name", "issuer_asx_directory_code",
     "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
     "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
     "applicability_index_record_sha256", "source_attribution_quote", "archived_publication_upper_bound",
@@ -192,6 +192,8 @@ def _government_point_query(parsed, query):
 
 def _public_query(parsed):
     query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
+    if (title_query := government_title_publication_query(parsed, query)) is not None:
+        return title_query
     if tenement_publication_url(parsed.geturl()):
         return True
     snapshot = _GOVERNMENT_SNAPSHOT_QUERIES.get((parsed.hostname, parsed.path))
@@ -200,9 +202,7 @@ def _public_query(parsed):
                 and len(query) == len(snapshot) and dict(query) == snapshot)
     if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
         return _government_point_query(parsed, query) is not None
-    if is_index_url(parsed.geturl()):
-        return True
-    return all(_safe_text(value) and (key in _URL_QUERY_KEYS
+    return is_index_url(parsed.geturl()) or all(_safe_text(value) and (key in _URL_QUERY_KEYS
                or (parsed.hostname, key, value) in _PUBLIC_SOURCE_QUERY_EXCEPTIONS) for key, value in query)
 
 
@@ -317,14 +317,14 @@ def _precision(row: dict) -> dict | None:
 def _estimate_date_witness(metadata, source, flags):
     bound = metadata.get("effective_date_upper_bound")
     evidence = metadata.get("estimate_date_evidence")
-    if bound is None and evidence is None and ESTIMATE_DATE_UPPER_BOUND not in flags:
+    if bound is None and evidence is None and not {ESTIMATE_DATE_UPPER_BOUND, EFFECTIVE_DATE_BY_PUBLICATION}.intersection(flags):
         return {}
     if (not isinstance(evidence, dict) or not isinstance(bound, str)
             or date.fromisoformat(bound).isoformat() != bound
             or evidence.get("rule") != FIRST_PUBLIC_RESOURCE_RULE
             or evidence.get("mode") != FIRST_PUBLICATION_UPPER_BOUND
-            or evidence.get("date") != bound or evidence.get("source_sha256") != source
-            or not _sha(source) or type(evidence.get("physical_page")) is not int
+            or evidence.get("date") != bound or evidence.get("source_sha256") != (metadata.get("reaffirmed_estimate_evidence", {}).get("original_source_sha256") if EFFECTIVE_DATE_BY_PUBLICATION in flags and "REAFFIRMED_ESTIMATE" in flags else source)
+            or not _sha(source) or (EFFECTIVE_DATE_BY_PUBLICATION in flags) != (evidence.get("estimate_publication_policy") == EFFECTIVE_DATE_PUBLICATION_RULE) or type(evidence.get("physical_page")) is not int
             or evidence["physical_page"] < 1
             or not all(evidence.get(key) and _safe_text(evidence[key]) for key in ("locator", "quote"))
             or ESTIMATE_DATE_UPPER_BOUND not in flags):
@@ -332,7 +332,7 @@ def _estimate_date_witness(metadata, source, flags):
     return {
         "effective_date_upper_bound": bound,
         "estimate_date_evidence": _scalar_fields(evidence, {
-            "rule", "mode", "source_sha256", "physical_page", "locator", "quote", "date",
+            "rule", "mode", "source_sha256", "physical_page", "locator", "quote", "date", "estimate_publication_policy",
         }),
     }
 
@@ -474,19 +474,19 @@ def _published_reaffirmed_estimate(proof, source):
     fields = _scalar_fields(proof, {"policy_sha256", "source_sha256", "original_source_sha256", "original_source_url",
                                      "original_statement_id", "effective_date", "proof_sha256"})
     witness, = _method_original_positions([proof.get("restatement")])
-    original = fields.get("original_source_sha256")
+    original, bound = fields.get("original_source_sha256"), (proof.get("original_estimate_date_evidence") or {}).get("date") or proof.get("original_date_upper_bound")
     if (fields.get("policy_sha256") != RESOURCE_POLICY_V4_SHA256 or not _sha(source)
             or fields.get("source_sha256") != source or witness.get("source_sha256") != source
             or not _sha(original) or original == source or not _public_url(fields.get("original_source_url"))
             or not _sha(fields.get("original_statement_id")) or not _sha(fields.get("proof_sha256"))
-            or not fields.get("effective_date") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields["effective_date"])):
+            or bool(bound) == bool(fields.get("effective_date")) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields.get("effective_date") or bound)):
         raise WebPublicationError("Reaffirmed estimate requires distinct exact source and original estimate")
-    return {**fields, "restatement": witness}
+    return {**fields, "restatement": witness, **({"original_date_upper_bound": bound} if bound else {})}
 
 
 def _method_context(metadata, source):
     try:
-        flags = r1_research_flags(metadata)
+        flags = r1_research_flags(metadata, allow_census_publication_bound=True)
         witness = _estimate_date_witness(metadata, source, flags)
     except WebPublicationError:
         raise
@@ -544,9 +544,9 @@ def _public_metadata(metadata, source, *, verify_projection=False, resource_pres
         selected.update(_method_context(metadata, source))
     elif resource_presence:
         statement = metadata if verify_projection else metadata.get("statement", {})
-        witness = _estimate_date_witness(statement, source, r1_research_flags(statement))
+        witness = _estimate_date_witness(statement, source, r1_research_flags(statement, allow_census_publication_bound=True))
         if witness:
-            selected.update(witness, research_flags=[ESTIMATE_DATE_UPPER_BOUND])
+            selected.update(witness, research_flags=[flag for flag in r1_research_flags(statement, allow_census_publication_bound=True) if flag in {EFFECTIVE_DATE_BY_PUBLICATION, ESTIMATE_DATE_UPPER_BOUND}])
     if metadata.get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16" and metadata.get("anchor"):
         selected.update({
             "applicability_route": metadata["route"], "applicability_quote": metadata["anchor"]["quote"],

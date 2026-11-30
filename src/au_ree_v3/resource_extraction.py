@@ -568,6 +568,30 @@ def reported_resource_category(label, earlier, caption):
     return aggregates.get(frozenset(observed))
 
 
+def _wrapped_category(document, binding, request, row_line, caption, mapped):
+    """Replay a multiline category in the lane of a single numeric total."""
+    spec = request.get("printed_category")
+    if spec is None or not mapped or "total" not in request["label"].casefold():
+        return None, ()
+    page = binding["page"]
+    header_line = mapped[0][1].line - binding["table"]["columns"][0]["header_line"] + spec["header_line"]
+    header = document.locate(page, line=header_line)
+    lane = re.search(r"\b(?:Category|Classification)\b", header.text, re.I)
+    if lane is None:
+        return None, ()
+    lines = (document.locate(page, line=row_line - 1), document.locate(page, line=row_line + 1))
+    labels = (spec["above"], spec["below"])
+    if any(witness.text.strip() != label or abs(len(witness.text) - len(witness.text.lstrip()) - lane.start()) > 4
+           or not re.fullmatch(r"(?:&\s+|and\s+)?(?:Measured|Indicated|Inferred)", label, re.I)
+           for witness, label in zip(lines, labels, strict=True)):
+        return None, ()
+    if not all(lane.end() < cell.value.start_column - 1 for cell, _, _ in mapped):
+        return None, ()
+    return reported_resource_category(" ".join(labels), (), caption), tuple({
+        "physical_page": page, "locator": witness.locator, "quote": witness.text.strip(),
+    } for witness in (header, *lines))
+
+
 def _publisher_precision(token, interval, quotes):
     figures = {int(match[1]) for quote in quotes
                for match in re.finditer(r"\brounded to (\d+) significant figures\b", quote, re.I)}
@@ -709,6 +733,9 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
             document, binding, caption,
         )
         category = reported_resource_category(request["label"], earlier, caption)
+        category_anchors = ()
+        if "printed_category" in request:
+            category, category_anchors = _wrapped_category(document, binding, request, index, caption, mapped)
         issues = list(context_issues)
         vintage_gap = _vintage_gap(mapped, binding["table"]["columns"], effective)
         if vintage_gap:
@@ -731,6 +758,8 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
             if cell.variable == HEAVY_MINERAL_MASS_FRACTION:
                 continue
             evidence = cell.to_dict()
+            if category_anchors:
+                evidence["category_anchors"] = list(category_anchors)
             interval, significant_figures = _publisher_precision(
                 cell.value.text, cell.raw_rounding_interval, roles.get("PRECISION", ()),
             )

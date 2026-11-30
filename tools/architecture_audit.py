@@ -33,6 +33,10 @@ def private_name(name):
     return name.startswith('_') and not name.startswith('__')
 
 
+def private_module(name):
+    return bool(name) and any(private_name(part) for part in name.split('.'))
+
+
 def qname(expression):
     if isinstance(expression, ast.Name):
         return (expression.id,)
@@ -96,6 +100,8 @@ class ImportEvidence:
                 if isinstance(node, ast.Import):
                     local[alias.asname or name.split('.')[0]] = name if alias.asname else name.split('.')[0]
                     self.add_site(self.edges, name, node, spelling, 'IMPORT')
+                    if private_module(name):
+                        self.add_site(self.private, name, node, spelling, 'PRIVATE_MODULE_IMPORT')
                     continue
                 base = node.module or ''
                 if node.level:
@@ -106,8 +112,10 @@ class ImportEvidence:
                 if name == '*':
                     continue
                 local[alias.asname or name] = binding
-                if private_name(name):
-                    self.add_site(self.private, base, node, spelling, 'FROM_IMPORT')
+                if private_module(base):
+                    self.add_site(self.private, base, node, spelling, 'PRIVATE_MODULE_IMPORT')
+                elif private_name(name):
+                    self.add_site(self.private, binding if binding in self.modules else base, node, spelling, 'FROM_IMPORT')
 
     def address(self, node):
         if isinstance(node, ast.Call):
@@ -131,7 +139,8 @@ class ImportEvidence:
         function = self.address(node.func)
         if function not in MODULE_IMPORTS:
             return None
-        name = literal(node.args[0]) if node.args else None
+        argument = node.args[0] if node.args else next((kw.value for kw in node.keywords if kw.arg == 'name'), None)
+        name = literal(argument)
         if not name:
             return None
         if name.startswith('.'):
@@ -167,6 +176,8 @@ class ImportEvidence:
                 if function in MODULE_IMPORTS:
                     target = self.import_address(node)
                     self.add_site(self.edges, target, node, target, 'LITERAL_MODULE_IMPORT')
+                    if private_module(target):
+                        self.add_site(self.private, target, node, target, 'PRIVATE_MODULE_IMPORT')
                     self.dynamic.append({'line': node.lineno, 'path': self.path, 'function': function,
                                          'resolved_target': target})
                 if function in LITERAL_GETATTR and len(node.args) >= 2:

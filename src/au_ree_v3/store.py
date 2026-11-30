@@ -30,8 +30,10 @@ from .contracts import (
 )
 from .contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalDecision, evaluate_temporal
 from .derived_value_admission import validate_scientific_derivation
+from .resource_adjudication import publication_bound_origin
 from .resource_policy import (
     CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
+    EFFECTIVE_DATE_BY_PUBLICATION, EFFECTIVE_DATE_PUBLICATION_RULE,
     ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, RELEASE_PIN,
     RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
 )
@@ -45,17 +47,28 @@ def _resource_date_upper_bound(raw, source):
     payload = json.loads(raw.original_payload)
     date = payload.get("effective_date_upper_bound")
     proof = payload.get("estimate_date_evidence")
-    if date is None and proof is None:
-        return None
-    if (not isinstance(proof, dict) or date != proof.get("date") or date != source.publication_date
+    flagged = EFFECTIVE_DATE_BY_PUBLICATION in payload.get("research_flags", ())
+    if date is None and proof is None and not flagged:
+        return None, None, None
+    try:
+        origin = publication_bound_origin(payload.get("reaffirmed_estimate_evidence"), proof, raw.source_sha,
+                                         source.publication_date)
+    except (KeyError, TypeError, ValueError) as error:
+        raise ContractViolation("Resource publication bound lacks an exact reaffirmed estimate origin") from error
+    subject = origin.source_sha256 if origin else raw.source_sha
+    expected_date = origin.publication_date if origin else source.publication_date
+    if (not isinstance(proof, dict) or date != proof.get("date") or date != expected_date
             or raw.effective_date is not None or raw.observation_role != "HISTORICAL_MEASUREMENT"
             or payload.get("extraction_strategy") != "native-resource-table-v1"
             or payload.get("date_basis") != ESTIMATE_DATE_UPPER_BOUND
             or proof.get("rule") != FIRST_PUBLIC_RESOURCE_RULE or proof.get("mode") != FIRST_PUBLICATION_UPPER_BOUND
-            or proof.get("source_sha256") != raw.source_sha
+            or proof.get("source_sha256") != subject
             or not all(proof.get(key) for key in ("locator", "quote", "date_witness", "caption_evidence"))):
         raise ContractViolation("Resource publication upper bound requires exact statement evidence")
-    return date
+    policy = proof.get("estimate_publication_policy")
+    if (flagged and policy != EFFECTIVE_DATE_PUBLICATION_RULE) or (not flagged and policy is not None):
+        raise ContractViolation("Resource publication upper bound requires its versioned method flag")
+    return date, policy, origin
 
 
 def _validate_resource_chemistry(raw, candidate, scope):
@@ -600,10 +613,42 @@ class Store:
                 raise ContractViolation("comparable resource values require an identifiable non-target statement and category")
         return decision
 
-    @staticmethod
+    def _verified_publication_bound_origin(self, validation, raw, source, origin):
+        payload = json.loads(raw.original_payload)
+        proof = payload["reaffirmed_estimate_evidence"]
+        witnesses = [item for item in proof["measurements"] if item["variable"] == raw.variable]
+        if len(witnesses) != 1:
+            raise ContractViolation("Reaffirmation requires one independently stored original quantity")
+        position, = witnesses
+        original = self._required(ValidatedObservation, position.get("original_validation_id"))
+        original_raw = self.raw_for_candidate(original.candidate_id)
+        original_source = self._required(Source, (original_raw.source_key, original_raw.source_sha))
+        origin_payload = json.loads(original_raw.original_payload)
+        shared = ("scope_id", "project_id", "variable", "category", "material_basis", "chemical_basis", "denominator_basis")
+        if (original.temporal_decision_id != origin.decision_id or original.cutoff != validation.cutoff
+                or original.rules_sha != validation.rules_sha or original.outcome != ValidationOutcome.VALIDATED
+                or original_raw.source_sha != origin.source_sha256 or original_raw.source_sha == source.sha256
+                or original_raw.statement_id != proof["original_statement_id"]
+                or any(getattr(original_raw, key) != getattr(raw, key) for key in shared)
+                or origin_payload.get("estimate_date_evidence") != payload["estimate_date_evidence"]
+                or origin_payload.get("reaffirmed_estimate_evidence")
+                or not self.source_verified(original_raw.source_key, original_raw.source_sha)):
+            raise ContractViolation("Reaffirmation must match the validated original statement, cutoff and quantities")
+        for candidate, reading, prefix in ((original.candidate_id, original_raw, "original_"), (validation.candidate_id, raw, "")):
+            normalized = self._required(NormalizedObservation, candidate)
+            if (normalized.value != position["normalized_value"] or normalized.unit != position["unit"]
+                    or reading.raw_value != position[prefix + "reported_value"]
+                    or reading.raw_unit != position[prefix + "reported_unit"]):
+                raise ContractViolation("Reaffirmation numeric bridge differs from original or repeated measurements")
+        if self._temporal_decision(original, original_raw, original_source).to_dict() != origin.to_dict():
+            raise ContractViolation("Reaffirmation must preserve the independently replayed original bound")
+
     def _temporal_decision(
-        validation: ValidatedObservation, raw: RawObservation, source: Source,
+        self, validation: ValidatedObservation, raw: RawObservation, source: Source,
     ) -> TemporalDecision:
+        bound, bound_rule, origin = _resource_date_upper_bound(raw, source)
+        if origin is not None:
+            self._verified_publication_bound_origin(validation, raw, source, origin)
         return evaluate_temporal(
             source_sha256=source.sha256, cutoff=validation.cutoff,
             publication_date=source.publication_date, available_date=source.available_date,
@@ -612,7 +657,8 @@ class Store:
             effective_date=raw.effective_date, event_date=raw.event_date,
             reported_publication_date=raw.reported_publication_date, observation_role=raw.observation_role,
             evidence=validation.temporal_evidence,
-            historical_date_upper_bound=_resource_date_upper_bound(raw, source),
+            historical_date_upper_bound=bound, historical_bound_publication_rule=bound_rule,
+            historical_bound_origin=origin,
         )
 
     def require_temporal_eligible(self, validation: ValidatedObservation, release: ResearchRelease) -> dict:
@@ -650,9 +696,13 @@ class Store:
             raise ContractViolation("release must pin an eligible temporal decision")
         if release.release_mode == "FORMAL":
             approved = self._trusted_temporal_evidence_ids.intersection(release.temporal_evidence_ids)
+            required = set(decision.evidence_ids)
+            if decision.historical_bound_origin_decision_id is not None:
+                _, _, origin = _resource_date_upper_bound(raw, source)
+                required.update(origin.matching_evidence_ids)
             if (
                 not approved.issuperset(release.temporal_evidence_ids)
-                or not approved.issuperset(decision.evidence_ids)
+                or not approved.issuperset(required)
                 or decision.evidence_ids != decision.matching_evidence_ids
             ):
                 raise ContractViolation("formal selections require exact-edition temporal evidence approved by the operator")

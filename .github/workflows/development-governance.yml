@@ -4,37 +4,86 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   check:
     name: Development governance
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
-      - name: Verify the governing document and pull request record
+      - name: Resolve the exact comparison and verify the governance records
+        id: revision
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'PY'
           from hashlib import sha256
+          import json
           import os
+          from pathlib import Path
           import re
           from subprocess import check_output
+          from time import sleep
 
-          path = "docs/development/au_ree_development_governance_v3.1.txt"
+          path = "docs/development/au_ree_development_governance_v3.2.txt"
           governance = {
               "docs/development/au_ree_development_governance_v3.0.txt": "07bbced85ec7070021838573572f10d0ec039d8b3420908396e709e54f3523dc",
-              path: "60221e9b1591f2e2cb32451ba7b96d8b809e1a03e9968e3b5b2e9c9778096f8b",
+              "docs/development/au_ree_development_governance_v3.1.txt": "60221e9b1591f2e2cb32451ba7b96d8b809e1a03e9968e3b5b2e9c9778096f8b",
+              path: "64d7fb1581fbf78a9b42b48c312d66bd006c6fb57defadeb0a15289cfffb6aea",
           }
 
+          def git(*args):
+              return check_output(["git", *args])
+
+          def pull_request_for_merge(commit):
+              endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/commits/{commit}/pulls"
+              for attempt in range(3):
+                  rows = check_output(["gh", "api", "--paginate", "--jq", ".[] | @json", endpoint],
+                                      text=True).splitlines()
+                  matching = [pr for pr in map(json.loads, rows)
+                              if pr.get("merge_commit_sha") == commit and pr.get("merged_at")
+                              and pr["base"]["ref"] == "main"]
+                  if len(matching) > 1:
+                      raise SystemExit(f"Ambiguous integrated pull request for {commit}.")
+                  if matching:
+                      return matching[0]
+                  if attempt < 2:
+                      sleep(2)
+              return None
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
+          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              pull_request = event["pull_request"]
+              candidate = pull_request["head"]["sha"]
+              base = pull_request["base"]["sha"]
+          else:
+              candidate = event["after"]
+              old_main = event["before"]
+              first_parent = git("rev-parse", f"{candidate}^1").decode().strip()
+              # A single merge compares against its first parent. A multi-commit
+              # push also includes changes before the last commit's first parent.
+              base = first_parent if old_main in (first_parent, "0" * 40) else old_main
+              pull_request = pull_request_for_merge(candidate)
+              subject = git("show", "-s", "--format=%s", candidate).decode()
+              if pull_request is None and re.match(r"Merge pull request #\d+ from ", subject):
+                  raise SystemExit(f"Integrated pull request is missing from the API for {candidate}.")
+          if candidate != git("rev-parse", "HEAD").decode().strip():
+              raise SystemExit("The exact event commit is required for the governance check.")
+          merge_base = git("merge-base", base, candidate).decode().strip()
+
           def blob(name):
-              return check_output(["git", "show", f"HEAD:{name}"])
+              return git("show", f"{candidate}:{name}")
 
           for document, digest in governance.items():
               if sha256(blob(document)).hexdigest() != digest:
@@ -43,10 +92,52 @@ jobs:
               if path.encode() not in blob(document):
                   raise SystemExit(f"{document} must refer to the governing document.")
 
-          body = re.sub(r"<!--.*?-->", "", os.environ["PR_BODY"], flags=re.DOTALL)
-          lines = [line.strip() for line in body.splitlines()]
-          if not any(re.fullmatch(r"Risk:[ \t]*(low|medium|high|highest)", line) for line in lines):
-              raise SystemExit("Complete 'Risk:' with low, medium, high, or highest.")
-          if not any(re.fullmatch(r"Verification:[ \t]*\S.*", line) for line in lines):
-              raise SystemExit("Complete 'Verification:' with the actual results or limitations.")
+          output = Path(os.environ["RUNNER_TEMP"]) / "au-ree-governance"
+          output.mkdir()
+          if pull_request is not None:
+              body = re.sub(r"<!--.*?-->", "", pull_request["body"] or "", flags=re.DOTALL)
+              lines = body.splitlines()
+              requirements = {
+                  "Risk": r"Risk:[ \t]*(low|medium|high|highest)",
+                  "Verification": r"Verification:[ \t]*\S.*",
+                  "Maintenance": r"Maintenance:[ \t]*\S.*",
+              }
+              for label, pattern in requirements.items():
+                  if not any(re.fullmatch(pattern, line.strip()) for line in lines):
+                      raise SystemExit(f"Complete '{label}:' in the pull request.")
+              (output / "pull-request.md").write_text(body, encoding="utf-8")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as result:
+              print(f"base={merge_base}", f"candidate={candidate}", sep="\n", file=result)
+          pr_number = pull_request["number"] if pull_request is not None else "none"
+          print(f"Governance comparison: {merge_base} → {candidate} (pull request: {pr_number})")
           PY
+      - name: Enforce architecture, research profile, and receipt thresholds
+        shell: bash
+        env:
+          MERGE_BASE: ${{ steps.revision.outputs.base }}
+          CANDIDATE: ${{ steps.revision.outputs.candidate }}
+        run: |
+          output="$RUNNER_TEMP/au-ree-governance"
+          pr_args=(--no-pr)
+          if [[ -f "$output/pull-request.md" ]]; then
+            pr_args=(--maintenance-file "$output/pull-request.md")
+          fi
+          PYTHONPATH=src python -B tools/maintenance_audit.py \
+            --base "$MERGE_BASE" --candidate "$CANDIDATE" \
+            "${pr_args[@]}" --out "$output/maintenance.json"
+      - name: Verify registered gates and reasons against code and research receipts
+        shell: bash
+        env:
+          MERGE_BASE: ${{ steps.revision.outputs.base }}
+        run: |
+          PYTHONPATH=src python -B tools/check_reason_codes.py --base "$MERGE_BASE" \
+            | tee "$RUNNER_TEMP/au-ree-governance/reason-code-check.log"
+      - name: Preserve the maintenance and reason-code results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: development-governance
+          path: |
+            ${{ runner.temp }}/au-ree-governance/maintenance.json
+            ${{ runner.temp }}/au-ree-governance/reason-code-check.log
+          if-no-files-found: ignore

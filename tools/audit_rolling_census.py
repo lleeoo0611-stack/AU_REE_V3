@@ -7,7 +7,7 @@ import gzip
 import json
 from pathlib import Path
 
-from au_ree_v3.contracts.temporal import evaluate_temporal
+from au_ree_v3.contracts.temporal import TemporalDecision, evaluate_temporal
 from au_ree_v3.fresh_research import verify_source_manifest
 from au_ree_v3.issuer_publication import current_window_start
 from au_ree_v3.registry import load_profile, load_registry
@@ -24,10 +24,13 @@ HOLDOUT = "691c4f7afb3222f2ad5a526aedbc5581177742eb5cb814cd75618fa238982daf"
 DECISION_INPUTS = (
     "source_sha256", "observation_role", "publication_date", "available_date", "availability_role",
     "acquired_at", "reacquired_at", "effective_date", "event_date", "reported_publication_date",
-    "historical_date_upper_bound",
+    "historical_date_upper_bound", "historical_bound_publication_rule",
 )
 ORDER_ONLY = "DISPLAY_ORDER_CHANGED_WITH_IDENTICAL_REPORTED_FACTS"
-OPTIONAL_SERIALIZED_FIELDS = ("historical_date_upper_bound", "archived_publication_upper_bound", "relies_on_archived_publication")
+OPTIONAL_SERIALIZED_FIELDS = (
+    "historical_date_upper_bound", "historical_bound_publication_rule", "historical_bound_origin_decision_id",
+    "archived_publication_upper_bound", "relies_on_archived_publication",
+)
 
 
 def pinned_inputs(history):
@@ -48,6 +51,24 @@ def pinned_inputs(history):
     if len(old) != 1180 or cohort.keys() != old.keys() or digest != HOLDOUT or len(holdout) != 475:
         raise ValueError("Frozen Census work or holdout keys changed")
     return release_path, cohort, old, holdout
+
+
+def incremental_pinned_inputs(history):
+    """Keep the work cohort fixed while comparing to the exact R81 decisions."""
+    _, cohort, _, holdout = pinned_inputs(history)
+    path = history / "census_rolling_cutoff_release_manifest_v1.json"
+    receipt, _ = read_json(history / "census_rolling_cutoff_release_receipt_v1.json")
+    release = "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75"
+    if hash_bytes(path.read_bytes()) != release or receipt["release_id"] != release:
+        raise ValueError("R81 release identity changed")
+    source = history / "census_rolling_cutoff_ledger_v1.json.gz"
+    payload = source.read_bytes()
+    if hash_bytes(payload) != receipt["files"][source.name]["sha256"]:
+        raise ValueError("R81 ledger fingerprint differs from its release receipt")
+    previous = keyed_recovery_rows(json.loads(gzip.decompress(payload))["cells"], KEY)
+    if cohort.keys() != previous.keys():
+        raise ValueError("Incremental research ledger must use the fixed work cohort")
+    return path, cohort, previous, holdout
 
 
 def checked_build(build, release_file, display):
@@ -84,9 +105,9 @@ def capture_decisions(profile, prior_cutoff, source_manifest, cas):
     return captures, projects, proof_by_id, verified
 
 
-def recheck(decision, cutoff, proofs):
+def recheck(decision, cutoff, proofs, bound_origin=None):
     inputs = {name: decision[name] for name in DECISION_INPUTS if name in decision}
-    return evaluate_temporal(cutoff=cutoff, evidence=proofs, **inputs).to_dict()
+    return evaluate_temporal(cutoff=cutoff, evidence=proofs, historical_bound_origin=bound_origin, **inputs).to_dict()
 
 
 def typed_temporal_records(node, *, project=None):
@@ -115,23 +136,37 @@ def typed_decisions(build, census_receipt, proof_by_id, cutoff):
         raise ValueError("Admission judgments disagree with the exact extraction receipt")
     records["RESOURCE_ADMISSION"] = [json.loads(line) for line in admission_path.read_text().splitlines()]
     decisions, projects = {}, defaultdict(set)
-    for origin, record in records.items():
-        for project, decision in typed_temporal_records(record):
-            decision_id = decision["decision_id"]
-            if project:
-                projects[project].add(decision_id)
-            if decision_id not in decisions:
-                decisions[decision_id] = checked_typed_decision(decision, proof_by_id, cutoff, origin)
+    work = [(origin, project, decision) for origin, record in records.items()
+            for project, decision in typed_temporal_records(record)]
+    known = {decision["decision_id"]: decision for _, _, decision in work}
+    for origin, project, decision in work:
+        decision_id = decision["decision_id"]
+        if project:
+            projects[project].add(decision_id)
+        if decision_id not in decisions:
+            bound_origin = checked_bound_origin(decision, known, proof_by_id, cutoff)
+            decisions[decision_id] = checked_typed_decision(decision, proof_by_id, cutoff, origin, bound_origin)
     return decisions, projects
 
 
-def checked_typed_decision(decision, proof_by_id, cutoff, origin):
+def checked_bound_origin(decision, known, proof_by_id, cutoff):
+    key = decision.get("historical_bound_origin_decision_id")
+    if key is None:
+        return None
+    original = known.get(key)
+    if original is None or original.get("historical_bound_origin_decision_id") is not None:
+        raise ValueError("Reaffirmation has no independent authenticated origin decision")
+    verified = checked_typed_decision(original, proof_by_id, cutoff, "OBSERVATION_EXTRACTION")
+    return TemporalDecision(**verified["decision"])
+
+
+def checked_typed_decision(decision, proof_by_id, cutoff, origin, bound_origin=None):
     if decision["cutoff"] != cutoff:
         raise ValueError("Typed evidence was evaluated at a different study cutoff")
     proof_ids = set(decision["evidence_ids"])
     if proof_ids <= proof_by_id.keys():
         proofs = [proof_by_id[key] for key in sorted(proof_ids)]
-        replayed = recheck(decision, cutoff, proofs)
+        replayed = recheck(decision, cutoff, proofs, bound_origin)
         # JSON normalizes the TemporalDecision's tuple fields to arrays.
         serialized = {key: value for key, value in decision.items()
                       if value is not None or key not in OPTIONAL_SERIALIZED_FIELDS}
@@ -277,7 +312,10 @@ def compare_cells(cohort, previous, holdout, baselines, candidate, captures, pro
         rows.append({"project_id": project, "column_id": key[1], "family": row["family"], "before": prior,
                      "after": current, "exact_historical_capture_refs": exact, "historical_time_result": temporal,
                      "project_capture_refs": projects[project], "typed_time_decision_refs": sorted(typed_projects[project]),
-                     "r80_first_open_gate": previous[key]["first_open_gate"], "r80_purpose_reason": previous[key]["reason"],
+                      "r80_first_open_gate": previous[key].get("first_open_gate", previous[key].get("r80_first_open_gate")),
+                     "r80_purpose_reason": previous[key].get("r80_purpose_reason", previous[key]["reason"]),
+                     **({"prior_work_disposition": previous[key]["reason"]}
+                        if "first_open_gate" not in previous[key] else {}),
                      "execution_status": status, "reason": reason, "change": change})
     return rows, {key: values[key] for key in holdout}, {key: values[key] for key in domain_keys}
 
@@ -288,7 +326,8 @@ def differences(values):
 
 
 def write_ledger(args):
-    prior_release_path, cohort, previous, holdout = pinned_inputs(args.history)
+    base_inputs = incremental_pinned_inputs if getattr(args, "prior_round", "r80") == "r81" else pinned_inputs
+    prior_release_path, cohort, previous, holdout = base_inputs(args.history)
     prior = checked_build(args.prior_build, prior_release_path, args.prior_display)
     current = checked_build(args.build, args.release, args.display)
     profile = load_profile(args.profile)
@@ -297,7 +336,7 @@ def write_ledger(args):
     if current[3]["input_artifacts"]["sources"] != manifest_sha or current[3]["input_artifacts"]["profile"] != profile.sha256:
         raise ValueError("Candidate capture or profile differs from the verified build inputs")
     if prior[3]["input_artifacts"]["profile"] != old_profile.sha256:
-        raise ValueError("Prior comparison profile differs from R80")
+        raise ValueError("Prior comparison profile differs from the frozen baseline")
     old_cutoff = old_profile.research_cutoff.isoformat()
     captures, projects, proof_by_id, verified = capture_decisions(profile, old_cutoff, manifest, ContentStore(args.cas))
     typed, typed_projects = typed_decisions(args.build, current[2], proof_by_id, manifest["cutoff"])
@@ -318,7 +357,8 @@ def write_ledger(args):
               "fixed_value_holdout_changes": changed, "fixed_display_order_changes": order_changes,
               "holder_or_issuer_projection_changes": issuer_changed}
     args.out.mkdir(parents=True, exist_ok=True)
-    output = args.out / "census_rolling_cutoff_ledger_v1.json.gz"
+    version = 2 if base_inputs is incremental_pinned_inputs else 1
+    output = args.out / f"census_rolling_cutoff_ledger_v{version}.json.gz"
     output.write_bytes(gzip.compress(json_bytes(ledger), mtime=0))
     summary = {"schema": "rolling-census-audit-v1", "status": status, "prior_cutoff": old_cutoff,
                "cutoff": manifest["cutoff"], "prior_release": prior[4], "release_id": current[4],
@@ -332,7 +372,7 @@ def write_ledger(args):
                "fixed_holdout_reasons": Counter(row["reason"] for row in changed),
                "holder_or_issuer_comparison_keys": len(issuer), "holder_or_issuer_value_changes": len(issuer_changed),
                "files": {output.name: {"bytes": output.stat().st_size, "sha256": hash_bytes(output.read_bytes())}}}
-    (args.out / "census_rolling_cutoff_audit_v1.json").write_bytes(json_bytes(summary))
+    (args.out / f"census_rolling_cutoff_audit_v{version}.json").write_bytes(json_bytes(summary))
     return summary
 
 
@@ -341,4 +381,5 @@ if __name__ == "__main__":
     for field in ("history", "prior-build", "prior-display", "prior-profile", "build",
                   "release", "display", "profile", "sources", "cas", "out"):
         parser.add_argument(f"--{field}", type=Path, required=True)
+    parser.add_argument("--prior-round", choices=("r80", "r81"), default="r80")
     print(json_bytes(write_ledger(parser.parse_args())).decode(), end="")

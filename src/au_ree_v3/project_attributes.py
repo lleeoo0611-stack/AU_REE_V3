@@ -517,6 +517,10 @@ def _stage_values(code, role, date_token, scope):
 def matches_public_attribute_role(kind, column_id, value, scope, metadata):
     """Verify public labels against the historical and dated study roles."""
     role = metadata.get("attribute_role")
+    from .holder_issuer_chain import POLICY_SHA256 as HOLDER_LISTING_POLICY, matches_holder_listing
+
+    if metadata.get("policy_sha256") == HOLDER_LISTING_POLICY:
+        return matches_holder_listing(kind, column_id, value, scope, metadata)
     if kind in issuer_status.FIELDS:
         column, _ = issuer_status.FIELDS[kind]
         policy = metadata.get("policy_sha256")
@@ -685,6 +689,10 @@ def _purpose_attribute_metadata(assertion):
 def validate_attribute_cell(cell):
     """Check text display lineage without treating an attribute as a numeric observation."""
     saved = json.loads(cell["metadata_evidence"])
+    from .holder_issuer_chain import POLICY_SHA256 as HOLDER_LISTING_POLICY, assert_holder_listing_cell
+
+    if saved.get("policy_sha256") == HOLDER_LISTING_POLICY:
+        return assert_holder_listing_cell(cell, saved)
     if saved["evidence_type"] != "SOURCE_BOUND_TEXT_ATTRIBUTE" or saved["display_only"] is not True:
         raise ContractViolation("Census attribute metadata is not display-only source evidence")
     assertion = AttributeAssertion.from_dict(saved["assertion"])

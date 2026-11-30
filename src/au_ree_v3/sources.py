@@ -870,10 +870,18 @@ def require_rolling_source_expansion(fixed, expanded, fixed_sha, *, store: Conte
     zone = ZoneInfo(fixed["timezone"])
     for capture, old in original.items():
         current = combined[capture]
-        if {**old, "temporal_decision": current["temporal_decision"]} != current:
+        verified_fields = {"temporal_decision": current["temporal_decision"],
+                           "temporal_evidence": current["temporal_evidence"]}
+        if {**old, **verified_fields} != current:
             raise ValueError("Rolling expansion changes a fixed source edition")
-        proofs = validate_edition_proofs(store, old, zone)
-        if (_json_bytes(_document_time(old, proofs, fixed["cutoff"])) != _json_bytes(old["temporal_decision"])
+        original_proofs = validate_edition_proofs(store, old, zone)
+        proofs = original_proofs
+        if old["temporal_evidence"] != current["temporal_evidence"]:
+            proofs = validate_edition_proofs(store, current, zone)
+            if (not set(original_proofs) <= set(proofs)
+                    or any(proof.kind != "PUBLISHER_EDITION_RECORD" for proof in set(proofs) - set(original_proofs))):
+                raise ValueError("Rolling expansion changes the preserved temporal evidence")
+        if (_json_bytes(_document_time(old, original_proofs, fixed["cutoff"])) != _json_bytes(old["temporal_decision"])
                 or _json_bytes(_document_time(current, proofs, expanded["cutoff"]))
                 != _json_bytes(current["temporal_decision"])):
             raise ValueError("Rolling source expansion changes a temporal decision without evidence")
