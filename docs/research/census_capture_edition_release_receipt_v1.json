@@ -1,0 +1,549 @@
+{
+  "before_main": "9f155ded89d4334c0898fbb0709bb81fa1942fec",
+  "checks": {
+    "active_browser": {
+      "bytes_served_from_local_preview": true,
+      "checked_dialogs": [
+        {
+          "column_id": "asx_code",
+          "language": "zh-Hant",
+          "origin_sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65",
+          "project_id": "AU-2ab3e8eb7b5784e64f9b",
+          "reason": "CURRENT_TITLE_HOLDER_MATCHES_ASX_DIRECTORY"
+        },
+        {
+          "column_id": "unlisted_company",
+          "language": "zh-Hant",
+          "origin_sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65",
+          "project_id": "AU-2ab3e8eb7b5784e64f9b",
+          "reason": "CURRENT_TITLE_HOLDER_MATCHES_ASX_DIRECTORY"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "zh-Hant",
+          "origin_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+          "project_id": "AU-3eaa906d8230334ef698",
+          "reason": "CURRENT_TITLE_HOLDER_MATCHES_ASX_DIRECTORY"
+        },
+        {
+          "column_id": "unlisted_company",
+          "language": "zh-Hant",
+          "origin_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+          "project_id": "AU-3eaa906d8230334ef698",
+          "reason": "CURRENT_TITLE_HOLDER_MATCHES_ASX_DIRECTORY"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "zh-Hant",
+          "origin_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+          "project_id": "AU-cefbde90dc34312547d3",
+          "reason": "CURRENT_TITLE_HOLDER_MATCHES_ASX_DIRECTORY"
+        },
+        {
+          "column_id": "unlisted_company",
+          "language": "zh-Hant",
+          "origin_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+          "project_id": "AU-cefbde90dc34312547d3",
+          "reason": "CURRENT_TITLE_HOLDER_MATCHES_ASX_DIRECTORY"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "zh-Hant",
+          "origin_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+          "project_id": "AU-d0827cf51def7e0014fc",
+          "reason": "CURRENT_TITLE_HOLDER_CONTROLLED_BY_LISTED_ISSUER"
+        },
+        {
+          "column_id": "unlisted_company",
+          "language": "zh-Hant",
+          "origin_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+          "project_id": "AU-d0827cf51def7e0014fc",
+          "reason": "CURRENT_TITLE_HOLDER_CONTROLLED_BY_LISTED_ISSUER"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "zh-Hant",
+          "origin_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+          "project_id": "AU-d28382dfa82f1664065e",
+          "reason": "CURRENT_TITLE_HOLDER_CONTROLLED_BY_LISTED_ISSUER"
+        },
+        {
+          "column_id": "unlisted_company",
+          "language": "zh-Hant",
+          "origin_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+          "project_id": "AU-d28382dfa82f1664065e",
+          "reason": "CURRENT_TITLE_HOLDER_CONTROLLED_BY_LISTED_ISSUER"
+        },
+        {
+          "column_id": "ore_mt",
+          "language": "zh-Hant",
+          "origin_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "reason": "GOVERNED_CENSUS_RESOURCE_OBSERVATION"
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "language": "zh-Hant",
+          "origin_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "reason": "GOVERNED_CENSUS_RESOURCE_OBSERVATION"
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "language": "zh-Hant",
+          "origin_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "reason": "CENSUS_FORMAL_DERIVATION"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "zh-Hant",
+          "origin_sha256": null,
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "reason": "LISTING_CODE_NOT_RECORDED_IN_SNAPSHOT"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "en",
+          "origin_sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65",
+          "project_id": "AU-2ab3e8eb7b5784e64f9b",
+          "reason": "CURRENT_TITLE_HOLDER_MATCHES_ASX_DIRECTORY"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "en",
+          "origin_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+          "project_id": "AU-d0827cf51def7e0014fc",
+          "reason": "CURRENT_TITLE_HOLDER_CONTROLLED_BY_LISTED_ISSUER"
+        },
+        {
+          "column_id": "asx_code",
+          "language": "en",
+          "origin_sha256": null,
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "reason": "LISTING_CODE_NOT_RECORDED_IN_SNAPSHOT"
+        }
+      ],
+      "chromium": "156.0.8078.79",
+      "cutoff": "2026-11-30",
+      "external_browser_requests": 0,
+      "historicalIntegrity": [
+        {
+          "artifact_count": 8,
+          "cutoff": "2026-11-28",
+          "manifest_sha256": "fc1966fd330bc180f22e8681aa23e2c5a2277ce2a8aa820bc64190dc4afc7357",
+          "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad",
+          "round": "R78"
+        },
+        {
+          "artifact_count": 8,
+          "cutoff": "2026-11-28",
+          "manifest_sha256": "0a640c067ef49e3672e1afea5dc0ff446f002c192295da0da416ede4b2c108e1",
+          "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+          "round": "R80"
+        },
+        {
+          "artifact_count": 8,
+          "cutoff": "2026-11-28",
+          "manifest_sha256": "8326ce5719007d17c0d00809b4e475965bba93ee96f9575961d2785e16b322d3",
+          "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+          "round": "R79"
+        },
+        {
+          "artifact_count": 8,
+          "cutoff": "2026-11-28",
+          "manifest_sha256": "c3720a500a82b6abe476437be62bbc6262a7897ffb6bf615bfc04f7fe5b442e1",
+          "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+          "round": "R77"
+        },
+        {
+          "artifact_count": 8,
+          "cutoff": "2026-11-30",
+          "manifest_sha256": "606b85f7d69a84160c76dcff0de5c7d1af4b9310b5c1b7e7c888e8c3fc92b7e8",
+          "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+          "round": "R82"
+        },
+        {
+          "artifact_count": 8,
+          "cutoff": "2026-11-30",
+          "manifest_sha256": "4556b97c88ec481ae9ac9fe4df957e9c63b51ece90a8e491d7ed0b0c62251d83",
+          "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+          "round": "R81"
+        }
+      ],
+      "newly_governed_listing_cells": 10,
+      "newly_governed_listing_projects": 5,
+      "no_formal_pointer": true,
+      "published_estimate_date_bounds_checked": 3,
+      "reason_catalog_sha256": "c05db0e0f38bcb27f8ab4fa1b8a5a06cf7651cf42f469638d6b86a8d429415fb",
+      "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+      "schema": "controlled-six-version-browser-verification-v1",
+      "status": "PASS",
+      "switched": [
+        {
+          "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+          "round": "R82",
+          "visible_cutoff": "2026-11-30"
+        },
+        {
+          "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad",
+          "round": "R78",
+          "visible_cutoff": "2026-11-28"
+        },
+        {
+          "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+          "round": "R80",
+          "visible_cutoff": "2026-11-28"
+        },
+        {
+          "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+          "round": "R79",
+          "visible_cutoff": "2026-11-28"
+        },
+        {
+          "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+          "round": "R77",
+          "visible_cutoff": "2026-11-28"
+        },
+        {
+          "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+          "round": "R81",
+          "visible_cutoff": "2026-11-30"
+        }
+      ]
+    },
+    "active_cold_replay": {
+      "a": {
+        "F4": "PASS",
+        "actual": {
+          "census/cell_status.csv": "5b63878fc317ab4c0888bff587ce2fa41d0a3cdc26142c3bd6b31a8f2f2e8f17",
+          "census/census.csv": "4cec39bc13ff9b03e3ebae96de47890573e031610508e7751777c399af8aa9c8",
+          "census/census_receipt.json": "eb6a5da619a12c1c0ca2f2e8a7c6d96411fb5c73553cd26206fdb3339b4cf81d",
+          "decision/decision_receipt.json": "3760f9a7ee815f1bb6bb526785c439685246d3ede012b6d12137b769da9da41e",
+          "decision/mcda_inputs.json": "0d8eab9891be7a6ee03c5576cedf0059cfc173e7367419becfc68d2fc0e4941b",
+          "decision/mcda_results.json": "77e4a8439c2b74a5ab73acdc580b45e97e27ee2380cdd9bf884f77323e5ae59a",
+          "observations/extraction.json": "f35f22b74c7de651d9b936a0631d456c214545de944230c121f0cee853970a57",
+          "observations/observations.jsonl": "14cf6260c79484ef5a0616b2d56d35de53683f0506fa64ce74182efa356bfaac"
+        },
+        "build_receipt_difference_fields": [],
+        "compared_artifacts": 8,
+        "differences": [],
+        "elapsed_seconds": 93.97925847599981,
+        "excluded_unusable_capture_count": 0,
+        "expected": {
+          "census/cell_status.csv": "5b63878fc317ab4c0888bff587ce2fa41d0a3cdc26142c3bd6b31a8f2f2e8f17",
+          "census/census.csv": "4cec39bc13ff9b03e3ebae96de47890573e031610508e7751777c399af8aa9c8",
+          "census/census_receipt.json": "eb6a5da619a12c1c0ca2f2e8a7c6d96411fb5c73553cd26206fdb3339b4cf81d",
+          "decision/decision_receipt.json": "3760f9a7ee815f1bb6bb526785c439685246d3ede012b6d12137b769da9da41e",
+          "decision/mcda_inputs.json": "0d8eab9891be7a6ee03c5576cedf0059cfc173e7367419becfc68d2fc0e4941b",
+          "decision/mcda_results.json": "77e4a8439c2b74a5ab73acdc580b45e97e27ee2380cdd9bf884f77323e5ae59a",
+          "observations/extraction.json": "f35f22b74c7de651d9b936a0631d456c214545de944230c121f0cee853970a57",
+          "observations/observations.jsonl": "14cf6260c79484ef5a0616b2d56d35de53683f0506fa64ce74182efa356bfaac"
+        },
+        "mcda_panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "minimum_cohort": 2,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "offline": true,
+        "reason": "COLD_SCIENTIFIC_ARTIFACTS_MATCH",
+        "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+        "schema": "v3-native-research-release-v1",
+        "scientific_output_count": 49,
+        "status": "PASS"
+      },
+      "b": {
+        "F4": "PASS",
+        "actual": {
+          "census/cell_status.csv": "5b63878fc317ab4c0888bff587ce2fa41d0a3cdc26142c3bd6b31a8f2f2e8f17",
+          "census/census.csv": "4cec39bc13ff9b03e3ebae96de47890573e031610508e7751777c399af8aa9c8",
+          "census/census_receipt.json": "eb6a5da619a12c1c0ca2f2e8a7c6d96411fb5c73553cd26206fdb3339b4cf81d",
+          "decision/decision_receipt.json": "3760f9a7ee815f1bb6bb526785c439685246d3ede012b6d12137b769da9da41e",
+          "decision/mcda_inputs.json": "0d8eab9891be7a6ee03c5576cedf0059cfc173e7367419becfc68d2fc0e4941b",
+          "decision/mcda_results.json": "77e4a8439c2b74a5ab73acdc580b45e97e27ee2380cdd9bf884f77323e5ae59a",
+          "observations/extraction.json": "f35f22b74c7de651d9b936a0631d456c214545de944230c121f0cee853970a57",
+          "observations/observations.jsonl": "14cf6260c79484ef5a0616b2d56d35de53683f0506fa64ce74182efa356bfaac"
+        },
+        "build_receipt_difference_fields": [],
+        "compared_artifacts": 8,
+        "differences": [],
+        "elapsed_seconds": 90.36991895499523,
+        "excluded_unusable_capture_count": 0,
+        "expected": {
+          "census/cell_status.csv": "5b63878fc317ab4c0888bff587ce2fa41d0a3cdc26142c3bd6b31a8f2f2e8f17",
+          "census/census.csv": "4cec39bc13ff9b03e3ebae96de47890573e031610508e7751777c399af8aa9c8",
+          "census/census_receipt.json": "eb6a5da619a12c1c0ca2f2e8a7c6d96411fb5c73553cd26206fdb3339b4cf81d",
+          "decision/decision_receipt.json": "3760f9a7ee815f1bb6bb526785c439685246d3ede012b6d12137b769da9da41e",
+          "decision/mcda_inputs.json": "0d8eab9891be7a6ee03c5576cedf0059cfc173e7367419becfc68d2fc0e4941b",
+          "decision/mcda_results.json": "77e4a8439c2b74a5ab73acdc580b45e97e27ee2380cdd9bf884f77323e5ae59a",
+          "observations/extraction.json": "f35f22b74c7de651d9b936a0631d456c214545de944230c121f0cee853970a57",
+          "observations/observations.jsonl": "14cf6260c79484ef5a0616b2d56d35de53683f0506fa64ce74182efa356bfaac"
+        },
+        "mcda_panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "minimum_cohort": 2,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "offline": true,
+        "reason": "COLD_SCIENTIFIC_ARTIFACTS_MATCH",
+        "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+        "schema": "v3-native-research-release-v1",
+        "scientific_output_count": 49,
+        "status": "PASS"
+      }
+    },
+    "formal_value_retention": {
+      "baseline_formal": 46,
+      "baseline_sha256": "9a8f49a4cf874b7c262fb98c96dfe4a594ef26e592c265d45ca3ae5d567eef8b",
+      "candidate_formal": 49,
+      "candidate_sha256": "5b63878fc317ab4c0888bff587ce2fa41d0a3cdc26142c3bd6b31a8f2f2e8f17",
+      "compared_cells": 4743,
+      "new_formal": [
+        {
+          "column_id": "contained_treo_kt",
+          "formula_id": "contained-treo-from-mt-ppm-v1",
+          "locator": "PDF page 2, line 56, columns 72-76; Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade; Total; TREO",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+          "state": "FORMAL_DERIVED",
+          "statement_id": "ffa2aaae44062d79b5fed67c14e792c1ef1752bef8bfe3ee6c64f1d5ab2d7578",
+          "unit": "kt TREO",
+          "value": "912.516"
+        },
+        {
+          "column_id": "ore_mt",
+          "formula_id": "",
+          "locator": "PDF page 2, line 56, columns 61-63; Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade; Total; Tonnes",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+          "state": "FORMAL_DIRECT",
+          "statement_id": "ffa2aaae44062d79b5fed67c14e792c1ef1752bef8bfe3ee6c64f1d5ab2d7578",
+          "unit": "Mt",
+          "value": "682"
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "formula_id": "",
+          "locator": "PDF page 2, line 56, columns 72-76; Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade; Total; TREO",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+          "state": "FORMAL_DIRECT",
+          "statement_id": "ffa2aaae44062d79b5fed67c14e792c1ef1752bef8bfe3ee6c64f1d5ab2d7578",
+          "unit": "%",
+          "value": "0.1338"
+        }
+      ],
+      "previous_formal_changes": [],
+      "schema": "census-formal-retention-v1",
+      "status": "PASS"
+    },
+    "frozen_census_audit": {
+      "cutoff": "2026-11-30",
+      "display_sha256": "60a21086a34e2dc74fc55c117424e473bb8d97a1088e9bb487e9460e1dbe87c3",
+      "execution": {
+        "BLOCKED": 1061,
+        "FAIL": 10,
+        "PASS": 109
+      },
+      "files": {
+        "census_rolling_cutoff_ledger_v2.json.gz": {
+          "bytes": 184797,
+          "sha256": "9a64eef7a11c1d992a463b25c2d434b3db7c6b519e08a2dcb706bd4b9845227c"
+        }
+      },
+      "fixed_holdout_display_order_changes": 0,
+      "fixed_holdout_keys": 475,
+      "fixed_holdout_reasons": {
+        "NEW_OR_UPDATED_VERIFIED_EVIDENCE": 6
+      },
+      "fixed_holdout_value_changes": 6,
+      "fixed_work_keys": 1180,
+      "generic_purpose_blockers": 0,
+      "historical_scope_temporal_outcomes": {
+        "EXACT_EDITION_TIME_ELIGIBLE_SUBJECT_TO_TYPED_PURPOSE": 996,
+        "HISTORICAL_EXACT_EDITION_NOT_LINKED_AT_NEW_CUTOFF": 184
+      },
+      "holder_or_issuer_comparison_keys": 372,
+      "holder_or_issuer_value_changes": 5,
+      "not_run": 0,
+      "prior_cutoff": "2026-11-30",
+      "prior_display_sha256": "e40f8be2213f46d0dc107fc33c316825919bd9a42a767c7fa4bc69db80a32365",
+      "prior_release": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+      "project_scoped_editions": 289,
+      "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+      "schema": "rolling-census-audit-v1",
+      "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+      "source_verification": "PASS",
+      "status": "PASS",
+      "temporal_typed_evaluations": {
+        "EXECUTED_BY_TYPED_VALIDATOR_IN_VERIFIED_BUILD": 22,
+        "RECOMPUTED_FROM_EXACT_CAPTURE": 139
+      }
+    },
+    "historic_cold_replay": {
+      "r77": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81"
+      },
+      "r78": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad"
+      },
+      "r79": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07"
+      },
+      "r80": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8"
+      },
+      "r81": {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75"
+      }
+    },
+    "independent_mcda_oracle": "PASS"
+  },
+  "code_commit": "122f5770a5663f892c11b5fe21eec853c5a0998f",
+  "coverage": {
+    "census_present": 1397,
+    "formal_scientific": 49,
+    "mcda_complete_pair_samples": 2,
+    "mcda_keys": 8,
+    "verified_descriptive": 265,
+    "website_present": 1434
+  },
+  "cutoff": "2026-11-30",
+  "files": {
+    "capture_edition_trial_v1.json": {
+      "bytes": 4749,
+      "sha256": "ae080cba85cb74d4bb926830633ceb80e7b0cf5048612884667378e070df305d"
+    },
+    "census_capture_edition_profile_input_manifest_v1.json": {
+      "bytes": 1536,
+      "sha256": "55faeb5180abd53b88df5ad46cf53ff99a9142bcb834052372af85b8dc2e7b3c"
+    },
+    "census_capture_edition_release_manifest_v1.json": {
+      "bytes": 218052,
+      "sha256": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c"
+    },
+    "census_capture_edition_replay_v1.tar.gz": {
+      "bytes": 1247031,
+      "sha256": "67206871bfe857bb359258dee64fb7f57e7ff5f476b5b134688a932d45d7dee6"
+    },
+    "census_decision_evidence_comparison_v1.json": {
+      "bytes": 39124,
+      "sha256": "12554e6a8db676a7cde2a08e0dbb0b6f12a3023127cf7ffdaf5369918b8c1494"
+    },
+    "census_estimate_publication_bound_r82_v1.json": {
+      "bytes": 39803,
+      "sha256": "11b537ffdf96b5e1a47f3b52ae899481a7009f4a313976239f6835ed232372a7"
+    },
+    "census_rolling_cutoff_audit_v2.json": {
+      "bytes": 1543,
+      "sha256": "9782ce0e402bf46d6b0bd7b3384c3a3181dfc65487966f82e61cb70df5a78f76"
+    },
+    "census_rolling_cutoff_ledger_v2.json.gz": {
+      "bytes": 184797,
+      "sha256": "9a64eef7a11c1d992a463b25c2d434b3db7c6b519e08a2dcb706bd4b9845227c"
+    },
+    "government_title_edition_receipt_v1.json": {
+      "bytes": 105393,
+      "sha256": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f"
+    },
+    "holder_issuer_link_review_v1.json": {
+      "bytes": 48112,
+      "sha256": "187896b131687d436b50ee7f6afb4c09b5ba9c0f18b095be334d78699c0abe24"
+    },
+    "issuer_gap_classification_receipt_v4.json": {
+      "bytes": 982,
+      "sha256": "d3e73b4a43b6808201725e535d6e4272bc6b2b888af14f333145871f6c774f93"
+    },
+    "issuer_gap_classification_v4.csv": {
+      "bytes": 172272,
+      "sha256": "fe899083543a34ed991c9665e56940ad715b390eb97720ff2f636bbe94b10cb6"
+    },
+    "project_holders_receipt_v3.json": {
+      "bytes": 10173,
+      "sha256": "15f762c7b30aeb522cd4c02072890b9ee399cfd48bde5e0951e7ef7879048e4e"
+    },
+    "project_holders_v3.csv": {
+      "bytes": 1239396,
+      "sha256": "1256d64d3d866589fef33a191d066879eeae3f6b4ee966f3296fce5f71ad09d4"
+    }
+  },
+  "full_exact_local_test": {
+    "code_commit": "122f5770a5663f892c11b5fe21eec853c5a0998f",
+    "run": 746,
+    "skipped": 0,
+    "status": "PASS"
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+  "schema": "census-capture-edition-release-receipt-v1",
+  "site_mode": "RESEARCH_CANDIDATE",
+  "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+  "timezone": "Asia/Taipei",
+  "web_code_commit": "3ab585522940f2ef8e41f439a3c80fa9b91b4d5c",
+  "website_manifest_sha256": "606b85f7d69a84160c76dcff0de5c7d1af4b9310b5c1b7e7c888e8c3fc92b7e8",
+  "website_versions": 6
+}
