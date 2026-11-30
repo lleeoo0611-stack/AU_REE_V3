@@ -417,16 +417,17 @@ async function checkDisplay(page) {
   await page.selectOption("#display-state", "");
   if (json.review_only.length) {
     const [review] = json.review_only;
+    const localizedReason = reasonLabel(review.reason, await page.locator("html").getAttribute("lang"));
     await page.fill("#search", review.project_id);
     await page.click("#display-review summary");
     const table = await page.locator("#census-table tbody").textContent();
-    assert(!table.includes(review.reason));
+    assert(!table.includes(review.reason) && !table.includes(localizedReason));
     const grid = json.projects.find(row => row.id === review.project_id);
     const accepted = grid.cells.filter(cell => cell.state === "PRESENT").length;
     assert.equal(await page.locator('#census-table tbody button[title="已核對原件展示"]').count(), accepted);
     await page.locator("#display-review button").filter({hasText:review.label}).first().click();
     const text = await details.textContent();
-    assert(text.includes(review.quote) && text.includes(review.reason) && text.includes(review.source_capture_sha256));
+    assert(text.includes(review.quote) && text.includes(localizedReason) && text.includes(review.source_capture_sha256));
     if (!review.publication_date) {
       const date = review.context.capture_date ?? review.context.first_proven_public_date;
       assert(date && text.includes(date));
