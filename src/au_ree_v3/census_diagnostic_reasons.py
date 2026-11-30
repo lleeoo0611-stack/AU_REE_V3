@@ -18,10 +18,11 @@ _ACCESS_REASONS = frozenset({"SOURCE_ACCESS_BLOCKED", "SOURCE_LOGIN_REQUIRED", "
                             "SOURCE_SERVICE_ERROR", "SOURCE_THROTTLED", "SOURCE_NOT_ACQUIRED"})
 
 
-def add_census_reasons(ledger, diagnosis, codes, crosswalk):
+def add_census_reasons(ledger, diagnosis, codes, crosswalk, *, selected_resources=()):
     """Add active reasons without changing the fixed keys or their evidence."""
     by_project = {review["project_id"]: review for review in diagnosis}
-    rows = [_explain(row, by_project, codes, crosswalk) for row in ledger["cells"]]
+    selected = frozenset(selected_resources)
+    rows = [_explain(row, by_project, codes, crosswalk, selected) for row in ledger["cells"]]
     return {**ledger, "schema": "rolling-census-reason-ledger-v2", "cells": rows}
 
 
@@ -34,7 +35,7 @@ def _canonical(code, codes, crosswalk):
     return active
 
 
-def _explain(row, reviews, codes, crosswalk):
+def _explain(row, reviews, codes, crosswalk, selected_resources):
     after = row["after"]
     final = _canonical(after["reason"], codes, crosswalk)
     if final is None:
@@ -54,6 +55,9 @@ def _explain(row, reviews, codes, crosswalk):
             reason = _canonical(row["reason"], codes, crosswalk)
             if reason in _ACCESS_REASONS:
                 gate = "ORIGINAL"
+            if reason == "NO_SELECTED_MRE" and gate == "FORMULA_INPUTS" and row["project_id"] in selected_resources:
+                reason = "MISSING_REQUIRED_INPUT"
+                evidence["selected_resource_evidence"] = "verified_resource_presence_or_scoped_reported_resources"
             if reason in (None, "CENSUS_VALUE_PRESENT", "SOURCE_EVIDENCE_VERIFIED"):
                 reason = final
             evidence["exact_historical_capture_refs"] = row["exact_historical_capture_refs"]

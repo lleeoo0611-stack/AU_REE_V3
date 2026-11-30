@@ -31,3 +31,14 @@ class CensusBlockerForecastTest(TestCase):
         value, = add_census_reasons({"cells": [row]}, [], codes, {})["cells"]
         self.assertEqual(value["blocking_gate"], "VALIDATION")
         self.assertEqual(value["blocking_reason"], "ISSUER_IDENTITY_UNBOUND")
+
+    def test_stale_missing_estimate_does_not_explain_a_selected_resource_formula(self):
+        from au_ree_v3.census_diagnostic_reasons import add_census_reasons
+
+        after = {"reason": "NO_APPROVED_SELECTION", "value": "", "value_state": "UNKNOWN"}
+        row = {"project_id": "p", "after": after, "r80_first_open_gate": "FORMULA_INPUTS",
+               "reason": "NO_SELECTED_MRE", "exact_historical_capture_refs": [], "project_capture_refs": []}
+        codes = {key: {} for key in (after["reason"], "FORMULA_INPUTS", "NO_SELECTED_MRE", "MISSING_REQUIRED_INPUT")}
+        ledger = add_census_reasons({"cells": [row]}, [], codes, {}, selected_resources={"p"})
+        self.assertEqual(ledger["cells"][0]["blocking_reason"], "MISSING_REQUIRED_INPUT")
+        self.assertEqual(ledger["cells"][0]["final_reason"], "NO_APPROVED_SELECTION")
