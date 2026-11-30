@@ -1,20 +1,18 @@
 # AU_REE_V3 現行研究入口
 
-研究截日為 **2026-11-30（Asia/Taipei）**，R83 候選為 `3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9`，科學封存提交為 `e33845185d0a0eadf367638821c89b75f7b17542`。候選網站清冊 SHA-256 為 `4cdec68afb82a8a65ac7a7198476af4da6f0821f581286d3b7d6da18fc7ac017`。F5 維持 BLOCKED，現行結果供候選研究與網站預覽。[R83 報告](../research/census_mre_diagnosis_r83_20261130.md) · [不可變候選](../research/census_mre_diagnosis_release_manifest_v1.json)
+研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
 |---|---|
-| 截日、來源與研究設定 | [研究設定 v12](../../config/research_profiles/au_ree_census_evidence_fill_v12.json) · [固定來源取得清冊](../../config/research_profiles/acquisition_freeze_capture_edition_v1.json) |
-| 資源與公式 | [原件綁定 v14](../../config/research_profiles/resource_bindings_v14.json) · [Census 組成公式](../../config/research_profiles/census_composition_formulas_v1.json) |
-| 資源逐案與逐格清冊 | [27 案診斷](../research/mre_diagnosis_r83_v1.csv) · [1,180 格逐格驗證](../research/census_rolling_cutoff_audit_v3.json) · [阻礙預報](../research/blocker_forecast_r83.json) |
-| 收據與工程變化 | [輪次摘要](../research/round_summary_r83.json) · [科學與網站驗證](../research/census_mre_diagnosis_release_receipt_v1.json) · [重播包](../research/census_mre_diagnosis_replay_v1.tar.gz) · [檔案生命週期](file_lifecycle_r83.csv) |
-| 治理 | [規範 v3.4](au_ree_development_governance_v3.4.txt) · [方法決定索引](research_method_policies_v2.md) · [通用雙語原因碼 v2](reason_codes_v2.md) |
+| 研究設定與來源 | [研究設定 v13](../../config/research_profiles/au_ree_census_evidence_fill_v13.json) · [取得清冊](../../config/research_profiles/acquisition_freeze_capture_edition_v1.json) |
+| 資源與公式 | [原件綁定 v14](../../config/research_profiles/resource_bindings_v14.json) · [組成公式 v2](../../config/research_profiles/census_composition_formulas_v2.json) · [圖片 OCR](../../config/research_profiles/region_ocr_v1.json) |
+| 逐格結果 | [重分類](../research/v2_replay_r85_reclassified_v1.csv.gz) · [聯合試算](../research/v2_replay_joint_r85_v1.json.gz) · [科學差異](../research/census_ocr_formulas_delta_v1.csv.gz) · [阻礙預報](../research/blocker_forecast_r85.json) |
+| 候選與重播 | [輪次報告](../research/census_ocr_formulas_r85.md) · [輪次摘要](../research/round_summary_r85.json) · [候選清冊](../research/census_ocr_formulas_release_manifest_v1.json) · [補充 CAS 物件](../research/census_ocr_formulas_replay_v1.tar.gz) |
+| 治理 | [規範 v3.4](au_ree_development_governance_v3.4.txt) · [方法決定索引](research_method_policies_v2.md) · [雙語原因碼](reason_codes_v2.md) |
 
-Census 有值 1,401 格，候選網站有值 1,435 格，核驗描述與位置 265 格，正式科學值 52 格。正式 MCDA 有 9 個可比較鍵，完整 R1＋S1 有 2 案。固定清冊為 110 PASS、1060 BLOCKED、10 FAIL、0 NOT_RUN。
+Census 有值 1,416 格，正式科學值 67 格。現行 MCDA 有 9 個可比較鍵及 2 案完整 R1＋S1。15 格增益全為同一發行人原件的合格衍生值。R77–R84 沿用各自原有的版本及收據，R83 的候選網站照原清冊保留。[R83 報告](../research/census_mre_diagnosis_r83_20261130.md)
 
-R77–R82 延續原始封存。R83 原件使用相同的取得清冊及截止時間。依研究收據的補充 CAS 物件與封存程式還原候選並核對 SHA，使用兩份已核驗的本機清冊執行冷重播。F0–F4 通過。
-
-R84A 維持 R83 的凍結研究。在新建候選網站目錄中，以 `research build-display --web-out … --compact-mcda` 產生現行、嚴格兩個 MCDA 比較面板與數值附表。保存該次網站清冊 SHA，使用原清冊重播已封存網站。
+離線重播使用既有來源 CAS、補充 CAS 物件及依候選清冊重建的 Git 程式封存物件。補充包以 SHA 作為檔名。以固定 Git 提交執行 `git archive --format=tar <commit>`，先核對候選清冊的 `code_archive_sha256` 再匯入。候選網站的現行與嚴格面板由 `research export-web --compact-mcda` 產生。
 
 ## 每輪固定流程
 
