@@ -33,6 +33,7 @@ _CLASS = re.compile(r"^\s*(?:measured|indicated|inferred)(?:\s+resources?)?\b", 
 _ASSAY = re.compile(r"\b(?:significant\s+(?:drilling\s+)?(?:results|intercepts|intersections)|sample (?:results|assays)|assay results?|drill(?:ing)? intercepts?|analy[sz]ed samples|abundances[^.]{0,70}\bsamples|(?:intercept|intersection)s?\s+(?:with|reported|above))\b", re.I)
 _CUTOFF = re.compile(r"\bcut[\s-]*off\b", re.I)
 _CLASS_HEADER = re.compile(r"\b(?:jorc\s+)?(?:classification|category)\b", re.I)
+_PROSE_LIST = re.compile(r"^\s*(?:[•·●▪◦]|(?:note|source|footnote)(?:\s+\d+)?\s*[:.])", re.I)
 _OTHER_HEADER = re.compile(r"\b(?:density|azimuth|dip|depth|thickness|interval|easting|northing|hole\s*(?:id|number)|sample\s*(?:id|number))\b", re.I)
 _LOCATOR = re.compile(r"^PDF page (\d+), line (\d+), columns (\d+)-(\d+)")
 _WORD = re.compile(r"[a-z0-9]+", re.I)
@@ -88,7 +89,8 @@ def _species(variable):
 
 def _header_row(literal):
     terms = re.findall(r"\b(?:class(?:ification)?|category|tonnes?|grade|contained|treo|ppm)\b", literal, re.I)
-    return len(terms) >= 2 and not re.search(r"\d+[.,]\d+|^\s*\d+", literal)
+    return (len(terms) >= 2 and not _PROSE_LIST.match(literal)
+            and not re.search(r"\d+[.,]\d+|^\s*\d+", literal))
 
 
 def _resource_aggregate(text):
@@ -96,6 +98,8 @@ def _resource_aggregate(text):
 
 
 def _physical_row_role(literal, caption, *, frozen_resource=False, strata=()):
+    if _PROSE_LIST.match(literal):
+        return "OTHER"
     if _header_row(literal):
         return "HEADER"
     kind = resource_heading_type(caption)

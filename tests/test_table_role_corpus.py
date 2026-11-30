@@ -1,6 +1,6 @@
 import unittest
 
-from au_ree_v3.table_role_corpus import restricted_training
+from au_ree_v3.table_role_corpus import RowContext, _physical_row_role, _row_rule, restricted_training
 
 
 class TableRoleCorpusTests(unittest.TestCase):
@@ -29,6 +29,21 @@ class TableRoleCorpusTests(unittest.TestCase):
         accepted, rejected = restricted_training([self.instance()], [held], [keys])
         self.assertEqual(accepted, [])
         self.assertEqual(rejected, {"FROZEN_HOLDOUT_TEXT_OVERLAP": 1})
+
+    def test_bullet_target_and_footnote_are_not_headers_or_data_rows(self):
+        items = (
+            ("• Total Rare Earth Oxide (TREO) target of 26 to 33 million tonnes of 850 to 1300 ppm TREO",
+             "Rocky Gully Exploration Target"),
+            ("Note 2: grade and tonnes are reported according to the unusual cutoff", "Mineral Resource"),
+            ("Source: grade and classification refer to the preceding table", "Mineral Resource"),
+        )
+        for literal, caption in items:
+            with self.subTest(literal=literal):
+                context = RowContext(1, 1, (literal,), caption, ())
+                self.assertEqual(_physical_row_role(literal, caption), "OTHER")
+                self.assertEqual(_row_rule(context), "OTHER")
+        header = "    Category     Tonnes     Grade (ppm)"
+        self.assertEqual(_row_rule(RowContext(1, 1, (header,), "Mineral Resource", ())), "HEADER")
 
     def test_reserved_document_remains_segregated_without_available_label_instances(self):
         blocked, passed = self.instance(issuer="frozen issuer"), self.instance()
