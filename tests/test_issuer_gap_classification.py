@@ -127,3 +127,23 @@ class RollingGapClassificationTests(unittest.TestCase):
         archives = [{"verification": "EXACT_OFFICIAL_ARCHIVE_YEAR", "year": year,
                      "url": f"https://example.test/{year}"} for year in (2023, 2024, 2025)]
         self.assertIsNone(_native_index_coverage_gap([record, *archives], "2023-12-01", "2026-11-30"))
+
+    def test_provisional_route_assigns_a_class_without_claiming_issuer_absence(self):
+        from au_ree_v3.issuer_gap_classification import _provisional_gap
+
+        issuer = {"listing_status": "UNKNOWN", "exchange_code_lead": "EXM"}
+        holder = {"issuer": issuer}
+        basis = {"previous_reason": "NO_SCOPED_WITNESS_IN_REVIEWED_ORIGINALS",
+                 "listing_reason": "EXACT_CUTOFF_DIRECTORY_MATCH_NEEDS_PROJECT_ISSUER_LINK"}
+        self.assertEqual(_provisional_gap(holder, {}, [], basis)[:3],
+                         ("E", "LOW", "PROVISIONAL_PROJECT_ISSUER_SCOPE_UNVERIFIED"))
+        issuer.clear()
+        issuer["listing_status"] = "UNKNOWN"
+        result = _provisional_gap(holder, {}, [], basis)
+        self.assertEqual(result[:3], ("B", "LOW", "PROVISIONAL_SCOPED_DISCLOSURE_SEARCH_UNVERIFIED"))
+        self.assertEqual(result[-1]["evidence_use"], "FOLLOWUP_HYPOTHESIS_ONLY")
+        self.assertEqual(_provisional_gap(holder, {"primary_gap": "SOURCE_SERVICE_UNAVAILABLE"}, [], basis)[:2],
+                         ("D", "LOW"))
+        holder["registered_holders"] = [{"legal_name": "Specific Title Holder Pty Ltd"}]
+        self.assertEqual(_provisional_gap(holder, {}, [], basis)[:2], ("A", "LOW"))
+        self.assertEqual(holder["issuer"]["listing_status"], "UNKNOWN")

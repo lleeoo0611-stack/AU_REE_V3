@@ -546,9 +546,29 @@ def _fixed_gap_rows(path, digest):
     return _project_rows(list(csv.DictReader(StringIO(binary.decode("utf-8"), newline=""))))
 
 
+def _provisional_gap(held, history, indexes, basis):
+    """Route evidence follow-up without changing any governed issuer or Census fact."""
+    statuses = tuple(sorted({row["verification"] for row in indexes if row.get("verification")}))
+    missing = {"previous_reason": basis["previous_reason"], "listing_reason": basis["listing_reason"],
+               "index_verifications": statuses, "evidence_use": "FOLLOWUP_HYPOTHESIS_ONLY"}
+    private = sorted({row["legal_name"] for row in held.get("registered_holders", ())
+                      if row["legal_name"].upper().endswith(("PTY LTD", "PTY LIMITED"))})
+    if private and held["issuer"]["listing_status"] == "UNKNOWN":
+        return ("A", "LOW", "PROVISIONAL_PRIVATE_PARENT_CHAIN_UNVERIFIED",
+                "VERIFY_PARENT_AND_EXCHANGE_ENTITY", {**missing, "registered_private_entities": private})
+    if history.get("primary_gap") == "SOURCE_SERVICE_UNAVAILABLE":
+        return ("D", "LOW", "PROVISIONAL_SOURCE_ACCESS_ROUTE_UNVERIFIED",
+                "CHECK_ALTERNATE_PUBLIC_ROUTE", missing)
+    if indexes or held["issuer"].get("exchange_code_lead"):
+        return ("E", "LOW", "PROVISIONAL_PROJECT_ISSUER_SCOPE_UNVERIFIED",
+                "VERIFY_CUTOFF_ISSUER_BINDING_AND_EXACT_PROJECT_SCOPE", missing)
+    return ("B", "LOW", "PROVISIONAL_SCOPED_DISCLOSURE_SEARCH_UNVERIFIED",
+            "VERIFY_ISSUER_THEN_COMPLETE_INDEX_AND_DOCUMENT_READBACK", missing)
+
+
 def reclassify_rolling_issuer_gaps(previous, historical, holders, journal, out, *, previous_sha256,
                                    historical_sha256, journal_sha256, cutoff, window_start, near_window_start,
-                                   timezone, stores, expected_count, worksheet=None, worksheet_sha256=None):
+                                   timezone, stores, expected_count, worksheet=None, worksheet_sha256=None, provisional_classification=False):
     """Reclassify the fixed 67-case deficit using pinned evidence from the acquisition window."""
     prior = _fixed_gap_rows(previous, previous_sha256)
     history = _fixed_gap_rows(historical, historical_sha256)
@@ -570,6 +590,8 @@ def reclassify_rolling_issuer_gaps(previous, historical, holders, journal, out, 
         category, confidence, reason, action, basis = _verified_rolling_gap(
             project, held[key], history[key], indexes[key], window_start, cutoff, native_review=reviewed.get(key),
         )
+        if provisional_classification and category == "UNRESOLVED":
+            category, confidence, reason, action, basis = _provisional_gap(held[key], history[key], indexes[key], basis)
         expanded_window = category == "RESOLVED" and basis["public_on"] < near_window_start
         if expanded_window:
             window_recoveries.append(key)
@@ -577,11 +599,14 @@ def reclassify_rolling_issuer_gaps(previous, historical, holders, journal, out, 
                      "issuer_window_start": window_start, "primary_class": category, "class_confidence": confidence,
                      "reason": reason, "next_action": action, "basis": basis, "expanded_window_recovery": expanded_window,
                      "governed_listing_status": held[key]["issuer"]["listing_status"], "reviewed_current_indexes": indexes[key],
-                     "r80_primary_class": project["primary_class"], "r79_primary_gap": project["r79_primary_gap"]})
+                     "r80_primary_class": project.get("r80_primary_class", project["primary_class"]),
+                     **({"r81_primary_class": project["primary_class"]} if provisional_classification else {}),
+                     "r79_primary_gap": project["r79_primary_gap"]})
     data = _csv_bytes(rows)
     out.write_bytes(data)
     observed = Counter(row["primary_class"] for row in rows)
-    return {"schema": _ROLLING_SCHEMA, "projects": len(rows), "cutoff": cutoff, "issuer_window_start": window_start,
+    schema = "issuer-gap-classification-v4" if provisional_classification else _ROLLING_SCHEMA
+    return {"schema": schema, "projects": len(rows), "cutoff": cutoff, "issuer_window_start": window_start,
             "near_window_start": near_window_start, "class_counts": {
                 key: observed.get(key, 0) for key in (*"ABCDEF", "RESOLVED", "UNRESOLVED")
             }, "expanded_window_recoveries": window_recoveries,
