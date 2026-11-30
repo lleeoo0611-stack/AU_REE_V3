@@ -1,0 +1,140 @@
+{
+  "after": {
+    "applicable_denominator": 4743,
+    "canonical_present": 1291,
+    "formal_science": 43,
+    "mcda_comparable_keys": 7,
+    "mcda_complete_r1_s1": 2,
+    "mcda_complete_six_domain": 0,
+    "not_applicable": 0,
+    "present_by_role": {
+      "DESCRIPTIVE": 93,
+      "EVIDENCE_REFERENCE": 269,
+      "FORMAL_DERIVED": 16,
+      "FORMAL_OBSERVATION": 27,
+      "REGISTRY_IDENTITY": 93,
+      "VERIFIED_METADATA": 793
+    },
+    "verified_descriptive": 170,
+    "website_overlay_cells": 32,
+    "website_present": 1323
+  },
+  "archived_marker_readback": {
+    "ARCHIVED_MARKERS_PRESENT_BUT_LOCATOR_AMBIGUOUS": 401,
+    "ARCHIVED_MARKERS_REBOUND_TO_EXACT_NATIVE_PAGE": 301,
+    "ARCHIVED_MARKER_MISMATCH_ON_EXACT_NATIVE_PAGE": 64,
+    "EXACT_PDF_BYTES_UNAVAILABLE": 49
+  },
+  "archived_marker_workload": {
+    "decoded_pdfs": 131,
+    "decoded_physical_pages": 6374,
+    "distinct_cells": 811,
+    "targeted_physical_pages": 189,
+    "unique_target_pdfs": 136
+  },
+  "baseline_matrix_sha256": "8a98a2dfb4fe45887fbcf20daa6dbb2a834ef8ba87d467af3810b85555541a03",
+  "baseline_release_id": "c8f9dd81440239c86a695c37af577be2b1d40877d9f7c968a39653fe19f5eb1c",
+  "baseline_website_present_in_canonical_gaps": 31,
+  "before": {
+    "applicable_denominator": 4743,
+    "canonical_present": 1285,
+    "formal_science": 43,
+    "mcda_comparable_keys": 7,
+    "mcda_complete_r1_s1": 2,
+    "mcda_complete_six_domain": 0,
+    "not_applicable": 0,
+    "present_by_role": {
+      "DESCRIPTIVE": 93,
+      "EVIDENCE_REFERENCE": 269,
+      "FORMAL_DERIVED": 16,
+      "FORMAL_OBSERVATION": 27,
+      "REGISTRY_IDENTITY": 93,
+      "VERIFIED_METADATA": 787
+    },
+    "verified_descriptive": 163,
+    "website_overlay_cells": 31,
+    "website_present": 1316
+  },
+  "candidate_code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+  "candidate_release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+  "canonical_gap_website_comparison": {
+    "baseline": {
+      "EMPTY": 1187,
+      "EVIDENCE_UPDATED": 0,
+      "NA": 0,
+      "REFERENCE_OR_FORMAT_DIFFERENCE": 6,
+      "VALUE_MATCH": 25
+    },
+    "candidate": {
+      "EMPTY": 1180,
+      "EVIDENCE_UPDATED": 6,
+      "NA": 0,
+      "REFERENCE_OR_FORMAT_DIFFERENCE": 5,
+      "VALUE_MATCH": 27
+    }
+  },
+  "cells_accounted_for": 1218,
+  "classification_counts": {
+    "REMAINS_BLANK": 1180,
+    "SOURCE_EVIDENCE_DISPLAY": 32,
+    "UPDATED_WITH_EVIDENCE": 6
+  },
+  "complete_historical_reconstruction": "BLOCKED",
+  "net_new_website_cells_in_canonical_gaps": 7,
+  "outputs_sha256": {
+    "census_v2_recovery_dispositions_v1.csv": "394dc11688df32c8d9ee6a42693aef5a4e3ba18bd538b744f9bbf9b787dcfea4",
+    "census_v2_recovery_residual_v1.csv": "c1b995a7af7264857224b6bb099afaa50c214b4bcd0bc6d3a84610b359f30737"
+  },
+  "pins": {
+    "baseline_display_receipt_sha256": "08ccfadc1a0c69b98ef1d8593125d32645e022ccaf8b1d31d4648f731c52408a",
+    "candidate_display_receipt_sha256": "416e9f516f5d1515e8bc2764c3525e2681e1f2d83dc0072bded2ba708422249a",
+    "full_cohort_gate_audit_sha256": "fdec486adad6178a13ad9b08ceb72e21d48b5a586864ea59cf649772124ec9f0",
+    "full_cohort_original_recovery_sha256": "28b64d7af2562db129ed0d02e2b048967ee29885972f39e544af7ffb4a3c0b3e",
+    "source_recovery_sha256": "d3f5221a6259b501a44a05de8e565044d904f79671a7fce726d6430f7cfb0959"
+  },
+  "remaining_unexecuted_typed_routes": 266,
+  "residual_category_3_reasons": {
+    "ARCHIVED_MARKERS_PRESENT_BUT_LOCATOR_AMBIGUOUS": 292,
+    "ARCHIVED_MARKER_MISMATCH_ON_EXACT_NATIVE_PAGE": 63,
+    "EXACT_EDITION_BYTES_AVAILABLE_PUBLIC_DATE_UNPROVEN": 56,
+    "EXACT_MARKER_REQUIRES_PURPOSE_SPECIFIC_ROLE_AND_SCOPE": 129,
+    "NATIVE_FEATURE_CUTOFF_ELIGIBILITY_NOT_ESTABLISHED": 12,
+    "NO_DIRECT_VALUE_ROLE_FOR_TARGET_FIELD": 130,
+    "NO_REPRODUCED_TYPED_ANCHOR:NO_APPROVED_SELECTION": 119,
+    "NO_REPRODUCED_TYPED_ANCHOR:NO_SELECTED_MRE": 121,
+    "NO_REPRODUCED_TYPED_ANCHOR:NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 12,
+    "NO_REPRODUCED_TYPED_ANCHOR:SOURCE_ATTRIBUTION_NOT_RECORDED": 14,
+    "ORIGINAL_QUOTE_REQUIRES_TYPED_ATTRIBUTE_ASSERTION": 84,
+    "PUBLIC_EVIDENCE_MISSING": 11,
+    "SAME_EDITION_TEMPORAL_PROOF_OR_PROJECT_BINDING_UNPROVEN": 23,
+    "TABLE_ROW_PROJECT_RESOURCE_SCOPE_UNBOUND": 33
+  },
+  "residual_category_counts": {
+    "1": 81,
+    "3": 1099
+  },
+  "residual_first_open_gates": {
+    "COLUMN_ROLE": 343,
+    "CUTOFF": 102,
+    "ORIGINAL": 702,
+    "SCOPE": 33
+  },
+  "schema": "census-v2-recovery-reconciliation-v1",
+  "status": "PASS",
+  "v2_present_website_comparison": {
+    "after": {
+      "EMPTY": 1180,
+      "EVIDENCE_UPDATED": 504,
+      "NA": 0,
+      "REFERENCE_OR_FORMAT_DIFFERENCE": 11,
+      "VALUE_MATCH": 805
+    },
+    "before": {
+      "EMPTY": 1187,
+      "EVIDENCE_UPDATED": 497,
+      "NA": 0,
+      "REFERENCE_OR_FORMAT_DIFFERENCE": 12,
+      "VALUE_MATCH": 804
+    }
+  }
+}

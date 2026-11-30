@@ -1,0 +1,1913 @@
+{
+  "baseline_release_id": "c8f9dd81440239c86a695c37af577be2b1d40877d9f7c968a39653fe19f5eb1c",
+  "engineering": {
+    "architecture": [
+      {
+        "branch_score_max": 49,
+        "branch_score_p90": 19,
+        "commit": "ebc7bd94513e07e53d9fc5acea81bb49689a9272",
+        "cross_module_duplicate_groups": 4,
+        "functions": 1542,
+        "internal_static_edges": 524,
+        "modules": 97,
+        "private_reference_sites": 0,
+        "source_tree_sha256": "618b992fd051f05e3a24a0bce118e490171a5fbf43d6ad8aa106661bd8cf7d70",
+        "static_cycles": 0
+      },
+      {
+        "branch_score_max": 49,
+        "branch_score_p90": 19,
+        "commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+        "cross_module_duplicate_groups": 4,
+        "functions": 1605,
+        "internal_static_edges": 547,
+        "modules": 98,
+        "private_reference_sites": 0,
+        "source_tree_sha256": "bfb88d31906943eb387b40f09ab693c8b4b89db66f922646690fe9e918e15938",
+        "static_cycles": 0
+      }
+    ],
+    "costs": {
+      "baseline_build": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 100424,
+        "system_seconds": 4.346347,
+        "user_seconds": 33.208815,
+        "wall_seconds": 62.795990154999345
+      },
+      "chromium": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 315144,
+        "system_seconds": 4.138399,
+        "user_seconds": 9.974684,
+        "wall_seconds": 19.016832135000186
+      },
+      "cold_replay_a": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 107708,
+        "system_seconds": 8.081464,
+        "user_seconds": 36.108484,
+        "wall_seconds": 44.50059517000045
+      },
+      "cold_replay_b": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 107456,
+        "system_seconds": 8.155794,
+        "user_seconds": 35.869028,
+        "wall_seconds": 44.34183649900024
+      },
+      "display_live": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 151540,
+        "system_seconds": 4.960822,
+        "user_seconds": 47.175152,
+        "wall_seconds": 70.68827675099965
+      },
+      "exact_suite": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 203092,
+        "system_seconds": 51.432821,
+        "user_seconds": 266.955412,
+        "wall_seconds": 398.5076412850003
+      },
+      "funnel_475": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 138732,
+        "system_seconds": 9.625964,
+        "user_seconds": 48.459854,
+        "wall_seconds": 33.011332891000166
+      },
+      "historical_recovery_a": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 129268,
+        "system_seconds": 8.675124,
+        "user_seconds": 62.515198,
+        "wall_seconds": 107.00150113400014
+      },
+      "historical_recovery_b": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 136164,
+        "system_seconds": 8.995965,
+        "user_seconds": 68.25544,
+        "wall_seconds": 111.3738517439997
+      },
+      "hook_reconcile_v2": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 131348,
+        "system_seconds": 11.055332,
+        "user_seconds": 87.95084,
+        "wall_seconds": 62.97092053000051
+      },
+      "hook_verify_applicability": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 66752,
+        "system_seconds": 4.061828,
+        "user_seconds": 9.069959,
+        "wall_seconds": 21.019792430000052
+      },
+      "live_build": {
+        "cache": "fresh child process; Linux filesystem page cache uncontrolled",
+        "exit_code": 0,
+        "peak_rss_kib": 107936,
+        "system_seconds": 7.262546,
+        "user_seconds": 37.69124,
+        "wall_seconds": 58.93054769399987
+      }
+    },
+    "exact_unit_and_fixture_suite": {
+      "code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+      "discovered": 636,
+      "log": {
+        "bytes": 112790,
+        "filename": "exact_suite.err",
+        "sha256": "77c7c1f67b90b8d6010ed826dec6bbcf3c60dca75db4b5133117e7938777d008"
+      },
+      "passed": 636,
+      "seconds": 397.038,
+      "skipped": [],
+      "status": "PASS"
+    },
+    "line_changes": {
+      "config/research_profiles": {
+        "added_lines": 3432,
+        "binary_files": 0,
+        "removed_lines": 0
+      },
+      "docs": {
+        "added_lines": 12998,
+        "binary_files": 0,
+        "removed_lines": 0
+      },
+      "src": {
+        "added_lines": 1608,
+        "binary_files": 0,
+        "removed_lines": 120
+      },
+      "tests": {
+        "added_lines": 919,
+        "binary_files": 0,
+        "removed_lines": 6
+      },
+      "tools": {
+        "added_lines": 473,
+        "binary_files": 0,
+        "removed_lines": 18
+      }
+    },
+    "static_gate": "PASS"
+  },
+  "f5_treatment": "DEFERRED_BY_RESEARCH_DECISION_13",
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+  "replay": {
+    "census_grid_delta": {
+      "bytes": 786970,
+      "filename": "candidate-grid-delta.tar.gz",
+      "sha256": "deba48d30f94de59c93bfa9a2b26cb2e96b7a79842caf1eb698debf3d69e7191"
+    },
+    "closure_objects": 467,
+    "cold_receipts": [
+      {
+        "bytes": 2429,
+        "filename": "cold_replay_receipt_a.json",
+        "sha256": "addb37c5b4103de0bd2edf606de6336041b260442a3251ed1967cd0699390358"
+      },
+      {
+        "bytes": 2430,
+        "filename": "cold_replay_receipt_b.json",
+        "sha256": "bb441b8453692e1b8d968335aa95f50b72695c9f5183897940618779fb5b18d9"
+      }
+    ],
+    "display_twice_sha256": [
+      "7d5e9c6e85c01a4535942604286e91f0a01095019a6689c50d0128636594e7f4  census_display.json",
+      "15fe4cd99a47e14c43957d4400c2a2debd59d0157e8db020bbc551a2768a0700  census_display_facts.jsonl",
+      "8c9ded29d486482b8e38aabbe6ebb45e4a179a15d3aedb15a72653e283397204  census_display_extended.csv",
+      "416e9f516f5d1515e8bc2764c3525e2681e1f2d83dc0072bded2ba708422249a  display_package_receipt.json"
+    ],
+    "historical_audit_twice_sha256": "fdec486adad6178a13ad9b08ceb72e21d48b5a586864ea59cf649772124ec9f0",
+    "local_cas": {
+      "distinct_inodes": true,
+      "locally_new": 21,
+      "verified_closure": 467
+    },
+    "manifest": {
+      "bytes": 145009,
+      "filename": "release_manifest.json",
+      "sha256": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81"
+    },
+    "new_objects": 23,
+    "observations": {
+      "candidate_count": 64,
+      "selected_count": 38,
+      "validated_count": 44
+    },
+    "outputs_sha256": {
+      "census/cell_status.csv": "2c35ad45092128147dcc1d9d27630bfa185f62ce95b19c27c28f7a2f2132a1aa",
+      "census/census.csv": "bec1b2c1f00503d14f80890e5ce215beffdc44ab4a0cf0ece67ff837a13863c2",
+      "census/census_receipt.json": "91c3327720a6c7be5ee18abde0b498d3be2bf3b422b99e9ad029caa0044db9ee",
+      "decision/decision_receipt.json": "f7fb200709f0eb3d964d61f5fe030e56e4bbc2f644ee0a0b56fe5eaea4ebffed",
+      "decision/mcda_inputs.json": "c9e7f3f5b80eefe25d17375e2b17a7ed9f0b988f87f991b4a1ed2a9ea036f7d4",
+      "decision/mcda_results.json": "6c9f487d3e5fce9fd965e12bc0fa211307b0beddf63c4344267430c82ae617f0",
+      "observations/extraction.json": "86011f985b1d028a476587f31939388ee8951acebf1eab5b9f89eb9b6a9011bf",
+      "observations/observations.jsonl": "91d507a0a07307d939487265792ce473e46ab893dd1baeb9da7e234313f9e0b2"
+    },
+    "status": "PASS",
+    "thin_archive": {
+      "bytes": 4321331,
+      "filename": "candidate-thin-cas.tar.gz",
+      "sha256": "7f40db8e7d5d6e5477635a3a069c282062f9ad91c6dbcd88f5c17808b1506475"
+    }
+  },
+  "schema": "census-historical-evidence-production-r77-v1",
+  "science": {
+    "census_comparison": {
+      "F4": "PASS",
+      "F5": "BLOCKED",
+      "after_comparable_project_criteria": 7,
+      "after_formal_census_cells": 43,
+      "before_comparable_project_criteria": 7,
+      "before_formal_census_cells": 43,
+      "census_change_counts": {
+        "CONTEXT_OR_REASON_CHANGED": 2,
+        "DISPLAY_VALUE_CHANGED": 7,
+        "PROVENANCE_RECEIPT_CHANGED": 559,
+        "STATE_CHANGED": 1,
+        "UNCHANGED": 4168,
+        "VALIDATED_ATTRIBUTE_ADDED": 6
+      },
+      "compared_census_cells": 4743,
+      "net_comparable_project_criteria": 0,
+      "observation_counts": {
+        "after": {
+          "candidate_count": 64,
+          "selected_count": 38,
+          "validated_count": 44
+        },
+        "before": {
+          "candidate_count": 63,
+          "selected_count": 38,
+          "validated_count": 44
+        }
+      },
+      "outputs_sha256": {
+        "census_delta.csv": "aa7724217e047d155f30ee2be57dcb2745e3c1d4d249385a7e1bf09669ce588e",
+        "cohort_and_mcda.json": "dc59ec1249572753f9b7e31088a6dcc8a1bae9c1ad326de11b12e994aba7b45b",
+        "comparability_delta.json": "a601a92448be3f8f2fbe271af4ddc83673be1ec81da1320e0f3031d9bca73a35",
+        "release_and_replay.json": "0aaaaa37b75f64753fefc66ee9849046d3958d91ab17453153d748075fe59f3b"
+      },
+      "panels": {
+        "issuer_resource_composition": {
+          "after_eligible_count": 2,
+          "after_status": "PASS"
+        },
+        "issuer_resource_infrastructure": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "issuer_resource_study": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "resource_infrastructure_pilot": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "six_domain": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        }
+      },
+      "profile_id": "au-ree-2026-11-28",
+      "research_cutoff": "2026-11-28",
+      "schema": "research-delta-v1",
+      "status": "PASS"
+    },
+    "decision_source_receipts": [
+      {
+        "bytes": 147216,
+        "filename": "v2_source_recovery_v1.json",
+        "sha256": "d3f5221a6259b501a44a05de8e565044d904f79671a7fce726d6430f7cfb0959"
+      },
+      {
+        "bytes": 110977,
+        "filename": "census_printed_precision_round77_v1.json",
+        "sha256": "aa06859c791db6f20d11413932593c6012ae431aa2167f7cfa961d173b7b9dd8"
+      },
+      {
+        "bytes": 43917,
+        "filename": "census_tenement_representative_receipt_v1.json",
+        "sha256": "4f8f9e6de89ee76e3d878ce9489cbb1679b4c9c1fa5b584318953b6a9ebaa8fb"
+      },
+      {
+        "bytes": 33485,
+        "filename": "census_applicability_receipt_v1.json",
+        "sha256": "0b680c247fef7de23e561635786ffd09495f186832f9155f2f0fbddada116350"
+      },
+      {
+        "bytes": 34523,
+        "filename": "census_applicability_receipt_v2.json",
+        "sha256": "6de50050972209002fb043676185f3316e41e30d1c5c7e84aea6c95102b0e734"
+      },
+      {
+        "bytes": 206156,
+        "filename": "census_issuer_operator_verification_v1.json",
+        "sha256": "c89be6ba85fa4505881e852b53cbc0b158f7431bdb4379c1de9d0a4ae05b189e"
+      }
+    ],
+    "fixed_475_cohort": {
+      "audit": {
+        "bytes": 267098,
+        "filename": "candidate-funnel.json.gz",
+        "sha256": "f5603ce8494f3aea7f1ab2592b6e5b31abdebe284c6f04e551b361f9accae840"
+      },
+      "compare": {
+        "bytes": 478,
+        "filename": "funnel-cold-comparison.sha256",
+        "sha256": "f62b44de39011b470b523b1557ee8e28fcacb4e47708384812d42051f1eaabdd"
+      },
+      "coverage": {
+        "fixed_keys": 475,
+        "rows_with_not_run_route_checks": 467,
+        "supplemental_keys_in_frozen_cohort": 3,
+        "traced_keys": 475
+      },
+      "terminal": {
+        "baseline_frozen_formal_reasons": {
+          "COMMENCEMENT_LANGUAGE_REQUIRES_APPROVED_SCOPED_DATED_STAGE": 1,
+          "CORPORATE_FORM_DOES_NOT_ESTABLISH_CURRENT_PRIVATE_LISTING_STATUS": 5,
+          "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED": 28,
+          "DESCRIPTIVE_SELECTION_CENSUS_DISPLAY_ONLY": 1,
+          "EXACT_CELL_HAS_GOVERNED_SCIENTIFIC_CONFLICT": 1,
+          "EXPLORATION_ACTIVITY_NOT_APPROVED_PROJECT_MILESTONE": 26,
+          "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE": 9,
+          "HISTORICAL_OPERATOR_NEEDS_CURRENT_SCOPE_AND_DATE": 2,
+          "HISTORICAL_PRIVATE_STATUS_NEEDS_CUTOFF_EVIDENCE": 3,
+          "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE": 29,
+          "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION": 11,
+          "INFERRED_ONLY_NOT_APPROVED_FOR_FORMAL_RESOURCE": 32,
+          "MIXED_OR_UNSCOPED_MILESTONE_LANGUAGE": 1,
+          "NO_DIRECT_VALUE_ROLE_FOR_TARGET_FIELD": 152,
+          "NO_EXACT_GOVERNED_VALUE_ASSESSMENT": 1,
+          "NO_EXACT_RELEASE_SELECTION_FOR_THIS_ROUTE": 9,
+          "NO_LINKED_ESTIMATE_EFFECTIVE_DATE": 9,
+          "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE": 7,
+          "OWNERSHIP_REFERENCE_DOES_NOT_ESTABLISH_CURRENT_DEVELOPER": 5,
+          "PASS": 1,
+          "PILOT_OR_LAB_ACTIVITY_NOT_PROJECT_START": 1,
+          "PREDICTED_PRODUCT_REQUIRES_EXPLICIT_STUDY_SCENARIO": 2,
+          "PRE_CUTOFF_PUBLIC_EVIDENCE_MISSING": 52,
+          "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF": 33,
+          "PRODUCT_REFERENCE_REQUIRES_TYPED_STUDY_SCENARIO_OR_ACTUAL_OUTPUT": 8,
+          "PUBLIC_EVIDENCE_MISSING": 19,
+          "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER": 8,
+          "REPORTED_ACTIVITY_REQUIRES_SCOPED_DATED_MILESTONE": 5,
+          "REPUBLISHED_PRIOR_STATEMENT_NOT_A_NEW_EFFECTIVE_DATE": 2,
+          "SAME_DOCUMENT_PROSPECT_CLASSIFICATION_CONFLICT": 4,
+          "TEST_PRODUCT_DOES_NOT_ESTABLISH_COMMERCIAL_OUTPUT": 1,
+          "VERIFIED_FORECAST_CENSUS_DISPLAY_ONLY": 1,
+          "WITHDRAWAL_OR_EXIT_REQUIRES_DATED_PROJECT_EVENT": 6
+        },
+        "baseline_terminal": {
+          "BLOCKED": 331,
+          "FAIL": 40,
+          "FORMAL_SCIENCE": 25,
+          "NOT_RUN": 1,
+          "SOURCE_EVIDENCE_DISPLAY": 16,
+          "VALIDATED_DESCRIPTIVE": 62
+        },
+        "cells": 475,
+        "current_formal_reasons": {
+          "COMMENCEMENT_LANGUAGE_REQUIRES_APPROVED_SCOPED_DATED_STAGE": 1,
+          "CORPORATE_FORM_DOES_NOT_ESTABLISH_CURRENT_PRIVATE_LISTING_STATUS": 5,
+          "CURRENT_OPERATOR_OR_DEVELOPER_ROLE_NOT_ATTESTED": 28,
+          "DESCRIPTIVE_SELECTION_CENSUS_DISPLAY_ONLY": 5,
+          "EXACT_CELL_HAS_GOVERNED_SCIENTIFIC_CONFLICT": 1,
+          "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED": 12,
+          "EXPLORATION_ACTIVITY_NOT_APPROVED_PROJECT_MILESTONE": 12,
+          "HISTORICAL_OPERATOR_NEEDS_CURRENT_SCOPE_AND_DATE": 2,
+          "HISTORICAL_PRIVATE_STATUS_NEEDS_CUTOFF_EVIDENCE": 3,
+          "HISTORICAL_RELINQUISHMENT_OUTSIDE_APPROVED_DEVELOPMENT_MILESTONES": 1,
+          "HISTORICAL_TICKER_NEEDS_CUTOFF_LISTING_EVIDENCE": 29,
+          "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION": 5,
+          "MIXED_OR_UNSCOPED_MILESTONE_LANGUAGE": 1,
+          "MULTIPLE_STYLES": 2,
+          "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT": 1,
+          "NATIVE_ROLE_OUTSIDE_MINE_OR_DEPOSIT_POINT": 28,
+          "NO_DIRECT_VALUE_ROLE_FOR_TARGET_FIELD": 141,
+          "NO_EXACT_RELEASE_SELECTION_FOR_THIS_ROUTE": 19,
+          "NO_LINKED_ESTIMATE_EFFECTIVE_DATE": 27,
+          "OWNERSHIP_REFERENCE_DOES_NOT_ESTABLISH_CURRENT_DEVELOPER": 5,
+          "PASS": 25,
+          "PILOT_OR_LAB_ACTIVITY_NOT_PROJECT_START": 1,
+          "PREDICTED_PRODUCT_REQUIRES_EXPLICIT_STUDY_SCENARIO": 2,
+          "PRIVATE_LISTING_STATUS_NOT_ATTESTED_AT_CUTOFF": 33,
+          "PRODUCT_REFERENCE_REQUIRES_TYPED_STUDY_SCENARIO_OR_ACTUAL_OUTPUT": 8,
+          "PROJECT_SCOPE_MULTIPLE_NAMED_DEPOSITS_WITHOUT_REPRESENTATIVE_POINT": 2,
+          "PUBLIC_DATE_UNPROVEN": 17,
+          "QUALIFIED_ASSERTION_IS_AT_A_DIFFERENT_ORIGINAL_LOCATION": 17,
+          "QUOTE_DOES_NOT_BIND_EXCHANGE_TICKER_TO_PROJECT_ISSUER": 8,
+          "REPORTED_ACTIVITY_REQUIRES_SCOPED_DATED_MILESTONE": 5,
+          "SAME_DOCUMENT_PROSPECT_CLASSIFICATION_CONFLICT": 4,
+          "SINGLE_DEPOSIT_POINT_DOES_NOT_COVER_FIXED_COMBINED_SCOPE": 2,
+          "SPECULATIVE_DEPOSIT_STYLE": 12,
+          "SPLINTER_ISSUER_OR_TENEMENT_POINT_LINK_NOT_AVAILABLE": 2,
+          "TEST_PRODUCT_DOES_NOT_ESTABLISH_COMMERCIAL_OUTPUT": 1,
+          "VERIFIED_FORECAST_CENSUS_DISPLAY_ONLY": 2,
+          "WITHDRAWAL_OR_EXIT_REQUIRES_DATED_PROJECT_EVENT": 6
+        },
+        "current_terminal": {
+          "BLOCKED": 331,
+          "FAIL": 40,
+          "FORMAL_SCIENCE": 25,
+          "NOT_RUN": 1,
+          "SOURCE_EVIDENCE_DISPLAY": 16,
+          "VALIDATED_DESCRIPTIVE": 62
+        }
+      }
+    },
+    "formal_prior_retention": {
+      "baseline_formal": 43,
+      "baseline_sha256": "441d898405cd9153118923a695016157ef3e95d92fe5e1e8ab966d017f674fbe",
+      "candidate_formal": 43,
+      "candidate_sha256": "2c35ad45092128147dcc1d9d27630bfa185f62ce95b19c27c28f7a2f2132a1aa",
+      "compared_cells": 4743,
+      "new_formal": [],
+      "previous_formal_changes": [],
+      "schema": "census-formal-retention-v1",
+      "status": "PASS"
+    },
+    "historical_reconciliation": {
+      "after": {
+        "applicable_denominator": 4743,
+        "canonical_present": 1291,
+        "formal_science": 43,
+        "mcda_comparable_keys": 7,
+        "mcda_complete_r1_s1": 2,
+        "mcda_complete_six_domain": 0,
+        "not_applicable": 0,
+        "present_by_role": {
+          "DESCRIPTIVE": 93,
+          "EVIDENCE_REFERENCE": 269,
+          "FORMAL_DERIVED": 16,
+          "FORMAL_OBSERVATION": 27,
+          "REGISTRY_IDENTITY": 93,
+          "VERIFIED_METADATA": 793
+        },
+        "verified_descriptive": 170,
+        "website_overlay_cells": 32,
+        "website_present": 1323
+      },
+      "archived_marker_readback": {
+        "ARCHIVED_MARKERS_PRESENT_BUT_LOCATOR_AMBIGUOUS": 401,
+        "ARCHIVED_MARKERS_REBOUND_TO_EXACT_NATIVE_PAGE": 301,
+        "ARCHIVED_MARKER_MISMATCH_ON_EXACT_NATIVE_PAGE": 64,
+        "EXACT_PDF_BYTES_UNAVAILABLE": 49
+      },
+      "archived_marker_workload": {
+        "decoded_pdfs": 131,
+        "decoded_physical_pages": 6374,
+        "distinct_cells": 811,
+        "targeted_physical_pages": 189,
+        "unique_target_pdfs": 136
+      },
+      "baseline_matrix_sha256": "8a98a2dfb4fe45887fbcf20daa6dbb2a834ef8ba87d467af3810b85555541a03",
+      "baseline_release_id": "c8f9dd81440239c86a695c37af577be2b1d40877d9f7c968a39653fe19f5eb1c",
+      "baseline_website_present_in_canonical_gaps": 31,
+      "before": {
+        "applicable_denominator": 4743,
+        "canonical_present": 1285,
+        "formal_science": 43,
+        "mcda_comparable_keys": 7,
+        "mcda_complete_r1_s1": 2,
+        "mcda_complete_six_domain": 0,
+        "not_applicable": 0,
+        "present_by_role": {
+          "DESCRIPTIVE": 93,
+          "EVIDENCE_REFERENCE": 269,
+          "FORMAL_DERIVED": 16,
+          "FORMAL_OBSERVATION": 27,
+          "REGISTRY_IDENTITY": 93,
+          "VERIFIED_METADATA": 787
+        },
+        "verified_descriptive": 163,
+        "website_overlay_cells": 31,
+        "website_present": 1316
+      },
+      "candidate_code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+      "candidate_release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+      "canonical_gap_website_comparison": {
+        "baseline": {
+          "EMPTY": 1187,
+          "EVIDENCE_UPDATED": 0,
+          "NA": 0,
+          "REFERENCE_OR_FORMAT_DIFFERENCE": 6,
+          "VALUE_MATCH": 25
+        },
+        "candidate": {
+          "EMPTY": 1180,
+          "EVIDENCE_UPDATED": 6,
+          "NA": 0,
+          "REFERENCE_OR_FORMAT_DIFFERENCE": 5,
+          "VALUE_MATCH": 27
+        }
+      },
+      "cells_accounted_for": 1218,
+      "classification_counts": {
+        "REMAINS_BLANK": 1180,
+        "SOURCE_EVIDENCE_DISPLAY": 32,
+        "UPDATED_WITH_EVIDENCE": 6
+      },
+      "complete_historical_reconstruction": "BLOCKED",
+      "net_new_website_cells_in_canonical_gaps": 7,
+      "outputs_sha256": {
+        "census_v2_recovery_dispositions_v1.csv": "394dc11688df32c8d9ee6a42693aef5a4e3ba18bd538b744f9bbf9b787dcfea4",
+        "census_v2_recovery_residual_v1.csv": "c1b995a7af7264857224b6bb099afaa50c214b4bcd0bc6d3a84610b359f30737"
+      },
+      "pins": {
+        "baseline_display_receipt_sha256": "08ccfadc1a0c69b98ef1d8593125d32645e022ccaf8b1d31d4648f731c52408a",
+        "candidate_display_receipt_sha256": "416e9f516f5d1515e8bc2764c3525e2681e1f2d83dc0072bded2ba708422249a",
+        "full_cohort_gate_audit_sha256": "fdec486adad6178a13ad9b08ceb72e21d48b5a586864ea59cf649772124ec9f0",
+        "full_cohort_original_recovery_sha256": "28b64d7af2562db129ed0d02e2b048967ee29885972f39e544af7ffb4a3c0b3e",
+        "source_recovery_sha256": "d3f5221a6259b501a44a05de8e565044d904f79671a7fce726d6430f7cfb0959"
+      },
+      "remaining_unexecuted_typed_routes": 266,
+      "residual_category_3_reasons": {
+        "ARCHIVED_MARKERS_PRESENT_BUT_LOCATOR_AMBIGUOUS": 292,
+        "ARCHIVED_MARKER_MISMATCH_ON_EXACT_NATIVE_PAGE": 63,
+        "EXACT_EDITION_BYTES_AVAILABLE_PUBLIC_DATE_UNPROVEN": 56,
+        "EXACT_MARKER_REQUIRES_PURPOSE_SPECIFIC_ROLE_AND_SCOPE": 129,
+        "NATIVE_FEATURE_CUTOFF_ELIGIBILITY_NOT_ESTABLISHED": 12,
+        "NO_DIRECT_VALUE_ROLE_FOR_TARGET_FIELD": 130,
+        "NO_REPRODUCED_TYPED_ANCHOR:NO_APPROVED_SELECTION": 119,
+        "NO_REPRODUCED_TYPED_ANCHOR:NO_SELECTED_MRE": 121,
+        "NO_REPRODUCED_TYPED_ANCHOR:NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 12,
+        "NO_REPRODUCED_TYPED_ANCHOR:SOURCE_ATTRIBUTION_NOT_RECORDED": 14,
+        "ORIGINAL_QUOTE_REQUIRES_TYPED_ATTRIBUTE_ASSERTION": 84,
+        "PUBLIC_EVIDENCE_MISSING": 11,
+        "SAME_EDITION_TEMPORAL_PROOF_OR_PROJECT_BINDING_UNPROVEN": 23,
+        "TABLE_ROW_PROJECT_RESOURCE_SCOPE_UNBOUND": 33
+      },
+      "residual_category_counts": {
+        "1": 81,
+        "3": 1099
+      },
+      "residual_first_open_gates": {
+        "COLUMN_ROLE": 343,
+        "CUTOFF": 102,
+        "ORIGINAL": 702,
+        "SCOPE": 33
+      },
+      "schema": "census-v2-recovery-reconciliation-v1",
+      "status": "PASS",
+      "v2_present_website_comparison": {
+        "after": {
+          "EMPTY": 1180,
+          "EVIDENCE_UPDATED": 504,
+          "NA": 0,
+          "REFERENCE_OR_FORMAT_DIFFERENCE": 11,
+          "VALUE_MATCH": 805
+        },
+        "before": {
+          "EMPTY": 1187,
+          "EVIDENCE_UPDATED": 497,
+          "NA": 0,
+          "REFERENCE_OR_FORMAT_DIFFERENCE": 12,
+          "VALUE_MATCH": 804
+        }
+      }
+    },
+    "independent_mcda": {
+      "bytes": 100388,
+      "filename": "independent_mcda_receipt.json",
+      "sha256": "289fb59b5d6b23fac6c242c9385fa4731a414e7f10d6ae5b9366a1b908ac09f3"
+    },
+    "seven_r1_variant_verification": {
+      "all_eligible": {
+        "excluded": {},
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "eligible_projects": [
+              "AU-0098e17a63e7c05c213f",
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "minimum_cohort": 2,
+            "rankings": {
+              "development_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.2567922135068144
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.2567922135068144
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3697125642335682
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.31835412153220527
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.37866044284091616
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.3422115556819327
+                    }
+                  ]
+                ]
+              },
+              "resource_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.11807708242728683
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.11807708242728683
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4404743214067989
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4168589049213415
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4798482514642936
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4722124621469562
+                    }
+                  ]
+                ]
+              },
+              "strategic_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.34266348512747435
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.34266348512747435
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.32590766693585393
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.257374969910359
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3013937674649998
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.24047020071442754
+                    }
+                  ]
+                ]
+              }
+            },
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_count": 5
+      },
+      "exclude_all_flags": {
+        "excluded": {
+          "AU-0098e17a63e7c05c213f": [
+            "CUTOFF_TREO_EXCL_CE"
+          ],
+          "AU-4ec1fb08563b42352d29": [
+            "INFERRED_ONLY",
+            "CUTOFF_TREO_EXCL_CE"
+          ],
+          "AU-6d807eb7caec9db0f35e": [
+            "CUTOFF_BASIS_NON_TREO"
+          ]
+        },
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 1,
+            "eligible_projects": [
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_count": 2
+      },
+      "exclude_converted_cerium": {
+        "excluded": {},
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "eligible_projects": [
+              "AU-0098e17a63e7c05c213f",
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "minimum_cohort": 2,
+            "rankings": {
+              "development_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.2567922135068144
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.2567922135068144
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3697125642335682
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.31835412153220527
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.37866044284091616
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.3422115556819327
+                    }
+                  ]
+                ]
+              },
+              "resource_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.11807708242728683
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.11807708242728683
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4404743214067989
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4168589049213415
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4798482514642936
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4722124621469562
+                    }
+                  ]
+                ]
+              },
+              "strategic_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.34266348512747435
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.34266348512747435
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.32590766693585393
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.257374969910359
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3013937674649998
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.24047020071442754
+                    }
+                  ]
+                ]
+              }
+            },
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_count": 5
+      },
+      "exclude_estimate_date_upper_bound": {
+        "excluded": {},
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "eligible_projects": [
+              "AU-0098e17a63e7c05c213f",
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "minimum_cohort": 2,
+            "rankings": {
+              "development_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.2567922135068144
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.2567922135068144
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3697125642335682
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.31835412153220527
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.37866044284091616
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.3422115556819327
+                    }
+                  ]
+                ]
+              },
+              "resource_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.11807708242728683
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.11807708242728683
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4404743214067989
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4168589049213415
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4798482514642936
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4722124621469562
+                    }
+                  ]
+                ]
+              },
+              "strategic_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.34266348512747435
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.34266348512747435
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.32590766693585393
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.257374969910359
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3013937674649998
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.24047020071442754
+                    }
+                  ]
+                ]
+              }
+            },
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_count": 5
+      },
+      "exclude_inferred_only": {
+        "excluded": {
+          "AU-4ec1fb08563b42352d29": [
+            "INFERRED_ONLY"
+          ]
+        },
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "eligible_projects": [
+              "AU-0098e17a63e7c05c213f",
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "minimum_cohort": 2,
+            "rankings": {
+              "development_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.2567922135068144
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.2567922135068144
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3697125642335682
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.31835412153220527
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.37866044284091616
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.3422115556819327
+                    }
+                  ]
+                ]
+              },
+              "resource_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.11807708242728683
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.11807708242728683
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4404743214067989
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4168589049213415
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4798482514642936
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4722124621469562
+                    }
+                  ]
+                ]
+              },
+              "strategic_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.34266348512747435
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.34266348512747435
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.32590766693585393
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.257374969910359
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3013937674649998
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.24047020071442754
+                    }
+                  ]
+                ]
+              }
+            },
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_count": 4
+      },
+      "exclude_non_treo_cutoff": {
+        "excluded": {
+          "AU-6d807eb7caec9db0f35e": [
+            "CUTOFF_BASIS_NON_TREO"
+          ]
+        },
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "eligible_projects": [
+              "AU-0098e17a63e7c05c213f",
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "minimum_cohort": 2,
+            "rankings": {
+              "development_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.2567922135068144
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.2567922135068144
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3697125642335682
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.31835412153220527
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.37866044284091616
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.3422115556819327
+                    }
+                  ]
+                ]
+              },
+              "resource_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.11807708242728683
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.11807708242728683
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4404743214067989
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4168589049213415
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.4798482514642936
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.4722124621469562
+                    }
+                  ]
+                ]
+              },
+              "strategic_assumption": {
+                "promethee": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.34266348512747435
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": -0.34266348512747435
+                    }
+                  ]
+                ],
+                "saw": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.32590766693585393
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.257374969910359
+                    }
+                  ]
+                ],
+                "topsis": [
+                  [
+                    "AU-0098e17a63e7c05c213f",
+                    {
+                      "rank": 1.0,
+                      "score": 0.3013937674649998
+                    }
+                  ],
+                  [
+                    "AU-9bd8e5ed8408cd84d876",
+                    {
+                      "rank": 2.0,
+                      "score": 0.24047020071442754
+                    }
+                  ]
+                ]
+              }
+            },
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_count": 4
+      },
+      "exclude_treo_excl_ceo2": {
+        "excluded": {
+          "AU-0098e17a63e7c05c213f": [
+            "CUTOFF_TREO_EXCL_CE"
+          ],
+          "AU-4ec1fb08563b42352d29": [
+            "CUTOFF_TREO_EXCL_CE"
+          ]
+        },
+        "panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 1,
+            "eligible_projects": [
+              "AU-9bd8e5ed8408cd84d876"
+            ],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "eligible_projects": [],
+            "minimum_cohort": 2,
+            "rankings": {},
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "r1_count": 3
+      }
+    },
+    "sources_processed": {
+      "additional_separate_candidate_captures": 22,
+      "additional_temporally_eligible_captures": 5,
+      "ancestral_manifest_metadata_unavailable": [
+        "132186fc6bcdb546e66af209da239518ecdbacdd9a938a093ee60ad96211162c",
+        "987e9d9f8f3278a6c78ca084f3d633eb479b4d263838a556dc3c0f4bc2d6ec4a"
+      ],
+      "base_captures": 173,
+      "base_source_sha256": 167,
+      "exact_original_sha256_read_back": 30,
+      "expanded_captures": 200,
+      "expanded_source_sha256": 193,
+      "historical_cells_covered_by_exact_sha_dependency": 126,
+      "statuses": {
+        "DIFFERENT_EDITION": 6,
+        "EXACT_TEMPORAL_ELIGIBLE": 4,
+        "EXACT_TEMPORAL_UNPROVEN": 26,
+        "UNAVAILABLE": 4
+      },
+      "target_source_sha256": 40,
+      "verified_parent_source_readback": {
+        "status": "PASS",
+        "verified_objects": 419
+      }
+    }
+  },
+  "study": {
+    "code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+    "cutoff": "2026-11-28",
+    "database_schema": 3,
+    "evidence_policy_version": "public-response-capture-v1",
+    "source_manifest_hash": "f2026e2fca68695309b0fb3473e7320a625d0b13abeb574a4a7c1eb43d10ac2f",
+    "temporal_policy_version": "temporal-evidence-v1",
+    "timezone": "Asia/Taipei"
+  },
+  "web": {
+    "browser": {
+      "chromium": "156.0.8078.79",
+      "corpus": "EXACT_RESEARCH_PREVIEWS",
+      "metrics": {
+        "browser_history_load_wall_ms": 251,
+        "browser_js_heap_used_bytes": 11863968,
+        "browser_load_census_wall_ms": 540,
+        "extended_fields": 9,
+        "extended_fields_filters_sort_csv_evidence": "PASS",
+        "extended_missing_corrupt_keeps_prior_version": "PASS",
+        "extended_present_cells": 59,
+        "extended_rehashed_mixed_role_lineage_csv_refused": "PASS",
+        "extended_review_only_records": 124,
+        "formal_pointer_rejects_candidate": "PASS",
+        "historical_r1_policy_comparison": {
+          "all_eligible": {
+            "panels": 5,
+            "r1_projects": 5
+          },
+          "exclude_all_flags": {
+            "panels": 5,
+            "r1_projects": 2
+          },
+          "exclude_converted_cerium": {
+            "panels": 5,
+            "r1_projects": 5
+          },
+          "exclude_estimate_date_upper_bound": {
+            "panels": 5,
+            "r1_projects": 5
+          },
+          "exclude_inferred_only": {
+            "panels": 5,
+            "r1_projects": 4
+          },
+          "exclude_non_treo_cutoff": {
+            "panels": 5,
+            "r1_projects": 4
+          },
+          "exclude_treo_excl_ceo2": {
+            "panels": 5,
+            "r1_projects": 3
+          }
+        },
+        "history_csv_update_link": "PASS",
+        "issuer_operator_evidence_isolation": "PASS",
+        "map_ree_mcda_language": "PASS",
+        "map_resource_projects": 0,
+        "map_visible_projects": 12,
+        "mixed_cache_missing_atomic": "PASS",
+        "mobile": "PASS",
+        "no_formal_pointer": "PASS",
+        "nolans_forecast_scenarios_and_chemistry": "PASS",
+        "printed_precision_evidence_isolation": "PASS",
+        "r1_policy_comparison": {
+          "all_eligible": {
+            "panels": 5,
+            "r1_projects": 5
+          },
+          "exclude_all_flags": {
+            "panels": 5,
+            "r1_projects": 2
+          },
+          "exclude_converted_cerium": {
+            "panels": 5,
+            "r1_projects": 5
+          },
+          "exclude_estimate_date_upper_bound": {
+            "panels": 5,
+            "r1_projects": 5
+          },
+          "exclude_inferred_only": {
+            "panels": 5,
+            "r1_projects": 4
+          },
+          "exclude_non_treo_cutoff": {
+            "panels": 5,
+            "r1_projects": 4
+          },
+          "exclude_treo_excl_ceo2": {
+            "panels": 5,
+            "r1_projects": 3
+          }
+        },
+        "rehashed_unqualified_pin_rank_lineage": "PASS",
+        "reported_core_census_canonical_csv": "PASS",
+        "reported_core_census_forecasts_products": "PASS",
+        "reported_core_census_resource_cells": 25,
+        "reported_core_census_resource_records": 47,
+        "reported_core_census_version_isolation": "PASS",
+        "representative_tenement_browser_cells": 6,
+        "search_filter_sort_columns_evidence": "PASS",
+        "table_precedence_preview_evidence": "PASS",
+        "undated_deposit_requires_exact_pre_cutoff_evidence": "PASS",
+        "xss_and_source_link": "PASS"
+      },
+      "runtime": "v24.22.3",
+      "status": "PASS",
+      "versions": [
+        "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+        "c8f9dd81440239c86a695c37af577be2b1d40877d9f7c968a39653fe19f5eb1c"
+      ]
+    },
+    "manifest": {
+      "bytes": 2395,
+      "filename": "web_public_manifest.json",
+      "sha256": "c3720a500a82b6abe476437be62bbc6262a7897ffb6bf615bfc04f7fe5b442e1"
+    },
+    "preview": {
+      "bytes": 628615,
+      "filename": "candidate-preview.tar.gz",
+      "sha256": "75010052689abc8918cca5da0bcd30ad0193d7bf6d5d2beac6e68126507b43b1"
+    },
+    "status": "PASS",
+    "test_code_commit": "d424f695025dc1a7d34ff2f5a4b2c0594b787a2b"
+  }
+}
