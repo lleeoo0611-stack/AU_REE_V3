@@ -20,6 +20,7 @@ from .fresh_decision import POLICY_SHA256, load_policy
 from .normalization import reported_interval
 from .observations import OXIDE_VARIABLES
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
+from .resource_adjudication import publication_bound_origin
 from .resource_measurements import PRINTED_PRECISION_EVIDENCE
 from .resource_policy import (
     FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, RELEASE_PIN as R1_POLICY_RELEASE_PIN,
@@ -556,13 +557,21 @@ def _disclosure_date_bound(raw, item, statement):
     trace = item["temporal_decision"]
     bound = trace.get("historical_date_upper_bound")
     witness = statement.get("estimate_date_evidence")
+    try:
+        origin = publication_bound_origin(statement.get("reaffirmed_estimate_evidence"), witness,
+                                          raw["source_sha256"], raw.get("publication_date"))
+    except (KeyError, TypeError, ValueError):
+        return False
+    source = origin.source_sha256 if origin else raw["source_sha256"]
+    day = origin.publication_date if origin else raw.get("publication_date")
     return (
-        bool(bound) and trace["status"] == "ELIGIBLE" and bound == raw.get("publication_date")
+        bool(bound) and trace["status"] == "ELIGIBLE" and bound == day
+        and trace.get("historical_bound_origin_decision_id") == (origin.decision_id if origin else None)
         and bound == raw.get("effective_date_upper_bound") == item.get("effective_date_upper_bound")
         == statement.get("effective_date_upper_bound")
         and isinstance(witness, dict) and witness == raw.get("estimate_date_evidence") == item.get("estimate_date_evidence")
         and (witness.get("rule"), witness.get("mode"), witness.get("date"), witness.get("source_sha256"))
-        == (FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, bound, raw["source_sha256"])
+        == (FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, bound, source)
     )
 
 

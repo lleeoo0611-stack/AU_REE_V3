@@ -12,11 +12,16 @@ from .documents import DocumentError
 from .comparability import TOTAL_REO_15
 from .observations import digest
 from .research_inputs import NATIVE_RESOURCE_CANDIDATE
-from .resource_adjudication import PRIMARY_REPORTED_CUTOFF, cutoff_identity, reaffirmed_estimate, reported_primary_cutoff
+from .resource_adjudication import (
+    PRIMARY_REPORTED_CUTOFF, cutoff_identity, publication_bound_origin, reaffirmed_estimate, reported_primary_cutoff,
+)
 from .resource_basis import HEAVY_MINERAL_RULE
 from .resource_extraction import STRATEGIES
 from .resource_measurements import PRINTED_PRECISION_EVIDENCE, ResourceCell, ResourceStatement
-from .resource_policy import ESTIMATE_DATE_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES, resource_method_context
+from .resource_policy import (
+    EFFECTIVE_DATE_BY_PUBLICATION, EFFECTIVE_DATE_PUBLICATION_RULE, ESTIMATE_DATE_UPPER_BOUND,
+    NON_TREO_CUTOFF_ANALYTES, resource_method_context,
+)
 from .resource_statement_binding import located_statement_quote
 from .resource_statement_text import reported_cutoff_matches
 from .resource_sources import CapturedSource, NATIVE_STRATEGY, describe_document_error
@@ -192,7 +197,7 @@ def _make_cell(
 
 
 def _date_basis(statement):
-    if statement.reaffirmed_estimate_evidence:
+    if statement.reaffirmed_estimate_evidence and statement.effective_date:
         return "ORIGINAL_ESTIMATE_EFFECTIVE_DATE_FROM_REAFFIRMATION"
     if statement.effective_date:
         return "EFFECTIVE_DATE_FROM_DOCUMENT"
@@ -205,6 +210,11 @@ def _bound_statement(
     statement: ResourceStatement, project: Entity, source: Source, binding: dict, proofs,
     cutoff: str, rules_sha: str, reacquired_at: str | None,
 ) -> BoundStatement:
+    proof = statement.estimate_date_evidence or {}
+    policy = proof.get("estimate_publication_policy")
+    origin = publication_bound_origin(statement.reaffirmed_estimate_evidence, proof, source.sha256, source.publication_date)
+    if policy == EFFECTIVE_DATE_PUBLICATION_RULE:
+        statement = replace(statement, research_flags=tuple(sorted({*statement.research_flags, EFFECTIVE_DATE_BY_PUBLICATION})))
     native = binding["strategy"] == NATIVE_STRATEGY
     scope_cutoff = format(Decimal(statement.cutoff).normalize(), "f") if statement.cutoff is not None else None
     if native:
@@ -222,6 +232,7 @@ def _bound_statement(
         acquired_at=source.acquired_at, reacquired_at=reacquired_at,
         effective_date=statement.effective_date, reported_publication_date=source.publication_date,
         historical_date_upper_bound=statement.effective_date_upper_bound,
+        historical_bound_publication_rule=policy, historical_bound_origin=origin,
         evidence=proofs,
     )
     measurements = tuple(
@@ -332,6 +343,7 @@ def _apply_reviewed_purpose(statement, binding, capture, original_cases):
         original = original_cases.get(review["original_case_id"], ())
         statement = reaffirmed_estimate(
             capture.pdf, review, statement, original[0] if len(original) == 1 else None, capture.source.publication_date,
+            estimate_publication_policy=binding.get("estimate_publication_policy"),
         )
     if review := binding.get("reported_base_cutoff"):
         cutoff = binding["cutoff"]

@@ -14,11 +14,11 @@ from .contracts import ContractViolation, DerivedValue, RawObservation, Research
 from .derivation_math import contained_mass, converted_reported_interval, decimal_text
 from .observations import digest
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, DerivationLedger, ResearchInput, checked_research_inputs
-from .resource_adjudication import PRIMARY_REPORTED_CUTOFF, REAFFIRMED_ESTIMATE
+from .resource_adjudication import PRIMARY_REPORTED_CUTOFF, REAFFIRMED_ESTIMATE, publication_bound_origin
 from .resource_basis import replay_heavy_mineral_evidence, replay_heavy_mineral_grade, verified_yttrium_exclusion
 from .resource_policy import (
     CONVERTED_FROM_HM_BASIS, ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND,
-    INFERRED_ONLY, TREO_EXCLUDES_Y2O3,
+    EFFECTIVE_DATE_BY_PUBLICATION, EFFECTIVE_DATE_PUBLICATION_RULE, INFERRED_ONLY, TREO_EXCLUDES_Y2O3,
     RELEASE_PIN as R1_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
     resource_method_context, resource_research_flags,
 )
@@ -212,10 +212,19 @@ def _selected_for_census(item: ResearchInput, release: ResearchRelease) -> bool:
 def _valid_estimate_bound(methods, effective, public, source):
     bound = methods.get("effective_date_upper_bound")
     proof = methods.get("estimate_date_evidence")
+    flagged = EFFECTIVE_DATE_BY_PUBLICATION in methods["research_flags"]
     if effective:
-        return bound is None and proof is None
-    return (isinstance(bound, str) and len(bound) == 10 and bound == public
-            and isinstance(proof, dict) and proof.get("date") == bound and proof.get("source_sha256") == source
+        return bound is None and proof is None and not flagged
+    try:
+        origin = publication_bound_origin(methods.get("reaffirmed_estimate_evidence"), proof, source, public)
+    except (KeyError, TypeError, ValueError):
+        return False
+    if isinstance(proof, dict) and flagged != (proof.get("estimate_publication_policy") == EFFECTIVE_DATE_PUBLICATION_RULE):
+        return False
+    original_day = origin.publication_date if origin else public
+    original_sha = origin.source_sha256 if origin else source
+    return (isinstance(bound, str) and len(bound) == 10 and bound == original_day
+            and isinstance(proof, dict) and proof.get("date") == bound and proof.get("source_sha256") == original_sha
             and proof.get("mode") == FIRST_PUBLICATION_UPPER_BOUND and proof.get("rule") == FIRST_PUBLIC_RESOURCE_RULE
             and type(proof.get("physical_page")) is int and proof["physical_page"] > 0
             and bool(proof.get("locator")) and bool(proof.get("quote")) and ESTIMATE_DATE_UPPER_BOUND in methods["research_flags"])
@@ -377,6 +386,8 @@ def _verified_method_assumptions(receipt):
     extra = []
     if methods.get("effective_date_upper_bound"):
         extra.append(ESTIMATE_DATE_UPPER_BOUND)
+        if methods["estimate_date_evidence"].get("estimate_publication_policy") == EFFECTIVE_DATE_PUBLICATION_RULE:
+            extra.append(EFFECTIVE_DATE_BY_PUBLICATION)
     if extended:
         method_flags = _derived_method_witnesses(methods, receipt)
         if method_flags is None:

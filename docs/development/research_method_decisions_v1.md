@@ -106,3 +106,6 @@
 | # | 決定 | 原附件內容 |
 |---|---|---|
 | 29 | 抓取即版次 | 該輪凍結期內，從政府官方網域的即時服務（WFS、REST、KML、CSV 下載等）抓到的回應，以「抓取時間（Asia/Taipei）＋完整回應位元組的 SHA」作為該資料集在截日的版次，標 `CAPTURE_AS_EDITION`。出版者沒有標版次日期也適用。條件：完整回應進 CAS，並記錄請求 URL、HTTP 狀態與回應標頭。出版者若有標版次日期，照決定 4 用出版者的日期，兩者都記。只適用於登記狀態類資料（礦權、持有人、礦權狀態、座標），不適用於報告或公告的公開日。 |
+| 30 | 估算有效日取「不晚於公告日」 | 資源估算的原件沒有寫有效日時，以原始估算公告的公開日作為有效日的上界，標 `EFFECTIVE_DATE_BY_PUBLICATION`，和決定 20 一致。只適用於能證明是「原始估算公告」或「與原始公告數字一致的重述」（決定 24）的情況。原件明寫有效日時，一律用原件的日期。 |
+
+本輪生效範圍為 [R82 研究設定 v12](../../config/research_profiles/au_ree_census_evidence_fill_v12.json)。政府發現的截日登記使用 [決定 29 原件綁定](../../config/research_profiles/government_title_editions_v1.json)，有出版者版次時沿用決定 4。原始估算的公開日上界與原報有效日分欄保留，決定 30 綁在 [資源輸入 v13](../../config/research_profiles/resource_bindings_v13.json)。Census 展示、正式科學輸入及 MCDA 依各自用途驗證。
