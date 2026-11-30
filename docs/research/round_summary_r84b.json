@@ -1,16 +1,223 @@
 {
+  "alternative_evaluation": {
+    "both_local_cas_readbacks": true,
+    "group_counts": [
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 0,
+        "judgment_id": "assume_same_cerium_species",
+        "option": 1,
+        "requirements_unresolved": 3,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 0,
+        "judgment_id": "assume_same_cerium_species",
+        "option": 2,
+        "requirements_unresolved": 3,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 2,
+        "judgment_id": "choose_ambiguous_cutoff",
+        "option": 1,
+        "requirements_unresolved": 2,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 4,
+        "judgment_id": "choose_ambiguous_cutoff",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 8,
+        "conclusive_no_additional": 3,
+        "judgment_id": "different_product_output",
+        "option": 1,
+        "requirements_unresolved": 5,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 8,
+        "conclusive_no_additional": 3,
+        "judgment_id": "different_product_output",
+        "option": 2,
+        "requirements_unresolved": 5,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 3,
+        "judgment_id": "historic_issuer_attribution",
+        "option": 1,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 3,
+        "judgment_id": "historic_issuer_attribution",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 37,
+        "conclusive_no_additional": 0,
+        "judgment_id": "historical_geology_mapping",
+        "option": 1,
+        "requirements_unresolved": 37,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 37,
+        "conclusive_no_additional": 24,
+        "judgment_id": "historical_geology_mapping",
+        "option": 2,
+        "requirements_unresolved": 13,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 27,
+        "conclusive_no_additional": 6,
+        "judgment_id": "historical_stage_label",
+        "option": 1,
+        "requirements_unresolved": 21,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 27,
+        "conclusive_no_additional": 27,
+        "judgment_id": "historical_stage_label",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 11,
+        "conclusive_no_additional": 11,
+        "judgment_id": "inherit_related_scope",
+        "option": 1,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 11,
+        "conclusive_no_additional": 5,
+        "judgment_id": "inherit_related_scope",
+        "option": 2,
+        "requirements_unresolved": 6,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 12,
+        "conclusive_no_additional": 1,
+        "judgment_id": "restatement_date_as_estimate",
+        "option": 1,
+        "requirements_unresolved": 11,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 12,
+        "conclusive_no_additional": 0,
+        "judgment_id": "restatement_date_as_estimate",
+        "option": 2,
+        "requirements_unresolved": 12,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 2,
+        "judgment_id": "unsupported_native_threshold",
+        "option": 1,
+        "requirements_unresolved": 2,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 4,
+        "judgment_id": "unsupported_native_threshold",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      }
+    ],
+    "judgment": "A conclusive zero applies to this option on these frozen inputs. Unresolved cases include a recorded prerequisite check and describe the additional proof required for a complete counterfactual decision.",
+    "parent_diagnostic_commit": "429fecc",
+    "same_frozen_inputs": true,
+    "scenario_gate_checks": {
+      "attempted": 218,
+      "conclusive_no_additional": 98,
+      "requirements_unresolved": 120,
+      "technical_not_attempted": 0,
+      "verified_unlocked_cells": 0
+    },
+    "verification_receipts": {
+      "attribute": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 152,
+        "sha256": "471bfd5096a1744bbaf28c61640b4e44e5fa5164215e2f610bbe2ab26f5e51e6"
+      },
+      "focal": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 3,
+        "sha256": "65a2468b3778ab7a300ed8bcaa8242ebd3fd5a7bcd02db7ee6cc6d4a20ebb43c"
+      },
+      "forecast": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 16,
+        "sha256": "e8ccde280969ef56eade749bdbcdb80c3d39734515da7c4667c806c6322c3e34"
+      },
+      "resource": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 44,
+        "sha256": "b41709f43b99a1bf6982ed0f8339c143bcdc3ed4736342c17b9101cdff289855"
+      }
+    }
+  },
   "base_commit": "6877c57213619bf15831689bba76d9ed12354c4c",
   "candidate_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
   "ci": {
-    "commit": null,
-    "jobs": {
-      "Browser interaction and release integrity": "NOT_RUN",
-      "Development governance": "NOT_RUN",
-      "Exact resource integration": "NOT_RUN",
-      "Frozen reference integrity": "NOT_RUN",
-      "Static and unit": "NOT_RUN"
+    "commit": "429fecc22dff1ddea0d6a060f1909dcd65d1de73",
+    "elapsed_bounds": {
+      "elapsed_s": 96.0,
+      "first_job_started_at": "2026-11-30T17:33:01Z",
+      "last_job_completed_at": "2026-11-30T17:34:37Z"
     },
-    "runs": []
+    "jobs": {
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success"
+    },
+    "runner_seconds": 152.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46474540416",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46474540375"
+    ],
+    "scope": "Observed GitHub PR check results for the cited exact code revision."
   },
   "completion": {
     "all_fixed_keys": {
@@ -20,11 +227,14 @@
     },
     "decision_list": {
       "achieved": {
-        "fully_replayed_alternative_keys": 3,
+        "attempted": 218,
+        "conclusive_no_additional": 98,
         "groups": 9,
-        "verified_unlocks": 0
+        "requirements_unresolved": 120,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
       },
-      "reason": "九組均有現行核對、原件與三種方案，只有 Kennedy 兩格和 Dubbo 一格完成替代方案的剩餘阻擋核驗。",
+      "reason": "所有 218 個選項與逐格組合都有原件或必要前提檢查。98 個可定案為零，120 個仍缺必要前提，總解鎖量未推估。",
       "status": "BLOCKED"
     },
     "formal_outputs": {
@@ -33,9 +243,9 @@
       "status": "PASS"
     },
     "github_ci": {
-      "achieved": null,
-      "reason": "本機產生收據時尚無對應 GitHub 執行結果。",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "初版診斷提交 429fecc 的三個適用 GitHub job 均執行並通過。補充收據提交的結果以 PR 紀錄為準。",
+      "status": "PASS"
     },
     "originals_and_replay": {
       "achieved": true,
@@ -68,7 +278,7 @@
     "duplicate_function_groups": 4,
     "max_ast_branch_score": 49,
     "private_references": 0,
-    "receipt_mb": 0.282063,
+    "receipt_mb": 0.938319,
     "src_python_loc": 0,
     "tests_python_loc": 0,
     "tools_python_loc": 300
@@ -124,9 +334,9 @@
   },
   "outputs_sha256": {
     "v2_replay.py": "92b3b90e7afd17805753db08a74cd54a804f6b2a4d40d513839c7ab0333ad0b3",
-    "v2_replay_decision_list_r84_v1.json": "766d88d864e1e196f8266f5f9ee109a15b751cf22f84d05fcbf81775ffd79d78",
+    "v2_replay_decision_list_r84_v1.json": "d9b77a95faf3a784d4c54fe086dfe449018dd185ba1ce3ce12c672d74dd367cc",
     "v2_replay_r84_v1.csv.gz": "ea002efe179662784e432c3c157d4c2778c646f5135ff6bbd4f29ef31a576534",
-    "v2_replay_r84_v1.md": "d74ae5370bb90981f56e955b4ecf40b0c45a5764262c9a5522c2972a918a9d40"
+    "v2_replay_r84_v1.md": "a001591491be20beb8e51e24c08eb8ab71e2aff931cc13800653ec065c7ab748"
   },
   "phase_timing": {
     "comparison": 2.1055006140013575,
