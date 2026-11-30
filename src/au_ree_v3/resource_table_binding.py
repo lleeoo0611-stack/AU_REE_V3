@@ -500,6 +500,29 @@ def _native_column_role(label, unit, numbered_notes):
     return None, None
 
 
+def _resolved_header_column(rail, tiers, notes, numbered_notes, *, single_classified_mass, in_situ):
+    label = " ".join(span.text for span in tiers)
+    declared = _native_column_unit(rail, tiers) or _footnote_unit(tiers, notes, label)
+    if not declared:
+        return None
+    unit, unit_span = declared
+    role, grade_note = _native_column_role(label, unit, numbered_notes)
+    if role is None and single_classified_mass and _BULK_PLACEHOLDER.fullmatch(normalize_table_label(label)):
+        role = "ore_mt", None
+    if role is None and in_situ and unit in _MASS and _MATERIAL_MASS.fullmatch(normalize_table_label(label)):
+        role = "ore_mt", None
+    if role is None:
+        return None
+    # Keep the leaf rail as the geometry anchor; the semantic cue and unit
+    # may be printed on different header lines.
+    semantic = next((span for span in tiers if _lexical_role(span.text)
+                     or (grade_note and _NUMBERED_TREO.search(span.text))), rail)
+    anchors = tiers if unit_span in tiers else (*tiers, unit_span)
+    if grade_note is not None:
+        anchors = (*anchors, grade_note)
+    return Column(role[0], unit, semantic, unit_span, role[1], header_tiers=anchors)
+
+
 def _layered_columns(lines, page, header_indices, *, notes=None, numbered_notes=None):
     rows = tuple(_header_cells(lines[index - 1], page, index) for index in header_indices)
     rows = tuple(row for row in rows if row)
@@ -522,20 +545,13 @@ def _layered_columns(lines, page, header_indices, *, notes=None, numbered_notes=
     classified = any(_CLASSIFICATION.fullmatch(normalize_table_label(" ".join(span.text for span in sorted(group, key=lambda s: s.line))))
                      for group in stacks.values())
     in_situ = any(_IN_SITU.search(span.text) for span in rails)
+    single_classified_mass = classified and possible_mass_lanes == 1
     columns = []
     for rail, entries in stacks.items():
         tiers = tuple(sorted(entries, key=lambda span: (span.line, span.start_column)))
-        label = " ".join(span.text for span in tiers)
-        declared = _native_column_unit(rail, tiers) or _footnote_unit(tiers, notes, label)
-        if not declared:
-            continue
-        unit, unit_span = declared
-        role, grade_note = _native_column_role(label, unit, numbered_notes)
-        if role is None and classified and possible_mass_lanes == 1 and _BULK_PLACEHOLDER.fullmatch(normalize_table_label(label)):
-            role = "ore_mt", None
-        if role is None and in_situ and unit in _MASS and _MATERIAL_MASS.fullmatch(normalize_table_label(label)):
-            role = "ore_mt", None
-        if not role:
+        column = _resolved_header_column(rail, tiers, notes, numbered_notes,
+                                         single_classified_mass=single_classified_mass, in_situ=in_situ)
+        if column is None:
             continue
         parent = _nearest_group(rail, parents) if parents else None
         if parents and (parent is None or not _VINTAGE_LABEL.search(parent.text)):
@@ -543,14 +559,7 @@ def _layered_columns(lines, page, header_indices, *, notes=None, numbered_notes=
         if any(_INCOMPATIBLE_PARENT.search(note.text) and column_spans_overlap(note, rail)
                for row in rows for note in row):
             continue
-        semantic = next((span for span in tiers if _lexical_role(span.text)
-                         or (grade_note and _NUMBERED_TREO.search(span.text))), rail)
-        # The leaf rail remains the geometry anchor. Preserve words separately
-        # when the analyte or unit is printed on a different line.
-        anchors = tiers if unit_span in tiers else (*tiers, unit_span)
-        if grade_note is not None:
-            anchors = (*anchors, grade_note)
-        columns.append((rail, Column(role[0], unit, semantic, unit_span, role[1], parent, anchors)))
+        columns.append((rail, replace(column, parent_header=parent)))
     multiplicity = {}
     for _, column in columns:
         key = column.variable, column.parent_header
