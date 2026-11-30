@@ -37,3 +37,13 @@
 | 11 | 探勘階段 | 改變 R73 決定 5：移植 V2 的探勘階段代碼，不另創新代碼。來源是 V2 commit `8b45191` 的 `src/au_ree_v2/stage_rules.py`：`A1`＝EXPLORATION_WITHOUT_SELECTED_MRE、`A2`＝EXPLORATION_WITH_SELECTED_MRE，類別都是「探勘」。A1／A2 的分界沿用 V3 現行的選定資源（有選定 MRE 就是 A2）。V3 的證據門檻不放寬：要有日期、有 Project Scope 的探勘活動證據（鑽探、化驗、地化調查）。只有探勘、沒有日期的，仍然受阻。A1／A2 不進 D1，也不進 MCDA。B1 以上的代碼和 V3 現行里程碑規則不動。 |
 | 12 | Ce₂O₃ 印刷物種 | 以鈰質量守恆換算 Ce₂O₃→CeO₂（係數 2·M(CeO₂)/M(Ce₂O₃) ≈ 1.0487，由 config 的原子量表計算並標出處，不寫死）。品位與含量乘係數，礦量不變。TREO 只替換鈰分項（TREO − Ce₂O₃ ＋ CeO₂）；缺 Ce 分項、或原件沒寫 TREO 用哪種鈰氧化物加總的，維持受阻，不猜。cutoff 不換算，保留原報值，加旗標。換算後保留原印刷精度區間（區間跟著乘係數）。標 `SPECIES_CONVERTED_CE2O3_TO_CEO2`，原值與係數一起保留。本輪只做 Ce；Pr₆O₁₁、Tb₄O₇ 不動。V2 時期 Splinter 換算（2026-11-11 研究者核准）是先例。 |
 | 13 | F5 | 本輪不排 F5。等研究者提供已核准的外部儲存設定與身分，或另定第二故障域的定義，再另開一輪。 |
+
+| 決定 | 生效設定與驗證 |
+| --- | --- |
+| 8、9 | [資源綁定 v8](../../config/research_profiles/resource_bindings_v8.json)、[政策與旗標](../../src/au_ree_v3/resource_policy.py)、[93 案原件驗證](../research/census_resource_method_scope_r76_v1.json) |
+| 10 | [發行人綁定 v3](../../config/research_profiles/issuer_current_bindings_v3.json)、[223 鍵驗證](../research/census_issuer_current_verification_v3.json) |
+| 11 | [階段綁定 v7](../../config/research_profiles/development_milestone_bindings_v7.json)、[原件與 V2 等價驗證](../research/census_exploration_stage_receipt_v1.json) |
+| 12 | [鈰原子量與化學式](../../src/au_ree_v3/cerium_atomic_weights_v1.json)、[物種及印刷精度驗證](../research/census_cerium_evidence_receipt_v1.json) |
+| 13 | [本輪驗收與候選狀態](../research/census_method_decisions_r76_production_receipt_v1.json) |
+
+上述決定在 [研究設定 v6](../../config/research_profiles/au_ree_census_evidence_fill_v6.json) 及 [MCDA 政策 v3](../../src/au_ree_v3/fresh_decision_policy_v3.json) 生效。原版本照其各自的封存程式與政策重播。

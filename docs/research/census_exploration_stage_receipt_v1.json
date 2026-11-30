@@ -1,0 +1,1728 @@
+{
+  "baseline_fixed_cohort_receipt_sha256": "27e26136083fe55851287732be740420bacb929db00482a97d0410815ebc408b",
+  "baseline_milestone_receipt_sha256": "b1a748ec877528585d8a073376a3f8cdbf0811f4176e54835c97ad288b1e78e9",
+  "baseline_release_id": "a1593053647847e9f208f4c475489e97ba402a16575dfc45cb229973ba1fc793",
+  "cutoff": "2026-11-28",
+  "decision": 11,
+  "disposition": {
+    "BLOCKED": 7,
+    "RETAINED_MILESTONE": 1,
+    "VALIDATED": 18
+  },
+  "fixed_source_manifest_sha256": "de58a68f7e9dad8e0de60c5fa03deb2b0dd086b4a402fdf2391a43387a0683d9",
+  "milestone_bindings_sha256": "c56c5a1331c6af80ab67dbee7ffea60f413e9873e6dff577ba12a06ff7ff0779",
+  "rows": [
+    {
+      "case_id": "d11-exploration-02d486d425ca0792bdc5",
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "event_date": "2022-04",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "8bdbf62c13f69db15e5ba2bb08435d2b95dffe5ccf9fc1339e5c4ccf29c50d47",
+          "locator": "PDF page 17, native whitespace-folded characters 1511-1671",
+          "quote": "in April 2022, the Company reported significant intercepts of Rare Earth Elements (REE) hosted in clays following a program of greenfield regional RAB drilling.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "cb307731d3e94a3f56d505335d6da347b61c994ebfe58df598e10b8e77e42b2e",
+          "locator": "PDF page 17, native whitespace-folded characters 1321-1370",
+          "quote": "The Comet Project is a significant ground holding",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-02d486d425ca0792bdc5",
+      "project_name": "Comet REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 7, native whitespace-folded characters 904-928",
+            "page": 7,
+            "quote_excerpt": "Exploration at the Comet",
+            "quote_sha256": "bba581ec817f084108c6e7708daba12c52ae489c3b3b3e7eabb81b89e50d2f6d",
+            "span_characters": 24
+          },
+          {
+            "locator": "PDF page 7, native whitespace-folded characters 951-992",
+            "page": 7,
+            "quote_excerpt": "significant concentrations of Rare Earths",
+            "quote_sha256": "cd5d6a8aa350854bf11a9e265930490c495c8e2e84265e5911074701dfe24571",
+            "span_characters": 41
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "227142e4ab8b72be75acd8b41a89e30cfb70af6eaf8701175739ff7c54f4fc23",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "5c6e9bb037d7c8004ba2fac0137d46701f0a819db3a287c717f72f07cba79f94",
+        "receipt_sha256": "179a045f7fdfee1a5d2631757083d0d20b29a6e7b92351a169627e57b3d2421d",
+        "sha256": "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+        "url": "https://announcements.asx.com.au/asxpdf/20240930/pdf/068k8vfssxqkl8.pdf"
+      },
+      "r75_reason": "EXPLORATION_DRILLING_ONLY",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "179a045f7fdfee1a5d2631757083d0d20b29a6e7b92351a169627e57b3d2421d",
+          "pdf_pages": 56,
+          "sha256": "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20240930/pdf/068k8vfssxqkl8.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "d7cbac05738ee6d9a82eac6e27f04550f68a925bc0babfe83b54571b48615a92",
+          "pdf_pages": 16,
+          "sha256": "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa",
+          "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155851-2A1707210",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "179a045f7fdfee1a5d2631757083d0d20b29a6e7b92351a169627e57b3d2421d",
+      "source_sha256": "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+      "temporal_decision_id": "f5c59256021088fd790c8306a7cde967d3cd6b58bafaf5d8f536793fefa1c2d4"
+    },
+    {
+      "case_id": "d11-exploration-0832169526bb5ec07626",
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "event_date": "2022-06",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "80afa89865340d631dbdb2cceed1b9a7158c3d4ebb4c5caec7828df9a5b0863c",
+          "locator": "PDF page 2, native whitespace-folded characters 1384-1523",
+          "quote": "In June 2022, the Company submitted the kaolin rich intervals of selected drill holes from Archer’s 2019 drilling program for REE analysis.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "36ab02fc1e03219f4a196efe5f426daab9eebdc8cd7735187dac48bc082e30d4",
+          "locator": "PDF page 2, native whitespace-folded characters 1212-1279",
+          "quote": "The Franklyn Kaolin-Halloysite Prospect fits this exploration model",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-0832169526bb5ec07626",
+      "project_name": "Franklyn Kaolin–REE Project — Nackara Arc",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 2, native whitespace-folded characters 43-64",
+            "page": 2,
+            "quote_excerpt": "The Franklyn Prospect",
+            "quote_sha256": "b0c8367d887c12b423ba31d0ce63a5ec4a09c68c764a9e724c7611a9540a32ab",
+            "span_characters": 21
+          },
+          {
+            "locator": "PDF page 2, native whitespace-folded characters 1484-1522",
+            "page": 2,
+            "quote_excerpt": "2019 drilling program for REE analysis",
+            "quote_sha256": "a652ca22b763f7aa2abc5961895038c6846fd259e2a49db6ae3da753ee87b7f1",
+            "span_characters": 38
+          },
+          {
+            "locator": "PDF page 2, native whitespace-folded characters 1571-1584",
+            "page": 2,
+            "quote_excerpt": "significantly",
+            "quote_sha256": "d93a9a958f6512adbe08f60b84802dcbefd4c6c74bb6f6f0279a77eec87f8bae",
+            "span_characters": 13
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "3d7bd08cd86d3c99da0d6383c9c93e50bfbf73fbfba15945bcc448d57feecb98",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "0c469174ec76dcf5da2ca3adb7203899aba92fd211bb100311fa1aa23fbe39d6",
+        "receipt_sha256": "8f349a5205b2c3d9a787665921f930100f85f1206d9d6fc77a37dc66a68604bf",
+        "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+        "url": "https://announcements.asx.com.au/asxpdf/20220729/pdf/45c9m44hzcdy91.pdf"
+      },
+      "r75_reason": "OTHER_COMMODITY_OR_PROJECT_STUDY_NOT_TRANSFERABLE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "ed8a30b1838ebc18442553a8755e84aa37928eb9c6499ae18dfd3e3d57199eea",
+          "pdf_pages": 33,
+          "sha256": "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+          "source_url": "https://www.itechminerals.com.au/wp-content/uploads/2022/07/20211027-iTECH-MINERALS-2021-ANNUAL-REPORT.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "8f349a5205b2c3d9a787665921f930100f85f1206d9d6fc77a37dc66a68604bf",
+          "pdf_pages": 14,
+          "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20220729/pdf/45c9m44hzcdy91.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "35b9173fb7ec84d1b8bb039c6dc4a4321632fcc2234e2fc0c55ce650ba2a90cc",
+          "pdf_pages": 14,
+          "sha256": "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0",
+          "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154959-2A1706851",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "8f349a5205b2c3d9a787665921f930100f85f1206d9d6fc77a37dc66a68604bf",
+      "source_sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+      "temporal_decision_id": "6be34b454b74d28c90836e9bbad812eacb00906cc3357352c37030ccb2665878"
+    },
+    {
+      "case_id": "d11-exploration-1103c5aa8bb63077ac61",
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "event_date": "2023-01-24",
+      "event_date_role": "REFERENCED_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "5fedfcc62e999bc1bb9a17b0c6b988cdf28ef6a082d4ad0a590cc49f0d846b25",
+          "locator": "PDF page 7, native whitespace-folded characters 354-498",
+          "quote": "As announced to the ASX on 24 January 2023, multiple REE targets have been generated over the Hines Hill project by roadside sampling (Figure 6)",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "5a56800be3e3068ad13da38dfb8e06c4b5f320525a74ecca97e470c75afdb985",
+          "locator": "PDF page 7, native whitespace-folded characters 439-487",
+          "quote": "over the Hines Hill project by roadside sampling",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "project_name": "Hines Hill REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 7, native whitespace-folded characters 70-184",
+            "page": 7,
+            "quote_excerpt": "Figure 4: Hines Hill area showing focus area of follow up Phase 2 drilling with 88 drill holes to ~20 metre depth.",
+            "quote_sha256": "f011a1df8b1c5f785be017b296a55cd84ec545c684a1fe4c1574bd2ce3b4b7fb",
+            "span_characters": 114
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "71a96c2e9312d7126b31184cd0531ee98e8ff3e49611a6c6c46389964a9952d9",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "b449ac88bbc3493a81d4bdaa28109ad2090bf47686869090739696ff517f8e32",
+        "receipt_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+        "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+        "url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf"
+      },
+      "r75_reason": "EXPLORATION_ASSAY_OR_DRILLING_ONLY",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+          "pdf_pages": 66,
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+      "source_sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+      "temporal_decision_id": "6e1f91b2e9b148fdbeb06028947a096ee059b9f7321bd13278e695e8f8fca479"
+    },
+    {
+      "case_id": "d11-exploration-14f7cb8ca1fcd58f536c",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2024-07",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "84ea172add8e1e072f16471588cf02bdd7200545ef6801252c560f9596302399",
+          "locator": "PDF page 6, native whitespace-folded characters 1962-2069",
+          "quote": "This follow-up field program in June and July 2024 included eight holes for 576 meters of aircore drilling.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "454369211d7345374bcd6281c85ec684059bf6bbceedc9816b9e44003b813ae9",
+          "locator": "PDF page 6, native whitespace-folded characters 1357-1403",
+          "quote": "Central Gawler Craton Project (refer Figure 1)",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "f73f772a9919318969fd973b607145bf0a3a3a0600b01f769524c76015879ba7",
+          "locator": "PDF page 6, native whitespace-folded characters 1357-2069",
+          "quote": "Central Gawler Craton Project (refer Figure 1), with the Company designing a multi-phase exploration programme to systematically test the potential of the target areas. Activities during the half-year An infill AC drilling was designed to evaluate the distribution of the TREO and MREO enrichment zones at Minos and identify the extent of the high-grade mineralisation contained within each zone. The lateral extent of the REE mineralisation has been significantly increased by the Company’s previous drilling programs but remains to be fully tested, with mineralisation remaining open in all directions. This follow-up field program in June and July 2024 included eight holes for 576 meters of aircore drilling.",
+          "role": "DEVELOPMENT_SCOPE_SECTION"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-14f7cb8ca1fcd58f536c",
+      "project_name": "Central Gawler REE Exploration Project — Indiana",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 6, native whitespace-folded characters 514-1048",
+            "page": 6,
+            "quote_excerpt": "High quality mapping will help the Company develop a robust geological model at Minos. The mapping will also be used alongside calcrete sampling results to target new deposits. Rare Earth Exploration The Company has confirmed the presence of high-grade rare earth element (REE1) mineralisation at the",
+            "quote_sha256": "f2af6312d4323b10a59c967360b2e1107b86f5abe547cbc75b5e91baad913b60",
+            "span_characters": 534
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "5e27c215804ded5350429c837f35cc33e6f6d4aa905f75f3243e8b89b8644c4e",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "4312c48570b8c060c0ae4b265edef161b5c92b26c044e793c5738af81b1f9522",
+        "receipt_sha256": "08c74bef2b415d072ec0f3a1c3c1be616885092e3c30f8d7b5a81a946c41c458",
+        "sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+        "url": "https://announcements.asx.com.au/asxpdf/20250314/pdf/06gn8yfc0vl2jk.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "094d3a5ab80a4b55e1b3df00cafb3407dfeb0b8d1340afb49b7fddc3d01c4538",
+          "pdf_pages": 12,
+          "sha256": "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1",
+          "source_url": "https://www.asx.com.au/asxpdf/20220614/pdf/459whszj3hf2sp.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "08c74bef2b415d072ec0f3a1c3c1be616885092e3c30f8d7b5a81a946c41c458",
+          "pdf_pages": 24,
+          "sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20250314/pdf/06gn8yfc0vl2jk.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "08c74bef2b415d072ec0f3a1c3c1be616885092e3c30f8d7b5a81a946c41c458",
+      "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+      "temporal_decision_id": "4b22edf904d6e84529afec0bce6722ebf8b53b773ebea7adbe85a45cf692c626"
+    },
+    {
+      "case_id": "d11-exploration-176852ef1348ac10d154",
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "event_date": "2023-08-08",
+      "event_date_role": "REFERENCED_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "fcefbac56099b6a341b0e0944d665e0af6473c5925aaff9b2d7d063598a31c4f",
+          "locator": "PDF page 10, native whitespace-folded characters 595-755",
+          "quote": "The Nowie Exploration Results referred to herein are extracted from the ASX release: “Drilling Results Indicate New High-Grade Ore Body at Nowie” 8 August 2023.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "d2b34879b00cee2a5a227729adcc6107bc6385c9285073a95098ee5f04d21c25",
+          "locator": "PDF page 10, native whitespace-folded characters 595-624",
+          "quote": "The Nowie Exploration Results",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-176852ef1348ac10d154",
+      "project_name": "Nowie Rare Earths and Mineral Sands Project — VHM",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 0-22",
+            "page": 4,
+            "quote_excerpt": "Exploration Activities",
+            "quote_sha256": "3aeac27ee82c055aff8bf202c97e7db22bbbcf867b0bb291fa774f609f51564c",
+            "span_characters": 22
+          },
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 23-57",
+            "page": 4,
+            "quote_excerpt": "Inferred Mineral Resource at Nowie",
+            "quote_sha256": "0af1eb6b0f93a108d1c60f0a927509920d696c29a32a4129689befecc94ea466",
+            "span_characters": 34
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "2cf32fdc03ef10d942c676c086bc23aa145d44eda01265718942fdd39538fd0d",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "aa20add8cab229c23a1a092f87513153147a9378f9c22913b271f5e65b1c974e",
+        "receipt_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+        "sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+        "url": "https://announcements.asx.com.au/asxpdf/20240124/pdf/05zp8vjn8q8p9f.pdf"
+      },
+      "r75_reason": "SCOPED_NOWIE_RESOURCE_AND_SEPARATE_GOSCHEN_DFS",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+          "pdf_pages": 40,
+          "sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20240124/pdf/05zp8vjn8q8p9f.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "549296b9e223df6fbd4503355b6e9883bc3f5788555d884a4de791b0c18ece11",
+          "pdf_pages": 112,
+          "sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260909/pdf/073x504zmc19t4.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+      "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+      "temporal_decision_id": "c180ac89aec2bf6eb577d2f2a22088d86c3fec35567720305279d226e964863e"
+    },
+    {
+      "case_id": "d11-exploration-1c907e00c797bf8b3ce1",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2023-03-24",
+      "event_date_role": "REFERENCED_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "36b59f91fc80653f72fbd1d880a5860f2c93d96f3762330030d502f24bbbe594",
+          "locator": "PDF page 3, native whitespace-folded characters 16-150",
+          "quote": "OD6 reported drill assay results for the Maiden drilling program at Grass Patch (refer ASX REEs Identified at release, 24 March 2023).",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "8f66d73b9724e2bac4f20099939520699134a12eb282e9c336b7fda6f3783876",
+          "locator": "PDF page 3, native whitespace-folded characters 57-95",
+          "quote": "Maiden drilling program at Grass Patch",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "project_name": "Grass Patch REE Project — OD6 tenements",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 398-421",
+            "page": 1,
+            "quote_excerpt": "regional reconnaissance",
+            "quote_sha256": "f34e719d3b133559abd4f76e812865c991fa10ca3ed4e7a09c034fb7429c5bef",
+            "span_characters": 23
+          },
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 439-453",
+            "page": 1,
+            "quote_excerpt": "at Grass Patch",
+            "quote_sha256": "7402c23cef035c76a4e0955e1bcd92f4f86d998d25f470a3cc042048863edb25",
+            "span_characters": 14
+          },
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 383-397",
+            "page": 1,
+            "quote_excerpt": "Maiden Aircore",
+            "quote_sha256": "f583f4af216f92a4e1a56a633552928b9bc4f0f4487056ac3f8623f22b1e3c68",
+            "span_characters": 14
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "32eb1ba9970e4d995a9065f218e415d5f071624ec4d6364cb6861e00c335e9f8",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "8ab668ae1e4aa24f3c68651e4788ea4426f9d25d5e9fa9e741e297b02dd71e92",
+        "receipt_sha256": "cd95b475b90c316d2388ecfca6896103b9fd3dcdd25237a1d4953b60d28d7f25",
+        "sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb",
+        "url": "https://announcements.asx.com.au/asxpdf/20230427/pdf/45p123qfz1mgyn.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_DISCLOSED_CURRENT_INDEX_UNAVAILABLE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "cd95b475b90c316d2388ecfca6896103b9fd3dcdd25237a1d4953b60d28d7f25",
+          "pdf_pages": 18,
+          "sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230427/pdf/45p123qfz1mgyn.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "cd95b475b90c316d2388ecfca6896103b9fd3dcdd25237a1d4953b60d28d7f25",
+      "source_sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb",
+      "temporal_decision_id": "14df16a509bad005ac286d9568542ff89bbbc1c5f5d68b01354fc1e0b9e562cd"
+    },
+    {
+      "case_id": "d11-exploration-2ab3e8eb7b5784e64f9b",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2023-08",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "06728f1dc180c57e203f3c75c3856cae64da54c38c90bcd91f67209f6f5b50fb",
+          "locator": "PDF page 2, native whitespace-folded characters 459-538",
+          "quote": "HRE undertook an extensive 400 m x 200 m soil survey at Duke during August 2023",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "c964ec870489cff83c714bd017f7c02865315879209c5dddabdf9ee4ba5346ee",
+          "locator": "PDF page 2, native whitespace-folded characters 500-538",
+          "quote": "soil survey at Duke during August 2023",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "project_name": "Duke Rare Earth Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 12, native whitespace-folded characters 1106-1139",
+            "page": 12,
+            "quote_excerpt": "Continuing exploration activities",
+            "quote_sha256": "5a72614a560d9e6477289446971b919212d18ce373d0d1e3d09992457e7407e6",
+            "span_characters": 33
+          },
+          {
+            "locator": "PDF page 12, native whitespace-folded characters 1278-1308",
+            "page": 12,
+            "quote_excerpt": "Duke in the Northern Territory",
+            "quote_sha256": "a71e9be568ee443ac7f470f6ff4b51155b1c950ee5fae90750ffb2180ce94f3d",
+            "span_characters": 30
+          },
+          {
+            "locator": "PDF page 12, native whitespace-folded characters 1213-1223",
+            "page": 12,
+            "quote_excerpt": "rare earth",
+            "quote_sha256": "bafab479ad40b28e2474246849d4b4669c34684f433b510378ace57aa2394122",
+            "span_characters": 10
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "b6b492cf13ed07f0bdbba407c697b670a7e905ffce03b3d46bd5e483c53be0a3",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "8cfe47a493c48a40faa981bf1db7aa4a16beebf126989cb3ce229b407ca6abe6",
+        "receipt_sha256": "b7d678b0f4006f9f895f03d70fffcd7de02b8d8b5caa131403f66a8708916d48",
+        "sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+        "url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06py49c2g3fm9t.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "b7d678b0f4006f9f895f03d70fffcd7de02b8d8b5caa131403f66a8708916d48",
+          "pdf_pages": 47,
+          "sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06py49c2g3fm9t.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "68d03e2f3184985699db284c34282ffcfc0accb11ce55c2c8d7cf089a52ec437",
+          "pdf_pages": 15,
+          "sha256": "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20231113/pdf/05x7tyw3tbq7b3.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "68d03e2f3184985699db284c34282ffcfc0accb11ce55c2c8d7cf089a52ec437",
+      "source_sha256": "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+      "temporal_decision_id": "f61c355733156d7b33d81b3f77455bbdbfa85bbe72f5ee7327cd36314feced23"
+    },
+    {
+      "case_id": "d11-exploration-557f0c9ad81bf84bbb6d",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2023-03-14",
+      "event_date_role": "REFERENCED_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "c15ff25c48c6c7cdb42d9d33210299d6095a91a56efcb73c6f206e4c07453243",
+          "locator": "PDF page 10, native whitespace-folded characters 1572-2008",
+          "quote": "AC drilling was principally completed across the Pt Kidman prospect area in the current program to evaluate anomalous rare earth element geochemical anomalies. A total of 174 vertical holes for 5,499 metres were completed to test both newly defined REE geochemical soil anomalies in the north and east of the prospect area and extend the mineralised zones intersected by previous drilling (see MTM ASX announcement dated 14 March 2023).",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "6277d0b9a37114fce3854994dfc47546835dd5efa7e9f2b7288e2512e3e4ffde",
+          "locator": "PDF page 10, native whitespace-folded characters 1617-1659",
+          "quote": "the Pt Kidman prospect area in the current",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "project_name": "East Laverton REE Exploration Project — Pt Kidman area",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 2, native whitespace-folded characters 589-901",
+            "page": 2,
+            "quote_excerpt": "An active work program was also undertaken at the East Laverton project in Western Australia, where an extensive aircore drilling program was completed to evaluate clay-hosted REE mineralisation at the Pt Kidman prospect; and to provide a first-pass test of nickel and gold targets at the Seahorse pr",
+            "quote_sha256": "f0f5c16bf329a1dd9c963d320dcb871459e35ad2d0978eebe2d312968bbd7d9d",
+            "span_characters": 312
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "155f7895ca073195d728c4f2fbb86315c7e9a3d01bca01169dbfeb1884f4903f",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "9d618da8e57c502c2af1a442d592e22ff3fdccd56425d70bc8d2d400a148894e",
+        "receipt_sha256": "a2faad78d23d107b598c09f682ceb9a4d6775a8a1d621c3cc3ee2c3d65716bd4",
+        "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+        "url": "https://announcements.asx.com.au/asxpdf/20230428/pdf/45p5s75djkxgp7.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "a2faad78d23d107b598c09f682ceb9a4d6775a8a1d621c3cc3ee2c3d65716bd4",
+          "pdf_pages": 24,
+          "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230428/pdf/45p5s75djkxgp7.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "a2faad78d23d107b598c09f682ceb9a4d6775a8a1d621c3cc3ee2c3d65716bd4",
+      "source_sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+      "temporal_decision_id": "501b3d339adafd07a5406f7038b5218a070fe1b4498f7013abf8e4b72cbbdc0b"
+    },
+    {
+      "case_id": "d11-exploration-630885ed0d74d8641d6c",
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "event_date": "2023",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "9d8dc423cd2d2eb1ece142e6bf48c60ec4d50a62735eb58bc93b7038a2b94dce",
+          "locator": "PDF page 31, native whitespace-folded characters 339-482",
+          "quote": "During 2023 two separate campaigns of air-core drilling were completed at the Bencubbin REE discovery which continued to define mineralisation;",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "117a139bbda2101134093726e0312d2942ae756baa5bc560a55669000d87432c",
+          "locator": "PDF page 31, native whitespace-folded characters 410-456",
+          "quote": "at the Bencubbin REE discovery which continued",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-630885ed0d74d8641d6c",
+      "project_name": "Bencubbin REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 31, native whitespace-folded characters 339-668",
+            "page": 31,
+            "quote_excerpt": "During 2023 two separate campaigns of air-core drilling were completed at the Bencubbin REE discovery which continued to define mineralisation; this is now identified over 22km. Drilling campaigns in 2023 followed up on an initial 34-hole air core program drilled in December 2022 which led to the di",
+            "quote_sha256": "c8d2b9548fc791e5cc7603851e2a2006eb728f65f056b948caff8a4d9cecebdc",
+            "span_characters": 329
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "4e6fcce694dc97a5724f712600c54f5100609a73a8729244b7e231044c31d867",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "f2b6f4dc95f5ffeff8de4634912c3f20246db9eae17bf5a316ce7ae0dc4122a1",
+        "receipt_sha256": "634a533d30ee0c0af4f81cb1d1fb3d6ef866a47e1af67e7187230ea08ba8c55e",
+        "sha256": "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8",
+        "url": "https://announcements.asx.com.au/asxpdf/20240328/pdf/061zwpgyygh38r.pdf"
+      },
+      "r75_reason": "OTHER_PROJECT_RESOURCE_OR_CONSTRUCTION_AND_INDEX_UNAVAILABLE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "634a533d30ee0c0af4f81cb1d1fb3d6ef866a47e1af67e7187230ea08ba8c55e",
+          "pdf_pages": 135,
+          "sha256": "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20240328/pdf/061zwpgyygh38r.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "634a533d30ee0c0af4f81cb1d1fb3d6ef866a47e1af67e7187230ea08ba8c55e",
+      "source_sha256": "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8",
+      "temporal_decision_id": "ccaf36413d4caaf3255438873d8178ab817973c197501b92fe2557421da2f990"
+    },
+    {
+      "case_id": "d11-exploration-6f0ecda27d291720036d",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2026-01",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "7428fba988d508efad886c9fd38c7524b0a89e02a99aeb7a473f676d317d5047",
+          "locator": "PDF page 1, native whitespace-folded characters 737-930",
+          "quote": "Rock chip sampling was conducted during December 2025 and January 2026 and has returned strongly anomalous heavy rare earth element assays over a broad area within the Nutgrove breccia complex.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "029306f495a2f64693983f521101d31ed670db283f361fa4cfc0a1a81a2834f8",
+          "locator": "PDF page 1, native whitespace-folded characters 901-930",
+          "quote": "the Nutgrove breccia complex.",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-6f0ecda27d291720036d",
+      "project_name": "Nutgrove REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 3, native whitespace-folded characters 132-154",
+            "page": 3,
+            "quote_excerpt": "Nutgrove REE discovery",
+            "quote_sha256": "47c8e4d23d83a3aa391a32d75d46fdf64a89c9fc2087cbc0fda9b993cde26524",
+            "span_characters": 22
+          },
+          {
+            "locator": "PDF page 3, native whitespace-folded characters 234-267",
+            "page": 3,
+            "quote_excerpt": "Rock chip sampling has identified",
+            "quote_sha256": "c069799e29dcba1ee1ff47011fa663fe82cb0deb4c9b112388363dba2b6dfe91",
+            "span_characters": 33
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "2aa6c2d60d131f6afcfe7cc2e1722610658c9d0adaca67ab626994966f943cb6",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "ed12378118d725ad876194e10f1eb10466ed0f5db9734307a00df78284f47389",
+        "receipt_sha256": "3a72537e7dbd5c5ce65d1b9218c82c91880f55c436313b9cd35b0002503e3da5",
+        "sha256": "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126",
+        "url": "https://investorpa.com/announcement-pdf/20251030/212822.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "3a72537e7dbd5c5ce65d1b9218c82c91880f55c436313b9cd35b0002503e3da5",
+          "pdf_pages": 10,
+          "sha256": "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126",
+          "source_url": "https://investorpa.com/announcement-pdf/20251030/212822.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "53f3032abdf55fb8c507cadf01bd2dc8ab6ea990e3bf2328480dc94468a4486f",
+          "pdf_pages": 11,
+          "sha256": "b015e3fa347138082ed14171e4921d32dde1377e6fe62317a0b0f8420131ef21",
+          "source_url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7412204.pdf?v=63941896543",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "53f3032abdf55fb8c507cadf01bd2dc8ab6ea990e3bf2328480dc94468a4486f",
+      "source_sha256": "b015e3fa347138082ed14171e4921d32dde1377e6fe62317a0b0f8420131ef21",
+      "temporal_decision_id": "d92f19eebc6622dca0cc1d2519a374cc6ea381bb8f309b5136adfd6c4d0ad913"
+    },
+    {
+      "case_id": "d11-exploration-70cc41e3a7106f983f73",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2008",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "6599af2537535dfbe67aa754e79e5a10c7768f79ddae4b2ce624a06d652b4666",
+          "locator": "PDF page 6, native whitespace-folded characters 302-473",
+          "quote": "Shallow aircore drilling by Magnetic Resources NL in 2008 intersected a highly magnetic granitoid, with four metre composite samples returning highly anomalous REE results",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "328627a2054efc486df4c1ba78f62f8b85b28ffd342e88eef685eee77ad86ac5",
+          "locator": "PDF page 6, native whitespace-folded characters 93-127",
+          "quote": "Historical exploration at Lake Tay",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "370b3a2585e64d350417a16d9f71f9df8fd2bcef9f208e9b418ef3f99350ef58",
+          "locator": "PDF page 6, native whitespace-folded characters 93-473",
+          "quote": "Historical exploration at Lake Tay Whilst numerous old cleared grid exploration tracks exist in the project area, the only reported exploration within the area has been by Magnetic Resources NL and Uranex NL. Shallow aircore drilling by Magnetic Resources NL in 2008 intersected a highly magnetic granitoid, with four metre composite samples returning highly anomalous REE results",
+          "role": "DEVELOPMENT_SCOPE_SECTION"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "project_name": "Lake Tay REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 5, native whitespace-folded characters 396-431",
+            "page": 5,
+            "quote_excerpt": "Acquisition of Lake Tay REE Project",
+            "quote_sha256": "d01cc5e97bd900a98354db5eaf988d036d4477717b61b5a64e474f34c04d72f3",
+            "span_characters": 35
+          },
+          {
+            "locator": "PDF page 5, native whitespace-folded characters 919-945",
+            "page": 5,
+            "quote_excerpt": "reconnaissance field visit",
+            "quote_sha256": "e7f629c5ca639548528ba3422906b0e1b2322169d9c208a4190dd203c4fbbb76",
+            "span_characters": 26
+          },
+          {
+            "locator": "PDF page 5, native whitespace-folded characters 714-753",
+            "page": 5,
+            "quote_excerpt": "the Company applied for ten exploration",
+            "quote_sha256": "b5ff9cabb28d9e431ec626d28e82b1642792784879ff55ea82269ba697f4c4d9",
+            "span_characters": 39
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "93d14dfb0a8a7f544080b8abd85031b705404e245b795435a3a7bf08ce0c8b28",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "952ceacd4b33a8c8169c47ccc18b58c49da67acf0f0afccf1f63dfe01e79ed3c",
+        "receipt_sha256": "a54298ab80f31fefc584a3bb1edd0d1ee0f677f4ba7e5838db8d53c8ade8c6ba",
+        "sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d",
+        "url": "https://announcements.asx.com.au/asxpdf/20221031/pdf/45h1l6xvt9ngg4.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+          "pdf_pages": 66,
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "a54298ab80f31fefc584a3bb1edd0d1ee0f677f4ba7e5838db8d53c8ade8c6ba",
+          "pdf_pages": 14,
+          "sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20221031/pdf/45h1l6xvt9ngg4.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "a54298ab80f31fefc584a3bb1edd0d1ee0f677f4ba7e5838db8d53c8ade8c6ba",
+      "source_sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d",
+      "temporal_decision_id": "3484f512dc5d8de09634a92a104fd02eb846da7b760da3058384431a84f07fa5"
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "native_disposition": "BLOCKED",
+      "project_id": "AU-7135b2eb1d3f193da9a6",
+      "project_name": "Gilberton REE Exploration Project — ActivEX",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 1043-4301",
+            "page": 4,
+            "quote_excerpt": "Coalstoun Prospect: 26.86Mt @ 0.38% Cu for 102.7Kt Cu At the Gilberton Gold Project: The Company’s exploration focus during the year has been on Uranium and Rare Earth Elements (REE) Targets. Significant uranium and rare earth element (REE) mineralisation were identified at the Horseshoe Hill and Or",
+            "quote_sha256": "f47389d8d1a30a66e159b82d059d66459bbb4104c554d512da89bb0ba13778a4",
+            "span_characters": 3258
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "26f6c769d6294822c3fc65742b193e7283f6bddc796333651f0157da82614909",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "eddf3cd2ae1c6eed42ce8fc7e24268157c4f913a880b33c439e6452bcb186820",
+        "receipt_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+        "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+        "url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_ARAMAC_INDEX_HIT_NOT_TRANSFERABLE",
+      "reason": "NO_EXACT_DATED_ACTIVITY_BOUND_TO_GILBERTON_REE_SCOPE",
+      "reason_detail": "The annual report names Gilberton REE activities and scopes historical RC drilling to its gold tenements. Year-specific publication text does not give a dated scoped REE action.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+          "pdf_pages": 83,
+          "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+          "status": "ELIGIBLE"
+        }
+      ]
+    },
+    {
+      "case_id": "d11-exploration-7157ac0201b7d1e93ff7",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2023-05-25",
+      "event_date_role": "ISSUER_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "5a617f69d52211750cd441f543975beec9c6f279634fcd30c1454f2a30f04c9d",
+          "locator": "PDF page 1, native whitespace-folded characters 122-390",
+          "quote": "is pleased to announce yet another exciting REE discovery. Multi element assay results from its maiden drilling campaign 1 at the 100% owned Graceland Project, near Lake Grace, in Western Australia, have returned significant, anomalous REE (Rare Earth Element) values.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "711ae8b6d91d450b54f43b2cf94eff9d88c57974b6c5a933a7fd5cbcae34ffdc",
+          "locator": "PDF page 1, native whitespace-folded characters 248-297",
+          "quote": "the 100% owned Graceland Project, near Lake Grace",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "ac65ec99782b8289e1a97d18023bb867eb2d6f117482bb4aa8be21797bf2b6b8",
+          "locator": "PDF page 1, native whitespace-folded characters 33-78",
+          "quote": "REE Portfolio, near Lake Grace WA 25 May 2023",
+          "role": "DEVELOPMENT_EXPLORATION_RESULTS_DATE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "project_name": "Graceland REE Project — EMU",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 578-1818",
+            "page": 1,
+            "quote_excerpt": " EMU adds to its significant developing portfolio of REE discoveries with the addition of the Graceland Project to its suit of REE projects.  EMU’s maiden RC drilling program at Graceland has confirmed REE mineralisation hosted within Clay Saprolite/Granitoid and adjacent weathered zones.  Broad ",
+            "quote_sha256": "27ef22ce521ffd3bc5c88bb53545146ed328b067a7388e296551c3fbf9ea111c",
+            "span_characters": 1240
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "4701e667cb989c8720837908a0ad31aaaa66e3a6de535c9d7443a1dcc50893a2",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "74c89bc48a633e91be54bc03945c1226f03bd9d313b0f6489ceac0ab5bc5bcbd",
+        "receipt_sha256": "f542ee3e7402cbb76ae083a13d0502f81a9e1565edf95c5cee61cdafb600b80b",
+        "sha256": "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+        "url": "https://company-announcements.afr.com/asx/emu/09fdd0c2-fa8f-11ed-98c0-9270fe0ac238.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "f542ee3e7402cbb76ae083a13d0502f81a9e1565edf95c5cee61cdafb600b80b",
+          "pdf_pages": 14,
+          "sha256": "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+          "source_url": "https://company-announcements.afr.com/asx/emu/09fdd0c2-fa8f-11ed-98c0-9270fe0ac238.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "f542ee3e7402cbb76ae083a13d0502f81a9e1565edf95c5cee61cdafb600b80b",
+      "source_sha256": "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+      "temporal_decision_id": "d682da1bd5406ad980bd6ef9e612b55934581f96a9cbc8331bb2ea5c6b9735ea"
+    },
+    {
+      "case_id": "d11-exploration-794821a2df9b7a244f96",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2025-06-13",
+      "event_date_role": "ISSUER_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "b9cd25150180170624c602ee923df233f6da685e2e0642bbfe4cbf9a825f93b6",
+          "locator": "PDF page 1, native whitespace-folded characters 553-713",
+          "quote": "is pleased to report assay results from a soil sampling program at its 100 per cent-owned Perenjori uranium project in the Mid West region of Western Australia.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "099335ec779215bbccb9d2bd2c3337f2c6c3f1365a6ae45d44b730578d157f5b",
+          "locator": "PDF page 1, native whitespace-folded characters 643-691",
+          "quote": "Perenjori uranium project in the Mid West region",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "c4ab2baaa04e14bbf3aae8f41c21a2e55a9b91dc075c0725e7343fe69dc1871d",
+          "locator": "PDF page 1, native whitespace-folded characters 0-66",
+          "quote": "ASX ANNOUNCEMENT Heavy Rare Earths Limited (ASX: HRE) 13 June 2025",
+          "role": "DEVELOPMENT_EXPLORATION_RESULTS_DATE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-794821a2df9b7a244f96",
+      "project_name": "Perenjori Uranium–REE Exploration Project — HRE",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 2328-2351",
+            "page": 1,
+            "quote_excerpt": "Total rare earth assays",
+            "quote_sha256": "57480e54941dd88bd7b8abc03fd0f85e8f3beb1a52ead501a5c14ec8692f0f04",
+            "span_characters": 23
+          },
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 2420-2457",
+            "page": 1,
+            "quote_excerpt": "no spatially coherent anomalous zones",
+            "quote_sha256": "c46adc845054e81286826c1729c0ed3c1077cac1c34e07893e419730ad1a7593",
+            "span_characters": 37
+          },
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 118-127",
+            "page": 1,
+            "quote_excerpt": "PERENJORI",
+            "quote_sha256": "975a6557d8eb7d8e3b3cf9577beb15974259a4f6c8d050a38b66f47accce598a",
+            "span_characters": 9
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "93131fcf5a10f29f5bea03b6748dad32c2c553058b63e9e1444efa145fd1974d",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "7965ce72f89c40af9a99004d2510cbcc83cf24318d6304fd481a9932ddecf5ff",
+        "receipt_sha256": "659660f3742686e7ab16577b38a082aa87001011ef28f690a1399aa327c6e3d7",
+        "sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+        "url": "https://announcements.asx.com.au/asxpdf/20250613/pdf/06kpv73yk1418b.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "659660f3742686e7ab16577b38a082aa87001011ef28f690a1399aa327c6e3d7",
+          "pdf_pages": 14,
+          "sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20250613/pdf/06kpv73yk1418b.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "659660f3742686e7ab16577b38a082aa87001011ef28f690a1399aa327c6e3d7",
+      "source_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+      "temporal_decision_id": "74c62a8072ebd2f5bb8c73ed4c226cce30c0cbe972b415de861b25ed3ccbfa34"
+    },
+    {
+      "case_id": "d11-exploration-81b21bdd06796fa2217d",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2023-06-14",
+      "event_date_role": "ISSUER_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "a417e34bd9a928dc834690dac6ea745b9af20e84af56b0d70dd39378e87682dd",
+          "locator": "PDF page 1, native whitespace-folded characters 111-294",
+          "quote": "is pleased to report significant Rare Earth Element (REE) anomalism and elevated copper and zinc values from its 100% owned Merredin Project (under application) in the WA Wheatbelt 1.",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "de65000565b030acce644f9233791e549bc10828f25b95354ae074e0131a6772",
+          "locator": "PDF page 1, native whitespace-folded characters 235-291",
+          "quote": "Merredin Project (under application) in the WA Wheatbelt",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "99bb802ddccabc65fcab10a6f0b1a75bf38836a53889672b4a9e9f42c3e47315",
+          "locator": "PDF page 1, native whitespace-folded characters 30-68",
+          "quote": "EMU’s Merredin Project WA 14 June 2023",
+          "role": "DEVELOPMENT_EXPLORATION_RESULTS_DATE"
+        },
+        {
+          "anchor_id": "418db02066d4ae643a1647743a0840720c26f6acec20c95bdd2aa29882428efe",
+          "locator": "PDF page 1, native whitespace-folded characters 674-726",
+          "quote": "EMU’s rock chip samples returned up to 971 ppm TREO.",
+          "role": "DEVELOPMENT_EXPLORATION_RESULT"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-81b21bdd06796fa2217d",
+      "project_name": "Merredin REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 502-1672",
+            "page": 1,
+            "quote_excerpt": "HIGHLIGHTS  EMU’s Initial Rock Chip Reconnaissance Survey has confirmed assay results from historic GSWA rock chip samples1 & 2 grading up to 1,405 ppm or (0.14%) TREO.  EMU’s rock chip samples returned up to 971 ppm TREO.  High value Magnetic Rare Earth Oxides (MREO) represent up to 21.3% of TRE",
+            "quote_sha256": "769c5fbc0ad534b5d1cd30d4b8ffd88dc33dc952b05f3d57ddba873c1bd2d8e8",
+            "span_characters": 1170
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "7560bb9d7217c05b1efe5d52aba0852512c9ec9ad29573dd3a6fc26b3ddda3e5",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "d488208f19a0c9a9f5a300270270a4bbd5abd1624acb510f1f101eee94357d34",
+        "receipt_sha256": "f65c4070b36f21072fda4cdc3d32cab1fe2302f194038975f62016516adc5642",
+        "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+        "url": "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qmnpsk6wkrpg.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "f65c4070b36f21072fda4cdc3d32cab1fe2302f194038975f62016516adc5642",
+          "pdf_pages": 10,
+          "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qmnpsk6wkrpg.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "f65c4070b36f21072fda4cdc3d32cab1fe2302f194038975f62016516adc5642",
+      "source_sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+      "temporal_decision_id": "5cad9a91c6943c7bfc1301d7451947b1734b15145420ad4f419aa5ba5a6343b4"
+    },
+    {
+      "case_id": "d11-exploration-88dfe58aac214c33e576",
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "event_date": "2026-11-03",
+      "event_date_role": "ISSUER_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "09c89f6c14a9e1913dbcb32c08fb93bb5e6e37da7d1e9d2109b184af592f068d",
+          "locator": "PDF page 1, native whitespace-folded characters 1898-2035",
+          "quote": "is pleased to report encouraging laboratory assay results from its latest exploration program at the Aramac Project in Central Queensland",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "08f3b8588849d97c992ff48987141ec2252bfa33740f8fbc15ad885a0106dd07",
+          "locator": "PDF page 1, native whitespace-folded characters 1961-2013",
+          "quote": "its latest exploration program at the Aramac Project",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "b86e9e9f796587fbd5c3fd20f456d8a779f56bc5d6069b7991b17d8133ebd237",
+          "locator": "PDF page 1, native whitespace-folded characters 22-88",
+          "quote": "ENCOURAGING GEOCHEMICAL RESULTS - ARAMAC PROJECT | 3 November 2026",
+          "role": "DEVELOPMENT_EXPLORATION_RESULTS_DATE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-88dfe58aac214c33e576",
+      "project_name": "Aramac Rare Earth Element Project — ActivEX",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 18, native whitespace-folded characters 221-1536",
+            "page": 18,
+            "quote_excerpt": "ActivEX lodged two EPM applications (EPMa 28644 & 28645) in Queensland in 2022. EPM28644 has now been granted, enabling the Company to advance its exploration activities at the Aramac Project. The project (EPM 28644 & EPMA 28645) is located 880km northwest of Brisbane. The Company plans to explore f",
+            "quote_sha256": "518b58b0bbb0bc6e860d4abd8bb678d4dc70552ec435b529e516648269bdcd57",
+            "span_characters": 1315
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "26f6c769d6294822c3fc65742b193e7283f6bddc796333651f0157da82614909",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "eddf3cd2ae1c6eed42ce8fc7e24268157c4f913a880b33c439e6452bcb186820",
+        "receipt_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+        "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+        "url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf"
+      },
+      "r75_reason": "OFFICIAL_GEOCHEMICAL_EXPLORATION_RESULTS_ONLY",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+          "pdf_pages": 83,
+          "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "c16869ad42e11274eb9f32a412758dadd8bcd777903e69cba6398098717e0a71",
+          "pdf_pages": 34,
+          "sha256": "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5",
+          "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157383-2A1708008",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "c16869ad42e11274eb9f32a412758dadd8bcd777903e69cba6398098717e0a71",
+      "source_sha256": "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5",
+      "temporal_decision_id": "cb07ffae05d2fed0c18360b26a703ffc360381185ee8f574ec873b3fb6a30ad1"
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "native_disposition": "BLOCKED",
+      "project_id": "AU-a9b72e86940271be45a3",
+      "project_name": "Diemals Li–REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 826-857",
+            "page": 4,
+            "quote_excerpt": "Diemals REE and Lithium Project",
+            "quote_sha256": "4e49f1c491cd6baafbbd41c3e5a03dd38c225c4ea43d75ce197969be5ffc0abc",
+            "span_characters": 31
+          },
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 718-787",
+            "page": 4,
+            "quote_excerpt": "Maiden reconnaissance soil and rock chip programs have been completed",
+            "quote_sha256": "a433255e70cd619a196e624d09fc15d952a3eef2cf5f6763456c16ec9ca28175",
+            "span_characters": 69
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "71a96c2e9312d7126b31184cd0531ee98e8ff3e49611a6c6c46389964a9952d9",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "b449ac88bbc3493a81d4bdaa28109ad2090bf47686869090739696ff517f8e32",
+        "receipt_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+        "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+        "url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "NO_DATED_ACTIVITY_IN_SCOPE",
+      "reason_detail": "The issuer states no significant work was performed during the year. Older CSIRO sample references and project targeting do not establish when an in-scope activity took place.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+          "pdf_pages": 66,
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+          "status": "ELIGIBLE"
+        }
+      ]
+    },
+    {
+      "case_id": "d11-exploration-b31d00e2272ffa6ccbd3",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2022-12",
+      "event_date_role": "EXPLORATION_ACTIVITY_DATE",
+      "evidence": [
+        {
+          "anchor_id": "9387da55cc8c270fbd380448dbf27e30aa94c34ec6c6a03373fc8d987ca74124",
+          "locator": "PDF page 4, native whitespace-folded characters 2583-2711",
+          "quote": "In December 2022 Moho completed a maiden reconnaissance aircore drill program at the Peak Charles REE Project north of Esperance",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "731bf342d12b45f8ba422d055b104bc5592e941bf3b208a64348a01d337a9436",
+          "locator": "PDF page 4, native whitespace-folded characters 2664-2711",
+          "quote": "the Peak Charles REE Project north of Esperance",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "project_name": "Peak Charles REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 8, native whitespace-folded characters 745-773",
+            "page": 8,
+            "quote_excerpt": "Peak Charles REE Exploration",
+            "quote_sha256": "08f439c876470144d37f34b81fe3bb6ee015b36ff04c181d1fe4d08b5c8481ed",
+            "span_characters": 28
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "c3f3daf78de2a36e6c2e5fffe6ebbcc2bd2986ed5dfdc36e728adaf6897ffe2d",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "f817575515a032e9dbf0edc2d27c089be57fc9cb3d90e4d663e9321a85718cf0",
+        "receipt_sha256": "394f49f7165e7bd41e7a342cc63d4d7660fca12de7e59990bdc6cac799f4cf55",
+        "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+        "url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "394f49f7165e7bd41e7a342cc63d4d7660fca12de7e59990bdc6cac799f4cf55",
+          "pdf_pages": 72,
+          "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "394f49f7165e7bd41e7a342cc63d4d7660fca12de7e59990bdc6cac799f4cf55",
+      "source_sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+      "temporal_decision_id": "87d114091fd8cf7f2bafd57814c657eabcd730f38c59031d079f32629e457c74"
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "native_disposition": "BLOCKED",
+      "project_id": "AU-b3ae34ac85d16018bd4b",
+      "project_name": "Barballin REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 882-903",
+            "page": 4,
+            "quote_excerpt": "Barballin REE Project",
+            "quote_sha256": "54b07ca2d880aaa72223b08b135f6b2ce1d37666c1e0b152e5a9587147a7c47b",
+            "span_characters": 21
+          },
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 718-787",
+            "page": 4,
+            "quote_excerpt": "Maiden reconnaissance soil and rock chip programs have been completed",
+            "quote_sha256": "a433255e70cd619a196e624d09fc15d952a3eef2cf5f6763456c16ec9ca28175",
+            "span_characters": 69
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "71a96c2e9312d7126b31184cd0531ee98e8ff3e49611a6c6c46389964a9952d9",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "b449ac88bbc3493a81d4bdaa28109ad2090bf47686869090739696ff517f8e32",
+        "receipt_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+        "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+        "url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "PROPOSED_ACQUISITION_OR_PLANNED_ACTIVITY",
+      "reason_detail": "The acquisition notice names Barballin, with work still proposed. The annual report lists multiple projects and dates together without a dated Barballin exploration action.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+          "pdf_pages": 66,
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "d800033512035c096e4053afbc003bc233d8fae5c59d4f9b6a48b51fdb9afffa",
+          "pdf_pages": 13,
+          "sha256": "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8",
+          "source_url": "https://www.aspecthuntley.com.au/asxdata/20230518/pdf/02667313.pdf",
+          "status": "ELIGIBLE"
+        }
+      ]
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "native_disposition": "BLOCKED",
+      "project_id": "AU-b50a5b57669586191c33",
+      "project_name": "Wandagee REE Exploration Project — Consolidated Zinc",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 5, native whitespace-folded characters 70-78",
+            "page": 5,
+            "quote_excerpt": "Wandagee",
+            "quote_sha256": "138fb095ac841c3aa6d34a336b53d917aeac07e670bc5a3a27eb7f425fa7a168",
+            "span_characters": 8
+          },
+          {
+            "locator": "PDF page 5, native whitespace-folded characters 0-47",
+            "page": 5,
+            "quote_excerpt": "No field exploration activities were undertaken",
+            "quote_sha256": "a3e0dba093b0290bc652cb2487587e4e4f2f2a7e88fb58fd2b3d626a163f9bc3",
+            "span_characters": 47
+          },
+          {
+            "locator": "PDF page 5, native whitespace-folded characters 80-95",
+            "page": 5,
+            "quote_excerpt": "Document review",
+            "quote_sha256": "da28ff269ecfbf5fbc11744ef3758810010db52ab2b3d22bc5a3b34adbbb4bec",
+            "span_characters": 15
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "c7552907c9023238bbcf98f06d0445070125442d8e8f9bd1084453276b67dbb0",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "3892ecfa9b67329809ea6e1255bc080b00b46cf442b846c54a3f561ea9bd1b7c",
+        "receipt_sha256": "47bf0f7b653d5ced5b8ccd62e33ab164a647a54e4b25961c62435511e31996c7",
+        "sha256": "b8fa9ae2d9a218bd3f178671301b07dabb0ccb817aec99c20f4d85a936320eb7",
+        "url": "https://announcements.asx.com.au/asxpdf/20230131/pdf/45l4qkhgm9jy0z.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_DISCLOSED_CURRENT_INDEX_UNAVAILABLE",
+      "reason": "NO_QUALIFYING_FIELD_ACTIVITY",
+      "reason_detail": "The original states no field exploration at Wandagee during the quarter. The other project work and preliminary historical review do not substantiate a dated drilling, sampling, or geochemical event at Wandagee.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "47bf0f7b653d5ced5b8ccd62e33ab164a647a54e4b25961c62435511e31996c7",
+          "pdf_pages": 14,
+          "sha256": "b8fa9ae2d9a218bd3f178671301b07dabb0ccb817aec99c20f4d85a936320eb7",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230131/pdf/45l4qkhgm9jy0z.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "e613802336e275aa1965d8a70bc150d34168a82042571a5db31e0774a94b2d07",
+          "pdf_pages": 31,
+          "sha256": "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230913/pdf/05tvfphyv421qp.pdf",
+          "status": "ELIGIBLE"
+        }
+      ]
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "native_disposition": "RETAINED_MILESTONE",
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "project_name": "West Arunta Project — Luni Niobium–REE scope",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 155-166",
+            "page": 1,
+            "quote_excerpt": "Luni Target",
+            "quote_sha256": "7d80f7783331155d8612f55b26565798e8fcaa0f989cd4473804663f2d5f7a15",
+            "span_characters": 11
+          },
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 169-202",
+            "page": 1,
+            "quote_excerpt": "First drilling of the Luni target",
+            "quote_sha256": "dbb8b2954d4764d3f7ddcf88dbca65b363a79c8b5436c2b526f0076968398d48",
+            "span_characters": 33
+          },
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 499-541",
+            "page": 1,
+            "quote_excerpt": "rare earths and phosphorous mineralisation",
+            "quote_sha256": "b9dcfedbe9ba3dd26836f0d62b6a75fc525849bfdd22932be6dc09768cc13458",
+            "span_characters": 42
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "fdb77dffe4c34aa7cc8c1e818f13ec4a63ec44bd5f71d1cbf4203fafc9d6dabc",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "25d67880fbe35aa8de4836d1a9302ad77029323f780e3de914f51b31d61446b8",
+        "receipt_sha256": "aab16af5e4c41e660f9137fa9dcf8bfed9c001255cebc2055dc0c0efe957ba5b",
+        "sha256": "1106052fbb1564fdb0788a727239f4f5987f18dcbc6cab61789ef070148ed221",
+        "url": "https://announcements.asx.com.au/asxpdf/20221116/pdf/45hn6hvm6w1qht.pdf"
+      },
+      "r75_reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reason": "EXISTING_PFS_MILESTONE_RETAINED",
+      "reason_detail": "The exact dated PFS results milestone already selected by the Census retains its priority.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "0fef7b7bcddd1a5ce1c6d030e11d4feb1faaaa2d486b8133865af774101e6662",
+          "pdf_pages": 61,
+          "sha256": "ae8825f63b7ce1ac8bb26e0406fb9c75adf12fe31b8a86658a33fff4715f1766",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260918/pdf/0747zs94kk1v6x.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "aab16af5e4c41e660f9137fa9dcf8bfed9c001255cebc2055dc0c0efe957ba5b",
+          "pdf_pages": 20,
+          "sha256": "1106052fbb1564fdb0788a727239f4f5987f18dcbc6cab61789ef070148ed221",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20221116/pdf/45hn6hvm6w1qht.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "cb3879f5f27dfc65a88588360729ed3a1434b78e5c27206c19f2e53a990eb531",
+          "pdf_pages": 120,
+          "sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20261118/pdf/076qf44chzh356.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "b0d8ab23d9bf4b0ac4b605fba1bd8761faf2465c221d4137060011dcf5ddc4a4",
+          "pdf_pages": 3,
+          "sha256": "22cb49faacd466f0dd19d17d87164e5af2e4260c9003d497e252408db17b0229",
+          "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03164759-6A1356261",
+          "status": "ELIGIBLE"
+        }
+      ]
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "native_disposition": "BLOCKED",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "project_name": "Kennedy Rare Earths Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 17, native whitespace-folded characters 71-566",
+            "page": 17,
+            "quote_excerpt": "Location The Kennedy Rare Earth Element Project is an advanced exploration project in North Queensland, Australia (Figure 4). The Kennedy Project remains one of only a select few ionic clay projects that have been defined in Australia. The Project is well-located nearby to existing infrastructure ne",
+            "quote_sha256": "4d9776e953f3b2bd71882cf400a7cec5b39afecce502f3b7089cdba380b4a0da",
+            "span_characters": 495
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "ba56036dbf6f7181dd38f1164bb7a7a383b6f49089f010d79b4ec45c7243fa33",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "08de66aeac358422de9a53980010b3dad562df28c6b91729b6cfacea4fe88743",
+        "receipt_sha256": "07f46decdff67d447ca58ee63b85f5833d6853306afc66eb04e22c30a1d76340",
+        "sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+        "url": "https://announcements.asx.com.au/asxpdf/20250916/pdf/06p94znwqvhxry.pdf"
+      },
+      "r75_reason": "DATED_MRE_NO_APPROVED_DEVELOPMENT_MILESTONE",
+      "reason": "MRE_AND_TESTWORK_DO_NOT_ATTEST_DATED_EXPLORATION",
+      "reason_detail": "The Kennedy MRE and column-leach testwork are separate roles. The same issuer explicitly attributes the identified surface geochemical program to Murphy West Uranium.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "7da79e097963162a36cbc6d7da4c1a6a2e90cabbb3680dded5dc5be5f81a3f5f",
+          "pdf_pages": 28,
+          "sha256": "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260313/pdf/06xdgw8tr21hqs.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "07f46decdff67d447ca58ee63b85f5833d6853306afc66eb04e22c30a1d76340",
+          "pdf_pages": 66,
+          "sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20250916/pdf/06p94znwqvhxry.pdf",
+          "status": "ELIGIBLE"
+        }
+      ]
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "native_disposition": "BLOCKED",
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "project_name": "Rocky Gully Scandium–REE–Gallium Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 15, native whitespace-folded characters 755-770",
+            "page": 15,
+            "quote_excerpt": "23 January 2025",
+            "quote_sha256": "17d468f73df2129704e959d7f63e4174e776e8817b12ea239c380041e806efdc",
+            "span_characters": 15
+          },
+          {
+            "locator": "PDF page 15, native whitespace-folded characters 771-820",
+            "page": 15,
+            "quote_excerpt": "Next phase of exploration underway at Rocky Gully",
+            "quote_sha256": "a7522eb1eff054c78577ba71e89d0587e3e4af14a167a8efab399c838d893d8b",
+            "span_characters": 49
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "e9875e5e39c2c8f575395269676533bbcbb780b064334058de7b20e5cf31145e",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "32450eb542742c4dd3819d45a1bc34b97eeb8834794a89acf1916827b5228936",
+        "receipt_sha256": "58a5c32d857f3b21ea990ff8c6e637507f58682f9fa3ec077013cbfc539cc90c",
+        "sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+        "url": "https://announcements.asx.com.au/asxpdf/20260924/pdf/074h3x3v7sc2z8.pdf"
+      },
+      "r75_reason": "CONDITIONAL_UNSCOPED_BANKABLE_FEASIBILITY_STUDY",
+      "reason": "EXPLORATION_DATES_APPEAR_IN_REFERENCE_LIST",
+      "reason_detail": "The report attributes past drill programs to the Ivar Prospect. Its separately printed prior notice list provides discovery leads. A dated exact original for those notices is absent from the pinned launch sources.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "58a5c32d857f3b21ea990ff8c6e637507f58682f9fa3ec077013cbfc539cc90c",
+          "pdf_pages": 70,
+          "sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260924/pdf/074h3x3v7sc2z8.pdf",
+          "status": "ELIGIBLE"
+        }
+      ]
+    },
+    {
+      "case_id": "d11-exploration-d1394abdef4c8d971c78",
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "event_date": "2023-03-14",
+      "event_date_role": "ISSUER_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "6052c83d7fb756bbe5f6b9c4c50ac8e36d9ef85ce66a4075150ab8b37550b477",
+          "locator": "PDF page 1, native whitespace-folded characters 157-516",
+          "quote": "is pleased to advise that results from multi-element assays have confirmed the Company’s holdings over Booanya suite granites at its 100% owned Condingup Project, near Esperance WA, to be highly fertile for rare earth elements, with outcropping rock samples reporting up to 2,124 ppm TREO (Total Rare Earth Oxides) with 25% MREO1 (Magnetic Rare Earth Oxides).",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "0704315dd9892f0796e6f885ee4983d5ae26f1bca06beb926f3375ccb5c1d2c7",
+          "locator": "PDF page 1, native whitespace-folded characters 301-337",
+          "quote": "Condingup Project, near Esperance WA",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "719ab0a704dbb4517e521e4891b227f372841734857b5645397d2f50556e9f41",
+          "locator": "PDF page 1, native whitespace-folded characters 65-102",
+          "quote": "Condingup, Esperance WA 14 March 2023",
+          "role": "DEVELOPMENT_EXPLORATION_RESULTS_DATE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "project_name": "Condingup REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 2, native whitespace-folded characters 358-704",
+            "page": 2,
+            "quote_excerpt": "Assay results from the Stage 2 Rock Chip Reconnaissance Survey iden ﬁed highly anomalous REE zones, clearly demonstra ng strong underlying host rock fer lity over the Condingup REE Project. Based on these very early-stage explora on results, the Project has all the hallmarks to poten ally host signi",
+            "quote_sha256": "f8d20bdb8293734d150fffba5a9c81dec988edd182064c3a234f6e713dad5061",
+            "span_characters": 346
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "b6c215dfad7987b1524ffa28e7b464b0fdcdcb169104eb8659da330674c30d74",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "0ed42f84f6e6043abd7f473dae30ad04cdf5e6de3125f11a852dbbd07c08cfe3",
+        "receipt_sha256": "3db536f5248c0f99a90e8cd887e40c49f4c5787f2afc146831b8912645b5a6a5",
+        "sha256": "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1",
+        "url": "https://announcements.asx.com.au/asxpdf/20230504/pdf/05pcd3mhsr7f4f.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "0e50fc47a6b7be827d1bd89aa14b5b77f7178f45f0718198123d1eaafcc87ae8",
+          "pdf_pages": 13,
+          "sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230314/pdf/45mmp2sy28f0ds.pdf",
+          "status": "ELIGIBLE"
+        },
+        {
+          "capture_sha256": "3db536f5248c0f99a90e8cd887e40c49f4c5787f2afc146831b8912645b5a6a5",
+          "pdf_pages": 11,
+          "sha256": "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230504/pdf/05pcd3mhsr7f4f.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "0e50fc47a6b7be827d1bd89aa14b5b77f7178f45f0718198123d1eaafcc87ae8",
+      "source_sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+      "temporal_decision_id": "bbc73271863c584aac09f01ac32304df2dc04a312d312d21ff8dcf9c6b293713"
+    },
+    {
+      "case_id": "d11-exploration-e6d859a831ed5954b440",
+      "classed_exploration_only_in_r75_receipt": false,
+      "column_id": "development_stage",
+      "event_date": "2023-07-31",
+      "event_date_role": "ISSUER_RESULTS_PUBLICATION_DATE",
+      "evidence": [
+        {
+          "anchor_id": "18939dc2b18d0d5e616c234940ed3a077dfa0e3a72c8a6878335ddac1a12547e",
+          "locator": "PDF page 1, native whitespace-folded characters 354-461",
+          "quote": "Auger sampling has identified initial lithium and rare earth element (“REE”) targets at Kenny Project (WA).",
+          "role": "DEVELOPMENT_STAGE_CLAIM"
+        },
+        {
+          "anchor_id": "17f04ee8299545579b0b26039352a2f67ba209a8c275e6b31c0764682912015d",
+          "locator": "PDF page 1, native whitespace-folded characters 439-460",
+          "quote": "at Kenny Project (WA)",
+          "role": "DEVELOPMENT_PROJECT_SCOPE"
+        },
+        {
+          "anchor_id": "65fb6e8a0937b8d46cb55f5eccde73fc96948e6e07a6d3b5b9fc3f68a5be5fe0",
+          "locator": "PDF page 1, native whitespace-folded characters 0-45",
+          "quote": "ASX Announcement/Press Release | 31 July 2023",
+          "role": "DEVELOPMENT_EXPLORATION_RESULTS_DATE"
+        }
+      ],
+      "native_disposition": "VALIDATED",
+      "project_id": "AU-e6d859a831ed5954b440",
+      "project_name": "Kenny Li–REE Exploration Project — EverGreen",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 0-13",
+            "page": 4,
+            "quote_excerpt": "Kenny Project",
+            "quote_sha256": "55189afcf59a4566204e5d7a5656d6b9470cc7c85dc4075070760b702603ea7f",
+            "span_characters": 13
+          },
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 811-841",
+            "page": 4,
+            "quote_excerpt": "mapping and rock chip sampling",
+            "quote_sha256": "7523aae5d77486c93b6a6d65f80220173f1b3e4a69ce8641ac9810885b7cc4da",
+            "span_characters": 30
+          },
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 845-880",
+            "page": 4,
+            "quote_excerpt": "currently being undertaken at Kenny",
+            "quote_sha256": "7e27fed0f96fcf3afa34444c0bc1643ac4c5f3a697ff3d1652cda7ecc8ca0c55",
+            "span_characters": 35
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "6fa948fb7146b3a0515719a698d4da1e16110920aed3188b5c1bede651fa31c1",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "b483ed0d999f5d6749be0f103abc8956626d2f6f5d1f0ec8a506b920378d55bc",
+        "receipt_sha256": "21ff9fd7c56a34a9dc5a381d55489e7b315d113cc771e2afdf5b4ea02f2a0c05",
+        "sha256": "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64",
+        "url": "https://announcements.asx.com.au/asxpdf/20230731/pdf/05s4tn38wp50nq.pdf"
+      },
+      "r75_reason": "OTHER_PROJECT_DFS_NOT_TRANSFERABLE",
+      "reason": "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY",
+      "reopened_editions": [
+        {
+          "capture_sha256": "21ff9fd7c56a34a9dc5a381d55489e7b315d113cc771e2afdf5b4ea02f2a0c05",
+          "pdf_pages": 12,
+          "sha256": "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230731/pdf/05s4tn38wp50nq.pdf",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "source_capture_sha256": "21ff9fd7c56a34a9dc5a381d55489e7b315d113cc771e2afdf5b4ea02f2a0c05",
+      "source_sha256": "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64",
+      "temporal_decision_id": "fade48995ccc023b4e33ca60985f914c3557bb011bb3a4296f3431a75eecec2a"
+    },
+    {
+      "classed_exploration_only_in_r75_receipt": true,
+      "column_id": "development_stage",
+      "native_disposition": "BLOCKED",
+      "project_id": "AU-f81823bd8ba271840345",
+      "project_name": "Munbinia REE Project",
+      "r75_fixed_source": {
+        "anchors": [
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 906-926",
+            "page": 4,
+            "quote_excerpt": "Munbinia REE Project",
+            "quote_sha256": "bf8b092cfbaf7eb0568891e826f0454642da08ec0749531316827f3c066219b0",
+            "span_characters": 20
+          },
+          {
+            "locator": "PDF page 4, native whitespace-folded characters 718-787",
+            "page": 4,
+            "quote_excerpt": "Maiden reconnaissance soil and rock chip programs have been completed",
+            "quote_sha256": "a433255e70cd619a196e624d09fc15d952a3eef2cf5f6763456c16ec9ca28175",
+            "span_characters": 69
+          }
+        ],
+        "current_manifest_temporal_decision": {
+          "decision_id": "71a96c2e9312d7126b31184cd0531ee98e8ff3e49611a6c6c46389964a9952d9",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "status": "ELIGIBLE"
+        },
+        "edition_id": "b449ac88bbc3493a81d4bdaa28109ad2090bf47686869090739696ff517f8e32",
+        "receipt_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+        "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+        "url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf"
+      },
+      "r75_reason": "EXPLORATION_ONLY_NO_DATED_PROJECT_MILESTONE",
+      "reason": "NO_EXACT_DATED_ACTIVITY_BOUND_TO_MUNBINIA_SCOPE",
+      "reason_detail": "The annual report date and funding remarks apply to multiple projects. The exact dated Hines Hill assays do not establish dated Munbinia fieldwork.",
+      "reopened_editions": [
+        {
+          "capture_sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5",
+          "pdf_pages": 66,
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+          "status": "ELIGIBLE"
+        }
+      ]
+    }
+  ],
+  "rule": {
+    "authorizes_d1": false,
+    "authorizes_mcda": false,
+    "code_splits_use_final_selected_census_ore": true,
+    "evidence_role": "DATED_EXPLORATION_ACTIVITY",
+    "policy_sha256": "f1c1bf9acaa4bdb462521f591b16cc7ec5c427284f572b696efa6500670ac35b",
+    "policy_version": "dated-exploration-census-v1"
+  },
+  "schema": "census-exploration-stage-evidence-v1",
+  "scope": {
+    "exploration_only_receipt_subset": 16,
+    "fixed_cohort_keys": 26,
+    "pdf_pages": 1350,
+    "readback_editions": 42,
+    "reviewed": 26,
+    "supplemental_keys": 0,
+    "unique_exact_pdfs": 37
+  },
+  "timezone": "Asia/Taipei",
+  "v2_code_oracle": {
+    "commit": "8b451918e5fb0237db54cc205392a152f598adc2",
+    "compared_a1": 10,
+    "compared_a2": 16,
+    "equal": 26,
+    "records": 89,
+    "result": "PASS",
+    "stage_rule_proposals_sha256": "362488289010cedf07c755f7b687883f76e41afff58b1e1668058fffd1e00c88",
+    "stage_rules_sha256": "aa20003b05d5a791d33dea75ca61b87cf12a5926e02081a220779fd0bf7828a4"
+  }
+}
