@@ -8,15 +8,27 @@
   "candidate_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
   "census_v1_freeze_ready": false,
   "ci": {
-    "commit": null,
-    "jobs": {
-      "Browser interaction and release integrity": "NOT_RUN",
-      "Development governance": "NOT_RUN",
-      "Exact resource integration": "NOT_RUN",
-      "Static and unit": "NOT_RUN",
-      "verify": "NOT_RUN"
+    "commit": "60bacf2aacbce94744d39ea96d84b8e2099a6434",
+    "elapsed_bounds": {
+      "elapsed_s": 116.0,
+      "first_job_started_at": "2026-11-30T17:41:11Z",
+      "last_job_completed_at": "2026-11-30T17:43:07Z"
     },
-    "runs": []
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runner_seconds": 227.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049502",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049339",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049663",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46476049866"
+    ],
+    "scope": "Observed GitHub PR check results for the cited exact code revision."
   },
   "completion": {
     "artifact_acceptance": {
@@ -30,14 +42,14 @@
       "status": "PASS"
     },
     "final_ci": {
-      "achieved": false,
-      "reason": "以對應 Git SHA 的實際 Actions job 為準。",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "受驗提交 60bacf2 的所有適用遠端 CI 已實際執行並通過。",
+      "status": "PASS"
     },
     "governance_ci": {
-      "achieved": false,
-      "reason": "已實作停止條件。遠端 CI 結論依提交的 Actions 紀錄。",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "受驗提交 60bacf2 的所有適用遠端 CI 已實際執行並通過。",
+      "status": "PASS"
     },
     "policy_index": {
       "achieved": true,
@@ -76,6 +88,18 @@
   "cutoff": "2026-11-30",
   "decisions": {},
   "engineering": {
+    "comparison": [
+      {
+        "duplicate_function_groups": 4,
+        "edges": 647,
+        "modules": 116
+      },
+      {
+        "duplicate_function_groups": 4,
+        "edges": 660,
+        "modules": 119
+      }
+    ],
     "cycles": 0,
     "duplicate_function_groups": 4,
     "max_ast_branch_score": 49,
@@ -586,6 +610,21 @@
       "strict_sha256": "7983358e5ae143381738e94432839c6ecf314d873205e370d056aa6203c3cf0a",
       "web_mcda_sha256": "f58c25d99d42fc3781ba2b24cd0611a50a3568e348641c11f391d4a345ccfc1c"
     },
+    "execution_scope": {
+      "cli_export": {
+        "checked_artifacts": 6,
+        "manifest_sha256": "aaa9a295f3ec86817df4d979ed3813278c56288221e9883489393726d779664f",
+        "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+        "release_status": "RESEARCH_CANDIDATE",
+        "status": "PASS"
+      },
+      "later_changes": "Verification launcher move, nine pinned profile retirements, and documentation. Later changes covered by quick and maintenance checks on the final file set.",
+      "later_quick_stage_count": 8,
+      "local_full_replay_commits": [
+        "5675d55bda9fe6b3e9079bbb04dddb45b6100880",
+        "5675d55bda9fe6b3e9079bbb04dddb45b6100880"
+      ]
+    },
     "full": {
       "mode": "full",
       "plan_sha256": "8740db3cb82329173b5fd1ff04294962ac889d4685e9d6145b29ad5626722ab9",
@@ -948,6 +987,7 @@
       "status": "PASS",
       "withdrawn_comparable_keys": []
     },
+    "pr_ci_receipt_sha256": "018467ad90142a14530482e7b3233244ac3d7ca514483e5390fa4174f9491157",
     "quick": {
       "mode": "quick",
       "schema": "research-verification-execution-v1",
