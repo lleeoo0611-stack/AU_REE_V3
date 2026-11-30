@@ -102,9 +102,13 @@ class TemporalDecision:
     earliest_proven_public_date: str | None
     evidence_ids: tuple[str, ...]
     matching_evidence_ids: tuple[str, ...]
+    historical_date_upper_bound: str | None = None
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        result = asdict(self)
+        if self.historical_date_upper_bound is None:
+            del result["historical_date_upper_bound"]
+        return result
 
 
 def _chronology_conflict(publication, reported, available, role, acquired, reacquired, proofs) -> str | None:
@@ -120,13 +124,23 @@ def _chronology_conflict(publication, reported, available, role, acquired, reacq
     return None
 
 
+def _checked_historical_upper_bound(token, role, effective, event, publication):
+    if token is None:
+        return None
+    start, end = date_bounds(token)
+    if (role != "HISTORICAL_MEASUREMENT" or effective or event or start != end
+            or publication != (start, end)):
+        raise ValueError("a historical upper bound needs the stated publication day and no estimate day")
+    return start, end
+
+
 def evaluate_temporal(
     *, source_sha256: str, cutoff: str, publication_date: str | None = None,
     available_date: str | None = None, availability_role: str = "UNCLASSIFIED",
     acquired_at: str | None = None, reacquired_at: str | None = None,
     effective_date: str | None = None, event_date: str | None = None,
     reported_publication_date: str | None = None, observation_role: str = "HISTORICAL_MEASUREMENT",
-    evidence: Iterable[TemporalEvidence] = (),
+    evidence: Iterable[TemporalEvidence] = (), historical_date_upper_bound: str | None = None,
 ) -> TemporalDecision:
     """Bind a decision to the unaltered inputs, evidence, policy and cutoff."""
     if not _SHA256.fullmatch(source_sha256):
@@ -147,12 +161,17 @@ def evaluate_temporal(
     earliest = min((end for _, end in proofs), default=None)
     conflict = _chronology_conflict(publication, reported, available, availability_role, acquired, reacquired, proofs)
 
+    upper_bound = _checked_historical_upper_bound(
+        historical_date_upper_bound, observation_role, effective, event, publication,
+    )
     historical = observation_role in {"HISTORICAL_MEASUREMENT", "HISTORICAL_EVENT"}
-    historical_dates = [bounds for bounds in (effective, event) if bounds] if historical else []
+    historical_dates = [bounds for bounds in (effective, event, upper_bound) if bounds] if historical else []
     if conflict:
         status, reason = CONFLICT, conflict
     elif any(bounds and bounds[0] > cutoff_end for bounds in (publication, reported)):
         status, reason = INELIGIBLE, "PUBLICATION_AFTER_CUTOFF"
+    elif upper_bound and earliest != upper_bound[1]:
+        status, reason = CANDIDATE, "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION"
     elif historical and not historical_dates:
         status, reason = CANDIDATE, "HISTORICAL_OBSERVATION_DATE_MISSING"
     elif any(start > cutoff_end for start, _ in historical_dates):
@@ -176,4 +195,6 @@ def evaluate_temporal(
         "earliest_proven_public_date": earliest.isoformat() if earliest is not None else None,
         "evidence_ids": tuple(sorted(supplied)), "matching_evidence_ids": tuple(sorted(matching)),
     }
+    if historical_date_upper_bound is not None:
+        inputs["historical_date_upper_bound"] = historical_date_upper_bound
     return TemporalDecision(decision_id=_fingerprint(inputs), **inputs)

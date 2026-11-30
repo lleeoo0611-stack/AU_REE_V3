@@ -28,7 +28,7 @@ def _admission_record(decision: NativeAdmission) -> dict:
     project_id = item.project.entity_id
     verdict, reason = decision.verdict, decision.reason
     selected_for_mcda = verdict == "SELECTED" and item.research_use == MCDA_RESOURCE_USE
-    return {
+    result = {
         "project_id": project_id, "statement_id": item.statement_id, "scope_id": item.scope.scope_id,
         "case_id": item.case_id, "source_key": item.source.source_key,
         "scope": item.scope.name, "edition_sha256": item.source.sha256, "source_url": item.source.url,
@@ -44,6 +44,16 @@ def _admission_record(decision: NativeAdmission) -> dict:
         "statement_context": [{"physical_page": page, "quote": quote} for page, quote in item.statement.context],
         "observations": [_admission_observation(entry) for entry in item.measurements],
     }
+    if item.statement.estimate_date_evidence:
+        result.update(effective_date_upper_bound=item.statement.effective_date_upper_bound,
+                      estimate_date_evidence=item.statement.estimate_date_evidence)
+    if item.statement.reported_cutoff_evidence:
+        result["reported_cutoff_evidence"] = item.statement.reported_cutoff_evidence
+    if item.statement.chemical_reconciliation:
+        result["chemical_reconciliation"] = item.statement.chemical_reconciliation
+    if item.statement.research_flags:
+        result["research_flags"] = list(item.statement.research_flags)
+    return result
 
 
 def write_report(out: Path, receipt: dict, rows: list[dict]) -> dict:

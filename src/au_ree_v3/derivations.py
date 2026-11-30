@@ -9,10 +9,16 @@ import json
 import re
 
 from .comparability import TOTAL_REO_15, normalize_input
+from .cerium_reconciliation import recompute_cerium_quantity, replay_cerium_quantity
 from .contracts import ContractViolation, DerivedValue, RawObservation, ResearchRelease, canonical_json
 from .derivation_math import contained_mass, converted_reported_interval, decimal_text
 from .observations import digest
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, DerivationLedger, ResearchInput, checked_research_inputs
+from .resource_policy import (
+    ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, INFERRED_ONLY,
+    RELEASE_PIN as R1_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256, resource_method_context, resource_research_flags,
+)
+from .resource_selection import primary_treo_cutoff_issue
 
 POLICY_VERSION = "approved-census-contained-treo-derivation-v1"
 ASSESSMENT_VERSION = "census-derivation-assessment-v1"
@@ -89,9 +95,13 @@ class DerivationAssessment:
     formula_registry_sha256: str = FORMULA_REGISTRY_SHA256
     output_variable: str = VARIABLE
     output_unit: str = _OUTPUT_UNIT
+    resource_methods: dict | None = None
 
     def to_dict(self) -> dict:
-        return json.loads(canonical_json(asdict(self)))
+        fields = asdict(self)
+        if self.resource_methods is None:
+            del fields["resource_methods"]
+        return json.loads(canonical_json(fields))
 
 
 def _receipt(project: str, release: ResearchRelease, status: str, reason: str, **payload) -> DerivationAssessment:
@@ -101,7 +111,20 @@ def _receipt(project: str, release: ResearchRelease, status: str, reason: str, *
     return replace(draft, assessment_id=digest(contents))
 
 
-def _raw_input(item: ResearchInput, payload: dict, target: str) -> tuple[dict, tuple[Decimal, Decimal, Decimal]]:
+def _normalized_interval(item, target, raw_values, correction):
+    if correction and item.raw.variable == "grade":
+        if target != item.candidate.unit:
+            raise ValueError("CERIUM_RECONCILIATION_UNIT_MISMATCH")
+        return replay_cerium_quantity(item.raw, item.candidate, item.scope.name, correction)
+    transformed = normalize_input(item, target)
+    if (transformed.status != "NORMALIZED" or not transformed.verify() or item.candidate.unit != target
+            or Decimal(item.candidate.value) != raw_values[0] or Decimal(transformed.value) != raw_values[0]
+            or tuple(map(Decimal, transformed.rounding_interval)) != raw_values[1:]):
+        raise ValueError("NORMALIZED_VALUE_OR_PRECISION_MISMATCH")
+    return raw_values
+
+
+def _raw_input(item: ResearchInput, payload: dict, target: str, correction=None) -> tuple[dict, tuple[Decimal, Decimal, Decimal]]:
     raw, candidate, anchor = item.raw, item.candidate, item.anchor
     native = payload["native_table_binding"]
     position = native["value_anchor"]
@@ -127,12 +150,8 @@ def _raw_input(item: ResearchInput, payload: dict, target: str) -> tuple[dict, t
     raw_values = converted_reported_interval(raw.raw_value, raw.raw_unit, raw.raw_unit, significant)
     if tuple(map(Decimal, native["raw_rounding_interval"])) != raw_values[1:]:
         raise ValueError("STORED_NATIVE_ROUNDING_INTERVAL_MISMATCH")
-    values = converted_reported_interval(raw.raw_value, raw.raw_unit, target, significant)
-    transformed = normalize_input(item, target)
-    if (transformed.status != "NORMALIZED" or not transformed.verify() or candidate.unit != target
-            or Decimal(candidate.value) != values[0] or Decimal(transformed.value) != values[0]
-            or tuple(map(Decimal, transformed.rounding_interval)) != values[1:]):
-        raise ValueError("NORMALIZED_VALUE_OR_PRECISION_MISMATCH")
+    converted = converted_reported_interval(raw.raw_value, raw.raw_unit, target, significant)
+    values = _normalized_interval(item, target, converted, correction)
     fields = {
         "variable": raw.variable, "observation_id": raw.observation_id, "raw_record_id": raw.raw_record_id,
         "selection_id": item.accepted.acceptance_id, "validation_id": item.validation.validation_id,
@@ -180,6 +199,63 @@ def _selected_for_census(item: ResearchInput, release: ResearchRelease) -> bool:
             and trace.get("decision_id") in release.temporal_decision_ids)
 
 
+def _valid_estimate_bound(methods, effective, public, source):
+    bound = methods.get("effective_date_upper_bound")
+    proof = methods.get("estimate_date_evidence")
+    if effective:
+        return bound is None and proof is None
+    return (isinstance(bound, str) and len(bound) == 10 and bound == public
+            and isinstance(proof, dict) and proof.get("date") == bound and proof.get("source_sha256") == source
+            and proof.get("mode") == FIRST_PUBLICATION_UPPER_BOUND and proof.get("rule") == FIRST_PUBLIC_RESOURCE_RULE
+            and type(proof.get("physical_page")) is int and proof["physical_page"] > 0
+            and bool(proof.get("locator")) and bool(proof.get("quote")) and ESTIMATE_DATE_UPPER_BOUND in methods["research_flags"])
+
+
+def _original_alt_cutoff(methods, cutoff, source):
+    proof = methods.get("reported_cutoff_evidence", {})
+    amount, unit, analyte = cutoff
+    return (proof.get("source_sha256") == source and proof.get("unit") == unit and proof.get("analyte") == analyte
+            and proof.get("amount") is not None and Decimal(proof["amount"]) == Decimal(amount)
+            and bool(proof.get("witnesses")))
+
+
+def _admission_methods(pair, payloads, release, cutoff):
+    raw = pair[0].raw
+    if (release.result_fingerprints or {}).get(R1_RELEASE_PIN) != RESOURCE_POLICY_V3_SHA256:
+        return None
+    methods = [resource_method_context(payload, item.raw.category) for item, payload in zip(pair, payloads, strict=True)]
+    if methods[0] != methods[1]:
+        raise ValueError("RESOURCE_METHOD_FLAGS_OR_SCOPE_MISMATCH")
+    certificate = {**methods[0], "r1_resource_selection_policy_sha256": RESOURCE_POLICY_V3_SHA256}
+    if (not _valid_estimate_bound(certificate, raw.effective_date, raw.reported_publication_date, raw.source_sha)
+            or any(item.temporal_trace.get("historical_date_upper_bound") != certificate.get("effective_date_upper_bound")
+                   for item in pair)):
+        raise ValueError("ORIGINAL_ESTIMATE_DATE_BOUND_MISSING")
+    if "reported_cutoff_evidence" in certificate and not _original_alt_cutoff(certificate, cutoff, raw.source_sha):
+        raise ValueError("ORIGINAL_ALTERNATIVE_CUTOFF_EVIDENCE_MISMATCH")
+    return certificate
+
+
+def _resource_admission(pair, payloads, release):
+    contexts = tuple(_scientific_scope(payload) for payload in payloads)
+    if contexts[0] != contexts[1]:
+        raise ValueError("RESOURCE_CATEGORY_CUTOFF_OR_CHEMISTRY_MISMATCH")
+    standard, resource_class, category, amount, unit, analyte, members, *_ = contexts[0]
+    cutoff = amount, unit, analyte
+    methods = _admission_methods(pair, payloads, release, cutoff)
+    if methods and (conversion := methods.get("chemical_reconciliation")):
+        members = tuple(conversion["normalized_treo_members"])
+    if (standard != "JORC 2012" or resource_class != "MINERAL_RESOURCE" or category != pair[0].raw.category
+            or (category not in _CATEGORIES and not (methods and category == INFERRED_ONLY))
+            or primary_treo_cutoff_issue(analyte, unit, amount, r1_v2=bool(methods),
+                                         alternative_cutoff=bool(methods and methods.get("reported_cutoff_evidence")))
+            or tuple(sorted(members)) != tuple(sorted(TOTAL_REO_15))):
+        raise ValueError("JORC_SCOPE_EXACT_TREO_CUTOFF_AND_MEMBER_SET_REQUIRED")
+    if not (pair[0].raw.effective_date or (methods and methods.get("effective_date_upper_bound"))):
+        raise ValueError("SOURCE_STATEMENT_SCOPE_DATE_OR_NATIVE_ROW_MISMATCH")
+    return cutoff, members, methods
+
+
 def assess_census_pair(ore: ResearchInput, grade: ResearchInput, release: ResearchRelease) -> DerivationAssessment:
     """Assess the science, with Store authority required separately for admission."""
     pair = (ore, grade)
@@ -198,22 +274,18 @@ def assess_census_pair(ore: ResearchInput, grade: ResearchInput, release: Resear
         return reject("DISTINCT_ORDERED_ORE_AND_GRADE_REQUIRED")
     if any(not _selected_for_census(item, release) for item in pair):
         return reject("EXACT_RELEASE_CENSUS_SELECTIONS_REQUIRED")
-    if (_scope_signature(ore) != _scope_signature(grade) or not all((raw.statement_id, raw.effective_date))
+    if (_scope_signature(ore) != _scope_signature(grade) or not raw.statement_id
             or ore.anchor.column == grade.anchor.column or ore.validation.cutoff != release.cutoff):
         return reject("SOURCE_STATEMENT_SCOPE_DATE_OR_NATIVE_ROW_MISMATCH", "SCIENTIFIC_CONFLICT")
     payloads = tuple(json.loads(item.raw.original_payload) for item in pair)
     try:
-        contexts = tuple(_scientific_scope(payload) for payload in payloads)
-        standard, resource_class, category, cutoff, unit, analyte, members, *_ = contexts[0]
-        valid_cutoff = (analyte == "TREO" and unit in {"ppm", "%"} and
-                        0 < Decimal(cutoff) <= (100 if unit == "%" else 1_000_000))
-    except (KeyError, TypeError, ValueError, InvalidOperation):
+        cutoff, members, methods = _resource_admission(pair, payloads, release)
+    except (KeyError, TypeError, InvalidOperation):
         return reject("UNREADABLE_SCIENTIFIC_CONTEXT")
-    if contexts[0] != contexts[1]:
-        return reject("RESOURCE_CATEGORY_CUTOFF_OR_CHEMISTRY_MISMATCH", "SCIENTIFIC_CONFLICT")
-    if (standard != "JORC 2012" or resource_class != "MINERAL_RESOURCE" or category not in _CATEGORIES
-            or category != raw.category or not valid_cutoff or tuple(sorted(members)) != tuple(sorted(TOTAL_REO_15))):
-        return reject("JORC_SCOPE_EXACT_TREO_CUTOFF_AND_MEMBER_SET_REQUIRED")
+    except ValueError as error:
+        reason = str(error)
+        status = "SCIENTIFIC_CONFLICT" if reason.endswith("MISMATCH") else "EVIDENCE_INSUFFICIENT"
+        return reject(reason, status)
     if any(item.raw.material_basis != "WHOLE_ORE" or item.raw.chemical_basis != "TREO"
            or item.candidate.material_basis != "WHOLE_ORE" or item.candidate.chemical_basis != "TREO"
            or payload.get("research_use") != CENSUS_RESOURCE_USE for item, payload in zip(pair, payloads)):
@@ -227,7 +299,8 @@ def assess_census_pair(ore: ResearchInput, grade: ResearchInput, release: Resear
         return reject("UNREGISTERED_GRADE_UNIT")
     try:
         ore_input, ore_values = _raw_input(ore, payloads[0], "Mt")
-        grade_input, grade_values = _raw_input(grade, payloads[1], formula.grade_unit)
+        correction = methods.get("chemical_reconciliation") if methods else None
+        grade_input, grade_values = _raw_input(grade, payloads[1], formula.grade_unit, correction)
     except (KeyError, TypeError, InvalidOperation):
         return reject("UNREADABLE_NATIVE_PRECISION_OR_LINEAGE")
     except ValueError as error:
@@ -241,9 +314,62 @@ def assess_census_pair(ore: ResearchInput, grade: ResearchInput, release: Resear
         return reject("INVALID_PHYSICAL_MASS_OR_GRADE_INTERVAL", "SCIENTIFIC_CONFLICT")
     value, interval = contained_mass(ore_values, grade_values, formula.factor)
     return _receipt(raw.project_id, release, "APPROVED", "SAME_STATEMENT_APPROVED_CENSUS_TREO_DERIVATION",
-                    **attach, cutoff=(cutoff, unit, analyte), treo_members=members,
+                    **attach, cutoff=cutoff, treo_members=members, resource_methods=methods,
                     formula_id=formula.formula_id, formula_sha256=formula.sha256, factor=formula.factor,
                     value=value, rounding_interval=interval, inputs=(ore_input, grade_input))
+
+
+def _verified_method_assumptions(receipt):
+    methods = receipt.resource_methods
+    if methods is None:
+        return True
+    if set(methods) - {"r1_resource_selection_policy_sha256", "research_flags", "effective_date_upper_bound",
+                       "estimate_date_evidence", "reported_cutoff_evidence", "chemical_reconciliation"}:
+        return False
+    if (methods.get("r1_resource_selection_policy_sha256") != RESOURCE_POLICY_V3_SHA256
+            or not _valid_estimate_bound(methods, receipt.effective_date, receipt.publication_date, receipt.source_sha256)
+            or (receipt.resource_category not in _CATEGORIES and receipt.resource_category != INFERRED_ONLY)):
+        return False
+    value, unit, analyte = receipt.cutoff
+    cutoff_proof = methods.get("reported_cutoff_evidence")
+    if primary_treo_cutoff_issue(analyte, unit, value, r1_v2=True, alternative_cutoff=bool(cutoff_proof)):
+        return False
+    if cutoff_proof and not _original_alt_cutoff(methods, receipt.cutoff, receipt.source_sha256):
+        return False
+    extra = []
+    if methods.get("effective_date_upper_bound"):
+        extra.append(ESTIMATE_DATE_UPPER_BOUND)
+    if conversion := methods.get("chemical_reconciliation"):
+        from .cerium_reconciliation import CERIUM_FLAG, CERIUM_POLICY_SHA256
+
+        if (conversion["policy_sha256"] != CERIUM_POLICY_SHA256 or conversion["source_sha256"] != receipt.source_sha256
+                or sorted(conversion["normalized_treo_members"]) != sorted(TOTAL_REO_15)
+                or conversion["reconciliation_sha256"] != digest({key: item for key, item in conversion.items()
+                                                                  if key != "reconciliation_sha256"})):
+            return False
+        extra.append(CERIUM_FLAG)
+    return methods["research_flags"] == resource_research_flags(receipt.resource_category, analyte, extra)
+
+
+def _verified_formula_input(entry, unit, methods):
+    token, raw_unit, significant = (entry[key] for key in ("raw_token", "raw_unit", "reported_significant_figures"))
+    if raw_unit not in _RAW_UNITS[entry["variable"]]:
+        raise ValueError("Native formula input unit changed")
+    native = converted_reported_interval(token, raw_unit, raw_unit, significant)
+    conversion = (methods or {}).get("chemical_reconciliation")
+    if conversion and entry["variable"] == "grade":
+        data = conversion["quantities"]["grade"]
+        if (data["raw_total"]["token"], data["raw_total"]["unit"], data["normalized_unit"],
+                data["reported_significant_figures"]) != (token, raw_unit, unit, significant):
+            raise ValueError("Cerium reconciliation quantities do not match the formula input")
+        normalized = recompute_cerium_quantity(data)
+    else:
+        normalized = converted_reported_interval(token, raw_unit, unit, significant)
+    if (list(map(decimal_text, native[1:])) != list(entry["raw_rounding_interval"])
+            or list(map(decimal_text, normalized[1:])) != list(entry["normalized_rounding_interval"])
+            or decimal_text(normalized[0]) != entry["normalized_value"] or unit != entry["normalized_unit"]):
+        raise ValueError("Stored formula input differs from the reported precision")
+    return normalized
 
 
 def verify_derivation_assessment(payload: dict) -> bool:
@@ -259,21 +385,10 @@ def verify_derivation_assessment(payload: dict) -> bool:
                 or (receipt.formula_sha256, receipt.factor, receipt.output_variable, receipt.output_unit)
                 != (formula.sha256, formula.factor, VARIABLE, _OUTPUT_UNIT)):
             return False
-        if tuple(item["variable"] for item in receipt.inputs) != _VARIABLES:
+        if tuple(item["variable"] for item in receipt.inputs) != _VARIABLES or not _verified_method_assumptions(receipt):
             return False
-        measurements = []
-        for entry, unit in zip(receipt.inputs, ("Mt", formula.grade_unit)):
-            arguments = (entry["raw_token"], entry["raw_unit"], entry["reported_significant_figures"])
-            raw_token, raw_unit, significant = arguments
-            if raw_unit not in _RAW_UNITS[entry["variable"]]:
-                return False
-            raw = converted_reported_interval(raw_token, raw_unit, raw_unit, significant)
-            normalized = converted_reported_interval(raw_token, raw_unit, unit, significant)
-            if (list(map(decimal_text, raw[1:])) != list(entry["raw_rounding_interval"])
-                    or list(map(decimal_text, normalized[1:])) != list(entry["normalized_rounding_interval"])
-                    or decimal_text(normalized[0]) != entry["normalized_value"] or unit != entry["normalized_unit"]):
-                return False
-            measurements.append(normalized)
+        measurements = [_verified_formula_input(entry, unit, receipt.resource_methods)
+                        for entry, unit in zip(receipt.inputs, ("Mt", formula.grade_unit), strict=True)]
         value, interval = contained_mass(*measurements, formula.factor)
         return value == receipt.value and interval == tuple(receipt.rounding_interval)
     except (KeyError, TypeError, ValueError, ArithmeticError):

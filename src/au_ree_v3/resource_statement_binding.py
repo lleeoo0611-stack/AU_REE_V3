@@ -8,10 +8,70 @@ from .documents import DocumentError, PDFDocument
 from .normalization import reported_interval
 from .observations import digest
 from .resource_measurements import ResourceCell, ResourceStatement, VARIABLES, check_resource_estimate
-from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY
+from .resource_policy import (
+    CERIUM_EXCLUDED_ANALYTE, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, INFERRED_ONLY,
+)
 from .resource_table_binding import Span
+from .resource_statement_text import flatten_report_text, reported_date_matches
 
 RULE = "reviewed-native-linked-resource-v1"
+_FIRST_DISCLOSURE = re.compile(
+    r"\bthis is the first\b.{0,70}\bmineral resource(?: estimate)? reported\b"
+    r"|\b(?:is pleased to announce|announces)\b.{0,85}\bmaiden\b.{0,60}\bmineral resource\b", re.I,
+)
+_PUBLISHES_UPDATE = re.compile(r"\bis pleased to (?:report|announce) an updated\b.{0,30}\bmineral resource\b", re.I)
+_FIRST_UPDATE = re.compile(r"\bthis first update of (?:our|the)\b.{0,50}\bmineral resource from\b", re.I)
+_REPUBLICATION = re.compile(r"\b(?:previously|originally|prior|reissued|reproduced|superseded)\b", re.I)
+
+
+def located_statement_quote(document, page, quote):
+    """Return one physical text block that reproduces the supplied quotation."""
+    if not isinstance(quote, str) or not quote.strip() or not 1 <= page <= len(document.pages):
+        return None
+    needle = flatten_report_text(quote)
+    witnesses = [block for block in document.blocks(page) if needle in flatten_report_text(block.text)]
+    if len(witnesses) != 1 or flatten_report_text(witnesses[0].text).count(needle) != 1:
+        return None
+    return {"source_sha256": document.source_sha256, "physical_page": page,
+            "locator": witnesses[0].locator, "quote": needle}
+
+
+def first_publication_upper_bound(document, binding, caption, *, effective_date):
+    """Bind an exact issuer first-disclosure witness to the selected resource caption."""
+    spec = binding.get("first_publication")
+    if spec is None or effective_date is not None or binding.get("effective_date") is not None:
+        return None
+    publication = binding["publication_date"]
+    if not isinstance(publication, str) or len(publication) != 10:
+        return None
+    claim = spec["declaration"]
+    date_quote = spec["date"]
+    witness = located_statement_quote(document, claim["page"], claim["quote"])
+    date_witness = located_statement_quote(document, date_quote["page"], date_quote["quote"])
+    if witness is None or date_witness is None or not reported_date_matches(date_witness["quote"], publication, effective=False):
+        return None
+    quote = witness["quote"]
+    scope = spec["scope_reference"].casefold()
+    heading = " ".join(span.text for span in caption)
+    if (len(scope) < 5 or not all(re.search(rf"\b{re.escape(scope)}\b", text.casefold()) for text in (heading, quote))
+            or _REPUBLICATION.search(quote)
+            or claim["page"] > caption[0].physical_page or date_quote["page"] != 1):
+        return None
+    update_witness = None
+    if not _FIRST_DISCLOSURE.search(quote):
+        if not _PUBLISHES_UPDATE.search(quote) or "first_update" not in spec:
+            return None
+        update = spec["first_update"]
+        update_witness = located_statement_quote(document, update["page"], update["quote"])
+        if (not update_witness or not _FIRST_UPDATE.search(update_witness["quote"])
+                or not claim["page"] <= update["page"] <= caption[0].physical_page):
+            return None
+    return {
+        **witness, "rule": FIRST_PUBLIC_RESOURCE_RULE, "mode": FIRST_PUBLICATION_UPPER_BOUND, "date": publication,
+        "scope_reference": spec["scope_reference"], "caption_evidence": [span.to_dict() for span in caption],
+        "date_witness": date_witness,
+        **({"first_update_witness": update_witness} if update_witness else {}),
+    }
 
 
 def _span(document: PDFDocument, spec: dict) -> Span:

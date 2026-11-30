@@ -1,10 +1,12 @@
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import TestCase
 
 from au_ree_v3.census_composition_formulas import (
     BY_GROUP, FORMULAS, MAGNET, SPECIES, Quantity, evaluate_formula, load_policy, valid_input_variables,
 )
+from au_ree_v3.comparability import resource_context
 
 
 def q(point, low=None, high=None):
@@ -13,6 +15,25 @@ def q(point, low=None, high=None):
 
 
 class CensusCompositionFormulaTest(TestCase):
+    def test_resource_context_keeps_exact_dates_complete_and_public_bounds_distinct(self):
+        def context(effective_date, temporal_trace):
+            raw = SimpleNamespace(
+                statement_id="statement", effective_date=effective_date, category="INFERRED_ONLY",
+                original_payload='{"cutoff_grade":"430","cutoff_unit":"ppm","cutoff_analyte":"TREO"}',
+            )
+            return resource_context(SimpleNamespace(
+                raw=raw, scope=SimpleNamespace(scope_id="scope"), temporal_trace=temporal_trace,
+                source=SimpleNamespace(sha256="source-sha", source_key="source-key"),
+            ))
+
+        day = "2023-06-14"
+        exact = context(day, {})
+        bound = context(None, {"historical_date_upper_bound": day})
+        self.assertNotIn(None, exact)
+        self.assertNotIn(None, bound)
+        self.assertNotEqual(exact, bound)
+        self.assertIn(None, context(None, {}))
+
     def test_policy_covers_each_frozen_group(self):
         import json
         root = Path(__file__).resolve().parents[1]

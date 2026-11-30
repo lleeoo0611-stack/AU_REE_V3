@@ -15,7 +15,7 @@ from au_ree_v3.contracts import (
 from au_ree_v3.contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalEvidence, evaluate_temporal
 from au_ree_v3.comparability import MREO_BASIS, MREO_VARIABLE, OXIDE_VARIABLES
 from au_ree_v3.decision import average_ranks, rank_panel
-from au_ree_v3.fresh_decision import POLICY_V2, build_decision, load_policy, r1_policy_comparison
+from au_ree_v3.fresh_decision import POLICY_V2, POLICY_V3, build_decision, load_policy, r1_policy_comparison
 from au_ree_v3.store import Store
 
 PROJECT_IDS = ("AU-" + "1" * 20, "AU-" + "2" * 20, "AU-" + "3" * 20)
@@ -200,6 +200,47 @@ def _seed(store, sources, *, mismatched_composition=False, experimental=False,
 
 
 class FreshDecisionTests(unittest.TestCase):
+    def test_r1_v3_seven_sensitivity_cohorts_preserve_weights_and_complete_cases(self):
+        old, policy = load_policy(POLICY_V2), load_policy(POLICY_V3)
+        changed = {key for key, value in old.items() if value != policy[key]}
+        self.assertEqual(changed, {"policy_version", "r1_admission"})
+        groups = {
+            "exclude_inferred_only": "INFERRED_ONLY",
+            "exclude_treo_excl_ceo2": "CUTOFF_TREO_EXCL_CE",
+            "exclude_non_treo_cutoff": "CUTOFF_BASIS_NON_TREO",
+            "exclude_estimate_date_upper_bound": "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+            "exclude_converted_cerium": "SPECIES_CONVERTED_CE2O3_TO_CEO2",
+        }
+        flags = tuple(groups.values())
+        projects = {"plain": (), "incomplete": (), "combined": (flags[1], flags[2]),
+                    **{f"project-{index}": (flag,) for index, flag in enumerate(flags)}}
+        benchmark = {"state": "COMPARABLE", "reason": "FORMAL", "utility": 0.25}
+        unknown = {"state": "UNKNOWN", "reason": "NO_EVIDENCE", "utility": None}
+        rows = {project: {
+            **dict.fromkeys(policy["criteria"], unknown),
+            "R1": {**benchmark, "scientific_context": {"research_flags": list(markers)}},
+            "S1": unknown if project == "incomplete" else benchmark,
+        } for project, markers in projects.items()}
+        compared = r1_policy_comparison(rows, policy)
+        expected = {"all_eligible": [], "exclude_all_flags": list(flags),
+                    **{name: [flag] for name, flag in groups.items()}}
+        self.assertEqual(set(compared), set(expected))
+        for name, holds in expected.items():
+            variant = compared[name]
+            excluded = {project: [flag for flag in holds if flag in own]
+                        for project, own in projects.items() if set(holds).intersection(own)}
+            r1_projects = set(projects) - excluded.keys()
+            panel = variant["panels"]["issuer_resource_composition"]
+            self.assertEqual(variant["excluded_projects"], excluded)
+            self.assertEqual(variant["r1_comparable_projects"], sorted(r1_projects))
+            self.assertEqual(panel["eligible_projects"], sorted(r1_projects - {"incomplete"}))
+            self.assertEqual(panel["status"], "INSUFFICIENT_COHORT" if name == "exclude_all_flags" else "PASS")
+            self.assertEqual(bool(panel["point_rankings"]), panel["status"] == "PASS")
+        self.assertEqual(r1_policy_comparison(rows, policy), compared)
+        rows["plain"]["R1"]["scientific_context"]["research_flags"] = ["UNREVIEWED_METHOD"]
+        with self.assertRaisesRegex(ValueError, "distinct reviewed identifiers"):
+            r1_policy_comparison(rows, policy)
+
     def test_r1_v2_sensitivity_rescores_four_complete_case_cohorts(self):
         old = load_policy()
         policy = load_policy(POLICY_V2)

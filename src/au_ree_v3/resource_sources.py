@@ -57,6 +57,7 @@ def matched_editions(spec: dict, manifest: dict) -> list[tuple[dict, dict, Entit
             and binding["source_key"] in edition["source_keys"]
             and project.entity_id in edition["project_ids"]
             and (binding["strategy"] != NATIVE_STRATEGY or binding.get("source_sha256") == edition["sha256"])
+            and ("source_capture_sha256" not in binding or binding["source_capture_sha256"] == edition["receipt_sha256"])
         ]
         for edition in sorted(editions, key=lambda item: item["sha256"]):
             result.append((binding, edition, project))
@@ -72,6 +73,10 @@ def _validate_native_binding(binding: dict) -> None:
     uses = {CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE}
     if binding.get("research_use", NATIVE_RESOURCE_CANDIDATE) not in uses:
         raise ValueError("Unknown native resource research use")
+    if any(key in binding for key in ("first_publication", "cerium_reconciliation")):
+        capture = binding.get("source_capture_sha256")
+        if not isinstance(capture, str) or len(capture) != 64 or any(c not in "0123456789abcdef" for c in capture):
+            raise ValueError("New resource methods require a pinned reviewed capture SHA-256")
 
 
 def plan_sources(bindings: Path, receipt: Path, database: Path, out: Path) -> SourcePlan:

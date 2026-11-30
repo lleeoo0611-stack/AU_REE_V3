@@ -13,6 +13,12 @@ RECEIPT_PIN = RELEASE_PIN + "_sha256"
 INFERRED_ONLY = "INFERRED_ONLY"
 TREO_EXCL_CEO2 = "TREO_EXCL_CEO2"
 CERIUM_EXCLUDED_ANALYTE = "TREO-CeO2"
+ESTIMATE_DATE_UPPER_BOUND = "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION"
+CUTOFF_BASIS_NON_TREO = "CUTOFF_BASIS_NON_TREO"
+CERIUM_SPECIES_CONVERTED = "SPECIES_CONVERTED_CE2O3_TO_CEO2"
+FIRST_PUBLIC_RESOURCE_RULE = "first-public-resource-statement-v1"
+FIRST_PUBLICATION_UPPER_BOUND = "FIRST_PUBLICATION_UPPER_BOUND"
+NON_TREO_CUTOFF_ANALYTES = frozenset(("MREO", "NdPr", "Nb2O5", "P2O5", "THM", "TREO+Y2O3"))
 RESOURCE_POLICY_SHA256 = digest({
     "version": VERSION,
     "additional_jorc_category": INFERRED_ONLY,
@@ -23,6 +29,46 @@ RESOURCE_POLICY_SHA256 = digest({
     "scope": "RELEASE_BOUND_SAME_STATEMENT_DIRECT_REPORTED_R1",
     "s1_admission": "UNCHANGED",
 })
+
+
+RESOURCE_POLICY_V3_SHA256 = digest({
+    "version": "approved-r1-resource-selection-v3",
+    "base": RESOURCE_POLICY_SHA256,
+    "method_decisions": [8, 9, 12],
+    "estimate_date_upper_bound": ESTIMATE_DATE_UPPER_BOUND,
+    "non_treo_cutoff": [CUTOFF_BASIS_NON_TREO, sorted(NON_TREO_CUTOFF_ANALYTES)],
+    "cerium_species_normalization": CERIUM_SPECIES_CONVERTED,
+})
+
+
+def supports_inferred_resource(policy_sha) -> bool:
+    """Identify versions that admit the R73 Inferred-only and Ce-excluded cases."""
+    return policy_sha in (RESOURCE_POLICY_SHA256, RESOURCE_POLICY_V3_SHA256)
+
+
+def resource_research_flags(category, cutoff_analyte, additional=()):
+    """Expose method qualifiers without changing reported chemistry or scope."""
+    flags = set(additional)
+    if category == INFERRED_ONLY:
+        flags.add(INFERRED_ONLY)
+    if cutoff_analyte == CERIUM_EXCLUDED_ANALYTE:
+        flags.add("CUTOFF_TREO_EXCL_CE")
+    elif cutoff_analyte in NON_TREO_CUTOFF_ANALYTES:
+        flags.add(CUTOFF_BASIS_NON_TREO)
+    return sorted(flags)
+
+
+def resource_method_context(payload, category):
+    """Return disclosed resource method metadata for Census and MCDA."""
+    flags = set(payload.get("research_flags", ()))
+    if payload.get("effective_date_upper_bound"):
+        flags.add(ESTIMATE_DATE_UPPER_BOUND)
+    return {
+        **{key: payload[key] for key in (
+            "effective_date_upper_bound", "estimate_date_evidence", "reported_cutoff_evidence", "chemical_reconciliation",
+        ) if key in payload},
+        "research_flags": resource_research_flags(category, payload.get("cutoff_analyte"), flags),
+    }
 
 
 def resource_flags(category, cutoff_analyte):

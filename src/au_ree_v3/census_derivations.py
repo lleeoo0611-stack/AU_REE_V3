@@ -61,6 +61,7 @@ def _evidence(record, assessment):
         "formula": record.formula,
         "formula_registry_sha256": assessment["formula_registry_sha256"],
         "evidence_type": assessment["purpose"],
+        **(assessment.get("resource_methods") or {}),
     }
 
 
@@ -115,7 +116,8 @@ def _check_input(proof, assessment, selected, ledger):
         "raw_value": proof["raw_token"], "raw_unit": proof["raw_unit"],
         "publication_date": assessment["publication_date"],
     }) or not _match(row, {
-        **source_fields, "release_id": assessment["release_id"], "value_origin": "FORMAL_SELECTION",
+        **source_fields, "effective_date": assessment["effective_date"] or "",
+        "release_id": assessment["release_id"], "value_origin": "FORMAL_SELECTION",
         "observation_id": proof["observation_id"], "raw_record_id": proof["raw_record_id"],
         "selection_id": proof["selection_id"], "validation_id": proof["validation_id"],
         "candidate_id": proof["candidate_id"], "anchor_id": proof["anchor_id"],
@@ -126,6 +128,10 @@ def _check_input(proof, assessment, selected, ledger):
     precision = json.loads(row["precision"])
     if list(map(Decimal, precision["rounding_interval"])) != list(map(Decimal, proof["raw_rounding_interval"])):
         raise ValueError("Census derivation input precision differs from its approved cell")
+    if methods := assessment.get("resource_methods"):
+        original_methods = json.loads(row["metadata_evidence"])
+        if any(original_methods.get(key) != value for key, value in methods.items()):
+            raise ValueError("Census derivation resource methods differ from its selected input")
 
 
 def _check_oxide_input(proof, assessment, selected, composition):
@@ -167,7 +173,7 @@ def verify_census_derivation(cell, document, selected, ledger, release_id, *, co
         "project_id": record.project_id, "column": DERIVED_COLUMN_FOR_VARIABLE.get(record.variable), "release_id": release_id,
         "scope_id": record.scope_id, "source_sha256": proof["source_sha256"],
         "statement_id": proof["statement_id"], "source_key": proof["source_key"], "source_url": proof["source_url"],
-        "effective_date": proof["effective_date"], "category": proof["resource_category"],
+        "effective_date": proof["effective_date"] or "", "category": proof["resource_category"],
         "value": record.value, "unit": record.unit, "reason": proof["purpose"],
         "anchor_id": grade["anchor_id"], "temporal_status": "ELIGIBLE",
         "temporal_decision_id": grade["temporal_decision_id"],

@@ -1,8 +1,13 @@
 """Verify milestone language and fixed issuer statements without formal D1 writes."""
 
+import ast
+import csv
+from hashlib import sha256
+import io
 import json
 import os
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -10,7 +15,9 @@ from au_ree_v3.contracts import Entity
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.development import (
     DATED_STUDY_POLICY_V2, DATED_STUDY_POLICY_V3, DATED_STUDY_POLICY_V4, DATED_STUDY_POLICY_VERSION,
-    _classification, _review, read_milestone_evidence, reported_calendar_date, review_milestones,
+    EXPLORATION_LABELS, EXPLORATION_POLICY_VERSION, EXPLORATION_ROLE, EXPLORATION_RULES,
+    _classification, _review, exploration_code, read_exploration_evidence, read_milestone_evidence,
+    reported_calendar_date, review_milestones,
 )
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.project_attributes import _attribute_evidence, _dated_attribute_matches
@@ -23,6 +30,75 @@ BINDINGS = ROOT / "config/research_profiles/development_milestone_bindings_v1.js
 
 
 class DevelopmentMilestoneTests(unittest.TestCase):
+    def test_dated_exploration_reuses_selected_mre_split_without_a_d1_milestone(self):
+        digest = "a" * 64
+        proof = TemporalEvidence(digest, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-28", "fixture", "b" * 64)
+        edition = {
+            "sha256": digest, "source_key": "fixture", "edition_id": "c" * 64, "source_version": "fixture",
+            "url": "https://issuer.example/release.pdf", "acquired_at": "2026-11-28T01:01:00+00:00",
+            "reacquired_at": None, "kind": "pdf",
+        }
+        entity = Entity(entity_id="fixture", kind="PROJECT", native_namespace="test", native_id="fixture", name="Named Project")
+        scope = "Named Project"
+        quote = f"In August 2026, the issuer completed aircore drilling at {scope}."
+        current = {"event_policy": EXPLORATION_POLICY_VERSION, "scope": scope, "scope_kind": "PROJECT",
+                   "scope_quote": scope, "page": 1, "project_id": "fixture",
+                   "event_date_token": "August 2026", "quote": quote}
+        document = PDFDocument(digest, (quote,), "fixture")
+        for by_project, expected in (({}, "A1"),
+                                     ({"fixture": {"selection_id": "d" * 64, "observation_id": "e" * 64,
+                                                   "source_sha256": "f" * 64}}, "A2")):
+            with self.subTest(code=expected):
+                evidence = _attribute_evidence(current, "DEVELOPMENT_STAGE", entity, edition, document, (proof,),
+                                               "2026-11-28", by_project)
+                self.assertEqual(evidence.assessment.verdict, "VALIDATED")
+                self.assertEqual((evidence.assertion.role, evidence.assertion.controlled_term), (EXPLORATION_ROLE, expected))
+                self.assertEqual(evidence.assertion.event_date, "2026-08")
+                self.assertEqual(EXPLORATION_LABELS[expected], "探勘")
+                self.assertEqual(evidence.exploration_mre, by_project.get("fixture", {}))
+        with self.assertRaisesRegex(DocumentError, "SELECTED_MRE_STATUS_UNVERIFIED"):
+            _attribute_evidence(current, "DEVELOPMENT_STAGE", entity, edition, document, (proof,),
+                                "2026-11-28", {"fixture": None})
+        for rejected in (
+            f"The issuer completed aircore drilling at {scope}.",
+            f"In August 2026, the issuer planned to complete aircore drilling at {scope}.",
+            f"In August 2026, the issuer did not complete aircore drilling at {scope}.",
+        ):
+            with self.subTest(quote=rejected), self.assertRaisesRegex(DocumentError, "EXPLORATION_ACTIVITY_DATE_OR_SCOPE"):
+                read_exploration_evidence({**current, "quote": rejected}, edition,
+                                          PDFDocument(digest, (rejected,), "fixture"), (proof,), "2026-11-28")
+        d1 = _review({**current, "stage": "PFS", "event_policy": DATED_STUDY_POLICY_VERSION, "event_date_token": None},
+                     edition, document, (proof,), "2026-11-28", 3)
+        self.assertIsNone(d1["raw_observation"])
+        self.assertIsNone(d1["shadow_ordinal"])
+
+    @unittest.skipUnless(os.getenv("AU_REE_D11_V2_STAGE_RULES") and os.getenv("AU_REE_D11_V2_STAGE_PROPOSALS"),
+                         "requires exact V2 exploration stage rules and proposals")
+    def test_all_frozen_v2_exploration_proposals_have_identical_codes_and_labels(self):
+        code = Path(os.environ["AU_REE_D11_V2_STAGE_RULES"]).read_bytes()
+        proposals = Path(os.environ["AU_REE_D11_V2_STAGE_PROPOSALS"]).read_bytes()
+        self.assertEqual(sha256(code).hexdigest(), "aa20003b05d5a791d33dea75ca61b87cf12a5926e02081a220779fd0bf7828a4")
+        self.assertEqual(sha256(proposals).hexdigest(), "362488289010cedf07c755f7b687883f76e41afff58b1e1668058fffd1e00c88")
+        nodes = [node for node in ast.parse(code).body
+                 if isinstance(node, ast.FunctionDef) and node.name == "classify_stage"
+                 or isinstance(node, ast.Assign) and node.targets[0].id in {"CATEGORIES", "RULES"}]
+        oracle = {"re": re}
+        exec(compile(ast.Module(nodes, []), "<pinned V2 exploration>", "exec"), oracle)
+        count = 0
+        for old in csv.DictReader(io.StringIO(proposals.decode("utf-8-sig"))):
+            if old["code"] not in EXPLORATION_LABELS:
+                continue
+            with self.subTest(project=old["project_id"]):
+                selected = old["selected_mre"] == "True"
+                prior = oracle["classify_stage"](old["source_text"], selected)
+                current = exploration_code(selected)
+                self.assertEqual((current, EXPLORATION_LABELS[current], EXPLORATION_RULES[current]),
+                                 (prior["code"], prior["category"], prior["rule"]))
+                self.assertEqual((prior["code"], prior["category"], prior["rule"]),
+                                 (old["code"], old["category"], old["rule"]))
+                count += 1
+        self.assertEqual(count, 26)
+
     def test_completion_planning_mention_and_trial_are_separate(self):
         pairs = (
             ("DFS", "The Definitive Feasibility Study was completed in April 2023.", "COMPLETED"),

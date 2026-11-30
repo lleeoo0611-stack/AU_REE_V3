@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { r1ComparisonKeys } from "../assets/release.mjs";
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = dirname(site);
@@ -91,21 +92,28 @@ function mockDecision(panel, current) {
     eligible_projects:[], minimum_cohort:2};
   const panels = [panel, emptyPanel];
   if (!current) return {panels};
-  const [ordinary, inferred, exclusionCutoff] = ["AU-TEST-0", "AU-TEST-1", "AU-TEST-2"];
+  const [ordinary, inferred, exclusionCutoff, nonTreo, publicationBound, converted] = Array.from({length:6}, (_, i) => `AU-TEST-${i}`);
+  const r1 = [ordinary, inferred, exclusionCutoff, nonTreo, publicationBound, converted];
   const oneCase = {...panel, status:"INSUFFICIENT_COHORT", eligible_count:1, eligible_projects:[ordinary],
     point_rankings:{}, leave_one_out:{}};
   const variant = (r1, composition = panel) => ({r1_comparable_projects:r1, panels:[composition, emptyPanel]});
   return {
-    panels, policy_version:"fresh-decision-policy-v2",
+    panels, policy_version:"fresh-decision-policy-v3",
     project_criteria:{
-      [inferred]: {R1:{scientific_context:{resource_confidence:"INFERRED_ONLY"}}},
-      [exclusionCutoff]: {R1:{scientific_context:{cutoff_basis:"TREO_EXCL_CEO2"}}},
+      [inferred]: {R1:{scientific_context:{resource_confidence:"INFERRED_ONLY", research_flags:["INFERRED_ONLY"]}}},
+      [exclusionCutoff]: {R1:{scientific_context:{cutoff_basis:"TREO_EXCL_CEO2", research_flags:["CUTOFF_TREO_EXCL_CE"]}}},
+      [nonTreo]: {R1:{scientific_context:{cutoff_basis:"MREO", research_flags:["CUTOFF_BASIS_NON_TREO"]}}},
+      [publicationBound]: {R1:{scientific_context:{research_flags:["ESTIMATE_DATE_UPPER_BOUND_PUBLICATION"]}}},
+      [converted]: {R1:{scientific_context:{research_flags:["SPECIES_CONVERTED_CE2O3_TO_CEO2"]}}},
     },
     r1_policy_comparison:{
-      all_eligible:variant([ordinary, inferred, exclusionCutoff]),
-      exclude_inferred_only:variant([ordinary, exclusionCutoff], oneCase),
-      exclude_treo_excl_ceo2:variant([ordinary, inferred]),
-      exclude_both:variant([ordinary], oneCase),
+      all_eligible:variant(r1),
+      exclude_inferred_only:variant(r1.filter(id => id !== inferred), oneCase),
+      exclude_treo_excl_ceo2:variant(r1.filter(id => id !== exclusionCutoff)),
+      exclude_non_treo_cutoff:variant(r1.filter(id => id !== nonTreo)),
+      exclude_estimate_date_upper_bound:variant(r1.filter(id => id !== publicationBound)),
+      exclude_converted_cerium:variant(r1.filter(id => id !== converted)),
+      exclude_all_flags:variant([ordinary], oneCase),
     },
   };
 }
@@ -306,8 +314,10 @@ async function checkDecisionPanel(page, panel) {
   }
 }
 
-async function checkR1Policies(page, comparison) {
-  const ids = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2", "exclude_both"];
+async function checkR1Policies(page, decision) {
+  const comparison = decision.r1_policy_comparison;
+  const ids = r1ComparisonKeys(decision.policy_version);
+  assert.equal(Object.keys(comparison).length, ids.length);
   assert(await page.isVisible("#r1-comparison"));
   assert.deepEqual(await page.locator("#r1-policy option").evaluateAll(rows => rows.map(row => row.value)), ids);
   const results = {};
@@ -858,7 +868,7 @@ try {
     await checkDecisionPanel(page, currentDecision.panels.find(panel => panel.id === name));
   }
   if (currentDecision.r1_policy_comparison) {
-    metrics.r1_policy_comparison = await checkR1Policies(page, currentDecision.r1_policy_comparison);
+    metrics.r1_policy_comparison = await checkR1Policies(page, currentDecision);
   } else {
     assert(await page.locator("#r1-comparison").isHidden());
   }
@@ -872,10 +882,14 @@ try {
   const before = performance.now();
   await version(page,priorId);
   metrics.browser_history_load_wall_ms=Math.round(performance.now()-before);
-  if (currentDecision.r1_policy_comparison && !previousDecision.r1_policy_comparison) {
+  if (currentDecision.r1_policy_comparison) {
     await page.click('[data-tab="mcda"]');
-    assert(await page.locator("#r1-comparison").isHidden());
-    assert(await page.locator("#r1-coverage").isHidden());
+    if (previousDecision.r1_policy_comparison) {
+      metrics.historical_r1_policy_comparison = await checkR1Policies(page, previousDecision);
+    } else {
+      assert(await page.locator("#r1-comparison").isHidden());
+      assert(await page.locator("#r1-coverage").isHidden());
+    }
     await page.click('[data-tab="census"]');
   }
   await expectText(page,"#metrics",new RegExp(coverageExpected.get(priorId).toLocaleString("en-US")));

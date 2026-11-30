@@ -12,7 +12,10 @@ import unicodedata
 from .contracts import canonical_json
 from .observations import CATEGORY, OXIDE_VARIABLES
 from .research_inputs import ResearchInput
-from .resource_policy import CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, RESOURCE_POLICY_SHA256, resource_flags
+from .resource_policy import (
+    CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256,
+    resource_flags, resource_method_context, supports_inferred_resource,
+)
 
 if TYPE_CHECKING:
     from .normalization import NormalizationResult
@@ -89,8 +92,10 @@ def census_quantity(variable: str, value: str, unit: str) -> tuple[str, str]:
 
 
 def _statement_identity(item: ResearchInput) -> tuple:
-    return (item.scope.scope_id, item.raw.statement_id, item.raw.effective_date,
-            item.source.source_key, item.source.sha256)
+    estimate_date = item.raw.effective_date
+    if estimate_date is None and (bound := item.temporal_trace.get("historical_date_upper_bound")):
+        estimate_date = ("FIRST_PUBLICATION_UPPER_BOUND", bound)
+    return (item.scope.scope_id, item.raw.statement_id, estimate_date, item.source.source_key, item.source.sha256)
 
 
 def _cutoff(item: ResearchInput) -> tuple:
@@ -114,7 +119,7 @@ def resource_context(item: ResearchInput) -> tuple:
 def scientific_context(item: ResearchInput) -> dict:
     raw = item.raw
     payload = json.loads(raw.original_payload)
-    return {
+    context = {
         "quantity": raw.variable,
         "statement_id": raw.statement_id,
         "scope_id": raw.scope_id,
@@ -132,6 +137,9 @@ def scientific_context(item: ResearchInput) -> dict:
         "process_scale": payload.get("process_scale"),
         "source_sha256": item.source.sha256,
     }
+    if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"} & payload.keys():
+        context.update(resource_method_context(payload, raw.category))
+    return context
 
 
 def _reported(item: ResearchInput) -> tuple[Decimal, Decimal]:
@@ -152,7 +160,25 @@ def _reported(item: ResearchInput) -> tuple[Decimal, Decimal]:
     return normalized, half
 
 
-def _jorc_resource(item: ResearchInput, *, r1_v2=False) -> bool:
+def _resource_time_basis(item, payload, method_decisions):
+    if item.raw.effective_date:
+        return True
+    upper_bound = item.temporal_trace.get("historical_date_upper_bound")
+    return bool(method_decisions and upper_bound and upper_bound == payload.get("effective_date_upper_bound"))
+
+
+def _alternative_cutoff_compatible(item, payload, grade, unit, analyte):
+    evidence = payload.get("reported_cutoff_evidence")
+    return (
+        analyte in NON_TREO_CUTOFF_ANALYTES and unit in {"%", "ppm"}
+        and grade is not None and 0 < grade <= (100 if unit == "%" else 1_000_000)
+        and isinstance(evidence, dict) and bool(evidence.get("witnesses"))
+        and (evidence.get("amount"), evidence.get("unit"), evidence.get("analyte"), evidence.get("source_sha256"))
+        == (str(grade), unit, analyte, item.source.sha256)
+    )
+
+
+def _jorc_resource(item: ResearchInput, *, r1_v2=False, method_decisions=False) -> bool:
     payload = json.loads(item.raw.original_payload)
     reporting = str(payload.get("reporting_standard") or "").upper().replace("_", " ")
     grade, unit, analyte = _cutoff(item)
@@ -168,19 +194,21 @@ def _jorc_resource(item: ResearchInput, *, r1_v2=False) -> bool:
     if r1_v2 and analyte == CERIUM_EXCLUDED_ANALYTE and unit in {"%", "ppm"}:
         approved_cutoff = (grade is not None and 0 < grade <= (100 if unit == "%" else 1_000_000)
                            and (approved_cutoff or set(resource_semantic_context(item).treo_members) == set(TOTAL_REO_15)))
+    if method_decisions and not approved_cutoff:
+        approved_cutoff = _alternative_cutoff_compatible(item, payload, grade, unit, analyte)
     return (
         reporting == "JORC 2012"
         and item.source.kind == "pdf"
-        and bool(item.raw.statement_id and item.raw.effective_date)
+        and bool(item.raw.statement_id and _resource_time_basis(item, payload, method_decisions))
         and grade is not None and approved_cutoff
     )
 
 
-def _resource_scope_rejection(bundle: tuple[ResearchInput, ...], *, r1_v2=False) -> str | None:
+def _resource_scope_rejection(bundle: tuple[ResearchInput, ...], *, r1_v2=False, method_decisions=False) -> str | None:
     """Apply the same source/scope checks to direct and shadow resource use."""
     if len({_statement_identity(item) for item in bundle}) != 1:
         return "RESOURCE_STATEMENT_SCOPE_OR_SOURCE_MISMATCH"
-    if not all(_jorc_resource(item, r1_v2=r1_v2) for item in bundle):
+    if not all(_jorc_resource(item, r1_v2=r1_v2, method_decisions=method_decisions) for item in bundle):
         return "ISSUER_JORC_RESOURCE_AND_CUTOFF_REQUIRED"
     if len({resource_context(item) for item in bundle}) != 1:
         return "RESOURCE_CATEGORY_OR_CUTOFF_MISMATCH"
@@ -199,7 +227,47 @@ def reported_inventory_bounds(ore, ore_half, grade, grade_half, inventory, perce
         return (ore - ore_half) * (grade - grade_half) * factor, (ore + ore_half) * (grade + grade_half) * factor
 
 
-def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False) -> Comparison:
+def inventory_range(ore_interval, grade_interval, *, percent):
+    """Multiply the exact lower and upper bounds of positive reported quantities."""
+    factor = Decimal("10" if percent else "0.001")
+    ore_low, ore_high = ore_interval
+    grade_low, grade_high = grade_interval
+    with localcontext() as context:
+        context.prec = sum(len(value.as_tuple().digits) for value in (*ore_interval, *grade_interval)) + 12
+        return ore_low * grade_low * factor, ore_high * grade_high * factor
+
+
+def _corrected_inventory_agrees(ore, grade, contained, proof):
+    from .cerium_reconciliation import replay_cerium_quantity
+
+    scopes = (grade.scope.name, contained.scope.name)
+    if not all(json.loads(item.raw.original_payload).get("chemical_reconciliation") == proof for item in (grade, contained)):
+        return False
+    _, grade_low, grade_high = replay_cerium_quantity(grade.raw, grade.candidate, scopes[0], proof)
+    _, contained_low, contained_high = replay_cerium_quantity(contained.raw, contained.candidate, scopes[1], proof)
+    ore_value, ore_half = _reported(ore)
+    low, high = inventory_range((ore_value - ore_half, ore_value + ore_half), (grade_low, grade_high),
+                                percent=grade.candidate.unit == "%")
+    return ore_value > 0 and grade_low > 0 and contained_low > 0 and low <= contained_high and contained_low <= high
+
+
+def _reported_inventory_issue(ore, grade, contained, *, method_decisions):
+    try:
+        if method_decisions and (proof := json.loads(grade.raw.original_payload).get("chemical_reconciliation")):
+            return None if _corrected_inventory_agrees(ore, grade, contained, proof) else "REPORTED_CONTAINED_OUTSIDE_ROUNDING_INTERVAL"
+        ore_value, ore_half = _reported(ore)
+        grade_value, grade_half = _reported(grade)
+        inventory = Decimal(contained.candidate.value)
+    except (InvalidOperation, KeyError, TypeError, ValueError):
+        return "RESOURCE_REPORTED_PRECISION_UNAVAILABLE"
+    percent = grade.candidate.unit == "%"
+    if not (ore_value > 0 and 0 < grade_value <= (100 if percent else 1_000_000) and inventory > 0):
+        return "INVALID_RESOURCE_QUANTITIES"
+    low, high = reported_inventory_bounds(ore_value, ore_half, grade_value, grade_half, inventory, percent)
+    return None if low <= inventory <= high else "REPORTED_CONTAINED_OUTSIDE_ROUNDING_INTERVAL"
+
+
+def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False, method_decisions=False) -> Comparison:
     """Admit reported inventory only as part of a complete same-statement bundle."""
     if not all(by_variable.get(name) for name in RESOURCE_VARIABLES):
         return Comparison("INCOMPLETE_SELECTED_RESOURCE_BUNDLE")
@@ -207,24 +275,14 @@ def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False)
         return Comparison("AMBIGUOUS_SELECTED_RESOURCE_BUNDLE")
     bundle = tuple(by_variable[name][0] for name in RESOURCE_VARIABLES)
     ore, grade, contained = bundle
-    if (reason := _resource_scope_rejection(bundle, r1_v2=r1_v2)) is not None:
+    if (reason := _resource_scope_rejection(bundle, r1_v2=r1_v2, method_decisions=method_decisions)) is not None:
         return Comparison(reason, inputs=bundle)
-    try:
-        ore_value, ore_half = _reported(ore)
-        grade_value, grade_half = _reported(grade)
-        inventory = Decimal(contained.candidate.value)
-    except (InvalidOperation, TypeError, ValueError):
-        return Comparison("RESOURCE_REPORTED_PRECISION_UNAVAILABLE", inputs=bundle)
-    percent = grade.candidate.unit == "%"
-    if not (ore_value > 0 and 0 < grade_value <= (100 if percent else 1_000_000) and inventory > 0):
-        return Comparison("INVALID_RESOURCE_QUANTITIES", inputs=bundle)
-    low, high = reported_inventory_bounds(ore_value, ore_half, grade_value, grade_half, inventory, percent)
-    if not low <= inventory <= high:
-        return Comparison("REPORTED_CONTAINED_OUTSIDE_ROUNDING_INTERVAL", inputs=bundle)
+    if reason := _reported_inventory_issue(ore, grade, contained, method_decisions=method_decisions):
+        return Comparison(reason, inputs=bundle)
     context = scientific_context(contained)
+    payload = json.loads(contained.raw.original_payload)
     if r1_v2:
         context.update(resource_flags(contained.raw.category, context["cutoff_analyte"]))
-        payload = json.loads(contained.raw.original_payload)
         linked = payload.get("native_table_binding", {}).get("linked_statement")
         if linked:
             context["reported_cutoff_evidence"] = {
@@ -236,6 +294,8 @@ def resource_bundle(by_variable: dict[str, list[ResearchInput]], *, r1_v2=False)
                 reference for reference in payload["statement_context"]
                 if any(term in reference["quote"].casefold() for term in ("cutoff", "cut-off", "cut-over"))
             ]
+    if method_decisions:
+        context.update(resource_method_context(payload, contained.raw.category))
     return Comparison(
         "RELEASE_BOUND_COMPARABLE_SELECTION", contained.candidate.value, contained.candidate.unit,
         contained.raw.raw_value, bundle, context,
@@ -487,11 +547,12 @@ def evaluate_comparability(
     for item in governed_inputs:
         by_project[item.raw.project_id][item.raw.variable].append(item)
     results = {}
-    r1_v2 = policy.get("r1_admission", {}).get("selection_policy_sha256") == RESOURCE_POLICY_SHA256
+    r1_pin = policy.get("r1_admission", {}).get("selection_policy_sha256")
+    r1_v2 = supports_inferred_resource(r1_pin)
     for project_id in project_ids:
         by_variable = by_project[project_id]
         legacy_inventory = resource_bundle(by_variable)
-        inventory = resource_bundle(by_variable, r1_v2=True) if r1_v2 else legacy_inventory
+        inventory = resource_bundle(by_variable, r1_v2=True, method_decisions=r1_pin == RESOURCE_POLICY_V3_SHA256) if r1_v2 else legacy_inventory
         comparisons = {"R1": inventory, "S1": composition_comparison(by_variable, legacy_inventory, policy["s1_admission"])}
         if blocked_reason:
             comparisons = {code: Comparison(blocked_reason) for code in comparisons}
@@ -541,6 +602,7 @@ def reported_ndpr_evidence(item: ResearchInput) -> dict | None:
 
 
 def _resource_semantics_and_evidence(item: ResearchInput) -> tuple["SemanticContext", tuple[dict, ...]]:
+    from .cerium_reconciliation import verify_cerium_ledger
     from .normalization import KNOWN_OXIDE_SPECIES
     from .semantics import SemanticContext
 
@@ -557,6 +619,10 @@ def _resource_semantics_and_evidence(item: ResearchInput) -> tuple["SemanticCont
         if members == tuple(sorted(TOTAL_REO_15)) and (not treo_members or treo_members == members):
             treo_members = members
             references = [dict(reference) for reference in payload["statement_context"]]
+    if native and chemical_basis == "TREO" and (reconciliation := payload.get("chemical_reconciliation")):
+        verify_cerium_ledger(raw, item.scope.name, reconciliation)
+        treo_members = tuple(reconciliation["source_treo_members"])
+        references = reconciliation["definition"]
     species = ()
     if chemical_basis in KNOWN_OXIDE_SPECIES or chemical_basis in {"Nd", "Pr", "Dy", "Tb"}:
         species = (chemical_basis,)
@@ -598,8 +664,11 @@ def _resource_semantics_and_evidence(item: ResearchInput) -> tuple["SemanticCont
 
 
 def resource_semantic_context(item: ResearchInput) -> "SemanticContext":
-    """Project governed raw resource context without inferring absent chemistry."""
+    """Project governed resource context with any independently proven chemistry."""
     context, _ = _resource_semantics_and_evidence(item)
+    proof = json.loads(item.raw.original_payload).get("chemical_reconciliation")
+    if proof and context.treo_members and context.treo_members == tuple(proof["source_treo_members"]):
+        return replace(context, treo_members=tuple(proof["normalized_treo_members"]))
     return context
 
 
@@ -607,18 +676,34 @@ def normalize_input(
     item: ResearchInput, target_unit: str, *, target_context: "SemanticContext | None" = None,
 ) -> "NormalizationResult":
     """Return exact Decimal normalization and its bound provenance for an input."""
+    from .cerium_reconciliation import normalize_reconciled_cerium
     from .normalization import normalize_measurement
+    from .observations import digest
 
     context, definitions = _resource_semantics_and_evidence(item)
     payload = json.loads(item.raw.original_payload)
     native = payload.get("native_table_binding", {}) if payload.get("extraction_strategy") == "native-resource-table-v1" else {}
     significant_figures = native.get("reported_significant_figures")
-    return normalize_measurement(
+    proof = payload.get("chemical_reconciliation")
+    normalized_context = None
+    if proof and context.treo_members and context.treo_members == tuple(proof["source_treo_members"]):
+        normalized_context = replace(context, unit=target_unit, treo_members=tuple(proof["normalized_treo_members"]))
+    governed_target = normalized_context is not None and target_context in (None, normalized_context)
+    result = normalize_measurement(
         item.raw.raw_value, item.raw.raw_unit, target_unit, source_context=context, context_evidence=definitions,
-        target_context=target_context, observation_id=item.raw.raw_record_id,
+        target_context=None if governed_target else target_context, observation_id=item.raw.raw_record_id,
         source_sha256=item.source.sha256, evidence_anchor_id=item.anchor.anchor_id,
         reported_significant_figures=significant_figures,
     )
+    if not governed_target or result.status != "NORMALIZED":
+        return result
+    if item.raw.variable in proof["quantities"]:
+        return normalize_reconciled_cerium(item, target_unit, context, normalized_context, definitions, proof)
+    # Ore mass is chemically unchanged, while its statement shares the corrected member context.
+    payload = result.to_dict()
+    del payload["transform_id"]
+    payload["target_context"] = asdict(normalized_context)
+    return replace(result, target_context=payload["target_context"], transform_id=digest(payload))
 
 
 @dataclass(frozen=True)
@@ -802,7 +887,9 @@ def shadow_contained_mass(
                    or item.temporal_trace.get("decision_id") != item.validation.temporal_decision_id
                    for item in bundle)):
         return rejection("RELEASE_PROJECT_OR_EVIDENCE_CHAIN_MISMATCH")
-    if (reason := _resource_scope_rejection(bundle)) is not None:
+    method_decisions = bool({"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"}
+                            & json.loads(grade.raw.original_payload).keys())
+    if (reason := _resource_scope_rejection(bundle, r1_v2=method_decisions, method_decisions=method_decisions)) is not None:
         return rejection(reason)
     transforms = tuple(normalize_input(item, unit) for item, unit in zip(bundle, ("Mt", "%", "kt TREO")))
     return contained_mass_shadow(*transforms[:2], reported=transforms[2] if reported else None)

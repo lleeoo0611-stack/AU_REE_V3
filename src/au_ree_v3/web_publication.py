@@ -20,11 +20,17 @@ from urllib.parse import parse_qsl, urlsplit
 from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
 from .contracts import canonical_json
+from .fresh_decision import POLICY_V3, R1_COMPARISON_VERSIONS, load_policy, policy_sha256, r1_exclusion_flags, r1_research_flags
 from .fresh_research import BUILD_SCHEMA
+from .issuer_publication import is_index_url
 from .observations import OXIDE_VARIABLES
 from .publication import load_release
 from .registry import PROJECT_ID, PROJECT_ID_COLUMN, SHA256, load_census_columns, load_profile, load_registry
 from .research_artifacts import ARTIFACTS
+from .resource_policy import (
+    CERIUM_SPECIES_CONVERTED, CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND,
+    FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256,
+)
 
 if TYPE_CHECKING:
     from .display_package import DisplayPackage
@@ -81,20 +87,16 @@ _METADATA_FIELDS = {
     "snapshot_cutoff", "source_capture_sha256", "source_manifest_sha256", "source_sha256",
     "temporal_status", "temporal_decision_id", "geometry_role",
     "attribute_kind", "attribute_role", "policy_sha256", "publication_date", "event_date_token",
+    "exploration_mre_selection_id", "exploration_date_role",
     "precision_review", "resource_confidence", "cutoff_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit",
     "r1_resource_selection_policy_sha256", "dataset", "dataset_version_date", "native_id", "native_crs", "crs",
     "version_reference_sha256", "scope_reference_sha256", "scope_reference_locator", "scope_reference_url",
+    "issuer_index_code", "issuer_index_document_key", "issuer_index_sha256", "issuer_index_url",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
-    "effective_date", "material_basis", "quantity", "reported_chemical_label", "reporting_standard",
+    "effective_date", "effective_date_upper_bound", "material_basis", "quantity", "reported_chemical_label", "reporting_standard",
     "scope_id", "source_sha256", "statement_id", "resource_confidence", "cutoff_basis",
-}
-_R1_FILTERS = {
-    "all_eligible": (),
-    "exclude_inferred_only": (("resource_confidence", "INFERRED_ONLY"),),
-    "exclude_treo_excl_ceo2": (("cutoff_basis", "TREO_EXCL_CEO2"),),
-    "exclude_both": (("resource_confidence", "INFERRED_ONLY"), ("cutoff_basis", "TREO_EXCL_CEO2")),
 }
 _PRECISION_FIELDS = {"decimal_places", "raw_value", "raw_unit", "unit", "mode", "token", "rounding_half_width", "lower", "upper"}
 
@@ -157,6 +159,8 @@ def _public_query(parsed):
     query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
     if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
         return _government_point_query(parsed, query) is not None
+    if is_index_url(parsed.geturl()):
+        return True
     return all(_safe_text(value) and (key in _URL_QUERY_KEYS
                or (parsed.hostname, key, value) in _PUBLIC_SOURCE_QUERY_EXCEPTIONS) for key, value in query)
 
@@ -185,7 +189,7 @@ def _scalar_fields(row: dict, keys: set[str]) -> dict:
         key: value for key, value in row.items() if key in keys and value not in (None, "")
         and (type(value) in {bool, int, float} and (not isinstance(value, float) or math.isfinite(value))
              or _safe_text(value))
-        and (key not in {"source_url", "scope_reference_url"} or _public_url(value))
+        and (key not in {"source_url", "scope_reference_url", "issuer_index_url"} or _public_url(value))
     }
 
 
@@ -242,7 +246,7 @@ def _evidence(row: dict) -> dict:
             raise WebPublicationError("Evidence physical page must be positive")
         evidence["physical_page"] = page
     metadata = _json_field(row, "metadata_evidence")
-    if isinstance(metadata, dict) and (public := _scalar_fields(metadata, _METADATA_FIELDS)):
+    if isinstance(metadata, dict) and (public := _public_metadata(metadata, row.get("source_sha256"))):
         evidence["metadata"] = public
     if origin == "GOVERNMENT_SITE_POINT" and isinstance(metadata, dict):
         evidence["crs"] = metadata["crs"]
@@ -265,6 +269,95 @@ def _precision(row: dict) -> dict | None:
     elif type(precision) is int or _scaled_number(precision):
         selected["decimal_places"] = int(Decimal(precision))
     return selected or None
+
+
+def _estimate_date_witness(metadata, source, flags):
+    bound = metadata.get("effective_date_upper_bound")
+    evidence = metadata.get("estimate_date_evidence")
+    if bound is None and evidence is None and ESTIMATE_DATE_UPPER_BOUND not in flags:
+        return {}
+    if (not isinstance(evidence, dict) or not isinstance(bound, str)
+            or date.fromisoformat(bound).isoformat() != bound
+            or evidence.get("rule") != FIRST_PUBLIC_RESOURCE_RULE
+            or evidence.get("mode") != FIRST_PUBLICATION_UPPER_BOUND
+            or evidence.get("date") != bound or evidence.get("source_sha256") != source
+            or not _sha(source) or type(evidence.get("physical_page")) is not int
+            or evidence["physical_page"] < 1
+            or not all(evidence.get(key) and _safe_text(evidence[key]) for key in ("locator", "quote"))
+            or ESTIMATE_DATE_UPPER_BOUND not in flags):
+        raise WebPublicationError("Published estimate date bound lacks exact first-publication evidence")
+    return {
+        "effective_date_upper_bound": bound,
+        "estimate_date_evidence": _scalar_fields(evidence, {
+            "rule", "mode", "source_sha256", "physical_page", "locator", "quote", "date",
+        }),
+    }
+
+
+def _method_original_positions(items):
+    fields = {"source_sha256", "physical_page", "locator", "quote"}
+    if not isinstance(items, (list, tuple)) or not items:
+        raise WebPublicationError("Published resource methods require located original evidence")
+    locations = [_scalar_fields(item, fields) for item in items if isinstance(item, dict)]
+    if len(locations) != len(items) or any(
+            type(row.get("physical_page")) is not int or row["physical_page"] < 1
+            or not row.get("locator") or not row.get("quote") for row in locations):
+        raise WebPublicationError("Published resource method location is invalid")
+    return locations
+
+
+def _published_alternative_cutoff(proof, source):
+    fields = _scalar_fields(proof, {"source_sha256", "amount", "unit", "analyte", "reported"})
+    if (fields.get("source_sha256") != source or not _sha(source)
+            or fields.get("analyte") not in NON_TREO_CUTOFF_ANALYTES or fields.get("unit") not in {"%", "ppm"}
+            or not _scaled_number(fields.get("amount")) or not fields.get("reported")):
+        raise WebPublicationError("Published alternative cutoff lacks its original analyte or quantity")
+    positions = _method_original_positions(proof.get("witnesses"))
+    if any(row.get("source_sha256") != source for row in positions):
+        raise WebPublicationError("Published cutoff position is from a different source edition")
+    return {**fields, "witnesses": positions}
+
+
+def _published_cerium_conversion(proof, source):
+    from .cerium_reconciliation import CERIUM_POLICY_SHA256, CERIUM_RULE
+
+    fields = _scalar_fields(proof, {"rule", "source_sha256", "policy_sha256", "source_species", "target_species",
+                                   "factor", "atomic_weights_version"})
+    bounds = proof.get("factor_interval")
+    if ((fields.get("rule"), fields.get("policy_sha256")) != (CERIUM_RULE, CERIUM_POLICY_SHA256)
+            or fields.get("source_sha256") != source or not _sha(source)
+            or (fields.get("source_species"), fields.get("target_species")) != ("Ce2O3", "CeO2")
+            or not isinstance(bounds, list) or len(bounds) != 2 or not all(_scaled_number(item) for item in bounds)
+            or not _scaled_number(fields.get("factor"))):
+        raise WebPublicationError("Published cerium conversion lacks its original species or factor")
+    return {**fields, "factor_interval": bounds, "definition": _method_original_positions(proof.get("definition"))}
+
+
+def _method_context(metadata, source):
+    try:
+        flags = r1_research_flags(metadata)
+        witness = _estimate_date_witness(metadata, source, flags)
+    except WebPublicationError:
+        raise
+    except ValueError as error:
+        raise WebPublicationError("Invalid resource methods evidence") from error
+    context = {**witness, **({"research_flags": list(flags)} if flags else {})}
+    for field, flag, publish in (
+        ("reported_cutoff_evidence", CUTOFF_BASIS_NON_TREO, _published_alternative_cutoff),
+        ("chemical_reconciliation", CERIUM_SPECIES_CONVERTED, _published_cerium_conversion),
+    ):
+        if flag in flags:
+            if not isinstance(metadata.get(field), dict):
+                raise WebPublicationError("Published resource flags require the linked original method evidence")
+            context[field] = publish(metadata[field], source)
+    return context
+
+
+def _public_metadata(metadata, source):
+    selected = _scalar_fields(metadata, _METADATA_FIELDS)
+    if metadata.get("r1_resource_selection_policy_sha256") == RESOURCE_POLICY_V3_SHA256:
+        selected.update(_method_context(metadata, source))
+    return selected
 
 
 def _column_view(headings) -> tuple[list[dict], str | None]:
@@ -399,6 +492,17 @@ def _mcda_panel(panel_id, panel, result):
     }
 
 
+def _published_context(context, policy_version):
+    context = context or {}
+    if policy_version != POLICY_V3:
+        return _scalar_fields(context, _CONTEXT_FIELDS - {"effective_date_upper_bound"}) or None
+    fields = _scalar_fields(context, _CONTEXT_FIELDS)
+    if fields.get("effective_date") and fields.get("effective_date_upper_bound"):
+        raise WebPublicationError("A resource estimate date must identify either an exact date or its bound")
+    fields.update(_method_context(context, fields.get("source_sha256")))
+    return fields or None
+
+
 def _mcda_view(inputs, results, decision_receipt, project_ids):
     if (set(inputs["criteria_by_project"]) != set(project_ids)
             or set(inputs["panels"]) != set(results["panels"])
@@ -413,7 +517,7 @@ def _mcda_view(inputs, results, decision_receipt, project_ids):
         criteria[project_id] = {
             code: {
                 **_scalar_fields(raw, {"state", "reason", "accepted_value", "unit", "source_token"}),
-                "scientific_context": _scalar_fields(raw.get("scientific_context") or {}, _CONTEXT_FIELDS) or None,
+                "scientific_context": _published_context(raw.get("scientific_context"), policy["policy_version"]),
                 "derivation": _derivation(raw.get("derivation")),
             } for code, raw in cells.items()
         }
@@ -815,7 +919,8 @@ def _allowed_public_evidence(row):
     if (
         scalars != set(filtered) or not _safe_text(row.get("reason")) or not _safe_text(row.get("evidence_state"))
         or ("physical_page" in row and (type(row["physical_page"]) is not int or row["physical_page"] < 1))
-        or ("metadata" in row and row["metadata"] != _scalar_fields(row["metadata"], _METADATA_FIELDS))
+        or ("metadata" in row and row["metadata"] != _public_metadata(row["metadata"], row.get("source_sha256")))
+        or (row.get("effective_date") and (row.get("metadata") or {}).get("effective_date_upper_bound"))
         or any(key in row and row[key] != _id_list(row[key]) for key in ("input_observation_ids", "temporal_evidence_ids"))
     ):
         raise WebPublicationError("Public evidence contains prohibited metadata or has no reason")
@@ -974,6 +1079,14 @@ def _check_census(manifest, census, evidence, csv_payload):
     return valid_ids
 
 
+def _same_estimate_date(left, right):
+    first, second = (entry.get("effective_date") for entry in (left, right))
+    if first or second:
+        return first == second
+    before, after = (entry.get("metadata", {}).get("estimate_date_evidence") for entry in (left, right))
+    return bool(before) and before == after
+
+
 def _check_derived_references(derived, direct):
     if not derived:
         return
@@ -981,7 +1094,7 @@ def _check_derived_references(derived, direct):
     from .census_composition_formulas import BY_ID, COLUMNS as DERIVED_COLUMNS, valid_input_variables
     from .census_derivations import FORMULA_INPUT_CHEMISTRY, FORMULA_INPUT_COLUMNS, registered_projection_formula
 
-    fields = ("source_sha256", "scope_id", "statement_id", "effective_date", "category", "temporal_decision_id")
+    fields = ("source_sha256", "scope_id", "statement_id", "category", "temporal_decision_id")
     for entry in derived:
         ids = _id_list(entry.get("input_observation_ids"))
         inputs = [direct.get((entry["project_id"], observation)) for observation in ids]
@@ -1005,6 +1118,7 @@ def _check_derived_references(derived, direct):
             or entry.get("formula_sha256") != formula["sha256"]
             or entry.get("formula_registry_sha256") != registry or entry.get("raw_value")
             or any(not entry.get(key) or item.get(key) != entry[key] for item in inputs for key in fields)
+            or any(not _same_estimate_date(entry, item) for item in inputs)
             or any(item.get("material_basis") != "WHOLE_ORE" or item.get("chemical_basis") != FORMULA_INPUT_CHEMISTRY[item["column_id"]] for item in inputs)
         ):
             raise WebPublicationError("Formal derived Census cell lacks matching scoped inputs or approved formula evidence")
@@ -1013,7 +1127,7 @@ def _check_derived_references(derived, direct):
 def _check_evidence_references(references, direct):
     for entry in references:
         linked = entry.get("input_observation_ids", ())
-        context = ("source_sha256", "scope_id", "statement_id", "effective_date")
+        context = ("source_sha256", "scope_id", "statement_id")
         if (
             entry.get("data_role") != "EVIDENCE_REFERENCE" or entry["evidence_state"] != "DESCRIPTIVE_ONLY"
             or len(linked) < 1 or len(linked) != len(set(linked)) or not _sha(entry.get("anchor_id"))
@@ -1022,7 +1136,8 @@ def _check_evidence_references(references, direct):
         ):
             raise WebPublicationError("Present Census evidence reference lacks eligible source or context")
         measurements = [direct.get((entry["project_id"], observation_id)) for observation_id in linked]
-        if any(item is None or any(entry[key] != item.get(key) for key in context) for item in measurements):
+        if any(item is None or any(entry[key] != item.get(key) for key in context)
+               or not _same_estimate_date(entry, item) for item in measurements):
             raise WebPublicationError("Census evidence reference points outside its accepted statement")
         if entry["column_id"] == _RESOURCE_REFERENCE_HEADING and (
             {item["column_id"] for item in measurements} != _RESOURCE_MEASUREMENT_HEADINGS
@@ -1048,16 +1163,20 @@ def _check_evidence_references(references, direct):
 
 def _check_r1_comparisons(mcda, project_ids, codes):
     comparison = mcda.get("r1_policy_comparison")
-    if comparison is None and mcda["policy_version"] != "fresh-decision-policy-v2":
+    version = mcda["policy_version"]
+    if comparison is None and version not in R1_COMPARISON_VERSIONS:
         return
-    if mcda["policy_version"] != "fresh-decision-policy-v2" or not isinstance(comparison, dict) or set(comparison) != set(_R1_FILTERS):
-        raise WebPublicationError("Versioned R1 comparison requires the four policy cohorts")
+    if version not in R1_COMPARISON_VERSIONS or mcda["policy_sha256"] != policy_sha256(version):
+        raise WebPublicationError("R1 comparison lacks a pinned policy")
+    variants = load_policy(version)["r1_admission"]["comparison_variants"]
+    if not isinstance(comparison, dict) or set(comparison) != set(variants):
+        raise WebPublicationError("R1 comparison requires the exact policy cohorts")
     criteria = mcda["project_criteria"]
     base_panels = {panel["id"]: panel for panel in mcda["panels"]}
-    for variant, flags in _R1_FILTERS.items():
+    for variant, flags in variants.items():
         group = comparison[variant]
         eligible = sorted(project for project, cells in criteria.items() if cells["R1"]["state"] == "COMPARABLE"
-                          and not any((cells["R1"]["scientific_context"] or {}).get(key) == value for key, value in flags))
+                          and not r1_exclusion_flags(cells["R1"]["scientific_context"], flags, version))
         if (set(group) != {"r1_comparable_projects", "panels"} or group["r1_comparable_projects"] != eligible
                 or [panel["id"] for panel in group["panels"]] != sorted(base_panels)):
             raise WebPublicationError("R1 scenario does not match its admitted Project set or panel definitions")
@@ -1092,7 +1211,8 @@ def _check_mcda(mcda, manifest, project_ids):
                 scalars != set(_scalar_fields(row, {"state", "reason", "accepted_value", "unit", "source_token"}))
                 or state not in {"COMPARABLE", "UNKNOWN"} or not row.get("reason")
                 or (state == "COMPARABLE") != _scaled_number(row.get("accepted_value"))
-                or row.get("scientific_context") not in (None, _scalar_fields(row.get("scientific_context") or {}, _CONTEXT_FIELDS))
+                or row.get("scientific_context") not in (None, _published_context(row.get("scientific_context"),
+                                                                                 mcda["policy_version"]))
                 or row.get("derivation") != _derivation(row.get("derivation"))
             ):
                 raise WebPublicationError("Invalid published criterion or scientific context")
@@ -1196,7 +1316,7 @@ def _verify_web_release(directory, expected_release_id, expected_manifest_sha256
         (census, {"columns", "projects", "selected_composition"}), (entries, {"entries"}),
         (mcda, {"policy_sha256", "policy_version", "status", "method", "sensitivity_method",
                 "criterion_definitions", "panels", "project_criteria"}
-               | ({"r1_policy_comparison"} if mcda.get("policy_version") == "fresh-decision-policy-v2" else set())),
+               | ({"r1_policy_comparison"} if mcda.get("policy_version") in R1_COMPARISON_VERSIONS else set())),
     )
     if any(set(doc) != fields | envelope for doc, fields in known):
         raise WebPublicationError("Unexpected public data document fields")

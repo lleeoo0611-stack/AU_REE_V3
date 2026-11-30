@@ -1,3 +1,11 @@
+export const r1FlagLabels = {
+  INFERRED_ONLY: "inferredOnly",
+  CUTOFF_TREO_EXCL_CE: "treoExclCeO2",
+  CUTOFF_BASIS_NON_TREO: "nonTreoCutoff",
+  ESTIMATE_DATE_UPPER_BOUND_PUBLICATION: "estimateDateUpperBound",
+  SPECIES_CONVERTED_CE2O3_TO_CEO2: "convertedCerium",
+};
+
 export const zh = {
   skip: "跳至研究內容", mast: "澳洲稀土研究資料庫", refresh: "檢查版本", eyebrow: "澳洲 · 稀土資源與證據",
   title: "稀土研究總覽", sub: "瀏覽固定研究母體、量測與來源。每個正式數值皆可追溯至原始證據。",
@@ -13,6 +21,9 @@ export const zh = {
   r1Policy: "R1 資源資格", r1Count: "R1 可比較案例", inferredOnly: "僅 Inferred 資源", treoExclCeO2: "去鈰 TREO cutoff",
   r1_all_eligible: "全部合格案例", r1_exclude_inferred_only: "排除僅 Inferred", r1_exclude_treo_excl_ceo2: "排除去鈰 TREO cutoff",
   r1_exclude_both: "同時排除兩類",
+  r1_exclude_non_treo_cutoff: "排除非 TREO cutoff", r1_exclude_estimate_date_upper_bound: "排除僅有估算日期上界",
+  r1_exclude_converted_cerium: "排除鈰物種換算", r1_exclude_all_flags: "排除所有旗標案例",
+  nonTreoCutoff: "非 TREO cutoff", estimateDateUpperBound: "估算日期上界", convertedCerium: "Ce₂O₃→CeO₂ 換算",
   panel: "比較面板", evidence: "欄位證據", close: "關閉", noFormal: "目前尚未正式發布研究版本。",
   noVersion: "沒有可用版次", missingPreview: "沒有找到已授權的候選預覽。請確認預覽資料路徑。", networkError: "連線或資料載入失敗。請重新檢查版本。",
   badRelease: "版次內容有誤，無法確認屬於單一研究版本。", missingArtifact: "版次缺少必要資料檔，無法顯示。",
@@ -30,6 +41,7 @@ export const zh = {
   sourcePrecisionReview: "原報數值精度尚待釐清",
   attributeRole: "屬性角色", sourceStatement: "原件文字", publicationDate: "公布日期",
   scopeReferenceSource: "專案身分佐證原件", scopeReferenceSha: "專案身分佐證 SHA-256", scopeReferenceLocator: "專案身分佐證定位",
+  issuerIndex: "ASX 發行人公告索引", issuerIndexSha: "公告索引 SHA-256", issuerIndexDocument: "索引文件鍵",
   datasetVersion: "資料集版本日期", nativeCrs: "原件座標系統", nativeFeature: "原件圖徵 ID",
   cutoffReported: "原報估算 cutoff", resourceConfidence: "資源分類",
   eventDate: "里程碑原報告日期", attributePolicy: "屬性規則 SHA",
@@ -72,6 +84,9 @@ export const en = {
   r1Policy: "R1 resource eligibility", r1Count: "Comparable R1 projects", inferredOnly: "Inferred-only", treoExclCeO2: "TREO excluding CeO₂ cutoff",
   r1_all_eligible: "All eligible projects", r1_exclude_inferred_only: "Exclude Inferred-only", r1_exclude_treo_excl_ceo2: "Exclude TREO excluding CeO₂ cutoff",
   r1_exclude_both: "Exclude both groups",
+  r1_exclude_non_treo_cutoff: "Exclude non-TREO cutoffs", r1_exclude_estimate_date_upper_bound: "Exclude estimate-date upper bounds",
+  r1_exclude_converted_cerium: "Exclude cerium species conversions", r1_exclude_all_flags: "Exclude every flagged group",
+  nonTreoCutoff: "Non-TREO cutoff", estimateDateUpperBound: "Estimate date upper bound", convertedCerium: "Ce₂O₃→CeO₂ conversion",
   panel: "Decision panel", evidence: "Cell evidence", close: "Close", noFormal: "No research version has been formally published.",
   noVersion: "No versions available", missingPreview: "The authorized preview was not found. Check the preview data path.", networkError: "The connection or data request failed. Check for updates to retry.",
   badRelease: "The data cannot be linked to a single valid research version.", missingArtifact: "This version is missing a required file.",
@@ -91,6 +106,7 @@ export const en = {
   sourcePrecisionReview: "Unresolved source precision",
   attributeRole: "Attribute role", sourceStatement: "Original statement", publicationDate: "Publication date",
   scopeReferenceSource: "Project identity source", scopeReferenceSha: "Project identity SHA-256", scopeReferenceLocator: "Project identity locator",
+  issuerIndex: "ASX issuer announcement index", issuerIndexSha: "Announcement index SHA-256", issuerIndexDocument: "Indexed document key",
   datasetVersion: "Dataset version date", nativeCrs: "Native coordinate system", nativeFeature: "Native feature ID",
   cutoffReported: "Reported cutoff", resourceConfidence: "Resource classification",
   eventDate: "Reported milestone date", attributePolicy: "Attribute policy SHA",

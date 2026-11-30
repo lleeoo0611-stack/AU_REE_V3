@@ -22,6 +22,10 @@ def index_url(code):
     return f"{INDEX_ROOT}/companies/{code}/announcements?count=200"
 
 
+def is_index_url(url):
+    return bool(re.fullmatch(rf"{re.escape(INDEX_ROOT)}/companies/{_CODE.pattern}/announcements\?count=200", url))
+
+
 def file_url(document_key):
     if not isinstance(document_key, str) or not _DOCUMENT.fullmatch(document_key):
         raise ValueError("Invalid official ASX document key")
@@ -44,9 +48,14 @@ def parse_index(raw, code):
     return issuer
 
 
-def select_latest(issuer, cutoff, timezone):
+def current_window_start(cutoff):
+    """Return the first local day in the trailing twelve-month research window."""
     previous = cutoff.year - 1
-    beginning = date(previous, cutoff.month, min(cutoff.day, monthrange(previous, cutoff.month)[1])) + timedelta(days=1)
+    return date(previous, cutoff.month, min(cutoff.day, monthrange(previous, cutoff.month)[1])) + timedelta(days=1)
+
+
+def select_latest(issuer, cutoff, timezone):
+    beginning = current_window_start(cutoff)
     window = {}
     for row in issuer["items"]:
         instant = datetime.fromisoformat(row["date"])

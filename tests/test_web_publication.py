@@ -15,13 +15,15 @@ from au_ree_v3.census_display import DisplayFact, display_csv, display_document,
 from au_ree_v3.contracts import canonical_json
 from au_ree_v3.display_package import DisplayPackage
 from au_ree_v3.fresh_census import build_census
-from au_ree_v3.fresh_decision import build_decision
+from au_ree_v3.fresh_decision import POLICY_V2, POLICY_V3, build_decision
 from au_ree_v3.fresh_research import BUILD_SCHEMA
 from au_ree_v3.project_attributes import DATED_STUDY_POLICY_SHA, matches_public_attribute_role
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.research_artifacts import ARTIFACTS
+from au_ree_v3.resource_policy import CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND, RESOURCE_POLICY_V3_SHA256
 from au_ree_v3.web_publication import (
-    CANDIDATE, WebPublicationError, _coverage_view, _evidence, _gis_view, _public_url, _public_value,
+    CANDIDATE, WebPublicationError, _coverage_view, _evidence, _gis_view, _public_url, _public_value, _published_context,
+    _same_estimate_date,
     export_web, verify_web_release,
 )
 
@@ -81,6 +83,48 @@ def _rewrite_with_pin(directory, name, change):
 
 
 class WebPublicationTests(unittest.TestCase):
+    def test_alternative_cutoff_proof_retains_original_amount_and_edition(self):
+        source = "a" * 64
+        witness = {"source_sha256": source, "physical_page": 5, "locator": "PDF page 5, line 26",
+                   "quote": "570 ppm MREO cut-off was applied."}
+        proof = {"source_sha256": source, "amount": "570", "unit": "ppm", "analyte": "MREO",
+                 "reported": "570 ppm MREO", "witnesses": [witness]}
+        context = {"source_sha256": source, "research_flags": [CUTOFF_BASIS_NON_TREO],
+                   "reported_cutoff_evidence": proof}
+        self.assertEqual(_published_context(context, POLICY_V3), context)
+        for edited in (None, {**proof, "analyte": "TREO"},
+                       {**proof, "witnesses": [{**witness, "source_sha256": "b" * 64}]}):
+            with self.subTest(edited=edited), self.assertRaises(WebPublicationError):
+                _published_context({**context, "reported_cutoff_evidence": edited}, POLICY_V3)
+
+    def test_original_publication_upper_bound_is_distinct_from_exact_estimate_date(self):
+        source = "a" * 64
+        date = "2026-11-27"
+        proof = {
+            "rule": "first-public-resource-statement-v1", "mode": "FIRST_PUBLICATION_UPPER_BOUND",
+            "date": date, "source_sha256": source, "physical_page": 1,
+            "locator": "PDF page 1, line 2", "quote": "The first Mineral Resource estimate.",
+        }
+        context = {"effective_date": None, "effective_date_upper_bound": date, "estimate_date_evidence": proof,
+                   "source_sha256": source, "research_flags": [ESTIMATE_DATE_UPPER_BOUND]}
+        published = _published_context(context, POLICY_V3)
+        self.assertEqual(published, {key: value for key, value in context.items() if key != "effective_date"})
+        self.assertEqual(_published_context(context, POLICY_V2), {"source_sha256": source})
+        bound = {"metadata": {**published, "r1_resource_selection_policy_sha256": RESOURCE_POLICY_V3_SHA256}}
+        self.assertTrue(_same_estimate_date(bound, deepcopy(bound)))
+        self.assertFalse(_same_estimate_date(bound, {"effective_date": date}))
+        self.assertFalse(_same_estimate_date(bound, {"metadata": {"estimate_date_evidence": {**proof, "physical_page": 2}}}))
+        rejected = (
+            {**context, "effective_date": date},
+            {**context, "estimate_date_evidence": {**proof, "source_sha256": "b" * 64}},
+            {**context, "estimate_date_evidence": {**proof, "mode": "RETOLD"}},
+            {**context, "estimate_date_evidence": None},
+            {**context, "research_flags": []},
+        )
+        for invalid in rejected:
+            with self.subTest(invalid=invalid), self.assertRaises(WebPublicationError):
+                _published_context(invalid, POLICY_V3)
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)

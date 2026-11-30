@@ -88,7 +88,7 @@ def reported_cutoff_matches(cutoff, quotes):
         return False
     unit, analyte, reported, expected = (unicodedata.normalize("NFKC", cutoff[field])
                                         for field in ("unit", "analyte", "reported", "value"))
-    literal = rf"(?<![\w.,\-−–])(?P<amount>{NUMBER})\s*{re.escape(unit)}\s+{re.escape(analyte)}(?!\w)"
+    literal = rf"(?<![\w.,\-−–])(?P<amount>{NUMBER})(?:[-−–](?=ppm\b))?\s*{re.escape(unit)}\s+{re.escape(analyte)}(?!\w)"
     match = re.fullmatch(literal, reported, re.I)
     if match is None or not re.fullmatch(NUMBER, expected) or exact_value(match["amount"]) != exact_value(expected):
         return False
