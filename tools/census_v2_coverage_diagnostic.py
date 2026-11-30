@@ -925,6 +925,8 @@ def recovered_cell(row, projection, site_cell, raw, audit, source_review):
     category, gate, execution, reason = "", "", "PASS", projection["reason"]
     role = projection["data_role"]
     value, locator, source = projection["value"], projection["locator"], projection["source_sha256"]
+    temporal, formula = projection["temporal_decision_id"], projection["formula_sha256"]
+    display_records = []
     if projection["value_state"] == "PRESENT":
         outcome = "MATCHED_VALUE" if (value == row["v2_value"] or (
             is_numeric(value) and is_numeric(row["v2_value"]) and Decimal(value) == Decimal(row["v2_value"])
@@ -933,9 +935,14 @@ def recovered_cell(row, projection, site_cell, raw, audit, source_review):
         outcome = "EVIDENCE_BACKED_NOT_APPLICABLE"
     elif site_cell:
         outcome, value = "SOURCE_EVIDENCE_DISPLAY", site_cell["value"]
-        role = "|".join(sorted({record["data_role"] for record in site_cell["reported"]}))
-        locator = "|".join(sorted({record["locator"] for record in site_cell["reported"]}))
-        source = "|".join(sorted({record["source_sha256"] for record in site_cell["reported"]}))
+        display_records = site_cell["reported"]
+        role = "|".join(sorted({record["data_role"] for record in display_records}))
+        locator = "|".join(sorted({record["locator"] for record in display_records}))
+        source = "|".join(sorted({record["source_sha256"] for record in display_records}))
+        temporal = "|".join(sorted({record["context"]["temporal_decision_id"] for record in display_records
+                                    if record["context"].get("temporal_decision_id")}))
+        formula = "|".join(sorted({record["context"]["formula_sha256"] for record in display_records
+                                   if record["context"].get("formula_sha256")}))
         reason = "SOURCE_EVIDENCE_IN_VERIFIED_CANDIDATE_WEBSITE"
     else:
         outcome, category = "REMAINS_BLANK", residual_category(sources)
@@ -944,14 +951,16 @@ def recovered_cell(row, projection, site_cell, raw, audit, source_review):
         "source_checks": sources,
         "replay_routes": [{key: path[key] for key in ("kind", "source_sha256", "locators", "formal", "display")}
                           for path in audit["routes"]],
+        "display_records": [{field: record[field] for field in (
+            "source_sha256", "source_capture_sha256", "locator", "scope", "data_role", "context",
+        ) if field in record} for record in display_records],
     }
     return {
         "project_id": row["project_id"], "column_id": row["column_id"], "column": row["column"],
         "v2_value": row["v2_value"], "v3_value": value, "v3_role": role, "outcome": outcome,
         "category": category, "first_open_gate": gate, "execution_status": execution, "reason": reason,
         "source_sha256": source or "|".join(row["v2_source_sha256"]), "locator": locator,
-        "selection_id": projection["selection_id"], "temporal_decision_id": projection["temporal_decision_id"],
-        "formula_sha256": projection["formula_sha256"],
+        "selection_id": projection["selection_id"], "temporal_decision_id": temporal, "formula_sha256": formula,
         "tried_routes": json.dumps(route_summary, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
     }
 
@@ -1076,6 +1085,7 @@ def reconcile_recovery(baseline, baseline_build, current_build, current_release,
     previous, current = projection_counts(baseline_build, before, old_site), projection_counts(current_build, after, new_site)
     return results, residual, {
         "schema": "census-v2-recovery-reconciliation-v1", "status": "PASS",
+        "complete_historical_reconstruction": "BLOCKED" if residual else "PASS",
         "baseline_release_id": baseline["baseline_release_id"], "candidate_release_id": candidate_id,
         "baseline_matrix_sha256": baseline["matrix_sha256"], "candidate_code_commit": candidate["code_commit"],
         "pins": {"full_cohort_gate_audit_sha256": audit_sha, "full_cohort_original_recovery_sha256": recovery_sha,
@@ -1094,6 +1104,8 @@ def reconcile_recovery(baseline, baseline_build, current_build, current_release,
         "residual_category_3_reasons": dict(Counter(r["reason"] for r in residual if r["category"] == 3)),
         "residual_first_open_gates": dict(Counter(r["first_open_gate"] for r in residual)),
         "remaining_unexecuted_typed_routes": sum(r["execution_status"] == "NOT_RUN" for r in residual),
+        "archived_marker_readback": audit.get("archived_marker_readback", {}),
+        "archived_marker_workload": audit.get("archived_marker_workload", {}),
         "before": previous, "after": current,
     }
 

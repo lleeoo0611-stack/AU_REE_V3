@@ -364,13 +364,31 @@ def _unrecovered_fixed_paths(row, assets, cache):
         }
 
 
+def _marker_targets(row):
+    sources = row.get("v2_source_sha256", ())
+    page, markers = row.get("v2_page", ""), row.get("v2_markers", ())
+    if len(sources) == 1 and page.isdecimal() and int(page) > 0 and markers:
+        yield sources[0], int(page), markers
+    locator = row.get("v2_locator", "")
+    if not locator.startswith("{"):
+        return
+    try:
+        documents = json.loads(locator).get("documents", {})
+    except json.JSONDecodeError:
+        return
+    for document in documents.values():
+        if document.get("sha256") in sources:
+            for item in document.get("pages", ()):
+                native_page, quotes = item["page"], item["markers"]
+                if type(native_page) is int and native_page > 0 and quotes:
+                    yield document["sha256"], native_page, quotes
+
+
 def _marker_groups(fixed_keys):
     groups = defaultdict(list)
     for key, row in fixed_keys.items():
-        page, markers = row.get("v2_page", ""), row.get("v2_markers", ())
-        sources = row.get("v2_source_sha256", ())
-        if len(sources) == 1 and page.isdecimal() and int(page) > 0 and markers:
-            groups[sources[0]].append((key, int(page), markers))
+        for digest, page, markers in _marker_targets(row):
+            groups[digest].append((key, page, markers))
     return groups
 
 
@@ -427,18 +445,23 @@ def _historical_marker_paths(fixed_keys, manifest, store, historical_assets):
     for entry in manifest["editions"]:
         if entry["kind"] == "pdf":
             editions[entry["sha256"]].append(entry)
-    paths = {}
-    for digest, targets in sorted(_marker_groups(fixed_keys).items()):
+    paths, readback = defaultdict(list), Counter()
+    groups = _marker_groups(fixed_keys)
+    readback["unique_target_pdfs"] = len(groups)
+    for digest, targets in sorted(groups.items()):
         try:
             body = _marker_body(store, digest, historical_assets)
             document = DocumentCache().pdf(body, digest)
             decisions = _marker_temporal(store, manifest, digest, body, editions[digest])
         except (OSError, DocumentError, IntegrityError) as error:
             for key, page, _ in targets:
-                paths[key] = ("EXACT_ARCHIVED_MARKER", digest, [], None, {
+                paths[key].append(("EXACT_ARCHIVED_MARKER", digest, [], None, {
                     "ORIGINAL": _check("BLOCKED", str(error), physical_page=page),
-                })
+                }))
             continue
+        readback["decoded_pdfs"] += 1
+        readback["decoded_physical_pages"] += len(document.pages)
+        readback["targeted_physical_pages"] += len({page for _, page, _ in targets})
         for key, page, markers in targets:
             try:
                 anchors, original = _marker_anchors(document, digest, page, markers)
@@ -450,12 +473,13 @@ def _historical_marker_paths(fixed_keys, manifest, store, historical_assets):
                 cutoff = _check(state, decision["reason"], decision_id=decision.get("decision_id"))
             else:
                 cutoff = _check("BLOCKED", "SAME_EDITION_TEMPORAL_PROOF_OR_PROJECT_BINDING_UNPROVEN")
-            paths[key] = ("EXACT_ARCHIVED_MARKER", digest, anchors, None, {
+            paths[key].append(("EXACT_ARCHIVED_MARKER", digest, anchors, None, {
                 "ORIGINAL": {**original, "physical_page": page},
                 "CUTOFF": cutoff,
                 "COLUMN_ROLE": _check("BLOCKED", "EXACT_MARKER_REQUIRES_PURPOSE_SPECIFIC_ROLE_AND_SCOPE"),
-            })
-    return paths
+            }))
+    readback["distinct_cells"] = len(paths)
+    return paths, dict(readback)
 
 
 def _audit_rows(cells, raw, review, baseline, current, old_display, display, updates, numeric, fixed_keys=None,
@@ -475,8 +499,8 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
         paths = list(_paths(cell, raw, review, direct, updates))
         if not paths and fixed_keys is not None:
             paths.extend(_unrecovered_fixed_paths(fixed_keys[key], archived_assets, cache))
-        if marker_paths and key in marker_paths:
-            paths.append(marker_paths[key])
+        if marker_paths is not None:
+            paths.extend(marker_paths.get(key, ()))
         if fixed_keys is not None and (selected := _governed_path(after)) is not None:
             paths.append(selected)
         routes = [
@@ -551,7 +575,8 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
         manifest, marker_manifest_sha = _load(audit_originals[0])
         if marker_manifest_sha != receipt["source_manifest_sha256"]:
             raise ValueError("Marker replay requires the exact current recovery source manifest")
-        marker_paths = _historical_marker_paths(fixed_keys, manifest, ContentStore(audit_originals[1]), fixed_historical_assets)
+        marker_paths, marker_cost = _historical_marker_paths(fixed_keys, manifest, ContentStore(audit_originals[1]),
+                                                            fixed_historical_assets)
     rows = list(_audit_rows(cells, raw, review, baseline, current, before, after, updates, numeric, fixed_keys,
                             fixed_historical_assets, marker_paths))
     lost = sorted(_keys(old_cells) - _keys(cells))
@@ -587,7 +612,10 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
         result["coverage"]["fixed_cohort_cells"] = len(fixed_keys)
     if marker_paths is not None:
         result["input_sha256"]["archived_marker_manifest"] = marker_manifest_sha
-        result["archived_marker_readback"] = dict(Counter(path[4]["ORIGINAL"]["reason"] for path in marker_paths.values()))
+        result["archived_marker_readback"] = dict(Counter(
+            route[4]["ORIGINAL"]["reason"] for routes in marker_paths.values() for route in routes
+        ))
+        result["archived_marker_workload"] = marker_cost
     if baseline_audit is not None:
         result["gate_comparison"] = compare_funnels(baseline_audit, result)
     return result
