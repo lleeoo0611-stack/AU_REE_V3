@@ -10,3 +10,10 @@
 - 依第 10 節與 `main` 的 merge base 比對可維護性。維護有效研究設定的程式、測試與 manifest 引用，退役時保留可重播的版本。登記程式與研究收據產出的關卡及原因代碼。
 - 依第 11 節以 merge base 衡量 `tools/` 的 Python 淨增。每個 PR 上限 300 行。研究輪次的驗收資料請保存為 `docs/research/round_summary_rNN.json`，由 CI 驗證欄位。
 - 以短期 PR 整合 `main`。使用 [PR 範本](.github/pull_request_template.md)，在內容中各以一行填寫 `Risk:`（`low`、`medium`、`high` 或 `highest`）、`Verification:`（實際結果）及 `Maintenance:`（可維護性變化）。適用的命令及證據收據可附於後文。
+
+## 執行入口
+
+- `src/au_ree_v3/` 放研究與資料契約，`config/research_profiles/` 放版本化輸入，`web/` 放候選網站。[現行研究入口](docs/development/CURRENT.md) 記錄有效設定與研究版本。
+- `docs/research/` 保存不可變候選清冊、逐格稽核及輪次摘要。CAS 管理原件及重播資料。`tools/` 提供驗證入口，`tests/` 保存測試及固定夾具。
+- 受影響範圍使用 `python -B tools/research_check.py quick --test 'test_<受影響範圍>.py' --out <收據路徑>`，可重複指定 `--test`。
+- 準備合併時使用 `python -B tools/research_check.py full --plan <固定輸入清冊> --out <收據路徑>`。[驗證輸入與執行方式](docs/development/research_validation.md)

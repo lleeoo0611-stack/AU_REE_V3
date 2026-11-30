@@ -1,16 +1,21 @@
 """Build reusable source-bound document views from verified original editions."""
 
 import csv
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 import hashlib
 from html.parser import HTMLParser
 import io
 import json
 import re
+from shutil import which
 import subprocess
 from pathlib import Path
 
 from .contracts import Source
+from .pdf_parse_cache import PDFParseCache, PDFViewKey, active_pdf_parse_cache
+
+
+_PDF_ARGUMENTS = ("-layout", "-enc", "UTF-8", "-", "-")
 
 
 class DocumentError(ValueError):
@@ -47,7 +52,7 @@ def pdf_pages(content: bytes, last_page: int | None) -> tuple[str, ...]:
     extent = ["-f", "1", "-l", str(last_page)] if last_page is not None else []
     try:
         result = subprocess.run(
-            ["pdftotext", *extent, "-layout", "-enc", "UTF-8", "-", "-"],
+            ["pdftotext", *extent, *_PDF_ARGUMENTS],
             input=content, capture_output=True, check=True, timeout=30,
         )
     except FileNotFoundError as error:
@@ -118,10 +123,28 @@ class PDFDocument:
     pages: tuple[str, ...]
     runtime: str
     ocr_pages: tuple[OCRPage, ...] = ()
+    parse_cache: PDFParseCache | None = field(default=None, repr=False, compare=False)
+    parser_fingerprint: str | None = field(default=None, repr=False, compare=False)
 
     def blocks(self, page: int) -> tuple[LocatedText, ...]:
         """Group contiguous native layout lines without reparsing the PDF."""
-        lines = _at(self.pages, page, "PHYSICAL_PAGE").splitlines()
+        text = _at(self.pages, page, "PHYSICAL_PAGE")
+        return self.cached_view(
+            "native-blocks-v1", {"page": page}, lambda: self._blocks(page, text),
+            lambda blocks: [asdict(block) for block in blocks],
+            lambda payload: tuple(LocatedText(**block) for block in payload),
+        )
+
+    def cached_view(self, name, parameters, compute, encode, decode):
+        """Memoize an explicitly versioned view derived from native text."""
+        if self.parse_cache is None or self.parser_fingerprint is None:
+            return compute()
+        key = PDFViewKey(self.source_sha256, "pdftotext", self.runtime, self.parser_fingerprint,
+                         {"view": name, **parameters})
+        return self.parse_cache.get_or_build(key, compute, encode, decode)
+
+    def _blocks(self, page, text):
+        lines = text.splitlines()
         blocks, first = [], None
         for index, text in enumerate([*lines, ""], start=1):
             if text.strip():
@@ -296,6 +319,25 @@ def _ocr_text(content: bytes, page: int, config: OCRConfig) -> str:
     return result.stdout.decode("utf-8")
 
 
+def _pdf_fingerprint():
+    parser = which("pdftotext")
+    if parser is None:
+        return None
+    try:
+        with Path(parser).open("rb") as binary:
+            digest = hashlib.file_digest(binary, "sha256")
+        digest.update(Path(__file__).read_bytes())
+    except OSError:
+        return None
+    return digest.hexdigest()
+
+
+def _native_pages(payload):
+    if not isinstance(payload, list) or not payload or any(type(page) is not str for page in payload):
+        raise ValueError("Invalid cached PDF page list")
+    return tuple(payload)
+
+
 class DocumentCache:
     """Reuse views within one execution, validating input bytes even on a cache hit."""
 
@@ -307,7 +349,27 @@ class DocumentCache:
         self._csv: dict[str, CSVDocument] = {}
         self._ocr: dict[tuple[str, int, OCRRuntime], OCRPage] = {}
         self._pdf_runtime: str | None = None
+        self._pdf_cache = active_pdf_parse_cache()
+        self._pdf_fingerprint: str | None = None
         self._ocr_tools: tuple[str, str] | None = None
+
+    def _parse_pdf(self, content, source_sha256, last_page):
+        if self._pdf_cache is None:
+            return pdf_pages(content, last_page), last_page is None
+        if self._pdf_runtime is None:
+            self._pdf_runtime = pdf_parser_version()
+            self._pdf_fingerprint = _pdf_fingerprint()
+        if self._pdf_fingerprint is None:
+            return pdf_pages(content, last_page), last_page is None
+        key = PDFViewKey(source_sha256, "pdftotext", self._pdf_runtime, self._pdf_fingerprint,
+                         {"view": "native-pages-v1", "arguments": list(_PDF_ARGUMENTS)})
+        try:
+            native = self._pdf_cache.get_or_build(key, lambda: pdf_pages(content, None), list, _native_pages)
+        except DocumentError:
+            if last_page is None:
+                raise
+            return pdf_pages(content, last_page), False
+        return native, True
 
     def pdf(self, content: bytes, source_sha256: str, last_page: int | None = None, *,
             ocr: OCRConfig | None = None) -> PDFDocument:
@@ -316,9 +378,9 @@ class DocumentCache:
             raise ValueError("last_page must be a positive physical page number")
         native = self._pdf.get(source_sha256, ())
         if source_sha256 not in self._full_pdf and (last_page is None or len(native) < last_page):
-            native = pdf_pages(content, last_page)
+            native, complete = self._parse_pdf(content, source_sha256, last_page)
             self._pdf[source_sha256] = native
-            if last_page is None:
+            if complete:
                 self._full_pdf.add(source_sha256)
         if last_page is not None and last_page > len(native):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "PHYSICAL_PAGE_MISSING")
@@ -326,7 +388,8 @@ class DocumentCache:
             self._pdf_runtime = pdf_parser_version()
         pages = native[:last_page]
         ocr_pages = self._fallback(content, source_sha256, pages, ocr) if ocr else ()
-        return PDFDocument(source_sha256, pages, self._pdf_runtime, ocr_pages)
+        return PDFDocument(source_sha256, pages, self._pdf_runtime, ocr_pages,
+                           self._pdf_cache if source_sha256 in self._full_pdf else None, self._pdf_fingerprint)
 
     def _fallback(self, content: bytes, sha: str, pages: tuple[str, ...],
                   config: OCRConfig) -> tuple[OCRPage, ...]:

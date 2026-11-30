@@ -52,6 +52,19 @@ class CellBinding:
     alignment_offsets: tuple[int, ...] = ()
     footnote_marker: Span | None = None
 
+    @classmethod
+    def from_cache_payload(cls, payload):
+        values = dict(payload)
+        for key in ("value", "header", "unit_label", "parent_header", "footnote_marker"):
+            if values[key] is not None:
+                values[key] = Span(**values[key])
+        for key in ("caption", "header_tiers"):
+            values[key] = tuple(Span(**span) for span in values[key])
+        for key in ("alignment_offsets", "raw_rounding_interval"):
+            if values[key] is not None:
+                values[key] = tuple(values[key])
+        return cls(**values)
+
     def to_dict(self) -> dict:
         return {
             "rule": RULE, "variable": self.variable, "native_unit": self.unit, "chemical_basis": self.chemical_basis,
