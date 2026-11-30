@@ -1,0 +1,90 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "c437a6526f278edcc5540b3434f08a567355d8d6cfd8234a775b4888d9e1c97b",
+      "path": "config/research_profiles/issuer_current_bindings_v6.json",
+      "sha256": "1777f9488b8d18b548fdc3750235e2691fb7c1437eeda13431a19bd975188ad6"
+    },
+    {
+      "normalized_json_sha256": "051952e5531dc3ab6898a7133a7f63effff18fde10e819e4d8222a6faac77cd6",
+      "path": "config/research_profiles/project_holders_v3.json",
+      "sha256": "d1e4617642a42ea604155c552f3836bac42425d936bac18f76ebcb28a3b14ad8"
+    },
+    {
+      "normalized_json_sha256": "6193ecf6406467620986961744839e88944dc263188f3cc283e09bbd789527d2",
+      "path": "config/research_profiles/census_attribute_bindings_v12.json",
+      "sha256": "2b654878ea4f14958d3e8578f09f2bfe324855179db8d5e7c224eaa9956a3b09"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "docs/research/census_rolling_cutoff_release_receipt_v1.json"
+      ],
+      "id": "B-1",
+      "implementation": [
+        "src/au_ree_v3/issuer_status.py",
+        "src/au_ree_v3/project_attributes.py"
+      ],
+      "legacy_decisions": [
+        1,
+        28
+      ],
+      "name": "近 36 個月的最新合格發行人原件",
+      "parameters": {
+        "comparator_months": 12,
+        "window_months": 36
+      },
+      "rule": "依每輪截日移動 36 個月窗口。從已核驗且點名專案的發行人原件採最新公開的一則並保存距截日月數。12 個月僅為既有對照方式。"
+    },
+    {
+      "evidence": [
+        "docs/research/project_holders_receipt_v3.json"
+      ],
+      "id": "B-10",
+      "implementation": [
+        "src/au_ree_v3/project_holders.py",
+        "src/au_ree_v3/holder_issuer_chain.py",
+        "src/au_ree_v3/issuer_status.py"
+      ],
+      "legacy_decisions": [
+        10
+      ],
+      "name": "專案、持有人、發行人與上市屬性",
+      "parameters": {
+        "operator_rule": "B-17",
+        "uses": [
+          "listing_status",
+          "listing_code"
+        ]
+      },
+      "rule": "先核驗專案所屬發行人，再核驗交易所索引中的發行人屬性。受核准連結涵蓋精確的官方登記法定實體及有原件支持的母子公司關係。沿用個別礦權、公佈日期、公司法定名稱及適用範圍。"
+    },
+    {
+      "evidence": [
+        "docs/research/project_holders_receipt_v3.json"
+      ],
+      "id": "B-17",
+      "implementation": [
+        "src/au_ree_v3/issuer_status.py",
+        "src/au_ree_v3/project_attributes.py"
+      ],
+      "legacy_decisions": [
+        17
+      ],
+      "name": "獨立營運角色",
+      "parameters": {
+        "flag": "ISSUER_SELF_DESCRIBED_OPERATOR",
+        "window_months": 12
+      },
+      "rule": "在截日前 12 個月的發行人原件，分別核驗持有專案礦權權益與自述 operator 或 manager 的原句。兩個條件都是正式開發商屬性所需證據。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "B",
+  "title": "發行人與持有人"
+}

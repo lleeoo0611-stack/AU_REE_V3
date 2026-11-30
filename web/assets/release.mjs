@@ -209,7 +209,8 @@ function checkPanels(panels, projectIds) {
   return panelIds;
 }
 
-export function r1ComparisonKeys(version) {
+export function r1ComparisonKeys(version, annex) {
+  if (annex !== undefined) return version === "fresh-decision-policy-v4" ? ["all_eligible", "strict"] : [];
   const base = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2"];
   if (version === "fresh-decision-policy-v2") return [...base, "exclude_both"];
   const reviewed = [...base, "exclude_non_treo_cutoff", "exclude_estimate_date_upper_bound",
@@ -221,10 +222,37 @@ export function r1ComparisonKeys(version) {
   return [];
 }
 
+function checkNumericAnnex(annex) {
+  check(isRecord(annex) && Array.isArray(annex.columns) && annex.columns.length > 0 && Array.isArray(annex.rows));
+  const counts = new Map();
+  for (const column of annex.columns) {
+    check(isRecord(column) && typeof column.id === "string" && !counts.has(column.id)
+      && Array.isArray(column.excludes) && column.excludes.every(flag => typeof flag === "string")
+      && Number.isInteger(column.numbers) && column.numbers > 0);
+    counts.set(column.id, 0);
+  }
+  let previous = "";
+  for (const row of annex.rows) {
+    check(isRecord(row) && typeof row.metric === "string" && row.metric.startsWith("/") && row.metric > previous
+      && Array.isArray(row.values) && row.values.length === annex.columns.length && row.values.some(value => value !== null));
+    for (const [index, token] of row.values.entries()) {
+      if (token === null) continue;
+      check(typeof token === "string" && /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(token)
+        && Number.isFinite(Number(token)));
+      const column = annex.columns[index].id;
+      counts.set(column, counts.get(column) + 1);
+    }
+    previous = row.metric;
+  }
+  check(annex.columns.every(column => counts.get(column.id) === column.numbers));
+}
+
 function checkDecision(mcda, projectIds) {
   const panelIds = checkPanels(mcda.panels, projectIds);
   const comparison = mcda.r1_policy_comparison;
-  const variants = r1ComparisonKeys(mcda.policy_version);
+  const annex = mcda.r1_comparison_annex;
+  const variants = r1ComparisonKeys(mcda.policy_version, annex);
+  if (annex !== undefined) checkNumericAnnex(annex);
   if (comparison === undefined && variants.length === 0) return;
   check(variants.length > 0 && isRecord(comparison)
     && Object.keys(comparison).length === variants.length);

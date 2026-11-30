@@ -21,13 +21,13 @@ from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
 from .comparability import TOTAL_REO_15
 from .contracts import canonical_json
+from .decision_comparison import check_web_comparisons, consolidate_decision_comparison
 from .display_package import DisplayPackageError, display_web_payloads
 from .web_diagnostics import DIAGNOSTIC_FILE, WebDiagnosticError, candidate_diagnostics, verify_diagnostics
 from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, government_title_publication_query, tenement_publication_url
 from .official_geography import GOVERNMENT_COORDINATE_ORIGINS, GOVERNMENT_POINT_ORIGIN
 from .fresh_decision import (
-    R1_COMPARISON_VERSIONS, RESOURCE_METHOD_COMPARISONS, criterion_exclusion_flags, load_policy,
-    policy_sha256, r1_research_flags,
+    R1_COMPARISON_VERSIONS, RESOURCE_METHOD_COMPARISONS, load_policy, policy_sha256, r1_research_flags,
 )
 from .fresh_research import BUILD_SCHEMA
 from .issuer_publication import is_index_url
@@ -731,7 +731,7 @@ def _published_context(context, policy_version):
     return fields or None
 
 
-def _mcda_view(inputs, results, decision_receipt, project_ids):
+def _mcda_view(inputs, results, decision_receipt, project_ids, *, compact=False):
     if (set(inputs["criteria_by_project"]) != set(project_ids)
             or set(inputs["panels"]) != set(results["panels"])
             or set(inputs["panels"]) != set(decision_receipt["panels"])):
@@ -774,6 +774,10 @@ def _mcda_view(inputs, results, decision_receipt, project_ids):
         if (comparison != results.get("r1_policy_comparison")
                 or r1_comparison_summary(comparison) != decision_receipt.get("r1_policy_comparison")):
             raise WebPublicationError("R1 comparison differs from the archived inputs and verification receipt")
+        if compact:
+            presentation = consolidate_decision_comparison(inputs, results)
+            comparison = presentation["modes"]
+            output["r1_comparison_annex"] = presentation["annex"]
         output["r1_policy_comparison"] = {
             variant: {
                 "r1_comparable_projects": group["r1_comparable_projects"],
@@ -1054,13 +1058,13 @@ def _document(schema, release_id, **fields):
 def export_web(
     *, profile: Path, research_build: Path, release_id: str, out: Path,
     release_root: Path | None = None, authorization: FormalPublicationAuthorization | None = None,
-    display: DisplayPackage | None = None, diagnostics: Path | None = None,
+    display: DisplayPackage | None = None, diagnostics: Path | None = None, compact_mcda=False,
 ) -> dict:
     """Project one verified build into a content-checked, immutable view without changing a pointer."""
     try:
         return _export_web(
             profile=profile, research_build=research_build, release_id=release_id, out=out,
-            release_root=release_root, authorization=authorization, display=display, diagnostics=diagnostics,
+            release_root=release_root, authorization=authorization, display=display, diagnostics=diagnostics, compact_mcda=compact_mcda,
         )
     except (DisplayPackageError, WebDiagnosticError) as error:
         raise WebPublicationError(str(error)) from error
@@ -1068,7 +1072,7 @@ def export_web(
         raise WebPublicationError("Invalid research build or projected data schema") from error
 
 
-def _export_web(*, profile, research_build, release_id, out, release_root, authorization, display, diagnostics):
+def _export_web(*, profile, research_build, release_id, out, release_root, authorization, display, diagnostics, compact_mcda):
     settings, registry, headings, receipt, receipt_sha, artifacts, status = _research_inputs(
         profile, Path(research_build), release_id, release_root, authorization,
     )
@@ -1082,7 +1086,7 @@ def _export_web(*, profile, research_build, release_id, out, release_root, autho
         artifacts["observations/observations.jsonl"], evidence, set(project_ids), decision_inputs,
         census_receipt.get("science_views", {}),
     )
-    mcda = _mcda_view(decision_inputs, decision_results, decision_receipt, project_ids)
+    mcda = _mcda_view(decision_inputs, decision_results, decision_receipt, project_ids, compact=compact_mcda)
     views = {
         "census.json": {"columns": columns, "projects": projects, "selected_composition": composition},
         "census_evidence.json": {"entries": evidence},
@@ -1459,40 +1463,6 @@ def _check_evidence_references(references, direct):
             raise WebPublicationError("Census evidence reference lacks its linked original anchor")
 
 
-def _check_r1_comparisons(mcda, project_ids, codes):
-    comparison = mcda.get("r1_policy_comparison")
-    version = mcda["policy_version"]
-    if comparison is None and version not in R1_COMPARISON_VERSIONS:
-        return
-    if version not in R1_COMPARISON_VERSIONS or mcda["policy_sha256"] != policy_sha256(version):
-        raise WebPublicationError("R1 comparison lacks a pinned policy")
-    variants = load_policy(version)["r1_admission"]["comparison_variants"]
-    if not isinstance(comparison, dict) or set(comparison) != set(variants):
-        raise WebPublicationError("R1 comparison requires the exact policy cohorts")
-    criteria = mcda["project_criteria"]
-    base_panels = {panel["id"]: panel for panel in mcda["panels"]}
-    for variant, flags in variants.items():
-        group = comparison[variant]
-        exclusions = {
-            project: {code for code, row in cells.items() if criterion_exclusion_flags(code, row, flags, version)}
-            for project, cells in criteria.items()
-        }
-        eligible = sorted(project for project, cells in criteria.items() if cells["R1"]["state"] == "COMPARABLE"
-                          and "R1" not in exclusions[project])
-        if (set(group) != {"r1_comparable_projects", "panels"} or group["r1_comparable_projects"] != eligible
-                or [panel["id"] for panel in group["panels"]] != sorted(base_panels)):
-            raise WebPublicationError("R1 scenario does not match its admitted Project set or panel definitions")
-        for panel in group["panels"]:
-            _check_panel(panel, project_ids, codes)
-            base = base_panels[panel["id"]]
-            expected = sorted(project for project in base["eligible_projects"]
-                              if not exclusions[project].intersection(base["criterion_codes"]))
-            if (panel["eligible_projects"] != expected
-                    or any(panel[key] != base[key] for key in ("criterion_codes", "scenario_weights", "minimum_cohort"))
-                    or (variant == "all_eligible" and panel != base)):
-                raise WebPublicationError("R1 scenario panel modifies fixed weights, criteria or membership")
-
-
 def _check_mcda(mcda, manifest, project_ids):
     criteria = mcda["project_criteria"]
     definitions = mcda["criterion_definitions"]
@@ -1525,7 +1495,10 @@ def _check_mcda(mcda, manifest, project_ids):
         if any(criteria[project][code].get("state") != "COMPARABLE"
                for project in panel["eligible_projects"] for code in panel["criterion_codes"]):
             raise WebPublicationError("MCDA panel includes a Project with missing criteria")
-    _check_r1_comparisons(mcda, project_ids, codes)
+    try:
+        check_web_comparisons(mcda, project_ids, codes, _check_panel)
+    except ValueError as error:
+        raise WebPublicationError(str(error)) from error
 
 
 def _check_coverage(coverage, census, entries, mcda):
@@ -1616,7 +1589,8 @@ def _verify_web_release(directory, expected_release_id, expected_manifest_sha256
         (census, {"columns", "projects", "selected_composition"}), (entries, {"entries"}),
         (mcda, {"policy_sha256", "policy_version", "status", "method", "sensitivity_method",
                 "criterion_definitions", "panels", "project_criteria"}
-               | ({"r1_policy_comparison"} if mcda.get("policy_version") in R1_COMPARISON_VERSIONS else set())),
+               | ({"r1_policy_comparison"} if mcda.get("policy_version") in R1_COMPARISON_VERSIONS else set())
+               | ({"r1_comparison_annex"} if "r1_comparison_annex" in mcda else set())),
     )
     if any(set(doc) != fields | envelope for doc, fields in known):
         raise WebPublicationError("Unexpected public data document fields")

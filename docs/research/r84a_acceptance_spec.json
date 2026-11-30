@@ -366,10 +366,27 @@
       "sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06"
     },
     {
-      "category": "IDENTICAL",
+      "category": "WEBSITE_COMPARISON_PANEL",
+      "detail": "Required comparison payload validator only. All bytes outside the named comparison block remain identical.",
       "namespace": "website",
       "path": "assets/release.mjs",
-      "sha256": "c77dabe064c4720b4e6f0fd08b9bad11ff954d7c81b5e408c169e06fd7db7442"
+      "sha256": "c77dabe064c4720b4e6f0fd08b9bad11ff954d7c81b5e408c169e06fd7db7442",
+      "verification_scope": {
+        "baseline_span_lines": [
+          212,
+          240
+        ],
+        "dependent_data_files": [
+          "data/preview.json",
+          "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/manifest.json",
+          "data/releases/3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9/mcda.json"
+        ],
+        "outside_scope_sha256": "bd3e03a41bb56b5dc9a7cbdb8d81b0d839ab1ec2ba9165c5473d96e2615857a4",
+        "source_span": [
+          "export function r1ComparisonKeys",
+          "before function addDiagnostics"
+        ]
+      }
     },
     {
       "category": "IDENTICAL",

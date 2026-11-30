@@ -1,0 +1,42 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "745317cf0b27e0d463bc0b0c512a69eccb7661560a65dac7b223aa5bf42ee261",
+      "path": "config/research_profiles/government_point_dataset_bindings_v4.json",
+      "sha256": "33f1835803a042bbea932fc3daaf03a755b65134a930ac59d34c065b2980c4b9"
+    },
+    {
+      "normalized_json_sha256": "a7e6e6a35dc3d89c39585a9fc1f0312e9c2d667246c4ad6175a92795a5c7cc63",
+      "path": "config/research_profiles/official_geography_bindings_v1.json",
+      "sha256": "4b018f0e45fa4df49de200a960538c6238bf9c9704f5cb416f8f896a4eb657f0"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "docs/research/census_tenement_representative_receipt_v1.json"
+      ],
+      "id": "G-15",
+      "implementation": [
+        "src/au_ree_v3/geography.py",
+        "src/au_ree_v3/official_geography.py"
+      ],
+      "legacy_decisions": [
+        15
+      ],
+      "name": "可核驗礦權中心代表點",
+      "parameters": {
+        "flag": "REPRESENTATIVE_POINT_TENEMENT",
+        "mcda_input": false
+      },
+      "rule": "先查適用的礦場或礦床點。當缺少核驗點位且原件證明專案礦權清單時，以已核驗的官方版次/礦權算中心點並保留所有參與礦權及計算方法。用途限 Census 展示。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "G",
+  "title": "位置"
+}
