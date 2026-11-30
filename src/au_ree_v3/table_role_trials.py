@@ -1,0 +1,323 @@
+"""Replay table-model suggestions through existing exact-source and Census checks."""
+
+from collections import Counter, defaultdict
+import gzip
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from zoneinfo import ZoneInfo
+
+from .census_metadata import load_projection_policy
+from .contracts import canonical_json
+from .documents import DocumentCache, DocumentError
+from .research_delta import ResearchBuild
+from .resource_statement_qualifiers import bind_statement_qualifiers
+from .resource_table_binding import bind_page_row, is_numbered_table_caption, normalize_table_label, original_line_span
+from .source_inventory import CheckedSourceBody, verify_source_edition
+from .sources import ContentStore, IntegrityError
+from .table_role_model import propose
+
+FROZEN_FOCUS = {"ENGINEERING_TABLE_BINDING": 47, "ENGINEERING_OCR": 46}
+_DIRECT = {
+    "ore_mt": ({"ore_mt"}, "TONNAGE"),
+    "treo_grade_pct": ({"grade"}, "GRADE"),
+    "contained_treo_kt": ({"contained_treo_kt"}, "CONTENT"),
+    "magnet_oxide_kt": ({"mreo_ppm"}, "GRADE"),
+}
+_LINE = re.compile(r"(?:physical )?PDF page (\d+), line (\d+)(?:, columns (\d+)-(\d+))?", re.IGNORECASE)
+_RESOURCE_ROW = {"RESOURCE", "TOTAL"}
+
+
+def _target(column):
+    default = (set(), None)
+    if column in _DIRECT:
+        return _DIRECT[column]
+    if re.fullmatch(r"[a-z]+\d*o\d+_kt", column):
+        return {column.removesuffix("_kt") + "_ppm"}, "GRADE"
+    return default
+
+
+def _matches_role(column, candidate, proposed):
+    if candidate["task"] == "ROW":
+        return proposed in _RESOURCE_ROW
+    _, role = _target(column)
+    return role is not None and proposed == role
+
+
+def _line_number(field, page):
+    if type(field) is int and field > 0:
+        return field
+    match = _LINE.search(field) if isinstance(field, str) else None
+    return int(match[2]) if match and int(match[1]) == page else None
+
+
+def _unique_line(lines, quote, *, before=None):
+    if not isinstance(quote, str) or not quote.strip():
+        return None
+    normalized = normalize_table_label(quote)
+    matching = [index for index, line in enumerate(lines[:before], 1) if normalize_table_label(line) == normalized]
+    return matching[0] if len(matching) == 1 else None
+
+
+def _position(lines, instance):
+    page, proof = instance["physical_page"], instance["provenance"]
+    row = next((line for field in ("row_line", "line_number", "line", "source_locator", "row_locator", "locator")
+                if (line := _line_number(proof.get(field), page))), None)
+    raw = next((proof[key] for key in ("row_quote", "printed_row", "line_text", "quote")
+                if isinstance(proof.get(key), str) and proof[key].strip()), None)
+    if raw is None and instance["task"] == "ROW":
+        raw = instance["literal"]
+    if row is None:
+        row = _unique_line(lines, raw)
+    if not row or row > len(lines) or raw and normalize_table_label(lines[row - 1]) != normalize_table_label(raw):
+        return None
+    caption = next((line for field in ("caption_line", "caption_locator")
+                    if (line := _line_number(proof.get(field), page))), None)
+    if caption is None:
+        caption = _unique_line(lines, instance.get("caption"), before=row - 1)
+    if (not caption or not 1 <= caption < row or not is_numbered_table_caption(lines[caption - 1])):
+        return None
+    return row, caption
+
+
+def _matches_cell(instance, native):
+    if instance["task"] == "ROW":
+        return True
+    if normalize_table_label(instance["literal"]) != normalize_table_label(native.value.text):
+        return False
+    locator = instance["provenance"].get("source_locator", "")
+    match = _LINE.fullmatch(locator) if isinstance(locator, str) else None
+    if match and match[3] and match[4]:
+        return (int(match[3]), int(match[4])) == (native.value.start_column, native.value.end_column)
+    position = instance["provenance"].get("token_columns")
+    return (not isinstance(position, dict)
+            or (position.get("start"), position.get("end")) == (native.value.start_column, native.value.end_column))
+
+
+def _formal_cell_matches(cell, instance, native):
+    if cell["value_state"] != "PRESENT" or cell["evidence_state"] != "FORMAL_DIRECT":
+        return False
+    values = (instance["source_sha256"], str(native.value.physical_page), native.value.text, native.unit, native.value.locator)
+    governed = tuple(cell[key] for key in ("source_sha256", "physical_page", "raw_value", "raw_unit", "locator"))
+    return values[:-1] == governed[:-1] and (values[-1] == governed[-1] or governed[-1].startswith(values[-1] + ";"))
+
+
+class RasterGateReceipts:
+    """Read the frozen OCR arithmetic gate receipts for exact same-source regions."""
+
+    def __init__(self, directory, manifest_sha256):
+        self.by_region = defaultdict(dict)
+        self.pages = set()
+        self.receipt_sha256 = None
+        if directory is None:
+            return
+        root = Path(directory)
+        receipt_bytes = (root / "stage_audit_receipt.json").read_bytes()
+        receipt = json.loads(receipt_bytes)
+        variants, rows = [(root / name).read_bytes() for name in ("variant_inputs.json.gz", "arithmetic_rows.json.gz")]
+        if (receipt["source_manifest_sha256"] != manifest_sha256 or sha256(rows).hexdigest() != receipt["rows_sha256"]
+                or sha256(variants).hexdigest() != receipt["variants_sha256"]):
+            raise ValueError("Table role raster gates require the exact same frozen source and verified OCR receipts")
+        self.receipt_sha256 = sha256(receipt_bytes).hexdigest()
+        inputs = {row["region_id"]: (row["source_sha256"], row["physical_page"])
+                  for row in json.loads(gzip.decompress(variants))}
+        self.pages = set(inputs.values())
+        self.by_region.update((identity, {}) for identity in inputs)
+        for stage, observations in json.loads(gzip.decompress(rows)).items():
+            for row in observations:
+                identity = row["region_id"]
+                if inputs.get(identity) != (row["source_sha256"], row["physical_page"]):
+                    raise ValueError("An OCR arithmetic row is outside its frozen region input")
+                counts = self.by_region[identity].setdefault(stage, {"rows": 0, "fully_passed": 0, "blockers": Counter()})
+                conditions = list(row["arithmetic"].values())
+                counts["rows"] += 1
+                counts["fully_passed"] += bool(conditions) and all(check["status"] == "PASS" for check in conditions)
+                for check in conditions:
+                    if check["status"] == "PASS":
+                        continue
+                    missing = check.get("first_missing_operand") or {}
+                    counts["blockers"][missing.get("reason", check["reason"])] += 1
+
+    def for_cell(self, cell):
+        exact, unmatched = [], []
+        for digest, page, clip in cell.get("raster_regions", ()):
+            identity = sha256(canonical_json([digest, page, list(map(float, clip))]).encode()).hexdigest()
+            address = {"region_id": identity, "source_sha256": digest, "physical_page": page, "clip": clip}
+            if identity in self.by_region:
+                exact.append({**address, "stages": self.by_region[identity]})
+            else:
+                unmatched.append({**address, "same_source_page_in_stage_audit": (digest, page) in self.pages})
+        return {"exact_same_regions": exact, "unmatched_regions": unmatched,
+                "authoritative_raster_operand_available": any(
+                    stage["fully_passed"] for region in exact for stage in region["stages"].values()
+                )}
+
+
+class TableRoleTrials:
+    """Probe existing release gates; experimental roles never create a selection."""
+
+    def __init__(self, *, sources, cas, build, ocr_audit=None):
+        self.build = ResearchBuild.load(Path(build))
+        source_bytes = Path(sources).read_bytes()
+        self.source_manifest_sha256 = sha256(source_bytes).hexdigest()
+        manifest = json.loads(source_bytes)
+        if (self.build.receipt["input_artifacts"]["sources"] != self.source_manifest_sha256
+                or self.build.receipt["research_cutoff"] != manifest["cutoff"]):
+            raise ValueError("Table role trials require the exact governed build and same source freeze")
+        self.raster = RasterGateReceipts(ocr_audit, self.source_manifest_sha256)
+        self.cutoff = manifest["cutoff"]
+        self.timezone = ZoneInfo(manifest["timezone"])
+        self.cas = ContentStore(Path(cas))
+        self.cache = DocumentCache()
+        self.editions = defaultdict(list)
+        for item in manifest["editions"]:
+            if item["kind"] == "pdf":
+                for project in item["project_ids"]:
+                    self.editions[item["sha256"], project].append(item)
+        projection = load_projection_policy(self.build.census_columns)
+        self.columns = {row["column_id"]: row["display_name"] for row in projection.rows}
+        self.documents = {}
+        self.proof_checks = {}
+        self.tables = {}
+
+    def _document(self, digest, project, extent):
+        address = digest, project
+        if not self.editions[address]:
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_ELIGIBLE_PROJECT_EDITION_UNBOUND")
+        if address not in self.proof_checks or digest not in self.documents:
+            body = self.cas.read(digest)
+            reader = CheckedSourceBody(self.cas, digest, body)
+            if address not in self.proof_checks:
+                proofs = tuple(verify_source_edition(edition, reader, self.cutoff, self.timezone)
+                               for edition in self.editions[address])
+                self.proof_checks[address] = [item for item in proofs if item["status"] == "ELIGIBLE"]
+            if not self.proof_checks[address]:
+                raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_ELIGIBLE_PROJECT_EDITION_UNBOUND")
+            if digest not in self.documents:
+                self.documents[digest] = self.cache.pdf(body, digest, last_page=extent)
+        if not self.proof_checks[address]:
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_ELIGIBLE_PROJECT_EDITION_UNBOUND")
+        return self.documents[digest], self.proof_checks[address]
+
+    def _native_table(self, doc, lines, page, row, caption):
+        address = doc.source_sha256, page, row, caption
+        if address not in self.tables:
+            bound = bind_page_row(doc, page=page, row_line=row, caption_line=caption)
+            qualifiers = bind_statement_qualifiers(doc, (original_line_span(lines, caption, page),),
+                                                  physical_page=page, row_line=row, row_text=lines[row - 1])
+            self.tables[address] = bound, qualifiers
+        return self.tables[address]
+
+    def _probe(self, cell, instance, extents):
+        digest, page, project = instance["source_sha256"], instance["physical_page"], cell["project_id"]
+        result = {"source_sha256": digest, "physical_page": page}
+        try:
+            doc, decisions = self._document(digest, project, extents[digest])
+            if not 1 <= page <= len(doc.pages):
+                raise DocumentError("EVIDENCE_INSUFFICIENT", "ORIGINAL_LINE_UNAVAILABLE")
+            lines = doc.pages[page - 1].splitlines()
+            result["source_temporal_decision_ids"] = sorted({decision["decision_id"] for decision in decisions})
+            if (address := _position(lines, instance)) is None:
+                raise DocumentError("EVIDENCE_INSUFFICIENT", "NATIVE_TABLE_CAPTION_UNBOUND")
+            row, caption = address
+            result.update(row_line=row, caption_line=caption)
+            bound, qualifiers = self._native_table(doc, lines, page, row, caption)
+        except (DocumentError, IntegrityError, OSError) as error:
+            return {**result, "disposition": "BLOCKED", "blocked_reason": str(error)}
+        result["qualifiers"] = {key: item["status"] for key, item in qualifiers["roles"].items()}
+        variables, _ = _target(cell["column_id"])
+        options = [field for field in bound if field.variable in variables and _matches_cell(instance, field)]
+        result["reproduced_native_variables"] = sorted({field.variable for field in options})
+        if len(options) != 1:
+            return {**result, "disposition": "BLOCKED", "blocked_reason": "NO_DIRECT_VALUE_ROLE_FOR_TARGET_FIELD"}
+        original = options[0]
+        result["native_numeric_locator"] = original.value.locator
+        result["native_unit"] = original.unit
+        result["native_species"] = original.chemical_basis
+        result["printed_interval"] = original.raw_rounding_interval
+        # Final state is checked against the exact frozen, verified result.
+        # Independently found candidates do not constitute a new statement decision.
+        governed = self.build.census[project, self.columns[cell["column_id"]]]
+        if _formal_cell_matches(governed, instance, original):
+            return {**result, "disposition": "PASS", "original_observation_id": governed["observation_id"]}
+        reason = ("EXISTING_RESEARCH_STATEMENT_PRESERVED"
+                  if governed["evidence_state"] in {"FORMAL_DIRECT", "FORMAL_DERIVED"} else governed["reason"])
+        return {**result, "disposition": "BLOCKED", "blocked_reason": reason}
+
+    def _compare_cell(self, model, cell, extents, predictions):
+        summaries = {method: {"suggestions": 0, "passed": False, "native_fields_reproduced": 0} for method in ("rule", "model")}
+        candidates, verified = [], {}
+        for item in cell["candidates"]:
+            if item["project_id"] != cell["project_id"]:
+                raise ValueError("Table role downstream candidate belongs to a different Project")
+            identity = item["instance_id"]
+            if identity not in predictions:
+                predictions[identity] = propose(model, item)
+            suggested = predictions[identity]
+            calls = {"rule": item.get("lexical_baseline"), "model": suggested["role"] if suggested else None}
+            interested = [name for name, role in calls.items() if _matches_role(cell["column_id"], item, role)]
+            disposition = None
+            if interested:
+                if identity not in verified:
+                    verified[identity] = self._probe(cell, item, extents)
+                disposition = verified[identity]
+                for method in interested:
+                    summary = summaries[method]
+                    summary["suggestions"] += 1
+                    summary["passed"] |= disposition["disposition"] == "PASS"
+                    summary["native_fields_reproduced"] += bool(disposition.get("reproduced_native_variables"))
+            candidates.append({"instance_id": item["instance_id"], "rule_role": calls["rule"], "prediction": suggested,
+                               "existing_gate_replay": disposition})
+        return {"cell_id": cell["cell_id"], "focus": cell.get("focus", cell.get("replay_cause")),
+                "baseline": cell["baseline"], "methods": summaries, "candidate_checks": candidates,
+                "ocr_gate_replay": self.raster.for_cell(cell)}
+
+    def __call__(self, model, cells):
+        groups = Counter(cell.get("focus", cell.get("replay_cause")) for cell in cells)
+        if groups != FROZEN_FOCUS or len({row["cell_id"] for row in cells}) != sum(FROZEN_FOCUS.values()):
+            raise ValueError("Table role downstream experiment requires all 93 frozen recovery keys")
+        extents = defaultdict(int)
+        for row in cells:
+            for item in row["candidates"]:
+                digest = item["source_sha256"]
+                extents[digest] = max(extents[digest], item["physical_page"])
+        predictions = {}
+        audits = [self._compare_cell(model, cell, extents, predictions) for cell in sorted(cells, key=lambda row: row["cell_id"])]
+        totals = _summarize_trials(audits)
+        totals.update({
+            "fixed_keys": groups, "governed_build_sha256": self.build.receipt_sha,
+            "source_manifest_sha256": self.source_manifest_sha256, "ocr_stage_receipt_sha256": self.raster.receipt_sha256,
+            "distinct_pdfs_read": len(self.documents), "source_project_edition_checks": len(self.proof_checks),
+            "existing_science_gates_executed": bool(self.proof_checks),
+            "candidate_gate_scope": "Exact eligible edition, original native row/column, source qualifiers and frozen formal selection witness",
+            "unbound_conditions_hold_without_writes": True,
+            "new_selections_written": 0,
+        })
+        return totals, audits
+
+
+def _summarize_trials(audits):
+    methods = {method: Counter() for method in ("rule", "model")}
+    reasons, strata = Counter(), defaultdict(Counter)
+    for row in audits:
+        focus = row["focus"]
+        for method, stats in row["methods"].items():
+            for key in ("passed", "suggestions", "native_fields_reproduced"):
+                methods[method][key] += stats[key]
+                strata[focus][f"{method}_{key}"] += stats[key]
+            if stats["suggestions"]:
+                methods[method]["keys_with_suggestions"] += 1
+        for candidate in row["candidate_checks"]:
+            trial = candidate["existing_gate_replay"]
+            if trial and trial["disposition"] != "PASS":
+                reasons[trial["blocked_reason"]] += 1
+    return {
+        "model_passed": methods["model"]["passed"], "rule_passed": methods["rule"]["passed"],
+        "keys_without_locator_evidence": sum(not row["candidate_checks"] for row in audits),
+        "keys_with_exact_ocr_region": sum(bool(row["ocr_gate_replay"]["exact_same_regions"]) for row in audits),
+        "keys_with_exact_ocr_region_arithmetic": sum(any(region["stages"] for region in row["ocr_gate_replay"]["exact_same_regions"])
+                                                     for row in audits),
+        "keys_with_qualified_raster_operand": sum(row["ocr_gate_replay"]["authoritative_raster_operand_available"] for row in audits),
+        "methods": methods, "by_focus": dict(strata), "candidate_gate_blockers": reasons,
+    }
