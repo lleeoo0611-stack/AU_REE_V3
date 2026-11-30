@@ -265,6 +265,29 @@ class WebPublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(WebPublicationError, "display fact"):
             verify_web_release(self.target)
 
+    def test_diagnostics_require_archived_candidate_and_pinned_grid(self):
+        project = load_registry(load_profile(PROFILE).registry_path).projects[0].project_id
+        diagnostics = self.root / "diagnostics.json"
+        diagnostics.write_text(json.dumps({"after_release": RELEASE, "cells": [{
+            "project_id": project, "column_id": "developer", "final_reason": "NO_CENSUS_PROJECTION",
+            "blocking_gate": "ORIGINAL", "blocking_reason": "SOURCE_NOT_ACQUIRED",
+        }]}), encoding="utf-8")
+        kw = dict(profile=PROFILE, research_build=self.build, release_id=RELEASE, out=self.out, diagnostics=diagnostics)
+        with self.assertRaisesRegex(WebPublicationError, "archived candidate"):
+            export_web(**kw)
+        receipt = _read(self.build / "build_receipt.json")
+        archive = {"build_receipt_sha256": _sha(self.build / "build_receipt.json"),
+                   "output_hashes": receipt["scientific_artifacts"], "cutoff": receipt["research_cutoff"]}
+        with patch("au_ree_v3.web_publication.load_release", return_value=archive):
+            manifest = export_web(**kw, release_root=self.root / "archive")
+        self.assertEqual(verify_web_release(self.target), manifest)
+        name = "census_diagnostics.json"
+        self.assertEqual(manifest["artifacts"][name]["sha256"], _sha(self.target / name))
+        self.assertEqual(_read(self.target / name)["cells"][f"{project}:1"]["blocking_reason"], "SOURCE_NOT_ACQUIRED")
+        _rewrite_with_pin(self.target, name, lambda value: value["cells"][f"{project}:1"].update(blocking_gate="EVIDENCE_UNBOUND"))
+        with self.assertRaises(WebPublicationError):
+            verify_web_release(self.target)
+
     def test_wrong_release_or_tampered_build_is_never_materialized(self):
         with self.assertRaisesRegex(WebPublicationError, "Release ID differs"):
             self._export(release="b" * 64)

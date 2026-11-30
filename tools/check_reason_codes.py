@@ -8,14 +8,13 @@ import gzip
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
+
+from au_ree_v3.reason_catalog import BLOCKING_GATE_CODES, CATALOG, REFERENCE, load_catalog, load_legacy_crosswalk
 import re
 import subprocess
 import tarfile
 
 
-CATALOG = Path("web/assets/reason_codes_v1.json")
-REFERENCE = Path("docs/development/reason_codes_v1.md")
-CATEGORIES = {"DATA_GAP", "RULE_LIMIT", "ACCESS_BLOCK", "ENGINEERING"}
 CODE = re.compile(r"(?:[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*|[A-Z]+[0-9]+(?:-[0-9]+)?)\Z")
 REASON_FIELD = re.compile(r"(?:^|_)(?:reason|subreason)(?:_code)?$")
 GATE_FIELD = re.compile(r"(?:^|_)(?:gate|gate_code)$")
@@ -23,6 +22,8 @@ REASON_COLLECTION = re.compile(r"(?:^|_)(?:reasons|reason_codes|reason_counts|by
 GATE_COLLECTION = re.compile(r"(?:^|_)(?:gates|gate_counts|by_open_gate)$")
 RECEIPT_ENDINGS = (".csv", ".csv.gz", ".json", ".json.gz", ".jsonl", ".jsonl.gz", ".tar.gz", ".tgz")
 PYTHON_DIRS = ("src", "tools")
+CANONICAL_FIELDS = {"final_reason", "blocking_gate", "blocking_reason"}
+ADDED_LINE = re.compile(r"^@@ .* \+(\d+)(?:,(\d+))? @@")
 OUTCOME = re.compile(
     r"(?:PASS|FAIL|BLOCKED|NOT_RUN|UNKNOWN|ELIGIBLE|INELIGIBLE|NOT_APPLICABLE|"
     r"COMPARABLE|NOT_COMPARABLE|INSUFFICIENT_CONTEXT|EVIDENCE_INSUFFICIENT|"
@@ -67,9 +68,27 @@ def _strings(value):
             yield from _strings(operand)
 
 
-def _append(uses, code, location):
+class UseRegistry(dict):
+    """Index static and runtime reason locations, including strict active fields."""
+
+    def __init__(self):
+        super().__init__()
+        self.locations = defaultdict(set)
+        self.canonical = {}
+        self.blocking_gates = {}
+
+    def setdefault(self, code, location):
+        self.locations[code].add(location)
+        return super().setdefault(code, location)
+
+
+def _append(uses, code, location, field=""):
     if isinstance(code, str) and CODE.fullmatch(code):
         uses.setdefault(code, location)
+    if isinstance(uses, UseRegistry) and field in CANONICAL_FIELDS and code not in ("", None):
+        uses.canonical[str(code)] = location
+        if field == "blocking_gate":
+            uses.blocking_gates[str(code)] = location
 
 
 def _function_reason_params(tree):
@@ -178,7 +197,7 @@ def _receipt_value(data, location, uses, field=""):
         for index, value in enumerate(data):
             _receipt_value(value, f"{location}[{index}]", uses, field)
     elif _semantic_field(field, REASON_FIELD) or _semantic_field(field, GATE_FIELD):
-        _append(uses, data, location)
+        _append(uses, data, location, field)
     elif _semantic_field(field, REASON_COLLECTION):
         _append(uses, data, location)
 
@@ -194,9 +213,9 @@ def _parse_csv(content, location, uses):
                 try:
                     _receipt_value(json.loads(value), path, uses, field)
                 except json.JSONDecodeError:
-                    _append(uses, value, path)
+                    _append(uses, value, path, field)
             else:
-                _append(uses, value, path)
+                _append(uses, value, path, field)
 
 
 def _parse_receipt(name, payload, location, uses):
@@ -246,35 +265,45 @@ def scan_receipts(root, uses, paths=(), base=None, all_receipts=False):
             _parse_receipt(path.name, path.read_bytes(), str(location), uses)
 
 
-def _unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate reason catalog field: {key}")
-        result[key] = value
+def added_source_lines(root, base):
+    if not base:
+        return {}
+    changes = subprocess.run(
+        ["git", "diff", "--no-ext-diff", "--find-renames", "--no-color", "--unified=0", base, "--", *PYTHON_DIRS],
+        check=True, cwd=root, capture_output=True, text=True,
+    ).stdout
+    result = defaultdict(set)
+    path = ""
+    for line in changes.splitlines():
+        if line.startswith("+++ b/"):
+            path = line.removeprefix("+++ b/")
+        elif match := ADDED_LINE.match(line):
+            start, count = int(match[1]), int(match[2]) if match[2] else 1
+            result[path].update(range(start, start + count))
     return result
 
 
-def load_catalog(root):
-    catalog = json.loads((root / CATALOG).read_bytes(), object_pairs_hook=_unique_object)
-    if catalog.keys() != {"version", "codes"} or catalog["version"] != "reason-codes-v1":
-        raise ValueError("Expected the versioned reason-codes-v1 catalog")
-    for code, entry in catalog["codes"].items():
-        if not CODE.fullmatch(code) or entry.keys() != {"category", "en", "zh-Hant"}:
-            raise ValueError(f"Invalid catalog entry: {code}")
-        if entry["category"] not in CATEGORIES or any(not entry[lang].strip() for lang in ("en", "zh-Hant")):
-            raise ValueError(f"Missing category or description: {code}")
-    return catalog["codes"]
+def audit_uses(uses, catalog, aliases, added):
+    new_legacy = {}
+    for code in (set(uses) & set(aliases)) - set(catalog):
+        for location in uses.locations[code]:
+            path, _, line = location.rpartition(":")
+            if line.isdigit() and int(line) in added.get(path, ()):
+                new_legacy[code] = location
+    unknown = {code: uses[code] for code in set(uses) - set(catalog) - set(aliases)}
+    strict = {code: location for code, location in uses.canonical.items() if code not in catalog}
+    gate_issues = {code: location for code, location in uses.blocking_gates.items() if code not in BLOCKING_GATE_CODES}
+    return {"uncatalogued": unknown, "new_legacy_emissions": new_legacy,
+            "noncanonical_active_output": strict, "invalid_blocking_gate": gate_issues}
 
 
 def catalog_markdown(catalog):
     lines = [
-        "# 關卡與原因代碼 v1", "",
-        "這份索引由 web/assets/reason_codes_v1.json 產生。網站證據框採用相同說明。",
-        "新增程式輸出代碼時，先更新登錄檔，再執行 python -B tools/check_reason_codes.py --write-doc。",
-        "掃描範圍包含程式中明確的原因欄與關卡輸出，以及本輪新增或修改的研究收據。",
-        "使用 --receipt PATH 可驗證額外的實際執行收據，使用 --all-receipts 可驗證歷史收據。",
-        "歷史文字說明與證據原文不受代碼檢查影響。", "",
+        "# 通用關卡與原因代碼 v2 · Universal gates and reasons", "",
+        "這份索引由 [v2 JSON](../../web/assets/reason_codes_v2.json) 產生，網站證據框使用同一份雙語說明。",
+        "新增用途以通用代碼表示。來源、專案、引文、位置與科學語境留在欄格證據。",
+        "歷史輸出使用 [舊代碼對照](../../web/assets/reason_code_legacy_crosswalk_v1.json) 閱讀，封存內容沿用原有位元組。",
+        "Generate this index with `PYTHONPATH=src python -B tools/check_reason_codes.py --write-doc`.", "",
         "| 代碼 | 類別 | 說明 | Description |", "| --- | --- | --- | --- |",
     ]
     lines.extend(
@@ -292,22 +321,24 @@ def main():
     parser.add_argument("--write-doc", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    uses = {}
+    uses = UseRegistry()
     scan_code(root, uses)
     scan_receipts(root, uses, (path.resolve() for path in args.receipt), args.base, args.all_receipts)
     catalog = load_catalog(root)
-    unknown = set(uses) - set(catalog)
-    for code in sorted(unknown):
-        print(f"{code}: {uses[code]}")
-    if unknown:
-        parser.exit(1, f"{len(unknown)} unregistered reason or gate code(s)\n")
+    aliases = load_legacy_crosswalk(root, catalog)
+    issues = audit_uses(uses, catalog, aliases, added_source_lines(root, args.base))
+    for kind, findings in issues.items():
+        for code, location in sorted(findings.items()):
+            print(f"{kind}: {code}: {location}")
+    if any(issues.values()):
+        parser.exit(1, f"{sum(map(len, issues.values()))} invalid reason or gate code use(s)\n")
     markdown = catalog_markdown(catalog)
     reference = root / REFERENCE
     if args.write_doc:
         reference.write_text(markdown, encoding="utf-8")
     elif reference.read_text(encoding="utf-8") != markdown:
         parser.exit(1, "Reason reference differs from the catalog. Run with --write-doc.\n")
-    print(f"Verified {len(uses)} emitted codes against {len(catalog)} registered codes.")
+    print(f"Verified {len(uses)} emitted codes against {len(catalog)} universal codes and {len(aliases)} frozen aliases.")
 
 
 if __name__ == "__main__":

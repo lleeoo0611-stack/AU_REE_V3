@@ -8,7 +8,10 @@ import tarfile
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools.check_reason_codes import CATALOG, REFERENCE, catalog_markdown, load_catalog, scan_code, scan_receipts
+from au_ree_v3.reason_catalog import identity_matches, load_legacy_crosswalk, registered_identities
+from tools.check_reason_codes import (
+    CATALOG, REFERENCE, UseRegistry, audit_uses, catalog_markdown, load_catalog, scan_code, scan_receipts,
+)
 
 
 class TestReasonCodes(unittest.TestCase):
@@ -72,7 +75,36 @@ def secondary():
         self.assertEqual((root / REFERENCE).read_text(encoding="utf-8"), catalog_markdown(catalog))
         self.assertIn("Cutoff".lower(), catalog["CUTOFF"]["en"])
         self.assertIn("研究截日", catalog["CUTOFF"]["zh-Hant"])
-        self.assertIn("reason_codes_v1.json", CATALOG.parts)
+        self.assertIn("reason_codes_v2.json", CATALOG.parts)
+        self.assertLessEqual(len(catalog), 100)
+        aliases = load_legacy_crosswalk(root, catalog)
+        self.assertEqual(aliases["YIN_MULTIPLE_CUTOFFS_WITH_TYPED_AMOUNT_CONFLICT"], "CUTOFF_CONFLICT")
+        self.assertIn("MATERIAL_BASIS_UNBOUND", catalog)
+
+    def test_current_outputs_cannot_reuse_specific_historic_identifiers(self):
+        uses = UseRegistry()
+        uses.setdefault("OLD_CASE", "src/pipeline.py:40")
+        uses.setdefault("OLD_CASE", "src/pipeline.py:62")
+        uses.setdefault("UNCATALOGUED", "src/pipeline.py:63")
+        uses.canonical["OLD_CASE"] = "current-ledger.csv:100:final_reason"
+        uses.canonical["Uncatalogued prose"] = "current-ledger.csv:101:blocking_reason"
+        uses.blocking_gates["EVIDENCE_UNBOUND"] = "current-ledger.csv:101:blocking_gate"
+        findings = audit_uses(uses, {"EVIDENCE_UNBOUND"}, {"OLD_CASE": "EVIDENCE_UNBOUND"}, {"src/pipeline.py": {62}})
+        self.assertEqual(findings, {
+            "uncatalogued": {"UNCATALOGUED": "src/pipeline.py:63"},
+            "new_legacy_emissions": {"OLD_CASE": "src/pipeline.py:62"},
+            "noncanonical_active_output": {"OLD_CASE": "current-ledger.csv:100:final_reason",
+                                            "Uncatalogued prose": "current-ledger.csv:101:blocking_reason"},
+            "invalid_blocking_gate": {"EVIDENCE_UNBOUND": "current-ledger.csv:101:blocking_gate"},
+        })
+
+    def test_project_and_issuer_blacklist_uses_registered_names(self):
+        root = Path(__file__).resolve().parents[1]
+        identities = registered_identities(root)
+        for text, name in (("NOLANS_RESOURCE_SCOPE", "NOLANS"), ("LYNAS_RESOURCE_SCOPE", "LYNAS"),
+                           ("原件涉及北領地採礦。", "北領地"), ("QUEENSLAND_RESOURCE", "QUEENSLAND")):
+            self.assertIn(name, identity_matches(text, identities))
+        self.assertEqual(identity_matches("APPROVED_RESOURCE_SCOPE", identities), [])
 
 
 if __name__ == "__main__":

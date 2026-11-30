@@ -4,6 +4,11 @@ import { mkdir, readFile, readdir } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { r1ComparisonKeys } from "../assets/release.mjs";
+import { reasonLabel } from "../assets/views.mjs";
+
+assert.match(reasonLabel("YIN_MULTIPLE_CUTOFFS_WITH_TYPED_AMOUNT_CONFLICT", "en"), /incompatible cutoff evidence\. \(CUTOFF_CONFLICT\)/);
+assert.match(reasonLabel("CUTOFF_CONFLICT", "zh-Hant"), /截止品位證據彼此不相容/);
+assert.equal(reasonLabel("uncatalogued historical detail", "en"), "uncatalogued historical detail");
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = dirname(site);

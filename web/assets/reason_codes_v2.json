@@ -1,0 +1,505 @@
+{
+  "codes": {
+    "APPLICABILITY_UNPROVEN": {
+      "category": "DATA_GAP",
+      "en": "The evidence does not establish whether this field applies.",
+      "zh-Hant": "目前證據無法判定這一欄是否適用。"
+    },
+    "ARITHMETIC": {
+      "category": "ENGINEERING",
+      "en": "Check the agreement of reported or calculated quantities at their documented precision.",
+      "zh-Hant": "核對原報或計算量值在所記錄精度下是否相容。"
+    },
+    "CENSUS_DISPLAY_ONLY": {
+      "category": "RULE_LIMIT",
+      "en": "The evidence supports display in the Census within its original scope.",
+      "zh-Hant": "這項證據可按原報範圍供 Census 展示。"
+    },
+    "CENSUS_PROJECTION": {
+      "category": "ENGINEERING",
+      "en": "Check whether the value reaches the current Census projection.",
+      "zh-Hant": "核對資料是否已投影至目前 Census。"
+    },
+    "CENSUS_VALUE_NOT_APPLICABLE": {
+      "category": "RULE_LIMIT",
+      "en": "Evidence establishes that this field does not apply to the requested use.",
+      "zh-Hant": "原件證據證明這一欄不適用於指定用途。"
+    },
+    "CENSUS_VALUE_PRESENT": {
+      "category": "RULE_LIMIT",
+      "en": "A reported or calculated value is available in the current Census.",
+      "zh-Hant": "目前 Census 已納入有來源的報告值或計算值。"
+    },
+    "CHEMICAL_BASIS": {
+      "category": "ENGINEERING",
+      "en": "Verify the analyte and chemical species covered by the observation.",
+      "zh-Hant": "核驗這筆觀測所涵蓋的成分和化學物種。"
+    },
+    "CHEMICAL_BASIS_MISMATCH": {
+      "category": "RULE_LIMIT",
+      "en": "The reported species or analyte does not match the required chemical definition.",
+      "zh-Hant": "原報物種或量測成分與要求的化學定義不符。"
+    },
+    "CHEMICAL_BASIS_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The source does not establish the species or analyte represented by the value.",
+      "zh-Hant": "來源未能證明該數值代表的化學物種或量測成分。"
+    },
+    "COLUMN_ROLE": {
+      "category": "ENGINEERING",
+      "en": "Identify the role of the original label, header, or value column.",
+      "zh-Hant": "辨識原件標籤、表頭或數值欄的角色。"
+    },
+    "COMPATIBILITY": {
+      "category": "ENGINEERING",
+      "en": "Check whether the observations share the required scientific context.",
+      "zh-Hant": "檢查各觀測是否具有一致的必要科學語境。"
+    },
+    "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": {
+      "category": "DATA_GAP",
+      "en": "Evidence does not establish the current listing status of the responsible entity.",
+      "zh-Hant": "尚無足夠證據確認責任法人的目前上市狀態。"
+    },
+    "CUTOFF": {
+      "category": "ENGINEERING",
+      "en": "Check eligibility at the study cutoff.",
+      "zh-Hant": "核對資料在研究截日的資格。"
+    },
+    "CUTOFF_BASIS_MISMATCH": {
+      "category": "RULE_LIMIT",
+      "en": "The reported cutoff uses an incompatible analyte, basis, or threshold.",
+      "zh-Hant": "報告的截止品位使用不相容的成分、基準或門檻。"
+    },
+    "CUTOFF_CONFLICT": {
+      "category": "RULE_LIMIT",
+      "en": "The same resource statement has incompatible cutoff evidence.",
+      "zh-Hant": "同一資源聲明的截止品位證據彼此不相容。"
+    },
+    "CUTOFF_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The reported cutoff or its connection to the selected statement is missing.",
+      "zh-Hant": "缺少報告的截止品位，或未能證明它適用於所選聲明。"
+    },
+    "DATE_CONFLICT": {
+      "category": "RULE_LIMIT",
+      "en": "The date assertions cannot be reconciled under the applicable rule.",
+      "zh-Hant": "現行規則無法調和相互矛盾的日期證據。"
+    },
+    "DATE_PRECISION_INSUFFICIENT": {
+      "category": "DATA_GAP",
+      "en": "The reported date is not precise enough for this check.",
+      "zh-Hant": "原報日期的精確度不足以通過此檢查。"
+    },
+    "DEPOSIT_CLASSIFICATION_UNSUPPORTED": {
+      "category": "RULE_LIMIT",
+      "en": "The description does not support an approved deposit classification.",
+      "zh-Hant": "原文描述不足以支持核准的礦床分類。"
+    },
+    "DUPLICATE_EVIDENCE": {
+      "category": "RULE_LIMIT",
+      "en": "This record repeats an already identified fact or source edition.",
+      "zh-Hant": "這筆紀錄重複了一項已確認的事實或來源版次。"
+    },
+    "EFFECTIVE_DATE": {
+      "category": "ENGINEERING",
+      "en": "Check the estimate date or the accepted evidence for its upper bound.",
+      "zh-Hant": "查核估算有效日或核准的日期上界證據。"
+    },
+    "ESTIMATE_DATE_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The effective date or approved upper bound is missing for this estimate.",
+      "zh-Hant": "這份估算缺少有效日期或核准的日期上界。"
+    },
+    "EVENT_DATE": {
+      "category": "ENGINEERING",
+      "en": "Verify the date of the stated event.",
+      "zh-Hant": "核驗原文所述事件的日期。"
+    },
+    "EVENT_DATE_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "A date for the specific event has not been established.",
+      "zh-Hant": "這項事件的發生日期尚未核實。"
+    },
+    "EVIDENCE": {
+      "category": "ENGINEERING",
+      "en": "Check proof and traceability for the data item.",
+      "zh-Hant": "核對這筆資料的證據及可追溯性。"
+    },
+    "EVIDENCE_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The available evidence has no verified anchor for the requested fact.",
+      "zh-Hant": "目前的證據缺少可查核所需事實的原件定位。"
+    },
+    "EXPLORATION_CLAIM_UNSUPPORTED": {
+      "category": "RULE_LIMIT",
+      "en": "The wording does not establish the requested exploration event or milestone.",
+      "zh-Hant": "原文未能證明所需探勘活動或里程碑。"
+    },
+    "FIELD_BINDING_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The evidence does not establish which field the reported value belongs to.",
+      "zh-Hant": "現有證據未能確認原報數值所屬欄位。"
+    },
+    "FORECAST_PRODUCT_MISMATCH": {
+      "category": "RULE_LIMIT",
+      "en": "The forecast uses a product or period outside the requested comparison.",
+      "zh-Hant": "預測的產品或期間超出本欄可比較範圍。"
+    },
+    "FORMAL_SCOPE_MISMATCH": {
+      "category": "RULE_LIMIT",
+      "en": "The reported scope differs from the population required for formal use.",
+      "zh-Hant": "原報範圍與正式用途要求的母體不同。"
+    },
+    "FORMAL_VALUE_DERIVED": {
+      "category": "RULE_LIMIT",
+      "en": "Verified inputs satisfy the versioned rule for calculating this value.",
+      "zh-Hant": "已核驗的輸入符合這項計算的版本化公式。"
+    },
+    "FORMAL_VALUE_SELECTED": {
+      "category": "RULE_LIMIT",
+      "en": "Verified source evidence satisfies the rules for formal selection.",
+      "zh-Hant": "已核驗的原件證據符合正式選值規則。"
+    },
+    "FORMULA_INPUTS": {
+      "category": "ENGINEERING",
+      "en": "Check the evidence and compatibility of each required formula input.",
+      "zh-Hant": "核對公式所需各輸入的證據及相容性。"
+    },
+    "HOLDER_IDENTITY_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The evidence does not establish the legal identity of the registered holder.",
+      "zh-Hant": "尚無法從證據核實登記持有人的法定身分。"
+    },
+    "INDEPENDENT_EVIDENCE_REQUIRED": {
+      "category": "RULE_LIMIT",
+      "en": "The result requires corroboration independent of the evidence already supplied.",
+      "zh-Hant": "此結果仍需目前證據之外的獨立佐證。"
+    },
+    "INSUFFICIENT_COHORT": {
+      "category": "RULE_LIMIT",
+      "en": "Too few complete comparable cases are available for this analysis.",
+      "zh-Hant": "這項分析的完整可比較樣本不足。"
+    },
+    "INTEGRITY": {
+      "category": "ENGINEERING",
+      "en": "Verify the original bytes and their fingerprint.",
+      "zh-Hant": "核驗原件位元組與指紋。"
+    },
+    "ISSUER_IDENTITY_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The source cannot be tied to the responsible issuer.",
+      "zh-Hant": "目前無法把來源連到所屬發行人。"
+    },
+    "JORC_CATEGORY": {
+      "category": "ENGINEERING",
+      "en": "Verify the declared resource class and reporting standard.",
+      "zh-Hant": "驗證聲明中的資源分類與報告標準。"
+    },
+    "JORC_CLASSIFICATION_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The reporting standard or resource class of the observation is unclear.",
+      "zh-Hant": "這筆觀測的報告標準或資源分類尚未確認。"
+    },
+    "LOCATION_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The source location cannot be assigned to the required place or location role.",
+      "zh-Hant": "來源位置尚未能對應到所需地點或位置角色。"
+    },
+    "LOCATOR": {
+      "category": "ENGINEERING",
+      "en": "Check that the claim can be located again in the source.",
+      "zh-Hant": "核對能否在原件重定位這項主張。"
+    },
+    "MATERIAL_BASIS": {
+      "category": "ENGINEERING",
+      "en": "Verify the reported material and denominator.",
+      "zh-Hant": "核驗原報量測材料與分母。"
+    },
+    "MATERIAL_BASIS_MISMATCH": {
+      "category": "RULE_LIMIT",
+      "en": "The observation measures a material or denominator outside the approved scope.",
+      "zh-Hant": "這筆觀測的量測材料或分母超出核准範圍。"
+    },
+    "MATERIAL_BASIS_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The source does not establish the material measured or the applicable denominator.",
+      "zh-Hant": "來源未能證明量測材料或適用的分母。"
+    },
+    "MISSING_REQUIRED_INPUT": {
+      "category": "DATA_GAP",
+      "en": "One or more observations required for this calculation or check are missing.",
+      "zh-Hant": "這項計算或檢查缺少一筆以上的必要觀測。"
+    },
+    "NO_APPROVED_SELECTION": {
+      "category": "DATA_GAP",
+      "en": "No observation satisfies the rules for formal selection in this field.",
+      "zh-Hant": "這一欄沒有觀測符合正式選值規則。"
+    },
+    "NO_CENSUS_PROJECTION": {
+      "category": "DATA_GAP",
+      "en": "The current Census has no usable value for this cell.",
+      "zh-Hant": "目前 Census 在這個欄格沒有可用值。"
+    },
+    "NO_ISSUER_ANNOUNCEMENT": {
+      "category": "DATA_GAP",
+      "en": "The reviewed issuer records did not yield a qualifying announcement.",
+      "zh-Hant": "已查的發行人資料未找到符合條件的公告。"
+    },
+    "NO_SELECTED_MRE": {
+      "category": "DATA_GAP",
+      "en": "No verified mineral resource estimate is selected for this project and purpose.",
+      "zh-Hant": "此專案在這項用途下尚無已核驗並選定的礦產資源估算。"
+    },
+    "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": {
+      "category": "DATA_GAP",
+      "en": "There is no verified coordinate for the requested mine or deposit.",
+      "zh-Hant": "所需的礦場或礦床尚無已驗證座標。"
+    },
+    "NO_VERIFIED_PROJECT_SOURCE": {
+      "category": "DATA_GAP",
+      "en": "No verified original source is associated with the requested project.",
+      "zh-Hant": "沒有已核驗的原件可對應到所需專案。"
+    },
+    "ORIGINAL": {
+      "category": "ENGINEERING",
+      "en": "Check availability and exact bytes of the source original.",
+      "zh-Hant": "檢查原件是否可取用並核對確切的位元組。"
+    },
+    "PROJECT_SCOPE": {
+      "category": "ENGINEERING",
+      "en": "Check the project, deposit, or population described by the source.",
+      "zh-Hant": "核對來源所描述的專案、礦床或母體。"
+    },
+    "PROJECT_SCOPE_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The evidence cannot be assigned to the requested project or deposit scope.",
+      "zh-Hant": "原件內容尚無法對應到要求的專案或礦床範圍。"
+    },
+    "PUBLICATION_DATE": {
+      "category": "ENGINEERING",
+      "en": "Verify the publication date of the exact edition.",
+      "zh-Hant": "核驗確切版次的公開日期。"
+    },
+    "PUBLICATION_DATE_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The publication date cannot be bound to the identified source edition.",
+      "zh-Hant": "無法把公開日期連到確切的來源版次。"
+    },
+    "QUANTITY_INVALID": {
+      "category": "RULE_LIMIT",
+      "en": "The recorded quantity is outside the range allowed for this measurement.",
+      "zh-Hant": "所記錄的量值超出這類量測允許的範圍。"
+    },
+    "RECEIPT_INCOMPLETE": {
+      "category": "ENGINEERING",
+      "en": "The available run record is missing required inputs or check results.",
+      "zh-Hant": "本次執行收據缺少必要輸入或檢查結果。"
+    },
+    "REPLAY_MISMATCH": {
+      "category": "ENGINEERING",
+      "en": "The replayed artifacts do not match the recorded outputs.",
+      "zh-Hant": "重播結果與既有輸出紀錄不符。"
+    },
+    "RESOURCE_CUTOFF": {
+      "category": "ENGINEERING",
+      "en": "Verify the cutoff value and analyte attached to the resource statement.",
+      "zh-Hant": "核對資源聲明的截止品位及其量測成分。"
+    },
+    "RESOURCE_QUANTITY_PAIR_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "Compatible ore mass and grade have not both been verified for one statement.",
+      "zh-Hant": "尚未在同一聲明下核驗相容的礦石量與品位。"
+    },
+    "RESOURCE_SCOPE_CONFLICT": {
+      "category": "RULE_LIMIT",
+      "en": "The evidence refers to different resource populations or statement boundaries.",
+      "zh-Hant": "證據涉及不同資源母體或不同聲明邊界。"
+    },
+    "RESOURCE_STATEMENT": {
+      "category": "ENGINEERING",
+      "en": "Check the estimate statement and the material it covers.",
+      "zh-Hant": "核對估算聲明和其涵蓋的材料範圍。"
+    },
+    "RESOURCE_STATEMENT_CONFLICT": {
+      "category": "RULE_LIMIT",
+      "en": "Evidence points to competing resource statements with no supported selection.",
+      "zh-Hant": "證據指向互相競合的資源聲明，現有規則無法據以選值。"
+    },
+    "RESOURCE_STATEMENT_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "A common resource statement cannot be established for these observations.",
+      "zh-Hant": "尚無法確認這些觀測出自同一資源聲明。"
+    },
+    "ROUNDING_CONFLICT": {
+      "category": "RULE_LIMIT",
+      "en": "The reported values cannot be reconciled within their printed-precision intervals.",
+      "zh-Hant": "各原報數值在印刷精度區間內仍無法相容。"
+    },
+    "RULE_USE_UNSUPPORTED": {
+      "category": "RULE_LIMIT",
+      "en": "The verified context falls outside the approved use for this evidence.",
+      "zh-Hant": "已核驗的語境超出這項證據的核准用途。"
+    },
+    "SCIENTIFIC_INCOMPATIBILITY": {
+      "category": "RULE_LIMIT",
+      "en": "The inputs cannot be compared or combined under the scientific rules for this use.",
+      "zh-Hant": "這些輸入不符合此研究用途的科學比較或合併條件。"
+    },
+    "SELECTION": {
+      "category": "ENGINEERING",
+      "en": "Check whether the validated evidence qualifies for formal selection.",
+      "zh-Hant": "核對已驗證證據是否達到正式選值資格。"
+    },
+    "SOURCE_ACCESS_BLOCKED": {
+      "category": "ACCESS_BLOCK",
+      "en": "The host blocked access to the source at the time of the request.",
+      "zh-Hant": "請求當時主機限制存取來源。"
+    },
+    "SOURCE_AFTER_CUTOFF": {
+      "category": "RULE_LIMIT",
+      "en": "The relevant publication or event occurred after the research cutoff.",
+      "zh-Hant": "相關公開或事件發生於研究截日之後。"
+    },
+    "SOURCE_CUTOFF_UNPROVEN": {
+      "category": "DATA_GAP",
+      "en": "Public availability of these exact bytes by the cutoff is unproven.",
+      "zh-Hant": "尚無證據證明這一版原件在研究截日前已公開。"
+    },
+    "SOURCE_EDITION_MISMATCH": {
+      "category": "RULE_LIMIT",
+      "en": "The recovered bytes refer to a different edition from the one required.",
+      "zh-Hant": "取得的位元組屬於另一版，與所需版次不符。"
+    },
+    "SOURCE_EVIDENCE_VERIFIED": {
+      "category": "RULE_LIMIT",
+      "en": "The source and its link to the reported fact have been verified.",
+      "zh-Hant": "來源及其與原報事實的連結已核驗。"
+    },
+    "SOURCE_INDEX_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "A suitable source index or its coverage has not been verified.",
+      "zh-Hant": "適用的來源索引或其涵蓋範圍尚未核驗。"
+    },
+    "SOURCE_INTEGRITY_FAILED": {
+      "category": "ENGINEERING",
+      "en": "The retrieved bytes do not match the recorded fingerprint.",
+      "zh-Hant": "取得的位元組與既有完整性指紋不符。"
+    },
+    "SOURCE_LOGIN_REQUIRED": {
+      "category": "ACCESS_BLOCK",
+      "en": "The host requires an account or sign-in to access the original.",
+      "zh-Hant": "主機要求具備帳號或登入後才能取得原件。"
+    },
+    "SOURCE_NOT_ACQUIRED": {
+      "category": "DATA_GAP",
+      "en": "The identified source bytes have not been obtained.",
+      "zh-Hant": "已知來源位置，尚未取得原件位元組。"
+    },
+    "SOURCE_NOT_DISCLOSED": {
+      "category": "DATA_GAP",
+      "en": "The reviewed records did not disclose the requested fact.",
+      "zh-Hant": "已查閱的原件未揭露所需事實。"
+    },
+    "SOURCE_NOT_LOCATED": {
+      "category": "DATA_GAP",
+      "en": "No source location has been established for this item.",
+      "zh-Hant": "尚未確認這筆資料的來源位置。"
+    },
+    "SOURCE_PARSE_FAILED": {
+      "category": "ENGINEERING",
+      "en": "The parser could not interpret the source format or structure.",
+      "zh-Hant": "解析器無法辨識來源格式或結構。"
+    },
+    "SOURCE_RESTATES_ESTIMATE": {
+      "category": "RULE_LIMIT",
+      "en": "This edition restates an estimate published in another document.",
+      "zh-Hant": "本版重述另一份原件所發布的估算。"
+    },
+    "SOURCE_SERVICE_ERROR": {
+      "category": "ENGINEERING",
+      "en": "The request failed because the service or network returned an error.",
+      "zh-Hant": "服務或網路錯誤使來源請求未能完成。"
+    },
+    "SOURCE_TERMS_RESTRICTED": {
+      "category": "ACCESS_BLOCK",
+      "en": "The source's published access terms restrict automated retrieval.",
+      "zh-Hant": "來源公告的存取條款限制自動取得。"
+    },
+    "SOURCE_TEXT_REPORTED": {
+      "category": "RULE_LIMIT",
+      "en": "The value or statement is shown as reported by its source.",
+      "zh-Hant": "按來源原報呈現這項數值或敘述。"
+    },
+    "SOURCE_TEXT_UNREADABLE": {
+      "category": "ENGINEERING",
+      "en": "The attempted extraction did not produce readable source text.",
+      "zh-Hant": "已執行的擷取未產生可讀的原件文字。"
+    },
+    "SOURCE_THROTTLED": {
+      "category": "ACCESS_BLOCK",
+      "en": "The host limited the request rate for the source.",
+      "zh-Hant": "主機限制該來源的請求頻率。"
+    },
+    "SOURCE_UNAVAILABLE": {
+      "category": "ENGINEERING",
+      "en": "The source could not be read from the supplied archive or service.",
+      "zh-Hant": "無法從指定封存庫或服務讀取來源。"
+    },
+    "SOURCE_VERSION_UNBOUND": {
+      "category": "DATA_GAP",
+      "en": "The evidence does not identify the exact edition under review.",
+      "zh-Hant": "現有證據未能確認受查文件的確切版次。"
+    },
+    "UNIT": {
+      "category": "ENGINEERING",
+      "en": "Verify the unit before validating or converting the quantity.",
+      "zh-Hant": "在驗證或轉換量值前核對單位。"
+    },
+    "UNIT_MISMATCH": {
+      "category": "RULE_LIMIT",
+      "en": "The reported units cannot be equated under the approved conversion rule.",
+      "zh-Hant": "這些原報單位無法依核准規則換算為相容單位。"
+    },
+    "UNIT_UNBOUND": {
+      "category": "RULE_LIMIT",
+      "en": "The unit of the reported quantity has not been verified.",
+      "zh-Hant": "原報量值的單位尚未確認。"
+    },
+    "UNSUPPORTED_CUTOFF_BASIS": {
+      "category": "RULE_LIMIT",
+      "en": "The reported cutoff basis has no approved rule for the requested use.",
+      "zh-Hant": "原報截止品位的基準缺少適用於指定用途的核准規則。"
+    },
+    "VALIDATION": {
+      "category": "ENGINEERING",
+      "en": "Apply the relevant evidence or scientific-use validation rule.",
+      "zh-Hant": "套用相應的證據或科學用途驗證規則。"
+    },
+    "VALIDATION_INCOMPLETE": {
+      "category": "ENGINEERING",
+      "en": "The available checks have not established a verifiable outcome.",
+      "zh-Hant": "已完成的檢查尚無法確認可驗證的結果。"
+    },
+    "VALIDATION_NOT_RUN": {
+      "category": "ENGINEERING",
+      "en": "The relevant validation step has not been executed.",
+      "zh-Hant": "相關驗證步驟尚未執行。"
+    },
+    "VALIDATOR_ERROR": {
+      "category": "ENGINEERING",
+      "en": "The execution stopped with an implementation or contract error.",
+      "zh-Hant": "程式實作或資料契約錯誤使檢查停止。"
+    },
+    "VALUE_CONFLICT": {
+      "category": "RULE_LIMIT",
+      "en": "Verified evidence supplies incompatible values for the same quantity and scope.",
+      "zh-Hant": "已核驗的證據針對同一量別與範圍提供互不相容的數值。"
+    },
+    "VALUE_NOT_REPORTED": {
+      "category": "DATA_GAP",
+      "en": "The report does not give the requested quantity as a separate value.",
+      "zh-Hant": "報告未獨立列出所需量值。"
+    }
+  },
+  "version": "reason-codes-v2"
+}
