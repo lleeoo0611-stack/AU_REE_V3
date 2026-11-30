@@ -4,6 +4,7 @@ from decimal import Decimal
 import json
 
 from . import census_composition_formulas as composition_formulas
+from .classified_oxide_mass import CLASSIFIED_OXIDE_EVIDENCE
 from . import component_derivations as components
 from .census import COLUMNS
 from .contracts import ContractViolation, DerivedValue, canonical_json
@@ -33,9 +34,10 @@ FORMULA_INPUT_CHEMISTRY = {
 }
 
 
-def registered_projection_formula(column, formula_id):
-    if formula := composition_formulas.registered_formula(column, formula_id):
-        return formula, composition_formulas.REGISTRY_SHA256
+def registered_projection_formula(column, formula_id, registry_sha=None):
+    composition_pin = registry_sha or composition_formulas.REGISTRY_SHA256
+    if formula := composition_formulas.registered_formula(column, formula_id, composition_pin):
+        return formula, composition_pin
     if column == CONTAINED_COLUMN:
         formula = registered_formula(formula_id)
         return ({"expression": formula.expression, "sha256": formula.sha256} if formula else None), FORMULA_REGISTRY_SHA256
@@ -58,6 +60,11 @@ def _evidence(record, assessment):
     methods = dict(assessment.get("resource_methods") or {})
     if derived_flags := methods.pop("derivation_research_flags", None):
         methods["research_flags"] = sorted({*methods.get("research_flags", ()), *derived_flags})
+    if classified := assessment.get("formula_context", {}).get(CLASSIFIED_OXIDE_EVIDENCE):
+        methods.update(
+            formula_operand_locator=f"physical PDF page {classified['physical_page']}; {classified['table']}",
+            formula_operand_quote=" | ".join(f"{row['category_heading']}: {row['quote']}" for row in classified["rows"]),
+        )
     return {
         "derived_value_id": record.derived_id,
         "assessment_id": assessment["assessment_id"],
@@ -172,7 +179,7 @@ def verify_census_derivation(cell, document, selected, ledger, release_id, *, co
               verify_oxide_derivation_assessment if oxide else verify_derivation_assessment)
     if not verify(proof):
         raise ValueError("Census formula, precision or derivation assessment fingerprint differs")
-    formula, registry = registered_projection_formula(cell["column"], proof["formula_id"])
+    formula, registry = registered_projection_formula(cell["column"], proof["formula_id"], proof["formula_registry_sha256"])
     inputs = proof["inputs"]
     grade = inputs[-1]
     if not _match(cell, {

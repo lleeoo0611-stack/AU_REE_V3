@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 
+from . import classified_oxide_mass as classified
 from . import component_derivations as native
 from .comparability import (
     HEAVY_OXIDE_SPECIES as HEAVY,
@@ -80,8 +81,10 @@ FORMULAS = (
     _f("CERIUM_MASS_FROM_PAIRED_TREO_GRADES", "ceo2_kt", "ore_Mt × (TREO_ppm − TREO_ex_CeO2_ppm) × 0.001"),
     _f("REPORTED_NDPR_AGGREGATE_MASS", "ndpr_kt", "ore_Mt × explicitly defined native NdPr oxide ppm × 0.001"),
 )
-BY_ID = {formula.id: formula for formula in FORMULAS}
-BY_GROUP = {formula.group: formula for formula in FORMULAS}
+CLASSIFIED_FORMULA = _f(classified.GROUP, _COMPONENT_VARIABLES, classified.EXPRESSION)
+_AVAILABLE_FORMULAS = (*FORMULAS, CLASSIFIED_FORMULA)
+BY_ID = {formula.id: formula for formula in _AVAILABLE_FORMULAS}
+BY_GROUP = {formula.group: formula for formula in _AVAILABLE_FORMULAS}
 _BY_COLUMN = {
     row["column_id"]: row["display_name"]
     for row in json.loads(files(__package__).joinpath("census_projection_policy_v1.json").read_bytes())["columns"]
@@ -96,17 +99,24 @@ REGISTRY_SHA256 = digest({
 })
 
 
+POLICY_V2 = "approved-census-composition-formulas-v2"
+REGISTRY_V2_SHA256 = digest({"schema": POLICY_V2, "extends_sha256": REGISTRY_SHA256,
+                            "formula": CLASSIFIED_FORMULA.spec, "source_review_sha256": classified.REVIEW_SHA256})
+REGISTRIES = {REGISTRY_SHA256: POLICY, REGISTRY_V2_SHA256: POLICY_V2}
+
+
 def load_policy(path: Path | str) -> dict:
     body = json.loads(Path(path).read_bytes())
-    expected = {"schema_version": POLICY, "registry_sha256": REGISTRY_SHA256}
-    if body != expected:
+    registry = body.get("registry_sha256")
+    if registry not in REGISTRIES or body != {"schema_version": REGISTRIES[registry], "registry_sha256": registry}:
         raise ValueError("Census composition formula profile has an unknown registry pin")
     return body
 
 
-def registered_formula(column, formula_id):
+def registered_formula(column, formula_id, registry=REGISTRY_SHA256):
     rule = BY_ID.get(formula_id)
-    if rule and any(COLUMNS.get(output) == column for output in rule.outputs):
+    if (registry in REGISTRIES and rule and (rule != CLASSIFIED_FORMULA or registry == REGISTRY_V2_SHA256)
+            and any(COLUMNS.get(output) == column for output in rule.outputs)):
         return {**rule.spec, "sha256": digest(rule.spec)}
     return None
 
@@ -195,6 +205,21 @@ def _reconcile_blocks(parts, context):
     return combined
 
 
+def _classified_mass(inputs, context, species):
+    if len(inputs) != 2 or len(species) != 1:
+        raise ValueError("Classified composition requires the selected ore and total TREO and one exact species")
+    ore, grade = inputs
+    rows = [(Quantity(*tonnage), Quantity(*treo), {member: Quantity(*bounds) for member, bounds in components.items()})
+            for tonnage, treo, components in classified.native_quantities(context[classified.CLASSIFIED_OXIDE_EVIDENCE], species[0])]
+    if not _overlap(ore, _sum([tonnage for tonnage, _, _ in rows])):
+        raise ValueError("Classified resource ore does not reconcile with the selected resource")
+    if not _overlap(_mass(ore, grade), _sum([_mass(tonnage, treo) for tonnage, treo, _ in rows])):
+        raise ValueError("Classified resource TREO does not reconcile with the selected resource")
+    if any(not _overlap(treo, _sum(components.values())) for _, treo, components in rows):
+        raise ValueError("Classified resource oxides do not reconcile with the original category TREO")
+    return _sum([_mass(tonnage, components[species[0]]) for tonnage, _, components in rows])
+
+
 def evaluate_formula(group, inputs, *, context):
     """Evaluate normalized source quantities after enforcing formula-specific evidence roles."""
     rule = BY_GROUP[group]
@@ -215,6 +240,8 @@ def evaluate_formula(group, inputs, *, context):
         return _reconcile_aggregate(inputs, context)
     if group == "DISJOINT_BLOCK_OXIDE_MASS_SUM":
         return _reconcile_blocks(inputs, context)
+    if group == classified.GROUP:
+        return _classified_mass(inputs, context, species)
     ore, treo, *concentrations = inputs
     if group == "CERIUM_MASS_FROM_PAIRED_TREO_GRADES":
         if set(species) != {"CeO2"} or len(concentrations) != 1 or not context.get("sole_source_definition_difference_is_ceo2"):
@@ -366,16 +393,16 @@ def _selected_components(by_variable, grade, reviewed):
     return {species: proof for species, item in rows.items() if (proof := _bound(item, "ppm")) is not None}
 
 
-def _assessment(rule, output, proof, source):
+def _assessment(rule, output, proof, source, registry):
     context = source["formula_context"]
     value = evaluate_formula(rule.group, [_quantities(item) for item in proof], context=context)
     if rule.unit == "boolean":
         raise ValueError("Boolean formula requires the typed disclosure projection")
     assessment = {
-        **source, "schema_version": ASSESSMENT_SCHEMA, "policy_version": POLICY, "status": "APPROVED",
+        **source, "schema_version": ASSESSMENT_SCHEMA, "policy_version": REGISTRIES[registry], "status": "APPROVED",
         "reason": "EXACT_ORIGINAL_SELECTED_CENSUS_FORMULA",
         "purpose": COUNT_PURPOSE if rule.unit == "count" else PURPOSE,
-        "formula_id": rule.id, "formula_sha256": digest(rule.spec), "formula_registry_sha256": REGISTRY_SHA256,
+        "formula_id": rule.id, "formula_sha256": digest(rule.spec), "formula_registry_sha256": registry,
         "output_variable": output, "output_unit": rule.unit, "factor": _text(ORE_FACTOR) if rule.unit == "kt" else "1",
         "value": _text(value.point), "rounding_interval": [_text(value.lower), _text(value.upper)], "inputs": proof,
     }
@@ -383,8 +410,8 @@ def _assessment(rule, output, proof, source):
     return assessment
 
 
-def _record(rule, output, proof, source):
-    assessment = _assessment(rule, output, proof, source)
+def _record(rule, output, proof, source, registry):
+    assessment = _assessment(rule, output, proof, source, registry)
     members = source["formula_context"]["included_members"]
     basis = "+".join(members)
     if rule.unit == "count":
@@ -397,7 +424,7 @@ def _record(rule, output, proof, source):
         derived_id=assessment["assessment_id"], release_id=assessment["release_id"],
         project_id=assessment["project_id"], scope_id=assessment["scope_id"], variable=output,
         value=assessment["value"], unit=assessment["output_unit"], factor=assessment["factor"], formula=rule.expression,
-        transform_version=POLICY, denominator_basis=denominator, material_basis="WHOLE_ORE", chemical_basis=basis,
+        transform_version=REGISTRIES[registry], denominator_basis=denominator, material_basis="WHOLE_ORE", chemical_basis=basis,
         input_observation_ids=tuple(item["raw_record_id"] for item in proof), assessment=assessment,
     )
 
@@ -481,7 +508,21 @@ def _additional_cases(items, grade, selected, conflicts):
                {"exact_reported_ndpr_oxide_definition": definition})
 
 
-def _approved_bundle(by_variable, release, precedence):
+def _classified_candidates(grade, registry):
+    if registry != REGISTRY_V2_SHA256:
+        return []
+    evidence = json.loads(grade.raw.original_payload).get(classified.CLASSIFIED_OXIDE_EVIDENCE)
+    review = classified.REVIEWS.get(grade.source.sha256)
+    if not isinstance(evidence, dict) or not review or (grade.raw.project_id, grade.scope.name, grade.raw.effective_date,
+                                                         grade.raw.category) != (
+        review["project_id"], review["scope"], review["effective_date"], review["category"],
+    ) or evidence.get("source_sha256") != grade.source.sha256:
+        return []
+    return [(classified.GROUP, f"{member.lower()}_kt", (member,), [], {classified.CLASSIFIED_OXIDE_EVIDENCE: evidence})
+            for member in classified.MEMBERS if member in resource_semantic_context(grade).treo_members]
+
+
+def _approved_bundle(by_variable, release, precedence, registry):
     if not {"ore_mt", "grade"} <= by_variable.keys():
         return ()
     ore, grade = (by_variable[key] for key in ("ore_mt", "grade"))
@@ -489,7 +530,10 @@ def _approved_bundle(by_variable, release, precedence):
             or grade.raw.denominator_basis != "WHOLE_ORE" or _row(ore) != _row(grade)):
         return ()
     native_source = _native_reviewed(grade, release)
+    category_cases = _classified_candidates(grade, registry)
     dry = native.REVIEW["dry_basis"] if native_source else _dry_witness(ore) or _dry_witness(grade)
+    if dry is None and category_cases:
+        dry = category_cases[0][-1][classified.CLASSIFIED_OXIDE_EVIDENCE]["dry_basis_witness"]
     if dry is None:
         return ()
     ore_proof, grade_proof = _bound(ore, "Mt"), _bound(grade, "ppm")
@@ -505,7 +549,7 @@ def _approved_bundle(by_variable, release, precedence):
                    "exhaustive_original_table_inventory": True, "inventory_evidence": inventory}
         output.append(_record(BY_GROUP["DISCLOSED_CANONICAL_MEMBER_COUNT"], "reported_oxide_count",
                               [grade_proof, *[disclosure[key] for key in sorted(MAGNET)]],
-                              {**source, "formula_context": context}))
+                              {**source, "formula_context": context}, registry))
     denominator = by_variable.get("contained_treo_kt")
     contained = (_bound(denominator, "kt") if denominator is not None and denominator.raw.chemical_basis == "TREO"
                  and _row(grade) == _row(denominator) else None)
@@ -516,7 +560,7 @@ def _approved_bundle(by_variable, release, precedence):
             conflicts.update(NDPR_SPECIES)
     cases = [(group, *case) for group, choices in _options(contained, disclosure, inventory, conflicts)
              for case in choices]
-    for special in _additional_cases(by_variable, grade, disclosure, conflicts):
+    for special in (*_additional_cases(by_variable, grade, disclosure, conflicts), *category_cases):
         if not any(existing[1] == special[1] for existing in cases):
             cases.append(special)
     for group, variable, species, values, extra in cases:
@@ -525,15 +569,15 @@ def _approved_bundle(by_variable, release, precedence):
         context = {"included_members": list(species), **extra}
         try:
             output.append(_record(BY_GROUP[group], variable, [ore_proof, grade_proof, *values],
-                                  {**source, "formula_context": context}))
-        except (ArithmeticError, ValueError):
+                                  {**source, "formula_context": context}, registry))
+        except (ArithmeticError, KeyError, TypeError, ValueError):
             continue
     return tuple(output)
 
 
 def approved_records(inputs, release):
-    if (release.release_mode != "FORMAL" or release.validation_status != "PASS"
-            or (release.result_fingerprints or {}).get(RELEASE_PIN) != REGISTRY_SHA256):
+    registry = (release.result_fingerprints or {}).get(RELEASE_PIN)
+    if release.release_mode != "FORMAL" or release.validation_status != "PASS" or registry not in REGISTRIES:
         return ()
     edition_projects = defaultdict(lambda: defaultdict(list))
     for item in inputs:
@@ -549,7 +593,7 @@ def approved_records(inputs, release):
             continue
         bound = {key: items[0] for key, items in scoped.items()}
         project = next(iter(bound.values())).raw.project_id
-        for record in _approved_bundle(bound, release, precedence[project]):
+        for record in _approved_bundle(bound, release, precedence[project], registry):
             options[(record.project_id, record.variable)].append(record)
     return tuple(items[0] for _, items in sorted(options.items()) if len(items) == 1)
 
@@ -557,7 +601,9 @@ def approved_records(inputs, release):
 def verify_assessment(proof):
     try:
         rule = BY_ID[proof["formula_id"]]
-        if proof["output_variable"] not in rule.outputs:
+        registry = proof["formula_registry_sha256"]
+        if (registry not in REGISTRIES or proof["output_variable"] not in rule.outputs
+                or rule == CLASSIFIED_FORMULA and registry != REGISTRY_V2_SHA256):
             return False
         inputs = proof["inputs"]
         if not valid_input_variables(rule.id, proof["output_variable"], [item["variable"] for item in inputs]):
@@ -575,11 +621,20 @@ def verify_assessment(proof):
             or proof["statement_id"] != native.REVIEW["statement_id"]
         ):
             return False
+        if rule == CLASSIFIED_FORMULA:
+            evidence = formula_context[classified.CLASSIFIED_OXIDE_EVIDENCE]
+            review = classified.REVIEWS[proof["source_sha256"]]
+            if (evidence["source_sha256"] != proof["source_sha256"]
+                    or [proof["project_id"], proof["effective_date"], proof["resource_category"], proof["cutoff"]] !=
+                    [review["project_id"], review["effective_date"], review["category"], review["cutoff"]]
+                    or formula_context["included_members"] != [next(member for member in classified.MEMBERS
+                                                                     if member.lower() + "_kt" == proof["output_variable"])]):
+                return False
         source = {key: proof[key] for key in (
             *_SCOPE, "source_url", "source_key", "publication_date", "resource_category", "research_cutoff",
             "release_id", "cutoff", "dry_basis_review", "formula_context",
         )}
-        return proof == _assessment(rule, proof["output_variable"], inputs, source)
+        return proof == _assessment(rule, proof["output_variable"], inputs, source, registry)
     except (AttributeError, KeyError, TypeError, ValueError, ArithmeticError):
         return False
 
@@ -591,7 +646,7 @@ def validate_derivation(store, release, record):
 
 
 def persist_census_composition(store, release):
-    if (release.result_fingerprints or {}).get(RELEASE_PIN) != REGISTRY_SHA256:
+    if (release.result_fingerprints or {}).get(RELEASE_PIN) not in REGISTRIES:
         return ()
     records = approved_records(checked_research_inputs(store, release, purpose="CENSUS"), release)
     for record in records:
@@ -619,6 +674,8 @@ def valid_input_count(formula_id, count):
         return count == 1 + len(MAGNET)
     if group == "INDIVIDUAL_OXIDE_MASS":
         return count == 3
+    if group == classified.GROUP:
+        return count == 2
     if members := GROUP_MEMBERS.get(group):
         return count == len(members) + (3 if group == "MAGNET_SHARE_MATCHED_TREO" else 2)
     if group == "PARTIAL_DISCLOSED_OXIDE_MASS":
@@ -646,6 +703,8 @@ def valid_input_variables(formula_id, output, values):
         return values[0] == "grade" and tuple(values[1:]) == tuple(f"{key.lower()}_ppm" for key in sorted(MAGNET))
     if group == "INDIVIDUAL_OXIDE_MASS":
         return tuple(values) == ("ore_mt", "grade", output.removesuffix("_kt") + "_ppm")
+    if group == classified.GROUP:
+        return tuple(values) == ("ore_mt", "grade")
     if members := GROUP_MEMBERS.get(group):
         base = ("ore_mt", "grade", "contained_treo_kt") if group == "MAGNET_SHARE_MATCHED_TREO" else ("ore_mt", "grade")
         return tuple(values) == (*base, *(f"{key.lower()}_ppm" for key in members))
@@ -662,7 +721,7 @@ def valid_input_variables(formula_id, output, values):
     return group in {"AGGREGATE_OXIDE_MASS_RECONCILIATION", "DISJOINT_BLOCK_OXIDE_MASS_SUM"}
 
 
-def historical_recipe(target):
+def historical_recipe(target, *, registry=REGISTRY_SHA256):
     """Identify a registered use from a frozen method and its Census target."""
     method, field = target["historical_method"], target["column_id"]
     if method == "SUM_COMPLETE_MATCHED_OXIDE_SET":
@@ -675,6 +734,7 @@ def historical_recipe(target):
             "SUM_AVAILABLE_MATCHED_OXIDES_NOT_TOTAL_RESOURCE": "PARTIAL_DISCLOSED_OXIDE_MASS",
             "AVAILABLE_OXIDE_SUM_DIVIDED_BY_MATCHED_TREO": "PARTIAL_DISCLOSED_OXIDE_SHARE",
             "SOURCE_TREO_PLUS_Y_MINUS_CE2O3_PLUS_CEO2": "MAGNET_SHARE_MATCHED_TREO",
+            "SUM_SAME_CUTOFF_CATEGORY_OXIDE_MASSES": classified.GROUP if registry == REGISTRY_V2_SHA256 else None,
             "RECONCILED_AGGREGATE_OXIDE_RESIDUAL_KT": "AGGREGATE_OXIDE_MASS_RECONCILIATION",
             "SUM_RECONCILED_RESOURCE_BLOCK_MASSES": "DISJOINT_BLOCK_OXIDE_MASS_SUM",
             "DERIVED_SAME_ROW_TREO_MINUS_TREO_EX_CEO2_X_MATCHED_ORE_MT_X_0_001": "CERIUM_MASS_FROM_PAIRED_TREO_GRADES",
@@ -689,6 +749,8 @@ def required_candidate_operands(formula, output):
     ore = ("ore_mt", "grade")
     if group == "INDIVIDUAL_OXIDE_MASS":
         return (*ore, output.removesuffix("_kt") + "_ppm")
+    if group == classified.GROUP:
+        return (*ore, "exhaustive_category_ore_and_native_species_ppm")
     if members := GROUP_MEMBERS.get(group):
         members = tuple(f"{key.lower()}_ppm" for key in members)
         if formula.unit == "boolean":

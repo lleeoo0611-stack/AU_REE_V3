@@ -109,7 +109,7 @@ def _persist_release(
         return release, store.integrity()
 
 
-def _bound_original_cases(plan, reader, *, method_decisions, extended_methods):
+def _bound_original_cases(plan, reader, *, method_decisions, extended_methods, classified_oxide=False):
     cases = plan.unmatched_cases()
     statements = []
     originals = {}
@@ -122,6 +122,7 @@ def _bound_original_cases(plan, reader, *, method_decisions, extended_methods):
         decoded = bind_context(
             binding, project, capture, case, cutoff=plan.cutoff, rules_sha=plan.rules_sha,
             method_decisions=method_decisions, extended_methods=extended_methods, original_cases=originals,
+            classified_oxide=classified_oxide,
         )
         statements.extend(decoded)
         if extended_methods and "reaffirmed_estimate" not in binding:
@@ -140,10 +141,12 @@ def extract_sources(
     """Rebuild typed observation and selection records from the V3 acquisition store."""
     if resource_policy_sha256 not in (None, RESOURCE_POLICY_SHA256, RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256):
         raise ValueError("Unknown R1 resource selection policy")
+    classified_oxide = False
     if census_composition_formula_registry_sha256 is not None:
-        from .census_composition_formulas import RECEIPT_PIN as COMPOSITION_FORMULA_RECEIPT_PIN, REGISTRY_SHA256
+        from .census_composition_formulas import RECEIPT_PIN as COMPOSITION_FORMULA_RECEIPT_PIN, REGISTRIES, REGISTRY_V2_SHA256
 
-        if census_composition_formula_registry_sha256 != REGISTRY_SHA256:
+        classified_oxide = census_composition_formula_registry_sha256 == REGISTRY_V2_SHA256
+        if census_composition_formula_registry_sha256 not in REGISTRIES:
             raise ValueError("Unknown Census composition formula registry")
     plan = plan_sources(bindings, receipt, database, out)
     extended_methods = resource_policy_sha256 == RESOURCE_POLICY_V4_SHA256
@@ -158,7 +161,8 @@ def extract_sources(
             raise ValueError("Unknown Census component formula registry")
         required_pages[components.REVIEW["source_sha256"]] = components.REVIEW["dry_basis"]["physical_page"]
     reader = ResourceSourceReader(assets, plan, DocumentCache(), required_pages=required_pages)
-    cases, statements = _bound_original_cases(plan, reader, method_decisions=method_decisions, extended_methods=extended_methods)
+    cases, statements = _bound_original_cases(plan, reader, method_decisions=method_decisions,
+                                               extended_methods=extended_methods, classified_oxide=classified_oxide)
     proposal = propose_selections(statements, r1_v2=resource_policy_sha256 is not None, method_decisions=method_decisions,
                                   extended_methods=extended_methods)
     result, rows = prepare_report(plan, reader, cases, statements, proposal)

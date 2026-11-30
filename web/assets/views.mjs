@@ -123,6 +123,8 @@ export function evidenceDetails(entry, cell, t, status) {
   append("material", entry.material_basis);
   append("denominator", entry.denominator_basis);
   append("formula", entry.formula ?? entry.derivation);
+  append("locator", entry.metadata?.formula_operand_locator);
+  append("sourceQuote", entry.metadata?.formula_operand_quote);
   append("precision", cell.precision);
   append("sourcePrecisionReview", entry.metadata?.precision_review);
   const archivedBound = entry.metadata?.archived_publication_upper_bound ?? entry.context?.archived_publication_upper_bound;

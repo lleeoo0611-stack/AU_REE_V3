@@ -137,7 +137,9 @@ def _existing_formal(cell, same_rows):
     }
     if origin == "FORMAL_SELECTION":
         return {**info, "observation_id": cell["observation_id"], "selection_id": cell["selection_id"]}
-    formula, registry = registered_projection_formula(cell["column"], cell["formula_id"])
+    metadata = json.loads(cell["metadata_evidence"])
+    formula, registry = registered_projection_formula(cell["column"], cell["formula_id"],
+                                                      metadata.get("formula_registry_sha256"))
     if formula is None or formula["sha256"] != cell["formula_sha256"]:
         raise ValueError("Existing formal calculation differs from its registered projection")
     return {**info, "formula_id": cell["formula_id"], "formula_sha256": formula["sha256"],

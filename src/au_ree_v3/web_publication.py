@@ -127,7 +127,7 @@ _METADATA_FIELDS = {
     "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
     "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
     "applicability_index_record_sha256", "source_attribution_quote", "archived_publication_upper_bound",
-    "temporal_evidence_flag", "research_method_flag", "completion_date_upper_bound",
+    "temporal_evidence_flag", "research_method_flag", "completion_date_upper_bound", "formula_operand_locator", "formula_operand_quote",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
@@ -1402,7 +1402,7 @@ def _check_derived_references(derived, direct):
         inputs = [direct.get((entry["project_id"], observation)) for observation in ids]
         headings = FORMULA_INPUT_COLUMNS.get(entry["column_id"], ())
         formula_id = entry.get("formula_id")
-        formula, registry = registered_projection_formula(entry["column_id"], formula_id)
+        formula, registry = registered_projection_formula(entry["column_id"], formula_id, entry.get("formula_registry_sha256"))
         input_columns = tuple(item["column_id"] for item in inputs if item is not None)
         if formula_id in BY_ID:
             variables = {column: variable for variable, column in RESOURCE_COLUMNS.items()}

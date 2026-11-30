@@ -245,10 +245,10 @@ def build_research(
     if settings.resource_selection_policy_sha256:
         selection_options["resource_policy_sha256"] = settings.resource_selection_policy_sha256
     if settings.census_composition_formulas_path:
-        from .census_composition_formulas import REGISTRY_SHA256, load_policy
+        from .census_composition_formulas import load_policy
 
-        load_policy(settings.census_composition_formulas_path)
-        selection_options["census_composition_formula_registry_sha256"] = REGISTRY_SHA256
+        policy = load_policy(settings.census_composition_formulas_path)
+        selection_options["census_composition_formula_registry_sha256"] = policy["registry_sha256"]
     extraction = extract_sources(
         bindings, extraction_sources, assets, db, out / "observations", code_commit=code_commit,
         census_derivation_registry_sha256=FORMULA_REGISTRY_SHA256,
