@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .contracts import canonical_json
 from .sources import ContentStore
 
 try:
@@ -24,7 +25,7 @@ _ACTIVE = ContextVar("pdf_parse_cache", default=None)
 
 
 def _json(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return canonical_json(value).encode("utf-8")
 
 
 @lru_cache(maxsize=16)
