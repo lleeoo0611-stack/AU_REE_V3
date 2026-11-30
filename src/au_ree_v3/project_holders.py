@@ -10,7 +10,7 @@ import json
 import re
 from urllib.parse import parse_qs, urlsplit
 
-from .contracts import ContractViolation, canonical_json
+from .contracts import ContractViolation, canonical_json, require_text
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .development import bind_native_quote, reported_calendar_date
 from .documents import DocumentCache, DocumentError
@@ -42,10 +42,6 @@ def _day(value):
         raise ContractViolation("Holder evidence has an invalid calendar day") from error
 
 
-def _text(value):
-    return isinstance(value, str) and bool(value.strip())
-
-
 def _has(text, value):
     term = re.escape(" ".join(value.split()))
     return re.search(rf"(?<!\w){term}(?!\w)", " ".join(text.split()), re.I) is not None
@@ -72,22 +68,24 @@ def _interest(value):
 
 def _check_holder(holder):
     evidence = holder.get("evidence", {})
-    if (not _text(holder.get("legal_name")) or not _text(holder.get("tenement_id"))
-            or not _TENEMENT.fullmatch(holder["tenement_id"]) or evidence.get("kind") != ISSUER_SCHEDULE):
+    require_text(legal_holder=holder.get("legal_name"), tenement_id=holder.get("tenement_id"))
+    if not _TENEMENT.fullmatch(holder["tenement_id"]) or evidence.get("kind") != ISSUER_SCHEDULE:
         raise ContractViolation("Unsupported Project holder binding")
     for field in ("source_sha256", "source_capture_sha256"):
-        if not _text(evidence.get(field)) or not SHA256.fullmatch(evidence[field]):
+        if not isinstance(evidence.get(field), str) or not SHA256.fullmatch(evidence[field]):
             raise ContractViolation("Holder evidence requires exact source and capture SHA")
-    if (not _text(evidence.get("source_url")) or not evidence["source_url"].startswith("https://")
-            or type(evidence.get("page")) is not int or evidence["page"] < 1 or not _text(evidence.get("quote"))):
+    require_text(source_url=evidence.get("source_url"), native_quote=evidence.get("quote"))
+    if (not evidence["source_url"].startswith("https://") or type(evidence.get("page")) is not int
+            or evidence["page"] < 1):
         raise ContractViolation("Holder evidence requires a public exact native witness")
     _day(evidence["effective_on"])
     _interest(holder.get("interest_pct"))
     for key in _WITNESS_ROLES:
         witness = evidence.get(f"{key}_witness")
-        if witness is not None and (type(witness.get("page")) is not int or witness["page"] < 1
-                                    or not _text(witness.get("quote"))):
-            raise ContractViolation(f"Holder {key} witness requires a native page and exact quote")
+        if witness is not None:
+            require_text(**{f"{key}_quote": witness.get("quote")})
+            if type(witness.get("page")) is not int or witness["page"] < 1:
+                raise ContractViolation(f"Holder {key} witness requires a native page")
 
 
 def _binding_rows(path, settings, registry):
@@ -112,17 +110,18 @@ def project_holder_source_shas(path):
         return set()
     digests = {government[section][key] for section in ("data", "metadata")
                for key in ("source_sha256", "receipt_sha256")}
-    if len(digests) != 4 or any(not _text(value) or not SHA256.fullmatch(value) for value in digests):
+    if len(digests) != 4 or any(not isinstance(value, str) or not SHA256.fullmatch(value) for value in digests):
         raise ContractViolation("Government holder publication requires four immutable source objects")
     return digests
 
 
 def _check_binding_row(row, name):
-    if row.get("project_name") != name or not _text(row.get("holder_gap")):
-        raise ContractViolation("Project holder row must retain exact register identity and a review reason")
     issuer = row["issuer"]
-    if issuer.get("listing_status") not in LISTING_STATES or not _text(issuer.get("reason")):
-        raise ContractViolation("Project holder row must record a known listing state and its reason")
+    require_text(holder_gap=row.get("holder_gap"), issuer_reason=issuer.get("reason"))
+    if row.get("project_name") != name:
+        raise ContractViolation("Project holder row must retain exact register identity")
+    if issuer.get("listing_status") not in LISTING_STATES:
+        raise ContractViolation("Project holder row must record a governed listing state")
     if issuer["listing_status"] == "UNKNOWN" and (issuer.get("exchange") or issuer.get("ticker")):
         raise ContractViolation("Unknown listing cannot assert a current exchange or ticker")
     for holder in row["holders"]:

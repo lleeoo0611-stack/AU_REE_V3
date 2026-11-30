@@ -19,8 +19,28 @@
   },
   "fixed_registry_projects": 93,
   "government_wa": {
-    "candidate_scope_binding_count": 11,
-    "captures_same_raw_sha_read_twice": {
+    "accepted_new_native_title_rows": 32,
+    "all_retained_government_projects": 18,
+    "all_retained_government_title_rows": 39,
+    "blocked_new_native_title_rows": [
+      {
+        "project_id": "AU-c4391f8d2a6690076436",
+        "reason": "TITLE_EDITION_OUTSIDE_NATIVE_GRANTED_INTERVAL",
+        "tenement_id": "E 80/4820"
+      },
+      {
+        "project_id": "AU-efff91a06cf344122d88",
+        "reason": "TITLE_EDITION_OUTSIDE_NATIVE_GRANTED_INTERVAL",
+        "tenement_id": "M 38/58"
+      },
+      {
+        "project_id": "AU-efff91a06cf344122d88",
+        "reason": "TITLE_EDITION_OUTSIDE_NATIVE_GRANTED_INTERVAL",
+        "tenement_id": "M 38/59"
+      }
+    ],
+    "candidate_scope_binding_count": 35,
+    "earlier_independently_repeated_queries": {
       "data": {
         "capture": {
           "acquired_at": "2026-11-30T12:56:52.215265+00:00",
@@ -60,14 +80,32 @@
     },
     "effective_version_field": "extract_da",
     "effective_version_in_taipei": "2026-11-27",
-    "registered_holders_source_roles": [
-      1.0
+    "expanded_native_query": {
+      "capture": {
+        "acquired_at": "2026-11-30T13:07:36.548721+00:00",
+        "acquired_at_utc": "2026-11-30T13:07:36.548721+00:00",
+        "bytes": 14017,
+        "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+45%2F4266%27%2C%27E+59%2F2714%27%2C%27E+59%2F2715%27%2C%27E+59%2F2742%27%2C%27E+63%2F1469%27%2C%27E+63%2F1496%27%2C%27E+63%2F1972%27%2C%27E+63%2F2056%27%2C%27E+63%2F2115%27%2C%27E+63%2F2144%27%2C%27E+63%2F2145%27%2C%27E+63%2F2151%27%2C%27E+63%2F2185%27%2C%27E+63%2F2214%27%2C%27E+63%2F2289%27%2C%27E+63%2F2290%27%2C%27E+63%2F2291%27%2C%27E+63%2F2292%27%2C%27E+69%2F3904%27%2C%27E+69%2F3905%27%2C%27E+69%2F3907%27%2C%27E+70%2F4988%27%2C%27E+70%2F5037%27%2C%27E+70%2F5168%27%2C%27E+70%2F5169%27%2C%27E+70%2F5875%27%2C%27E+70%2F6136%27%2C%27E+70%2F6140%27%2C%27E+70%2F6146%27%2C%27E+70%2F6519%27%2C%27E+70%2F6520%27%2C%27E+74%2F690%27%2C%27E+74%2F691%27%2C%27E+77%2F3009%27%2C%27E+80%2F4820%27%2C%27E+80%2F5031%27%2C%27E+80%2F5032%27%2C%27E+80%2F5169%27%2C%27E+80%2F5173%27%2C%27E+80%2F5469%27%2C%27E+80%2F5470%27%2C%27E+80%2F5522%27%2C%27E+80%2F5656%27%2C%27E+80%2F5897%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%2C%27M+38%2F326%27%2C%27M+38%2F327%27%2C%27M+38%2F58%27%2C%27M+38%2F59%27%2C%27M+80%2F627%27%2C%27M+80%2F650%27%2C%27P+80%2F1626%27%2C%27P+80%2F1628%27%2C%27P+80%2F1629%27%2C%27P+80%2F1630%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json",
+        "http_status": 200,
+        "kind": "json",
+        "method": "ANONYMOUS_HTTPS_GET",
+        "requested_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+45%2F4266%27%2C%27E+59%2F2714%27%2C%27E+59%2F2715%27%2C%27E+59%2F2742%27%2C%27E+63%2F1469%27%2C%27E+63%2F1496%27%2C%27E+63%2F1972%27%2C%27E+63%2F2056%27%2C%27E+63%2F2115%27%2C%27E+63%2F2144%27%2C%27E+63%2F2145%27%2C%27E+63%2F2151%27%2C%27E+63%2F2185%27%2C%27E+63%2F2214%27%2C%27E+63%2F2289%27%2C%27E+63%2F2290%27%2C%27E+63%2F2291%27%2C%27E+63%2F2292%27%2C%27E+69%2F3904%27%2C%27E+69%2F3905%27%2C%27E+69%2F3907%27%2C%27E+70%2F4988%27%2C%27E+70%2F5037%27%2C%27E+70%2F5168%27%2C%27E+70%2F5169%27%2C%27E+70%2F5875%27%2C%27E+70%2F6136%27%2C%27E+70%2F6140%27%2C%27E+70%2F6146%27%2C%27E+70%2F6519%27%2C%27E+70%2F6520%27%2C%27E+74%2F690%27%2C%27E+74%2F691%27%2C%27E+77%2F3009%27%2C%27E+80%2F4820%27%2C%27E+80%2F5031%27%2C%27E+80%2F5032%27%2C%27E+80%2F5169%27%2C%27E+80%2F5173%27%2C%27E+80%2F5469%27%2C%27E+80%2F5470%27%2C%27E+80%2F5522%27%2C%27E+80%2F5656%27%2C%27E+80%2F5897%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%2C%27M+38%2F326%27%2C%27M+38%2F327%27%2C%27M+38%2F58%27%2C%27M+38%2F59%27%2C%27M+80%2F627%27%2C%27M+80%2F650%27%2C%27P+80%2F1626%27%2C%27P+80%2F1628%27%2C%27P+80%2F1629%27%2C%27P+80%2F1630%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json",
+        "response_mime": "application/json",
+        "schema": "public-response-capture-v1",
+        "sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+        "status": "PUBLIC_CAPTURED"
+      },
+      "receipt_sha256": "20b07491357851a4bbe75fddfdd421108435e22f11839df6761b40d07e7f0c09",
+      "source_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261"
+    },
+    "reported_holder_count_per_returned_title_distinct": [
+      1
     ],
     "returned_status_counts": {
-      "LIVE": 11
+      "LIVE": 35
     },
-    "title_query_requested": 20,
-    "title_query_returned": 11,
+    "title_query_requested": 59,
+    "title_query_returned": 35,
     "validity_scope": "Native extraction date proves this registered title state on the documented dataset edition. An exact cutoff-day change record is separate."
   },
   "inclusion_notes": [
@@ -85,8 +123,8 @@
     "sources_with_holder_or_schedule_text": 129,
     "unique_scoped_source_pdfs": 231
   },
-  "project_holder_input_sha256": "137279706f1ef3283882571b8ad0526eed49c880c74a06eca68325c9eff3d8ad",
-  "public_attempts": 29,
+  "project_holder_input_sha256": "82292c763dfb779a2b629bba7a5a2e4e7fbbf778469544b95b6fe54bacf9b952",
+  "public_attempts": 30,
   "public_requests": [
     {
       "attempted_at": "2026-11-30T12:46:58.189338+00:00",
@@ -413,6 +451,11 @@
     }
   ],
   "r79_source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+  "rate_controls": {
+    "expanded_source": "same exact public endpoint, >3 seconds after preceding capture",
+    "host_repeat_delay_seconds": 3.05,
+    "policy_for_redirects_and_denials": "Stop on login, proxy refusal, permission restriction, rate limit or CAPTCHA."
+  },
   "requested_hosts": 18,
   "research_cutoff": "2026-11-28",
   "schema": "project-holder-source-inspection-v1",
