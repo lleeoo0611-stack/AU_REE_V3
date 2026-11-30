@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from au_ree_v3.census_metadata import load_projection_policy
+from au_ree_v3.census import COLUMNS as RESOURCE_COLUMNS
 from au_ree_v3.census_science import (
     MAGNET_DISCLOSURE_COLUMN, _derive_components, _magnet_disclosure, census_science_views, validate_resource_presence,
 )
@@ -23,6 +24,7 @@ from au_ree_v3.fresh_research import build_research
 from au_ree_v3.registry import load_census_columns, load_profile
 from au_ree_v3.research_delta import ResearchBuild
 from au_ree_v3.research_inputs import ResearchInput
+from au_ree_v3.resource_policy import FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND
 from au_ree_v3.sources import ContentStore
 from au_ree_v3.store import Store
 
@@ -88,6 +90,44 @@ def _evaluate(grouped):
 
 
 class CompositionProjectionTests(unittest.TestCase):
+    def test_resource_presence_requires_exact_original_bound_for_blank_effective_date(self):
+        project, release, source, date = "project", "release", "source-sha", "2025-01-22"
+        witness = {"rule": FIRST_PUBLIC_RESOURCE_RULE, "mode": FIRST_PUBLICATION_UPPER_BOUND,
+                   "date": date, "source_sha256": source}
+        identity = {"project_id": project, "source_sha256": source, "scope_id": "scope",
+                    "statement_id": "statement", "effective_date": None}
+        method = {"effective_date_upper_bound": date, "estimate_date_evidence": witness}
+        inputs, observations, ledger = [], {}, {}
+        for variable in ("ore_mt", "grade", "contained_treo_kt"):
+            ids = {key: f"{variable}:{key}" for key in ("observation_id", "anchor_id", "selection_id", "validation_id")}
+            trace = {"status": "ELIGIBLE", "decision_id": "decision", "historical_date_upper_bound": date}
+            inputs.append({**identity, **method, **ids, "release_id": release, "temporal_decision": trace})
+            observations[ids["observation_id"]] = {
+                **identity, **method, "variable": variable, "publication_date": date, "category": "INFERRED_ONLY",
+                "cutoff_grade": "800", "cutoff_unit": "ppm", "cutoff_analyte": "TREO",
+            }
+            ledger[project, RESOURCE_COLUMNS[variable]] = {
+                **ids, "value_origin": "FORMAL_SELECTION", "temporal_status": "ELIGIBLE",
+                "temporal_decision_id": trace["decision_id"],
+            }
+        evidence = {"release_id": release, "statement": {**identity, **method}, "inputs": inputs}
+        receipt = {"release_id": release, "release_mode": "FORMAL",
+                   "science_views": {"verified_resource_presence": {project: evidence}}}
+        cell = {
+            **identity, "effective_date": "", "release_id": release, "evidence_state": "DESCRIPTIVE_ONLY", "value": "是",
+            "reason": "VERIFIED_TREO_RESOURCE_STATEMENT", "anchor_id": inputs[1]["anchor_id"],
+            "temporal_decision_id": "decision", "metadata_evidence": json.dumps(evidence),
+            "input_observation_ids": json.dumps([item["observation_id"] for item in inputs]),
+        }
+        definition = {"projection_method": "governed_resource_presence"}
+        validate_resource_presence(cell, definition, receipt, observations, ledger)
+        for bound in (None, "2025-01-21"):
+            corrupted = {key: {**row, "effective_date_upper_bound": bound} for key, row in observations.items()}
+            with self.subTest(bound=bound), self.assertRaisesRegex(ValueError, "eligible same-statement observations"):
+                validate_resource_presence(cell, definition, receipt, corrupted, ledger)
+        with self.assertRaisesRegex(ValueError, "eligible same-statement observations"):
+            validate_resource_presence({**cell, "effective_date": date}, definition, receipt, observations, ledger)
+
     def test_magnet_disclosure_requires_four_individual_members_with_one_resource_context(self):
         rows = _bundle()
         grade = rows["grade"][0]

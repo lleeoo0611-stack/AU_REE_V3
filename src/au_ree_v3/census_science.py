@@ -22,8 +22,8 @@ from .observations import OXIDE_VARIABLES
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
 from .resource_measurements import PRINTED_PRECISION_EVIDENCE
 from .resource_policy import (
-    RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256, resource_method_context,
-    supports_inferred_resource,
+    FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, RELEASE_PIN as R1_POLICY_RELEASE_PIN,
+    RESOURCE_POLICY_V3_SHA256, resource_method_context, supports_inferred_resource,
 )
 
 
@@ -550,6 +550,20 @@ def magnet_disclosure_cells(science_views: dict) -> dict:
     ) for project, evidence in science_views.get("verified_magnet_oxide_disclosure", {}).items()}
 
 
+def _disclosure_date_bound(raw, item, statement):
+    trace = item["temporal_decision"]
+    bound = trace.get("historical_date_upper_bound")
+    witness = statement.get("estimate_date_evidence")
+    return (
+        bool(bound) and trace["status"] == "ELIGIBLE" and bound == raw.get("publication_date")
+        and bound == raw.get("effective_date_upper_bound") == item.get("effective_date_upper_bound")
+        == statement.get("effective_date_upper_bound")
+        and isinstance(witness, dict) and witness == raw.get("estimate_date_evidence") == item.get("estimate_date_evidence")
+        and (witness.get("rule"), witness.get("mode"), witness.get("date"), witness.get("source_sha256"))
+        == (FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, bound, raw["source_sha256"])
+    )
+
+
 def validate_resource_presence(cell, definition, census_receipt, observations, ledger):
     """Independently check a display flag against the release's three formal cells."""
     project = cell["project_id"]
@@ -566,7 +580,8 @@ def validate_resource_presence(cell, definition, census_receipt, observations, l
     if (len(lineage) != len(RESOURCE_VARIABLES) or len(set(identifiers)) != len(RESOURCE_VARIABLES)
             or identifiers != [item["observation_id"] for item in lineage]):
         raise ValueError("Resource disclosure flag requires three distinct selected observations")
-    shared = ("source_sha256", "scope_id", "statement_id", "effective_date")
+    shared = ("source_sha256", "scope_id", "statement_id")
+    effective_date = cell["effective_date"] or None
     cutoff_contexts = set()
     for variable, item in zip(RESOURCE_VARIABLES, lineage, strict=True):
         direct = ledger[project, COLUMNS[variable]]
@@ -574,6 +589,8 @@ def validate_resource_presence(cell, definition, census_receipt, observations, l
         if (raw is None or raw["project_id"] != project or raw["variable"] != variable
                 or item["project_id"] != project or item["release_id"] != cell["release_id"]
                 or any(raw[key] != cell[key] or item[key] != cell[key] for key in shared)
+                or not raw["effective_date"] == item["effective_date"] == evidence["statement"]["effective_date"] == effective_date
+                or (effective_date is None and not _disclosure_date_bound(raw, item, evidence["statement"]))
                 or direct["value_origin"] != "FORMAL_SELECTION" or direct["temporal_status"] != "ELIGIBLE"
                 or any(item[key] != direct[key] for key in ("observation_id", "anchor_id", "selection_id", "validation_id"))
                 or item["temporal_decision"]["decision_id"] != direct["temporal_decision_id"]):
