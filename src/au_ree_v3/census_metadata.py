@@ -206,6 +206,7 @@ def _source_metadata(manifest, manifest_sha, source_receipt) -> tuple[dict[str, 
 def prepare_census_metadata(
     profile: Path, source_manifest: dict | None = None, source_receipt: dict | None = None,
     *, source_manifest_sha256: str | None = None, attribute_assets: Path | None = None, release_id: str | None = None,
+    resource_selections: dict | None = None,
 ) -> CensusMetadata:
     """Project Registry snapshot display and already verified exact source captures."""
     settings = load_profile(profile)
@@ -242,6 +243,7 @@ def prepare_census_metadata(
 
         attributes, attribute_receipt = review_attributes(
             settings, registry, source_manifest, source_manifest_sha256, source_receipt, attribute_assets, release_id,
+            resource_selections,
         )
         for (project_id, column_id), value in attributes.items():
             key = project_id, headings[column_id]

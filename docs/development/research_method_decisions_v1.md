@@ -24,3 +24,26 @@
 | 5．開發階段 | 維持現行有日期、有 Scope 的里程碑驗證，繼續採納符合現行證據規則的來源。 | [既有里程碑規則](../../src/au_ree_v3/development.py)及 [當輪 31 格逐格結果](../research/census_method_decisions_production_receipt_v1.json)，無新增階段值。 |
 | 6．V2 礦床語義 | 回讀 27 個格並移植四組版本化詞表與順序，區分原報型態、普通黏土與探勘模型。 | [礦床設定 v1](../../config/research_profiles/deposit_classification_v1.json)與 [原件驗證](../research/deposit_classification_verification_v1.json)，新增五案的十格型態及代碼。 |
 | 7．Census 衍生及揭露 | 以既有科學證據及正式輸入逐格處理 120 個公式清冊鍵，重算共 152 個數值／揭露目標。 | [組成公式 v1](../../config/research_profiles/census_composition_formulas_v1.json)與 [獨立原件及公式驗證](../research/census_method_decisions_production_receipt_v1.json)，新增 Wolverine 氧化物揭露計數一格。 |
+
+## 2026-11-30 的 Census 研究方法授權
+
+本次使用者交付並指示執行的附件《AU_REE_V3 第 76 輪：方法決定 8–12 的產量輪》載明研究者賴力維於 2026-11-30 確認。原附件 SHA-256 為 `dad23518a51d4265ddd98c6eaccccc9c08d6772a40544fbb7370e7eaeb3eea0a`，起點為 `4a9bf79442d4f6403cf4bb8759b71ee5ee7f490d`。規則於引用各項版本並完成科學驗證的新候選中生效。第 11 項只替代決定 5 中 Census 對探勘階段的使用範圍，決定 5 的原里程碑驗證、B1 以上代碼與 D1 繼續生效。
+
+| # | 決定 | 原附件內容 |
+| --- | --- | --- |
+| 8 | 估算有效日的替代 | 原件沒有明示估算有效日時，若該原件就是此資源聲明的**首次公布**（不是引用舊估算），以原件公開日當「不晚於」上界，標 `ESTIMATE_DATE_UPPER_BOUND_PUBLICATION`。引用、重述或摘要舊估算的原件不適用。MCDA 另報排除此旗標的對照。 |
+| 9 | 非 TREO 主 cutoff | 主 cutoff 為 MREO、NdPr、Nb₂O₅ 等非 TREO 定義時，比照決定 3：保留原報定義、數值、Scope，不換算，標 `CUTOFF_BASIS_NON_TREO`。MCDA 另報排除此旗標的對照。 |
+| 10 | 發行人屬性拆兩段 | 上市狀態、ASX 代碼是**發行人**的屬性，拆成兩段證據：(a) Project→發行人連結：截日前 12 個月內，該發行人公告、季報或年報以名稱或礦權號點名此 Project；(b) 發行人→屬性：由發行人公告索引本身證明。兩段都成立就通過。**開發商／營運角色不適用**，維持現行規則，仍需 Project 營運證據。 |
+| 11 | 探勘階段 | 改變 R73 決定 5：移植 V2 的探勘階段代碼，不另創新代碼。來源是 V2 commit `8b45191` 的 `src/au_ree_v2/stage_rules.py`：`A1`＝EXPLORATION_WITHOUT_SELECTED_MRE、`A2`＝EXPLORATION_WITH_SELECTED_MRE，類別都是「探勘」。A1／A2 的分界沿用 V3 現行的選定資源（有選定 MRE 就是 A2）。V3 的證據門檻不放寬：要有日期、有 Project Scope 的探勘活動證據（鑽探、化驗、地化調查）。只有探勘、沒有日期的，仍然受阻。A1／A2 不進 D1，也不進 MCDA。B1 以上的代碼和 V3 現行里程碑規則不動。 |
+| 12 | Ce₂O₃ 印刷物種 | 以鈰質量守恆換算 Ce₂O₃→CeO₂（係數 2·M(CeO₂)/M(Ce₂O₃) ≈ 1.0487，由 config 的原子量表計算並標出處，不寫死）。品位與含量乘係數，礦量不變。TREO 只替換鈰分項（TREO − Ce₂O₃ ＋ CeO₂）；缺 Ce 分項、或原件沒寫 TREO 用哪種鈰氧化物加總的，維持受阻，不猜。cutoff 不換算，保留原報值，加旗標。換算後保留原印刷精度區間（區間跟著乘係數）。標 `SPECIES_CONVERTED_CE2O3_TO_CEO2`，原值與係數一起保留。本輪只做 Ce；Pr₆O₁₁、Tb₄O₇ 不動。V2 時期 Splinter 換算（2026-11-11 研究者核准）是先例。 |
+| 13 | F5 | 本輪不排 F5。等研究者提供已核准的外部儲存設定與身分，或另定第二故障域的定義，再另開一輪。 |
+
+| 決定 | 生效設定與驗證 |
+| --- | --- |
+| 8、9 | [資源綁定 v8](../../config/research_profiles/resource_bindings_v8.json)、[政策與旗標](../../src/au_ree_v3/resource_policy.py)、[93 案原件驗證](../research/census_resource_method_scope_r76_v1.json) |
+| 10 | [發行人綁定 v3](../../config/research_profiles/issuer_current_bindings_v3.json)、[223 鍵驗證](../research/census_issuer_current_verification_v3.json) |
+| 11 | [階段綁定 v7](../../config/research_profiles/development_milestone_bindings_v7.json)、[原件與 V2 等價驗證](../research/census_exploration_stage_receipt_v1.json) |
+| 12 | [鈰原子量與化學式](../../src/au_ree_v3/cerium_atomic_weights_v1.json)、[物種及印刷精度驗證](../research/census_cerium_evidence_receipt_v1.json) |
+| 13 | [本輪驗收與候選狀態](../research/census_method_decisions_r76_production_receipt_v1.json) |
+
+上述決定在 [研究設定 v6](../../config/research_profiles/au_ree_census_evidence_fill_v6.json) 及 [MCDA 政策 v3](../../src/au_ree_v3/fresh_decision_policy_v3.json) 生效。原版本照其各自的封存程式與政策重播。

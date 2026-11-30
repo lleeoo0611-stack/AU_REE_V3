@@ -9,10 +9,14 @@ from .contracts import (
 )
 from .contracts.temporal import TemporalDecision, TemporalEvidence, evaluate_temporal
 from .documents import DocumentError
+from .comparability import TOTAL_REO_15
 from .observations import digest
 from .research_inputs import NATIVE_RESOURCE_CANDIDATE
 from .resource_extraction import STRATEGIES
 from .resource_measurements import ResourceCell, ResourceStatement
+from .resource_policy import ESTIMATE_DATE_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES, resource_method_context
+from .resource_statement_binding import located_statement_quote
+from .resource_statement_text import reported_cutoff_matches
 from .resource_sources import CapturedSource, NATIVE_STRATEGY, describe_document_error
 
 
@@ -46,6 +50,8 @@ class Measurement:
                        denominator_basis=self.raw.denominator_basis, reviewed_oxide_table=review)
             if conflict := payload.get("same_statement_precision_conflict"):
                 row["same_statement_precision_conflict"] = conflict
+        if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"} & payload.keys():
+            row.update(resource_method_context(payload, self.raw.category))
         return row
 
 
@@ -60,6 +66,28 @@ class BoundStatement:
     measurements: tuple[Measurement, ...]
     research_use: str | None = None
     case_id: str | None = None
+
+
+def _method_payload(statement):
+    fields = {}
+    flags = set(statement.research_flags)
+    if statement.estimate_date_evidence:
+        flags.add(ESTIMATE_DATE_UPPER_BOUND)
+        fields.update(effective_date_upper_bound=statement.effective_date_upper_bound,
+                      estimate_date_evidence=statement.estimate_date_evidence)
+    if statement.reported_cutoff_evidence:
+        fields["reported_cutoff_evidence"] = statement.reported_cutoff_evidence
+    if statement.chemical_reconciliation:
+        fields["chemical_reconciliation"] = statement.chemical_reconciliation
+    if flags:
+        fields["research_flags"] = sorted(flags)
+    return fields
+
+
+def _normalization_payload(cell, observation_id):
+    if cell.chemical_correction:
+        return {"formula": cell.chemical_correction["formula"], "input_observation_ids": [observation_id]}
+    return {"formula": "reported_value * factor", "factor": cell.factor, "input_observation_ids": [observation_id]}
 
 
 def _make_cell(
@@ -99,9 +127,11 @@ def _make_cell(
             "reporting_standard": statement.reporting_standard if native else "JORC 2012",
             "resource_category": statement.category,
             "cutoff_grade": statement.cutoff, "cutoff_unit": statement.cutoff_unit, "cutoff_analyte": statement.cutoff_analyte,
-            "date_basis": "EFFECTIVE_DATE_FROM_DOCUMENT" if statement.effective_date else "ISSUER_DISCLOSURE_WITH_EFFECTIVE_DATE_UNREPORTED",
+            "date_basis": _date_basis(statement),
             "statement_context": [{"physical_page": page, "quote": text} for page, text in statement.context],
             **(cell.evidence_context or {}),
+            **_method_payload(statement),
+            **({"chemical_correction": cell.chemical_correction} if cell.chemical_correction is not None else {}),
             **({
                 "research_use": binding.get("research_use", NATIVE_RESOURCE_CANDIDATE),
                 "resource_class": statement.resource_class,
@@ -110,19 +140,17 @@ def _make_cell(
             **({"reported_chemical_label": statement.reported_chemical_label}
                if statement.reported_chemical_label is not None else {}),
             "extraction_strategy": binding["strategy"],
-            "normalization": {
-                "formula": "reported_value * factor",
-                "factor": cell.factor,
-                "input_observation_ids": [observation_id],
-            },
+            "normalization": _normalization_payload(cell, observation_id),
         },
     )
     candidate_id = digest(["fresh-resource-normalization-v1", observation_id, cell.value, cell.normalized_unit])
     candidate = NormalizedObservation(
         candidate_id=candidate_id, observation_id=observation_id,
         value=cell.value, unit=cell.normalized_unit, material_basis=raw.material_basis,
-        chemical_basis=raw.chemical_basis, denominator_basis=raw.denominator_basis,
-        transform_version="exact-reported-unit-conversion-v1",
+        chemical_basis=(cell.chemical_correction or {}).get("normalized_chemical_basis", raw.chemical_basis),
+        denominator_basis=raw.denominator_basis,
+        transform_version=("cerium-statement-reconciliation-v1" if cell.chemical_correction
+                           else "exact-reported-unit-conversion-v1"),
     )
     outcome_by_date = {"ELIGIBLE": "VALIDATED", "CANDIDATE": "EVIDENCE_INSUFFICIENT",
                        "INELIGIBLE": "AFTER_CUTOFF", "CONFLICT": "SCIENTIFIC_CONFLICT"}
@@ -141,6 +169,14 @@ def _make_cell(
         temporal_evidence=proofs, temporal_decision_id=decision.decision_id, reacquired_at=reacquired_at,
     )
     return Measurement(raw, candidate, anchor, validation)
+
+
+def _date_basis(statement):
+    if statement.effective_date:
+        return "EFFECTIVE_DATE_FROM_DOCUMENT"
+    if statement.effective_date_upper_bound:
+        return ESTIMATE_DATE_UPPER_BOUND
+    return "ISSUER_DISCLOSURE_WITH_EFFECTIVE_DATE_UNREPORTED"
 
 
 def _bound_statement(
@@ -163,6 +199,7 @@ def _bound_statement(
         source_sha256=source.sha256, cutoff=cutoff, publication_date=source.publication_date,
         acquired_at=source.acquired_at, reacquired_at=reacquired_at,
         effective_date=statement.effective_date, reported_publication_date=source.publication_date,
+        historical_date_upper_bound=statement.effective_date_upper_bound,
         evidence=proofs,
     )
     measurements = tuple(
@@ -234,8 +271,42 @@ def _comparability(decoded: tuple[ResourceStatement, ...]) -> str:
     return "COMPATIBLE"
 
 
+def _reconcile_cerium(decoded, binding, capture, case):
+    from .cerium_reconciliation import verify_cerium_statement
+
+    review = binding["cerium_reconciliation"]
+    try:
+        return tuple(verify_cerium_statement(capture.pdf, review, item, TOTAL_REO_15) for item in decoded)
+    except DocumentError as error:
+        case["chemical_reconciliation"] = {"outcome": error.outcome, "reason": str(error)}
+        field = "conflict" if error.outcome == "SCIENTIFIC_CONFLICT" else "evidence_issue"
+        return tuple(replace(item, measurements=tuple(
+            replace(cell, **{field: str(error)}) if cell.variable in {"grade", "contained_treo_kt"} else cell
+            for cell in item.measurements
+        )) for item in decoded)
+
+
+def _bind_declared_cutoff(statement, binding, document):
+    cutoff = binding.get("cutoff", {})
+    if statement.reported_cutoff_evidence or statement.cutoff_analyte not in NON_TREO_CUTOFF_ANALYTES:
+        return statement
+    if ((cutoff.get("value"), cutoff.get("unit"), cutoff.get("analyte"))
+            != (statement.cutoff, statement.cutoff_unit, statement.cutoff_analyte)):
+        return statement
+    witnesses = tuple(
+        located_statement_quote(document, page, quote)
+        for page, quote in statement.context if reported_cutoff_matches(cutoff, (quote,))
+    )
+    if not witnesses or None in witnesses:
+        return statement
+    evidence = {"amount": cutoff["value"], "unit": cutoff["unit"], "analyte": cutoff["analyte"],
+                "reported": cutoff["reported"], "source_sha256": document.source_sha256, "witnesses": witnesses}
+    return replace(statement, reported_cutoff_evidence=evidence)
+
+
 def bind_context(
     binding: dict, project: Entity, capture: CapturedSource, case: dict, *, cutoff: str, rules_sha: str,
+    method_decisions: bool = False,
 ) -> list[BoundStatement]:
     """Bind one source case and record failures without invalidating independent cases."""
     source = capture.source
@@ -248,6 +319,10 @@ def bind_context(
         decoded = tuple(_review_image(item, image_review, capture, case) for item in decoded)
     if binding.get("composition_table") or binding.get("oxide_aggregate_review"):
         decoded = tuple(_bind_composition(item, binding, capture, case) for item in decoded)
+    if binding.get("cerium_reconciliation"):
+        decoded = _reconcile_cerium(decoded, binding, capture, case)
+    if method_decisions:
+        decoded = tuple(_bind_declared_cutoff(item, binding, capture.pdf) for item in decoded)
     bound = [
         _bound_statement(item, project, source, binding, capture.proofs, cutoff, rules_sha, capture.reacquired_at)
         for item in decoded

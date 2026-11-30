@@ -29,6 +29,7 @@ class ResourceCell:
     evidence_context: dict | None = None
     material_basis: str | None = None
     denominator_basis: str | None = None
+    chemical_correction: dict | None = None
 
     @property
     def normalized_unit(self) -> str:
@@ -43,6 +44,8 @@ class ResourceCell:
 
     @property
     def value(self) -> str:
+        if self.chemical_correction is not None:
+            return self.chemical_correction["normalized_decimal"]
         value = exact_value(self.token)
         shift = exact_unit_exponent(self.raw_unit, self.normalized_unit)
         parts = value.as_tuple()
@@ -66,6 +69,14 @@ class ResourceStatement:
     treo_members: tuple[str, ...] = ()
     reporting_standard: str | None = None
     resource_class: str | None = None
+    estimate_date_evidence: dict | None = None
+    reported_cutoff_evidence: dict | None = None
+    chemical_reconciliation: dict | None = None
+    research_flags: tuple[str, ...] = ()
+
+    @property
+    def effective_date_upper_bound(self) -> str | None:
+        return self.estimate_date_evidence.get("date") if self.estimate_date_evidence else None
 
 
 def check_resource_estimate(cells: tuple[ResourceCell, ...], *, native_precision: bool = False) -> None:

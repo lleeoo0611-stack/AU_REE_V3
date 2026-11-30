@@ -12,7 +12,7 @@ from .census_metadata import CensusMetadata, prepare_census_metadata
 from .contracts import ResearchRelease, canonical_json
 from .contracts.temporal import evaluate_temporal
 from .derivations import FORMULA_REGISTRY_SHA256, RELEASE_REGISTRY_PIN, persist_census_treo
-from .fresh_census import build_census
+from .fresh_census import build_census, selected_mre_evidence
 from .fresh_decision import build_decision
 from .fresh_observations import extract_sources
 from . import component_derivations as components
@@ -192,6 +192,17 @@ def _research_projections(
         )
 
 
+def _attribute_resource_selections(settings, database, extraction):
+    bindings_path = settings.attribute_milestones_path
+    if not bindings_path or not json.loads(bindings_path.read_bytes()).get("exploration_bindings"):
+        return None
+    if extraction["release_id"] is None:
+        return {}
+    with Store(database, trusted_temporal_evidence_ids=extraction["trusted_temporal_evidence_ids"]) as store:
+        release = store.get(ResearchRelease, extraction["release_id"])
+        return selected_mre_evidence(store, release)
+
+
 def build_research(
     *, profile: Path, bindings: Path, sources: Path, assets: Path, out: Path, code_commit: str,
 ) -> dict:
@@ -241,6 +252,7 @@ def build_research(
     metadata = prepare_census_metadata(
         profile, source_manifest, source_receipt, source_manifest_sha256=source_sha,
         attribute_assets=assets, release_id=extraction["release_id"],
+        resource_selections=_attribute_resource_selections(settings, db, extraction),
     )
     census, decision = _research_projections(
         profile, settings, out, db, extraction, source_receipt["project_statuses"], metadata,

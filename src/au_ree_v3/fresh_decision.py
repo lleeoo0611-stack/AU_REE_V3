@@ -22,9 +22,16 @@ POLICY_FILENAME = "fresh_decision_policy_v1.json"
 POLICY_SHA256 = "b8dd516b6f6a765f3a656630d91315061ff0a27bf2c57bef41c92a2dc80abf19"
 POLICY_V1 = "fresh-decision-policy-v1"
 POLICY_V2 = "fresh-decision-policy-v2"
+POLICY_V3 = "fresh-decision-policy-v3"
+R1_COMPARISON_VERSIONS = frozenset({POLICY_V2, POLICY_V3})
+R1_RESEARCH_FLAGS = frozenset({
+    "INFERRED_ONLY", "CUTOFF_TREO_EXCL_CE", "CUTOFF_BASIS_NON_TREO",
+    "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION", "SPECIES_CONVERTED_CE2O3_TO_CEO2",
+})
 _POLICIES = {
     POLICY_V1: (POLICY_FILENAME, POLICY_SHA256),
     POLICY_V2: ("fresh_decision_policy_v2.json", "ca996acae6155bbe98bcc4d2653d5a4595c21ebfd1e251cddc26b84d5ac18f44"),
+    POLICY_V3: ("fresh_decision_policy_v3.json", "2b06e30f1d76bdf1f472f21c9b18a9787f36828ff9514ba155dcdf46b633e1e6"),
 }
 
 
@@ -165,15 +172,34 @@ def _panels(rows, policy):
     return inputs, results
 
 
+def r1_research_flags(context):
+    """Validate the exact flag vocabulary carried by governed R1 context."""
+    flags = context.get("research_flags", ())
+    if (not isinstance(flags, (list, tuple)) or any(
+            not isinstance(flag, str) or flag not in R1_RESEARCH_FLAGS for flag in flags)
+            or len(flags) != len(set(flags))):
+        raise ValueError("R1 research flags must contain distinct reviewed identifiers")
+    return tuple(flags)
+
+
+def r1_exclusion_flags(context, holds, policy_version):
+    """Identify tested assumptions without reinterpreting the reported inventory."""
+    context = context or {}
+    if policy_version == POLICY_V3:
+        markers = r1_research_flags(context)
+    else:
+        markers = context.get("resource_confidence"), context.get("cutoff_basis")
+    return [flag for flag in holds if flag in markers]
+
+
 def r1_policy_comparison(rows, policy):
-    """Re-run the existing complete-case MCDA for the four authorized cohorts."""
+    """Re-run the existing complete-case MCDA for the pinned eligibility cohorts."""
     comparison = {}
     for name, holds in policy.get("r1_admission", {}).get("comparison_variants", {}).items():
         filtered, excluded = {}, {}
         for project, criteria in rows.items():
             r1 = criteria["R1"]
-            context = r1["scientific_context"] or {}
-            reasons = [flag for flag in holds if flag in (context.get("resource_confidence"), context.get("cutoff_basis"))]
+            reasons = r1_exclusion_flags(r1["scientific_context"], holds, policy["policy_version"])
             if r1["state"] == "COMPARABLE" and reasons:
                 excluded[project] = reasons
                 r1 = {**r1, "state": "UNKNOWN", "reason": "R1_SENSITIVITY_EXCLUDED_" + "_AND_".join(reasons)}

@@ -17,7 +17,10 @@ from .comparability import census_quantity, resource_context, resource_observati
 from .contracts import ContractViolation, ResearchRelease, canonical_json
 from .registry import PROJECT_ID_COLUMN, load_census_columns, load_profile, load_registry
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
-from .resource_policy import RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_SHA256, resource_flags
+from .resource_policy import (
+    RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256,
+    resource_flags, resource_method_context, supports_inferred_resource,
+)
 from .store import Store
 
 SCHEMA = "fresh-census-v1"
@@ -79,7 +82,7 @@ def _sha(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
 
 
-def _accepted_cell(entry: ResearchInput, *, enriched=False, r1_v2=False) -> dict:
+def _accepted_cell(entry: ResearchInput, *, enriched=False, resource_pin=None) -> dict:
     raw, candidate, source = entry.raw, entry.candidate, entry.source
     anchor = entry.anchor
     lineage, trace = entry.lineage(), entry.temporal_trace
@@ -102,12 +105,13 @@ def _accepted_cell(entry: ResearchInput, *, enriched=False, r1_v2=False) -> dict
         "temporal_status": trace["status"], "temporal_decision_id": trace["decision_id"],
         "temporal_evidence_ids": canonical_json(trace["matching_evidence_ids"]), "comparable": "NO" if census_only else "YES",
     }
-    if enriched and r1_v2:
+    if enriched and supports_inferred_resource(resource_pin):
         payload = json.loads(raw.original_payload)
         cell["metadata_evidence"] = canonical_json({
             **resource_flags(raw.category, payload.get("cutoff_analyte")),
             **{key: payload.get(key) for key in ("cutoff_analyte", "cutoff_grade", "cutoff_unit")},
-            R1_POLICY_RECEIPT_PIN: RESOURCE_POLICY_SHA256,
+            **(resource_method_context(payload, raw.category) if resource_pin == RESOURCE_POLICY_V3_SHA256 else {}),
+            R1_POLICY_RECEIPT_PIN: resource_pin,
         })
     if census_only and enriched:
         bound = json.loads(raw.original_payload)["native_table_binding"]
@@ -117,6 +121,46 @@ def _accepted_cell(entry: ResearchInput, *, enriched=False, r1_v2=False) -> dict
             precision["significant_figures"] = bound["reported_significant_figures"]
         cell["precision"] = canonical_json(precision)
     return cell
+
+
+def _group_selected_resources(entries, r1_v2):
+    by_column = {entry.raw.variable: [] for entry in entries}
+    contexts = set()
+    for entry in entries:
+        if resource_observation_compatible(entry, r1_v2=r1_v2):
+            contexts.add(resource_context(entry))
+            by_column[entry.raw.variable].append(entry)
+    return by_column, contexts
+
+
+def _selected_resource_slot(alternatives, contexts, release_mode):
+    if release_mode != "FORMAL":
+        return None, "SELECTION_NOT_FORMAL"
+    if len(contexts) > 1 or len(alternatives) > 1:
+        return None, "CONFLICTING_SELECTED_CONTEXT"
+    if not alternatives:
+        return None, "NOT_COMPARABLE_FOR_CENSUS_COLUMN"
+    return alternatives[0], None
+
+
+def selected_mre_evidence(store, release):
+    """Resolve the same governed ore cell used by Census for A1/A2 metadata."""
+    release_inputs = checked_research_inputs(store, release, purpose="CENSUS")
+    selected = defaultdict(list)
+    for entry in release_inputs:
+        if entry.raw.variable in COLUMNS:
+            selected[entry.raw.project_id].append(entry)
+    policy = (release.result_fingerprints or {}).get(R1_POLICY_RELEASE_PIN)
+    result = {}
+    for project, entries in selected.items():
+        by_column, contexts = _group_selected_resources(entries, supports_inferred_resource(policy))
+        ore, _ = _selected_resource_slot(by_column.get("ore_mt", ()), contexts, release.release_mode)
+        result[project] = (
+            {"selection_id": ore.accepted.acceptance_id, "observation_id": ore.raw.observation_id,
+             "source_sha256": ore.source.sha256}
+            if ore is not None and Decimal(ore.candidate.value) > 0 else None
+        )
+    return result
 
 
 def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxes, *, science=False):
@@ -134,7 +178,7 @@ def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxe
     resource_pin = (release.result_fingerprints or {}).get(R1_POLICY_RELEASE_PIN)
     if resource_pin != axes.resource_policy_sha256:
         raise ContractViolation("Census policy must match the release-pinned resource admission")
-    r1_v2 = resource_pin == RESOURCE_POLICY_SHA256
+    r1_v2 = supports_inferred_resource(resource_pin)
     for entry in release_inputs:
         raw, validation, trace = entry.raw, entry.validation, entry.temporal_trace
         if raw.variable not in COLUMNS:
@@ -149,22 +193,11 @@ def _selection_rows(store: Store | None, release_id: str | None, axes: CensusAxe
 
     projected = {}
     for project_id, entries in selected.items():
-        by_column = {COLUMNS[entry.raw.variable]: [] for entry in entries}
-        contexts = set()
-        for entry in entries:
-            if resource_observation_compatible(entry, r1_v2=r1_v2):
-                contexts.add(resource_context(entry))
-                by_column[COLUMNS[entry.raw.variable]].append(entry)
-        for column, alternatives in by_column.items():
-            key = project_id, column
-            if release.release_mode != "FORMAL":
-                projected[key] = {"reason": "SELECTION_NOT_FORMAL"}
-            elif len(contexts) > 1 or len(alternatives) > 1:
-                projected[key] = {"reason": "CONFLICTING_SELECTED_CONTEXT"}
-            elif not alternatives:
-                projected[key] = {"reason": "NOT_COMPARABLE_FOR_CENSUS_COLUMN"}
-            else:
-                projected[key] = _accepted_cell(alternatives[0], enriched=science, r1_v2=r1_v2)
+        by_column, contexts = _group_selected_resources(entries, r1_v2)
+        for variable, alternatives in by_column.items():
+            entry, reason = _selected_resource_slot(alternatives, contexts, release.release_mode)
+            projected[project_id, COLUMNS[variable]] = ({"reason": reason} if reason else
+                _accepted_cell(entry, enriched=science, resource_pin=resource_pin))
 
     scientific_views = project_science_views(
         release_inputs, release, axes.columns, member_disclosure=axes.member_disclosure,

@@ -7,9 +7,14 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.development import bind_native_quote
-from au_ree_v3.documents import PDFDocument
-from au_ree_v3.issuer_publication import PUBLICATION_SCHEMA, file_url, index_url, parse_index, select_latest, verify_publisher_edition
-from au_ree_v3.issuer_status import current_claims, assertion_matches, _tenement_scope_claims
+from au_ree_v3.documents import DocumentError, PDFDocument
+from au_ree_v3.issuer_publication import (
+    PUBLICATION_SCHEMA, file_url, index_url, is_index_url, parse_index, select_latest, verify_publisher_edition,
+)
+from au_ree_v3.issuer_status import (
+    INDEX_POLICY_SHA, _tenement_scope_claims, assertion_matches, bind_index_scope, current_claims,
+    index_assertion_matches, issuer_policy_supports,
+)
 
 
 SHA = "a" * 64
@@ -132,6 +137,47 @@ class IssuerStatusTest(unittest.TestCase):
         route["schedule_row"] = {"page": 1, "quote": mismatch}
         self.assertEqual(_tenement_scope_claims(alternate, {"source_key": "latest"}, project, issuer, "ACA", route, bridge),
                          ({}, "EXACT_CURRENT_TENEMENT_AND_PROJECT_SCOPE_UNPROVEN"))
+
+    def test_native_scope_and_independent_index_bind_listing_without_a_pdf_ticker(self):
+        quote = "The company's Beacon Project includes the Dune deposit."
+        document = PDFDocument(SHA, (quote,), "synthetic")
+        scope = bind_index_scope(document, "captured-edition", SimpleNamespace(name="Beacon Project"),
+                                 {"scope": "Beacon", "page": 1, "quote": quote})
+        key, code = "2924-03100001-3A99991", "ACA"
+        index = {"code": code, "document_key": key, "index_url": index_url(code), "index_sha256": "b" * 64,
+                 "record_sha256": "c" * 64, "issuer": "Acacia Metals Limited"}
+        assertion = dict(attribute_kind="ASX_CODE", controlled_term=code, source_term=quote, scope="Beacon")
+
+        def matches(publication, proof=None, **changes):
+            source_proof = TemporalEvidence(SHA, "PUBLISHER_EDITION_RECORD", publication,
+                                           f"{index_url(code)}#{key}", index["record_sha256"])
+            temporal = evaluate_temporal(source_sha256=SHA, cutoff="2026-11-28", observation_role="DOCUMENT",
+                                         evidence=(source_proof,)).to_dict()
+            return index_assertion_matches(SimpleNamespace(**{**assertion, **changes, "publication_date": publication}),
+                                           (scope,), temporal, {**(proof or index), "public_on": publication})
+
+        self.assertTrue(matches("2026-11-19"))
+        self.assertFalse(matches("2025-11-28"))
+        self.assertFalse(matches("2026-11-29"))
+        self.assertFalse(matches("2026-11-19", {**index, "record_sha256": "d" * 64}))
+        self.assertFalse(matches("2026-11-19", controlled_term="OLD"))
+        self.assertFalse(matches("2026-11-19", attribute_kind="DEVELOPER"))
+        self.assertFalse(issuer_policy_supports(INDEX_POLICY_SHA, "DEVELOPER"))
+        self.assertTrue(is_index_url(index_url(code)))
+        self.assertFalse(is_index_url(index_url(code) + "&token=ignored"))
+
+    def test_generic_scope_requires_its_named_parent_and_avoids_neighbor_misassignment(self):
+        project = SimpleNamespace(name="Beacon Project — Area 1 resource scope")
+        wrong = "Area 1 drilling reached bedrock at a nearby project."
+        right = "At Beacon, the drill results for Area 1 followed an infill campaign."
+        neighbor = "Targets are located adjacent to Beacon at Area 1."
+        for quote in (wrong, neighbor):
+            with self.subTest(quote=quote), self.assertRaises(DocumentError):
+                bind_index_scope(PDFDocument(SHA, (quote,), "synthetic"), "scope", project,
+                                 {"scope": "Area 1", "page": 1, "quote": quote})
+        anchor = bind_index_scope(PDFDocument(SHA, (right,), "synthetic"), "scope", project,
+                                  {"scope": "Area 1", "page": 1, "quote": right})
+        self.assertEqual(anchor.quote, right)
 
 
 if __name__ == "__main__":

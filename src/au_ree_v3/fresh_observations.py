@@ -12,7 +12,10 @@ from .oxide_derivations import OXIDE_FORMULA_REGISTRY_SHA256, OXIDE_RELEASE_PIN,
 from .research_inputs import CENSUS_RESOURCE_USE, RESOURCE_RULE as RULE, checked_research_inputs
 from .resource_audit import complete_report, prepare_report, write_report
 from .resource_context import BoundStatement, Measurement, bind_context
-from .resource_policy import RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_SHA256, resource_flags
+from .resource_policy import (
+    RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_SHA256,
+    RESOURCE_POLICY_V3_SHA256, resource_flags, resource_method_context,
+)
 from .resource_selection import SelectionProposal, native_resource_verdict as _native_resource_verdict
 from .resource_selection import propose_selections, select_reported_resources as _select
 from .resource_sources import SCHEMA, ResourceSourceReader, SourcePlan, matched_editions as _matched_editions, plan_sources
@@ -104,7 +107,7 @@ def extract_sources(
     census_composition_formula_registry_sha256: str | None = None,
 ) -> dict:
     """Rebuild typed observation and selection records from the V3 acquisition store."""
-    if resource_policy_sha256 not in (None, RESOURCE_POLICY_SHA256):
+    if resource_policy_sha256 not in (None, RESOURCE_POLICY_SHA256, RESOURCE_POLICY_V3_SHA256):
         raise ValueError("Unknown R1 resource selection policy")
     if census_composition_formula_registry_sha256 is not None:
         from .census_composition_formulas import RECEIPT_PIN as COMPOSITION_FORMULA_RECEIPT_PIN, REGISTRY_SHA256
@@ -112,6 +115,9 @@ def extract_sources(
         if census_composition_formula_registry_sha256 != REGISTRY_SHA256:
             raise ValueError("Unknown Census composition formula registry")
     plan = plan_sources(bindings, receipt, database, out)
+    method_decisions = resource_policy_sha256 == RESOURCE_POLICY_V3_SHA256
+    if plan.spec.get("resource_method_policy_sha256") != (resource_policy_sha256 if method_decisions else None):
+        raise ValueError("Resource method bindings must match the release-pinned policy")
     required_pages = {}
     if census_oxide_derivation_registry_sha256 is not None:
         required_pages = {REVIEW["source_sha256"]: REVIEW["dry_basis"]["physical_page"]}
@@ -126,14 +132,21 @@ def extract_sources(
         case, capture = reader.read(binding, edition, project)
         cases.append(case)
         if capture is not None:
-            statements.extend(bind_context(binding, project, capture, case, cutoff=plan.cutoff, rules_sha=plan.rules_sha))
+            statements.extend(bind_context(
+                binding, project, capture, case, cutoff=plan.cutoff, rules_sha=plan.rules_sha,
+                method_decisions=method_decisions,
+            ))
 
-    proposal = propose_selections(statements, r1_v2=resource_policy_sha256 is not None)
+    proposal = propose_selections(statements, r1_v2=resource_policy_sha256 is not None, method_decisions=method_decisions)
     result, rows = prepare_report(plan, reader, cases, statements, proposal)
     if resource_policy_sha256 is not None:
         for admission in result.get("census_resource_admission", ()):
             if "category" in admission:
                 admission.update(resource_flags(admission["category"], admission["cutoff"][2]))
+                if method_decisions:
+                    admission.update(resource_method_context(
+                        {**admission, "cutoff_analyte": admission["cutoff"][2]}, admission["category"],
+                    ))
                 admission[R1_POLICY_RECEIPT_PIN] = resource_policy_sha256
     if rows:
         oxide_pin = _oxide_registry_pin(census_oxide_derivation_registry_sha256, reader.documents, result)

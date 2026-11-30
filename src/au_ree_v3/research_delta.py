@@ -19,7 +19,7 @@ from .census_science import (
 from .comparability import census_quantity
 from .contracts import canonical_json
 from .fresh_census import FORMAL_CENSUS_ORIGINS, PROJECTION_SCHEMA, STATUS_FIELDS, validate_projected_cell
-from .fresh_decision import scenario_weights, score_panel
+from .fresh_decision import POLICY_V1, POLICY_V2, POLICY_V3, load_policy, policy_sha256, scenario_weights, score_panel
 from .publication import ContentReplica, load_release
 from .registry import PROJECT_ID_COLUMN
 from .research_artifacts import ARTIFACTS
@@ -441,7 +441,7 @@ def _decision(artifacts, receipt, projects, observations):
     for name, panel in inputs["panels"].items():
         _checked_panel(panel, results["panels"][name], criteria, policy, name)
     if "r1_admission" in policy:
-        from .fresh_decision import load_policy, policy_sha256, r1_comparison_summary, r1_policy_comparison
+        from .fresh_decision import r1_comparison_summary, r1_policy_comparison
 
         version = inputs["policy_version"]
         comparison = r1_policy_comparison(criteria, policy)
@@ -451,7 +451,7 @@ def _decision(artifacts, receipt, projects, observations):
             or comparison != results.get("r1_policy_comparison")
             or r1_comparison_summary(comparison) != decision_receipt.get("r1_policy_comparison")
         ):
-            raise ValueError("R1 comparison must use the release-pinned policy and reproduce all four cohorts")
+            raise ValueError("R1 comparison must use the release-pinned policy and reproduce its cohorts")
     comparable = sum(cell["state"] == "COMPARABLE" for row in criteria.values() for cell in row.values())
     if comparable != receipt["comparable_project_criteria"] or comparable != decision_receipt["comparable_project_criteria"]:
         raise ValueError("Comparable Project by Criterion count differs from the decision ledger")
@@ -734,10 +734,13 @@ def _decision_policy_change(before, after, approved):
         raise ValueError("Research delta requires the same pinned decision policy or both explicit transition hashes")
     previous, current = before["policy"], after["policy"]
     locked = {"policy_version", "r1_admission"}
-    if (before["policy_version"], after["policy_version"]) != ("fresh-decision-policy-v1", "fresh-decision-policy-v2") or (
-        {key: value for key, value in previous.items() if key not in locked}
-        != {key: value for key, value in current.items() if key not in locked}
-    ):
+    previous_version, current_version = before["policy_version"], after["policy_version"]
+    transitions = {(POLICY_V1, POLICY_V2), (POLICY_V2, POLICY_V3)}
+    if ((previous_version, current_version) not in transitions or any(
+            row["policy"] != load_policy(row["policy_version"]) or row["policy_sha256"] != policy_sha256(row["policy_version"])
+            for row in (before, after))
+            or {key: value for key, value in previous.items() if key not in locked}
+            != {key: value for key, value in current.items() if key not in locked}):
         raise ValueError("Only the pinned R1 admission transition supports paired cohort comparison")
     return [{"policy_version": item["policy_version"], "policy_sha256": item["policy_sha256"]}
             for item in (before, after)]

@@ -13,7 +13,8 @@ from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.documents import DocumentCache, DocumentError
 from au_ree_v3.issuer_publication import PUBLICATION_SCHEMA, file_url, index_url, parse_index, select_latest, verify_publisher_edition
 from au_ree_v3.issuer_status import (
-    FIELDS, POLICY_SHA, SCHEMA, TENEMENT_SCOPE_SCHEMA, current_claims,
+    FIELDS, INDEX_FIELDS, INDEX_POLICY_SHA, INDEX_SCOPE_SCHEMA, POLICY_SHA, SCHEMA,
+    TENEMENT_SCOPE_SCHEMA, current_claims,
 )
 from au_ree_v3.migration.project_registry import ASSETS, read_archived_registry_inputs
 from au_ree_v3.registry import load_profile, load_registry
@@ -207,12 +208,98 @@ def acquire_tenement_current_sources(profile, manifest, prior_bindings, scope_pl
     return events, editions, bindings, requests
 
 
+def _indexed_publisher_record(code, document_key, folder):
+    url = index_url(code)
+    response, result = _response(folder, code + "-index", url, 3 * 1024 * 1024)
+    if response.status != "FETCHED":
+        return None, result
+    parse_index(response.payload, code)
+    return {"kind": "ASX_OFFICIAL_INDEX", "code": code, "document_key": document_key, "index": {
+        "url": url, "final_url": response.final_url, "http_status": response.http_status,
+        "sha256": result["sha256"], "body": response.payload.decode(),
+    }}, result
+
+
+def _indexed_scope_groups(prior_bindings, scope_plan, projects):
+    cases = {row["project_id"]: dict(row) for row in prior_bindings["cases"]}
+    groups = defaultdict(list)
+    for project in projects:
+        key = project.project_id
+        plan = scope_plan[key]
+        old = cases.get(key, {"project_id": key, "code": project.listing_code, "capture_sha256": None})
+        targets = {kind: "DECISION_10_CURRENT_LISTING_REVIEW" for kind in INDEX_FIELDS}
+        cases[key] = {**old, "targets": {**targets, **old.get("targets", {})}, "index_lookup_reason": plan["reason"]}
+        if witness := plan.get("witness"):
+            groups[witness["code"], witness["document_key"]].append((key, witness))
+    return cases, groups
+
+
+def _index_scoped_edition(code, document_key, planned, profile, cas, folder, by_url, prior, by_sha):
+    url = file_url(document_key)
+    ids = {key for key, _ in planned}
+    expected = {witness["expected_source_sha256"] for _, witness in planned}
+    if len(expected) != 1:
+        raise ValueError("A single official document key cannot reference several source editions")
+    edition = next((row for row in by_url.get(url, ())
+                    if row["sha256"] in expected and ids <= set(row["project_ids"])
+                    and any(proof["kind"] == "PUBLISHER_EDITION_RECORD"
+                            and proof["reference"] == f"{index_url(code)}#{document_key}"
+                            for proof in row["temporal_evidence"])), None)
+    if edition:
+        return None, edition, {"status": "EXACT_EXISTING_INDEXED_CAPTURE"}
+    proof, index = _indexed_publisher_record(code, document_key, folder)
+    if not proof:
+        return None, None, {"status": "OFFICIAL_INDEX_FETCH_UNAVAILABLE", "index": index}
+    response, download = _response(folder, f"{code}-pdf-{document_key}", url, 64 * 1024 * 1024)
+    if response.status != "FETCHED" or download["sha256"] not in expected:
+        return None, None, {"status": "OFFICIAL_PROJECT_EDITION_READBACK_MISMATCH", "download": download}
+    issuer = parse_index(proof["index"]["body"], code)["displayName"]
+    event, edition = _capture_with_publication(url, response, ids, issuer, proof, profile, cas, prior, by_sha)
+    return event, edition, {"status": "EXACT_NEW_INDEXED_CAPTURE" if edition else "OFFICIAL_INDEXED_EDITION_UNBOUND",
+                            "index": index, "download": download}
+
+
+def acquire_indexed_current_sources(profile, projects, manifest, prior_bindings, scope_plan, download_cache, store):
+    """Bind reviewed Project quotes to independent issuer-index attributes on exact capture bytes."""
+    if prior_bindings["schema"] not in {SCHEMA, TENEMENT_SCOPE_SCHEMA} or prior_bindings["policy_sha256"] != POLICY_SHA:
+        raise ValueError("Keep the pinned incumbent issuer bindings when adding indexed scopes")
+    if set(scope_plan) != {project.project_id for project in projects}:
+        raise ValueError("The indexed issuer review must cover the project registry")
+    cases, groups = _indexed_scope_groups(prior_bindings, scope_plan, projects)
+    events, editions = list(manifest["events"]), list(manifest["editions"])
+    prior, by_sha, by_url = defaultdict(list), defaultdict(list), defaultdict(list)
+    for row in editions:
+        by_url[row["url"]].append(row)
+    for row in events:
+        if row["status"] == "PUBLIC_CAPTURED":
+            capture = (row["receipt_sha256"], {key: val for key, val in row.items() if key != "receipt_sha256"})
+            prior[row["requested_url"]].append(capture)
+            by_sha[row["sha256"]].append(capture)
+    requests = {}
+    for (code, document_key), planned in sorted(groups.items()):
+        event, edition, report = _index_scoped_edition(code, document_key, planned, profile, store, download_cache,
+                                                       by_url, prior, by_sha)
+        requests[document_key] = report
+        if event is not None and edition is not None:
+            events.append(event)
+            editions.append(edition)
+        for key, witness in planned:
+            if edition:
+                cases[key]["index_scope"] = {**witness, "capture_sha256": edition["receipt_sha256"]}
+            else:
+                cases[key]["index_lookup_reason"] = report["status"]
+    bindings = {**prior_bindings, "schema": INDEX_SCOPE_SCHEMA, "index_policy_sha256": INDEX_POLICY_SHA,
+                "cases": [cases[key] for key in sorted(cases)]}
+    return events, editions, bindings, requests
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("profile", "manifest", "funnel", "v2", "store", "download-cache", "out", "bindings"):
         parser.add_argument(f"--{field}", type=Path, required=field not in {"funnel", "v2"})
     parser.add_argument("--prior-bindings", type=Path)
     parser.add_argument("--tenement-scope-plan", type=Path)
+    parser.add_argument("--indexed-scope-plan", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     args.download_cache.mkdir(parents=True, exist_ok=True)
@@ -221,6 +308,21 @@ def main():
     base = args.manifest.read_bytes()
     manifest = json.loads(base)
     cas = ContentStore(args.store)
+    if args.indexed_scope_plan:
+        if args.prior_bindings is None:
+            parser.error("--indexed-scope-plan requires --prior-bindings")
+        prior = json.loads(args.prior_bindings.read_bytes())
+        scope = json.loads(args.indexed_scope_plan.read_bytes())
+        events, editions, bindings, requests = acquire_indexed_current_sources(
+            profile, projects, manifest, prior, scope, args.download_cache, cas,
+        )
+        _store_json(args.bindings, bindings)
+        _store_json(args.out / "issuer_acquisition_receipt.json", {"documents": requests, "binding_schema": INDEX_SCOPE_SCHEMA})
+        _write_manifest(profile, tuple(project.project_id for project in projects), events, editions, cas, None, args.out,
+                        purpose="INDEPENDENT_CURRENT_ISSUER_INDEX_AND_PROJECT_SCOPE", input_manifests=[
+                            {"sha256": sha256(base).hexdigest(), "purpose": "FROZEN_SOURCE_INPUT"},
+                        ])
+        return
     if args.tenement_scope_plan:
         if args.prior_bindings is None:
             parser.error("--tenement-scope-plan requires --prior-bindings")

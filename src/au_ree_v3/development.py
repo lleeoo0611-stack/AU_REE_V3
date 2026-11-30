@@ -367,6 +367,128 @@ def read_milestone_evidence(binding, edition, document, proofs, cutoff):
     return claim_state, reason, role, event_date, date_token, published_date, anchors, decision
 
 
+EXPLORATION_POLICY_VERSION = "dated-exploration-census-v1"
+EXPLORATION_ROLE = "DATED_EXPLORATION_ACTIVITY"
+EXPLORATION_LABELS = {"A1": "探勘", "A2": "探勘"}
+EXPLORATION_RULES = {
+    "A1": "EXPLORATION_WITHOUT_SELECTED_MRE",
+    "A2": "EXPLORATION_WITH_SELECTED_MRE",
+}
+_EXPLORATION_ACTIVITY = re.compile(
+    r"\b(?:drill\w*|assay\w*|geochem\w*|rock\s+chip|sampl\w*|soil\s+survey|RAB|air[ -]?core)\b", re.I,
+)
+_EXPLORATION_DONE = re.compile(
+    r"\b(?:completed|commenced|conducted|undertook|undertaken|drilled|assayed|collected|submitted|"
+    r"intersected|intercepts|performed|returned|received|identified|reported|discovery|results|generated|yielded|included)\b", re.I,
+)
+_EXPLORATION_NOT_ACTUAL = re.compile(
+    r"\b(?:will|would|planned|proposed|expected|anticipated|envisaged|intends? to|plans? to|not conducted|"
+    r"not carried out|not completed|not commenced|no drilling|no samples|no assays)\b", re.I,
+)
+_EXPLORATION_RESULTS = re.compile(r"\bis pleased to (?:report|announce|advise)\b", re.I)
+_EXPLORATION_ISSUER_NOTICE = re.compile(r"\b(?:ASX|RNS)\s+(?:announcement|release)\b", re.I)
+_EXPLORATION_DATE_INTRO = r"\b(?:in|on|during|dated|during the month of|release,)\s+"
+_EXPLORATION_REFERENCE_TITLE = r"\b(?:ASX|RNS)\s+(?:release|announcement)\s*:\s*[“\"][^”\"]{1,150}[”\"]\s+"
+EXPLORATION_POLICY_SHA = _canonical_sha({
+    "policy_version": EXPLORATION_POLICY_VERSION, "decision": 11, "scope": "CENSUS_DISPLAY_ONLY",
+    "role": EXPLORATION_ROLE, "labels": EXPLORATION_LABELS, "rules": EXPLORATION_RULES,
+    "historical_stage_rules_commit": "8b451918e5fb0237db54cc205392a152f598adc2",
+    "historical_stage_rules_sha256": "aa20003b05d5a791d33dea75ca61b87cf12a5926e02081a220779fd0bf7828a4",
+    "activity": {"pattern": _EXPLORATION_ACTIVITY.pattern, "completion": _EXPLORATION_DONE.pattern,
+                 "excluded": _EXPLORATION_NOT_ACTUAL.pattern, "results_disclosure": _EXPLORATION_RESULTS.pattern,
+                 "release_notice": _EXPLORATION_ISSUER_NOTICE.pattern, "date_introduction": _EXPLORATION_DATE_INTRO,
+                 "reference_title": _EXPLORATION_REFERENCE_TITLE},
+})
+
+
+def exploration_code(has_selected_mre: bool):
+    """Apply the V2 A1/A2 split to one V3 selected-MRE state."""
+    if type(has_selected_mre) is not bool:
+        raise ValueError("Exploration stage requires a verified selected-MRE state")
+    return "A2" if has_selected_mre else "A1"
+
+
+def _span_gap(first, second):
+    left, right = first.text_span, second.text_span
+    return max(left["start"], right["start"]) - min(left["end"], right["end"])
+
+
+def _exploration_results_date_matches(date_token, statement, release_date, result):
+    if release_date is None or release_date.role != "DEVELOPMENT_EXPLORATION_RESULTS_DATE":
+        return False
+    if (release_date.page != statement.page or release_date.text_span["end"] > statement.text_span["start"]
+            or release_date.text_span["start"] > 350 or date_token not in release_date.quote
+            or not (_EXPLORATION_RESULTS.search(statement.quote) or _EXPLORATION_ISSUER_NOTICE.search(release_date.quote))):
+        return False
+    if result is None:
+        return bool(_EXPLORATION_ACTIVITY.search(statement.quote) and _EXPLORATION_DONE.search(statement.quote))
+    return bool(
+        result.role == "DEVELOPMENT_EXPLORATION_RESULT" and result.page == statement.page
+        and result.text_span["start"] >= statement.text_span["end"] and _span_gap(result, statement) <= 500
+        and _EXPLORATION_ACTIVITY.search(result.quote) and _EXPLORATION_DONE.search(result.quote)
+        and not _EXPLORATION_NOT_ACTUAL.search(result.quote)
+    )
+
+
+def exploration_activity_matches(date_token, statement, scope, anchors=()):
+    """Revalidate a historical activity date or a source's dated result release."""
+    roles = {anchor.role: anchor for anchor in anchors}
+    quote = statement.quote
+    marker = rf"{_EXPLORATION_DATE_INTRO}(?:[A-Za-z]+(?:\s+20\d{{2}})?\s+and\s+)?{re.escape(date_token)}\b"
+    scoped = _span_gap(statement, scope) <= 160
+    if section := roles.get("DEVELOPMENT_SCOPE_SECTION"):
+        scoped = section.page == statement.page and len(section.quote) <= MILESTONE_SCOPE_SECTION_LIMIT and all(
+            section.text_span["start"] <= anchor.text_span["start"] < anchor.text_span["end"] <= section.text_span["end"]
+            for anchor in (statement, scope)
+        )
+    identified_date = re.search(marker, quote, re.I) or re.search(
+        rf"{_EXPLORATION_REFERENCE_TITLE}{re.escape(date_token)}\b", quote, re.I,
+    )
+    return (
+        statement.role == "DEVELOPMENT_STAGE_CLAIM" and scope.role == "DEVELOPMENT_PROJECT_SCOPE"
+        and statement.page == scope.page and scoped and not _EXPLORATION_NOT_ACTUAL.search(quote)
+        and (bool(identified_date and _EXPLORATION_ACTIVITY.search(quote) and _EXPLORATION_DONE.search(quote))
+             or _exploration_results_date_matches(date_token, statement, roles.get("DEVELOPMENT_EXPLORATION_RESULTS_DATE"),
+                                                 roles.get("DEVELOPMENT_EXPLORATION_RESULT")))
+    )
+
+
+def exploration_date_role(token, statement, anchors):
+    """Separate evidence about result disclosure from the date on which fieldwork took place."""
+    if any(anchor.role == "DEVELOPMENT_EXPLORATION_RESULTS_DATE" for anchor in anchors):
+        return "ISSUER_RESULTS_PUBLICATION_DATE"
+    reference = rf"(?:{_EXPLORATION_REFERENCE_TITLE}|\b(?:ASX|RNS)\b[^.]{{0,80}}\b(?:on|dated|release,)\s+)"
+    if re.search(rf"{reference}{re.escape(token)}\b", statement.quote, re.I):
+        return "REFERENCED_RESULTS_PUBLICATION_DATE"
+    return "EXPLORATION_ACTIVITY_DATE"
+
+
+def read_exploration_evidence(binding, edition, document, proofs, cutoff):
+    """Bind the event date and Project scope without touching the D1 milestone reader."""
+    page, key = binding["page"], edition["source_key"]
+    statement = bind_native_quote(document, key, page, binding["quote"], "DEVELOPMENT_STAGE_CLAIM")
+    scope, section = _scope_anchors(binding, document, key, page, statement)
+    anchors = [statement, scope] + ([section] if section else [])
+    if release := binding.get("release_date_quote"):
+        anchors.append(bind_native_quote(document, key, page, release, "DEVELOPMENT_EXPLORATION_RESULTS_DATE"))
+        if result := binding.get("results_quote"):
+            anchors.append(bind_native_quote(document, key, page, result, "DEVELOPMENT_EXPLORATION_RESULT"))
+    token = binding.get("event_date_token")
+    if not token or not exploration_activity_matches(token, statement, scope, anchors[2:]):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EXPLORATION_ACTIVITY_DATE_OR_SCOPE_UNBOUND")
+    event_date = reported_calendar_date(token)
+    published = edition.get("publication_date")
+    decision = evaluate_temporal(
+        source_sha256=edition["sha256"], cutoff=cutoff, observation_role="HISTORICAL_EVENT",
+        publication_date=published, reported_publication_date=published, acquired_at=edition["acquired_at"],
+        reacquired_at=edition["reacquired_at"], event_date=event_date, evidence=proofs,
+    )
+    known_publication = published or decision.earliest_proven_public_date
+    if known_publication and calendar_precedes(known_publication, event_date):
+        raise DocumentError("SCIENTIFIC_CONFLICT", "HISTORICAL_EXPLORATION_AFTER_ISSUER_PUBLICATION")
+    return event_date, token, known_publication, anchors, decision
+
+
 def _review(binding, edition, document, proofs, cutoff, ordinal):
     claim_state, reason, role, event_date, date_token, published_date, anchors, decision = (
         read_milestone_evidence(binding, edition, document, proofs, cutoff)

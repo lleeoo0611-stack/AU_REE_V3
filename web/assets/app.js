@@ -1,6 +1,6 @@
-import {readPointer, readVersion, ReleaseError} from "./release.mjs";
+import {readPointer, readVersion, ReleaseError, r1ComparisonKeys} from "./release.mjs";
 import {reportedCoreCell, reportedCoreCells, reportedQuantity} from "./display.mjs";
-import {en, zh, columnLabels, panelLabels} from "./labels.mjs";
+import {en, zh, columnLabels, panelLabels, r1FlagLabels} from "./labels.mjs";
 import {displayEvidence, evidenceDetails, node, options, renderDecision, renderMap, tableRows} from "./views.mjs";
 
 const byId = id => document.getElementById(id);
@@ -481,7 +481,10 @@ function updateDecision() {
     const notes = [];
     if (context?.resource_confidence === "INFERRED_ONLY") notes.push(t("inferredOnly"));
     if (context?.cutoff_basis === "TREO_EXCL_CEO2") notes.push(t("treoExclCeO2"));
-    return [name(id), ...notes].join(" · ");
+    for (const flag of context?.research_flags ?? []) {
+      if (Object.hasOwn(r1FlagLabels, flag)) notes.push(t(r1FlagLabels[flag]));
+    }
+    return [name(id), ...new Set(notes)].join(" · ");
   };
   renderDecision(byId("panel-detail"), panel, comparison ? reviewedName : name, t);
 }
@@ -500,7 +503,7 @@ function renderVersion() {
   const r1Policy = byId("r1-policy");
   const comparison = current.data.mcda.r1_policy_comparison;
   byId("r1-comparison").hidden = !comparison;
-  const variants = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2", "exclude_both"];
+  const variants = r1ComparisonKeys(current.data.mcda.policy_version);
   options(r1Policy, variants.filter(id => comparison?.[id]).map(id => [id, t("r1_" + id)]),
     r1Policy.value || "all_eligible");
   options(panel, available.map(item => [item.id, panelLabels[item.id]?.[current.language === "en" ? 1 : 0] ?? item.id]),

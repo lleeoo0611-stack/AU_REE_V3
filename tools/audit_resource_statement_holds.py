@@ -18,7 +18,7 @@ from au_ree_v3.fresh_research import _verified_edition
 from au_ree_v3.normalization import reported_interval
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.resource_extraction import _chemical_species
-from au_ree_v3.resource_policy import RECEIPT_PIN as R1_POLICY_PIN, RESOURCE_POLICY_SHA256
+from au_ree_v3.resource_policy import RECEIPT_PIN as R1_POLICY_PIN, RESOURCE_POLICY_SHA256, supports_inferred_resource
 from au_ree_v3.resource_relationships import ResourceStatementReview
 from au_ree_v3.resource_selection import primary_treo_cutoff_issue, resource_category_issue
 from au_ree_v3.resource_statement_qualifiers import reported_cutoff_values, reported_estimate_caption_date
@@ -302,6 +302,8 @@ def audit_recovered_statements(profile, manifest, assets, build, recovery, datab
             or build_receipt["input_artifacts"]["profile"] != settings.sha256
             or build_receipt["scientific_artifacts"][observation_path] != sha256(governed_bytes).hexdigest()):
         raise ValueError("Governed observations belong to a different source manifest or research profile")
+    resource_pin = build_receipt.get(R1_POLICY_PIN)
+    inferred_admitted = resource_pin == settings.resource_selection_policy_sha256 and supports_inferred_resource(resource_pin)
     for record in map(json.loads, governed_bytes.splitlines()):
         project = record["project_id"]
         ledger[project, record["source_sha256"], record["page"]].append(record)
@@ -342,7 +344,7 @@ def audit_recovered_statements(profile, manifest, assets, build, recovery, datab
             scope = _scope_phrase(anchor, projects[project])
             checks, relation_id = assessed_resource_checks(
                 pdf, anchor, edition, scope, checks, relationship_review,
-                r1_v2=build_receipt.get(R1_POLICY_PIN) == settings.resource_selection_policy_sha256 == RESOURCE_POLICY_SHA256,
+                r1_v2=inferred_admitted,
             )
             details.update(qualifier_relationship_id=relation_id, pages_decoded=len(pdf.pages),
                            incumbent_resource_observations=incumbents[project])

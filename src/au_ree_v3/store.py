@@ -32,11 +32,45 @@ from .contracts.temporal import TEMPORAL_POLICY_VERSION, TemporalDecision, evalu
 from .derived_value_admission import validate_scientific_derivation
 from .resource_policy import (
     CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
+    ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, RELEASE_PIN,
+    RESOURCE_POLICY_V3_SHA256,
 )
 from .semantics import SemanticAssessment, SemanticStatus, assess_semantic_use
 
 APPLICATION_ID = 0x41555233
 SCHEMA_VERSION = 3
+
+
+def _resource_date_upper_bound(raw, source):
+    payload = json.loads(raw.original_payload)
+    date = payload.get("effective_date_upper_bound")
+    proof = payload.get("estimate_date_evidence")
+    if date is None and proof is None:
+        return None
+    if (not isinstance(proof, dict) or date != proof.get("date") or date != source.publication_date
+            or raw.effective_date is not None or raw.observation_role != "HISTORICAL_MEASUREMENT"
+            or payload.get("extraction_strategy") != "native-resource-table-v1"
+            or payload.get("date_basis") != ESTIMATE_DATE_UPPER_BOUND
+            or proof.get("rule") != FIRST_PUBLIC_RESOURCE_RULE or proof.get("mode") != FIRST_PUBLICATION_UPPER_BOUND
+            or proof.get("source_sha256") != raw.source_sha
+            or not all(proof.get(key) for key in ("locator", "quote", "date_witness", "caption_evidence"))):
+        raise ContractViolation("Resource publication upper bound requires exact statement evidence")
+    return date
+
+
+def _validate_resource_chemistry(raw, candidate, scope):
+    payload = json.loads(raw.original_payload)
+    if "chemical_correction" not in payload:
+        return
+    from .cerium_reconciliation import replay_cerium_quantity
+
+    proof = payload.get("chemical_reconciliation")
+    if not isinstance(proof, dict) or proof.get("quantities", {}).get(raw.variable) != payload["chemical_correction"]:
+        raise ContractViolation("Resource chemistry normalization requires exact original quantity evidence")
+    try:
+        replay_cerium_quantity(raw, candidate, scope, proof)
+    except (ArithmeticError, KeyError, TypeError, ValueError) as error:
+        raise ContractViolation("Resource chemistry normalization could not be replayed") from error
 
 _MIGRATIONS = {
     1: (
@@ -531,6 +565,7 @@ class Store:
             raise ContractViolation("this evidence profile requires anchored evidence from the same source page")
         if raw.raw_value is None or candidate.value is None:
             raise ContractViolation("validated observations require a reported and normalized value")
+        _validate_resource_chemistry(raw, candidate, self._required(ResourceScope, raw.scope_id).name)
         if assessment.comparable:
             bases = (
                 (candidate.material_basis, raw.material_basis),
@@ -555,6 +590,7 @@ class Store:
             effective_date=raw.effective_date, event_date=raw.event_date,
             reported_publication_date=raw.reported_publication_date, observation_role=raw.observation_role,
             evidence=validation.temporal_evidence,
+            historical_date_upper_bound=_resource_date_upper_bound(raw, source),
         )
 
     def require_temporal_eligible(self, validation: ValidatedObservation, release: ResearchRelease) -> dict:
@@ -605,7 +641,12 @@ class Store:
         validation = self._required(ValidatedObservation, accepted.validation_id)
         self.require_temporal_eligible(validation, release)
         raw = self.raw_for_candidate(validation.candidate_id)
-        declared_use = json.loads(raw.original_payload).get("research_use")
+        payload = json.loads(raw.original_payload)
+        methods = {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"}
+        if (methods & payload.keys()
+                and (release.result_fingerprints or {}).get(RELEASE_PIN) != RESOURCE_POLICY_V3_SHA256):
+            raise ContractViolation("New resource methods require their governed release policy")
+        declared_use = payload.get("research_use")
         if declared_use == NATIVE_RESOURCE_CANDIDATE:
             raise ContractViolation("Candidate-only native resource cannot be selected")
         if declared_use == MCDA_RESOURCE_USE and accepted.reason != RESOURCE_RULE:

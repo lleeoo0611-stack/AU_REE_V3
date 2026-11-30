@@ -197,12 +197,22 @@ function checkPanels(panels, projectIds) {
   return panelIds;
 }
 
+export function r1ComparisonKeys(version) {
+  const base = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2"];
+  if (version === "fresh-decision-policy-v2") return [...base, "exclude_both"];
+  if (version === "fresh-decision-policy-v3") {
+    return [...base, "exclude_non_treo_cutoff", "exclude_estimate_date_upper_bound",
+      "exclude_converted_cerium", "exclude_all_flags"];
+  }
+  return [];
+}
+
 function checkDecision(mcda, projectIds) {
   const panelIds = checkPanels(mcda.panels, projectIds);
   const comparison = mcda.r1_policy_comparison;
-  if (comparison === undefined && mcda.policy_version !== "fresh-decision-policy-v2") return;
-  const variants = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2", "exclude_both"];
-  check(mcda.policy_version === "fresh-decision-policy-v2" && isRecord(comparison)
+  const variants = r1ComparisonKeys(mcda.policy_version);
+  if (comparison === undefined && variants.length === 0) return;
+  check(variants.length > 0 && isRecord(comparison)
     && Object.keys(comparison).length === variants.length);
   for (const variant of variants) {
     const group = comparison[variant];

@@ -1,4 +1,5 @@
 import {publicSourceURL} from "./release.mjs";
+import {r1FlagLabels} from "./labels.mjs";
 
 export function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -88,6 +89,12 @@ export function evidenceDetails(entry, cell, t, status) {
   append("sourceQuote", entry.quote);
   append("scope", entry.scope ?? entry.scope_id);
   append("effective", entry.effective_date);
+  const estimateBound = entry.metadata?.estimate_date_evidence;
+  if (estimateBound) {
+    append("estimateDateUpperBound", [estimateBound.date, estimateBound.locator, estimateBound.quote].join(" · "));
+  }
+  const methodFlags = entry.metadata?.research_flags?.filter(flag => Object.hasOwn(r1FlagLabels, flag));
+  if (methodFlags?.length) append("r1Policy", methodFlags.map(flag => t(r1FlagLabels[flag])).join(" · "));
   append("chemical", entry.chemical_basis);
   append("material", entry.material_basis);
   append("denominator", entry.denominator_basis);
@@ -97,8 +104,15 @@ export function evidenceDetails(entry, cell, t, status) {
   if (entry.metadata?.resource_confidence === "INFERRED_ONLY") {
     append("resourceConfidence", t("inferredOnly"));
   }
-  if (entry.metadata?.cutoff_grade) {
+  const cutoffProof = entry.metadata?.reported_cutoff_evidence;
+  if (cutoffProof) {
+    append("cutoffReported", [cutoffProof.reported, ...cutoffProof.witnesses.map(witness => witness.locator)].join(" · "));
+  } else if (entry.metadata?.cutoff_grade) {
     append("cutoffReported", [entry.metadata.cutoff_grade, entry.metadata.cutoff_unit, entry.metadata.cutoff_analyte].join(" "));
+  }
+  const conversion = entry.metadata?.chemical_reconciliation;
+  if (conversion) {
+    append("convertedCerium", [conversion.factor, ...conversion.definition.map(witness => witness.locator)].join(" · "));
   }
   if (entry.metadata?.evidence_type === "GOVERNMENT_SITE_POINT") {
     append("datasetVersion", [entry.metadata.dataset, entry.metadata.dataset_version_date].join(" · "));
@@ -125,6 +139,9 @@ export function evidenceDetails(entry, cell, t, status) {
     appendSource("scopeReferenceSource", entry.metadata?.scope_reference_url);
     append("scopeReferenceSha", entry.metadata?.scope_reference_sha256, true);
     append("scopeReferenceLocator", entry.metadata?.scope_reference_locator);
+    appendSource("issuerIndex", entry.metadata?.issuer_index_url);
+    append("issuerIndexSha", entry.metadata?.issuer_index_sha256, true);
+    append("issuerIndexDocument", entry.metadata?.issuer_index_document_key);
   }
   return details;
 }

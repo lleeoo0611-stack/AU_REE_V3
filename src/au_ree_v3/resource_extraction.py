@@ -12,7 +12,8 @@ from .observations import CATEGORY, NUMBER, exact_value, read_resource
 from .resource_measurements import (
     CANONICAL_UNITS, VARIABLES, ResourceCell, ResourceStatement, check_resource_estimate,
 )
-from .resource_statement_binding import reviewed_linked_resource
+from .resource_statement_binding import first_publication_upper_bound, located_statement_quote, reviewed_linked_resource
+from .resource_policy import NON_TREO_CUTOFF_ANALYTES
 from .resource_statement_text import (
     cutoff_note_groups, explicit_cutoff_literals, flatten_report_text, has_jorc_2012_statement,
     reported_cutoff_matches, reported_date_matches, reported_treo_species, row_note_marker,
@@ -303,7 +304,7 @@ _NATIVE_CONTEXT_ROLES = {
 }
 _BULK_MATERIAL = re.compile(
     r"\b(?:whole[- ]ore|(?:dry|undiluted|in[- ]situ)\s+(?:ore|tonnage|tonnes|resource)|"
-    r"tonnages?[^.]{0,48}dry\s+basis|dry\s+tonnage\s+basis|contained\s*\(in[- ]situ\)\s+resources)\b", re.I,
+    r"tonnages?[^.]{0,48}dry\s+(?:weight\s+)?basis|dry\s+tonnage\s+basis|contained\s*\(in[- ]situ\)\s+resources)\b", re.I,
 )
 _NON_BULK = re.compile(r"\b(?:heavy\s+mineral|concentrat(?:e|es|ion)|wet\s+tonnage)\b", re.I)
 _CLASSIFICATIONS = ("MEASURED", "INDICATED", "INFERRED")
@@ -340,7 +341,7 @@ def _dated_jorc_annex(pages, caption, binding, link, first, last):
     return all("JORC TABLE 1 ASSESSMENT CRITERIA" in flatten_report_text(page).upper() for page in pages[start - 1:end])
 
 
-def _native_sections(pages, binding, caption):
+def _native_sections(pages, binding, caption, first_publication):
     heading = " ".join(span.text for span in caption)
     routes = []
     for link in binding.get("context_links", ()):
@@ -349,7 +350,13 @@ def _native_sections(pages, binding, caption):
         first = _native_quote(pages, start.get("page"), start.get("quote"))
         last = _native_quote(pages, end.get("page"), end.get("quote"))
         dated = link.get("kind") == "dated-jorc-annex-v1"
-        if not first or not last or len(phrase.split()) < (2 if dated else 3) or phrase.casefold() not in heading.casefold():
+        first_annex = link.get("kind") == "first-publication-jorc-annex-v1"
+        if not first or not last or phrase.casefold() not in heading.casefold():
+            continue
+        if first_annex:
+            if not first_publication or phrase != first_publication["scope_reference"]:
+                continue
+        elif len(phrase.split()) < (2 if dated else 3):
             continue
         if not 1 <= start["page"] <= end["page"] <= len(pages):
             continue
@@ -405,11 +412,15 @@ def reported_table_cutoff(pages, caption, row_label=""):
     return next(iter(found.values())) if len(found) == 1 else None
 
 
-def _native_context(pages, binding, caption):
+def _native_context(document, binding, caption):
+    pages = document.pages
     context = []
     roles = {}
     disconnected = []
-    sections = _native_sections(pages, binding, caption)
+    effective = binding.get("effective_date")
+    first_publication = first_publication_upper_bound(document, binding, caption, effective_date=effective)
+    sections = _native_sections(pages, binding, caption, first_publication)
+    cutoff_witnesses = []
     for item in binding.get("context", ()):
         role, page = item.get("role"), item.get("page")
         quote = _native_quote(pages, page, item.get("quote"))
@@ -421,9 +432,10 @@ def _native_context(pages, binding, caption):
             linked = quote.casefold() in flatten_report_text(" ".join(_cutoff_region(pages, caption))).casefold()
         if role in {"PUBLICATION_DATE", "JORC"} or linked:
             roles.setdefault(role, []).append(quote)
+            if role == "CUTOFF":
+                cutoff_witnesses.append((page, quote))
         else:
             disconnected.append({"role": role, "physical_page": page, "quote": quote})
-    effective = binding.get("effective_date")
     publication = binding.get("publication_date")
     date_ok = any(reported_date_matches(quote, effective, effective=True) for quote in roles.get("EFFECTIVE_DATE", ()))
     publication_ok = any(reported_date_matches(quote, publication, effective=False) for quote in roles.get("PUBLICATION_DATE", ()))
@@ -437,15 +449,30 @@ def _native_context(pages, binding, caption):
     treo_members = reported_treo_species(roles.get("CHEMICAL_DEFINITION", ()))
     cutoff = binding.get("cutoff") or {}
     cutoff_bound = reported_cutoff_matches(cutoff, roles.get("CUTOFF", ()))
+    cutoff_evidence = _alternative_cutoff_evidence(document, cutoff, cutoff_witnesses) if cutoff_bound else None
     issues = [
         reason for ready, reason in (
-            (jorc, "JORC_2012_UNBOUND"), (date_ok, "ESTIMATE_DATE_EVIDENCE_UNBOUND"),
+            (jorc, "JORC_2012_UNBOUND"), (date_ok or first_publication, "ESTIMATE_DATE_EVIDENCE_UNBOUND"),
             (publication_ok, "ISSUER_DISCLOSURE_DATE_UNBOUND"), (cutoff_bound, "CUTOFF_EVIDENCE_UNBOUND"),
             (material == "WHOLE_ORE", "WHOLE_ORE_MATERIAL_BASIS_UNBOUND"),
             (treo_members, "TREO_CHEMICAL_DEFINITION_UNBOUND"),
         ) if not ready
     ]
-    return tuple(context), roles, disconnected, bool(jorc), effective if date_ok else None, (cutoff if cutoff_bound else {}), material, treo_members, issues
+    return (tuple(context), roles, disconnected, bool(jorc), effective if date_ok else None,
+            cutoff if cutoff_bound else {}, material, treo_members, issues, first_publication, cutoff_evidence)
+
+
+def _alternative_cutoff_evidence(document, cutoff, candidates):
+    if cutoff.get("analyte") not in NON_TREO_CUTOFF_ANALYTES:
+        return None
+    witnesses = [
+        located_statement_quote(document, page, quote) for page, quote in candidates if reported_cutoff_matches(cutoff, (quote,))
+    ]
+    witnesses = [witness for witness in witnesses if witness is not None]
+    if not witnesses:
+        return None
+    return {"amount": cutoff["value"], "unit": cutoff["unit"], "analyte": cutoff["analyte"], "reported": cutoff["reported"],
+            "source_sha256": document.source_sha256, "witnesses": witnesses}
 
 
 def reported_resource_category(label, earlier, caption):
@@ -510,8 +537,8 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
     document = PDFDocument(source_sha, pages, "native-pdf-layout")
     results = []
     for request, index, caption, mapped, unbound, earlier, kind in reviewed_table_rows(document, binding):
-        context, roles, disconnected, jorc, effective, cutoff, material, members, context_issues = _native_context(
-            pages, binding, caption,
+        context, roles, disconnected, jorc, effective, cutoff, material, members, context_issues, date_evidence, cutoff_evidence = _native_context(
+            document, binding, caption,
         )
         category = reported_resource_category(request["label"], earlier, caption)
         issues = list(context_issues)
@@ -559,7 +586,8 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
             request.get("primary") is True and kind == "MINERAL_RESOURCE" and category == request["category"],
             tuple(cells), context,
             category or "UNKNOWN_CLASSIFICATION", cutoff.get("unit"), cutoff.get("analyte"),
-            binding.get("reported_chemical_label"), members, "JORC 2012" if jorc else None, kind,
+            binding.get("reported_chemical_label"), members, "JORC 2012" if jorc else None, kind, date_evidence,
+            cutoff_evidence,
         ))
     return tuple(results)
 

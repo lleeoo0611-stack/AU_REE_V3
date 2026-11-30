@@ -7,12 +7,17 @@ import unittest
 
 from au_ree_v3.comparability import TOTAL_REO_15
 from au_ree_v3.contracts import ContractViolation, DerivedValue
+from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.derivations import (
     FORMULA_REGISTRY_SHA256, RELEASE_REGISTRY_PIN, assess_census_pair, checked_census_derivations,
     persist_census_treo, verify_derivation_assessment,
 )
 from au_ree_v3.observations import digest
 from au_ree_v3.research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, checked_research_inputs
+from au_ree_v3.resource_policy import (
+    ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND,
+    RELEASE_PIN as R1_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256,
+)
 from au_ree_v3.store import Store
 from test_store import (
     ACCEPTED, ANCHOR, CANDIDATE, CONTENT, DEPOSIT, PROJECT, RAW, RELEASE, SCOPE, SOURCE,
@@ -81,6 +86,42 @@ def _item_payload(item, *, drop=(), **edits):
 
 
 class DerivationPolicyTests(unittest.TestCase):
+    def test_resource_methods_pin_keeps_bound_and_original_cutoff_in_formula_receipt(self):
+        prior = _seed(self.store)
+        selected = {item.raw.variable: item for item in checked_research_inputs(self.store, prior, purpose="CENSUS")}
+        ore, grade = selected["ore_mt"], selected["grade"]
+        day = TEMPORAL_EVIDENCE.public_on
+        temporal = evaluate_temporal(source_sha256=SOURCE.sha256, cutoff=prior.cutoff, publication_date=day,
+                                     reported_publication_date=day,
+                                     historical_date_upper_bound=day, evidence=(TEMPORAL_EVIDENCE,))
+        self.assertEqual(temporal.status, "ELIGIBLE")
+        date_witness = {"source_sha256": SOURCE.sha256, "date": day, "locator": "PDF p. 1, lines 1–2",
+                        "physical_page": 1, "quote": "The first reported Mineral Resource.",
+                        "mode": FIRST_PUBLICATION_UPPER_BOUND, "rule": FIRST_PUBLIC_RESOURCE_RULE}
+        cutoff_witness = {"source_sha256": SOURCE.sha256, "amount": "1", "unit": "%", "analyte": "MREO",
+                          "reported": "1% MREO", "witnesses": [{"locator": "PDF p. 1, lines 9–10"}]}
+        bound = [
+            replace(_item_payload(item, cutoff_analyte="MREO",
+                                  effective_date_upper_bound=day, estimate_date_evidence=date_witness,
+                                  reported_cutoff_evidence=cutoff_witness, research_flags=[ESTIMATE_DATE_UPPER_BOUND]),
+                    temporal_trace=temporal.to_dict(), validation=replace(item.validation, temporal_decision_id=temporal.decision_id))
+            for item in (ore, grade)
+        ]
+        bound = [replace(item, raw=replace(item.raw, effective_date=None, reported_publication_date=day)) for item in bound]
+        source_locked = replace(prior, temporal_decision_ids=(temporal.decision_id,))
+        self.assertNotEqual(assess_census_pair(*bound, source_locked).status, "APPROVED")
+        updated = replace(source_locked, result_fingerprints={
+            **source_locked.result_fingerprints, R1_RELEASE_PIN: RESOURCE_POLICY_V3_SHA256,
+        })
+        result = assess_census_pair(*bound, updated)
+        self.assertEqual((result.status, result.value, result.effective_date), ("APPROVED", "400", None))
+        self.assertEqual(result.cutoff, ("1", "%", "MREO"))
+        self.assertEqual(result.resource_methods["effective_date_upper_bound"], day)
+        self.assertEqual(result.resource_methods["reported_cutoff_evidence"], cutoff_witness)
+        self.assertTrue(verify_derivation_assessment(result.to_dict()))
+        invalid = _item_payload(bound[1], reported_cutoff_evidence={**cutoff_witness, "source_sha256": "1" * 64})
+        self.assertEqual(assess_census_pair(bound[0], invalid, updated).reason, "RESOURCE_METHOD_FLAGS_OR_SCOPE_MISMATCH")
+
     def setUp(self):
         self.store = self.enterContext(Store(":memory:", trusted_temporal_evidence_ids=(TEMPORAL_EVIDENCE.evidence_id,)))
 

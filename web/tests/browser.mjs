@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { r1ComparisonKeys } from "../assets/release.mjs";
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = dirname(site);
@@ -91,21 +92,28 @@ function mockDecision(panel, current) {
     eligible_projects:[], minimum_cohort:2};
   const panels = [panel, emptyPanel];
   if (!current) return {panels};
-  const [ordinary, inferred, exclusionCutoff] = ["AU-TEST-0", "AU-TEST-1", "AU-TEST-2"];
+  const [ordinary, inferred, exclusionCutoff, nonTreo, publicationBound, converted] = Array.from({length:6}, (_, i) => `AU-TEST-${i}`);
+  const r1 = [ordinary, inferred, exclusionCutoff, nonTreo, publicationBound, converted];
   const oneCase = {...panel, status:"INSUFFICIENT_COHORT", eligible_count:1, eligible_projects:[ordinary],
     point_rankings:{}, leave_one_out:{}};
   const variant = (r1, composition = panel) => ({r1_comparable_projects:r1, panels:[composition, emptyPanel]});
   return {
-    panels, policy_version:"fresh-decision-policy-v2",
+    panels, policy_version:"fresh-decision-policy-v3",
     project_criteria:{
-      [inferred]: {R1:{scientific_context:{resource_confidence:"INFERRED_ONLY"}}},
-      [exclusionCutoff]: {R1:{scientific_context:{cutoff_basis:"TREO_EXCL_CEO2"}}},
+      [inferred]: {R1:{scientific_context:{resource_confidence:"INFERRED_ONLY", research_flags:["INFERRED_ONLY"]}}},
+      [exclusionCutoff]: {R1:{scientific_context:{cutoff_basis:"TREO_EXCL_CEO2", research_flags:["CUTOFF_TREO_EXCL_CE"]}}},
+      [nonTreo]: {R1:{scientific_context:{cutoff_basis:"MREO", research_flags:["CUTOFF_BASIS_NON_TREO"]}}},
+      [publicationBound]: {R1:{scientific_context:{research_flags:["ESTIMATE_DATE_UPPER_BOUND_PUBLICATION"]}}},
+      [converted]: {R1:{scientific_context:{research_flags:["SPECIES_CONVERTED_CE2O3_TO_CEO2"]}}},
     },
     r1_policy_comparison:{
-      all_eligible:variant([ordinary, inferred, exclusionCutoff]),
-      exclude_inferred_only:variant([ordinary, exclusionCutoff], oneCase),
-      exclude_treo_excl_ceo2:variant([ordinary, inferred]),
-      exclude_both:variant([ordinary], oneCase),
+      all_eligible:variant(r1),
+      exclude_inferred_only:variant(r1.filter(id => id !== inferred), oneCase),
+      exclude_treo_excl_ceo2:variant(r1.filter(id => id !== exclusionCutoff)),
+      exclude_non_treo_cutoff:variant(r1.filter(id => id !== nonTreo)),
+      exclude_estimate_date_upper_bound:variant(r1.filter(id => id !== publicationBound)),
+      exclude_converted_cerium:variant(r1.filter(id => id !== converted)),
+      exclude_all_flags:variant([ordinary], oneCase),
     },
   };
 }
@@ -306,8 +314,10 @@ async function checkDecisionPanel(page, panel) {
   }
 }
 
-async function checkR1Policies(page, comparison) {
-  const ids = ["all_eligible", "exclude_inferred_only", "exclude_treo_excl_ceo2", "exclude_both"];
+async function checkR1Policies(page, decision) {
+  const comparison = decision.r1_policy_comparison;
+  const ids = r1ComparisonKeys(decision.policy_version);
+  assert.equal(Object.keys(comparison).length, ids.length);
   assert(await page.isVisible("#r1-comparison"));
   assert.deepEqual(await page.locator("#r1-policy option").evaluateAll(rows => rows.map(row => row.value)), ids);
   const results = {};
@@ -421,6 +431,36 @@ async function checkDisplay(page) {
   metrics.extended_fields = json.columns.length;
   metrics.extended_present_cells = present;
   metrics.extended_review_only_records = json.review_only.length;
+}
+
+async function checkPromotedResource(page, find, original, project, contained) {
+  const source = "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad";
+  const evidence = JSON.parse(served.get(art(leadId, "census_evidence.json"))).entries;
+  const result = original(project, contained);
+  const derived = evidence[result.lineage_id];
+  assert.equal(result.state, "PRESENT");
+  assert.equal(result.origin, "FORMAL_DERIVED");
+  assert.equal(Number(result.value), 87.22);
+  assert.equal(derived.source_sha256, source);
+  const estimate = derived.metadata.estimate_date_evidence;
+  assert.equal(derived.effective_date, undefined);
+  assert.equal(estimate.date, "2023-06-14");
+  assert.equal(estimate.source_sha256, source);
+  const inputs = ["礦石蘊藏量_Mt", "TREO品位_pct"].map(heading => evidence[original(project, heading).lineage_id]);
+  assert.deepEqual(inputs.map(item => [item.raw_value, item.raw_unit]), [["98", "Mt"], ["890", "ppm"]]);
+  assert.deepEqual(derived.input_observation_ids, inputs.map(item => item.observation_id));
+  assert(inputs.every(item => item.source_sha256 === source && item.scope_id === derived.scope_id && item.locator));
+  await page.fill("#search", project);
+  await expectText(page, "#table-count", /^1 \/ 93/);
+  const cell = find(contained);
+  assert.match(await cell.textContent(), /87\.22/);
+  assert.equal(await cell.locator(".reported-census-badge").count(), 0);
+  await cell.click();
+  const details = await page.locator("#evidence-detail").textContent();
+  for (const value of [source, derived.formula, derived.locator, estimate.date, estimate.locator, ...derived.input_observation_ids]) {
+    assert(value && details.includes(value));
+  }
+  await page.keyboard.press("Escape");
 }
 
 async function checkReportedCensus(page) {
@@ -561,8 +601,13 @@ async function checkReportedCensus(page) {
     metrics.historical_cohort_origins = "PASS";
   }
   const derive = flags.includes("--derived-resources");
+  const promoted = flags.includes("--formal-resource-promotion");
   const contained = "總TREO蘊藏量_kt", circleValley = "AU-785536db5ff12c25350d";
-  if (derive) {
+  if (promoted) {
+    assert(!doc.review_only.some(row => row.project_id === circleValley && row.data_role === "DERIVED_RESOURCE"));
+    await checkPromotedResource(page, find, original, circleValley, contained);
+    metrics.derived_resource_formal_promotion = "PASS";
+  } else if (derive) {
     const [entry, ...extra] = doc.review_only.filter(row => row.data_role === "DERIVED_RESOURCE");
     assert.equal(extra.length, 0);
     assert.equal(entry.project_id, circleValley);
@@ -595,10 +640,11 @@ async function checkReportedCensus(page) {
   const priorNolans = priorFacts.find(fact => fact.project_id === nolansId
     && fact.field_id === "forecast_annual_rate_as_reported" && fact.raw_token === "4,357");
   assert.equal((await find(ndpr).textContent()).includes("4,357"), Boolean(priorNolans));
-  if (derive) {
+  if (derive || promoted) {
     await page.fill("#search", circleValley);
     const earlier = prior?.review_only.find(row => row.project_id === circleValley
       && row.data_role === "DERIVED_RESOURCE" && row.context.census_column_id === "contained_treo_kt");
+    if (promoted) assert.equal(earlier?.context.display_value, "≈87 kt TREO");
     const earlierCell = find(contained);
     if (earlier) {
       assert((await earlierCell.textContent()).includes(earlier.context.display_value));
@@ -858,7 +904,7 @@ try {
     await checkDecisionPanel(page, currentDecision.panels.find(panel => panel.id === name));
   }
   if (currentDecision.r1_policy_comparison) {
-    metrics.r1_policy_comparison = await checkR1Policies(page, currentDecision.r1_policy_comparison);
+    metrics.r1_policy_comparison = await checkR1Policies(page, currentDecision);
   } else {
     assert(await page.locator("#r1-comparison").isHidden());
   }
@@ -872,10 +918,14 @@ try {
   const before = performance.now();
   await version(page,priorId);
   metrics.browser_history_load_wall_ms=Math.round(performance.now()-before);
-  if (currentDecision.r1_policy_comparison && !previousDecision.r1_policy_comparison) {
+  if (currentDecision.r1_policy_comparison) {
     await page.click('[data-tab="mcda"]');
-    assert(await page.locator("#r1-comparison").isHidden());
-    assert(await page.locator("#r1-coverage").isHidden());
+    if (previousDecision.r1_policy_comparison) {
+      metrics.historical_r1_policy_comparison = await checkR1Policies(page, previousDecision);
+    } else {
+      assert(await page.locator("#r1-comparison").isHidden());
+      assert(await page.locator("#r1-coverage").isHidden());
+    }
     await page.click('[data-tab="census"]');
   }
   await expectText(page,"#metrics",new RegExp(coverageExpected.get(priorId).toLocaleString("en-US")));
