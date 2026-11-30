@@ -1,0 +1,220 @@
+{
+  "base_commit": "6877c57213619bf15831689bba76d9ed12354c4c",
+  "candidate_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Browser interaction and release integrity": "NOT_RUN",
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_fixed_keys": {
+      "achieved": 1058,
+      "reason": "662 個固定鍵及 396 個擴大鍵均有逐格處置，NOT_RUN 為 0。",
+      "status": "PASS"
+    },
+    "decision_list": {
+      "achieved": {
+        "fully_replayed_alternative_keys": 3,
+        "groups": 9,
+        "verified_unlocks": 0
+      },
+      "reason": "九組均有現行核對、原件與三種方案，只有 Kennedy 兩格和 Dubbo 一格完成替代方案的剩餘阻擋核驗。",
+      "status": "BLOCKED"
+    },
+    "formal_outputs": {
+      "achieved": true,
+      "reason": "正式候選以 R83 manifest 與 Census 指紋核對，儲存庫變更只含本輪新增檔案。",
+      "status": "PASS"
+    },
+    "github_ci": {
+      "achieved": null,
+      "reason": "本機產生收據時尚無對應 GitHub 執行結果。",
+      "status": "NOT_RUN"
+    },
+    "originals_and_replay": {
+      "achieved": true,
+      "reason": "134 個現行原件 SHA 以兩套 CAS 辨讀，產出相同逐格 CSV 指紋。",
+      "status": "PASS"
+    },
+    "phase_timing": {
+      "achieved": {
+        "comparison": 2.1055006140013575,
+        "parse": 28.576940418999584,
+        "reporting": 0.08707059399603168
+      },
+      "reason": "CAS B 實測解析、比對及報告寫出時間和進程峰值記憶體。",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1401,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 52,
+    "validated_descriptive": 265,
+    "website_present": 1435
+  },
+  "coverage_provenance": "R83_PRESERVED_REFERENCE",
+  "cutoff": "2026-11-30",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 0.282063,
+    "src_python_loc": 0,
+    "tests_python_loc": 0,
+    "tools_python_loc": 300
+  },
+  "engineering_provenance": "src AST retained from R83, tools delta and receipt bytes counted in this run",
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "inputs": {
+    "V2_archive_commit": "2af6f611e51eb4ac9dda73419d1afeba70d1307e",
+    "V2_scientific_commit": "0dff6beb5aca52e565c37289e3ab295737e76942",
+    "r83_census_cell_status_sha256": "3778f0e179a778f7ed5405276d95b0d66a208e52ecfad2565fa40c2152996157",
+    "r83_diagnosis_sha256": "1f04ddf3355c047e8a88f4b0aed93019fadc75a2db74a075dc26c44a2488e3d2",
+    "r83_release_manifest_sha256": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+    "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+    "v2_baseline_csv_sha256": "639c97630bf48c08392173c04b9642b6b3afe965ba92395f1492a56596d65ee8"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "measurement": {
+    "cas": "B",
+    "conditions": "fresh child process; Linux filesystem page cache uncontrolled",
+    "paired_csv_byte_identical": true,
+    "parse_compare_report_a": {
+      "compare_seconds": 2.6470507070043823,
+      "parse_seconds": 24.78317820999655,
+      "report_seconds": 0.08379999099997804
+    },
+    "peak_rss_kib": 117448,
+    "status": "PASS",
+    "system_seconds": 5.301436,
+    "tool_measured_sha256": "92b3b90e7afd17805753db08a74cd54a804f6b2a4d40d513839c7ab0333ad0b3",
+    "user_seconds": 26.597774,
+    "wall_seconds": 31.11174305700115
+  },
+  "outputs_sha256": {
+    "v2_replay.py": "92b3b90e7afd17805753db08a74cd54a804f6b2a4d40d513839c7ab0333ad0b3",
+    "v2_replay_decision_list_r84_v1.json": "766d88d864e1e196f8266f5f9ee109a15b751cf22f84d05fcbf81775ffd79d78",
+    "v2_replay_r84_v1.csv.gz": "ea002efe179662784e432c3c157d4c2778c646f5135ff6bbd4f29ef31a576534",
+    "v2_replay_r84_v1.md": "d74ae5370bb90981f56e955b4ecf40b0c45a5764262c9a5522c2972a918a9d40"
+  },
+  "phase_timing": {
+    "comparison": 2.1055006140013575,
+    "parse": 28.576940418999584,
+    "reporting": 0.08707059399603168
+  },
+  "phase_timing_unit": "seconds",
+  "r83_gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "replay": {
+    "alternate_keys_full_remaining_checks": 3,
+    "alternative_options_blocked": 18,
+    "baseline_projects_with_resource_edition": 24,
+    "decision_groups": 9,
+    "direct_rule_rejections": 109,
+    "distinct_linked_derivatives": 173,
+    "engineering_queue_keys": 0,
+    "expanded_excluded_already_present": 79,
+    "expanded_projects": 64,
+    "fixed_primary_projects": 27,
+    "formal_cells_added": 0,
+    "independently_verified_raw_sha256_per_cas": 140,
+    "not_run": 0,
+    "populations": {
+      "EXPANDED": {
+        "ACCEPT_UNDER_CURRENT_RULES": 0,
+        "REJECTED_BY_RULE": 41,
+        "SOURCE_MISSING": 0,
+        "V2_DERIVED_FROM_REJECTED_INPUT": 29,
+        "V2_VALUE_NOT_SUPPORTED": 326
+      },
+      "PRIMARY": {
+        "ACCEPT_UNDER_CURRENT_RULES": 0,
+        "REJECTED_BY_RULE": 68,
+        "SOURCE_MISSING": 84,
+        "V2_DERIVED_FROM_REJECTED_INPUT": 348,
+        "V2_VALUE_NOT_SUPPORTED": 162
+      }
+    },
+    "r83_projects_with_resource_edition": 25,
+    "unique_v2_referenced_sha256": 145,
+    "verified_active_raw_sha256": 134,
+    "verified_unlocks": 0
+  },
+  "round": "84B",
+  "round_type": "DIAGNOSTIC_ONLY",
+  "schema": "round-summary-v1",
+  "timezone": "Asia/Taipei",
+  "worklist_1180": {
+    "BLOCKED": 1060,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 110,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 192,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

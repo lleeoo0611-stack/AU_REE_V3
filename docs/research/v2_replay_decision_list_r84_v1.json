@@ -1,0 +1,2549 @@
+{
+  "schema": "v2-replay-decision-list-r84-v1",
+  "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "research_cutoff": "2026-11-30",
+  "decision_groups": 9,
+  "direct_rejected_cells": 109,
+  "distinct_linked_dependent_cells": 173,
+  "verified_unlocked_cells": 0,
+  "completion": "BLOCKED",
+  "input_fingerprints": {
+    "v2_baseline_csv_gz": "639c97630bf48c08392173c04b9642b6b3afe965ba92395f1492a56596d65ee8",
+    "r83_candidate_cell_status": "3778f0e179a778f7ed5405276d95b0d66a208e52ecfad2565fa40c2152996157",
+    "r83_source_manifest": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+    "diagnostic_csv_gz": "ea002efe179662784e432c3c157d4c2778c646f5135ff6bbd4f29ef31a576534",
+    "replay_tool": "92b3b90e7afd17805753db08a74cd54a804f6b2a4d40d513839c7ab0333ad0b3"
+  },
+  "unsupported_value_evidence": {
+    "Provenance markers reproduced. The exact value or its typed semantic binding is unverified.": 363,
+    "Literal reproduced. Exact scientific role and scope are not implied by a token match.": 43,
+    "No confirming original text found in the available native views. Image or scope ambiguity may remain.": 75,
+    "Typed original value reproduced. Other scientific gates are evaluated independently.": 7
+  },
+  "source_findings": [
+    {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "project_name": "Sandy Mitchell",
+      "interpretation": "V2 0.034% TREO matches the separate reported 340 ppm TREO role. MzEq 1,957 ppm is the reporting cutoff. The automatically replayed formal row binding remains unverified.",
+      "witnesses": [
+        {
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+          "physical_page": 6,
+          "quote": "TREO 340 ppm 129,000"
+        },
+        {
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+          "physical_page": 6,
+          "quote": "Table 2: Sandy Mitchell Mineral Resource — total reported grades and contained minerals at a 1,957 ppm MzEq lower cut-off grade."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Original bytes, page evidence and Temporal Gate were checked for every available edition. Formal values require additional scientific proof after a native number or marker match.",
+    "Alternatives are diagnostic only. The verified unlock count covers the tested alternatives. Incomplete continuation checks remain open.",
+    "A dependent cell may have upstream inputs in several decision groups. The distinct linked count removes those duplicates."
+  ],
+  "engineering_queue": [],
+  "decisions": [
+    {
+      "judgment_id": "assume_same_cerium_species",
+      "v2_judgment": "當資源總量與附表鈰標籤不同時，沿用 V2 所採的標籤解讀。",
+      "direct_cells": 3,
+      "dependent_cells": 22,
+      "direct_keys": [
+        "AU-3651cf8448b9227adcf5:contained_treo_kt",
+        "AU-3651cf8448b9227adcf5:ore_mt",
+        "AU-3651cf8448b9227adcf5:treo_grade_pct"
+      ],
+      "dependent_keys": [
+        "AU-3651cf8448b9227adcf5:dy2o3_kt",
+        "AU-3651cf8448b9227adcf5:er2o3_kt",
+        "AU-3651cf8448b9227adcf5:eu2o3_kt",
+        "AU-3651cf8448b9227adcf5:gd2o3_kt",
+        "AU-3651cf8448b9227adcf5:has_four_magnet_oxides",
+        "AU-3651cf8448b9227adcf5:has_treo_resource",
+        "AU-3651cf8448b9227adcf5:ho2o3_kt",
+        "AU-3651cf8448b9227adcf5:hree8_kt",
+        "AU-3651cf8448b9227adcf5:la2o3_kt",
+        "AU-3651cf8448b9227adcf5:lu2o3_kt",
+        "AU-3651cf8448b9227adcf5:magnet_oxide_kt",
+        "AU-3651cf8448b9227adcf5:nd2o3_kt",
+        "AU-3651cf8448b9227adcf5:ndpr_kt",
+        "AU-3651cf8448b9227adcf5:oxide_sum_over_treo",
+        "AU-3651cf8448b9227adcf5:pr6o11_kt",
+        "AU-3651cf8448b9227adcf5:recalculated_magnet_oxide_kt",
+        "AU-3651cf8448b9227adcf5:reported_oxide_count",
+        "AU-3651cf8448b9227adcf5:reported_oxide_sum_kt",
+        "AU-3651cf8448b9227adcf5:sm2o3_kt",
+        "AU-3651cf8448b9227adcf5:tb4o7_kt",
+        "AU-3651cf8448b9227adcf5:tm2o3_kt",
+        "AU-3651cf8448b9227adcf5:y2o3_kt"
+      ],
+      "projects": [
+        {
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "project_name": "Mount Ridley"
+        }
+      ],
+      "current_decisions": [
+        12,
+        22
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "CHEMICAL_BASIS",
+          "reason": "CHEMICAL_BASIS_MISMATCH",
+          "cells": 3
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+          "physical_page": 6,
+          "quote": "Total Inferred 108,954 44,610 64,344 28,533"
+        },
+        {
+          "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+          "physical_page": 6,
+          "quote": "Total Inferred 1.82 122,546,251 889 364 525 233"
+        }
+      ],
+      "scientific_risk": "Ce₂O₃ 與 CeO₂ 質量比不同。標籤不一致時先換算可能造成雙重換算。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 3
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "保留 V2 改讀或依候選物種化學計量換算，附上原件兩個讀法。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-3651cf8448b9227adcf5:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "SELECTION",
+              "downstream_diagnostic": "NO_APPROVED_SELECTION"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "SELECTION",
+              "downstream_diagnostic": "NO_APPROVED_SELECTION"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:contained_treo_kt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "SELECTION",
+              "downstream_diagnostic": "NO_APPROVED_SELECTION"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "要求表頭、原報 TREO 成員定義與同聲明相符後才允許原物種換算。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-3651cf8448b9227adcf5:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "SELECTION",
+              "downstream_diagnostic": "NO_APPROVED_SELECTION"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "SELECTION",
+              "downstream_diagnostic": "NO_APPROVED_SELECTION"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:contained_treo_kt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "SELECTION",
+              "downstream_diagnostic": "NO_APPROVED_SELECTION"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "choose_ambiguous_cutoff",
+      "v2_judgment": "在多個原報門檻或邊界含義互異時沿用 V2 指定的數字列。",
+      "direct_cells": 4,
+      "dependent_cells": 33,
+      "direct_keys": [
+        "AU-9b667066e6eb66753005:ore_mt",
+        "AU-9b667066e6eb66753005:treo_grade_pct",
+        "AU-cc4e217a90b7123dce0a:ore_mt",
+        "AU-cc4e217a90b7123dce0a:treo_grade_pct"
+      ],
+      "dependent_keys": [
+        "AU-9b667066e6eb66753005:contained_treo_kt",
+        "AU-9b667066e6eb66753005:has_treo_resource",
+        "AU-9b667066e6eb66753005:nd2o3_kt",
+        "AU-9b667066e6eb66753005:ndpr_kt",
+        "AU-9b667066e6eb66753005:oxide_sum_over_treo",
+        "AU-9b667066e6eb66753005:pr6o11_kt",
+        "AU-9b667066e6eb66753005:reported_oxide_count",
+        "AU-9b667066e6eb66753005:reported_oxide_sum_kt",
+        "AU-cc4e217a90b7123dce0a:ceo2_kt",
+        "AU-cc4e217a90b7123dce0a:contained_treo_kt",
+        "AU-cc4e217a90b7123dce0a:dy2o3_kt",
+        "AU-cc4e217a90b7123dce0a:er2o3_kt",
+        "AU-cc4e217a90b7123dce0a:eu2o3_kt",
+        "AU-cc4e217a90b7123dce0a:gd2o3_kt",
+        "AU-cc4e217a90b7123dce0a:has_four_magnet_oxides",
+        "AU-cc4e217a90b7123dce0a:has_treo_resource",
+        "AU-cc4e217a90b7123dce0a:ho2o3_kt",
+        "AU-cc4e217a90b7123dce0a:hree8_kt",
+        "AU-cc4e217a90b7123dce0a:la2o3_kt",
+        "AU-cc4e217a90b7123dce0a:lu2o3_kt",
+        "AU-cc4e217a90b7123dce0a:magnet_oxide_kt",
+        "AU-cc4e217a90b7123dce0a:nd2o3_kt",
+        "AU-cc4e217a90b7123dce0a:ndpr_kt",
+        "AU-cc4e217a90b7123dce0a:oxide_sum_over_treo",
+        "AU-cc4e217a90b7123dce0a:pr6o11_kt",
+        "AU-cc4e217a90b7123dce0a:recalculated_magnet_oxide_kt",
+        "AU-cc4e217a90b7123dce0a:reported_oxide_count",
+        "AU-cc4e217a90b7123dce0a:reported_oxide_sum_kt",
+        "AU-cc4e217a90b7123dce0a:sm2o3_kt",
+        "AU-cc4e217a90b7123dce0a:tb4o7_kt",
+        "AU-cc4e217a90b7123dce0a:tm2o3_kt",
+        "AU-cc4e217a90b7123dce0a:y2o3_kt",
+        "AU-cc4e217a90b7123dce0a:yb2o3_kt"
+      ],
+      "projects": [
+        {
+          "project_id": "AU-9b667066e6eb66753005",
+          "project_name": "Cummins Range"
+        },
+        {
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "project_name": "Kennedy"
+        }
+      ],
+      "current_decisions": [
+        9,
+        14,
+        25
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "RESOURCE_CUTOFF",
+          "reason": "CUTOFF_CONFLICT",
+          "cells": 4
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+          "physical_page": 65,
+          "quote": "The Mineral Resource estimate for the Kennedy Project remains unchanged from that first reported in the Company’s ASX Announcement dated 4 July 2024."
+        },
+        {
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "physical_page": 8,
+          "quote": "selection of TREO-CeO2 cut-off grades of 325 and 475 ppm for resource reporting reflects the",
+          "outside_active_manifest": true
+        },
+        {
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+          "physical_page": 2,
+          "quote": "Total 524.3 4.6 3,120 190 520 150 580 70 50"
+        }
+      ],
+      "scientific_risk": "選擇不同原報門檻或含等號邊界會改變噸數、品位與含量。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 4
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "允許取發行人主表首列或歷史轉錄選定的門檻，附另一列與範圍。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [
+            {
+              "cell": "AU-cc4e217a90b7123dce0a:treo_grade_pct",
+              "checks": {
+                "original_first_publication_witness": "PASS",
+                "exact_current_original_edition": "BLOCKED",
+                "date_reaffirmation": "BLOCKED",
+                "inferred_category": "PASS",
+                "native_325_ppm_cutoff_basis": "PASS"
+              },
+              "remaining_gate": "EFFECTIVE_DATE",
+              "remaining_reason": "SOURCE_RESTATES_ESTIMATE",
+              "result": "First-publication bound 2024-07-04 replayed on the exact maiden edition. This edition is outside the R83 input manifest; the annual-report reaffirmation has no eligible original statement. Choosing the V2 325 ppm row therefore unlocks zero among the tested direct cells."
+            },
+            {
+              "cell": "AU-cc4e217a90b7123dce0a:ore_mt",
+              "checks": {
+                "original_first_publication_witness": "PASS",
+                "exact_current_original_edition": "BLOCKED",
+                "date_reaffirmation": "BLOCKED",
+                "inferred_category": "PASS",
+                "native_325_ppm_cutoff_basis": "PASS"
+              },
+              "remaining_gate": "EFFECTIVE_DATE",
+              "remaining_reason": "SOURCE_RESTATES_ESTIMATE",
+              "result": "First-publication bound 2024-07-04 replayed on the exact maiden edition. This edition is outside the R83 input manifest; the annual-report reaffirmation has no eligible original statement. Choosing the V2 325 ppm row therefore unlocks zero among the tested direct cells."
+            }
+          ],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-9b667066e6eb66753005:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "EFFECTIVE_DATE",
+              "downstream_diagnostic": "ESTIMATE_DATE_UNBOUND"
+            },
+            {
+              "cell": "AU-9b667066e6eb66753005:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "EFFECTIVE_DATE",
+              "downstream_diagnostic": "ESTIMATE_DATE_UNBOUND"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "限唯一明示主報、數字及比較運算符一致的 cutoff；雙列並列時保留兩個候選。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-9b667066e6eb66753005:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "EFFECTIVE_DATE",
+              "downstream_diagnostic": "ESTIMATE_DATE_UNBOUND"
+            },
+            {
+              "cell": "AU-9b667066e6eb66753005:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "EFFECTIVE_DATE",
+              "downstream_diagnostic": "ESTIMATE_DATE_UNBOUND"
+            },
+            {
+              "cell": "AU-cc4e217a90b7123dce0a:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "RESOURCE_CUTOFF",
+              "downstream_diagnostic": "CUTOFF_CONFLICT"
+            },
+            {
+              "cell": "AU-cc4e217a90b7123dce0a:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "RESOURCE_CUTOFF",
+              "downstream_diagnostic": "CUTOFF_CONFLICT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "different_product_output",
+      "v2_judgment": "將研究中報告的近似產品年率或用產品比率換算的數字填入 TREO 或 NdPr 欄。",
+      "direct_cells": 8,
+      "dependent_cells": 0,
+      "direct_keys": [
+        "AU-2cfeb25aefee0c4f95fb:forecast_treo_t_per_year",
+        "AU-2fc429d0556dfa0b95c4:forecast_ndpr_t_per_year",
+        "AU-2fc429d0556dfa0b95c4:forecast_treo_t_per_year",
+        "AU-49b538453133bd968e8d:forecast_ndpr_t_per_year",
+        "AU-49b538453133bd968e8d:forecast_treo_t_per_year",
+        "AU-908fd6f4461622e89548:forecast_treo_t_per_year",
+        "AU-9bd8e5ed8408cd84d876:forecast_ndpr_t_per_year",
+        "AU-9bd8e5ed8408cd84d876:forecast_treo_t_per_year"
+      ],
+      "dependent_keys": [],
+      "projects": [
+        {
+          "project_id": "AU-2cfeb25aefee0c4f95fb",
+          "project_name": "Dubbo"
+        },
+        {
+          "project_id": "AU-2fc429d0556dfa0b95c4",
+          "project_name": "Donald"
+        },
+        {
+          "project_id": "AU-49b538453133bd968e8d",
+          "project_name": "Koppamurra"
+        },
+        {
+          "project_id": "AU-908fd6f4461622e89548",
+          "project_name": "Yangibana"
+        },
+        {
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "project_name": null
+        }
+      ],
+      "current_decisions": [
+        21
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "VALIDATION",
+          "reason": "FORECAST_PRODUCT_MISMATCH",
+          "cells": 8
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+          "physical_page": 17,
+          "quote": "Average annual production target Years 3-15 LOM"
+        },
+        {
+          "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+          "physical_page": 3,
+          "quote": "Relative Annual Forecast TREO As a % of TREO"
+        },
+        {
+          "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+          "physical_page": 3,
+          "quote": "Average Annual Production (TREO) t 1,860"
+        }
+      ],
+      "scientific_risk": "不同產品、穩態區間及原料分母會使報告年率失去可比性。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 8
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "允許採用 V2 年率或具有可重播化學比率的同一工程情境換算。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:forecast_ndpr_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:forecast_ndpr_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-9bd8e5ed8408cd84d876:forecast_ndpr_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-9bd8e5ed8408cd84d876:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "僅保留原報產品與年率展示，已驗證同產品、同情境的數字才可比較。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:forecast_ndpr_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:forecast_ndpr_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-9bd8e5ed8408cd84d876:forecast_ndpr_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-9bd8e5ed8408cd84d876:forecast_treo_t_per_year",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "historic_issuer_attribution",
+      "v2_judgment": "依來源標題、公司快照或歷史描述推定研究截日的公司／專案法定關係。",
+      "direct_cells": 3,
+      "dependent_cells": 0,
+      "direct_keys": [
+        "AU-410159af7b79ea498ec2:unlisted_company",
+        "AU-5ea2535a2de9a1a3327e:unlisted_company",
+        "AU-7157ac0201b7d1e93ff7:unlisted_company"
+      ],
+      "dependent_keys": [],
+      "projects": [
+        {
+          "project_id": "AU-410159af7b79ea498ec2",
+          "project_name": "Cannie"
+        },
+        {
+          "project_id": "AU-5ea2535a2de9a1a3327e",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-7157ac0201b7d1e93ff7",
+          "project_name": null
+        }
+      ],
+      "current_decisions": [
+        10,
+        17,
+        29
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "PROJECT_SCOPE",
+          "reason": "PROJECT_SCOPE_UNBOUND",
+          "cells": 3
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+          "physical_page": 3,
+          "quote": "VHM Limited shares are listed on the"
+        },
+        {
+          "source_sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+          "physical_page": 1,
+          "quote": "Condingup near Esperance, Viper near Jerramungup, and Graceland near Lake Grace."
+        }
+      ],
+      "scientific_risk": "專案主持人、披露者、上市母公司與目前礦權法人可以不同。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 3
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "允許 V2 發行人或政府歷史快照作為可溯源描述。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-410159af7b79ea498ec2:unlisted_company",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-5ea2535a2de9a1a3327e:unlisted_company",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7157ac0201b7d1e93ff7:unlisted_company",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "同一版來源保留歷史出處，只在正式公司／專案鏈驗證後發布當前角色。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-410159af7b79ea498ec2:unlisted_company",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-5ea2535a2de9a1a3327e:unlisted_company",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7157ac0201b7d1e93ff7:unlisted_company",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "historical_geology_mapping",
+      "v2_judgment": "以原報地質描述或 V2 同義詞映射填入礦床分類。",
+      "direct_cells": 37,
+      "dependent_cells": 0,
+      "direct_keys": [
+        "AU-0098e17a63e7c05c213f:deposit_type",
+        "AU-14f7cb8ca1fcd58f536c:deposit_type",
+        "AU-14f7cb8ca1fcd58f536c:deposit_type_code",
+        "AU-2ab3e8eb7b5784e64f9b:deposit_type",
+        "AU-2af694147ae21c393820:deposit_type",
+        "AU-2cfeb25aefee0c4f95fb:deposit_type",
+        "AU-2cfeb25aefee0c4f95fb:deposit_type_code",
+        "AU-3651cf8448b9227adcf5:deposit_type",
+        "AU-3651cf8448b9227adcf5:deposit_type_code",
+        "AU-3eaa906d8230334ef698:deposit_type",
+        "AU-3eaa906d8230334ef698:deposit_type_code",
+        "AU-41ee0148c804293cfc39:deposit_type",
+        "AU-41ee0148c804293cfc39:deposit_type_code",
+        "AU-430f216ca620b69af5f9:deposit_type",
+        "AU-5ea2535a2de9a1a3327e:deposit_type",
+        "AU-68da41afe874c3bd66d4:deposit_type",
+        "AU-70cc41e3a7106f983f73:deposit_type",
+        "AU-70fc8a7de18ad8209c32:deposit_type",
+        "AU-97137ef07af49e3607b2:deposit_type",
+        "AU-9d967ecaac6e02fc76a5:deposit_type",
+        "AU-ad64122c217f0dbfabc8:deposit_type",
+        "AU-ad64122c217f0dbfabc8:deposit_type_code",
+        "AU-af44c2bd1173b453953f:deposit_type",
+        "AU-af44c2bd1173b453953f:deposit_type_code",
+        "AU-b2dadf9c8046c3c68a02:deposit_type",
+        "AU-b2dadf9c8046c3c68a02:deposit_type_code",
+        "AU-b3ae34ac85d16018bd4b:deposit_type",
+        "AU-b3ae34ac85d16018bd4b:deposit_type_code",
+        "AU-b50a5b57669586191c33:deposit_type",
+        "AU-d1394abdef4c8d971c78:deposit_type",
+        "AU-d1394abdef4c8d971c78:deposit_type_code",
+        "AU-d1e3e2803f3c4287f6db:deposit_type",
+        "AU-ee34781b030807146e64:deposit_type",
+        "AU-ee34781b030807146e64:deposit_type_code",
+        "AU-f46f6d53e7196650495d:deposit_type",
+        "AU-ff758cad5beb276d327d:deposit_type",
+        "AU-ff758cad5beb276d327d:deposit_type_code"
+      ],
+      "dependent_keys": [],
+      "projects": [
+        {
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-14f7cb8ca1fcd58f536c",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-2ab3e8eb7b5784e64f9b",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-2af694147ae21c393820",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-2cfeb25aefee0c4f95fb",
+          "project_name": "Dubbo"
+        },
+        {
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "project_name": "Mount Ridley"
+        },
+        {
+          "project_id": "AU-3eaa906d8230334ef698",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-41ee0148c804293cfc39",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-430f216ca620b69af5f9",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-5ea2535a2de9a1a3327e",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-68da41afe874c3bd66d4",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-70cc41e3a7106f983f73",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-70fc8a7de18ad8209c32",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-97137ef07af49e3607b2",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-9d967ecaac6e02fc76a5",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "project_name": "Barkly"
+        },
+        {
+          "project_id": "AU-af44c2bd1173b453953f",
+          "project_name": "Aileron"
+        },
+        {
+          "project_id": "AU-b2dadf9c8046c3c68a02",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-b3ae34ac85d16018bd4b",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-b50a5b57669586191c33",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-d1394abdef4c8d971c78",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-d1e3e2803f3c4287f6db",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-ee34781b030807146e64",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-f46f6d53e7196650495d",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-ff758cad5beb276d327d",
+          "project_name": "Wimmera"
+        }
+      ],
+      "current_decisions": [
+        6,
+        19
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "VALIDATION",
+          "reason": "DEPOSIT_CLASSIFICATION_UNSUPPORTED",
+          "cells": 37
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "physical_page": 7,
+          "quote": "Rare earth element mineralisation at the Wudinna Project is associated with Tertiary palaeochannel systems"
+        },
+        {
+          "source_sha256": "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1",
+          "physical_page": 1,
+          "quote": "14th June 2022"
+        },
+        {
+          "source_sha256": "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+          "physical_page": 13,
+          "quote": "project is the unconformity-type exemplified by the Browns Range"
+        }
+      ],
+      "scientific_risk": "原報風化殼或岩性敘述不一定能證明成礦型態。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 37
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "允許 V2 明列的地質詞彙映射，並保存原文、詞彙表版本及具名礦床。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-0098e17a63e7c05c213f:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-14f7cb8ca1fcd58f536c:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-14f7cb8ca1fcd58f536c:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2ab3e8eb7b5784e64f9b:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2af694147ae21c393820:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3eaa906d8230334ef698:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3eaa906d8230334ef698:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-41ee0148c804293cfc39:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-41ee0148c804293cfc39:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-430f216ca620b69af5f9:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-5ea2535a2de9a1a3327e:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-68da41afe874c3bd66d4:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-70cc41e3a7106f983f73:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-70fc8a7de18ad8209c32:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-97137ef07af49e3607b2:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-9d967ecaac6e02fc76a5:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ad64122c217f0dbfabc8:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ad64122c217f0dbfabc8:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b2dadf9c8046c3c68a02:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b2dadf9c8046c3c68a02:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b3ae34ac85d16018bd4b:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b3ae34ac85d16018bd4b:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b50a5b57669586191c33:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1394abdef4c8d971c78:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1394abdef4c8d971c78:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1e3e2803f3c4287f6db:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ee34781b030807146e64:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ee34781b030807146e64:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-f46f6d53e7196650495d:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ff758cad5beb276d327d:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ff758cad5beb276d327d:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "限合資格人士有日期的地質解釋，且原句唯一對應同一專案與礦床。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-0098e17a63e7c05c213f:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-14f7cb8ca1fcd58f536c:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-14f7cb8ca1fcd58f536c:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2ab3e8eb7b5784e64f9b:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2af694147ae21c393820:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3651cf8448b9227adcf5:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3eaa906d8230334ef698:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-3eaa906d8230334ef698:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-41ee0148c804293cfc39:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-41ee0148c804293cfc39:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-430f216ca620b69af5f9:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-5ea2535a2de9a1a3327e:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-68da41afe874c3bd66d4:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-70cc41e3a7106f983f73:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-70fc8a7de18ad8209c32:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-97137ef07af49e3607b2:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-9d967ecaac6e02fc76a5:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ad64122c217f0dbfabc8:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ad64122c217f0dbfabc8:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b2dadf9c8046c3c68a02:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b2dadf9c8046c3c68a02:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b3ae34ac85d16018bd4b:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b3ae34ac85d16018bd4b:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-b50a5b57669586191c33:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1394abdef4c8d971c78:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1394abdef4c8d971c78:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1e3e2803f3c4287f6db:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ee34781b030807146e64:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ee34781b030807146e64:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-f46f6d53e7196650495d:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ff758cad5beb276d327d:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-ff758cad5beb276d327d:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "historical_stage_label",
+      "v2_judgment": "由政府快照、歷史命名或原件提及的工作推定專案開發階段。",
+      "direct_cells": 27,
+      "dependent_cells": 0,
+      "direct_keys": [
+        "AU-0098e17a63e7c05c213f:development_stage",
+        "AU-0098e17a63e7c05c213f:development_stage_category",
+        "AU-0098e17a63e7c05c213f:development_stage_code",
+        "AU-2262a37ca19531f08da3:development_stage",
+        "AU-2262a37ca19531f08da3:development_stage_category",
+        "AU-2262a37ca19531f08da3:development_stage_code",
+        "AU-2a3a86a4d971e9f9838d:development_stage",
+        "AU-2a3a86a4d971e9f9838d:development_stage_category",
+        "AU-2a3a86a4d971e9f9838d:development_stage_code",
+        "AU-410159af7b79ea498ec2:development_stage",
+        "AU-410159af7b79ea498ec2:development_stage_category",
+        "AU-410159af7b79ea498ec2:development_stage_code",
+        "AU-7c198d219aa1db3e291f:development_stage",
+        "AU-7c198d219aa1db3e291f:development_stage_category",
+        "AU-7c198d219aa1db3e291f:development_stage_code",
+        "AU-908fd6f4461622e89548:development_stage",
+        "AU-908fd6f4461622e89548:development_stage_category",
+        "AU-908fd6f4461622e89548:development_stage_code",
+        "AU-d0ce731e1d8198ffaf58:development_stage",
+        "AU-d0ce731e1d8198ffaf58:development_stage_category",
+        "AU-d0ce731e1d8198ffaf58:development_stage_code",
+        "AU-d2cd77f89298d6dae330:development_stage",
+        "AU-d2cd77f89298d6dae330:development_stage_category",
+        "AU-d2cd77f89298d6dae330:development_stage_code",
+        "AU-efff91a06cf344122d88:development_stage",
+        "AU-efff91a06cf344122d88:development_stage_category",
+        "AU-efff91a06cf344122d88:development_stage_code"
+      ],
+      "dependent_keys": [],
+      "projects": [
+        {
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-2262a37ca19531f08da3",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "project_name": "Brockman"
+        },
+        {
+          "project_id": "AU-410159af7b79ea498ec2",
+          "project_name": "Cannie"
+        },
+        {
+          "project_id": "AU-7c198d219aa1db3e291f",
+          "project_name": "Lyons 12 & 13"
+        },
+        {
+          "project_id": "AU-908fd6f4461622e89548",
+          "project_name": "Yangibana"
+        },
+        {
+          "project_id": "AU-d0ce731e1d8198ffaf58",
+          "project_name": "Mt Stirling — Yttria resource scope"
+        },
+        {
+          "project_id": "AU-d2cd77f89298d6dae330",
+          "project_name": "Mons"
+        },
+        {
+          "project_id": "AU-efff91a06cf344122d88",
+          "project_name": null
+        }
+      ],
+      "current_decisions": [
+        5,
+        11,
+        20
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "PROJECT_SCOPE",
+          "reason": "PROJECT_SCOPE_UNBOUND",
+          "cells": 21
+        },
+        {
+          "gate": "RESOURCE_STATEMENT",
+          "reason": "EVIDENCE_UNBOUND",
+          "cells": 6
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "physical_page": 1,
+          "quote": "150 Mt MRE with significant growth potential to underpin Wudinna Rare Earth Scoping Study"
+        },
+        {
+          "source_sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+          "physical_page": 2,
+          "quote": "Splinter Rock Exploration OD6 Metals 681.00 0.13 911 29/05/2024"
+        },
+        {
+          "source_sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+          "physical_page": 2,
+          "quote": "Brockman Scoping Hastings Technology Metals 41.60 0.20 83 30/09/2021"
+        }
+      ],
+      "scientific_risk": "提及可行性研究與發布結果不同。探勘或意向聲明也無法證明生產。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 27
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "沿用 V2 歷史階段映射並標示報告日及原始文字。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-0098e17a63e7c05c213f:development_stage",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-0098e17a63e7c05c213f:development_stage_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-0098e17a63e7c05c213f:development_stage_category",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2262a37ca19531f08da3:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2262a37ca19531f08da3:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2262a37ca19531f08da3:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-410159af7b79ea498ec2:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-410159af7b79ea498ec2:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-410159af7b79ea498ec2:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7c198d219aa1db3e291f:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7c198d219aa1db3e291f:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7c198d219aa1db3e291f:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:development_stage",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:development_stage_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:development_stage_category",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-efff91a06cf344122d88:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-efff91a06cf344122d88:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-efff91a06cf344122d88:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "僅顯示已核驗的歷史階段文字。正式用途仍須具名專案與有日期事件。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-0098e17a63e7c05c213f:development_stage",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-0098e17a63e7c05c213f:development_stage_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-0098e17a63e7c05c213f:development_stage_category",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2262a37ca19531f08da3:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2262a37ca19531f08da3:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2262a37ca19531f08da3:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-410159af7b79ea498ec2:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-410159af7b79ea498ec2:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-410159af7b79ea498ec2:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7c198d219aa1db3e291f:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7c198d219aa1db3e291f:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-7c198d219aa1db3e291f:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:development_stage",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:development_stage_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:development_stage_category",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-efff91a06cf344122d88:development_stage",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-efff91a06cf344122d88:development_stage_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-efff91a06cf344122d88:development_stage_category",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "inherit_related_scope",
+      "v2_judgment": "將同一文件或鄰近項目描述沿用到專案指定的更廣或更窄範圍。",
+      "direct_cells": 11,
+      "dependent_cells": 3,
+      "direct_keys": [
+        "AU-2a3a86a4d971e9f9838d:deposit_type",
+        "AU-2a3a86a4d971e9f9838d:deposit_type_code",
+        "AU-2fc429d0556dfa0b95c4:development_stage",
+        "AU-2fc429d0556dfa0b95c4:development_stage_category",
+        "AU-2fc429d0556dfa0b95c4:development_stage_code",
+        "AU-908fd6f4461622e89548:deposit_type",
+        "AU-908fd6f4461622e89548:deposit_type_code",
+        "AU-c5e94422a89a23f82408:deposit_type",
+        "AU-d0ce731e1d8198ffaf58:deposit_type",
+        "AU-d2cd77f89298d6dae330:ore_mt",
+        "AU-d2cd77f89298d6dae330:treo_grade_pct"
+      ],
+      "dependent_keys": [
+        "AU-d2cd77f89298d6dae330:contained_treo_kt",
+        "AU-d2cd77f89298d6dae330:has_treo_resource",
+        "AU-d2cd77f89298d6dae330:ndpr_kt"
+      ],
+      "projects": [
+        {
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "project_name": "Brockman"
+        },
+        {
+          "project_id": "AU-2fc429d0556dfa0b95c4",
+          "project_name": "Donald"
+        },
+        {
+          "project_id": "AU-908fd6f4461622e89548",
+          "project_name": "Yangibana"
+        },
+        {
+          "project_id": "AU-c5e94422a89a23f82408",
+          "project_name": null
+        },
+        {
+          "project_id": "AU-d0ce731e1d8198ffaf58",
+          "project_name": "Mt Stirling — Yttria resource scope"
+        },
+        {
+          "project_id": "AU-d2cd77f89298d6dae330",
+          "project_name": "Mons"
+        }
+      ],
+      "current_decisions": [
+        9,
+        10,
+        19,
+        23
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "PROJECT_SCOPE",
+          "reason": "FORMAL_SCOPE_MISMATCH",
+          "cells": 2
+        },
+        {
+          "gate": "PROJECT_SCOPE",
+          "reason": "PROJECT_SCOPE_UNBOUND",
+          "cells": 3
+        },
+        {
+          "gate": "VALIDATION",
+          "reason": "FORMAL_SCOPE_MISMATCH",
+          "cells": 6
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+          "physical_page": 2,
+          "quote": "Brockman Scoping Hastings Technology Metals 41.60 0.20 83 30/09/2021"
+        },
+        {
+          "source_sha256": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+          "physical_page": 1,
+          "quote": "Bankable Feasibility Study – Donald Project Phase 1"
+        },
+        {
+          "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+          "physical_page": 29,
+          "quote": "The Yangibana deposit is part of the Gifford Creek Ferrocarbonatite Complex (GFC), dated at 1300-"
+        }
+      ],
+      "scientific_risk": "跨資源或法律主體轉移可能重複計量並誤認上市或項目營運狀態。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 11
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "允許 V2 原明示母項目或子礦床的關聯擴展至相鄰欄格。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:deposit_type",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:deposit_type_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:development_stage",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:development_stage_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:development_stage_category",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-c5e94422a89a23f82408:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:deposit_type",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "RESOURCE_CUTOFF",
+              "downstream_diagnostic": "UNSUPPORTED_CUTOFF_BASIS"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "RESOURCE_CUTOFF",
+              "downstream_diagnostic": "UNSUPPORTED_CUTOFF_BASIS"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "僅允許原件列出同一法定礦權、礦床及分拆關係的精確範圍。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:deposit_type",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:deposit_type_code",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:development_stage",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:development_stage_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-2fc429d0556dfa0b95c4:development_stage_category",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:deposit_type_code",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-c5e94422a89a23f82408:deposit_type",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d0ce731e1d8198ffaf58:deposit_type",
+              "native_and_temporal_rechecked": false,
+              "downstream_gate": "VALIDATION",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "RESOURCE_CUTOFF",
+              "downstream_diagnostic": "UNSUPPORTED_CUTOFF_BASIS"
+            },
+            {
+              "cell": "AU-d2cd77f89298d6dae330:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "RESOURCE_CUTOFF",
+              "downstream_diagnostic": "UNSUPPORTED_CUTOFF_BASIS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "restatement_date_as_estimate",
+      "v2_judgment": "以重刊或研究摘要的公開日期代替原資源估算日期。",
+      "direct_cells": 12,
+      "dependent_cells": 65,
+      "direct_keys": [
+        "AU-2a3a86a4d971e9f9838d:ore_mt",
+        "AU-2a3a86a4d971e9f9838d:treo_grade_pct",
+        "AU-2cfeb25aefee0c4f95fb:ore_mt",
+        "AU-49b538453133bd968e8d:ore_mt",
+        "AU-49b538453133bd968e8d:treo_grade_pct",
+        "AU-908fd6f4461622e89548:contained_treo_kt",
+        "AU-908fd6f4461622e89548:ore_mt",
+        "AU-908fd6f4461622e89548:treo_grade_pct",
+        "AU-a8258e4989c7bd95b7af:ore_mt",
+        "AU-af44c2bd1173b453953f:contained_treo_kt",
+        "AU-af44c2bd1173b453953f:ore_mt",
+        "AU-af44c2bd1173b453953f:treo_grade_pct"
+      ],
+      "dependent_keys": [
+        "AU-2a3a86a4d971e9f9838d:contained_treo_kt",
+        "AU-2a3a86a4d971e9f9838d:has_treo_resource",
+        "AU-2a3a86a4d971e9f9838d:oxide_sum_over_treo",
+        "AU-2a3a86a4d971e9f9838d:reported_oxide_count",
+        "AU-2a3a86a4d971e9f9838d:reported_oxide_sum_kt",
+        "AU-2a3a86a4d971e9f9838d:y2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:ceo2_kt",
+        "AU-2cfeb25aefee0c4f95fb:contained_treo_kt",
+        "AU-2cfeb25aefee0c4f95fb:dy2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:er2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:eu2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:gd2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:has_four_magnet_oxides",
+        "AU-2cfeb25aefee0c4f95fb:has_treo_resource",
+        "AU-2cfeb25aefee0c4f95fb:ho2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:hree8_kt",
+        "AU-2cfeb25aefee0c4f95fb:la2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:lu2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:magnet_oxide_kt",
+        "AU-2cfeb25aefee0c4f95fb:nd2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:ndpr_kt",
+        "AU-2cfeb25aefee0c4f95fb:oxide_sum_over_treo",
+        "AU-2cfeb25aefee0c4f95fb:pr6o11_kt",
+        "AU-2cfeb25aefee0c4f95fb:recalculated_magnet_oxide_kt",
+        "AU-2cfeb25aefee0c4f95fb:reported_oxide_count",
+        "AU-2cfeb25aefee0c4f95fb:reported_oxide_sum_kt",
+        "AU-2cfeb25aefee0c4f95fb:sm2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:tb4o7_kt",
+        "AU-2cfeb25aefee0c4f95fb:tm2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:y2o3_kt",
+        "AU-2cfeb25aefee0c4f95fb:yb2o3_kt",
+        "AU-49b538453133bd968e8d:ceo2_kt",
+        "AU-49b538453133bd968e8d:contained_treo_kt",
+        "AU-49b538453133bd968e8d:dy2o3_kt",
+        "AU-49b538453133bd968e8d:er2o3_kt",
+        "AU-49b538453133bd968e8d:eu2o3_kt",
+        "AU-49b538453133bd968e8d:gd2o3_kt",
+        "AU-49b538453133bd968e8d:has_four_magnet_oxides",
+        "AU-49b538453133bd968e8d:has_treo_resource",
+        "AU-49b538453133bd968e8d:ho2o3_kt",
+        "AU-49b538453133bd968e8d:hree8_kt",
+        "AU-49b538453133bd968e8d:la2o3_kt",
+        "AU-49b538453133bd968e8d:lu2o3_kt",
+        "AU-49b538453133bd968e8d:magnet_oxide_kt",
+        "AU-49b538453133bd968e8d:nd2o3_kt",
+        "AU-49b538453133bd968e8d:ndpr_kt",
+        "AU-49b538453133bd968e8d:oxide_sum_over_treo",
+        "AU-49b538453133bd968e8d:pr6o11_kt",
+        "AU-49b538453133bd968e8d:recalculated_magnet_oxide_kt",
+        "AU-49b538453133bd968e8d:reported_oxide_count",
+        "AU-49b538453133bd968e8d:reported_oxide_sum_kt",
+        "AU-49b538453133bd968e8d:sm2o3_kt",
+        "AU-49b538453133bd968e8d:tb4o7_kt",
+        "AU-49b538453133bd968e8d:tm2o3_kt",
+        "AU-49b538453133bd968e8d:y2o3_kt",
+        "AU-49b538453133bd968e8d:yb2o3_kt",
+        "AU-908fd6f4461622e89548:has_treo_resource",
+        "AU-908fd6f4461622e89548:ndpr_kt",
+        "AU-a8258e4989c7bd95b7af:ceo2_kt",
+        "AU-a8258e4989c7bd95b7af:contained_treo_kt",
+        "AU-a8258e4989c7bd95b7af:has_treo_resource",
+        "AU-a8258e4989c7bd95b7af:oxide_sum_over_treo",
+        "AU-a8258e4989c7bd95b7af:reported_oxide_count",
+        "AU-a8258e4989c7bd95b7af:reported_oxide_sum_kt",
+        "AU-af44c2bd1173b453953f:has_treo_resource"
+      ],
+      "projects": [
+        {
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "project_name": "Brockman"
+        },
+        {
+          "project_id": "AU-2cfeb25aefee0c4f95fb",
+          "project_name": "Dubbo"
+        },
+        {
+          "project_id": "AU-49b538453133bd968e8d",
+          "project_name": "Koppamurra"
+        },
+        {
+          "project_id": "AU-908fd6f4461622e89548",
+          "project_name": "Yangibana"
+        },
+        {
+          "project_id": "AU-a8258e4989c7bd95b7af",
+          "project_name": "Mt Clere Tower"
+        },
+        {
+          "project_id": "AU-af44c2bd1173b453953f",
+          "project_name": "Aileron"
+        }
+      ],
+      "current_decisions": [
+        8,
+        24,
+        30
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "EFFECTIVE_DATE",
+          "reason": "SOURCE_RESTATES_ESTIMATE",
+          "cells": 12
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+          "physical_page": 26,
+          "quote": "Total 75.18 1.89 0.04 0.44 0.03 1,400 7,400 1,660"
+        },
+        {
+          "source_sha256": "2ffb042eac40c2cc0c56f5948dd2d06788b88f4a16fe15eb73d01acdc970972a",
+          "physical_page": 8,
+          "quote": "TOTAL 75.18 1.89 0.04 0.44 0.03 0.14 0.74"
+        },
+        {
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+          "physical_page": 14,
+          "quote": "TOTAL 41.6 0.20 0.17 0.35 0.02 0.11 0.86"
+        }
+      ],
+      "scientific_risk": "重刊可保留舊數字、替換部分範圍或改變公告口徑。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 12
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "允許發行人明示重述的日期作為同範圍估算的日期上界。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:ore_mt",
+              "checks": {
+                "restatement_native_table": "PASS",
+                "same_native_2018_repeat": "PASS",
+                "resource_cutoff": "FAIL",
+                "jorc_category": "FAIL"
+              },
+              "remaining_gate": "RESOURCE_CUTOFF",
+              "remaining_reason": "CUTOFF_UNBOUND",
+              "result": "Trial with the date condition bypassed failed the current approved cutoff and category checks. 2025 native report corroborates 75.18 Mt and 0.74% TREO plus a separate 0.14% Y2O3. 0.88% V2 joined grade is not the original TREO column."
+            }
+          ],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:contained_treo_kt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-a8258e4989c7bd95b7af:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:contained_treo_kt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "僅在原件能以同一數字、門檻及範圍回溯至首次公告時，採正式公告日期上界。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-2a3a86a4d971e9f9838d:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-2cfeb25aefee0c4f95fb:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "RESOURCE_CUTOFF",
+              "downstream_diagnostic": "CUTOFF_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-49b538453133bd968e8d:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-908fd6f4461622e89548:contained_treo_kt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-a8258e4989c7bd95b7af:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-af44c2bd1173b453953f:contained_treo_kt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "CHEMICAL_BASIS",
+              "downstream_diagnostic": "CHEMICAL_BASIS_UNBOUND"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "judgment_id": "unsupported_native_threshold",
+      "v2_judgment": "採用原報重礦物價值口徑或把經濟 cutoff 近似對應成 TREO 品位。",
+      "direct_cells": 4,
+      "dependent_cells": 50,
+      "direct_keys": [
+        "AU-176852ef1348ac10d154:ore_mt",
+        "AU-176852ef1348ac10d154:treo_grade_pct",
+        "AU-d1aeb21e18e60fe8e32e:ore_mt",
+        "AU-d1aeb21e18e60fe8e32e:treo_grade_pct"
+      ],
+      "dependent_keys": [
+        "AU-176852ef1348ac10d154:ceo2_kt",
+        "AU-176852ef1348ac10d154:contained_treo_kt",
+        "AU-176852ef1348ac10d154:dy2o3_kt",
+        "AU-176852ef1348ac10d154:er2o3_kt",
+        "AU-176852ef1348ac10d154:eu2o3_kt",
+        "AU-176852ef1348ac10d154:gd2o3_kt",
+        "AU-176852ef1348ac10d154:has_four_magnet_oxides",
+        "AU-176852ef1348ac10d154:has_treo_resource",
+        "AU-176852ef1348ac10d154:ho2o3_kt",
+        "AU-176852ef1348ac10d154:hree8_kt",
+        "AU-176852ef1348ac10d154:la2o3_kt",
+        "AU-176852ef1348ac10d154:lu2o3_kt",
+        "AU-176852ef1348ac10d154:magnet_oxide_kt",
+        "AU-176852ef1348ac10d154:nd2o3_kt",
+        "AU-176852ef1348ac10d154:ndpr_kt",
+        "AU-176852ef1348ac10d154:oxide_sum_over_treo",
+        "AU-176852ef1348ac10d154:pr6o11_kt",
+        "AU-176852ef1348ac10d154:recalculated_magnet_oxide_kt",
+        "AU-176852ef1348ac10d154:reported_oxide_count",
+        "AU-176852ef1348ac10d154:reported_oxide_sum_kt",
+        "AU-176852ef1348ac10d154:sm2o3_kt",
+        "AU-176852ef1348ac10d154:tb4o7_kt",
+        "AU-176852ef1348ac10d154:tm2o3_kt",
+        "AU-176852ef1348ac10d154:y2o3_kt",
+        "AU-176852ef1348ac10d154:yb2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:ceo2_kt",
+        "AU-d1aeb21e18e60fe8e32e:contained_treo_kt",
+        "AU-d1aeb21e18e60fe8e32e:dy2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:er2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:eu2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:gd2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:has_four_magnet_oxides",
+        "AU-d1aeb21e18e60fe8e32e:has_treo_resource",
+        "AU-d1aeb21e18e60fe8e32e:ho2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:hree8_kt",
+        "AU-d1aeb21e18e60fe8e32e:la2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:lu2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:magnet_oxide_kt",
+        "AU-d1aeb21e18e60fe8e32e:nd2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:ndpr_kt",
+        "AU-d1aeb21e18e60fe8e32e:oxide_sum_over_treo",
+        "AU-d1aeb21e18e60fe8e32e:pr6o11_kt",
+        "AU-d1aeb21e18e60fe8e32e:recalculated_magnet_oxide_kt",
+        "AU-d1aeb21e18e60fe8e32e:reported_oxide_count",
+        "AU-d1aeb21e18e60fe8e32e:reported_oxide_sum_kt",
+        "AU-d1aeb21e18e60fe8e32e:sm2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:tb4o7_kt",
+        "AU-d1aeb21e18e60fe8e32e:tm2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:y2o3_kt",
+        "AU-d1aeb21e18e60fe8e32e:yb2o3_kt"
+      ],
+      "projects": [
+        {
+          "project_id": "AU-176852ef1348ac10d154",
+          "project_name": "Nowie"
+        },
+        {
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "project_name": "Deep Leads"
+        }
+      ],
+      "current_decisions": [
+        9,
+        23,
+        25
+      ],
+      "observed_rule_gates": [
+        {
+          "gate": "RESOURCE_CUTOFF",
+          "reason": "UNSUPPORTED_CUTOFF_BASIS",
+          "cells": 4
+        }
+      ],
+      "original_examples": [
+        {
+          "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+          "physical_page": 17,
+          "quote": "Nowie Inferred 0.28% 0.61% 0.07% 0.26% 0.05% 0.003% 0.04% 0.01% 0.05% 0.01% 0.04% 0.01% 0.04% 0.007% 0.33% 1.80%"
+        },
+        {
+          "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+          "physical_page": 6,
+          "quote": "Table 1: Resource Estimates"
+        }
+      ],
+      "scientific_risk": "經濟截止價值、THM 與 TVHM 衡量不同量別，近似會改变資源範圍。",
+      "options": [
+        {
+          "option": "維持",
+          "conditions": "照 R83 截日及現行用途規則核對。",
+          "status": "PASS",
+          "verified_unlocked_cells": 0,
+          "executed_receipt_cells": 4
+        },
+        {
+          "option": "沿用 V2 判斷",
+          "conditions": "允許 V2 原報 TVHM 或明示與 TREO 約當的經濟門檻，按原表 Scope 保存。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-176852ef1348ac10d154:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-176852ef1348ac10d154:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1aeb21e18e60fe8e32e:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-d1aeb21e18e60fe8e32e:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            }
+          ]
+        },
+        {
+          "option": "折衷",
+          "conditions": "只考慮明確命名的 TVHM 原報門檻，保留 TVHM 與全礦換算的原始分母。",
+          "status": "BLOCKED",
+          "verified_unlocked_cells": 0,
+          "projected_unlocked_cells": null,
+          "metrics_scope": "Verified unlocks count only evaluated complete alternate paths.",
+          "complete_remaining_gate_cases": [],
+          "remaining_gate_cases_not_fully_replayed": [
+            {
+              "cell": "AU-176852ef1348ac10d154:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-176852ef1348ac10d154:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "EVIDENCE_UNBOUND"
+            },
+            {
+              "cell": "AU-d1aeb21e18e60fe8e32e:treo_grade_pct",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            },
+            {
+              "cell": "AU-d1aeb21e18e60fe8e32e:ore_mt",
+              "native_and_temporal_rechecked": true,
+              "downstream_gate": "MATERIAL_BASIS",
+              "downstream_diagnostic": "MATERIAL_BASIS_UNBOUND"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
