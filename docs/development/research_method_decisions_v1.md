@@ -85,3 +85,5 @@
 | 26 | 同列計算含量 | 同一列有噸數與 TREO 品位時，照決定 7 的核准公式算含量（噸數 × 品位），標 `DERIVED_CONTAINED`。不同列、不同 Scope 的數字不得相乘。 |
 
 `TREO%` 與 `HM%` 均以比例相乘，使用百分點資料時除以 100。里程碑公告日保存為完成日期上界。原估算有效日、公開日期、抵達系統的取得日期維持各自語義。礦權持有人與上市發行人各有證據及日期，D1 依既有規則。
+
+決定 19–26 在 [研究設定 v10](../../config/research_profiles/au_ree_census_evidence_fill_v10.json)、[資源綁定 v11](../../config/research_profiles/resource_bindings_v11.json)及 [MCDA 政策 v4](../../src/au_ree_v3/fresh_decision_policy_v4.json)的候選內執行。[逐條驗證與增益](../research/census_holder_purpose_r80_20261130.md) · [固定版本及雙 CAS 收據](../research/census_holder_purpose_release_receipt_v1.json)

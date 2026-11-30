@@ -1,0 +1,1325 @@
+{
+  "baseline_main": "2cbed5e8e29fc3cc4caafc99e57c9d7a689e0c3c",
+  "baseline_release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+  "build_input_artifacts": {
+    "bindings": "5d531abd4b9b38977ecc3f86dcd93bb6082dc3bf5fa2afeae129dd18c8573cb7",
+    "profile": "a4c9a8888ec91e0b36a225b5ee2421e6d68f5d9b36ab3a6e2c599166cbe62fb8",
+    "sources": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f"
+  },
+  "census_delta": {
+    "change_counts": {
+      "PROVENANCE_RECEIPT_CHANGED": 277,
+      "UNCHANGED": 4445,
+      "VALIDATED_ATTRIBUTE_ADDED": 21
+    },
+    "complete_csv_sha256": "a2d36dd8bde68d56364d59023c9f0bb3f15475f65cca8ffe92017f154c326283",
+    "rows": 4743
+  },
+  "code_commit": "7ed1229fb40bc43de9da44a12527ffb4dd3e3f8a",
+  "confirmed_formal_retention": {
+    "baseline_formal": 46,
+    "baseline_sha256": "13729d0267291972e071279d6c2aecd870a2185821b5db8ed61bbc0ed7bdd901",
+    "candidate_formal": 46,
+    "candidate_sha256": "13a052597b65203a8bb13597827d74ef93e76b46e70a343418c811baa99bef03",
+    "compared_cells": 4743,
+    "new_formal": [],
+    "previous_formal_changes": [],
+    "schema": "census-formal-retention-v1",
+    "status": "PASS"
+  },
+  "files": {
+    "census_holder_purpose_delta_v1.csv.gz": {
+      "bytes": 272381,
+      "sha256": "09dadeed0304526f2f852da7ac1a8cd376e4797146fad1557aa5aa75615e161f"
+    },
+    "census_holder_purpose_release_manifest_v1.json": {
+      "bytes": 198368,
+      "sha256": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8"
+    },
+    "census_holder_purpose_replay_v1.tar.gz": {
+      "bytes": 86853,
+      "sha256": "594853d7e5120780b4e449b086d6ddc4c7b01974dbb9207bb138c692026db47c"
+    },
+    "census_purpose_gap_dispositions_v1.csv.gz": {
+      "bytes": 13921,
+      "sha256": "782f1b045c1174d7a29181c7a05be0a2c2395a89f425d3b9b9a480bf332b96c7"
+    },
+    "census_purpose_gap_evidence_v1.json.gz": {
+      "bytes": 205590,
+      "sha256": "11a7338301cf2114f0924cda96c558e7a7ca47b422b9baf6ecfb9a95805a332c"
+    },
+    "census_purpose_gap_receipt_v1.json": {
+      "bytes": 5097,
+      "sha256": "a0ae3ceb52d8bef27827bed2ee184bc49bf5e7b9969beb5922c5edf6bd5c9544"
+    },
+    "census_resource_purpose_rules_v1.json": {
+      "bytes": 53254,
+      "sha256": "e9d358f0244923c428351333a3169e5bc1f790443304ac205fe1e4d31df1cc65"
+    },
+    "census_resource_quantity_bases_r80_v1.json": {
+      "bytes": 14777,
+      "sha256": "01b2b6909fe2985cd1a00b1598debd7b2cb77fee5ba7a1be527e1f67f27ff5d2"
+    },
+    "census_typed_purpose_native_receipt_v1.json": {
+      "bytes": 63092,
+      "sha256": "58dc529e5c35b8c47c45cbc4e7eb34b2f34471c50cbcd796d7eba4e436fc6afb"
+    },
+    "issuer_gap_classification_v2.csv": {
+      "bytes": 121846,
+      "sha256": "ee46676097e2045aa1b5fa064163fffadfc421bf29974b4ac99ac770e028ec12"
+    },
+    "project_holder_source_inspection_v1.json": {
+      "bytes": 25756,
+      "sha256": "dd3bb980c832cec4c487eeebcd450c3f9238b62693f682d48071954eb6037f98"
+    },
+    "project_holders_receipt_v1.json": {
+      "bytes": 9394,
+      "sha256": "93bf511a5f7496cbce7c148862975ae06c61b63acc749541d0e08344ba5466bc"
+    },
+    "project_holders_v1.csv": {
+      "bytes": 632366,
+      "sha256": "e6e9c82411cb121444b42eeb4895ccbfd690c179aacc24e81d3728548336b44b"
+    }
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "holder": {
+    "bindings_sha256": "82292c763dfb779a2b629bba7a5a2e4e7fbbf778469544b95b6fe54bacf9b952",
+    "census_receipt_sha256": "09e75ebd03b6eb82267bf69df44ed50b6e06e37d537896ac17c3494d10fce2a2",
+    "cutoff": "2026-11-28",
+    "decision16_status_counts": {
+      "RETAINED_RESOURCE": 10,
+      "UNKNOWN": 83
+    },
+    "decision17_operator_count": 1,
+    "gaps": {
+      "class_counts": {
+        "A": 0,
+        "B": 0,
+        "C": 67,
+        "D": 0,
+        "E": 0,
+        "F": 0,
+        "UNCLASSIFIED": 0
+      },
+      "holder_bindings_sha256": "82292c763dfb779a2b629bba7a5a2e4e7fbbf778469544b95b6fe54bacf9b952",
+      "output_sha256": "ee46676097e2045aa1b5fa064163fffadfc421bf29974b4ac99ac770e028ec12",
+      "prior_csv_sha256": "d49bb87090fcf4bcd58de31e6b5143ec8bc3366d79e6aef593671180a16c9999",
+      "projects": 67,
+      "retained_prior_primary_gap_counts": {
+        "ISSUER_LINK_OR_SOURCE_SCOPE_UNPROVEN": 1,
+        "NAMED_ORIGINAL_ISSUER_OR_PUBLICATION_UNPROVEN": 8,
+        "NO_RETRIEVABLE_ORIGINAL_LOCATOR": 1,
+        "NO_SCOPED_WITNESS_IN_REVIEWED_ORIGINALS": 53,
+        "SOURCE_SCOPE_NOT_ATTESTED": 3,
+        "SOURCE_SERVICE_UNAVAILABLE": 1
+      },
+      "schema": "issuer-gap-classification-v2"
+    },
+    "government_title_holder_rows": 39,
+    "holder_csv_sha256": "e6e9c82411cb121444b42eeb4895ccbfd690c179aacc24e81d3728548336b44b",
+    "holder_outcome_counts": {
+      "BLOCKED": 1,
+      "VERIFIED": 16
+    },
+    "holder_sources": [
+      "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115",
+      "2e37946540201bf4a1a05d29736191f384af6616403b56c4c6fe2e1d7d6cf296",
+      "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+      "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+      "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+      "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa",
+      "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee"
+    ],
+    "listing_status_counts": {
+      "LISTED": 20,
+      "UNKNOWN": 73
+    },
+    "listing_unknown_reasons": {
+      "AU-0098e17a63e7c05c213f": "LSE_QUOTE_CORROBORATES_ISSUER_CUTOFF_LISTING_RECORD_NOT_ATTESTED",
+      "AU-1103c5aa8bb63077ac61": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-14f7cb8ca1fcd58f536c": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-176852ef1348ac10d154": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-1c907e00c797bf8b3ce1": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-203b4d90e5c23a323610": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-2262a37ca19531f08da3": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-2a3a86a4d971e9f9838d": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-2ab3e8eb7b5784e64f9b": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-2af694147ae21c393820": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-2cfeb25aefee0c4f95fb": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-2fc429d0556dfa0b95c4": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-329908ab8d4c1d1d3e03": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF",
+      "AU-3651cf8448b9227adcf5": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-3a0020b6daf659f62138": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-3eaa906d8230334ef698": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-41ee0148c804293cfc39": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-4286ab9c245effb445ff": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-430f216ca620b69af5f9": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF",
+      "AU-447261eed0e81eae88bf": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-47d12ebe6b66df8e5936": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-557f0c9ad81bf84bbb6d": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-574465211976ec57b1ef": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF",
+      "AU-5ea2535a2de9a1a3327e": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-630885ed0d74d8641d6c": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-645024d708baf5b52bc2": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-68da41afe874c3bd66d4": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-6a5615e0ed95d955c2dd": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-6f0ecda27d291720036d": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-70cc41e3a7106f983f73": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-70fc8a7de18ad8209c32": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF",
+      "AU-7157ac0201b7d1e93ff7": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-73549b8a9b1c6faf55eb": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-7537d9555628040fab40": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF",
+      "AU-75fe0f1a81005bd19586": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-785536db5ff12c25350d": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-794821a2df9b7a244f96": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-7c198d219aa1db3e291f": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-81b21bdd06796fa2217d": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-8c5887498873bf838e09": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-8f3fe174a998d20ee4cf": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-908fd6f4461622e89548": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-97137ef07af49e3607b2": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF",
+      "AU-9b667066e6eb66753005": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-9d967ecaac6e02fc76a5": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-a8258e4989c7bd95b7af": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-a9b72e86940271be45a3": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-af44c2bd1173b453953f": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-b2dadf9c8046c3c68a02": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-b31d00e2272ffa6ccbd3": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-b3ae34ac85d16018bd4b": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-b50a5b57669586191c33": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-c5e94422a89a23f82408": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-cc4e217a90b7123dce0a": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-cefbde90dc34312547d3": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-d0827cf51def7e0014fc": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-d0ce731e1d8198ffaf58": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-d1394abdef4c8d971c78": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-d1aeb21e18e60fe8e32e": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-d1e3e2803f3c4287f6db": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF",
+      "AU-d28382dfa82f1664065e": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-d2cd77f89298d6dae330": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-d99cf357d160df73387c": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-d9fb1b1e3e2ec9fa0851": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-dac3c8e40326b8244cdb": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-e50ba6a268ea89226495": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-e6d859a831ed5954b440": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-ee34781b030807146e64": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-ee5ca893d12883df35f1": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-efff91a06cf344122d88": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-f81823bd8ba271840345": "POST_CUTOFF_EXCHANGE_DIRECTORY_MATCH_PRIOR_SCOPED_STATUS_NEEDS_PROOF",
+      "AU-fb4e914f86102baa414a": "HISTORIC_TICKER_UNMATCHED_IN_POST_CUTOFF_DIRECTORY_NO_EXACT_DELISTING_OR_CHANGE_NOTICE",
+      "AU-fe65cb1bd28eacb7a67f": "NO_REGISTERED_ASX_TICKER_OR_EXACT_EXCHANGE_STATUS_AT_CUTOFF"
+    },
+    "projects": 93,
+    "schema": "project-holders-v1",
+    "source_kind_record_counts": {
+      "ISSUER_TENEMENT_SCHEDULE": 16,
+      "WA_CURRENT_MINING_TENEMENTS": 7,
+      "WA_DMIRS_003_TENGRAPH_LIVE_TITLE": 32
+    },
+    "timezone": "Asia/Taipei",
+    "verified_holding_projects": 7,
+    "verified_registered_holding_projects": 18
+  },
+  "methods": {
+    "candidate_build_sha256": "90a0197ff43c5c050b3e47c5043349d27a70efac671cb617f282e077b97bd2dc",
+    "decisions": {
+      "19": {
+        "fixed_family_keys": 145,
+        "fixed_lead_keys": [
+          [
+            "AU-0098e17a63e7c05c213f",
+            "deposit_type_code"
+          ],
+          [
+            "AU-12cc237ae66c7a6508ca",
+            "deposit_type"
+          ],
+          [
+            "AU-12cc237ae66c7a6508ca",
+            "deposit_type_code"
+          ],
+          [
+            "AU-1345edd8165c10930e94",
+            "deposit_type"
+          ],
+          [
+            "AU-1345edd8165c10930e94",
+            "deposit_type_code"
+          ],
+          [
+            "AU-14f7cb8ca1fcd58f536c",
+            "deposit_type"
+          ],
+          [
+            "AU-14f7cb8ca1fcd58f536c",
+            "deposit_type_code"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "deposit_type"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "deposit_type_code"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "deposit_type"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "deposit_type_code"
+          ],
+          [
+            "AU-47d12ebe6b66df8e5936",
+            "deposit_type"
+          ],
+          [
+            "AU-47d12ebe6b66df8e5936",
+            "deposit_type_code"
+          ],
+          [
+            "AU-49b538453133bd968e8d",
+            "deposit_type"
+          ],
+          [
+            "AU-49b538453133bd968e8d",
+            "deposit_type_code"
+          ],
+          [
+            "AU-557f0c9ad81bf84bbb6d",
+            "deposit_type"
+          ],
+          [
+            "AU-557f0c9ad81bf84bbb6d",
+            "deposit_type_code"
+          ],
+          [
+            "AU-630885ed0d74d8641d6c",
+            "deposit_type"
+          ],
+          [
+            "AU-630885ed0d74d8641d6c",
+            "deposit_type_code"
+          ],
+          [
+            "AU-6f0ecda27d291720036d",
+            "deposit_type"
+          ],
+          [
+            "AU-785536db5ff12c25350d",
+            "deposit_type"
+          ],
+          [
+            "AU-785536db5ff12c25350d",
+            "deposit_type_code"
+          ],
+          [
+            "AU-8f3fe174a998d20ee4cf",
+            "deposit_type"
+          ],
+          [
+            "AU-8f3fe174a998d20ee4cf",
+            "deposit_type_code"
+          ],
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "deposit_type"
+          ],
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "deposit_type_code"
+          ],
+          [
+            "AU-a8258e4989c7bd95b7af",
+            "deposit_type"
+          ],
+          [
+            "AU-a8258e4989c7bd95b7af",
+            "deposit_type_code"
+          ],
+          [
+            "AU-af44c2bd1173b453953f",
+            "deposit_type"
+          ],
+          [
+            "AU-af44c2bd1173b453953f",
+            "deposit_type_code"
+          ],
+          [
+            "AU-b31d00e2272ffa6ccbd3",
+            "deposit_type"
+          ],
+          [
+            "AU-b31d00e2272ffa6ccbd3",
+            "deposit_type_code"
+          ],
+          [
+            "AU-d0ce731e1d8198ffaf58",
+            "deposit_type"
+          ],
+          [
+            "AU-ee5ca893d12883df35f1",
+            "deposit_type"
+          ],
+          [
+            "AU-ee5ca893d12883df35f1",
+            "deposit_type_code"
+          ],
+          [
+            "AU-ff758cad5beb276d327d",
+            "deposit_type"
+          ],
+          [
+            "AU-ff758cad5beb276d327d",
+            "deposit_type_code"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE": 30,
+          "REVIEW_QUOTE_NOT_UNIQUE_ON_PAGE": 7
+        },
+        "fixed_reason_leads": 37,
+        "governed_footprints": [
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "deposit_type",
+            "locator": "PDF page 17, lines 14–15, column 87 onward, folded characters 0–82",
+            "project_id": "AU-12cc237ae66c7a6508ca",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "value": "碳酸岩寄主型稀土礦床（原報地質解釋）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "deposit_type_code",
+            "locator": "PDF page 17, lines 14–15, column 87 onward, folded characters 0–82",
+            "project_id": "AU-12cc237ae66c7a6508ca",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "value": "CARBONATITE_HOSTED_REO",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "deposit_type",
+            "locator": "PDF page 1, native whitespace-folded characters 155-334",
+            "project_id": "AU-47d12ebe6b66df8e5936",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+            "value": "黏土賦存型（離子吸附未確認）（原報地質解釋）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "deposit_type_code",
+            "locator": "PDF page 1, native whitespace-folded characters 155-334",
+            "project_id": "AU-47d12ebe6b66df8e5936",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+            "value": "iac",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "deposit_type",
+            "locator": "PDF page 36, native whitespace-folded characters 1554-1731",
+            "project_id": "AU-49b538453133bd968e8d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "value": "黏土賦存型（離子吸附未確認）（原報地質解釋）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "deposit_type_code",
+            "locator": "PDF page 36, native whitespace-folded characters 1554-1731",
+            "project_id": "AU-49b538453133bd968e8d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "value": "iac",
+            "within_frozen_work_keys": true
+          }
+        ],
+        "measured_governed_footprints": 6
+      },
+      "20": {
+        "fixed_family_keys": 178,
+        "fixed_lead_keys": [
+          [
+            "AU-4286ab9c245effb445ff",
+            "development_stage"
+          ],
+          [
+            "AU-4286ab9c245effb445ff",
+            "development_stage_category"
+          ],
+          [
+            "AU-4286ab9c245effb445ff",
+            "development_stage_code"
+          ],
+          [
+            "AU-7135b2eb1d3f193da9a6",
+            "development_stage"
+          ],
+          [
+            "AU-7135b2eb1d3f193da9a6",
+            "development_stage_category"
+          ],
+          [
+            "AU-7135b2eb1d3f193da9a6",
+            "development_stage_code"
+          ],
+          [
+            "AU-73549b8a9b1c6faf55eb",
+            "development_stage"
+          ],
+          [
+            "AU-73549b8a9b1c6faf55eb",
+            "development_stage_category"
+          ],
+          [
+            "AU-73549b8a9b1c6faf55eb",
+            "development_stage_code"
+          ],
+          [
+            "AU-785536db5ff12c25350d",
+            "development_stage"
+          ],
+          [
+            "AU-785536db5ff12c25350d",
+            "development_stage_category"
+          ],
+          [
+            "AU-785536db5ff12c25350d",
+            "development_stage_code"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "development_stage"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "development_stage_category"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "development_stage_code"
+          ],
+          [
+            "AU-af44c2bd1173b453953f",
+            "development_stage"
+          ],
+          [
+            "AU-af44c2bd1173b453953f",
+            "development_stage_category"
+          ],
+          [
+            "AU-af44c2bd1173b453953f",
+            "development_stage_code"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "development_stage"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "development_stage_category"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "development_stage_code"
+          ],
+          [
+            "AU-ff758cad5beb276d327d",
+            "development_stage"
+          ],
+          [
+            "AU-ff758cad5beb276d327d",
+            "development_stage_category"
+          ],
+          [
+            "AU-ff758cad5beb276d327d",
+            "development_stage_code"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "DATE_NOT_BOUND_TO_STUDY_EVENT": 6,
+          "HISTORICAL_OBSERVATION_DATE_MISSING": 18
+        },
+        "fixed_reason_leads": 24,
+        "governed_footprints": [
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage",
+            "locator": "PDF page 1, native whitespace-folded characters 1020-1202",
+            "project_id": "AU-12cc237ae66c7a6508ca",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "value": "已公布礦產資源估算（不晚於 22 January 2025 · Redlings Rare-Earth Element Project）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_category",
+            "locator": "PDF page 1, native whitespace-folded characters 1020-1202",
+            "project_id": "AU-12cc237ae66c7a6508ca",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "value": "已公布礦產資源估算",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_code",
+            "locator": "PDF page 1, native whitespace-folded characters 1020-1202",
+            "project_id": "AU-12cc237ae66c7a6508ca",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "value": "MRE",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage",
+            "locator": "PDF page 1, native whitespace-folded characters 1277-1542",
+            "project_id": "AU-4286ab9c245effb445ff",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+            "value": "已公布礦產資源估算（不晚於 1st June 2023 · Burracoppin Project）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_category",
+            "locator": "PDF page 1, native whitespace-folded characters 1277-1542",
+            "project_id": "AU-4286ab9c245effb445ff",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+            "value": "已公布礦產資源估算",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_code",
+            "locator": "PDF page 1, native whitespace-folded characters 1277-1542",
+            "project_id": "AU-4286ab9c245effb445ff",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+            "value": "MRE",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage",
+            "locator": "PDF page 1, native whitespace-folded characters 1579-1781",
+            "project_id": "AU-49b538453133bd968e8d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "value": "已完成預可行性研究（不晚於 25 June 2026 · Koppamurra Rare Earths Project）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_category",
+            "locator": "PDF page 1, native whitespace-folded characters 1579-1781",
+            "project_id": "AU-49b538453133bd968e8d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "value": "已完成預可行性研究",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_code",
+            "locator": "PDF page 1, native whitespace-folded characters 1579-1781",
+            "project_id": "AU-49b538453133bd968e8d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "value": "PFS",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage",
+            "locator": "PDF page 1, native whitespace-folded characters 2061-2232",
+            "project_id": "AU-785536db5ff12c25350d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "value": "已公布礦產資源估算（不晚於 14 June 2023 · Circle Valley Project）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_category",
+            "locator": "PDF page 1, native whitespace-folded characters 2061-2232",
+            "project_id": "AU-785536db5ff12c25350d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "value": "已公布礦產資源估算",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_code",
+            "locator": "PDF page 1, native whitespace-folded characters 2061-2232",
+            "project_id": "AU-785536db5ff12c25350d",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "value": "MRE",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage",
+            "locator": "PDF page 1, native whitespace-folded characters 1125-1294",
+            "project_id": "AU-ee5ca893d12883df35f1",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+            "value": "已公布礦產資源估算（不晚於 16 April 2024 · Yttria Rare Earth Element (REE) Deposit）",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_category",
+            "locator": "PDF page 1, native whitespace-folded characters 1125-1294",
+            "project_id": "AU-ee5ca893d12883df35f1",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+            "value": "已公布礦產資源估算",
+            "within_frozen_work_keys": true
+          },
+          {
+            "before_state": "UNKNOWN",
+            "column_id": "development_stage_code",
+            "locator": "PDF page 1, native whitespace-folded characters 1125-1294",
+            "project_id": "AU-ee5ca893d12883df35f1",
+            "same_value_scope_and_source_as_baseline": false,
+            "source_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+            "value": "MRE",
+            "within_frozen_work_keys": true
+          }
+        ],
+        "measured_governed_footprints": 15
+      },
+      "21": {
+        "fixed_family_keys": 40,
+        "fixed_lead_keys": [
+          [
+            "AU-1345edd8165c10930e94",
+            "forecast_treo_t_per_year"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "forecast_treo_t_per_year"
+          ],
+          [
+            "AU-2fc429d0556dfa0b95c4",
+            "forecast_treo_t_per_year"
+          ],
+          [
+            "AU-49b538453133bd968e8d",
+            "forecast_treo_t_per_year"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "forecast_treo_t_per_year"
+          ],
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "forecast_treo_t_per_year"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "APPROVED_FORECAST_PRODUCT_BASIS_DOES_NOT_MATCH_REQUESTED_CENSUS_COLUMN": 6
+        },
+        "fixed_reason_leads": 6,
+        "governed_footprints": [],
+        "measured_governed_footprints": 0
+      },
+      "22": {
+        "fixed_family_keys": 92,
+        "fixed_lead_keys": [
+          [
+            "AU-2a3a86a4d971e9f9838d",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-2a3a86a4d971e9f9838d",
+            "has_treo_resource"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "has_treo_resource"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "ore_mt"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "treo_grade_pct"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "BROCKMAN_PRINTED_TREO_WITH_SEPARATE_YTTRIUM_AND_NO_CONTAINED_COLUMN": 2,
+          "DUBBO_REPUBLISHED_TREO_EXCLUDES_YTTRIUM_AND_NO_CONTAINED_COLUMN": 4
+        },
+        "fixed_reason_leads": 6,
+        "governed_footprints": [],
+        "measured_governed_footprints": 0
+      },
+      "23": {
+        "fixed_family_keys": 92,
+        "fixed_lead_keys": [
+          [
+            "AU-2fc429d0556dfa0b95c4",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-2fc429d0556dfa0b95c4",
+            "has_treo_resource"
+          ],
+          [
+            "AU-2fc429d0556dfa0b95c4",
+            "ore_mt"
+          ],
+          [
+            "AU-2fc429d0556dfa0b95c4",
+            "treo_grade_pct"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "has_treo_resource"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "ore_mt"
+          ],
+          [
+            "AU-410159af7b79ea498ec2",
+            "treo_grade_pct"
+          ],
+          [
+            "AU-ff758cad5beb276d327d",
+            "ore_mt"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "CANNIE_NATIVE_RECALCULATION_AND_HEAVY_MINERAL_CUTOFF_NOT_REGISTERED_SCIENCE": 4,
+          "DONALD_TREO_PERCENT_OF_HEAVY_MINERAL_NOT_ORE": 4,
+          "WIM100_IS_HEAVY_MINERAL_RESOURCE_WITHOUT_WHOLE_ORE_TREO_GRADE": 1
+        },
+        "fixed_reason_leads": 9,
+        "governed_footprints": [],
+        "measured_governed_footprints": 0
+      },
+      "24": {
+        "fixed_family_keys": 92,
+        "fixed_lead_keys": [
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "has_treo_resource"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "ore_mt"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "treo_grade_pct"
+          ],
+          [
+            "AU-908fd6f4461622e89548",
+            "has_treo_resource"
+          ],
+          [
+            "AU-a8258e4989c7bd95b7af",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-a8258e4989c7bd95b7af",
+            "has_treo_resource"
+          ],
+          [
+            "AU-bb565f5348679a46d4a0",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-bb565f5348679a46d4a0",
+            "has_treo_resource"
+          ],
+          [
+            "AU-bb565f5348679a46d4a0",
+            "ore_mt"
+          ],
+          [
+            "AU-bb565f5348679a46d4a0",
+            "treo_grade_pct"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "has_treo_resource"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "ore_mt"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "treo_grade_pct"
+          ],
+          [
+            "AU-d28382dfa82f1664065e",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-d28382dfa82f1664065e",
+            "has_treo_resource"
+          ],
+          [
+            "AU-d28382dfa82f1664065e",
+            "ore_mt"
+          ],
+          [
+            "AU-d28382dfa82f1664065e",
+            "treo_grade_pct"
+          ],
+          [
+            "AU-dac3c8e40326b8244cdb",
+            "has_treo_resource"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "DUBBO_REPUBLISHED_TREO_EXCLUDES_YTTRIUM_AND_NO_CONTAINED_COLUMN": 4,
+          "JUPITER_FORECAST_SOURCE_REPRINT_AND_APPROVED_CENSUS_PAIR_WITHOUT_DIRECT_CONTAINED": 1,
+          "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE": 4,
+          "MT_CLERE_TABLE_IS_REAFFIRMATION_WITH_UNPROVEN_MATERIAL_AND_NO_CONTAINED": 2,
+          "NARRABURRA_MULTIPLE_REPORTING_SCOPES_AND_REAFFIRMED_ESTIMATE": 4,
+          "SALAZAR_COMBINED_NEW_AND_REAFFIRMED_ESTIMATE_SCOPE": 4,
+          "YANGIBANA_NAMED_MRE_REAFFIRMED_NO_EXACT_CHEMICAL_BASIS": 1
+        },
+        "fixed_reason_leads": 20,
+        "governed_footprints": [],
+        "measured_governed_footprints": 0
+      },
+      "25": {
+        "fixed_family_keys": 92,
+        "fixed_lead_keys": [
+          [
+            "AU-8f3fe174a998d20ee4cf",
+            "has_treo_resource"
+          ],
+          [
+            "AU-9b667066e6eb66753005",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-9b667066e6eb66753005",
+            "has_treo_resource"
+          ],
+          [
+            "AU-9b667066e6eb66753005",
+            "treo_grade_pct"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "has_treo_resource"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "ore_mt"
+          ],
+          [
+            "AU-cc4e217a90b7123dce0a",
+            "treo_grade_pct"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "CUMMINS_COMPETING_CUTOFF_SCOPE_AND_REPORTED_CHEMICAL_LABEL": 3,
+          "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE": 4,
+          "YIN_MULTIPLE_CUTOFFS_WITH_TYPED_AMOUNT_CONFLICT": 1
+        },
+        "fixed_reason_leads": 8,
+        "governed_footprints": [
+          {
+            "before_state": "PRESENT",
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 4, line 11, columns 143-147; Table 2 | Comparison of February 2025 and updated Jupiter Mineral Resource Estimates at 1,000 ppm TREO cut-off grade; Total; TREO (ppm)",
+            "project_id": "AU-dac3c8e40326b8244cdb",
+            "same_value_scope_and_source_as_baseline": true,
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "value": "2890",
+            "within_frozen_work_keys": false
+          },
+          {
+            "before_state": "PRESENT",
+            "column_id": "ore_mt",
+            "locator": "PDF page 4, line 11, columns 121-123; Table 2 | Comparison of February 2025 and updated Jupiter Mineral Resource Estimates at 1,000 ppm TREO cut-off grade; Total; Tonnes",
+            "project_id": "AU-dac3c8e40326b8244cdb",
+            "same_value_scope_and_source_as_baseline": true,
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "value": "1700",
+            "within_frozen_work_keys": false
+          },
+          {
+            "before_state": "PRESENT",
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 4, line 11, columns 143-147; Table 2 | Comparison of February 2025 and updated Jupiter Mineral Resource Estimates at 1,000 ppm TREO cut-off grade; Total; TREO (ppm)",
+            "project_id": "AU-dac3c8e40326b8244cdb",
+            "same_value_scope_and_source_as_baseline": true,
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "value": "0.1700",
+            "within_frozen_work_keys": false
+          }
+        ],
+        "measured_governed_footprints": 3
+      },
+      "26": {
+        "fixed_family_keys": 92,
+        "fixed_lead_keys": [
+          [
+            "AU-2262a37ca19531f08da3",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-2a3a86a4d971e9f9838d",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-2cfeb25aefee0c4f95fb",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-49b538453133bd968e8d",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-a8258e4989c7bd95b7af",
+            "contained_treo_kt"
+          ],
+          [
+            "AU-ee5ca893d12883df35f1",
+            "contained_treo_kt"
+          ]
+        ],
+        "fixed_reason_lead_types": {
+          "BROCKMAN_PRINTED_TREO_WITH_SEPARATE_YTTRIUM_AND_NO_CONTAINED_COLUMN": 1,
+          "DUBBO_REPUBLISHED_TREO_EXCLUDES_YTTRIUM_AND_NO_CONTAINED_COLUMN": 1,
+          "EXACT_ORIGINAL_TREO_RESOURCE_WITHOUT_DRY_DENOMINATOR_OR_CONTAINED_ROW": 1,
+          "KOPPAMURRA_DIRECT_ORE_GRADE_NO_CONTAINED_AND_NO_EXACT_ORIGINAL_EFFECTIVE_DATE": 1,
+          "MT_CLERE_TABLE_IS_REAFFIRMATION_WITH_UNPROVEN_MATERIAL_AND_NO_CONTAINED": 1,
+          "SPLINTER_ORIGINAL_UPDATE_REFERENCE_AND_NO_SAME_ROW_CONTAINED_MASS": 1
+        },
+        "fixed_reason_leads": 6,
+        "governed_footprints": [
+          {
+            "before_state": "PRESENT",
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 2, line 22, columns 75-77; Figure 1: Mineral Resources for the Nolans Bore deposit as at 07 June 2017 using a 1% TREO Cut-Off Grade.; TOTAL; RARE EARTHS TREO",
+            "project_id": "AU-1345edd8165c10930e94",
+            "same_value_scope_and_source_as_baseline": true,
+            "source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+            "value": "1456",
+            "within_frozen_work_keys": false
+          },
+          {
+            "before_state": "PRESENT",
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 97, line 28, columns 79-84; Mineral Resource Estimate The August 2026 North Stanmore Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO and comprises:; Total; TREO (ppm)",
+            "project_id": "AU-216d0983f6892f9b58f9",
+            "same_value_scope_and_source_as_baseline": true,
+            "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+            "value": "134.560032",
+            "within_frozen_work_keys": false
+          },
+          {
+            "before_state": "PRESENT",
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 2, line 25, columns 61-63; Table 1 – Circle Valley Rare Earth Mineral Resource; Total; TREO",
+            "project_id": "AU-785536db5ff12c25350d",
+            "same_value_scope_and_source_as_baseline": true,
+            "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "value": "87.22",
+            "within_frozen_work_keys": false
+          },
+          {
+            "before_state": "PRESENT",
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 4, line 11, columns 143-147; Table 2 | Comparison of February 2025 and updated Jupiter Mineral Resource Estimates at 1,000 ppm TREO cut-off grade; Total; TREO (ppm)",
+            "project_id": "AU-dac3c8e40326b8244cdb",
+            "same_value_scope_and_source_as_baseline": true,
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "value": "2890",
+            "within_frozen_work_keys": false
+          }
+        ],
+        "measured_governed_footprints": 4
+      }
+    },
+    "frozen_dispositions_sha256": "ab75bab40eb80f93c1e2d30119b0fcd8dba51bcfda0eb86b2341e4ab1411c641",
+    "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8"
+  },
+  "net_code_lines": {
+    "src": 2169,
+    "tests": 713,
+    "tools": 283
+  },
+  "program_ci": {
+    "browser": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46427335737",
+    "migration": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46427335754",
+    "runner_seconds": 181
+  },
+  "pull_request": "https://github.com/lleeoo0611-stack/AU_REE_V3/pull/80",
+  "purpose": {
+    "baseline_pins": {
+      "disposition_sha256": "ab75bab40eb80f93c1e2d30119b0fcd8dba51bcfda0eb86b2341e4ab1411c641",
+      "receipt_sha256": "0bf1c91f8acdbe884503697e96dc44617d2668d7d31c4edf435961577926518f",
+      "source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f"
+    },
+    "baseline_release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+    "build_receipt_sha256": "90a0197ff43c5c050b3e47c5043349d27a70efac671cb617f282e077b97bd2dc",
+    "candidate_release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+    "display_receipt_sha256": {
+      "baseline": "518a0b49bbb2c27585d629a1311295d61d97de66f8627c26cb6ca16a459318fe",
+      "candidate": "edf7f1910a7df0ac9983e0be6a5fb5f478c3ee116a862effccfbceb94a7826af"
+    },
+    "execution_status": {
+      "BLOCKED": 1072,
+      "FAIL": 10,
+      "PASS": 98
+    },
+    "first_blockers_by_family": {
+      "deposit": {
+        "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION": 4,
+        "MULTIPLE_STYLES": 2,
+        "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT": 4,
+        "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE": 5,
+        "SPECULATIVE_DEPOSIT_STYLE": 16,
+        "TENTATIVE_GEOLOGICAL_INTERPRETATION": 4
+      },
+      "formula": {
+        "MISSING_GOVERNED_SAME_STATEMENT_REPORTED_MAGNET_OXIDE_INPUT": 6,
+        "NO_APPROVED_SAME_STATEMENT_FORMULA_INPUT_SET": 145,
+        "NO_SELECTED_MATCHED_MINERAL_RESOURCE_STATEMENT": 323,
+        "REQUIRED_OXIDE_MEMBERS_NOT_SELECTED": 1,
+        "SAME_SCOPE_COMPANION_OXIDE_PRECISION_DISAGREEMENT": 4
+      },
+      "geography": {
+        "NATIVE_ROLE_OUTSIDE_MINE_OR_DEPOSIT_POINT": 8,
+        "NO_VERIFIED_PROJECT_TENEMENT_LIST": 54,
+        "PROJECT_SCOPE_MULTIPLE_NAMED_DEPOSITS_WITHOUT_REPRESENTATIVE_POINT": 2,
+        "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION": 2,
+        "SINGLE_DEPOSIT_POINT_DOES_NOT_COVER_FIXED_COMBINED_SCOPE": 2
+      },
+      "issuer": {
+        "CURRENT_PROJECT_SCOPE_NOT_ATTESTED": 28,
+        "CURRENT_REGION_OR_GOLD_SUBSCOPE_REE_SCOPE_UNBOUND": 1,
+        "HTTP_400": 8,
+        "NO_ANNOUNCEMENT_IN_WINDOW": 1,
+        "NO_IN_WINDOW_TOPICAL_ISSUER_DOCUMENT_DISCOVERED": 16,
+        "NO_REGISTERED_ASX_ISSUER_INDEX": 8,
+        "OFFICIAL_ISSUER_INDEX_WITNESS_UNAVAILABLE": 7
+      },
+      "stage": {
+        "HISTORICAL_OBSERVATION_DATE_MISSING": 3,
+        "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT": 3,
+        "SOURCE_CONFIRMED_ATTRIBUTE_FOR_CENSUS_DISPLAY": 3
+      }
+    },
+    "formula_upstream_followups": 479,
+    "generic_reason_remaining": 0,
+    "historical_value_comparison": {
+      "after": {
+        "EMPTY": 1082,
+        "EVIDENCE_UPDATED": 570,
+        "NA": 0,
+        "REFERENCE_OR_FORMAT_DIFFERENCE": 20,
+        "VALUE_MATCH": 828
+      },
+      "before": {
+        "EMPTY": 1103,
+        "EVIDENCE_UPDATED": 551,
+        "NA": 0,
+        "REFERENCE_OR_FORMAT_DIFFERENCE": 20,
+        "VALUE_MATCH": 826
+      }
+    },
+    "native_coverage": {
+      "blank_pdf_pages": 12,
+      "exact_source_bytes_verified": 220,
+      "exact_sources_read": 220,
+      "keys_with_source_read": 181,
+      "native_pages_read": 9796,
+      "native_resource_rows": 0,
+      "ocr_attempted_pages": 12,
+      "ocr_candidate_pages": 10,
+      "targeted_sources": 220
+    },
+    "nonformula_status": {
+      "BLOCKED": 178,
+      "PASS": 3
+    },
+    "not_run_remaining": 0,
+    "outputs_sha256": {
+      "census_purpose_gap_dispositions.csv": "a6ebb7c289bea94ac0a1484555a0cf33af45f234bf3a2e4e2324f187e5967a73",
+      "census_purpose_gap_evidence.json.gz": "11a7338301cf2114f0924cda96c558e7a7ca47b422b9baf6ecfb9a95805a332c"
+    },
+    "profile_sha256": "a4c9a8888ec91e0b36a225b5ee2421e6d68f5d9b36ab3a6e2c599166cbe62fb8",
+    "schema": "census-purpose-gap-details-v1",
+    "source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+    "status": "PASS",
+    "target_nonformula_by_family": {
+      "deposit": 35,
+      "geography": 68,
+      "issuer": 69,
+      "stage": 9
+    },
+    "total_frozen_keys": 1180,
+    "verified_builds": {
+      "baseline": {
+        "applicable_denominator": 4743,
+        "canonical_present": 1363,
+        "formal_science": 46,
+        "mcda_comparable_keys": 8,
+        "mcda_complete_r1_s1": 2,
+        "mcda_complete_six_domain": 0,
+        "not_applicable": 0,
+        "present_by_role": {
+          "DESCRIPTIVE": 93,
+          "EVIDENCE_REFERENCE": 286,
+          "FORMAL_DERIVED": 16,
+          "FORMAL_OBSERVATION": 30,
+          "REGISTRY_IDENTITY": 93,
+          "VERIFIED_METADATA": 845
+        },
+        "verified_descriptive": 224,
+        "website_overlay_cells": 39,
+        "website_present": 1402
+      },
+      "candidate": {
+        "applicable_denominator": 4743,
+        "canonical_present": 1384,
+        "formal_science": 46,
+        "mcda_comparable_keys": 8,
+        "mcda_complete_r1_s1": 2,
+        "mcda_complete_six_domain": 0,
+        "not_applicable": 0,
+        "present_by_role": {
+          "DESCRIPTIVE": 93,
+          "EVIDENCE_REFERENCE": 286,
+          "FORMAL_DERIVED": 16,
+          "FORMAL_OBSERVATION": 30,
+          "REGISTRY_IDENTITY": 93,
+          "VERIFIED_METADATA": 866
+        },
+        "verified_descriptive": 245,
+        "website_overlay_cells": 39,
+        "website_present": 1423
+      }
+    }
+  },
+  "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+  "research_cutoff": "2026-11-28",
+  "schema": "census-holder-purpose-release-receipt-v1",
+  "scientific_artifact_sha256": {
+    "census/cell_status.csv": "13a052597b65203a8bb13597827d74ef93e76b46e70a343418c811baa99bef03",
+    "census/census.csv": "0808863170ef6364c87a63c1c77553c795cee3362891d6eaafec9be439cec538",
+    "census/census_receipt.json": "09e75ebd03b6eb82267bf69df44ed50b6e06e37d537896ac17c3494d10fce2a2",
+    "decision/decision_receipt.json": "5de58ccae0a941e6cbd09e1f9e15b5a29b5a9470790b015bc0030337b3e80c7b",
+    "decision/mcda_inputs.json": "dd4df51bce9da413c1b2a027dc948efe842b87d496b93c6772dae3d7ba6d1dc6",
+    "decision/mcda_results.json": "46019d351857bb00383a9c13d72b985dc016f12303f5b8b1607cc3fe598394ef",
+    "observations/extraction.json": "23795bae3b6dc6962e898a3df1a90ba80d924db580f533c60fd65144fcf4a4b7",
+    "observations/observations.jsonl": "51617cac32ce2e8e6e5905410bd903eaeb67502f845d7211bfd26e66cb11eacb"
+  },
+  "staged_cas_source_roles": {
+    "eligible_sha256": 216,
+    "refreshed_holder_source_objects": 4,
+    "source_manifest_verified_editions": 244
+  },
+  "status": "PASS",
+  "tests": {
+    "full_test_commit": "038c387318656ef28c21ea73ba044c806af3ff8d",
+    "full_test_skips": 0,
+    "full_tests": 703,
+    "last_change_targeted_suite_sha256": "0bf3b227a2dcfd144053eb26b088d037ab03418b02886fc26f63aa5f141c02a6",
+    "last_change_targeted_suite_test_count": 4
+  },
+  "timezone": "Asia/Taipei",
+  "versions": {
+    "R77": {
+      "census_present": 1291,
+      "formal_derived": 20,
+      "formal_direct": 23,
+      "formal_scientific_cells": 43,
+      "matched_r1_and_s1_projects": 2,
+      "mcda_comparable_keys": 7,
+      "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+      "six_domain_projects": [],
+      "validated_descriptive": 170,
+      "website_present": 1323
+    },
+    "R78": {
+      "census_present": 1351,
+      "formal_derived": 20,
+      "formal_direct": 26,
+      "formal_scientific_cells": 46,
+      "matched_r1_and_s1_projects": 2,
+      "mcda_comparable_keys": 8,
+      "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad",
+      "six_domain_projects": [],
+      "validated_descriptive": 212,
+      "website_present": 1390
+    },
+    "R79": {
+      "census_present": 1363,
+      "formal_derived": 20,
+      "formal_direct": 26,
+      "formal_scientific_cells": 46,
+      "matched_r1_and_s1_projects": 2,
+      "mcda_comparable_keys": 8,
+      "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+      "six_domain_projects": [],
+      "validated_descriptive": 224,
+      "website_present": 1402
+    },
+    "R80": {
+      "census_present": 1384,
+      "formal_scientific_cells": 46,
+      "matched_r1_and_s1_projects": 2,
+      "mcda_comparable_keys": 8,
+      "six_domain_projects": [],
+      "validated_descriptive": 245,
+      "website_present": 1423
+    }
+  },
+  "web_manifest_sha256": "0a640c067ef49e3672e1afea5dc0ff446f002c192295da0da416ede4b2c108e1"
+}
