@@ -3,6 +3,7 @@
 from collections import Counter
 import csv
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from io import StringIO
@@ -760,13 +761,22 @@ def _decision_policy_change(before, after, approved):
             for item in (before, after)]
 
 
+def _verified_cutoff_transition(initial, latest, approved):
+    prior, current = (build.receipt["research_cutoff"] for build in (initial, latest))
+    if prior == current and approved is None:
+        return None
+    if approved != (prior, current) or date.fromisoformat(prior) >= date.fromisoformat(current):
+        raise ValueError("Research cutoff changed without an explicit matching forward transition")
+    return {"before": prior, "after": current}
+
+
 def compare_research_builds(
     baseline: Path, current: Path, out: Path, *,
     baseline_release_id: str | None = None, current_release_id: str | None = None,
     release_root: Path | None = None, storage: ContentReplica | None = None,
     replay_runs: tuple[Path, ...] = (),
     decision_policy_transition: tuple[str, str] | None = None,
-    net_change_only: bool = False,
+    net_change_only: bool = False, cutoff_transition: tuple[str, str] | None = None,
 ) -> dict:
     """Compare checked V3 builds and optionally audit exact archived cold-replay outputs."""
     baseline, current, out = (Path(directory).resolve() for directory in (baseline, current, out))
@@ -779,12 +789,13 @@ def compare_research_builds(
     if len({Path(run).resolve() for run in replay_runs}) != len(replay_runs):
         raise ValueError("Replay inputs must identify distinct run directories")
     initial, latest = ResearchBuild.load(baseline), ResearchBuild.load(current)
-    comparable_fields = ("profile_id", "research_cutoff", "project_registry_hash", "census_columns_sha256")
+    cutoffs = _verified_cutoff_transition(initial, latest, cutoff_transition)
+    comparable_fields = ("profile_id", "project_registry_hash", "census_columns_sha256")
     if (
         any(initial.receipt[key] != latest.receipt[key] for key in comparable_fields)
         or initial.census_columns != latest.census_columns or initial.census_projects != latest.census_projects
     ):
-        raise ValueError("Research delta requires the same profile, cutoff, Project grid and headings")
+        raise ValueError("Research delta requires the same profile, Project grid and headings")
     policy_change = _decision_policy_change(initial.decision_inputs, latest.decision_inputs, decision_policy_transition)
     for version in ("point_method_version", "deterministic_sensitivity_version"):
         if initial.decision_results[version] != latest.decision_results[version]:
@@ -804,11 +815,13 @@ def compare_research_builds(
         "F4": f4, "F5": f5, "replica_status": replica.get("status"),
         "replica_reason": replica.get("reason"), "replays": replay,
     }
+    if cutoffs:
+        release_receipt["cutoff_transition"] = cutoffs
     if policy_change is not None:
         release_receipt["decision_policy_transition"] = policy_change
 
     cells = _census_delta(initial, latest)
-    target_net_gain = None if policy_change or net_change_only else 10
+    target_net_gain = None if policy_change or cutoffs or net_change_only else 10
     comparability = _comparability_delta(initial, latest, target_net_gain=target_net_gain)
     panels = _cohort_and_mcda(initial, latest)
     out.mkdir(parents=True, exist_ok=True)
@@ -845,5 +858,7 @@ def compare_research_builds(
         receipt["target_status"] = comparability["target_status"]
     if policy_change is not None:
         receipt["decision_policy_transition"] = policy_change
+    if cutoffs:
+        receipt["cutoff_transition"] = cutoffs
     _write_json(out / "comparison_receipt.json", receipt)
     return receipt

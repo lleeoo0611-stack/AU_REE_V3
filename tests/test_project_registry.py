@@ -87,6 +87,32 @@ class ProjectRegistryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "relative"):
                 load_profile(path)
 
+    def test_profile_pins_rolling_cutoff_window_and_acquisition_freeze_independently(self):
+        original = load_profile(PROFILE_PATH)
+        self.assertEqual(original.issuer_announcement_window_months, 12)
+        self.assertIsNone(original.acquisition_freeze_path)
+        with TemporaryDirectory() as workspace:
+            directory = Path(workspace)
+            profile = json.loads(PROFILE_PATH.read_bytes())
+            for component in profile["inputs"].values():
+                source = PROFILE_PATH.parent / component["path"]
+                (directory / component["path"]).write_bytes(source.read_bytes())
+            freeze = directory / "freeze.json"
+            freeze.write_bytes(b"{}")
+            profile["inputs"]["acquisition_freeze"] = {"path": freeze.name, "sha256": sha256(freeze.read_bytes()).hexdigest()}
+            profile.update(research_cutoff="2026-11-30", issuer_announcement_window_months=36)
+            path = directory / PROFILE_PATH.name
+            path.write_text(json.dumps(profile), encoding="utf-8")
+            rolling = load_profile(path)
+            self.assertEqual(rolling.research_cutoff, date(2026, 11, 30))
+            self.assertEqual(rolling.issuer_announcement_window_months, 36)
+            self.assertEqual(rolling.acquisition_freeze_path, freeze.resolve())
+            for bad in (0, "36", True, 99999):
+                with self.subTest(window=bad), self.assertRaisesRegex(ValueError, "calendar month count"):
+                    profile["issuer_announcement_window_months"] = bad
+                    path.write_text(json.dumps(profile), encoding="utf-8")
+                    load_profile(path)
+
     def test_absent_reference_writes_blocked_receipt(self):
         with TemporaryDirectory() as workspace:
             directory = Path(workspace)

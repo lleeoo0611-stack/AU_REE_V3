@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import csv
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from hashlib import sha256
 from http.client import HTTPException
 import ipaddress
@@ -21,6 +21,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
+from .study_freeze import read_acquisition_freeze, require_acquisition_open, verify_acquisition_closure
 
 
 _SHA256 = re.compile(r"[a-f0-9]{64}")
@@ -586,6 +587,7 @@ def discover_sources(
     """Test reachability of publisher/official source locators for every registered project."""
     started = perf_counter()
     profile, ids, seeds = _profile_inputs(profile_path)
+    require_acquisition_open(profile)
     plans = _planned_seeds(ids, seeds, per_project_limit)
     out.mkdir(parents=True, exist_ok=True)
     events = [_request_receipt(seed, response, profile.timezone)
@@ -686,6 +688,7 @@ def acquire_sources(
     """Capture prioritized public editions and bind their bytes, lookup attempts, and proof."""
     started = perf_counter()
     profile, ids, seeds = _profile_inputs(profile_path)
+    require_acquisition_open(profile)
     plans = _planned_seeds(ids, seeds, per_project_limit)
     out.mkdir(parents=True, exist_ok=True)
     primary = ContentStore(store)
@@ -741,6 +744,9 @@ def capture_source_annex(profile_path, prior_manifest, reviewed_responses, out, 
 
 def _write_manifest(profile, ids, events, editions, primary, replica, out, **metadata) -> dict:
     out.mkdir(parents=True, exist_ok=True)
+    freeze_pin = verify_acquisition_closure(profile, {"events": events}, require_pin=False)
+    if freeze_pin:
+        metadata["acquisition_freeze_sha256"] = freeze_pin
     edition_by_receipt = {edition["receipt_sha256"]: edition for edition in editions}
     projects = _projects(ids, events, edition_by_receipt)
     digests = {edition["sha256"] for edition in editions}
@@ -811,14 +817,24 @@ def require_source_expansion(fixed, expanded, fixed_sha):
     return len(original), len(combined)
 
 
+def _document_time(edition, proofs, cutoff):
+    return evaluate_temporal(
+        source_sha256=edition["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
+        acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
+    ).to_dict()
+
+
 def combine_acquisition(
-    profile_path: Path, manifests: list[Path], out: Path, *, store: Path, replica: Path | None = None,
+    profile_path: Path, manifests: list[Path], out: Path, *, store: Path, replica: Path | None = None, prior_cutoff: str | None = None,
 ) -> dict:
     """Join scoped real attempts and revalidate each exact object and temporal decision."""
     profile, ids, _ = _profile_inputs(profile_path)
     project_ids = set(ids)
     primary = ContentStore(store)
     cutoff = profile.research_cutoff.isoformat()
+    if prior_cutoff is not None:
+        if not read_acquisition_freeze(profile) or date.fromisoformat(prior_cutoff) >= profile.research_cutoff:
+            raise IntegrityError("A rolling source manifest requires an earlier cutoff and a sealed target profile")
     evidence_inputs = []
     events = []
     editions = []
@@ -832,9 +848,8 @@ def combine_acquisition(
             continue
         seen_input_digests.add(digest)
         raw = json.loads(data)
-        if (raw["schema"], raw["profile_id"], raw["cutoff"], raw["timezone"]) != (
-            SCHEMA, profile.profile_id, cutoff, profile.timezone.key,
-        ):
+        if ((raw["schema"], raw["profile_id"], raw["timezone"]) != (SCHEMA, profile.profile_id, profile.timezone.key)
+                or raw["cutoff"] not in {cutoff, prior_cutoff}):
             raise IntegrityError(f"Acquisition manifest has a different research profile: {path}")
         evidence_inputs.append({"sha256": digest, "purpose": raw.get("purpose", "PRIMARY_PROFILE_ACQUISITION")})
         validate_archived_manifest_policy(raw)
@@ -867,12 +882,11 @@ def combine_acquisition(
                 raise IntegrityError(f"Source edition lacks evidence from its own acquisition: {capture_id}")
             if event["status"] == ARCHIVED_SOURCE_EVENT:
                 readbacks.update((capture_id, edition["archived_publication_reference_sha256"]))
-            recomputed = evaluate_temporal(
-                source_sha256=edition["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
-                acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
-            )
-            if _json_bytes(recomputed.to_dict()) != _json_bytes(edition["temporal_decision"]):
+            decision = _document_time(edition, proofs, raw["cutoff"])
+            if _json_bytes(decision) != _json_bytes(edition["temporal_decision"]):
                 raise IntegrityError(f"Temporal decision cannot be reproduced: {capture_id}")
+            if raw["cutoff"] != cutoff:
+                edition = {**edition, "temporal_decision": _document_time(edition, proofs, cutoff)}
             readbacks.add(edition["sha256"])
             editions.append(edition)
         if successful:
@@ -882,5 +896,6 @@ def combine_acquisition(
         raise ValueError("Supply at least one acquisition manifest")
     return _write_manifest(profile, ids, events, editions, primary, replica, out,
                            input_manifests=evidence_inputs,
+                           **({"prior_cutoff": prior_cutoff} if prior_cutoff is not None else {}),
                            primary_readback={"status": "PASS", "verified_objects": len(readbacks)},
                            **({"archived_publication_policy": archival_mode} if archival_mode is not None else {}))

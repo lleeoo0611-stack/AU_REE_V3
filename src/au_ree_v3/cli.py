@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     combine.add_argument("--out", type=Path, required=True)
     combine.add_argument("--store", type=Path, required=True)
     combine.add_argument("--replica", type=Path)
+    combine.add_argument("--prior-cutoff", help="Revalidate an earlier fixed source manifest under a sealed study")
     issuer_pack = source_commands.add_parser("acquire-issuer-pack", help="Capture and replay the issuer-originals cohort")
     for argument in ("profile", "manifest", "out", "store"):
         issuer_pack.add_argument(f"--{argument}", type=Path, required=True)
@@ -172,6 +173,7 @@ def main(argv: list[str] | None = None) -> int:
     compare.add_argument("--store", type=Path, help="Content-addressed archive storage")
     compare.add_argument("--replay-run", type=Path, action="append", default=[])
     compare.add_argument("--decision-policy-transition", nargs=2, metavar=("BASELINE_SHA256", "CURRENT_SHA256"))
+    compare.add_argument("--cutoff-transition", nargs=2, metavar=("OLD_DAY", "NEW_DAY"))
     compare.add_argument("--net-change-only", action="store_true",
                          help="Report measured comparative gain without the historical ten-key target")
     milestones = research_commands.add_parser("review-development", help="Verify exact-edition development events")
@@ -291,7 +293,8 @@ def _run_sources(args) -> dict:
                                  alternate_manifests=tuple(args.alternate_manifest), workers=args.workers,
                                  ocr_model=args.ocr_model)
     if args.operation == "combine":
-        return combine_acquisition(args.profile, args.manifest, args.out, store=args.store, replica=args.replica)
+        return combine_acquisition(args.profile, args.manifest, args.out, store=args.store, replica=args.replica,
+                                   prior_cutoff=args.prior_cutoff)
     limits = {"workers": args.workers, "timeout": args.timeout, "per_project_limit": args.per_project_limit}
     if args.operation == "discover":
         return discover_sources(args.profile, args.out, **limits)
@@ -409,6 +412,7 @@ def _run_research(args) -> dict:
             storage=ContentStore(args.store) if args.store else None, replay_runs=tuple(args.replay_run),
             decision_policy_transition=tuple(args.decision_policy_transition) if args.decision_policy_transition else None,
             net_change_only=args.net_change_only,
+            cutoff_transition=tuple(args.cutoff_transition) if args.cutoff_transition else None,
         )
     if args.operation == "route-source-work":
         from .source_routing import route_source_work

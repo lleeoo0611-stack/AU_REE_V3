@@ -67,6 +67,8 @@ class ResearchProfile:
     census_applicability_path: Path | None = None
     census_source_attributions_path: Path | None = None
     project_holders_path: Path | None = None
+    issuer_announcement_window_months: int = 12
+    acquisition_freeze_path: Path | None = None
 
 
 def _read(path: Path, version: str) -> tuple[dict, str]:
@@ -100,6 +102,10 @@ def load_profile(path: Path | str) -> ResearchProfile:
         raise ValueError("Profile project count must be positive")
     if type(census_column_count) is not int or census_column_count <= 0:
         raise ValueError("Profile Census column count must be positive")
+    cutoff = date.fromisoformat(payload["research_cutoff"])
+    issuer_window = payload.get("issuer_announcement_window_months", 12)
+    if type(issuer_window) is not int or not 0 < issuer_window <= (cutoff.year - 1) * 12 + cutoff.month - 1:
+        raise ValueError("Issuer announcement window requires a positive calendar month count within the date range")
     profile_id = payload["profile_id"]
     if not isinstance(profile_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", profile_id):
         raise ValueError("Profile ID must be a stable lowercase identifier")
@@ -125,7 +131,7 @@ def load_profile(path: Path | str) -> ResearchProfile:
         raise ValueError("Profile resource selection and decision policy changes must be pinned together")
     return ResearchProfile(
         profile_id=profile_id,
-        research_cutoff=date.fromisoformat(payload["research_cutoff"]),
+        research_cutoff=cutoff,
         timezone=ZoneInfo(payload["timezone"]),
         registry_path=_pinned_profile_path(path.parent, inputs["project_registry"]),
         source_catalog_path=_pinned_profile_path(path.parent, inputs["source_seed_catalog"]),
@@ -156,6 +162,9 @@ def load_profile(path: Path | str) -> ResearchProfile:
         if "census_source_attributions" in inputs else None,
         project_holders_path=_pinned_profile_path(path.parent, inputs["project_holders"])
         if "project_holders" in inputs else None,
+        issuer_announcement_window_months=issuer_window,
+        acquisition_freeze_path=_pinned_profile_path(path.parent, inputs["acquisition_freeze"])
+        if "acquisition_freeze" in inputs else None,
     )
 
 

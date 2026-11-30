@@ -69,6 +69,9 @@ def verify_source_manifest(profile, source_manifest: dict, registry, content: Co
     ):
         raise ValueError("source manifest does not belong to the pinned fresh profile")
     validate_archived_manifest_policy(source_manifest)
+    from .study_freeze import verify_acquisition_closure
+
+    verify_acquisition_closure(profile, source_manifest)
 
     project_ids = {project.project_id for project in registry.projects}
     events_by_project = defaultdict(list)

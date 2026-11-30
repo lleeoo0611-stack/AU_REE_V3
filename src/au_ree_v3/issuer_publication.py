@@ -134,14 +134,27 @@ def parse_index(raw, code):
     return issuer
 
 
-def current_window_start(cutoff):
-    """Return the first local day in the trailing twelve-month research window."""
-    previous = cutoff.year - 1
-    return date(previous, cutoff.month, min(cutoff.day, monthrange(previous, cutoff.month)[1])) + timedelta(days=1)
+def _shift_calendar_months(day, months):
+    year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
+    month += 1
+    return date(year, month, min(day.day, monthrange(year, month)[1]))
 
 
-def select_latest(issuer, cutoff, timezone):
-    beginning = current_window_start(cutoff)
+def current_window_start(cutoff, months=12):
+    """Return the first local day in a trailing calendar-month research window."""
+    return _shift_calendar_months(cutoff, -months) + timedelta(days=1)
+
+
+def completed_months(publication, cutoff):
+    """Count completed calendar months, using the last day for shorter months."""
+    if publication > cutoff:
+        raise ValueError("Publication after the research cutoff has no announcement age")
+    elapsed = (cutoff.year - publication.year) * 12 + cutoff.month - publication.month
+    return elapsed - (_shift_calendar_months(publication, elapsed) > cutoff)
+
+
+def select_latest(issuer, cutoff, timezone, *, months=12):
+    beginning = current_window_start(cutoff, months)
     window = {}
     for row in issuer["items"]:
         instant = datetime.fromisoformat(row["date"])
