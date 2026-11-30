@@ -585,11 +585,26 @@ async function checkReportedCensus(page) {
   await nolans.click();
   const facts = leadFacts.filter(fact => fact.field_id === "forecast_annual_rate_as_reported");
   const witness = facts.find(fact => fact.project_id === nolansId && fact.raw_token === "4,357");
+  const annualClarification = facts.find(fact => fact.project_id === nolansId && fact.raw_token === "4,440");
   const dialog = page.locator("#evidence-detail");
   for (const value of [witness.quote, witness.source_sha256, witness.source_capture_sha256, "封存 Census 格"]) {
     assert((await dialog.textContent()).includes(value));
   }
   await page.keyboard.press("Escape");
+  if (annualClarification) {
+    const aggregate = facts.find(fact => fact.project_id === nolansId && fact.raw_token === "5,013");
+    assert(aggregate && aggregate.source_sha256 === annualClarification.source_sha256);
+    assert.equal(annualClarification.context.chemical_basis, "NDPR_OXIDE");
+    assert.equal(original(nolansId, treo).state, "UNKNOWN");
+    assert.doesNotMatch(await find(treo).textContent(), /5,013/);
+    await (await verify(nolansId, ndpr, /4,440.*4,357|4,357.*4,440/)).click();
+    const detail = await dialog.textContent();
+    for (const token of [annualClarification.source_sha256, annualClarification.locator, annualClarification.quote]) {
+      assert(token && detail.includes(token));
+    }
+    await page.keyboard.press("Escape");
+    metrics.nolans_forecast_scenarios_and_chemistry = "PASS";
+  }
   const dubboCell = await verify(dubbo, ndpr, /1,157.*1,037|1,037.*1,157/);
   assert.match(await dubboCell.textContent(), /years 3–15/);
   assert.match(await dubboCell.textContent(), /Life-of-mine/);
@@ -710,7 +725,9 @@ async function checkReportedCensus(page) {
   const heading = page.locator("#census-table th").filter({hasText: ndpr});
   await heading.getByRole("button").click();
   assert.equal(await heading.getAttribute("aria-sort"), "ascending");
-  assert.match(await body.locator("tr").first().textContent(), /4,357/);
+  // Multi-scenario cells have no scalar sort key. With two Nolans scenarios,
+  // the multi-scenario tie resolves by the existing numeric Project ID order.
+  assert.match(await body.locator("tr").first().textContent(), annualClarification ? /1,157/ : /4,357/);
   await page.selectOption("#data-filter", "");
 
   const downloadEvent = page.waitForEvent("download");
@@ -723,6 +740,7 @@ async function checkReportedCensus(page) {
   const priorNolans = priorFacts.find(fact => fact.project_id === nolansId
     && fact.field_id === "forecast_annual_rate_as_reported" && fact.raw_token === "4,357");
   assert.equal((await find(ndpr).textContent()).includes("4,357"), Boolean(priorNolans));
+  if (annualClarification) assert.doesNotMatch(await find(ndpr).textContent(), /4,440/);
   if (derive || promoted) {
     await page.fill("#search", circleValley);
     const earlier = prior?.review_only.find(row => row.project_id === circleValley
