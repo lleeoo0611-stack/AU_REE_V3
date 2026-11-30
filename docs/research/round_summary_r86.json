@@ -8,19 +8,183 @@
   "candidate_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
   "census_v1_freeze_ready": false,
   "ci": {
-    "commit": null,
-    "jobs": {
-      "Development governance": "NOT_RUN",
-      "Exact resource integration": "NOT_RUN",
-      "Static and unit": "NOT_RUN"
+    "commit": "35ea61f3e5a04b79d20ee414994888b763dc397a",
+    "elapsed_bounds": {
+      "elapsed_s": 215.0,
+      "first_job_started_at": "2026-11-30T19:40:34+00:00",
+      "last_job_completed_at": "2026-11-30T19:44:09+00:00"
     },
-    "runs": []
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "run_details": [
+      {
+        "conclusion": "success",
+        "event": "pull_request",
+        "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812733",
+        "id": 46497812733,
+        "jobs": [
+          {
+            "completed_at": "2026-11-30T19:40:57Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812733/job/142127323949",
+            "name": "Development governance",
+            "started_at": "2026-11-30T19:40:35Z",
+            "status": "completed"
+          }
+        ],
+        "name": "Development governance",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "event": "pull_request",
+        "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812713",
+        "id": 46497812713,
+        "jobs": [
+          {
+            "completed_at": "2026-11-30T19:41:04Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812713/job/142127324361",
+            "name": "Static and unit",
+            "started_at": "2026-11-30T19:40:34Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T19:42:20Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812713/job/142127324783",
+            "name": "Exact resource integration",
+            "started_at": "2026-11-30T19:40:35Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T19:40:31Z",
+            "conclusion": "skipped",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812713/job/142127327009",
+            "name": "Frozen reference integrity",
+            "started_at": "2026-11-30T19:40:32Z",
+            "status": "completed"
+          }
+        ],
+        "name": "Migration verification",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "event": "workflow_dispatch",
+        "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098163",
+        "id": 46498098163,
+        "jobs": [
+          {
+            "completed_at": "2026-11-30T19:42:33Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098163/job/142128362467",
+            "name": "verify",
+            "started_at": "2026-11-30T19:42:13Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T19:42:10Z",
+            "conclusion": "skipped",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098163/job/142128365703",
+            "name": "deployment-authorization",
+            "started_at": "2026-11-30T19:42:10Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T19:42:33Z",
+            "conclusion": "skipped",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098163/job/142128615648",
+            "name": "stage-formal",
+            "started_at": "2026-11-30T19:42:34Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T19:42:34Z",
+            "conclusion": "skipped",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098163/job/142128616397",
+            "name": "deploy-formal",
+            "started_at": "2026-11-30T19:42:34Z",
+            "status": "completed"
+          }
+        ],
+        "name": "Research website",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "event": "workflow_dispatch",
+        "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098463",
+        "id": 46498098463,
+        "jobs": [
+          {
+            "completed_at": "2026-11-30T19:43:17Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098463/job/142128362976",
+            "name": "Browser interaction and release integrity",
+            "started_at": "2026-11-30T19:42:14Z",
+            "status": "completed"
+          }
+        ],
+        "name": "Static research web verification",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "event": "workflow_dispatch",
+        "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498102925",
+        "id": 46498102925,
+        "jobs": [
+          {
+            "completed_at": "2026-11-30T19:42:43Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498102925/job/142128374583",
+            "name": "Frozen reference integrity",
+            "started_at": "2026-11-30T19:42:14Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T19:42:47Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498102925/job/142128375047",
+            "name": "Static and unit",
+            "started_at": "2026-11-30T19:42:15Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-11-30T19:44:09Z",
+            "conclusion": "success",
+            "html_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498102925/job/142128375108",
+            "name": "Exact resource integration",
+            "started_at": "2026-11-30T19:42:15Z",
+            "status": "completed"
+          }
+        ],
+        "name": "Migration verification",
+        "status": "completed"
+      }
+    ],
+    "runner_seconds": 415.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812733",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46497812713",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098163",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498098463",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46498102925"
+    ],
+    "scope": "Exact reviewed PR revision. Pinned fixture and read-only website checks were dispatched separately; deployment jobs were skipped."
   },
   "completion": {
     "github_ci": {
-      "achieved": false,
-      "reason": "等待 GitHub Actions 收據。",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "已核對所記錄的 PR 提交及 GitHub Actions 收據。",
+      "status": "PASS"
     },
     "history": {
       "achieved": true,
@@ -28,9 +192,9 @@
       "status": "PASS"
     },
     "local_exact_suite": {
-      "achieved": false,
-      "reason": "固定夾具完整套件尚未完成執行。",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "固定夾具完整測試收據已保存。",
+      "status": "PASS"
     },
     "model_adoption": {
       "achieved": false,
@@ -528,6 +692,7 @@
       "detail": "Exact upstream tessdata_best English model unavailable offline",
       "profile_sha256": "7124a2f4aa9b98bf03531408e21874001cab6b67c9824bf1f1a89a2c3cfe1d8d",
       "schema": "ocr-lstm-training-receipt-v1",
+      "seconds": null,
       "status": "BLOCKED",
       "traineddata_sha256": null,
       "training_corpora": {
@@ -536,16 +701,16 @@
     }
   },
   "phase_timing": {
-    "development": 2091.7645897865295,
+    "development": 2560.252900123596,
     "evaluation": 70.23826670899707,
     "fetch": 0,
-    "full": 183.49240078199364,
+    "full": 478.405551781987,
     "parse": 361.224,
     "quick": 6.698791786002403,
-    "reporting": 0.20873951599787688,
+    "reporting": 0.21194812699832255,
     "training": 3.242592650000006
   },
-  "phase_timing_scope": "Recorded job wall durations; phase sums can include concurrently run lanes and are not elapsed calendar duration. Development wall time measured from first implementation; blocked OCR training was not charged as model training.",
+  "phase_timing_scope": "各階段使用牆鐘測量，平行步驟的時間可能重疊。development 為附件入工作區至收據寫入。training 為兩次列欄訓練加總，受阻的 OCR 微調為 null。",
   "schema": "round-summary-v1",
   "table_roles": {
     "adopted": false,
@@ -1011,6 +1176,37 @@
       "peak_rss_kib": 122580,
       "status": "PASS",
       "wall_seconds": 78.88843360499595
+    },
+    "exact_fixture_suite": {
+      "code_ref": "2db1066c4fb925b8e977c3487e8308957bdeb1b6",
+      "combined_test_wall_seconds": 294.9131509999934,
+      "confirmed_case_count": 848,
+      "exit_code": 0,
+      "log_bytes": 150782,
+      "log_path": "/workspace/.au-ree-r86-work/full-exact.log",
+      "log_sha256": "987548023920929e846a7a5dd53e6bd06447b11bddd18d839905be6e59632071",
+      "peak_rss_kib": 309288,
+      "recovered_initial_skip_count": 1,
+      "schema": "exact-fixture-suite-result-v1",
+      "skip_count": 1,
+      "status": "PASS",
+      "targeted_recheck": {
+        "code_ref": "2db1066c4fb925b8e977c3487e8308957bdeb1b6",
+        "exit_code": 0,
+        "log_sha256": "ee0147e5dec44ebb7781ad55127464ef26a07806098c98de1e68f09f3c44f3cf",
+        "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "peak_rss_kib": 51032,
+        "receipt_sha256": "9e81a16470c1fc14b60f382c3eb73471d840cc3ba26ad38d4adb6e888eee2fce",
+        "skip_count": 0,
+        "status": "PASS",
+        "test": "test_region_ocr.OCRRegionTests.test_exact_raster_engine_model_coordinates_and_warm_cache",
+        "test_count": 1,
+        "wall_seconds": 0.9957024389950675
+      },
+      "test_count": 848,
+      "tree_sha": "62985110b0f5bbcb568c542655ce3a7c45f9e9f2",
+      "unexecuted_after_recheck": 0,
+      "wall_seconds": 293.9174485609983
     },
     "frozen_replays": {
       "candidate_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
