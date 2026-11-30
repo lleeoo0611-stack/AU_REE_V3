@@ -263,8 +263,10 @@ def _classified_formula(value, variables, precision, manifest, cas):
             and value["chemical_basis"] == species and value["material_basis"] == "WHOLE_ORE" and value["unit"] == "kt"
             and assessment["cutoff"] == ["1000", "ppm", "TREO"] and assessment["resource_category"] == "INDICATED_INFERRED_TOTAL"
             and assessment["effective_date"] == "2026-09", "Classified formula species, material or estimate scope differs")
-    ore, treo = (_reported_measurement(variables[key], precision[key], unit, equivalent_selected_unit=True)
-                 for key, unit in (("ore_mt", "Mt"), ("grade", "ppm")))
+    ore, treo = (_reported_measurement(
+        variables[key], {**precision[key], "reported_significant_figures": precision[key]["native_significant_figures"]}, unit,
+        equivalent_selected_unit=True,
+    ) for key, unit in (("ore_mt", "Mt"), ("grade", "ppm")))
     proof = assessment["formula_context"]["classified_oxide_category_readings"]
     original = cas / "objects" / _JUPITER_SOURCE
     rows = _read_jupiter_category_table(original)
