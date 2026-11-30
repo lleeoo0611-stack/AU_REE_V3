@@ -12,7 +12,10 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 from maintenance_audit import audit, audit_tree, budget_report, file_length_report, maintenance_errors, prohibited_tool_imports
 from architecture_audit import source_metrics
-from maintenance_profiles import PROFILE_ROOT, RETIRED_ROOT, RETIREMENT_INDEX, profile_inventory
+from maintenance_profiles import (
+    CURRENT_ENTRY_POINT, FROZEN_PROFILE_INPUTS, PROFILE_ROOT, RETIRED_ROOT, RETIREMENT_INDEX,
+    historical_input_violations, profile_inventory,
+)
 
 
 class MaintenanceTests(unittest.TestCase):
@@ -144,6 +147,34 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(result["unreferenced"], ["another.json", "unused.json"])
         self.assertEqual(result["references"]["dependent.json"], [PROFILE_ROOT + "active.json"])
         self.assertEqual(result["references"]["retained.json"], ["docs/research/candidate_manifest.json"])
+
+    def test_retirement_only_allows_unchanged_exact_archival_leaf_references(self):
+        name = "profile_v1.json"
+        original = PROFILE_ROOT + name
+        archived = RETIRED_ROOT + name
+        blob = b'{"scope": "archived"}'
+        commit = "c" * 40
+        manifest = json.dumps({"schema": "research-version-input-manifest-v1", "releases": [{
+            "input_tree_commit": commit, "profile_inputs": {"review": {"path": original, "sha256": sha256(blob).hexdigest()}},
+        }]}).encode()
+        fixture = {FROZEN_PROFILE_INPUTS: manifest,
+                   PROFILE_ROOT + "profile_v2.json": b"{}",
+                   "tests/test_live.py": b'profile = "profile_v2.json"',
+                   RETIREMENT_INDEX: b"| `profile_v1.json` | `profile_v2.json` | Historic display. |\n"}
+        baseline = {**fixture, original: blob}
+        candidate = {**fixture, archived: blob}
+        inventory = profile_inventory(candidate, baseline)
+        self.assertEqual(inventory["retired_still_referenced"], [])
+        self.assertEqual(inventory["retired_frozen_references"], {name: [FROZEN_PROFILE_INPUTS]})
+        immutable_tree = {(commit, original): blob}
+        self.assertEqual(historical_input_violations(candidate, lambda ref, path: immutable_tree[ref, path]), [])
+        self.assertEqual(len(historical_input_violations(candidate, lambda _, __: b"different")), 1)
+        for reference in ("tools/review.py", "config/research_policies/active.json", CURRENT_ENTRY_POINT):
+            with self.subTest(reference=reference):
+                live = {**candidate, reference: b'profile = "profile_v1.json"'}
+                self.assertEqual(profile_inventory(live, baseline)["retired_still_referenced"], [name])
+        changed = {**candidate, FROZEN_PROFILE_INPUTS: manifest + b"\n"}
+        self.assertEqual(profile_inventory(changed, baseline)["retired_still_referenced"], [name])
 
     def test_retired_profiles_are_indexed_immutable_and_without_consumers(self):
         original = PROFILE_ROOT + "profile_v1.json"
