@@ -8,10 +8,15 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
+from .census_composition_formulas import REGISTRY_V2_SHA256
 from .census_metadata import load_projection_policy
 from .contracts import canonical_json
 from .documents import DocumentCache, DocumentError
+from .fresh_observations import bind_source_plan
 from .research_delta import ResearchBuild
+from .resource_policy import RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256, supports_inferred_resource
+from .resource_selection import propose_selections
+from .resource_sources import ResourceSourceReader, plan_source_editions
 from .resource_statement_qualifiers import bind_statement_qualifiers
 from .resource_table_binding import bind_page_row, is_numbered_table_caption, normalize_table_label, original_line_span
 from .source_inventory import CheckedSourceBody, verify_source_edition
@@ -154,10 +159,80 @@ class RasterGateReceipts:
                 )}
 
 
+def _same_native_measurement(measurement, native):
+    raw, evidence = measurement.raw, measurement.anchor
+    locator = native.value.locator
+    roles = (raw.variable, raw.raw_value, raw.raw_unit, evidence.page)
+    return (roles == (native.variable, native.value.text, native.unit, native.value.physical_page)
+            and (evidence.locator == locator or evidence.locator.startswith(locator + ";")))
+
+
+class AuthorizedResourceTrials:
+    """Re-evaluate eligible arrangements with the production, read-only source plan."""
+
+    def __init__(self, bindings, manifest, source_sha, build, cas, cache):
+        self.plan = None
+        self.addresses = set()
+        self.candidate_records = None
+        self.cases_by_address = {}
+        self.cache, self.cas, self.build = cache, cas, build
+        if bindings is None:
+            return
+        body = Path(bindings).read_bytes()
+        if sha256(body).hexdigest() != build.receipt["input_artifacts"]["bindings"]:
+            raise ValueError("Independent resource trials require the exact authorized release binding file")
+        self.plan = plan_source_editions(json.loads(body), manifest, source_sha)
+        self.addresses = {(project.entity_id, edition["sha256"]) for _, edition, project in self.plan.matches}
+        if self.plan.rules_sha != build.receipt["selection_rules_hash"]:
+            raise ValueError("Independent resource trials require the exact authorized release rules")
+
+    def _bound_records(self):
+        if self.candidate_records is None:
+            policy = self.build.receipt.get("r1_resource_selection_policy_sha256")
+            method = policy in (RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256)
+            extended = policy == RESOURCE_POLICY_V4_SHA256
+            classified = self.build.receipt.get("census_composition_formula_registry_sha256") == REGISTRY_V2_SHA256
+            reader = ResourceSourceReader(self.cas.root, self.plan, self.cache)
+            source_cases, statements = bind_source_plan(self.plan, reader, method_decisions=method,
+                                                        extended_methods=extended, classified_oxide=classified)
+            proposal = propose_selections(statements, r1_v2=supports_inferred_resource(policy),
+                                          method_decisions=method, extended_methods=extended)
+            records, source_status = defaultdict(list), defaultdict(list)
+            for statement in statements:
+                key = statement.project.entity_id, statement.source.sha256
+                records[key].extend((measurement, statement.case_id) for measurement in statement.measurements)
+            for case in source_cases:
+                source_status[case["project_id"], case.get("source_sha256")].append(case.get("outcome"))
+            self.candidate_records, self.selected, self.cases_by_address = records, proposal.selected, source_status
+        return self.candidate_records
+
+    def assess(self, project, digest, column, original):
+        address = project, digest
+        if address not in self.addresses:
+            return {"status": "NOT_RUN", "reason": "NO_APPROVED_SELECTION", "authorized_same_edition_binding": False}
+        records = self._bound_records()
+        matches = [(measurement, case) for measurement, case in records[address]
+                   if _same_native_measurement(measurement, original)]
+        if len(matches) != 1:
+            reason = "NO_EXACT_GOVERNED_VALUE_ASSESSMENT" if not matches else "SAME_NATIVE_VALUE_HAS_MULTIPLE_GOVERNED_MATCHES"
+            return {"status": "NOT_RUN", "reason": reason, "authorized_same_edition_binding": True,
+                    "official_source_cases": self.cases_by_address[address]}
+        measurement, case = matches[0]
+        result = {"authorized_same_edition_binding": True, "case_id": case, "observation_id": measurement.raw.observation_id,
+                  "resource_scope_id": measurement.raw.scope_id, "temporal_decision_id": measurement.validation.temporal_decision_id}
+        if measurement.validation.outcome != "VALIDATED":
+            return {**result, "status": "FAIL", "reason": measurement.validation.reason}
+        if self.selected.get(measurement.raw.observation_id) != measurement:
+            return {**result, "status": "FAIL", "reason": "EXACT_GOVERNED_VALUE_NOT_SELECTED"}
+        if column not in {"ore_mt", "treo_grade_pct", "contained_treo_kt"}:
+            return {**result, "status": "NOT_RUN", "reason": "NO_APPROVED_SELECTION"}
+        return {**result, "status": "PASS", "reason": "EXACT_GOVERNED_OBSERVATION_VALIDATED_AND_SELECTED"}
+
+
 class TableRoleTrials:
     """Probe existing release gates; experimental roles never create a selection."""
 
-    def __init__(self, *, sources, cas, build, ocr_audit=None):
+    def __init__(self, *, sources, cas, build, bindings=None, ocr_audit=None):
         self.build = ResearchBuild.load(Path(build))
         source_bytes = Path(sources).read_bytes()
         self.source_manifest_sha256 = sha256(source_bytes).hexdigest()
@@ -170,6 +245,8 @@ class TableRoleTrials:
         self.timezone = ZoneInfo(manifest["timezone"])
         self.cas = ContentStore(Path(cas))
         self.cache = DocumentCache()
+        self.admission = AuthorizedResourceTrials(bindings, manifest, self.source_manifest_sha256, self.build,
+                                                  self.cas, self.cache)
         self.editions = defaultdict(list)
         for item in manifest["editions"]:
             if item["kind"] == "pdf":
@@ -236,17 +313,15 @@ class TableRoleTrials:
         result["native_unit"] = original.unit
         result["native_species"] = original.chemical_basis
         result["printed_interval"] = original.raw_rounding_interval
-        # Final state is checked against the exact frozen, verified result.
-        # Independently found candidates do not constitute a new statement decision.
         governed = self.build.census[project, self.columns[cell["column_id"]]]
-        if _formal_cell_matches(governed, instance, original):
-            return {**result, "disposition": "PASS", "original_observation_id": governed["observation_id"]}
-        reason = ("EXISTING_RESEARCH_STATEMENT_PRESERVED"
-                  if governed["evidence_state"] in {"FORMAL_DIRECT", "FORMAL_DERIVED"} else governed["reason"])
-        return {**result, "disposition": "BLOCKED", "blocked_reason": reason}
+        result["existing_formal_witness"] = _formal_cell_matches(governed, instance, original)
+        result["independent_admission"] = admission = self.admission.assess(project, digest, cell["column_id"], original)
+        if admission["status"] == "PASS":
+            return {**result, "disposition": "PASS", "original_observation_id": admission["observation_id"]}
+        return {**result, "disposition": "BLOCKED", "blocked_reason": admission["reason"]}
 
     def _compare_cell(self, model, cell, extents, predictions):
-        summaries = {method: {"suggestions": 0, "passed": False, "native_fields_reproduced": 0} for method in ("rule", "model")}
+        summaries = {method: {"suggestions": 0, "passed": False, "native_fields_reproduced": 0, "independently_admitted_or_rejected": False} for method in ("rule", "model")}
         candidates, verified = [], {}
         for item in cell["candidates"]:
             if item["project_id"] != cell["project_id"]:
@@ -266,6 +341,8 @@ class TableRoleTrials:
                     summary = summaries[method]
                     summary["suggestions"] += 1
                     summary["passed"] |= disposition["disposition"] == "PASS"
+                    summary["independently_admitted_or_rejected"] |= (
+                        disposition.get("independent_admission", {}).get("status") in {"PASS", "FAIL"})
                     summary["native_fields_reproduced"] += bool(disposition.get("reproduced_native_variables"))
             candidates.append({"instance_id": item["instance_id"], "rule_role": calls["rule"], "prediction": suggested,
                                "existing_gate_replay": disposition})
@@ -289,8 +366,10 @@ class TableRoleTrials:
             "fixed_keys": groups, "governed_build_sha256": self.build.receipt_sha,
             "source_manifest_sha256": self.source_manifest_sha256, "ocr_stage_receipt_sha256": self.raster.receipt_sha256,
             "distinct_pdfs_read": len(self.documents), "source_project_edition_checks": len(self.proof_checks),
-            "existing_science_gates_executed": bool(self.proof_checks),
-            "candidate_gate_scope": "Exact eligible edition, original native row/column, source qualifiers and frozen formal selection witness",
+            "existing_science_gates_executed": all(
+                data["independently_admitted_or_rejected"] for data in totals["methods"].values()
+            ),
+            "candidate_gate_scope": "Exact edition and locators, source qualifiers, independent authorized binding and production selection",
             "unbound_conditions_hold_without_writes": True,
             "new_selections_written": 0,
         })
@@ -299,11 +378,11 @@ class TableRoleTrials:
 
 def _summarize_trials(audits):
     methods = {method: Counter() for method in ("rule", "model")}
-    reasons, strata = Counter(), defaultdict(Counter)
+    reasons, strata, admission_statuses = Counter(), defaultdict(Counter), Counter()
     for row in audits:
         focus = row["focus"]
         for method, stats in row["methods"].items():
-            for key in ("passed", "suggestions", "native_fields_reproduced"):
+            for key in ("passed", "suggestions", "native_fields_reproduced", "independently_admitted_or_rejected"):
                 methods[method][key] += stats[key]
                 strata[focus][f"{method}_{key}"] += stats[key]
             if stats["suggestions"]:
@@ -312,8 +391,12 @@ def _summarize_trials(audits):
             trial = candidate["existing_gate_replay"]
             if trial and trial["disposition"] != "PASS":
                 reasons[trial["blocked_reason"]] += 1
+            if trial and (assessment := trial.get("independent_admission")):
+                admission_statuses[assessment["status"]] += 1
     return {
-        "model_passed": methods["model"]["passed"], "rule_passed": methods["rule"]["passed"],
+        **{method + "_passed": counts["passed"] if counts["independently_admitted_or_rejected"] else None
+           for method, counts in methods.items()},
+        "independent_admission_attempts": admission_statuses,
         "keys_without_locator_evidence": sum(not row["candidate_checks"] for row in audits),
         "keys_with_exact_ocr_region": sum(bool(row["ocr_gate_replay"]["exact_same_regions"]) for row in audits),
         "keys_with_exact_ocr_region_arithmetic": sum(any(region["stages"] for region in row["ocr_gate_replay"]["exact_same_regions"])
