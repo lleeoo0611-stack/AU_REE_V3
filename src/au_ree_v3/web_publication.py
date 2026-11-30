@@ -419,6 +419,10 @@ def _public_tenement_evidence(metadata):
 
 def _public_metadata(metadata, source):
     selected = _scalar_fields(metadata, _METADATA_FIELDS)
+    attribution = metadata.get("source_attribution")
+    if (isinstance(attribution, dict) and attribution.get("source_sha") == source and _sha(source)
+            and attribution.get("role") == "DOCUMENT_SOURCE_ATTRIBUTION" and _safe_text(attribution.get("quote"))):
+        selected["source_attribution_quote"] = attribution["quote"]
     if metadata.get("evidence_type") == TENEMENT_POINT_ROLE:
         selected["tenements"] = _public_tenement_evidence(metadata)
     if metadata.get("r1_resource_selection_policy_sha256") == RESOURCE_POLICY_V3_SHA256:

@@ -153,6 +153,7 @@ export function evidenceDetails(entry, cell, t, status) {
   append("displayContract", entry.display_contract, true);
   append("fieldVersion", entry.field_version);
   append("displayContext", entry.context && Object.keys(entry.context).length ? entry.context : null);
+  append("sourceQuote", entry.metadata?.source_attribution_quote);
   if (entry.evidence_state === "VALIDATED_DESCRIPTIVE") {
     append("attributeRole", entry.metadata?.attribute_role);
     append("sourceStatement", entry.metadata?.native_value);

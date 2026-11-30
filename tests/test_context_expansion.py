@@ -14,7 +14,9 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_metadata import prepare_census_metadata
 from au_ree_v3.forecast import forecast_display_facts, review_production_forecasts
-from au_ree_v3.official_geography import _point_index, review_official_point_candidates
+from au_ree_v3.official_geography import (_point_index, government_point_cells, review_government_dataset_points,
+                                         review_official_point_candidates)
+from au_ree_v3.registry import load_registry
 from au_ree_v3.sources import ContentStore, IntegrityError, validate_edition_proofs
 
 
@@ -74,6 +76,35 @@ class ExactCensusSourceContextTest(unittest.TestCase):
                              ("MREC", "TREO"))
             self.assertEqual(rates["about 7,100 tonnes per annum"].context["material_basis"],
                              "RARE_EARTH_ELEMENT_CONCENTRATE")
+
+    @unittest.skipUnless(all(os.environ.get(key) for key in (
+        "AU_REE_R78_OTHER_GEO_MANIFEST", "AU_REE_R78_OTHER_GEO_CAS",
+    )), "exact Department of Mines and issuer title attachments required")
+    def test_government_title_group_projection_preserves_existing_coordinates(self):
+        originals = ("AU_REE_R78_OTHER_MANIFEST", "AU_REE_R78_OTHER_CAS", "government_point_dataset_bindings_v2.json")
+        expanded = ("AU_REE_R78_OTHER_GEO_MANIFEST", "AU_REE_R78_OTHER_GEO_CAS", "government_point_dataset_bindings_v3.json")
+        registry = load_registry(PROFILES / "project_registry_2026-11-28.json")
+        projections = []
+        for manifest_key, cas_key, bindings in (originals, expanded):
+            source = Path(os.environ[manifest_key]).read_bytes()
+            geography = review_government_dataset_points(
+                PROFILES / bindings, json.loads(source), sha256(source).hexdigest(),
+                Path(os.environ[cas_key]), registry, "0" * 64,
+            )
+            projections.append(government_point_cells(geography))
+        before, after = projections
+        expected = {
+            "AU-3eaa906d8230334ef698": ("-30.720061", "118.055329"),
+            "AU-e50ba6a268ea89226495": ("-26.780201", "122.179158"),
+            "AU-e6d859a831ed5954b440": ("-31.952753", "122.277355"),
+        }
+        self.assertEqual((len(before), len(after)), (24, 30))
+        self.assertEqual({key: after[key] for key in before}, before)
+        for project, pair in expected.items():
+            for column, value in zip(("latitude", "longitude"), pair, strict=True):
+                row = after[project, column]
+                self.assertEqual((row["value"], row["value_origin"], row["comparable"]),
+                                 (value, "REPRESENTATIVE_POINT_TENEMENT", "NO"))
 
 
 class NativePointSchemaTest(unittest.TestCase):
