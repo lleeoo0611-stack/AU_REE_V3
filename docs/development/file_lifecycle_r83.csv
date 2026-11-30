@@ -7,6 +7,7 @@ config/research_profiles/resource_bindings_v14.json,ADD,通用原件讀值、原
 docs/development/CURRENT.md,MODIFY,治理與驗收流程。
 docs/development/au_ree_development_governance_v3.3.txt,ADD,治理與驗收流程。
 docs/development/file_lifecycle_r83.csv,ADD,治理與驗收流程。
+docs/development/native_census_reason_aliases_v1.json,ADD,治理與驗收流程。
 docs/development/reason_codes_v2.md,ADD,治理與驗收流程。
 docs/research/blocker_forecast_r83.json,ADD,逐案原件、格級診斷或本輪驗證的版本化證據。
 docs/research/census_mre_diagnosis_r83_20261130.md,ADD,逐案原件、格級診斷或本輪驗證的版本化證據。

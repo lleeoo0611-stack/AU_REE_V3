@@ -87,8 +87,8 @@
       "sha256": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9"
     },
     "census_mre_diagnosis_replay_v1.tar.gz": {
-      "bytes": 2732510,
-      "sha256": "7347e9724d5f9906f318011b26ff192e59c1fb0279a1651bb26cc3b2d6bd818c"
+      "bytes": 2732512,
+      "sha256": "7ac6238615cbad9842f0dfe3938ca4c81a2b0f232a3dab59027612b668a2947e"
     },
     "census_resource_scope_reconciliation_r83_v1.json": {
       "bytes": 23106,
@@ -157,7 +157,11 @@
       "sha256": "a667cacc8cbf8b489d20b4f0230b0327e1af0f9d9a69f01295f097026778cd1c"
     },
     "profile": "c47afe49adbe3376fc08bd4067b85a951e6c757605333194697e95d956c08544",
-    "source_capture": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e"
+    "source_capture": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+    "verified_native_reason_aliases": {
+      "bytes": 3471,
+      "sha256": "facaf19d292c611bcdf64b3a9c2599aa8a820d9940bfa14608c366a1737479f7"
+    }
   },
   "schema": "census-mre-diagnosis-release-receipt-v1",
   "source_acquisition_requests": 0,
