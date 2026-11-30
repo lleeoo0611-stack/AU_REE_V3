@@ -4,9 +4,12 @@ import argparse
 from collections import Counter
 from contextlib import closing
 from decimal import Decimal
+from functools import lru_cache
 import json
 from pathlib import Path
+import re
 import sqlite3
+import subprocess
 from unicodedata import normalize
 
 from verify_display_research_equivalence import (
@@ -130,7 +133,7 @@ def compare_store(before, after, manifest, cas):
         approved_derived = {}
         for key, value in new_dates.items():
             if key not in old_dates:
-                proof = verify_formula(value, new.values())
+                proof = verify_formula(value, new.values(), manifest=manifest, cas=cas)
                 approved_derived[value["derived_id"]] = proof
         return added, approved, [len(old), len(new)], approved_derived, locks
 
@@ -205,7 +208,95 @@ def _native_concentrations(value, variables, precision):
     return codes, "ppm", Decimal("0.001")
 
 
-def verify_formula(value, inputs):
+_CLASSIFIED = "census-classified-category-oxide-mass-v1"
+_JUPITER_SOURCE = "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+_JUPITER_PROJECT = "AU-dac3c8e40326b8244cdb"
+
+
+@lru_cache(maxsize=4)
+def _read_jupiter_category_table(original):
+    require(sha_file(original) == _JUPITER_SOURCE, "Classified formula source SHA differs from the fixed original")
+    content = subprocess.check_output(["pdftotext", "-f", "18", "-l", "35", "-layout", str(original), "-"], text=True)
+    pages = content.split("\f")
+    detail, scope, dry = pages[1], " ".join(pages[0].split()), " ".join(pages[17].split())
+    require("for a combined Mineral Resource of 1.7 billion tonnes at 1,700 ppm TREO" in scope
+            and "The resource estimates are expressed on a dry tonnage basis." in dry,
+            "Classified category scope or in-situ dry basis is absent in the source")
+    header, = [line.split() for line in detail.splitlines() if "Y2O3" in line and "Lu2O3" in line]
+    units = next(line.split() for line in detail.splitlines() if "off" in line and "Tonnes" in line)
+    require("Table 8 | Jupiter Mineral Resource tonnages" in detail and "rounded to 2 significant figures" in detail
+            and header[:4] == ["Cut-", "Million", "TREO", "MREO"] and units[:4] == ["off", "Tonnes", "ppm", "ppm"]
+            and all(units[header.index(species)] == "ppm" for species in _NATIVE_COMPONENTS),
+            "Classified category table native units, header or printed precision differ")
+    category, rows = None, {}
+    for line in detail.splitlines():
+        match = re.fullmatch(r"\s*(Indicated|Inferred) Resources\s*", line)
+        if match:
+            category = match[1]
+        elif category and re.match(r"^\s+1,?000\s+\d", line):
+            require(category not in rows and len(line.split()) == len(header), "Classified cutoff row is ambiguous")
+            rows[category] = dict(zip(header, line.split(), strict=True))
+    require(set(rows) == {"Indicated", "Inferred"}, "Classified categories are incomplete")
+    return rows
+
+
+def _printed_two_figures(token):
+    amount = Decimal(token.replace(",", ""))
+    step = Decimal("0.5").scaleb(max(amount.as_tuple().exponent, amount.adjusted() - 1))
+    return amount, max(amount - step, Decimal(0)), amount + step
+
+
+def _class_quantity(rows, variable):
+    return tuple(sum((ore * grade / 1000 for ore, grade in terms), Decimal(0)) for terms in zip(*(
+        list(zip(_printed_two_figures(row["Million"]), _printed_two_figures(row[variable]), strict=True))
+        for row in rows.values()
+    ), strict=True))
+
+
+def _classified_formula(value, variables, precision, manifest, cas):
+    assessment = value["assessment"]
+    require(manifest is not None and cas is not None and assessment["source_sha256"] == _JUPITER_SOURCE
+            and value["project_id"] == _JUPITER_PROJECT and set(variables) == set(precision) == {"ore_mt", "grade"},
+            "Independent classified oxide verification requires exact original, scope and selected total pair")
+    species, = assessment["formula_context"]["included_members"]
+    require(species in _NATIVE_COMPONENTS and value["variable"] == f"{species.lower()}_kt"
+            and value["chemical_basis"] == species and value["material_basis"] == "WHOLE_ORE" and value["unit"] == "kt"
+            and assessment["cutoff"] == ["1000", "ppm", "TREO"] and assessment["resource_category"] == "INDICATED_INFERRED_TOTAL"
+            and assessment["effective_date"] == "2026-09", "Classified formula species, material or estimate scope differs")
+    ore, treo = (_reported_measurement(
+        variables[key], {**precision[key], "reported_significant_figures": precision[key]["native_significant_figures"]}, unit,
+        equivalent_selected_unit=True,
+    ) for key, unit in (("ore_mt", "Mt"), ("grade", "ppm")))
+    proof = assessment["formula_context"]["classified_oxide_category_readings"]
+    original = cas / "objects" / _JUPITER_SOURCE
+    rows = _read_jupiter_category_table(original)
+    capture = proof["source_capture_sha256"]
+    require(sha_file(cas / "objects" / capture) == capture
+            and any(item["sha256"] == _JUPITER_SOURCE and item["receipt_sha256"] == capture
+                    and _JUPITER_PROJECT in item["project_ids"] and item["temporal_decision"]["status"] == "ELIGIBLE"
+                    for item in manifest["editions"])
+            and all(row["decision"]["status"] == "ELIGIBLE" for row in variables.values()),
+            "Classified derivation lacks eligible exact capture or selection")
+    require(proof["source_sha256"] == _JUPITER_SOURCE and proof["physical_page"] == 19
+            and proof["table"] == "Table 8" and {row["category_heading"]: row["tokens"] for row in proof["rows"]} ==
+            {f"{category} Resources": list(tokens.values()) for category, tokens in rows.items()},
+            "Classified calculation proof differs from the independently read category tokens")
+    totals = [sum((_printed_two_figures(row["Million"])[index] for row in rows.values()), Decimal(0)) for index in (1, 2)]
+    contained = _class_quantity(rows, "TREO")
+    require(totals[0] <= ore[1][1] and ore[1][0] <= totals[1]
+            and contained[1] <= ore[1][1] * treo[1][1] / 1000
+            and ore[1][0] * treo[1][0] / 1000 <= contained[2],
+            "Independently summed categories do not reconcile to the selected total")
+    amount, lower, upper = _class_quantity(rows, species)
+    require((amount, lower, upper) == (Decimal(value["value"]), *map(Decimal, assessment["rounding_interval"])),
+            "Independent classified concentration × tonnage value or printed interval differs")
+    return {"value": str(amount), "rounding_interval": [str(lower), str(upper)], "formula_id": _CLASSIFIED,
+            "input_observation_ids": value["input_observation_ids"], "source_sha256": _JUPITER_SOURCE,
+            "source_capture_sha256": capture, "physical_page": 19, "table": "Table 8",
+            "category_rows": {category: dict(row) for category, row in rows.items()}}
+
+
+def verify_formula(value, inputs, *, manifest=None, cas=None):
     assessment = value["assessment"]
     formula_id = assessment["formula_id"]
     recipes = {
@@ -214,7 +305,7 @@ def verify_formula(value, inputs):
         "contained-reported-mreo-mt-ppm-v1": ("mreo_ppm", "ppm", Decimal("0.001")),
     }
     native = formula_id in {_NATIVE_NDPR, _NATIVE_OXIDE}
-    require((native or formula_id in recipes) and assessment["status"] == "APPROVED",
+    require((native or formula_id in recipes or formula_id == _CLASSIFIED) and assessment["status"] == "APPROVED",
             "New formula falls outside the independent verifier")
     by_raw = {(row["normalized"]["raw_record_id"] or row["raw"]["native_raw_id"] or row["raw"]["observation_id"]): row
               for row in inputs}
@@ -226,6 +317,10 @@ def verify_formula(value, inputs):
                 "New derived value mixes statement, scope, Project or source")
     variables = {row["raw"]["variable"]: row for row in eligible}
     precision = {row["variable"]: row for row in assessment["inputs"]}
+    if formula_id == _CLASSIFIED:
+        require(len(eligible) == len(variables) == len(assessment["inputs"]) == len(precision) == 2,
+                "Classified oxide proof must identify the two unique selected total inputs")
+        return _classified_formula(value, variables, precision, manifest, cas)
     if native:
         require(len(eligible) == len(variables) == len(assessment["inputs"]) == len(precision),
                 "Native component proof repeats a selected input")

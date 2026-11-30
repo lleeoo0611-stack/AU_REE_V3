@@ -3,6 +3,7 @@
 這份索引由 [v2 JSON](../../web/assets/reason_codes_v2.json) 產生，網站證據框使用同一份雙語說明。
 新增用途以通用代碼表示。來源、專案、引文、位置與科學語境留在欄格證據。
 歷史輸出使用 [舊代碼對照](../../web/assets/reason_code_legacy_crosswalk_v1.json) 閱讀，封存內容沿用原有位元組。
+逐格差異保留公式原有用途。具合格時間、公式及輸入血緣的正式組成衍生以 `FORMAL_VALUE_DERIVED` 核對。
 Generate this index with `PYTHONPATH=src python -B tools/check_reason_codes.py --write-doc`.
 
 | 代碼 | 類別 | 說明 | Description |

@@ -19,6 +19,7 @@ BLOCKING_GATE_CODES = frozenset({
     "RESOURCE_CUTOFF", "ARITHMETIC",
 })
 CATEGORIES = {"DATA_GAP", "RULE_LIMIT", "ACCESS_BLOCK", "ENGINEERING"}
+CENSUS_DERIVATION_PURPOSES = {"CENSUS_COMPOSITION_DERIVATION": "FORMAL_VALUE_DERIVED"}
 CODE = re.compile(r"[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*\Z")
 LEGACY_SHA256 = "a667cacc8cbf8b489d20b4f0230b0327e1af0f9d9a69f01295f097026778cd1c"
 PROJECT_DESCRIPTORS = re.compile(r"\b(?:REE|Rare Earths?|Mineral Sands|Heavy Rare Earths?|Critical Minerals?|Exploration|Project|Mine)\b", re.I)

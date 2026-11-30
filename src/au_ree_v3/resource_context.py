@@ -369,7 +369,7 @@ def _review_native_purposes(decoded, binding, capture, case, original_cases):
 
 def bind_context(
     binding: dict, project: Entity, capture: CapturedSource, case: dict, *, cutoff: str, rules_sha: str,
-    method_decisions: bool = False, extended_methods: bool = False, original_cases=None,
+    method_decisions: bool = False, extended_methods: bool = False, original_cases=None, classified_oxide: bool = False,
 ) -> list[BoundStatement]:
     """Bind one source case and record failures without invalidating independent cases."""
     source = capture.source
@@ -400,6 +400,11 @@ def bind_context(
                 if proof := (cell.evidence_context or {}).get(PRINTED_PRECISION_EVIDENCE):
                     events[digest(proof)] = proof
         case[PRINTED_PRECISION_EVIDENCE] = list(events.values())
+    if classified_oxide:
+        from .classified_oxide_mass import selected_operand_evidence
+
+        decoded = tuple(selected_operand_evidence(item, project.entity_id, capture.pdf,
+                                                  binding.get("source_capture_sha256")) for item in decoded)
     bound = [
         _bound_statement(item, project, source, binding, capture.proofs, cutoff, rules_sha, capture.reacquired_at)
         for item in decoded

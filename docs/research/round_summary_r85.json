@@ -1,0 +1,3105 @@
+{
+  "base_commit": "c831b905c31a89f2b4c89f25303137193b8772a5",
+  "blocker_categories": {
+    "DATA_GAP": 683,
+    "ENGINEERING": 44,
+    "RULE_LIMIT": 338
+  },
+  "candidate_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "e49826adf25194a24ee4eb73d82b5e3a2b4c9a47",
+    "elapsed_bounds": {
+      "elapsed_s": 84.0,
+      "first_job_started_at": "2026-11-30T18:49:57Z",
+      "last_job_completed_at": "2026-11-30T18:51:21Z"
+    },
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runner_seconds": 201.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586089",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586121",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586093",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586086"
+    ],
+    "scope": "Five applicable remote jobs on the cited exact PR code revision."
+  },
+  "completion": {
+    "admission": {
+      "achieved": true,
+      "reason": "新公式通過獨立原件 Oracle。OCR 工作列依原件關卡保留候選，沒有新增正式值。",
+      "status": "PASS"
+    },
+    "classified_1058": {
+      "achieved": true,
+      "reason": "全部 1,058 格重分類，兩套 CAS 核對後產物相同。",
+      "status": "PASS"
+    },
+    "formula_inventory": {
+      "achieved": true,
+      "reason": "58 種歷史取得方法逐項盤點，純算術公式已登記，其他限制入預報。",
+      "status": "PASS"
+    },
+    "github_ci": {
+      "achieved": true,
+      "reason": "受驗提交 e49826a 的五項 GitHub 檢查均執行並通過。",
+      "status": "PASS"
+    },
+    "history": {
+      "achieved": true,
+      "reason": "重新核對 R77–R83 的已驗證離線重播收據與 R84 封存主線指紋。",
+      "status": "PASS"
+    },
+    "joint": {
+      "achieved": true,
+      "reason": "九項合併及四種主題情境均以固定原件實跑；未通過的必要證據另列。",
+      "status": "PASS"
+    },
+    "ocr": {
+      "achieved": true,
+      "reason": "55 個原件區塊完成，2 個缺原件。逐字精度、30 張抽樣圖及行圖配對已保存。",
+      "status": "PASS"
+    },
+    "publication": {
+      "achieved": false,
+      "reason": "F5 需要獨立故障域，候選研究維持預覽資格。",
+      "status": "BLOCKED"
+    },
+    "science_replay": {
+      "achieved": true,
+      "reason": "既有 52 值的數值、原件、範圍和量測基準保留；雙 CAS 冷重播通過。",
+      "status": "PASS"
+    },
+    "website": {
+      "achieved": true,
+      "reason": "新候選網站的資料清冊完成驗證，瀏覽器互動另記實測狀態。",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1416,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 67,
+    "validated_descriptive": 265,
+    "website_present": 1416
+  },
+  "cutoff": "2026-11-30",
+  "decisions": {
+    "D-7": {
+      "in_scope": 15,
+      "passed": 15
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "dependencies": [
+      660,
+      696
+    ],
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "modules": [
+      119,
+      126
+    ],
+    "private_references": 0,
+    "receipt_mb": 2.892945,
+    "src_python_loc": 1918,
+    "tests_python_loc": 365,
+    "tools_python_loc": 151
+  },
+  "file_lifecycle": {
+    "files": [
+      "A\tconfig/research_policies/derived_quantities_v2.json",
+      "A\tconfig/research_profiles/au_ree_census_evidence_fill_v13.json",
+      "A\tconfig/research_profiles/census_composition_formulas_v2.json",
+      "A\tconfig/research_profiles/region_ocr_v1.json",
+      "M\tdocs/development/CURRENT.md",
+      "M\tdocs/development/reason_codes_v2.md",
+      "M\tdocs/development/research_method_policies_v2.md",
+      "A\tdocs/research/blocker_forecast_r85.json",
+      "A\tdocs/research/census_ocr_formulas_delta_v1.csv.gz",
+      "A\tdocs/research/census_ocr_formulas_r85.md",
+      "A\tdocs/research/census_ocr_formulas_release_manifest_v1.json",
+      "A\tdocs/research/census_ocr_formulas_replay_v1.tar.gz",
+      "A\tdocs/research/round_summary_r85.json",
+      "A\tdocs/research/v2_replay_joint_r85_v1.json.gz",
+      "A\tdocs/research/v2_replay_r85_reclassified_v1.csv.gz",
+      "M\tsrc/au_ree_v3/census_composition_formulas.py",
+      "M\tsrc/au_ree_v3/census_derivations.py",
+      "A\tsrc/au_ree_v3/classified_oxide_mass.py",
+      "M\tsrc/au_ree_v3/documents.py",
+      "M\tsrc/au_ree_v3/fresh_observations.py",
+      "M\tsrc/au_ree_v3/fresh_research.py",
+      "M\tsrc/au_ree_v3/numeric_routes.py",
+      "A\tsrc/au_ree_v3/ocr_benchmark.py",
+      "A\tsrc/au_ree_v3/ocr_table_review.py",
+      "A\tsrc/au_ree_v3/ocr_workload.py",
+      "M\tsrc/au_ree_v3/reason_catalog.py",
+      "A\tsrc/au_ree_v3/region_ocr.py",
+      "A\tsrc/au_ree_v3/replay_cause.py",
+      "M\tsrc/au_ree_v3/research_delta.py",
+      "M\tsrc/au_ree_v3/resource_context.py",
+      "A\tsrc/au_ree_v3/v2_policy_joint_replay.py",
+      "M\tsrc/au_ree_v3/web_publication.py",
+      "A\ttests/test_classified_oxide_mass.py",
+      "A\ttests/test_ocr_workload.py",
+      "M\ttests/test_reason_codes.py",
+      "A\ttests/test_region_ocr.py",
+      "A\ttests/test_replay_cause.py",
+      "A\ttests/test_v2_policy_joint_replay.py",
+      "A\ttools/audit_region_ocr.py",
+      "M\ttools/check_reason_codes.py",
+      "M\ttools/verify_panel_cohorts.py",
+      "M\ttools/verify_scientific_yield.py",
+      "M\tweb/assets/labels.mjs",
+      "M\tweb/assets/views.mjs"
+    ],
+    "reasons": "逐格分類、OCR 快取及原件測試、同聲明衍生、政策索引、獨立驗證、候選封存與逐格差異。"
+  },
+  "formula_method_inventory": {
+    "audited_method_count": 58,
+    "distinct_SHA_verified": 22,
+    "elapsed_seconds": 0.9232685180031694,
+    "eligible_hash_verified_page_reads": 22,
+    "included_method_cells": 550,
+    "methods": {
+      "ANNUAL_HMC_KTPA_X_PRODUCT_TREO_PERCENT": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "ORIGINAL": 1
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-7537d9555628040fab40",
+              "forecast_treo_t_per_year"
+            ],
+            "physical_page": 36,
+            "quote": "Gippsland Critical Minerals Pty Ltd",
+            "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Retain native forecast product and grade. Option not enacted would register derived engineering TREO-in-HMC with same scenario and time, separate from realized output or whole-ore resource",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "AVAILABLE_OXIDE_SUM_DIVIDED_BY_MATCHED_TREO": {
+        "cells": 28,
+        "cohort_gate_counts": {
+          "EVIDENCE": 1,
+          "FORMULA_INPUTS": 25,
+          "ORIGINAL": 2
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 25,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "oxide_sum_over_treo"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "oxide_sum_over_treo"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-6d807eb7caec9db0f35e",
+              "oxide_sum_over_treo"
+            ],
+            "physical_page": 12,
+            "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+            "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 9,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "COUNT_CANONICAL_INDIVIDUAL_OXIDES": {
+        "cells": 29,
+        "cohort_gate_counts": {
+          "EVIDENCE": 1,
+          "FORMULA_INPUTS": 26,
+          "ORIGINAL": 2
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 26,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "reported_oxide_count"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "reported_oxide_count"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-6d807eb7caec9db0f35e",
+              "reported_oxide_count"
+            ],
+            "physical_page": 12,
+            "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+            "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 8,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "DERIVED_SAME_ROW_TREO_MINUS_TREO_EX_CEO2_X_MATCHED_ORE_MT_X_0_001": {
+        "cells": 3,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 3
+        },
+        "disposition": "EXISTING_CONDITIONAL",
+        "exact_edition_cells": 3,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-d28382dfa82f1664065e",
+              "ceo2_kt"
+            ],
+            "physical_page": 94,
+            "quote": "ALL Ind + Inf 300.00 94.9 500.31 738.95 444.66 294.28 130.79 32.93 11.10",
+            "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-785536db5ff12c25350d",
+              "ceo2_kt"
+            ],
+            "physical_page": 2,
+            "quote": "Inferred 98 890 660 220 25",
+            "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-a8258e4989c7bd95b7af",
+              "ceo2_kt"
+            ],
+            "physical_page": 7,
+            "quote": "Total(1) 101 840 517 267 233 607 2 32",
+            "sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "CERIUM_MASS_FROM_PAIRED_TREO_GRADES only where the original same-row species sets differ solely by CeO2",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 1,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "DERIVED_STOICHIOMETRIC_CE2O3_TO_CEO2": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "ORIGINAL": 1
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 0,
+        "exact_original_witnesses": [],
+        "existing_or_proposed_rule": "Keep scoped C-12 only. Option requires explicit extension to the disputed estimate/table and chemically correct Ce2O3 evidence without incompatible companion evidence",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "FORECAST_CONTAINED_TREO_X_CONCENTRATE_NDPR_OXIDE_SHARE": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "VALIDATION": 1
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-9bd8e5ed8408cd84d876",
+              "forecast_ndpr_t_per_year"
+            ],
+            "physical_page": 116,
+            "quote": "Average TREO production tpa 4,350",
+            "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Retain two original forecast statements. Proposed alternate requires original matched product denominator, time window and material equivalence, distinct from actual annual output",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "MATCHED_HM_HOSTED_OXIDES_DIVIDED_BY_VERIFIED_IN_SITU_TREO": {
+        "cells": 2,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1,
+          "ORIGINAL": 1
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "magnet_pct_of_treo"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Native HM and whole-ore separate. Option may require explicitly same-scope approved HM mass fraction and named oxide chemistry, with valid in situ denominator separately demonstrated",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "MODEL_ASSUMPTION_DERIVED_NAMEPLATE_NDPR_NOT_OPERATING_OUTPUT": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "ORIGINAL": 1
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-d9fb1b1e3e2ec9fa0851",
+              "forecast_ndpr_t_per_year"
+            ],
+            "physical_page": 2,
+            "quote": "15 April 2013",
+            "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Keep nameplate/product assumptions separate as modeled future forecast. Proposed route would remain purpose-specific engineering projection only",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "ORE_MT_X_GRADE_PERCENT_X_10": {
+        "cells": 16,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 15,
+          "ORIGINAL": 1
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 14,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-176852ef1348ac10d154",
+              "contained_treo_kt"
+            ],
+            "physical_page": 17,
+            "quote": "Nowie Inferred 0.28% 0.61% 0.07% 0.26% 0.05% 0.003% 0.04% 0.01% 0.05% 0.01% 0.04% 0.01% 0.04% 0.007% 0.33% 1.80%",
+            "sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-9b667066e6eb66753005",
+              "contained_treo_kt"
+            ],
+            "physical_page": 2,
+            "quote": "Total 524.3 4.6 3,120 190 520 150 580 70 50",
+            "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-d28382dfa82f1664065e",
+              "contained_treo_kt"
+            ],
+            "physical_page": 94,
+            "quote": "ALL Ind + Inf 300.00 94.9 500.31 738.95 444.66 294.28 130.79 32.93 11.10",
+            "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "contained-treo-from-mt-percent-v1",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "ORE_MT_X_LINKED_RESOURCE_NDPR_OXIDE_PERCENT_X_10": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1
+        },
+        "disposition": "EXISTING_CONDITIONAL",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-7c198d219aa1db3e291f",
+              "ndpr_kt"
+            ],
+            "physical_page": 6,
+            "quote": "Appendix 1. Mineral Resource Statement for Ironstone-hosted REE mineralisation at Lyons",
+            "sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "REPORTED_NDPR_AGGREGATE_MASS with exact unit conversion. Proposed linked assay/estimate definitions across SHA require independent equivalence",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "ORE_MT_X_OXIDE_PPM_X_0_001": {
+        "cells": 261,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 243,
+          "ORIGINAL": 18
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 239,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "ceo2_kt"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "dy2o3_kt"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-6d807eb7caec9db0f35e",
+              "ceo2_kt"
+            ],
+            "physical_page": 12,
+            "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+            "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "INDIVIDUAL_OXIDE_MASS",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 64,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "ORE_MT_X_REPORTED_MAGNET_OXIDE_GROUP_PPM_X_0_001": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1
+        },
+        "disposition": "EXISTING_CONDITIONAL",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3eb7131e4daea18a60a0",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 55,
+            "quote": "Total 379,421 5,430 250 100 240 270 150 90 1,340 80 340 370 50 670 2.7 1.1 12.0 16.2 3.0",
+            "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "D-7 native reviewed named MREO formula. Sandy MzEq primary cutoff lacks applicable governed scope",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "ORE_MT_X_REPORTED_NDPR_OXIDE_GROUP_PPM_X_0_001": {
+        "cells": 3,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 3
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 3,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-d2cd77f89298d6dae330",
+              "ndpr_kt"
+            ],
+            "physical_page": 7,
+            "quote": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025",
+            "sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-908fd6f4461622e89548",
+              "ndpr_kt"
+            ],
+            "physical_page": 14,
+            "quote": "TOTAL 29.93 0.93 0.32 276,955",
+            "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-0098e17a63e7c05c213f",
+              "ndpr_kt"
+            ],
+            "physical_page": 3,
+            "quote": "Total 150 470 101 10 112",
+            "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "REPORTED_NDPR_AGGREGATE_MASS",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 1,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "ORE_MT_X_STOICHIOMETRIC_OXIDE_FROM_REVIEWED_ELEMENTAL_PPM": {
+        "cells": 15,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 15
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 15,
+        "exact_original_witnesses": [],
+        "existing_or_proposed_rule": "Keep native elemental measurements. Option may require a source-declared species mapping and separately authorized, Decimal, mass-preserving conversion, with MzEq cutoff authorization considered independently",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "ORE_MT_X_VERIFIED_IN_SITU_TREO_PPM_X_0_001": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "contained_treo_kt"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "contained-treo-from-mt-ppm-v1",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "RECONCILED_AGGREGATE_OXIDE_RESIDUAL_KT": {
+        "cells": 2,
+        "cohort_gate_counts": {
+          "CHEMICAL_BASIS": 2
+        },
+        "disposition": "EXISTING_CONDITIONAL",
+        "exact_edition_cells": 2,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "ceo2_kt"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "AGGREGATE_OXIDE_MASS_RECONCILIATION requires original unambiguous printed species, not correction by balance",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "REPORTED_MAGNET_GROUP_PPM_DIV_MATCHED_TREO_PPM_X_100": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3eb7131e4daea18a60a0",
+              "magnet_pct_of_treo"
+            ],
+            "physical_page": 55,
+            "quote": "Total 379,421 5,430 250 100 240 270 150 90 1,340 80 340 370 50 670 2.7 1.1 12.0 16.2 3.0",
+            "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Keep scoped whole-ore TREO group policy. Option additionally requires exact source-declared four-member oxide group and source-eligible MzEq cutoff; alternative cutoff science separate",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "REVIEWED_IMAGE_ROW_CEO2_DIFFERENCE_KT": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1
+        },
+        "disposition": "EXISTING_CONDITIONAL",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-0098e17a63e7c05c213f",
+              "ceo2_kt"
+            ],
+            "physical_page": 3,
+            "quote": "Total 150 470 101 10 112",
+            "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "CERIUM_MASS_FROM_PAIRED_TREO_GRADES only for same row, same date cutoff and explicitly identical species except CeO2; mixed/alternate rows remain held",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 1,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SOURCE_COMBINED_NDPR_OXIDE_PPM_X_ORE_MT": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-785536db5ff12c25350d",
+              "ndpr_kt"
+            ],
+            "physical_page": 2,
+            "quote": "Inferred 98 890 660 220 25",
+            "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "REPORTED_NDPR_AGGREGATE_MASS",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 1,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SOURCE_REPORTED_MATCHED_NDPR_OXIDE_GROUP_KT": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "ARITHMETIC": 1
+        },
+        "disposition": "DIRECT_DISCLOSURE",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-8f3fe174a998d20ee4cf",
+              "ndpr_kt"
+            ],
+            "physical_page": 11,
+            "quote": "TOTAL 29.98 1.04 29 312,300 89,300",
+            "sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Native direct reported mass is subject to existing resource evidence route",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SOURCE_TREO_PLUS_Y_MINUS_CE2O3_PLUS_CEO2": {
+        "cells": 21,
+        "cohort_gate_counts": {
+          "CHEMICAL_BASIS": 2,
+          "EFFECTIVE_DATE": 3,
+          "FORMULA_INPUTS": 8,
+          "MATERIAL_BASIS": 1,
+          "ORIGINAL": 4,
+          "RESOURCE_CUTOFF": 2,
+          "RESOURCE_STATEMENT": 1
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 16,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "magnet_pct_of_treo"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-6d807eb7caec9db0f35e",
+              "magnet_pct_of_treo"
+            ],
+            "physical_page": 12,
+            "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+            "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-1345edd8165c10930e94",
+              "magnet_pct_of_treo"
+            ],
+            "physical_page": 36,
+            "quote": "Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3 and Y2O3.",
+            "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Existing selected native TREO denominator stays. Option may use transformed membership with exact native Y2O3, Ce2O3 and atomically converted CeO2 as explicit alternate definition; never silent species/denominator substitution",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 6,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SUM_AVAILABLE_MATCHED_OXIDES_NOT_TOTAL_RESOURCE": {
+        "cells": 30,
+        "cohort_gate_counts": {
+          "EVIDENCE": 1,
+          "FORMULA_INPUTS": 27,
+          "ORIGINAL": 2
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 27,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "reported_oxide_sum_kt"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "reported_oxide_sum_kt"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-6d807eb7caec9db0f35e",
+              "reported_oxide_sum_kt"
+            ],
+            "physical_page": 12,
+            "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+            "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "PARTIAL_DISCLOSED_OXIDE_MASS",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 9,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SUM_COMPLETE_MATCHED_MAGNET_OXIDES_AFTER_CE_CANONICALIZATION": {
+        "cells": 19,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 17,
+          "ORIGINAL": 2
+        },
+        "disposition": "EXISTING_CONDITIONAL",
+        "exact_edition_cells": 16,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-6d807eb7caec9db0f35e",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 12,
+            "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+            "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-1345edd8165c10930e94",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 36,
+            "quote": "Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3 and Y2O3.",
+            "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "COMPLETE_MAGNET4_MASS on original exact members; hold historical substitution",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 6,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SUM_COMPLETE_MATCHED_OXIDE_SET": {
+        "cells": 89,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 82,
+          "ORIGINAL": 7
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 79,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "ndpr_kt"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "ndpr_kt"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-6d807eb7caec9db0f35e",
+              "ndpr_kt"
+            ],
+            "physical_page": 12,
+            "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+            "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "D-7 native complete oxide membership, exact source group",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 24,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SUM_MATCHED_HM_HOSTED_MAGNET_OXIDES": {
+        "cells": 2,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 2
+        },
+        "disposition": "METHOD_DECISION",
+        "exact_edition_cells": 2,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-447261eed0e81eae88bf",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 12,
+            "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-ff758cad5beb276d327d",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 4,
+            "quote": "Category1 CeO2 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sc2O3 Sm2O3 Tb4O7 TM2O3 Y2O3 Yb2O3",
+            "sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Native HM and whole-ore separate. Option may require same-scope approved HM fraction and four exact printed species, excluding unapproved Pr/Tb species conversions",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SUM_RECONCILED_RESOURCE_BLOCK_MASSES": {
+        "cells": 1,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 1
+        },
+        "disposition": "EXISTING",
+        "exact_edition_cells": 1,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-3651cf8448b9227adcf5",
+              "y2o3_kt"
+            ],
+            "physical_page": 6,
+            "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "DISJOINT_BLOCK_OXIDE_MASS_SUM; retain unbound scope/chemical conflicts",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      },
+      "SUM_SAME_CUTOFF_CATEGORY_OXIDE_MASSES": {
+        "cells": 15,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 15
+        },
+        "disposition": "REGISTERED_V2",
+        "exact_edition_cells": 15,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-dac3c8e40326b8244cdb",
+              "ceo2_kt"
+            ],
+            "physical_page": 19,
+            "quote": "Cut- Million TREO MREO La2O3 CeO2 Pr6O11 Nd2O3 Sm2O3 Eu2O3 Gd2O3 Tb4O7 Dy2O3 Ho2O3 Er2O3 Tm2O3 Yb2O3 Lu2O3 Y2O3 Sc2O3 Ga2O3 Fe",
+            "sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "CLASSIFIED_CATEGORY_OXIDE_MASS",
+        "formally_unlocked_under_current_supported_rule": 15,
+        "same_edition_selected_or_derived_treo_mass_cells": 15,
+        "uncertain_after_alternative_policy": false
+      },
+      "TREO_KT_X_MAGNET_SHARE_PERCENT": {
+        "cells": 3,
+        "cohort_gate_counts": {
+          "FORMULA_INPUTS": 3
+        },
+        "disposition": "OPERANDS_HELD",
+        "exact_edition_cells": 3,
+        "exact_original_witnesses": [
+          {
+            "key": [
+              "AU-d28382dfa82f1664065e",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 94,
+            "quote": "ALL Ind + Inf 300.00 94.9 500.31 738.95 444.66 294.28 130.79 32.93 11.10",
+            "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-2cfeb25aefee0c4f95fb",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 26,
+            "quote": "Total 75.18 1.89 0.04 0.44 0.03 1,400 7,400 1,660",
+            "sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          },
+          {
+            "key": [
+              "AU-dac3c8e40326b8244cdb",
+              "magnet_oxide_kt"
+            ],
+            "physical_page": 7,
+            "quote": "motors, electronics, data centres, robotics and defence applications. Jupiter contains all four principal",
+            "sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+            "witness_scope": "Verified native text from exact CAS bytes; method-level formula and input gates are separate"
+          }
+        ],
+        "existing_or_proposed_rule": "Require same-SHA exact total dry-ore TREO mass and exact applicable table percentage with fixed four-species definition",
+        "formally_unlocked_under_current_supported_rule": 0,
+        "same_edition_selected_or_derived_treo_mass_cells": 0,
+        "uncertain_after_alternative_policy": "No alternate rule written to any output; recorded gate/count is a bound on native exact inputs. Existing held earlier gates remain.)"
+      }
+    },
+    "nonformula_method_counts": {
+      "APPROVED_RESEARCHER_STAGE_RULE": 78,
+      "COMPLETE_SOURCE_BOUND_RESOURCE_PAIR": 30,
+      "DATED_ENGINEERING_FORECAST_T_PER_YEAR_NOT_OPERATING_OUTPUT": 11,
+      "DATED_ENGINEERING_PRODUCT_ENDPOINT_NOT_OPERATING_OUTPUT": 12,
+      "DATED_STUDY_DISCLOSURE_NOT_CURRENT_OPERATING_STATUS": 3,
+      "HISTORICAL_DATED_PROPRIETARY_COMPANY_CONFIRMED_IN_ASIC_REGISTER": 5,
+      "NORMALIZED_NAME_MATCH": 2,
+      "PUBLISHED_WHOLE_PLAN_AVERAGE_VERIFIED_ANNUAL_PERIOD": 2,
+      "REPORTED": 8,
+      "REPRESENTATIVE_POINT_NOT_BOUNDARY": 22,
+      "RESEARCHER_RULE_CASE_SPECIFIC_ARCHIVED_HOST": 4,
+      "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC": 25,
+      "RESEARCHER_RULE_PEGMATITE_TO_HARD": 4,
+      "RESEARCHER_RULE_SANDS_TO_PLACER": 1,
+      "REVIEWED_GA_GDA94_NAMED_REPRESENTATIVE_POINT_NOT_BOUNDARY": 6,
+      "REVIEWED_OFFICIAL_PROJECT_FEATURE": 2,
+      "ROUND3_OFFICIAL_POINT_RESEARCHER_APPROVED": 2,
+      "ROUND4_TENEMENT_CENTROID_RESEARCHER_APPROVED": 6,
+      "SAME_SOURCE_STATEMENT_SCOPE_DATE": 52,
+      "SOURCE_BOUND_DATED_LISTED_DEVELOPER_NOT_OWNERSHIP": 17,
+      "SOURCE_BOUND_SELECTED_RESOURCE_SCOPE_HOST_DESCRIPTION": 1,
+      "SOURCE_REPORTED": 36,
+      "SOURCE_REPORTED_GEOLOGY_WITH_SCOPE": 20,
+      "SOURCE_REVIEWED_ATTRIBUTE_NOT_CURRENT_LEGAL_CERTIFICATION": 120,
+      "SOURCE_REVIEWED_PROJECT_PRODUCT": 2,
+      "SOURCE_STATED_ANNUAL_PRODUCTION": 2,
+      "STAGED_ANNUAL_USE_FIRST_FULL_PRODUCTION_STAGE": 1,
+      "STAGE_EXIT_RESEARCHER_DECISION_RELINQUISHMENT": 6,
+      "USER_PROVIDED_TEMPLATE_MAPPING_FROM_礦床型態": 22,
+      "USER_PROVIDED_TEMPLATE_MAPPING_FROM_開發階段": 6
+    },
+    "schema": "v2-formula-method-audit-v1"
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "joint_trials": {
+    "ALL_NINE": {
+      "dependents_executed": 173,
+      "direct_executed": 109,
+      "verified_unlocked_cells": 0
+    },
+    "FORECAST_SCOPE": {
+      "dependents_executed": 3,
+      "direct_executed": 19,
+      "verified_unlocked_cells": 0
+    },
+    "RELATED_TEXT_CONTEXT": {
+      "dependents_executed": 3,
+      "direct_executed": 78,
+      "verified_unlocked_cells": 0
+    },
+    "RESOURCE_FOUR": {
+      "dependents_executed": 170,
+      "direct_executed": 23,
+      "verified_unlocked_cells": 0
+    },
+    "RESOURCE_SCOPE": {
+      "dependents_executed": 173,
+      "direct_executed": 34,
+      "verified_unlocked_cells": 0
+    }
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "ocr": {
+    "cold_cost": {
+      "exit_code": 0,
+      "peak_rss_kib": 146112,
+      "wall_seconds": 50.731042778999836
+    },
+    "dual_proofs": {
+      "changed_reason_fields": 2,
+      "common_sha256": {
+        "ocr_character_comparison_errors.json": "eca39522ceaf685bcf1949a6e33a57584d3accf9150d8c0e54609e918dfc61a7",
+        "ocr_region_reviews.json": "cd05714098c6620750c317f4c48dfec243860b386e22358e40beb7ef85d571d2",
+        "ocr_screenshot_sample.json": "d5e2e60f873cabba355013371e0721b53fbc29de079b1cf410a69eb7581db85f",
+        "ocr_workload_receipt.json": "7678864103e24008288f3f6d575e73ffe953b0ad2cd7e5a8ec7f2ee055013285",
+        "verified_ocr_line_pairs.json": "0bec6c4af418a9b64d4d514901659022a9a4b43681e0d942a945407b36765abb"
+      },
+      "compared": [
+        "CAS A warm exact source readback",
+        "CAS B warm exact source readback"
+      ],
+      "pre_reason_canonicalization": {
+        "common_sha256": {
+          "ocr_region_reviews.json": "28cb11523cf1a6447328c2728857e9d10ef3e84f6114dc5143a051661dde925f",
+          "ocr_screenshot_sample.json": "d5e2e60f873cabba355013371e0721b53fbc29de079b1cf410a69eb7581db85f",
+          "verified_ocr_line_pairs.json": "0bec6c4af418a9b64d4d514901659022a9a4b43681e0d942a945407b36765abb"
+        },
+        "compared": [
+          "CAS B warm source and parse views",
+          "CAS A independently cold source and parse views"
+        ]
+      },
+      "timing": {
+        "a": {
+          "exit_code": 0,
+          "peak_rss_kib": 131860,
+          "wall_seconds": 17.598475167003926
+        },
+        "b": {
+          "exit_code": 0,
+          "peak_rss_kib": 131860,
+          "wall_seconds": 13.701146270999743
+        }
+      },
+      "unchanged_sha256": {
+        "ocr_character_comparison_errors.json": "eca39522ceaf685bcf1949a6e33a57584d3accf9150d8c0e54609e918dfc61a7",
+        "ocr_screenshot_sample.json": "d5e2e60f873cabba355013371e0721b53fbc29de079b1cf410a69eb7581db85f",
+        "verified_ocr_line_pairs.json": "0bec6c4af418a9b64d4d514901659022a9a4b43681e0d942a945407b36765abb"
+      }
+    },
+    "sample_archive_sha256": "f263c490a822da3d5321a49a2c33db28e9b50720f2eb2852c87cee13332da842",
+    "summary": {
+      "benchmark": {
+        "character_error_classes": {
+          "chemical_formula": 694,
+          "decimal_or_thousands_separator": 260,
+          "other_character": 3411,
+          "percent_or_ppm": 168,
+          "table_line_like_glyph": 312
+        },
+        "edit_distance": 4845,
+        "edit_operations": {
+          "deletion": 3181,
+          "insertion": 767,
+          "substitution": 897
+        },
+        "error_ledger_sha256": "eca39522ceaf685bcf1949a6e33a57584d3accf9150d8c0e54609e918dfc61a7",
+        "exact_lines": 177,
+        "expected_chars": 22070,
+        "layout_error_classes": {
+          "wrong_column_token_positions": 0
+        },
+        "lines": 474,
+        "observed_chars": 19656,
+        "reference": "source-visible horizontal physical lines with Unicode NFC and layout whitespace folded; geometry comparison without rejecting mismatches",
+        "unicode_character_accuracy": 0.7804712279111916
+      },
+      "cache": {
+        "cache_unavailable": 0,
+        "cold_view_misses": 0,
+        "warm_view_hits": 55
+      },
+      "physical_region_count": 57,
+      "regions_sha256": "cd05714098c6620750c317f4c48dfec243860b386e22358e40beb7ef85d571d2",
+      "sampling": {
+        "eligible_values": 1410,
+        "image_target_values_sampled": 30,
+        "requested": 30,
+        "sampled": 30,
+        "samples_sha256": "d5e2e60f873cabba355013371e0721b53fbc29de079b1cf410a69eb7581db85f",
+        "seed": 20261201
+      },
+      "schema": "regional-ocr-workload-v1",
+      "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+      "table_validation": {
+        "arithmetic_check_statuses": {
+          "class_total": {
+            "BLOCKED": 35,
+            "NOT_RUN": 153
+          },
+          "oxide_sum_treo": {
+            "BLOCKED": 188
+          },
+          "row_tonnes_grade_content": {
+            "BLOCKED": 188
+          }
+        },
+        "arithmetic_failure_classes": {},
+        "characters_in_low_confidence_words": 7673,
+        "frozen_catalog_keys_blocked_by_confidence": 2,
+        "frozen_catalog_keys_with_matching_ocr_role": 3,
+        "low_confidence_words_in_all_regions": 2238,
+        "physical_table_cells": 1184,
+        "physical_table_cells_blocked_by_confidence": 21,
+        "table_rows": 188
+      },
+      "training_pair_preparation": {
+        "pair_manifest_sha256": "0bec6c4af418a9b64d4d514901659022a9a4b43681e0d942a945407b36765abb",
+        "paired_lines": 177,
+        "resource_table_lines": 61,
+        "split_lines": {
+          "HOLDOUT": 32,
+          "TRAIN": 145
+        },
+        "split_resource_table_lines": {
+          "HOLDOUT": 11,
+          "TRAIN": 50
+        },
+        "training_performed": false
+      },
+      "workload_input_sha256": [
+        "28b6f59e47fb214f4be027ae8e7b9341094d18f0fa5ec543fc0b2f33341d0181"
+      ]
+    },
+    "variant_trials_sha256": "2b2ae97897c78e62cf0140e4d7ebe6fbc2d92b99e0b6dae49484a35350981310",
+    "warm_cost": {
+      "exit_code": 0,
+      "peak_rss_kib": 131928,
+      "wall_seconds": 16.585885811997287
+    }
+  },
+  "phase_timing": {
+    "development": 1159.0,
+    "fetch": 0.0,
+    "full": 832.923,
+    "parse": 54.769,
+    "quick": 7.421942913999374,
+    "reporting": 0.5318157369983965
+  },
+  "preflight": {
+    "direct_affected": 61,
+    "formula_actual": 15,
+    "formula_expected": 15,
+    "ocr_conditional_ceiling": 24,
+    "resolved_by_raster_read": 0
+  },
+  "replay_causes": {
+    "DERIVED": 433,
+    "ENGINEERING_FORMULA": 15,
+    "ENGINEERING_OCR": 46,
+    "ENGINEERING_TABLE_BINDING": 47,
+    "RULE": 150,
+    "SOURCE_MISSING": 84,
+    "TEXT_JUDGMENT": 282,
+    "V2_VALUE_WRONG": 1
+  },
+  "schema": "round-summary-v1",
+  "scientific_validation": {
+    "browser": {
+      "browser_errors": [],
+      "candidate_manifest_sha256": "3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271",
+      "evidence_dialogs_verified": 15,
+      "formal_pointer_exists": false,
+      "jupiter": {
+        "ceo2_kt": {
+          "display_value": "1275.000",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:36",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "dy2o3_kt": {
+          "display_value": "23.880",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:43",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "er2o3_kt": {
+          "display_value": "10.280",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:45",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "eu2o3_kt": {
+          "display_value": "13.600",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:40",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "gd2o3_kt": {
+          "display_value": "42.460",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:41",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "ho2o3_kt": {
+          "display_value": "3.480",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:44",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "la2o3_kt": {
+          "display_value": "576.200",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:35",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "lu2o3_kt": {
+          "display_value": "1.660",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:48",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "nd2o3_kt": {
+          "display_value": "469.600",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:38",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "pr6o11_kt": {
+          "display_value": "136.440",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:37",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "sm2o3_kt": {
+          "display_value": "69.340",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:39",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "tb4o7_kt": {
+          "display_value": "5.140",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:42",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "tm2o3_kt": {
+          "display_value": "1.660",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:46",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "y2o3_kt": {
+          "display_value": "122.240",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:49",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        "yb2o3_kt": {
+          "display_value": "8.460",
+          "input_observation_ids": [
+            "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+            "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+          ],
+          "lineage_id": "AU-dac3c8e40326b8244cdb:47",
+          "pdf_page": 19,
+          "source_href": "https://announcements.asx.com.au/asxpdf/20261012/pdf/07560pwzkdgsrg.pdf#page=19",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        }
+      },
+      "native_source_opened_offline": true,
+      "playwright": "1.62.0",
+      "preview_pointer_local_sha256": "fad8e4cc0fc70ff282faa16d8c359c1b290cc4e4e60f23f4191ad47378c1ad03",
+      "prior_artifact_sha256": {
+        "census.csv": "3419d2f7feec12e4e968a9fde6dfd1b1d9087c6054c53ab46fdedb304989f745",
+        "census.json": "ac2f16308ab082051f7525077ac3d8f90ff2cf559f8c095c289ccc678a537ccd",
+        "census_diagnostics.json": "5f07c8a21f6a2c703efe4e23594e93f5c7ae8351e7e560d51a2fed42d92fcb05",
+        "census_display.json": "958655448f6897014c12f7b833bb8507fbe4010a82c669a4bfc6c787c1c55817",
+        "census_display_extended.csv": "d9b173f246b2cc05ede0de3e7c3dbdebc68e61a3604ccb7af0b15c6441ef9223",
+        "census_evidence.json": "1ade7f49788cec44bdcbd205bca4914f773ff2d160f426fd3c55fce61cbe523c",
+        "coverage.json": "7ce497afbb19fb377dd89ed6c5ca011c012a936873ededb503b033d6f55e5dda",
+        "gis.geojson": "33ac19f88fc8f254db7f49b7915d202999aecf480ff6f1a18c00c40dd685171c",
+        "manifest.json": "4cdec68afb82a8a65ac7a7198476af4da6f0821f581286d3b7d6da18fc7ac017",
+        "mcda.json": "935ece8aa5ec713d85ee6a4f5839aa21ddc89e6e24ff15b18f18cb48ea2b109a"
+      },
+      "prior_policy_options": [
+        "all_eligible",
+        "exclude_inferred_only",
+        "exclude_treo_excl_ceo2",
+        "exclude_non_treo_cutoff",
+        "exclude_estimate_date_upper_bound",
+        "exclude_converted_cerium",
+        "exclude_all_flags",
+        "exclude_treo_without_y2o3",
+        "exclude_r80_method_flags"
+      ],
+      "prior_preview_pointer_sha256": "eaaf5cad1a245d8c706569669345cb601181eec72a0b01407add9c2a7277fcd5",
+      "prior_release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+      "release_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+      "runtime": "156.0.8078.79",
+      "screenshots": {
+        "jupiter-evidence.png": "977d959835593bff001e0c3d03e4d4193e32569b392101790684e99b1af2f148",
+        "r85-mcda-strict.png": "590ace02018965e3b06da330cd5db863bf822b05b412dd583ab7d3edcfda10c0"
+      },
+      "status": "PASS",
+      "variants": {
+        "all_eligible": {
+          "panels": {
+            "issuer_resource_composition": {
+              "cases": 2,
+              "rendered_ranking_and_sensitivity_tables": 3,
+              "status": "PASS"
+            },
+            "issuer_resource_infrastructure": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            },
+            "issuer_resource_study": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            },
+            "resource_infrastructure_pilot": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            },
+            "six_domain": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            }
+          },
+          "r1": 7
+        },
+        "strict": {
+          "panels": {
+            "issuer_resource_composition": {
+              "cases": 1,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            },
+            "issuer_resource_infrastructure": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            },
+            "issuer_resource_study": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            },
+            "resource_infrastructure_pilot": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            },
+            "six_domain": {
+              "cases": 0,
+              "rendered_ranking_and_sensitivity_tables": 0,
+              "status": "INSUFFICIENT_COHORT"
+            }
+          },
+          "r1": 2
+        }
+      }
+    },
+    "candidate": {
+      "before_release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+      "gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS",
+        "F4": "PASS",
+        "F5": "BLOCKED"
+      },
+      "release_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+      "wall_seconds": 176.3356378899989
+    },
+    "census_delta": {
+      "F4": "NOT_RUN",
+      "F5": "NOT_RUN",
+      "after_comparable_project_criteria": 9,
+      "after_formal_census_cells": 67,
+      "before_comparable_project_criteria": 9,
+      "before_formal_census_cells": 52,
+      "census_change_counts": {
+        "FORMAL_DERIVED_ADDED": 15,
+        "PROVENANCE_RECEIPT_CHANGED": 325,
+        "UNCHANGED": 4403
+      },
+      "compared_census_cells": 4743,
+      "net_comparable_project_criteria": 0,
+      "observation_counts": {
+        "after": {
+          "candidate_count": 69,
+          "selected_count": 46,
+          "validated_count": 52
+        },
+        "before": {
+          "candidate_count": 69,
+          "selected_count": 46,
+          "validated_count": 52
+        }
+      },
+      "outputs_sha256": {
+        "census_delta.csv": "714507bdbfecc455e0e130229071757200ed8c7ab35b075ee5f56269d3af0410",
+        "cohort_and_mcda.json": "e60bb2a8ecc0378ab6316048f180574d04f0b3119d6adec094d34662343b8c73",
+        "comparability_delta.json": "3e30f845d54a9ad932bf28c8b11252962c04c223f16128860d0636bba40dbe42",
+        "release_and_replay.json": "b45e17953e8468e686cf4367ff102175c9381df053a3c05719ef6e551245c9ad"
+      },
+      "panels": {
+        "issuer_resource_composition": {
+          "after_eligible_count": 2,
+          "after_status": "PASS"
+        },
+        "issuer_resource_infrastructure": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "issuer_resource_study": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "resource_infrastructure_pilot": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        },
+        "six_domain": {
+          "after_eligible_count": 0,
+          "after_status": "INSUFFICIENT_COHORT"
+        }
+      },
+      "profile_id": "au-ree-2026-11-28",
+      "research_cutoff": "2026-11-30",
+      "schema": "research-delta-v1",
+      "status": "PASS"
+    },
+    "ci_receipt_sha256": "9bc2d4966a0b3ccf51f45aa1ab961cf4096aa5903c76a9e34559edbb18af532d",
+    "cold_replay_sha256": {
+      "a": "bb7efa0517c4f0a6a299f93006053d3b6a373eab69d9cd728fb4e27807b7ba83",
+      "b": "f622370568beb2c28481d36cf230ed159b1af0b8d8f5a85174f43a74ed7a60d3"
+    },
+    "compiler_commit": "f7a93aa617e150bd36c9378f9a47df3f4ea061a4",
+    "core_website_scope": "R85 core candidate; R83 additional display overlays remain in their historical website",
+    "final_code_quick_checks": {
+      "candidate_website_browser": "PASS",
+      "emitted_reasons_checked": 774,
+      "reason_catalog_unit_tests": 7
+    },
+    "full_test_cost": {
+      "elapsed_s": 342.70122364899726,
+      "exit_status": 0,
+      "peak_rss_kib": 312448,
+      "sys_cpu_s": 57.009234,
+      "user_cpu_s": 282.91633
+    },
+    "full_test_counts": [
+      814
+    ],
+    "history": {
+      "compared_artifacts_per_release": 8,
+      "execution": "R77–R83 SHA-verified reuse of independent cached offline replay",
+      "r84": {
+        "r84a_ref": "3ade156d5770ee7780491dea490f32b174b1152d",
+        "r84b_ref": "c831b905c31a89f2b4c89f25303137193b8772a5",
+        "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+        "v2_ledger_sha256": "ea002efe179662784e432c3c157d4c2778c646f5135ff6bbd4f29ef31a576534"
+      },
+      "status": "PASS",
+      "verified_prior_rounds": [
+        {
+          "receipt_sha256": "0699b22fee4b0eea70c20c70a981267cf44737bf300b10357c308396fe6696b1",
+          "release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+          "round": 77
+        },
+        {
+          "receipt_sha256": "6dceafb9ff95916389dad87ce89e69477f253452ba30925ee85aef0e0ba17cc1",
+          "release_id": "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad",
+          "round": 78
+        },
+        {
+          "receipt_sha256": "c34769f6c8b3e2f0e571a76059cbb6d97352e4059427e1f34351750953a4291c",
+          "release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+          "round": 79
+        },
+        {
+          "receipt_sha256": "4b5af1a1536e05357fe21594b9604bc4d3cd94f141f211e129594882f71e47ce",
+          "release_id": "5fab2514325c5f96b44f67e43d08a770f30b65c3da1bf189e0c2e948ad36d6d8",
+          "round": 80
+        },
+        {
+          "receipt_sha256": "ecc433a666f27114d4750c11afe171539994ac0ea4848240334492e7d61dc818",
+          "release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+          "round": 81
+        },
+        {
+          "receipt_sha256": "2a10dd855fc1a3b33b02f9ca5b0d6cf1b74ffc3f796afe8bb20bfa84bb84dd6d",
+          "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+          "round": 82
+        },
+        {
+          "receipt_sha256": "0f932f7de8e8ba2cb60809924757369c6f381dae82f47fc0e3179bd80d721644",
+          "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+          "round": 83
+        }
+      ]
+    },
+    "new_values": {
+      "ceo2_kt": "1275.000",
+      "dy2o3_kt": "23.880",
+      "er2o3_kt": "10.280",
+      "eu2o3_kt": "13.600",
+      "gd2o3_kt": "42.460",
+      "ho2o3_kt": "3.480",
+      "la2o3_kt": "576.200",
+      "lu2o3_kt": "1.660",
+      "nd2o3_kt": "469.600",
+      "pr6o11_kt": "136.440",
+      "sm2o3_kt": "69.340",
+      "tb4o7_kt": "5.140",
+      "tm2o3_kt": "1.660",
+      "y2o3_kt": "122.240",
+      "yb2o3_kt": "8.460"
+    },
+    "new_values_source": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+    "operator_oracle": {
+      "absolute_score_tolerance": "5E-14",
+      "added_comparable_keys": [],
+      "baseline_build_sha256": "7fc5aa804be511ece42016ffbc3eff6b8091151f2986bd54a6bed52d4c070fde",
+      "candidate_build_sha256": "10f4447d5b919e00d7f478b6321c6dd775458becae34aade6cb1d38329a7a6e1",
+      "census": {
+        "after_evidence_states": {
+          "DESCRIPTIVE_ONLY": 1084,
+          "EVIDENCE_INSUFFICIENT": 3327,
+          "FORMAL_DERIVED": 36,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 265
+        },
+        "before_evidence_states": {
+          "DESCRIPTIVE_ONLY": 1084,
+          "EVIDENCE_INSUFFICIENT": 3342,
+          "FORMAL_DERIVED": 21,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 265
+        },
+        "changed_axes": {
+          "any_cell_change": 340,
+          "native_evidence": 15,
+          "release_lineage": 340,
+          "status": 15,
+          "value_or_unit": 15
+        },
+        "keys": 4743
+      },
+      "comparable_keys_before_after": [
+        9,
+        9
+      ],
+      "criterion_grid_keys_before_after": [
+        837,
+        837
+      ],
+      "hypotheses": {
+        "complete_r1_and_s1_panel": {
+          "after": 2,
+          "before": 2,
+          "reason": "HYPOTHESIS_NOT_SUPPORTED",
+          "status": "FAIL",
+          "target": 3
+        },
+        "new_independent_r1_or_s1": {
+          "net": 0,
+          "reason": "HYPOTHESIS_NOT_SUPPORTED",
+          "status": "FAIL",
+          "target": 1
+        }
+      },
+      "manifests": [
+        "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+        "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e"
+      ],
+      "panels": {
+        "issuer_resource_composition": {
+          "after_projects": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-9bd8e5ed8408cd84d876"
+          ],
+          "baseline": {
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24
+          },
+          "before_projects": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-9bd8e5ed8408cd84d876"
+          ],
+          "current_fixed": {
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24
+          },
+          "current_full": {
+            "score_and_rank_points": 18,
+            "sensitivity_points": 24
+          },
+          "fixed_status": "PASS"
+        },
+        "issuer_resource_infrastructure": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        },
+        "issuer_resource_study": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        },
+        "resource_infrastructure_pilot": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        },
+        "six_domain": {
+          "after_projects": [],
+          "baseline": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "before_projects": [],
+          "current_fixed": null,
+          "current_full": {
+            "score_and_rank_points": 0,
+            "sensitivity_points": 0
+          },
+          "fixed_status": "INSUFFICIENT_COHORT"
+        }
+      },
+      "policy_sha256": "3327b2fad3e489ebadbdc1b8ecff3dd59b7db3305b2cf0e63037279c572d58f8",
+      "retained_comparable_key_changes": {
+        "lineage_only_keys": [
+          {
+            "criterion_id": "R1",
+            "project_id": "AU-0098e17a63e7c05c213f"
+          },
+          {
+            "criterion_id": "S1",
+            "project_id": "AU-0098e17a63e7c05c213f"
+          },
+          {
+            "criterion_id": "R1",
+            "project_id": "AU-12cc237ae66c7a6508ca"
+          },
+          {
+            "criterion_id": "R1",
+            "project_id": "AU-4ec1fb08563b42352d29"
+          },
+          {
+            "criterion_id": "R1",
+            "project_id": "AU-6d807eb7caec9db0f35e"
+          },
+          {
+            "criterion_id": "R1",
+            "project_id": "AU-9bd8e5ed8408cd84d876"
+          },
+          {
+            "criterion_id": "S1",
+            "project_id": "AU-9bd8e5ed8408cd84d876"
+          },
+          {
+            "criterion_id": "R1",
+            "project_id": "AU-ad64122c217f0dbfabc8"
+          },
+          {
+            "criterion_id": "R1",
+            "project_id": "AU-efff91a06cf344122d88"
+          }
+        ],
+        "scientifically_revised_keys": []
+      },
+      "schema": "fixed-and-expanded-panel-oracle-v1",
+      "scientific_yield": {
+        "changed_selections_independent_original_readback": "PASS",
+        "derived_keys_revised": [
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "83f8b8b64b1d647712d4ca3ace94c02f1140cc59de988c8945cccf79d616f564",
+            "reported_oxide_count"
+          ],
+          [
+            "AU-dac3c8e40326b8244cdb",
+            "2a909fca28c88c5d5a2ea7157f7ad4cd43272bd2c09c021a0233b76a7096e625",
+            "contained_treo_kt"
+          ]
+        ],
+        "derived_keys_withdrawn": [],
+        "derived_records_before_after": [
+          21,
+          36
+        ],
+        "distinct_validated_original_observation_ids_added": [],
+        "distinct_validated_original_observation_ids_withdrawn": [],
+        "formal_selection_changes": [
+          {
+            "change": "REVISED",
+            "exact_original": {
+              "capture_sha256": [
+                "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2"
+              ],
+              "locator": "PDF page 4, line 11, columns 143-147; Table 2 | Comparison of February 2025 and updated Jupiter Mineral Resource Estimates at 1,000 ppm TREO cut-off grade; Total; TREO (ppm)",
+              "page": 4,
+              "quote": "                                 Total               1,000 ppm              1.8 Bt                1,700*                1.7 Bt                1,700",
+              "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+              "temporal_decision_id": "57aafe5ae992bb2fbbb9d323b467e187c3e3efb5a860c4f5acbd63a39c9922da"
+            },
+            "observation_id": "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc",
+            "project_id": "AU-dac3c8e40326b8244cdb",
+            "raw_unit": "ppm",
+            "raw_value": "1,700",
+            "scope_id": "2a909fca28c88c5d5a2ea7157f7ad4cd43272bd2c09c021a0233b76a7096e625",
+            "selection_id": "3f2464e2d2b11508d4e1b23cdf4a4f68a3649042094d490dc8ecac86cca6f169",
+            "selection_key": "AU-dac3c8e40326b8244cdb:grade",
+            "source_sha": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "statement_id": "e13a8e719360c76a6ea09dc502d27c6cf02d5353318827d96c38fe66f94a7daa",
+            "variable": "grade"
+          }
+        ],
+        "formal_selection_keys_before_after": [
+          46,
+          46
+        ],
+        "formal_selection_keys_withdrawn": [],
+        "new_formula_proofs": [
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "1224.725",
+              "1325.825"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "1275"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "22.2875",
+              "25.5275"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "23.88"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "9.1375",
+              "11.4775"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "10.28"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "12.3475",
+              "14.9075"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "13.6"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "40.2525",
+              "44.7225"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "42.46"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "2.5625",
+              "4.4525"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "3.48"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "549.075",
+              "603.875"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "576.2"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "0.8025",
+              "2.5725"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "1.66"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "446.025",
+              "493.725"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "469.6"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "131.1175",
+              "141.8175"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "136.44"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "66.2425",
+              "72.4925"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "69.34"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "4.1675",
+              "6.1675"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "5.14"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "0.8025",
+              "2.5725"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "1.66"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "117.3925",
+              "127.1425"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "122.24"
+          },
+          {
+            "category_rows": {
+              "Indicated": {
+                "CeO2": "750",
+                "Cut-": "1000",
+                "Dy2O3": "18",
+                "Er2O3": "8",
+                "Eu2O3": "10",
+                "Fe": "11",
+                "Ga2O3": "40",
+                "Gd2O3": "31",
+                "Ho2O3": "3",
+                "La2O3": "320",
+                "Lu2O3": "1",
+                "MREO": "420",
+                "Million": "160",
+                "Nd2O3": "310",
+                "Pr6O11": "84",
+                "Sc2O3": "45",
+                "Sm2O3": "49",
+                "TREO": "1,700",
+                "Tb4O7": "4",
+                "Tm2O3": "1",
+                "Y2O3": "89",
+                "Yb2O3": "6"
+              },
+              "Inferred": {
+                "CeO2": "770",
+                "Cut-": "1000",
+                "Dy2O3": "14",
+                "Er2O3": "6",
+                "Eu2O3": "8",
+                "Fe": "7.5",
+                "Ga2O3": "40",
+                "Gd2O3": "25",
+                "Ho2O3": "2",
+                "La2O3": "350",
+                "Lu2O3": "1",
+                "MREO": "380",
+                "Million": "1500",
+                "Nd2O3": "280",
+                "Pr6O11": "82",
+                "Sc2O3": "36",
+                "Sm2O3": "41",
+                "TREO": "1,700",
+                "Tb4O7": "3",
+                "Tm2O3": "1",
+                "Y2O3": "72",
+                "Yb2O3": "5"
+              }
+            },
+            "formula_id": "census-classified-category-oxide-mass-v1",
+            "input_observation_ids": [
+              "a5adc1623553722b5f5cbf8930351c99624e9b44d049649dd97f42028be30ddc",
+              "35b70af79dc135a8b53c3ba1e96a24b6c52e9263803660d4ac062b9891095fdc"
+            ],
+            "physical_page": 19,
+            "rounding_interval": [
+              "7.3775",
+              "9.5975"
+            ],
+            "source_capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "table": "Table 8",
+            "value": "8.46"
+          }
+        ],
+        "sqlite_integrity_and_foreign_keys": "PASS"
+      },
+      "status": "PASS",
+      "withdrawn_comparable_keys": []
+    },
+    "provenance_before_after_action": [
+      52,
+      67
+    ],
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.016461338003864512
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 2.526326606996008
+        },
+        {
+          "stage": "test_region_ocr.py",
+          "status": "PASS",
+          "wall_seconds": 2.8338903690018924
+        },
+        {
+          "stage": "test_ocr_workload.py",
+          "status": "PASS",
+          "wall_seconds": 0.5756550719961524
+        },
+        {
+          "stage": "test_replay_cause.py",
+          "status": "PASS",
+          "wall_seconds": 0.31468626399873756
+        },
+        {
+          "stage": "test_v2_policy_joint_replay.py",
+          "status": "PASS",
+          "wall_seconds": 0.42001790699578123
+        },
+        {
+          "stage": "test_research_method_policies.py",
+          "status": "PASS",
+          "wall_seconds": 0.36480142700020224
+        },
+        {
+          "stage": "test_classified_oxide_mass.py",
+          "status": "PASS",
+          "wall_seconds": 0.36944697899889434
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 7.421942913999374
+    },
+    "supplement": {
+      "code_archive_sha256": "08c5028420feff0621e75cb42ab8924f77beac0b0e249e1b4e51d961331ae19d",
+      "compiler_commit": "f7a93aa617e150bd36c9378f9a47df3f4ea061a4",
+      "objects": 30,
+      "original_sources_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+      "release_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+      "sha256": "37c36e3f5ac5041d27eff3e823c2484bb3f7c08675dce6abb33ba4c1ec40f448"
+    },
+    "website": {
+      "core_present_cells": 1416,
+      "manifest_sha256": "3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271",
+      "release_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+      "status": "PASS",
+      "variants": {
+        "all_eligible": {
+          "panel_cases": {
+            "issuer_resource_composition": 2,
+            "issuer_resource_infrastructure": 0,
+            "issuer_resource_study": 0,
+            "resource_infrastructure_pilot": 0,
+            "six_domain": 0
+          },
+          "r1": 7
+        },
+        "strict": {
+          "panel_cases": {
+            "issuer_resource_composition": 1,
+            "issuer_resource_infrastructure": 0,
+            "issuer_resource_study": 0,
+            "resource_infrastructure_pilot": 0,
+            "six_domain": 0
+          },
+          "r1": 2
+        }
+      }
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1045,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 125,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 177,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

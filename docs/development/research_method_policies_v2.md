@@ -39,9 +39,9 @@
 
 ## D．衍生與含量
 
-[主題設定](../../config/research_policies/derived_quantities_v1.json) 按規則驗證順序列出現行行為。
+[主題設定](../../config/research_policies/derived_quantities_v2.json) 按規則驗證順序列出現行行為。
 
-- **D-7 已核准衍生及組成揭露公式**。先核驗使用的正式選值、同一原聲明、材料和化學基準，再由公式登錄指定適用欄位及必要的組成輸入。 [執行規則](../../src/au_ree_v3/derivations.py)
+- **D-7 已核准衍生及組成揭露公式**。先核驗使用的正式選值、同一原聲明、材料和化學基準，再由公式登錄指定適用欄位及必要的組成輸入。版本 v2 登記同估算、同 cutoff 及互斥 JORC 類別的全礦同物種氧化物質量合計，並保存原報精度。 [執行規則](../../src/au_ree_v3/derivations.py)
 - **D-26 同列礦量與品位含量**。同列礦石量及 TREO 品位具備同聲明正式 Census 血緣時，以 D-7 核准的公式和印刷精度計算含量。此衍生用途保留自已選直報量值的血緣。 [執行規則](../../src/au_ree_v3/derivations.py)
 
 ## E．開發階段

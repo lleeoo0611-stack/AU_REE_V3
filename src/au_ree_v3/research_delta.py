@@ -157,7 +157,8 @@ def _census_formula_evidence(science, artifacts, receipt):
         variable = record["variable"]
         column = DERIVED_COLUMN_FOR_VARIABLE.get(variable)
         key = record["project_id"], column
-        formula, registry = registered_projection_formula(column, record["assessment"]["formula_id"])
+        formula, registry = registered_projection_formula(column, record["assessment"]["formula_id"],
+                                                          record["assessment"]["formula_registry_sha256"])
         new_formula = record["assessment"]["schema_version"] == ASSESSMENT_SCHEMA
         is_composition = new_formula or variable == "mreo_kt" or variable in MEMBERS
         field = (COMPOSITION_PIN if new_formula else RECEIPT_PIN if variable in MEMBERS else

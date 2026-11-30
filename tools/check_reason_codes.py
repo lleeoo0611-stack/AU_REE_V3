@@ -10,7 +10,9 @@ from io import BytesIO, StringIO
 import json
 from pathlib import Path
 
-from au_ree_v3.reason_catalog import BLOCKING_GATE_CODES, CATALOG, REFERENCE, load_catalog, load_legacy_crosswalk
+from au_ree_v3.reason_catalog import (
+    BLOCKING_GATE_CODES, CATALOG, CENSUS_DERIVATION_PURPOSES, REFERENCE, load_catalog, load_legacy_crosswalk,
+)
 import re
 import subprocess
 import tarfile
@@ -208,6 +210,27 @@ def _receipt_value(data, location, uses, field=""):
         _append(uses, data, location)
 
 
+def _delta_reason(row, field, value):
+    mapped = CENSUS_DERIVATION_PURPOSES.get(value)
+    if mapped is None or field not in {"before_reason", "after_reason"}:
+        return value
+    side = field.removesuffix("_reason")
+    if row.get(f"{side}_state") != "PRESENT" or not row.get(f"{side}_cell"):
+        return value
+    try:
+        cell = json.loads(row[f"{side}_cell"])
+        inputs = json.loads(cell.get("input_observation_ids", "[]")) if isinstance(cell, dict) else []
+    except (TypeError, json.JSONDecodeError):
+        return value
+    if (isinstance(cell, dict) and cell.get("reason") == value and cell.get("value_state") == "PRESENT"
+            and cell.get("value_origin") == cell.get("evidence_state") == "FORMAL_DERIVED"
+            and cell.get("formula_id") and re.fullmatch(r"[a-f0-9]{64}", cell.get("formula_sha256") or "")
+            and cell.get("temporal_status") == "ELIGIBLE" and isinstance(inputs, list) and inputs
+            and all(isinstance(item, str) and re.fullmatch(r"[a-f0-9]{64}", item) for item in inputs)):
+        return mapped
+    return value
+
+
 def _parse_csv(content, location, uses):
     reader = csv.DictReader(StringIO(content))
     for row in reader:
@@ -221,7 +244,7 @@ def _parse_csv(content, location, uses):
                 except json.JSONDecodeError:
                     _append(uses, value, path, field)
             else:
-                _append(uses, value, path, field)
+                _append(uses, _delta_reason(row, field, value), path, field)
 
 
 def _parse_receipt(name, payload, location, uses):
@@ -344,6 +367,7 @@ def catalog_markdown(catalog):
         "這份索引由 [v2 JSON](../../web/assets/reason_codes_v2.json) 產生，網站證據框使用同一份雙語說明。",
         "新增用途以通用代碼表示。來源、專案、引文、位置與科學語境留在欄格證據。",
         "歷史輸出使用 [舊代碼對照](../../web/assets/reason_code_legacy_crosswalk_v1.json) 閱讀，封存內容沿用原有位元組。",
+        "逐格差異保留公式原有用途。具合格時間、公式及輸入血緣的正式組成衍生以 `FORMAL_VALUE_DERIVED` 核對。",
         "Generate this index with `PYTHONPATH=src python -B tools/check_reason_codes.py --write-doc`.", "",
         "| 代碼 | 類別 | 說明 | Description |", "| --- | --- | --- | --- |",
     ]
