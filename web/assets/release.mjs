@@ -1,6 +1,9 @@
 import {DISPLAY_CSV, DISPLAY_JSON, DISPLAY_SCHEMA, readExtendedDisplay} from "./display.mjs";
+import reasonCatalog from "./reason_codes_v2.json" with {type: "json"};
 
 const shaPattern = /^[a-f0-9]{64}$/;
+const diagnosticFile = "census_diagnostics.json";
+const diagnosticSchema = "web-census-diagnostics-v1";
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const artifacts = {
   "census.json": "web-census-v1",
@@ -235,6 +238,19 @@ function checkDecision(mcda, projectIds) {
   }
 }
 
+function addDiagnostics(data, census, evidence) {
+  check(isRecord(data.cells) && Object.keys(data).length === 3 && Object.keys(data.cells).length > 0);
+  const states = new Map(census.projects.flatMap(project => project.cells.map(cell => [cell.lineage_id, cell.state])));
+  const known = code => typeof code === "string" && Object.hasOwn(reasonCatalog.codes, code);
+  for (const [lineage, entry] of Object.entries(data.cells)) {
+    check(states.has(lineage) && isRecord(entry) && Object.keys(entry).length === 3 && known(entry.final_reason));
+    const gate = entry.blocking_gate, reason = entry.blocking_reason;
+    check((gate === null && reason === null) || (known(gate) && reasonCatalog.codes[gate].category === "ENGINEERING"
+      && known(reason) && states.get(lineage) === "UNKNOWN"));
+    Object.assign(evidence.entries[lineage], entry);
+  }
+}
+
 export async function readVersion(pointer, releaseId, signal) {
   const entry = pointer.entries.get(releaseId);
   check(entry, "unknownVersion");
@@ -245,8 +261,11 @@ export async function readVersion(pointer, releaseId, signal) {
     && manifest.release_status === entry.release_status && isRecord(manifest.artifacts));
   const hasDisplay = Object.hasOwn(manifest.artifacts, DISPLAY_JSON);
   check(hasDisplay === Object.hasOwn(manifest.artifacts, DISPLAY_CSV));
-  check(!hasDisplay || (entry.release_status === "RESEARCH_CANDIDATE" && manifest.authorization_sha256 === null));
-  const expected = hasDisplay ? {...artifacts, [DISPLAY_JSON]: DISPLAY_SCHEMA, [DISPLAY_CSV]: null} : artifacts;
+  const hasDiagnostics = Object.hasOwn(manifest.artifacts, diagnosticFile);
+  check(!(hasDisplay || hasDiagnostics) || (entry.release_status === "RESEARCH_CANDIDATE" && manifest.authorization_sha256 === null));
+  const expected = {...artifacts};
+  if (hasDisplay) Object.assign(expected, {[DISPLAY_JSON]: DISPLAY_SCHEMA, [DISPLAY_CSV]: null});
+  if (hasDiagnostics) expected[diagnosticFile] = diagnosticSchema;
   check(Object.keys(manifest.artifacts).length === Object.keys(expected).length);
   const files = await Promise.all(Object.entries(expected).map(async ([name, schema]) => {
     const artifact = manifest.artifacts[name];
@@ -260,6 +279,7 @@ export async function readVersion(pointer, releaseId, signal) {
   const data = Object.fromEntries(files);
   const census = data["census.json"], evidence = data["census_evidence.json"];
   const {projectIds, columnIds, states} = readCensus(census, evidence);
+  if (hasDiagnostics) addDiagnostics(data[diagnosticFile], census, evidence);
   const map = data["gis.geojson"];
   checkGeography(map, census, columnIds, evidence);
   const coverage = data["coverage.json"], mcda = data["mcda.json"];

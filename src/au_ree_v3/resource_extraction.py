@@ -19,8 +19,7 @@ from .resource_measurements import (
 )
 from .resource_statement_binding import (
     first_publication_upper_bound, located_printed_reading, located_statement_quote, printed_resource_identity,
-    reviewed_cited_cutoff_resource,
-    reviewed_linked_resource,
+    reconcile_reported_precision_row, reviewed_cited_cutoff_resource, reviewed_linked_resource,
 )
 from .resource_policy import CONVERTED_FROM_HM_BASIS, NON_TREO_CUTOFF_ANALYTES, TREO_EXCLUDES_Y2O3
 from .resource_statement_text import (
@@ -788,6 +787,7 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
             binding.get("reported_chemical_label"), members, "JORC 2012" if jorc else None, kind, date_evidence,
             cutoff_evidence, research_flags=flags, chemistry_evidence=chemistry_proof,
         )
+        statement = reconcile_reported_precision_row(statement, document, binding)
         results.append(_native_printed_ore(statement, document, binding))
     return tuple(results)
 

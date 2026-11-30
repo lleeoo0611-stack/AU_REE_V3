@@ -36,11 +36,12 @@ jobs:
           from subprocess import check_output
           from time import sleep
 
-          path = "docs/development/au_ree_development_governance_v3.2.txt"
+          path = "docs/development/au_ree_development_governance_v3.3.txt"
           governance = {
               "docs/development/au_ree_development_governance_v3.0.txt": "07bbced85ec7070021838573572f10d0ec039d8b3420908396e709e54f3523dc",
               "docs/development/au_ree_development_governance_v3.1.txt": "60221e9b1591f2e2cb32451ba7b96d8b809e1a03e9968e3b5b2e9c9778096f8b",
-              path: "64d7fb1581fbf78a9b42b48c312d66bd006c6fb57defadeb0a15289cfffb6aea",
+              "docs/development/au_ree_development_governance_v3.2.txt": "64d7fb1581fbf78a9b42b48c312d66bd006c6fb57defadeb0a15289cfffb6aea",
+              path: "725bc5a71e4ca781c0d5c461788e2ee55929eb08b1c4fee1f0918a3c3e87e2dd",
           }
 
           def git(*args):
@@ -111,7 +112,7 @@ jobs:
           pr_number = pull_request["number"] if pull_request is not None else "none"
           print(f"Governance comparison: {merge_base} → {candidate} (pull request: {pr_number})")
           PY
-      - name: Enforce architecture, research profile, and receipt thresholds
+      - name: Enforce architecture, tooling growth, profiles, and round-summary receipts
         shell: bash
         env:
           MERGE_BASE: ${{ steps.revision.outputs.base }}

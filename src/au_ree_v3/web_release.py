@@ -28,6 +28,8 @@ _LEGACY_STATIC_FILES = (
 _OPTIONAL_STATIC_FILE_IMPORTERS = {
     "assets/display.mjs": ("assets/app.js", "assets/release.mjs"),
     "assets/reason_codes_v1.json": ("assets/views.mjs",),
+    "assets/reason_codes_v2.json": ("assets/views.mjs", "assets/release.mjs"),
+    "assets/reason_code_legacy_crosswalk_v1.json": ("assets/views.mjs",),
 }
 STATIC_FILES = (*_LEGACY_STATIC_FILES, *_OPTIONAL_STATIC_FILE_IMPORTERS)
 MODES = {"candidate": ("preview.json", "RESEARCH_CANDIDATE"), "formal": ("latest.json", "FORMAL_CURRENT")}

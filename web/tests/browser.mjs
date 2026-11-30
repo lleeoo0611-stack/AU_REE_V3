@@ -4,6 +4,11 @@ import { mkdir, readFile, readdir } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { r1ComparisonKeys } from "../assets/release.mjs";
+import { reasonLabel } from "../assets/views.mjs";
+
+assert.match(reasonLabel("YIN_MULTIPLE_CUTOFFS_WITH_TYPED_AMOUNT_CONFLICT", "en"), /incompatible cutoff evidence\. \(CUTOFF_CONFLICT\)/);
+assert.match(reasonLabel("CUTOFF_CONFLICT", "zh-Hant"), /截止品位證據彼此不相容/);
+assert.equal(reasonLabel("uncatalogued historical detail", "en"), "uncatalogued historical detail");
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = dirname(site);
@@ -412,16 +417,17 @@ async function checkDisplay(page) {
   await page.selectOption("#display-state", "");
   if (json.review_only.length) {
     const [review] = json.review_only;
+    const localizedReason = reasonLabel(review.reason, await page.locator("html").getAttribute("lang"));
     await page.fill("#search", review.project_id);
     await page.click("#display-review summary");
     const table = await page.locator("#census-table tbody").textContent();
-    assert(!table.includes(review.reason));
+    assert(!table.includes(review.reason) && !table.includes(localizedReason));
     const grid = json.projects.find(row => row.id === review.project_id);
     const accepted = grid.cells.filter(cell => cell.state === "PRESENT").length;
     assert.equal(await page.locator('#census-table tbody button[title="已核對原件展示"]').count(), accepted);
     await page.locator("#display-review button").filter({hasText:review.label}).first().click();
     const text = await details.textContent();
-    assert(text.includes(review.quote) && text.includes(review.reason) && text.includes(review.source_capture_sha256));
+    assert(text.includes(review.quote) && text.includes(localizedReason) && text.includes(review.source_capture_sha256));
     if (!review.publication_date) {
       const date = review.context.capture_date ?? review.context.first_proven_public_date;
       assert(date && text.includes(date));
@@ -676,12 +682,18 @@ async function checkReportedCensus(page) {
       assert.equal(alternate.state, "CANDIDATE");
       assert(!context.census_column_id && newCensus.columns.some(col => col.column_id === context.reviewed_census_column_id));
       await page.fill("#search", alternate.project_id);
+      await expectText(page, "#table-count", /^1 \/ 93/);
       if (!(await list.evaluate(element => element.open))) await list.locator("summary").click();
-      await list.getByRole("button").filter({hasText: alternate.label}).first().click();
+      const projectRows = doc.review_only.filter(row => row.project_id === alternate.project_id);
+      const buttons = list.locator("li button");
+      assert.equal(await buttons.count(), projectRows.length);
+      const button = buttons.nth(projectRows.indexOf(alternate));
+      assert((await button.textContent()).includes(alternate.label));
+      await button.click();
       const evidence = await dialog.textContent();
       for (const witness of [alternate.locator, alternate.scope, alternate.source_sha256, alternate.source_capture_sha256,
         context.reported_cutoff, context.reported_cutoff_locator]) {
-        assert(witness && evidence.includes(witness));
+        assert(witness && evidence.includes(witness), `${alternate.label}: missing edition witness ${witness}`);
       }
       await page.keyboard.press("Escape");
     }

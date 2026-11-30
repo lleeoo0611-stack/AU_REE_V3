@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, replace
+from dataclasses import replace
 import re
 import unicodedata
 
 from .documents import DocumentError, PDFDocument
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER
+from .resource_table_layout import CellBinding, Column, Span
+from .resource_table_layout import DETECTION_RULE as DETECTION_RULE, RULE as RULE
 
-RULE = "native-resource-table-layout-v1"
-DETECTION_RULE = "native-resource-table-detection-v5"
 _CAPTION = re.compile(r"^\s*(?:table|figure)\s+[A-Z]?\d+(?:[.-]\d+)*\b", re.I)
 _RESOURCE = re.compile(r"\bmineral\s+resources?\b", re.I)
 _REVIEWED_RESOURCE_HEADING = re.compile(r"\s*mineral resource estimate\s*", re.I)
@@ -30,7 +30,10 @@ _UNIT = re.compile(
 _OXIDES = {part.upper(): part for part in KNOWN_OXIDE_SPECIES}
 _OXIDE = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(map(re.escape, sorted(_OXIDES))) + r")(?![A-Za-z0-9])", re.I)
 _TREO = re.compile(r"\b(?:TREO|total\s+rare\s+earth\s+oxides?)\b", re.I)
-_TREO_MODIFIER = re.compile(r"\bTREO\s*(?:[+−-]|plus\b|minus\b|including\b|excluding\b)\s*(?:Y(?:2O3)?|Sc(?:2O3)?|Ce(?:O2)?)\b", re.I)
+_TREO_MODIFIER = re.compile(
+    r"\bTREO(?:[1-9][0-9]?)?\s*(?:[+−-]|plus\b|minus\b|including\b|excluding\b)"
+    r"\s*(?:Y(?:2O3)?|Sc(?:2O3)?|Ce(?:O2)?)\b", re.I,
+)
 _NON_ORE_HEADER = re.compile(r"\b(?:HM|heavy[- ]mineral|concentrat(?:e|es|ion)|product|recoverable|annual|production|tpa|ktpa|per\s+year)\b", re.I)
 _ORE = re.compile(r"\b(?:ore(?:\s+mass)?|tonnage|tonnes?)\b", re.I)
 _CONTAINED = re.compile(r"\b(?:contained|content|mass|tonnage|tonnes?)\b", re.I)
@@ -60,6 +63,11 @@ _UNIT_NOTE = re.compile(
     r"(?:is |are )?(?:reported|stated|expressed)\s+in\s+(?P<unit>ppm|kg/t|%|Mt|kt|Bt|t)\.?\s*$", re.I,
 )
 _NOTE_HEADER = re.compile(r"\s*(?:[:\-–—]\s*)?(?:notes?|units?)\s*[:.]?\s*", re.I)
+_NUMBERED_TREO = re.compile(r"\bTREO(?P<marker>[1-9][0-9]?)\b", re.I)
+_NUMBERED_TREO_NOTE = re.compile(
+    r"^\s*(?P<marker>[1-9][0-9]?)[.)]?\s+"
+    r"Total\s+(?:REO|rare\s+earth\s+oxides?)\s*\(TREO\)\s*[:=]", re.I,
+)
 _THRESHOLD_HEADER = re.compile(r"\b(?:cut[ -]?offs?|thresholds?|COG)\b", re.I)
 _CANDIDATE_RESOURCE = re.compile(r"(?<![A-Za-z])mineral\s+resources?\b", re.I)
 _CLASSIFIED_RESOURCE = re.compile(r"\b(?:measured|indicated|inferred)\s+resources?\b", re.I)
@@ -92,66 +100,6 @@ _PHYSICAL_HOLDS = (
     (re.compile(r"\b(?:density|volume|P2O5|Nb2O5|ZrO2|U3O8|ThO2|Sc2O3|Ta2O5|ThU|BD)\b", re.I),
      "OTHER_ANALYTE_OR_PHYSICAL_QUANTITY"),
 )
-
-
-@dataclass(frozen=True, slots=True)
-class Span:
-    physical_page: int
-    line: int
-    start_column: int
-    end_column: int
-    text: str
-
-    @property
-    def locator(self) -> str:
-        return f"PDF page {self.physical_page}, line {self.line}, columns {self.start_column}-{self.end_column}"
-
-    def to_dict(self) -> dict:
-        return {**asdict(self), "locator": self.locator}
-
-
-@dataclass(frozen=True, slots=True)
-class Column:
-    variable: str
-    unit: str
-    header: Span
-    unit_label: Span | None
-    chemical_basis: str | None
-    parent_header: Span | None = None
-    header_tiers: tuple[Span, ...] = ()
-    shared_unit: bool = False
-
-
-@dataclass(frozen=True, slots=True)
-class CellBinding:
-    variable: str | None
-    unit: str | None
-    chemical_basis: str | None
-    value: Span
-    caption: tuple[Span, ...]
-    header: Span | None
-    unit_label: Span | None
-    reason: str
-    raw_rounding_interval: tuple[str, str] | None = None
-    parent_header: Span | None = None
-    header_tiers: tuple[Span, ...] = ()
-    layout_method: str | None = None
-    alignment_offsets: tuple[int, ...] = ()
-    footnote_marker: Span | None = None
-
-    def to_dict(self) -> dict:
-        return {
-            "rule": RULE, "variable": self.variable, "native_unit": self.unit, "chemical_basis": self.chemical_basis,
-            "value_anchor": self.value.to_dict(), "caption_anchors": [anchor.to_dict() for anchor in self.caption],
-            "header_anchor": self.header.to_dict() if self.header else None,
-            "unit_anchor": self.unit_label.to_dict() if self.unit_label else None,
-            "reason": self.reason, "raw_rounding_interval": self.raw_rounding_interval,
-            **({"parent_header_anchor": self.parent_header.to_dict()} if self.parent_header else {}),
-            **({"detection_rule": DETECTION_RULE, "layout_method": self.layout_method,
-                "header_tier_anchors": [span.to_dict() for span in self.header_tiers],
-                "source_alignment_offsets": self.alignment_offsets} if self.layout_method else {}),
-            **({"footnote_marker_anchor": self.footnote_marker.to_dict()} if self.footnote_marker else {}),
-        }
 
 
 def is_numbered_table_caption(text: str) -> bool:
@@ -463,7 +411,59 @@ def _header_rail(span, rails, unit_tier):
     return hits[0] if len(hits) == 1 else None
 
 
-def _layered_columns(lines, page, header_indices, *, notes=None):
+def trailing_grade_footnotes(lines, page, first_header, first_data, caption_line):
+    """Link an indexed TREO header to its unique original same-page definition."""
+    marks = {match["marker"] for line in lines[first_header - 1:first_data - 1]
+             for match in _NUMBERED_TREO.finditer(line)}
+    if not marks:
+        return {}
+    by_mark = {}
+    for index in range(caption_line + 1, min(caption_line + 25, len(lines) + 1)):
+        line = lines[index - 1]
+        if _CAPTION.match(line) or _NUMBERED_TREO.search(line):
+            break
+        if (match := _NUMBERED_TREO_NOTE.match(line)) and match["marker"] in marks:
+            by_mark.setdefault(match["marker"], []).append(original_line_span(lines, index, page))
+    return {mark: note[0] for mark, note in by_mark.items() if len(note) == 1}
+
+
+def _native_column_role(label, unit, numbered_notes):
+    role = candidate_header_role(label, unit)
+    if role or not numbered_notes:
+        return role, None
+    marks = tuple(_NUMBERED_TREO.finditer(label))
+    if len(marks) != 1 or (note := numbered_notes.get(marks[0]["marker"])) is None:
+        return None, None
+    normalized = _NUMBERED_TREO.sub("TREO", label)
+    if candidate_header_role(normalized, unit) == ("grade", "TREO"):
+        return ("grade", "TREO"), note
+    return None, None
+
+
+def _resolved_header_column(rail, tiers, notes, numbered_notes, *, single_classified_mass, in_situ):
+    label = " ".join(span.text for span in tiers)
+    declared = _native_column_unit(rail, tiers) or _footnote_unit(tiers, notes, label)
+    if not declared:
+        return None
+    unit, unit_span = declared
+    role, grade_note = _native_column_role(label, unit, numbered_notes)
+    if role is None and single_classified_mass and _BULK_PLACEHOLDER.fullmatch(normalize_table_label(label)):
+        role = "ore_mt", None
+    if role is None and in_situ and unit in _MASS and _MATERIAL_MASS.fullmatch(normalize_table_label(label)):
+        role = "ore_mt", None
+    if role is None:
+        return None
+    # Keep the leaf rail as the geometry anchor; the semantic cue and unit
+    # may be printed on different header lines.
+    semantic = next((span for span in tiers if _lexical_role(span.text)
+                     or (grade_note and _NUMBERED_TREO.search(span.text))), rail)
+    anchors = tiers if unit_span in tiers else (*tiers, unit_span)
+    if grade_note is not None:
+        anchors = (*anchors, grade_note)
+    return Column(role[0], unit, semantic, unit_span, role[1], header_tiers=anchors)
+
+
+def _layered_columns(lines, page, header_indices, *, notes=None, numbered_notes=None):
     rows = tuple(_header_cells(lines[index - 1], page, index) for index in header_indices)
     rows = tuple(row for row in rows if row)
     if not rows:
@@ -485,20 +485,13 @@ def _layered_columns(lines, page, header_indices, *, notes=None):
     classified = any(_CLASSIFICATION.fullmatch(normalize_table_label(" ".join(span.text for span in sorted(group, key=lambda s: s.line))))
                      for group in stacks.values())
     in_situ = any(_IN_SITU.search(span.text) for span in rails)
+    single_classified_mass = classified and possible_mass_lanes == 1
     columns = []
     for rail, entries in stacks.items():
         tiers = tuple(sorted(entries, key=lambda span: (span.line, span.start_column)))
-        label = " ".join(span.text for span in tiers)
-        declared = _native_column_unit(rail, tiers) or _footnote_unit(tiers, notes, label)
-        if not declared:
-            continue
-        unit, unit_span = declared
-        role = candidate_header_role(label, unit)
-        if role is None and classified and possible_mass_lanes == 1 and _BULK_PLACEHOLDER.fullmatch(normalize_table_label(label)):
-            role = "ore_mt", None
-        if role is None and in_situ and unit in _MASS and _MATERIAL_MASS.fullmatch(normalize_table_label(label)):
-            role = "ore_mt", None
-        if not role:
+        column = _resolved_header_column(rail, tiers, notes, numbered_notes,
+                                         single_classified_mass=single_classified_mass, in_situ=in_situ)
+        if column is None:
             continue
         parent = _nearest_group(rail, parents) if parents else None
         if parents and (parent is None or not _VINTAGE_LABEL.search(parent.text)):
@@ -506,11 +499,7 @@ def _layered_columns(lines, page, header_indices, *, notes=None):
         if any(_INCOMPATIBLE_PARENT.search(note.text) and column_spans_overlap(note, rail)
                for row in rows for note in row):
             continue
-        semantic = next((span for span in tiers if _lexical_role(span.text)), rail)
-        # The leaf rail remains the geometry anchor. Preserve words separately
-        # when the analyte or unit is printed on a different line.
-        anchors = tiers if unit_span in tiers else (*tiers, unit_span)
-        columns.append((rail, Column(role[0], unit, semantic, unit_span, role[1], parent, anchors)))
+        columns.append((rail, replace(column, parent_header=parent)))
     multiplicity = {}
     for _, column in columns:
         key = column.variable, column.parent_header
@@ -633,9 +622,10 @@ def _layout_holds(rails, tiers, parsed, fit=None, body=()):
     return holds
 
 
-def _layered_values(lines, page, row_line, first_header, first_data, caption, *, cross_page=False, notes=None):
+def _layered_values(lines, page, row_line, first_header, first_data, caption, *, cross_page=False,
+                    notes=None, numbered_notes=None):
     headers = range(first_header, first_data)
-    rails, columns, tiers = _layered_columns(lines, page, headers, notes=notes)
+    rails, columns, tiers = _layered_columns(lines, page, headers, notes=notes, numbered_notes=numbered_notes)
     raw = lines[row_line - 1]
     tokens = candidate_numeric_spans(raw, page, row_line)
     parsed = [_parsed_value(_strip_marker(span)[0]) for span in tokens]
@@ -874,13 +864,14 @@ def bind_page_row(document: PDFDocument, *, page: int, row_line: int, caption_li
 
 
 def classify_source_row(lines, page, row_line, first_header, first_data, caption, *,
-                         continued=False, continuation=None, notes=None):
+                         continued=False, continuation=None, notes=None, numbered_notes=None):
     """Bind original numbers to local table columns and record ambiguous assignments."""
     headers = range(first_header, first_data)
     values = _numbers(lines[row_line - 1], page, row_line)
     legacy = tuple(_classified(_automatic_columns(lines, page, headers), values, caption))
     layered, holds = (continuation, {}) if continuation is not None else _layered_values(
         lines, page, row_line, first_header, first_data, caption, cross_page=continued, notes=notes,
+        numbered_notes=numbered_notes,
     )
     known = {cell.value.start_column: cell for cell in legacy}
     results = []

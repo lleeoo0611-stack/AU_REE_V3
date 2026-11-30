@@ -1,6 +1,7 @@
 import {publicSourceURL} from "./release.mjs";
 import {r1FlagLabels} from "./labels.mjs";
-import reasonCatalog from "./reason_codes_v1.json" with {type: "json"};
+import reasonCatalog from "./reason_codes_v2.json" with {type: "json"};
+import legacyReasons from "./reason_code_legacy_crosswalk_v1.json" with {type: "json"};
 
 export function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -60,6 +61,12 @@ function asText(value) {
   return String(value);
 }
 
+export function reasonLabel(code, language) {
+  const canonical = Object.hasOwn(legacyReasons.codes, code) ? legacyReasons.codes[code] : code;
+  const entry = Object.hasOwn(reasonCatalog.codes, canonical) ? reasonCatalog.codes[canonical] : null;
+  return entry ? `${entry[language === "en" ? "en" : "zh-Hant"]} (${canonical})` : code;
+}
+
 export function evidenceDetails(entry, cell, t, status) {
   const details = node("dl", null, "evidence-list");
   const append = (term, value, code = false) => {
@@ -72,9 +79,10 @@ export function evidenceDetails(entry, cell, t, status) {
   append("value", cell.value ?? status);
   append("provenance", cell.origin);
   append("evidenceState", entry.evidence_state);
-  const reason = Object.hasOwn(reasonCatalog.codes, entry.reason) ? reasonCatalog.codes[entry.reason] : null;
-  const language = document.documentElement.lang === "en" ? "en" : "zh-Hant";
-  append("reason", reason ? reason[language] + " (" + entry.reason + ")" : entry.reason);
+  const language = document.documentElement.lang;
+  append("reason", reasonLabel(entry.final_reason ?? entry.reason, language));
+  append("blockingGate", reasonLabel(entry.blocking_gate, language));
+  append("blockingReason", reasonLabel(entry.blocking_reason, language));
   const appendSource = (term, raw, page) => {
     const url = publicSourceURL(raw, page);
     if (!url) return;

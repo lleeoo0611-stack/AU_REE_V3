@@ -3,12 +3,14 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from subprocess import check_output
+from tempfile import TemporaryDirectory
 import sys
 import unittest
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
-from maintenance_audit import audit, budget_report, file_length_report, maintenance_errors, prohibited_tool_imports
+from maintenance_audit import audit, audit_tree, budget_report, file_length_report, maintenance_errors, prohibited_tool_imports
 from architecture_audit import source_metrics
 from maintenance_profiles import PROFILE_ROOT, RETIRED_ROOT, RETIREMENT_INDEX, profile_inventory
 
@@ -74,6 +76,45 @@ class MaintenanceTests(unittest.TestCase):
             "limit_bytes": 5_000_000, "added_bytes": 5_000_000,
             "new_files": {"docs/research/new.json.gz": 5_000_000},
         })
+
+    def test_tools_growth_is_a_hard_git_tree_budget_with_deletions(self):
+        baseline = {"tools/retired.py": b"\n" * 30}
+        body = "Maintenance: Reason: reuse one new audit | Removed or merged: retire one obsolete helper\n"
+        for tool_lines in (330, 331):
+            with self.subTest(tool_lines=tool_lines):
+                candidate = {"tools/nested/current.py": b"\n" * tool_lines,
+                             "tools/study.json": b"\n" * 301, "src/study.py": b"\n" * 700}
+                result = audit(baseline, candidate, body)
+                expected = "PASS" if tool_lines == 330 else "FAIL"
+                self.assertEqual(result["status"], expected)
+                self.assertEqual(result["checks"]["Tools Python net growth is at most 300 lines"], expected)
+                self.assertEqual(result["python_tools_lines"], {
+                    "merge_base": 30, "candidate": tool_lines, "net": tool_lines - 30, "limit": 300,
+                })
+                self.assertEqual(result["python_lines"]["net"], tool_lines - 30 + 700)
+
+    def test_tool_limit_and_round_summary_use_tracked_blobs_not_export_attributes(self):
+        with TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            files = {
+                ".gitattributes": "tools/hidden.py export-ignore\ndocs/research/*_r*.json export-ignore\n",
+                "tools/hidden.py": "\n" * 301,
+                "docs/research/round_summary_r83.json": "{}",
+                "docs/research/blocker_forecast_r84.json": "{}",
+            }
+            for name, content in files.items():
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content)
+            check_output(["git", "init", "-q", str(repo)])
+            check_output(["git", "add", "."], cwd=repo)
+            check_output(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                          "-c", "commit.gpgsign=false", "commit", "-qm", "test tree"], cwd=repo)
+            result = audit({}, audit_tree(repo, "HEAD"), "Maintenance: enforce the exact Git tree\n")
+            self.assertEqual(result["python_tools_lines"]["net"], 301)
+            self.assertIn("docs/research/round_summary_r83.json", result["round_summary_violations"])
+            self.assertIn("docs/research/round_summary_r84.json", result["round_summary_violations"])
+            self.assertEqual(result["status"], "FAIL")
 
     def test_pr_field_requirements(self):
         self.assertTrue(maintenance_errors("Maintenance:     \n", 15))

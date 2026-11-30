@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import unittest
 
-from au_ree_v3.documents import DocumentError, PDFDocument
+from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.native_table_work import (
     _cohort_formula_checks, _cohort_quote_anchors, _legacy_cell, _legacy_page_cells, _recovered_cell,
@@ -102,6 +102,77 @@ class ExactLegacySourceLaneTests(unittest.TestCase):
 
 
 class NativeTableDiscoveryTests(unittest.TestCase):
+    def test_grouped_total_requires_the_local_numbered_treo_note(self):
+        label = f"{'JORC Classification':32}{'Tonnes (Mt)':18}{'TREO1-CeO2 (ppm)':22}TREO1 (ppm)"
+        body = f"{'ALL':14}{'Ind + Inf':18}{'94.9':18}{'500.31':22}738.95"
+        caption = "Table 1: Example Mineral Resource Estimate"
+        note = "1 Total REO (TREO) = total rare earth oxides including Y2O3"
+        row, = discover_page_rows(document((label, body, caption, note)), page=1)
+        self.assertEqual(
+            [(c.variable, c.value.text) for c in row.cells],
+            [("ore_mt", "94.9"), (None, "500.31"), ("grade", "738.95")],
+        )
+        self.assertEqual(row.cells[2].header.text, "TREO1 (ppm)")
+        self.assertEqual(row.cells[2].header_tiers[-1].text, note)
+        for suffix in ((), (note.replace("1 Total", "2 Total"),), (note, note),
+                       ("Table 2: Other Mineral Resource Estimate", note),
+                       ("Other TREO1 (ppm)", note)):
+            with self.subTest(suffix=suffix):
+                self.assertEqual(discover_page_rows(document((label, body, caption, *suffix)), page=1), ())
+
+    def test_narraburra_original_total_preserves_the_numbered_header_and_note(self):
+        root = os.environ.get("AU_REE_COHORT_REVIEW_ASSETS")
+        if not root:
+            self.skipTest("Requires the fixed original Narraburra CAS")
+        sha = "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+        body = (Path(root) / "objects" / sha).read_bytes()
+        pdf = DocumentCache().pdf(body, sha, 94)
+        rows = discover_page_rows(pdf, page=94)
+        self.assertEqual(tuple(row.row_line for row in rows), (22, 26, 30))
+        total = rows[-1]
+        values = {c.variable: c for c in total.cells if c.variable}
+        self.assertEqual(
+            [(key, cell.value.text, cell.unit) for key, cell in values.items()],
+            [("ore_mt", "94.9", "Mt"), ("grade", "738.95", "ppm")],
+        )
+        self.assertEqual(values["grade"].header.text, "TREO1")
+        self.assertEqual(values["grade"].header_tiers[-1].line, 50)
+        self.assertTrue(values["grade"].header_tiers[-1].text.startswith("1 Total REO (TREO)"))
+        self.assertFalse(any(c.variable for c in total.cells if c.value.text in {"300.00", "500.31", "130.79"}))
+
+    def test_wrapped_area_identifier_must_be_in_the_same_label_lane(self):
+        title = "Table 1: Example Inferred Mineral Resource"
+        header = f"{'Area':25}{'Tonnes (Mt)':20}{'TREO (%)':20}TREO (t)"
+        above, below = "Example", "7 & 8"
+        body = f"{'':25}{'0.69':20}{'0.33':20}2,266"
+        row, = discover_page_rows(document((title, header, above, body, below)), page=1)
+        self.assertEqual(row.strategy, "WRAPPED_RESOURCE_AREA_LABEL")
+        self.assertEqual([c.text for c in row.context_anchors], ["Area", above, below])
+        self.assertEqual([(c.variable, c.value.text) for c in row.cells],
+                         [("ore_mt", "0.69"), ("grade", "0.33"), ("contained_treo_kt", "2,266")])
+        for lines in ((title, header, above, body, " " * 26 + below),
+                      (title, header, above, body, "", below),
+                      (title, header.replace("Area", "Period"), above, body, below),
+                      (title, header, "Exploration Target", body, below),
+                      (title.replace("Inferred Mineral Resource", "Ore Reserve"), header, above, body, below)):
+            with self.subTest(lines=lines):
+                self.assertEqual(discover_page_rows(document(lines), page=1), ())
+
+    def test_lyons_original_wrapped_subarea_remains_separate_from_combined_total(self):
+        root = os.environ.get("AU_REE_COHORT_REVIEW_ASSETS")
+        if not root:
+            self.skipTest("Requires the fixed original Lyons CAS")
+        sha = "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4"
+        body = (Path(root) / "objects" / sha).read_bytes()
+        pdf = DocumentCache().pdf(body, sha, 1)
+        subarea, combined = discover_page_rows(pdf, page=1)
+        self.assertEqual((subarea.row_line, combined.row_line), (35, 40))
+        self.assertEqual([(a.line, a.text) for a in subarea.context_anchors],
+                         [(32, "Area"), (34, "Lyons"), (36, "12&13")])
+        expected_roles = {"ore_mt": "0.69", "grade": "0.33", "contained_treo_kt": "2,266"}
+        self.assertEqual({c.variable: c.value.text for c in subarea.cells if c.variable}, expected_roles)
+        self.assertEqual(next(c.value.text for c in combined.cells if c.variable == "ore_mt"), "0.99")
+
     def test_scale_tier_is_read_with_its_literal_mass_header(self):
         label = f"{'Resource Classification':26}{'Tonnes':23}{'TREO':23}Contained TREO"
         units = f"{'':26}{'(Millions)':23}{'(ppm)':23}('000 tonnes)"

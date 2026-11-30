@@ -53,21 +53,28 @@ def pinned_inputs(history):
     return release_path, cohort, old, holdout
 
 
-def incremental_pinned_inputs(history):
-    """Keep the work cohort fixed while comparing to the exact R81 decisions."""
+INCREMENTAL_ROUNDS = {
+    "r81": ("census_rolling_cutoff_release", "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75", 1),
+    "r82": ("census_capture_edition_release", "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c", 2),
+}
+
+
+def incremental_pinned_inputs(history, prior_round="r81"):
+    """Keep the work cohort fixed while comparing to the exact earlier decisions."""
     _, cohort, _, holdout = pinned_inputs(history)
-    path = history / "census_rolling_cutoff_release_manifest_v1.json"
-    receipt, _ = read_json(history / "census_rolling_cutoff_release_receipt_v1.json")
-    release = "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75"
+    stem, release, version = INCREMENTAL_ROUNDS[prior_round]
+    path = history / f"{stem}_manifest_v1.json"
+    receipt, _ = read_json(history / f"{stem}_receipt_v1.json")
     if hash_bytes(path.read_bytes()) != release or receipt["release_id"] != release:
-        raise ValueError("R81 release identity changed")
-    source = history / "census_rolling_cutoff_ledger_v1.json.gz"
+        raise ValueError(f"{prior_round.upper()} release identity changed")
+    source = history / f"census_rolling_cutoff_ledger_v{version}.json.gz"
     payload = source.read_bytes()
     if hash_bytes(payload) != receipt["files"][source.name]["sha256"]:
-        raise ValueError("R81 ledger fingerprint differs from its release receipt")
-    previous = keyed_recovery_rows(json.loads(gzip.decompress(payload))["cells"], KEY)
-    if cohort.keys() != previous.keys():
-        raise ValueError("Incremental research ledger must use the fixed work cohort")
+        raise ValueError(f"{prior_round.upper()} ledger fingerprint differs from its release receipt")
+    prior = json.loads(gzip.decompress(payload))
+    previous = keyed_recovery_rows(prior["cells"], KEY)
+    if prior["after_release"] != release or cohort.keys() != previous.keys():
+        raise ValueError("Incremental research ledger must use the fixed release and work cohort")
     return path, cohort, previous, holdout
 
 
@@ -326,8 +333,11 @@ def differences(values):
 
 
 def write_ledger(args):
-    base_inputs = incremental_pinned_inputs if getattr(args, "prior_round", "r80") == "r81" else pinned_inputs
-    prior_release_path, cohort, previous, holdout = base_inputs(args.history)
+    prior_round = getattr(args, "prior_round", "r80")
+    if prior_round in INCREMENTAL_ROUNDS:
+        prior_release_path, cohort, previous, holdout = incremental_pinned_inputs(args.history, prior_round)
+    else:
+        prior_release_path, cohort, previous, holdout = pinned_inputs(args.history)
     prior = checked_build(args.prior_build, prior_release_path, args.prior_display)
     current = checked_build(args.build, args.release, args.display)
     profile = load_profile(args.profile)
@@ -357,7 +367,7 @@ def write_ledger(args):
               "fixed_value_holdout_changes": changed, "fixed_display_order_changes": order_changes,
               "holder_or_issuer_projection_changes": issuer_changed}
     args.out.mkdir(parents=True, exist_ok=True)
-    version = 2 if base_inputs is incremental_pinned_inputs else 1
+    version = INCREMENTAL_ROUNDS[prior_round][2] + 1 if prior_round in INCREMENTAL_ROUNDS else 1
     output = args.out / f"census_rolling_cutoff_ledger_v{version}.json.gz"
     output.write_bytes(gzip.compress(json_bytes(ledger), mtime=0))
     summary = {"schema": "rolling-census-audit-v1", "status": status, "prior_cutoff": old_cutoff,
@@ -381,5 +391,5 @@ if __name__ == "__main__":
     for field in ("history", "prior-build", "prior-display", "prior-profile", "build",
                   "release", "display", "profile", "sources", "cas", "out"):
         parser.add_argument(f"--{field}", type=Path, required=True)
-    parser.add_argument("--prior-round", choices=("r80", "r81"), default="r80")
+    parser.add_argument("--prior-round", choices=("r80", *INCREMENTAL_ROUNDS), default="r80")
     print(json_bytes(write_ledger(parser.parse_args())).decode(), end="")

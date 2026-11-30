@@ -21,6 +21,8 @@ from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
 from .comparability import TOTAL_REO_15
 from .contracts import canonical_json
+from .display_package import DisplayPackageError, display_web_payloads
+from .web_diagnostics import DIAGNOSTIC_FILE, WebDiagnosticError, candidate_diagnostics, verify_diagnostics
 from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, government_title_publication_query, tenement_publication_url
 from .official_geography import GOVERNMENT_COORDINATE_ORIGINS, GOVERNMENT_POINT_ORIGIN
 from .fresh_decision import (
@@ -1052,30 +1054,21 @@ def _document(schema, release_id, **fields):
 def export_web(
     *, profile: Path, research_build: Path, release_id: str, out: Path,
     release_root: Path | None = None, authorization: FormalPublicationAuthorization | None = None,
-    display: DisplayPackage | None = None,
+    display: DisplayPackage | None = None, diagnostics: Path | None = None,
 ) -> dict:
     """Project one verified build into a content-checked, immutable view without changing a pointer."""
     try:
         return _export_web(
             profile=profile, research_build=research_build, release_id=release_id, out=out,
-            release_root=release_root, authorization=authorization, display=display,
+            release_root=release_root, authorization=authorization, display=display, diagnostics=diagnostics,
         )
+    except (DisplayPackageError, WebDiagnosticError) as error:
+        raise WebPublicationError(str(error)) from error
     except (KeyError, TypeError, UnicodeError, OverflowError) as error:
         raise WebPublicationError("Invalid research build or projected data schema") from error
 
 
-def _display_payloads(display, release_id, receipt_sha, status, release_root):
-    if display is None:
-        return {}
-    from .display_package import DisplayPackage
-
-    if (not isinstance(display, DisplayPackage) or status != CANDIDATE or release_root is None
-            or (display.release_id, display.build_receipt_sha256) != (release_id, receipt_sha)):
-        raise WebPublicationError("Display package requires its exact archived candidate and research build")
-    return {_DISPLAY_FILES[0]: display.public_view, _DISPLAY_FILES[1]: display.public_csv}
-
-
-def _export_web(*, profile, research_build, release_id, out, release_root, authorization, display):
+def _export_web(*, profile, research_build, release_id, out, release_root, authorization, display, diagnostics):
     settings, registry, headings, receipt, receipt_sha, artifacts, status = _research_inputs(
         profile, Path(research_build), release_id, release_root, authorization,
     )
@@ -1099,7 +1092,12 @@ def _export_web(*, profile, research_build, release_id, out, release_root, autho
     }
     files = {name: _encode(_document(_SCHEMAS[name], release_id, **value)) for name, value in views.items()}
     files["census.csv"] = artifacts["census/census.csv"]
-    files.update(_display_payloads(display, release_id, receipt_sha, status, release_root))
+    archived_candidate = status == CANDIDATE and release_root is not None
+    files.update(display_web_payloads(display, release_id, receipt_sha, archived_candidate=archived_candidate))
+    if diagnostics is not None and not archived_candidate:
+        raise WebPublicationError("Census diagnostics require an archived candidate")
+    if diagnostic_view := candidate_diagnostics(diagnostics, release_id, columns, projects):
+        files[DIAGNOSTIC_FILE] = _encode(diagnostic_view)
     manifest = _document(
         MANIFEST_SCHEMA, release_id,
         release_status=status, cutoff=settings.research_cutoff.isoformat(), timezone=settings.timezone.key,
@@ -1552,7 +1550,7 @@ def verify_web_release(
     """Check canonical files, privacy allowlists, cell-level joins and release identity."""
     try:
         return _verify_web_release(Path(directory), expected_release_id, expected_manifest_sha256)
-    except (KeyError, TypeError, AttributeError, UnicodeError, OverflowError) as error:
+    except (KeyError, TypeError, AttributeError, UnicodeError, OverflowError, WebDiagnosticError) as error:
         raise WebPublicationError("Invalid public research artifact schema") from error
 
 
@@ -1565,13 +1563,11 @@ def _verify_web_release(directory, expected_release_id, expected_manifest_sha256
     manifest = _read_json(payload, canonical=True)
     release_id = manifest.get("release_id")
     artifacts = set(manifest.get("artifacts", {}))
-    core = set(FILES)
-    optional = set(_DISPLAY_FILES)
-    if (
-        artifacts not in (core, core | optional)
-        or {path.name for path in directory.iterdir()} != artifacts | {"manifest.json"}
-        or optional <= artifacts and manifest.get("release_status") != CANDIDATE
-    ):
+    core, display = set(FILES), set(_DISPLAY_FILES)
+    optional, extras = display | {DIAGNOSTIC_FILE}, artifacts - core
+    if (not core <= artifacts or not extras <= optional or extras & display not in (set(), display)
+            or extras and manifest.get("release_status") != CANDIDATE
+            or {path.name for path in directory.iterdir()} != artifacts | {"manifest.json"}):
         raise WebPublicationError("Web release has missing, unexpected, or unsafe assets")
     digest_fields = {
         "profile_sha256", "project_registry_sha256", "census_column_contract_sha256", "census_sha256", "decision_policy_sha256",
@@ -1625,6 +1621,9 @@ def _verify_web_release(directory, expected_release_id, expected_manifest_sha256
     if any(set(doc) != fields | envelope for doc, fields in known):
         raise WebPublicationError("Unexpected public data document fields")
     projects = _check_census(manifest, census, entries["entries"], csv_payload)
+    diagnostic_data = extra.pop(DIAGNOSTIC_FILE, None)
+    if diagnostic_data is not None:
+        verify_diagnostics(_read_json(diagnostic_data, canonical=True), release_id, census["projects"])
     if extra:
         _verify_public_display(extra, release_id, census)
     _check_mcda(mcda, manifest, projects)

@@ -21,6 +21,10 @@ from .sources import ContentStore, require_rolling_source_expansion, require_sou
 RECEIPT = "display_package_receipt.json"
 
 
+class DisplayPackageError(ValueError):
+    """A verified display package does not belong to the requested archive."""
+
+
 @dataclass(frozen=True, slots=True)
 class DisplayPackage:
     release_id: str
@@ -289,6 +293,16 @@ def compile_display_package(
     if statements is not None:
         receipt["statement_relationships"] = statements.receipt()
     return DisplayPackage(release_id, build.receipt_sha, view_bytes, csv_bytes, facts_bytes, receipt)
+
+
+def display_web_payloads(package, release_id, receipt_sha, *, archived_candidate):
+    """Expose an optional display package only for its verified research candidate."""
+    if package is None:
+        return {}
+    if (not isinstance(package, DisplayPackage) or not archived_candidate
+            or (package.release_id, package.build_receipt_sha256) != (release_id, receipt_sha)):
+        raise DisplayPackageError("Display package requires its exact archived candidate and research build")
+    return dict(zip(WEB_ARTIFACTS, (package.public_view, package.public_csv), strict=True))
 
 
 def write_display_package(package: DisplayPackage, destination: Path) -> dict:

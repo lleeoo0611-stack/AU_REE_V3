@@ -1,4 +1,4 @@
-"""Enforce governance v3.2 maintenance requirements against the Git merge base."""
+"""Enforce governance v3.3 maintenance requirements against the Git merge base."""
 
 import argparse
 import ast
@@ -10,8 +10,10 @@ import sys
 from architecture_audit import ImportEvidence, source_files, source_metrics
 from engineering_benchmark import git, module_name
 from maintenance_profiles import historical_input_violations, profile_inventory
+from au_ree_v3.contracts.round_summary import FORECAST_PATH, GOVERNANCE_PATH, SUMMARY_PATH, round_summary_violations
 
 MAX_NEW_FILE_LINES = 1_000
+MAX_TOOLS_PYTHON_NET_GROWTH = 300
 GROWTH_EXPLANATION_LINES = 1_000
 MAX_RESEARCH_ADDED_BYTES = 5_000_000
 MAINTENANCE_FIELD = re.compile(r"^Maintenance:[ \t]*(.+?)[ \t]*$", re.MULTILINE)
@@ -68,8 +70,8 @@ def prohibited_tool_imports(files):
                        "kind": "LITERAL_MODULE_IMPORT"}
 
 
-def count_maintained_lines(files):
-    return sum(python_lines(raw) for path, raw in files.items() if path.startswith(("src/", "tools/")) and path.endswith(".py"))
+def count_maintained_lines(files, roots=("src/", "tools/")):
+    return sum(python_lines(raw) for path, raw in files.items() if path.startswith(roots) and path.endswith(".py"))
 
 
 def maintenance_errors(body, net_growth):
@@ -88,7 +90,7 @@ def budget_report(base, candidate):
     return {"limit_bytes": MAX_RESEARCH_ADDED_BYTES, "added_bytes": sum(added.values()), "new_files": added}
 
 
-def report_violations(old, new, profiles, size, lengths, tool_imports, maintenance):
+def report_violations(old, new, profiles, size, lengths, tool_imports, maintenance, tool_lines, summaries):
     checks = {
         "No source dependency cycles": not new["static_cycles"],
         "No static cross-module private references": not new["private_reference_sites"],
@@ -96,6 +98,8 @@ def report_violations(old, new, profiles, size, lengths, tool_imports, maintenan
         "Cross-module duplicate function groups do not increase": len(new["cross_module_duplicate_groups"]) <= len(old["cross_module_duplicate_groups"]),
         "Python file lengths comply": not lengths,
         "Source imports no tools": not tool_imports,
+        "Tools Python net growth is at most 300 lines": tool_lines["net"] <= tool_lines["limit"],
+        "Research round summaries match their contract": not summaries,
         "All active research profiles are referenced": not profiles["unreferenced"],
         "Retired profiles are unused and preserved": not profiles["retired_still_referenced"] and not any(profiles["retirement_violations"].values()),
         "Pinned historical inputs match the immutable Git trees": not profiles["historical_input_violations"],
@@ -114,12 +118,27 @@ def audit(base, candidate, body, show_blob=None):
     tool_imports = list(prohibited_tool_imports(candidate))
     old_lines, new_lines = (count_maintained_lines(files) for files in (base, candidate))
     maintenance = maintenance_errors(body, new_lines - old_lines)
-    checks = report_violations(old, new, profiles, size, lengths, tool_imports, maintenance)
+    old_tools, new_tools = (count_maintained_lines(files, ("tools/",)) for files in (base, candidate))
+    tool_lines = {"merge_base": old_tools, "candidate": new_tools, "net": new_tools - old_tools,
+                  "limit": MAX_TOOLS_PYTHON_NET_GROWTH}
+    summaries = round_summary_violations(base, candidate)
+    checks = report_violations(old, new, profiles, size, lengths, tool_imports, maintenance, tool_lines, summaries)
     return {"schema": "repository-maintenance-audit-v1", "status": "FAIL" if "FAIL" in checks.values() else "PASS",
             "checks": checks, "baseline_architecture": old, "candidate_architecture": new,
             "python_lines": {"merge_base": old_lines, "candidate": new_lines, "net": new_lines - old_lines},
+            "python_tools_lines": tool_lines, "round_summary_violations": summaries,
             "length_violations": lengths, "src_to_tools_imports": tool_imports, "research_profiles": profiles,
             "research_receipt_budget": size, "maintenance_errors": maintenance}
+
+
+def audit_tree(repository, revision):
+    files = source_files(repository, revision, [])
+    paths = git(repository, "ls-tree", "-rz", "--name-only", revision, "--", "tools/", "docs/research/", GOVERNANCE_PATH)
+    for name in paths.decode().split("\0"):
+        if ((name.startswith("tools/") and name.endswith(".py")) or name == GOVERNANCE_PATH
+                or SUMMARY_PATH.fullmatch(name) or FORECAST_PATH.fullmatch(name)):
+            files[name] = git(repository, "show", f"{revision}:{name}")
+    return files
 
 
 def main():
@@ -134,7 +153,7 @@ def main():
     args = parser.parse_args()
     merge_base = git(args.repository, "merge-base", "--", args.base, args.candidate).decode().strip()
     candidate = git(args.repository, "rev-parse", "--verify", "--end-of-options", args.candidate + "^{commit}").decode().strip()
-    source_sets = [source_files(args.repository, revision, []) for revision in (merge_base, candidate)]
+    source_sets = [audit_tree(args.repository, revision) for revision in (merge_base, candidate)]
     text = (sys.stdin.read() if args.maintenance_file == "-" else Path(args.maintenance_file).read_text()) if args.maintenance_file else None
 
     def show_blob(commit, path):
