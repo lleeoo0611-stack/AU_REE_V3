@@ -175,7 +175,7 @@
       "newly_governed_listing_projects": 5,
       "no_formal_pointer": true,
       "published_estimate_date_bounds_checked": 3,
-      "reason_catalog_sha256": "c05db0e0f38bcb27f8ab4fa1b8a5a06cf7651cf42f469638d6b86a8d429415fb",
+      "reason_catalog_sha256": "a667cacc8cbf8b489d20b4f0230b0327e1af0f9d9a69f01295f097026778cd1c",
       "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
       "schema": "controlled-six-version-browser-verification-v1",
       "status": "PASS",
@@ -480,8 +480,8 @@
       "sha256": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c"
     },
     "census_capture_edition_replay_v1.tar.gz": {
-      "bytes": 1247031,
-      "sha256": "67206871bfe857bb359258dee64fb7f57e7ff5f476b5b134688a932d45d7dee6"
+      "bytes": 1247030,
+      "sha256": "b04b0d1d3d2859a19dbddf7ed8ea0491b9bc28b7e8c638eb988b851a3a60ce6c"
     },
     "census_decision_evidence_comparison_v1.json": {
       "bytes": 39124,
@@ -543,7 +543,7 @@
   "site_mode": "RESEARCH_CANDIDATE",
   "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
   "timezone": "Asia/Taipei",
-  "web_code_commit": "3ab585522940f2ef8e41f439a3c80fa9b91b4d5c",
+  "web_code_commit": "4035cce37078ca03d2f0414115e4ef4b4d321ba1",
   "website_manifest_sha256": "606b85f7d69a84160c76dcff0de5c7d1af4b9310b5c1b7e7c888e8c3fc92b7e8",
   "website_versions": 6
 }

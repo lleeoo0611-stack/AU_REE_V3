@@ -36,7 +36,7 @@ Splinter Rock 原始 ASX 公告及兩個定位過的直報量值均重新讀回�
 
 ## v3.2 與工程驗收
 
-R81 掃描 139 份設定，93 份原本有引用，12 份由可核驗的封存清冊補上真實依賴，其餘 34 份逐檔退役，原始內容與 SHA 保留。R82 候選的全部現行設定均有程式、測試、執行版次或研究清冊引用。原因代碼報告和網站證據框共用雙語目錄，CI 檢查程式及新增收據。[退役清冊](../../config/research_profiles/_retired/README.md) · [雙語原因代碼](../development/reason_codes_v1.md)
+R81 掃描 139 份設定，93 份原本有引用，12 份由可核驗的封存清冊補上真實依賴，其餘 34 份逐檔退役，原始內容與 SHA 保留。R82 候選的 117 份現行設定均有可核驗的引用。檔案長度、src 對 tools 匯入、歷史輸入 pin、退役完整性及收據容量檢查通過。原因代碼報告和網站證據框共用雙語目錄，CI 檢查程式及新增收據。[退役清冊](../../config/research_profiles/_retired/README.md) · [雙語原因代碼](../development/reason_codes_v1.md)
 
 | 同口徑 | R81 | R82 |
 |---|---:|---:|
@@ -44,6 +44,7 @@ R81 掃描 139 份設定，93 份原本有引用，12 份由可核驗的封存�
 | 依賴邊 | 619 | 641 |
 | 循環／跨模組私有引用 | 0／0 | 0／0 |
 | 最大 AST 分支／跨模組重複組 | 49／4 | 49／4 |
+| AST 分支分數第 90 百分位 | 19 | 19 |
 | 完整建置秒數／峰值 MiB | 75.23／114.3 | 80.34／118.6 |
 | CAS A 秒數／峰值 MiB | 93.14／113.9 | 94.17／117.5 |
 | CAS B 秒數／峰值 MiB | 91.98／113.8 | 90.71／117.5 |
@@ -51,4 +52,8 @@ R81 掃描 139 份設定，93 份原本有引用，12 份由可核驗的封存�
 
 新增 LOC 及收據空間見實測 v3.2 收據。程式淨增 1,103 行、工具 773 行、測試 688 行，收據共 3.36 MB。現行程式擴充了可重播政府版次、法人鏈、日期上界與維護性檢查，並合併了已驗證登記持有人與 ASX 的描述採納介面。退役 34 個歷史設定。效能數值取各正式執行的牆鐘與 RSS，Linux 檔案快取及平行負載未受控。[檔案生命週期](../development/file_lifecycle_r82.csv)
 
-F0–F4 PASS。封存提交 122f5770a566 共 746 項實際單元與原件測試通過、零跳過。兩份本機 CAS 的八個科學產物逐位元相同，R77–R81 各以原始封存程式重跑八項產物。六版本網站與 Chromium 回歸通過。F5 為 BLOCKED，缺獨立故障域與 SHA 讀回驗證，現行資料供候選研究及網站預覽。正式成果入口、候選清冊、完整測試收據與最新 GitHub CI 連結如下。[研究收據](census_capture_edition_release_receipt_v1.json) · [候選清冊](census_capture_edition_release_manifest_v1.json) · [重播包](census_capture_edition_replay_v1.tar.gz)
+F0–F4 PASS。封存提交 122f5770a566 共 746 項實際單元與原件測試通過、零跳過。兩份本機 CAS 的八個科學產物逐位元相同，R77–R81 各以原始封存程式重跑八項產物。六版本網站與 Chromium 回歸通過。F5 為 BLOCKED，缺獨立故障域與 SHA 讀回驗證，現行資料供候選研究及網站預覽。[研究收據](census_capture_edition_release_receipt_v1.json) · [候選清冊](census_capture_edition_release_manifest_v1.json) · [重播包](census_capture_edition_replay_v1.tar.gz) · [main 的 CI 記錄](https://github.com/lleeoo0611-stack/AU_REE_V3/actions?query=branch%3Amain)
+
+## 待證明的研究問題
+
+Kennedy 的兩個報告 cutoff 仍需獨立的原件範圍依據。Tower 尚缺同版公開證據與乾礦基準。固定 49 案中的其餘 44 案須補現行礦權回應或法定母公司證據。上述資料均保留原有科學處置。
