@@ -1861,6 +1861,11 @@
       "en": "The holder recorded in the government register takes precedence for legal title.",
       "zh-Hant": "就法定礦權而言，優先採政府登記的持有人。"
     },
+    "GOVERNMENT_TITLE_HOLDER_EDITION_UNAVAILABLE": {
+      "category": "ACCESS_BLOCK",
+      "en": "The exact government register edition needed to verify the title holder is unavailable.",
+      "zh-Hant": "無法取得驗證礦權持有人所需的確切政府登記版次。"
+    },
     "GRADE_DENOMINATOR_MUST_BE_WHOLE_ORE": {
       "category": "RULE_LIMIT",
       "en": "Grade denominator must be whole ore.",
@@ -2130,6 +2135,11 @@
       "category": "RULE_LIMIT",
       "en": "Interpreted deposit style.",
       "zh-Hant": "研究規則判定：interpreted 礦床 style。"
+    },
+    "INVALID_NATIVE_TITLE_HOLDER_RECORD": {
+      "category": "RULE_LIMIT",
+      "en": "The returned register record does not meet the title-holder evidence contract.",
+      "zh-Hant": "政府登記回應中的持有人資料不符合礦權持有人證據契約。"
     },
     "INVALID_PHYSICAL_MASS_OR_GRADE_INTERVAL": {
       "category": "RULE_LIMIT",
@@ -2771,6 +2781,11 @@
       "en": "The evidence does not match the expected native government project id.",
       "zh-Hant": "證據與預期的「原件 政府 專案 識別碼」不相符。"
     },
+    "NATIVE_HOLDER_COUNT_OR_FIELDS_INCOMPLETE": {
+      "category": "DATA_GAP",
+      "en": "The register response is missing one or more reported title holders or the legal-party fields needed to verify them.",
+      "zh-Hant": "登記回應缺少一位以上的已申報持有人，或缺少核驗所需的法定當事人欄位。"
+    },
     "NATIVE_LAYOUT_METHODS_DISAGREE": {
       "category": "RULE_LIMIT",
       "en": "The readings for native layout methods do not agree.",
@@ -2835,6 +2850,11 @@
       "category": "DATA_GAP",
       "en": "Evidence gap: native text unavailable on archived page.",
       "zh-Hant": "證據缺口：原件 text unavailable on archived 頁面。"
+    },
+    "NATIVE_TITLE_IS_NOT_LIVE_AT_ATTESTED_EDITION": {
+      "category": "RULE_LIMIT",
+      "en": "The government register does not show the title as active at the attested edition date.",
+      "zh-Hant": "政府登記資料顯示此礦權在已證明的版次日期並未有效。"
     },
     "NATIVE_TOKEN_NOT_A_UNIQUE_NUMERIC_CELL": {
       "category": "RULE_LIMIT",
@@ -3045,6 +3065,11 @@
       "category": "DATA_GAP",
       "en": "The check found no context exact text mapping.",
       "zh-Hant": "檢查未找到「context 可精確比對的 text mapping」。"
+    },
+    "NO_CURRENT_PROJECT_TITLE_HOLDER_SNAPSHOT": {
+      "category": "DATA_GAP",
+      "en": "There is no verified government snapshot identifying the current title holder for this project.",
+      "zh-Hant": "目前無可驗證的政府登記截點可確認此專案的現行礦權持有人。"
     },
     "NO_CUTOFF_APPLIED_TO_THE_RESTATED_TOONGI_MINERAL_RESOURCE": {
       "category": "DATA_GAP",
@@ -4026,6 +4051,11 @@
       "en": "The source does not attest project interest reported but narraburra title id and cutoff transfer history.",
       "zh-Hant": "來源未證明「專案 interest 原報 but narraburra title 識別碼 與 截日或邊界值 transfer history」。"
     },
+    "PROJECT_ISSUER_SCOPE_REQUIRES_VERIFIED_ROLLING_ANNOUNCEMENT": {
+      "category": "RULE_LIMIT",
+      "en": "A qualifying announcement in the rolling review period must establish the issuer’s link to the named project.",
+      "zh-Hant": "須有滾動查核期間內符合資格的公告，證明發行人與具名專案的關係。"
+    },
     "PROJECT_LICENCE_QUOTE_MISSING": {
       "category": "DATA_GAP",
       "en": "The check could not find project licence quote.",
@@ -4075,6 +4105,11 @@
       "category": "RULE_LIMIT",
       "en": "Project tenement or centroid verification failed.",
       "zh-Hant": "研究規則判定：專案 礦權 或 centroid verification failed。"
+    },
+    "PROJECT_TITLE_SCOPE_MISSING_OR_UNVERIFIED": {
+      "category": "DATA_GAP",
+      "en": "The available evidence does not verify that the government title applies to this project.",
+      "zh-Hant": "現有證據不足以驗證政府礦權記錄適用於此專案。"
     },
     "PROJECT_TO_CURRENT_OFFICIAL_ISSUER_UNVERIFIED": {
       "category": "DATA_GAP",

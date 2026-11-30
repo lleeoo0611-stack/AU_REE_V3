@@ -380,6 +380,7 @@
 | GOVERNED_TYPED_ROUTE_BELOW_PURPOSE_GATE | RULE_LIMIT | 研究規則判定：已依規則治理 typed 路徑 below 用途 gate。 | Governed typed route below purpose gate. |
 | GOVERNMENT_HOLDER_FIELD_AT_DATASET_EDITION | RULE_LIMIT | 研究規則判定：政府 持有人 欄位 at 資料集 版次。 | Government holder field at dataset edition. |
 | GOVERNMENT_REGISTERED_HOLDER_PRECEDENCE | RULE_LIMIT | 就法定礦權而言，優先採政府登記的持有人。 | The holder recorded in the government register takes precedence for legal title. |
+| GOVERNMENT_TITLE_HOLDER_EDITION_UNAVAILABLE | ACCESS_BLOCK | 無法取得驗證礦權持有人所需的確切政府登記版次。 | The exact government register edition needed to verify the title holder is unavailable. |
 | GRADE_DENOMINATOR_MUST_BE_WHOLE_ORE | RULE_LIMIT | 研究規則判定：品位 分母 must be 全礦。 | Grade denominator must be whole ore. |
 | GROUPED_RARE_EARTH_EXPLORATION_PROJECTS | RULE_LIMIT | 研究規則判定：grouped rare earth 探勘 projects。 | Grouped rare earth exploration projects. |
 | HEADERS_OUTSIDE_REVIEWED_CAPTION | RULE_LIMIT | 研究規則判定：表頭 outside 已審查 caption。 | Headers outside reviewed caption. |
@@ -434,6 +435,7 @@
 | INPUT_TRANSFORM_RECEIPT_DIGEST_MISMATCH | RULE_LIMIT | 證據與預期的「輸入 轉換 receipt digest」不相符。 | The evidence does not match the expected input transform receipt digest. |
 | INTERPRETATION_ISSUER_DATE_OR_AUTHORITY_UNBOUND | DATA_GAP | 證據尚未確立「interpretation 發行人 日期 或 authority」的對應關係。 | The evidence does not establish a link to interpretation issuer date or authority. |
 | INTERPRETED_DEPOSIT_STYLE | RULE_LIMIT | 研究規則判定：interpreted 礦床 style。 | Interpreted deposit style. |
+| INVALID_NATIVE_TITLE_HOLDER_RECORD | RULE_LIMIT | 政府登記回應中的持有人資料不符合礦權持有人證據契約。 | The returned register record does not meet the title-holder evidence contract. |
 | INVALID_PHYSICAL_MASS_OR_GRADE_INTERVAL | RULE_LIMIT | 研究規則判定：invalid physical 質量 或 品位 interval。 | Invalid physical mass or grade interval. |
 | INVALID_PRIMARY_TREO_CUTOFF | RULE_LIMIT | 研究規則判定：invalid 主要 TREO 截日或邊界值。 | Invalid primary TREO cutoff. |
 | INVENTORY_NATIVE_LOCATOR_UNBOUND | DATA_GAP | 證據尚未確立「蘊藏量 原件 定位」的對應關係。 | The evidence does not establish a link to inventory native locator. |
@@ -562,6 +564,7 @@
 | NATIVE_FEATURE_CUTOFF_ELIGIBILITY_NOT_ESTABLISHED | DATA_GAP | 證據缺口：原件 地理資料項目 截日或邊界值 eligibility 未 established。 | Evidence gap: native feature cutoff eligibility not established. |
 | NATIVE_FORECAST_PRODUCT_CONTEXT_REPLAYED | RULE_LIMIT | 研究規則判定：原件 預測 產品 context replayed。 | Native forecast product context replayed. |
 | NATIVE_GOVERNMENT_PROJECT_ID_MISMATCH | RULE_LIMIT | 證據與預期的「原件 政府 專案 識別碼」不相符。 | The evidence does not match the expected native government project id. |
+| NATIVE_HOLDER_COUNT_OR_FIELDS_INCOMPLETE | DATA_GAP | 登記回應缺少一位以上的已申報持有人，或缺少核驗所需的法定當事人欄位。 | The register response is missing one or more reported title holders or the legal-party fields needed to verify them. |
 | NATIVE_LAYOUT_METHODS_DISAGREE | RULE_LIMIT | 「原件 layout methods」的不同報值不一致。 | The readings for native layout methods do not agree. |
 | NATIVE_MENTION_REQUIRES_EXACT_PROJECT_SCOPE | RULE_LIMIT | 研究規則判定：原件 mention requires 可精確比對的 專案範圍。 | Native mention requires exact project scope. |
 | NATIVE_PDF_TEXT_UNAVAILABLE | DATA_GAP | 檢查無法取得「原件 PDF text」。 | The check could not obtain native PDF text. |
@@ -575,6 +578,7 @@
 | NATIVE_STUDY_PROJECT_IDENTITY_MISMATCH | RULE_LIMIT | 證據與預期的「原件 study 專案 identity」不相符。 | The evidence does not match the expected native study project identity. |
 | NATIVE_TABLE_CAPTION_UNBOUND | DATA_GAP | 證據尚未確立「原件 表格 caption」的對應關係。 | The evidence does not establish a link to native table caption. |
 | NATIVE_TEXT_UNAVAILABLE_ON_ARCHIVED_PAGE | DATA_GAP | 證據缺口：原件 text unavailable on archived 頁面。 | Evidence gap: native text unavailable on archived page. |
+| NATIVE_TITLE_IS_NOT_LIVE_AT_ATTESTED_EDITION | RULE_LIMIT | 政府登記資料顯示此礦權在已證明的版次日期並未有效。 | The government register does not show the title as active at the attested edition date. |
 | NATIVE_TOKEN_NOT_A_UNIQUE_NUMERIC_CELL | RULE_LIMIT | 研究規則判定：原件 原文數字或詞 未 a unique numeric cell。 | Native token not a unique numeric cell. |
 | NATIVE_TYPED_ATTRIBUTE_ROLE_REPLAYED | RULE_LIMIT | 研究規則判定：原件 typed 屬性 角色 replayed。 | Native typed attribute role replayed. |
 | NEEDS_NEW_SOURCE_BOUND_ROW_EXTRACTION | ENGINEERING | 管線或驗證檢查：needs new 來源 上界或連結 資料列 extraction。 | Pipeline or verification check: needs new source bound row extraction. |
@@ -617,6 +621,7 @@
 | NO_COMPOSITION_SELECTION | DATA_GAP | 檢查未找到「組成 選值」。 | The check found no composition selection. |
 | NO_CONFIRMED_NATIVE_RESOURCE_GRID | DATA_GAP | 檢查未找到「confirmed 原件 資源 grid」。 | The check found no confirmed native resource grid. |
 | NO_CONTEXT_EXACT_TEXT_MAPPING | DATA_GAP | 檢查未找到「context 可精確比對的 text mapping」。 | The check found no context exact text mapping. |
+| NO_CURRENT_PROJECT_TITLE_HOLDER_SNAPSHOT | DATA_GAP | 目前無可驗證的政府登記截點可確認此專案的現行礦權持有人。 | There is no verified government snapshot identifying the current title holder for this project. |
 | NO_CUTOFF_APPLIED_TO_THE_RESTATED_TOONGI_MINERAL_RESOURCE | DATA_GAP | 檢查未找到「截日或邊界值 applied to the restated toongi 礦產資源」。 | The check found no cutoff applied to the restated toongi mineral resource. |
 | NO_DATED_ACTIVITY_IN_SCOPE | DATA_GAP | 檢查未找到「dated activity 於 適用範圍」。 | The check found no dated activity in scope. |
 | NO_DEFENSIBLE_A_TO_F_PREDICATE | DATA_GAP | 檢查未找到「defensible a to f predicate」。 | The check found no defensible a to f predicate. |
@@ -813,6 +818,7 @@
 | PRODUCT_MATERIAL_AND_OUTPUT_ROLE_NOT_SOURCE_BOUND | RULE_LIMIT | 證據已辨識並連結「產品 物料 與 output 角色 未 來源」。 | The evidence identifies and links product material and output role not source. |
 | PRODUCT_REFERENCE_REQUIRES_TYPED_STUDY_SCENARIO_OR_ACTUAL_OUTPUT | RULE_LIMIT | 研究規則判定：產品 reference requires typed study 情境 或 actual output。 | Product reference requires typed study scenario or actual output. |
 | PROJECT_INTEREST_REPORTED_BUT_NARRABURRA_TITLE_ID_AND_CUTOFF_TRANSFER_HISTORY_NOT_ATTESTED | DATA_GAP | 來源未證明「專案 interest 原報 but narraburra title 識別碼 與 截日或邊界值 transfer history」。 | The source does not attest project interest reported but narraburra title id and cutoff transfer history. |
+| PROJECT_ISSUER_SCOPE_REQUIRES_VERIFIED_ROLLING_ANNOUNCEMENT | RULE_LIMIT | 須有滾動查核期間內符合資格的公告，證明發行人與具名專案的關係。 | A qualifying announcement in the rolling review period must establish the issuer’s link to the named project. |
 | PROJECT_LICENCE_QUOTE_MISSING | DATA_GAP | 檢查找不到「專案 礦權號 引文」。 | The check could not find project licence quote. |
 | PROJECT_OPERATOR | RULE_LIMIT | 研究規則判定：專案 營運商。 | Project operator. |
 | PROJECT_OWNER_AND_TITLE_KINDS_REPORTED_BUT_REGISTERED_TITLE_IDS_NOT_ATTESTED | DATA_GAP | 來源未證明「專案 owner 與 title kinds 原報 but registered title ids」。 | The source does not attest project owner and title kinds reported but registered title ids. |
@@ -823,6 +829,7 @@
 | PROJECT_SCOPE_NOT_LOCAL_TO_MILESTONE | RULE_LIMIT | 研究規則判定：專案範圍 未 local to milestone。 | Project scope not local to milestone. |
 | PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION | DATA_GAP | 證據缺口：專案 礦權 list absent 或 ambiguous 於 版次。 | Evidence gap: project tenement list absent or ambiguous in edition. |
 | PROJECT_TENEMENT_OR_CENTROID_VERIFICATION_FAILED | RULE_LIMIT | 研究規則判定：專案 礦權 或 centroid verification failed。 | Project tenement or centroid verification failed. |
+| PROJECT_TITLE_SCOPE_MISSING_OR_UNVERIFIED | DATA_GAP | 現有證據不足以驗證政府礦權記錄適用於此專案。 | The available evidence does not verify that the government title applies to this project. |
 | PROJECT_TO_CURRENT_OFFICIAL_ISSUER_UNVERIFIED | DATA_GAP | 此次執行尚未驗證「專案 to 現行 官方 發行人」。 | The run has not verified project to current official issuer. |
 | PROPOSED_ACQUISITION_OR_PLANNED_ACTIVITY | RULE_LIMIT | 研究規則判定：proposed acquisition 或 planned activity。 | Proposed acquisition or planned activity. |
 | PROVISIONAL_PRIVATE_PARENT_CHAIN_UNVERIFIED | DATA_GAP | 可能的非上市母公司鏈尚未驗證，此分類為暫定。 | The possible private ownership chain remains unverified. The classification is provisional. |
