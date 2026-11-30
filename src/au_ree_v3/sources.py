@@ -14,7 +14,6 @@ from pathlib import Path
 import re
 import socket
 from tempfile import NamedTemporaryFile
-from threading import BoundedSemaphore
 from time import monotonic, perf_counter
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
@@ -141,6 +140,19 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _access_restriction(body: bytes) -> str | None:
+    header = body[:16 * 1024].lstrip().lower()
+    if not header.startswith((b"<!doctype html", b"<html")):
+        return None
+    if b"announcementterms.do" in header and b"agree and proceed" in header:
+        return "TERMS_CONFIRMATION_REQUIRED"
+    if b"<title>single sign on" in header or b"<title>single sign-on" in header:
+        return "AUTHENTICATION_REQUIRED"
+    if any(token in header for token in (b"<title>access denied", b"<title>just a moment", b"<title>request rejected")):
+        return "ACCESS_CHALLENGE"
+    return None
+
+
 def fetch_public(url: str, method: str, timeout: float, max_bytes: int) -> HttpResult:
     """Fetch an anonymous HTTPS response without authentication or access workarounds."""
     if not _public_url(url):
@@ -176,7 +188,11 @@ def fetch_public(url: str, method: str, timeout: float, max_bytes: int) -> HttpR
                     return HttpResult("TIMEOUT", final, _now(), status, mime)
             if length is not None and size != int(length):
                 return HttpResult("INCOMPLETE_RESPONSE", final, _now(), status, mime)
-            return HttpResult("FETCHED", final, _now(), status, mime, b"".join(chunks))
+            payload = b"".join(chunks)
+            if restriction := _access_restriction(payload):
+                public_locator = urlsplit(final)._replace(query="", fragment="").geturl()
+                return HttpResult(restriction, public_locator, _now(), status, mime)
+            return HttpResult("FETCHED", final, _now(), status, mime, payload)
     except HTTPError as error:
         status = "SOURCE_POLICY_RESTRICTED" if error.reason == "SOURCE_POLICY_RESTRICTED" else f"HTTP_{error.code}"
         return HttpResult(status, error.url, _now(), error.code, detail=str(error.reason))
@@ -198,8 +214,7 @@ def _kind(url: str, planned: str | None, body: bytes, mime: str | None) -> str |
         detected = "pdf"
     elif prefix.lower().startswith((b"<!doctype html", b"<html", b"<?xml")):
         detected = "html" if not prefix.lower().startswith(b"<?xml") else "xml"
-        lower = prefix.lower()
-        if any(marker in lower for marker in (b"<title>access denied", b"<title>just a moment", b"<title>request rejected")):
+        if _access_restriction(body):
             return None
     elif prefix.startswith(b"PK\x03\x04"):
         detected = "xlsx" if planned == "xlsx" or mime.endswith("spreadsheetml.sheet") else "zip"
@@ -275,6 +290,26 @@ def validate_edition_proofs(store: ContentStore, edition: dict, timezone: ZoneIn
                 raise IntegrityError("Publisher proof differs from the exact edition")
             proofs.append(proof)
     return tuple(sorted(proofs, key=lambda item: item.evidence_id))
+
+
+def add_publisher_edition_proof(store: ContentStore, edition: dict, record: dict, profile) -> dict:
+    """Bind replayable publisher time to the edition's immutable exact-byte acquisition."""
+    from .issuer_publication import PUBLICATION_SCHEMA, verify_publisher_edition
+
+    receipt = json.loads(store.read(edition["receipt_sha256"]))
+    complete = {**record, "schema": PUBLICATION_SCHEMA, "source_sha256": edition["sha256"],
+                "capture_sha256": edition["receipt_sha256"]}
+    payload = _json_bytes(complete) + b"\n"
+    reference = sha256(payload).hexdigest()
+    proof = verify_publisher_edition(complete, receipt=receipt, edition=edition, timezone=profile.timezone,
+                                     reference_sha=reference)
+    store.put(payload)
+    updated = {**edition, "temporal_evidence": [*edition["temporal_evidence"], asdict(proof)]}
+    proofs = validate_edition_proofs(store, updated, profile.timezone)
+    temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=profile.research_cutoff.isoformat(),
+                                 observation_role="DOCUMENT", acquired_at=edition["acquired_at"],
+                                 reacquired_at=edition["reacquired_at"], evidence=proofs)
+    return {**updated, "temporal_decision": temporal.to_dict()}
 
 
 def _profile_inputs(profile_path: Path):
@@ -389,15 +424,31 @@ def _run_requests(plans, method, workers, timeout, max_bytes, fetcher):
     if workers < 1 or timeout <= 0 or max_bytes <= 0:
         raise ValueError("Invalid public capture resource limits")
 
-    host_limits = {urlsplit(seed["url"]).hostname: BoundedSemaphore(2) for seed in plans}
+    restricted = {}
 
-    def lookup(seed):
-        with host_limits[urlsplit(seed["url"]).hostname]:
-            return fetcher(seed["url"], method, timeout, max_bytes)
+    def lookup_host(group):
+        host, requests = group
+        results = []
+        for index, url in requests:
+            if earlier := restricted.get(host):
+                result = HttpResult("HOST_RESTRICTED_AFTER_RESPONSE", url, _now(), detail=earlier)
+            else:
+                result = fetcher(url, method, timeout, max_bytes)
+                if (result.http_status in {401, 403, 429, 451} or result.status in {
+                    "ACCESS_CHALLENGE", "AUTHENTICATION_REQUIRED", "TERMS_CONFIRMATION_REQUIRED", "SOURCE_POLICY_RESTRICTED",
+                }):
+                    restricted[host] = result.status
+            results.append((index, result))
+        return results
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for start in range(0, len(plans), workers * 2):
-            yield from pool.map(lookup, plans[start:start + workers * 2])
+            by_host = defaultdict(list)
+            for index, seed in enumerate(plans[start:start + workers * 2]):
+                url = seed["url"]
+                by_host[urlsplit(url).hostname].append((index, url))
+            responses = dict(item for group in pool.map(lookup_host, by_host.items()) for item in group)
+            yield from (responses[index] for index in range(len(responses)))
 
 
 def discover_sources(

@@ -1,5 +1,7 @@
 from datetime import date
+from email.message import Message
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,7 +10,10 @@ import unittest
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from au_ree_v3.sources import ContentStore, HttpResult, IntegrityError, acquire_sources, combine_acquisition, discover_sources, validate_capture_proof, validate_edition_proofs
+from au_ree_v3.sources import (
+    ContentStore, HttpResult, IntegrityError, acquire_sources, add_publisher_edition_proof, combine_acquisition,
+    discover_sources, fetch_public, validate_capture_proof, validate_edition_proofs,
+)
 
 
 PDF_A = b"%PDF-1.4\nsynthetic source one\n%%EOF"
@@ -123,6 +128,70 @@ class SourceCaptureTests(unittest.TestCase):
         self.assertEqual(attempted, ["HEAD"])
         self.assertEqual(report["status"], "BLOCKED")
         self.assertEqual([item["status"] for item in report["projects"]], ["SOURCE_LOCATOR_REACHABLE", "NOT_SEARCHED"])
+
+    def test_http_200_terms_page_is_an_attempt_without_a_source_object(self):
+        url = "https://www.asx.com.au/asx/v2/statistics/displayAnnouncement.do?display=pdf&idsId=123"
+        with BytesIO(b'<!doctype html><html><form action="/asx/v2/statistics/announcementTerms.do">'
+                     b'<input value="Agree and proceed" type="submit"></form>') as response:
+            response.url, response.status, response.headers = url, 200, Message()
+            response.headers["Content-Type"] = "text/html"
+            with patch("au_ree_v3.sources.build_opener") as opener:
+                opener.return_value.open.return_value = response
+                original = fetch_public(url, "GET", 1, 4096)
+            opener.return_value.open.assert_called_once()
+        result = self.acquire("terms", [seed("P1", url)], {url: original})
+        self.assertEqual(result["counts"]["event_statuses"], {"TERMS_CONFIRMATION_REQUIRED": 1})
+        self.assertEqual(result["events"][0]["http_status"], 200)
+        self.assertEqual(result["editions"], [])
+
+    def test_dated_publisher_edition_attaches_immutable_pre_cutoff_proof(self):
+        url = "https://announcements.asx.com.au/asxpdf/20240315/pdf/example.pdf"
+        result = self.acquire("dated", [seed("P1", url)], {url: fetched(url, at=AFTER)})
+        original = result["editions"][0]
+        self.assertEqual(original["temporal_decision"]["status"], "CANDIDATE")
+        record = {"kind": "ASX_DATED_EDITION_PATH"}
+        edition = add_publisher_edition_proof(self.store, original, record, PROFILE)
+        self.assertEqual(edition["temporal_decision"]["status"], "ELIGIBLE")
+        self.assertEqual(edition["temporal_decision"]["earliest_proven_public_date"], "2024-03-15")
+        self.assertEqual(len(original["temporal_evidence"]), 1)
+        self.assertEqual(len(validate_edition_proofs(self.store, edition, PROFILE.timezone)), 2)
+        with self.assertRaisesRegex(ValueError, "exact captured edition"):
+            add_publisher_edition_proof(self.store, {**original, "same_url_predecessor_sha256": [sha256(PDF_B).hexdigest()]},
+                                        record, PROFILE)
+
+    def test_access_restriction_stops_only_its_host_and_preserves_attempts(self):
+        blocked = "https://publisher.test/restricted.pdf"
+        suppressed = "https://publisher.test/second.pdf"
+        separate = "https://public.test/report.pdf"
+        ids = ("P1", "P2", "P3")
+        seeds = [seed(project, url) for project, url in zip(ids, (blocked, suppressed, separate), strict=True)]
+        requested = []
+
+        def fetch(url, method, timeout, max_bytes):
+            requested.append(url)
+            if url == blocked:
+                return HttpResult("HTTP_403", url, BEFORE, 403)
+            return fetched(url)
+
+        with patch("au_ree_v3.sources._profile_inputs", return_value=(PROFILE, ids, seeds)):
+            report = acquire_sources(Path("profile"), self.root / "restricted", store=self.store.root,
+                                     workers=1, fetcher=fetch)
+        self.assertEqual(requested, [blocked, separate])
+        self.assertEqual([event["status"] for event in report["events"]],
+                         ["HTTP_403", "HOST_RESTRICTED_AFTER_RESPONSE", "PUBLIC_CAPTURED"])
+        self.assertEqual(report["events"][1]["reason"], "HTTP_403")
+        self.assertIsNone(report["events"][1]["http_status"])
+
+    def test_sign_on_redirect_is_not_retained_with_session_parameters(self):
+        url = "https://publisher.test/report.pdf"
+        login = "https://identity.test/login"
+        with BytesIO(b'<!doctype html><html><title>Single Sign On</title></html>') as response:
+            response.url, response.status, response.headers = login + "?session=test#login", 200, Message()
+            response.headers["Content-Type"] = "text/html"
+            with patch("au_ree_v3.sources.build_opener") as opener:
+                opener.return_value.open.return_value = response
+                result = fetch_public(url, "GET", 1, 4096)
+        self.assertEqual((result.status, result.final_url, result.payload), ("AUTHENTICATION_REQUIRED", login, None))
 
     def test_capture_proof_requires_exact_primary_object_read_back(self):
         url = "https://publisher.test/report.pdf"

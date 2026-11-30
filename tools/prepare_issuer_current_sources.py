@@ -9,16 +9,15 @@ import json
 from pathlib import Path
 
 from au_ree_v3.contracts import canonical_json
-from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.documents import DocumentCache, DocumentError
-from au_ree_v3.issuer_publication import PUBLICATION_SCHEMA, file_url, index_url, parse_index, select_latest, verify_publisher_edition
+from au_ree_v3.issuer_publication import file_url, index_url, parse_index, select_latest
 from au_ree_v3.issuer_status import (
     FIELDS, INDEX_FIELDS, INDEX_POLICY_SHA, INDEX_SCOPE_SCHEMA, POLICY_SHA, SCHEMA,
     TENEMENT_SCOPE_SCHEMA, current_claims,
 )
 from au_ree_v3.migration.project_registry import ASSETS, read_archived_registry_inputs
 from au_ree_v3.registry import load_profile, load_registry
-from au_ree_v3.sources import ContentStore, HttpResult, _capture, _write_manifest, fetch_public, validate_edition_proofs
+from au_ree_v3.sources import ContentStore, HttpResult, _capture, _write_manifest, add_publisher_edition_proof, fetch_public
 
 
 _REASONS = {
@@ -76,21 +75,12 @@ def _capture_with_publication(url, response, project_ids, issuer, edition_record
         return event, None
     if edition["same_url_predecessor_sha256"]:
         return {**event, "publication_review_reason": "SAME_URL_DIFFERENT_SOURCE_EDITION"}, None
-    record = {"schema": PUBLICATION_SCHEMA, "source_sha256": edition["sha256"], "capture_sha256": edition["receipt_sha256"],
-              **edition_record}
-    reference = cas.put((canonical_json(record) + "\n").encode())
     try:
-        proof = verify_publisher_edition(record, receipt=event, edition=edition, timezone=profile.timezone, reference_sha=reference)
+        edition = add_publisher_edition_proof(cas, edition, edition_record, profile)
     except ValueError:
         return {**event, "publication_review_reason": "PUBLISHER_EDITION_LINK_UNCONFIRMED"}, None
-    edition["temporal_evidence"].append(asdict(proof))
-    proofs = validate_edition_proofs(cas, edition, profile.timezone)
-    temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=profile.research_cutoff.isoformat(),
-                                 observation_role="DOCUMENT", acquired_at=edition["acquired_at"],
-                                 reacquired_at=edition["reacquired_at"], evidence=proofs)
-    if temporal.status != "ELIGIBLE":
+    if edition["temporal_decision"]["status"] != "ELIGIBLE":
         return event, None
-    edition["temporal_decision"] = temporal.to_dict()
     return event, edition
 
 
