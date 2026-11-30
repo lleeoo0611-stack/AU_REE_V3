@@ -1,0 +1,79 @@
+"""Audit coded output contracts without treating prose or source labels as codes."""
+
+import gzip
+from io import BytesIO
+import json
+from pathlib import Path
+import tarfile
+from tempfile import TemporaryDirectory
+import unittest
+
+from tools.check_reason_codes import CATALOG, REFERENCE, catalog_markdown, load_catalog, scan_code, scan_receipts
+
+
+class TestReasonCodes(unittest.TestCase):
+    def test_static_reasons_codes_and_checks(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "src").mkdir()
+            (root / "src" / "diagnostics.py").write_text(
+                """
+FINAL_REASON = "EXACT_SOURCE_NOT_FOUND"
+ARCHIVED_SHA = "UNCHANGED_SHA"
+def check(status, reason):
+    return {"status": status, "reason": reason}
+def result(eligible):
+    reason = FINAL_REASON
+    checks = {"PROJECT_SCOPE": check("BLOCKED", "PROJECT_BINDING_UNAVAILABLE")}
+    checks["PROJECT_SCOPE"]["reason"] = "PROJECT_UNVERIFIED"
+    return {"reason": reason, "first_open_gate": "PROJECT_SCOPE", "checks": checks,
+            "selection_reason": "DIRECT_EVIDENCE" if eligible else "SOURCE_NOT_REVIEWED",
+            "quote": "SOURCE_LITERAL_DO_NOT_TREAT_AS_A_CODE"}
+def secondary():
+    return "BLOCKED", "EXACT_TIME_MISSING"
+""",
+                encoding="utf-8",
+            )
+            uses = {}
+            scan_code(root, uses)
+            self.assertEqual(set(uses), {
+                "DIRECT_EVIDENCE", "EXACT_SOURCE_NOT_FOUND", "EXACT_TIME_MISSING",
+                "PROJECT_BINDING_UNAVAILABLE", "PROJECT_SCOPE", "PROJECT_UNVERIFIED", "SOURCE_NOT_REVIEWED",
+            })
+            self.assertTrue(uses["PROJECT_SCOPE"].startswith("src/diagnostics.py:"))
+
+    def test_receipts_preserve_member_locations_and_ignore_prose(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            plain = root / "receipt.json.gz"
+            plain.write_bytes(gzip.compress(json.dumps({
+                "first_open_gate": "DATE_CHECK",
+                "reason": "PUBLICATION_DATE_MISSING",
+                "reason_counts": {"NO_ELIGIBLE_HOLDER": 2},
+                "source_label": "UPPERCASE_SOURCE_TITLE",
+                "checks": {"DATE_CHECK": {"status": "BLOCKED", "reason": "Missing date in old archive."}},
+            }).encode()))
+            archive = root / "receipts.tar.gz"
+            with tarfile.open(archive, mode="w:gz") as members:
+                data = gzip.compress(b"project,reason,quote\n1,LEGAL_HOLDER_UNATTESTED,NOT_A_CODE\n")
+                member = tarfile.TarInfo("nested/output.csv.gz")
+                member.size = len(data)
+                members.addfile(member, BytesIO(data))
+            uses = {}
+            scan_receipts(root, uses, (plain, archive))
+            self.assertEqual(set(uses), {
+                "DATE_CHECK", "LEGAL_HOLDER_UNATTESTED", "NO_ELIGIBLE_HOLDER", "PUBLICATION_DATE_MISSING",
+            })
+            self.assertEqual(uses["LEGAL_HOLDER_UNATTESTED"], "receipts.tar.gz!nested/output.csv.gz:2:reason")
+
+    def test_index_matches_canonical_bilingual_catalog(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = load_catalog(root)
+        self.assertEqual((root / REFERENCE).read_text(encoding="utf-8"), catalog_markdown(catalog))
+        self.assertIn("Cutoff".lower(), catalog["CUTOFF"]["en"])
+        self.assertIn("研究截日", catalog["CUTOFF"]["zh-Hant"])
+        self.assertIn("reason_codes_v1.json", CATALOG.parts)
+
+
+if __name__ == "__main__":
+    unittest.main()
