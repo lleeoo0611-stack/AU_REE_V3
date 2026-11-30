@@ -258,7 +258,9 @@ def _evidence(row: dict) -> dict:
             raise WebPublicationError("Evidence physical page must be positive")
         evidence["physical_page"] = page
     metadata = _json_field(row, "metadata_evidence")
-    if isinstance(metadata, dict) and (public := _public_metadata(metadata, row.get("source_sha256"))):
+    if isinstance(metadata, dict) and (public := _public_metadata(
+        metadata, row.get("source_sha256"), resource_presence=row.get("reason") == "VERIFIED_TREO_RESOURCE_STATEMENT",
+    )):
         evidence["metadata"] = public
     if origin in GOVERNMENT_COORDINATE_ORIGINS and isinstance(metadata, dict):
         evidence["crs"] = metadata["crs"]
@@ -417,7 +419,7 @@ def _public_tenement_evidence(metadata):
     return entries
 
 
-def _public_metadata(metadata, source, *, verify_projection=False):
+def _public_metadata(metadata, source, *, verify_projection=False, resource_presence=False):
     selected = _scalar_fields(metadata, _METADATA_FIELDS)
     if not verify_projection:
         selected.pop("source_attribution_quote", None)
@@ -430,6 +432,11 @@ def _public_metadata(metadata, source, *, verify_projection=False):
         selected["tenements"] = _public_tenement_evidence(metadata)
     if metadata.get("r1_resource_selection_policy_sha256") == RESOURCE_POLICY_V3_SHA256:
         selected.update(_method_context(metadata, source))
+    elif resource_presence:
+        statement = metadata if verify_projection else metadata.get("statement", {})
+        witness = _estimate_date_witness(statement, source, r1_research_flags(statement))
+        if witness:
+            selected.update(witness, research_flags=[ESTIMATE_DATE_UPPER_BOUND])
     if metadata.get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16" and metadata.get("anchor"):
         selected.update({
             "applicability_route": metadata["route"], "applicability_quote": metadata["anchor"]["quote"],
@@ -1007,6 +1014,7 @@ def _allowed_public_evidence(row):
         or ("physical_page" in row and (type(row["physical_page"]) is not int or row["physical_page"] < 1))
         or ("metadata" in row and row["metadata"] != _public_metadata(
             row["metadata"], row.get("source_sha256"), verify_projection=True,
+            resource_presence=row["reason"] == "VERIFIED_TREO_RESOURCE_STATEMENT",
         ))
         or (row.get("effective_date") and (row.get("metadata") or {}).get("effective_date_upper_bound"))
         or any(key in row and row[key] != _id_list(row[key]) for key in ("input_observation_ids", "temporal_evidence_ids"))
