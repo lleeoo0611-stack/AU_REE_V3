@@ -51,7 +51,7 @@ def load_regions(region_inputs):
             origins = set(row.get('v2_locator_modes', row.get('origins', []))) or {'engineering_ocr'}
             if not isinstance(digest,str) or not _SHA.fullmatch(digest) or type(page) is not int or page < 1:
                 unavailable.append({'source_sha256':digest,'physical_page':page,'clip':raw_clip,'cells':sorted(cells),
-                                    'outcome':'EVIDENCE_INSUFFICIENT','reason':'OCR_CANDIDATE_MISSING'})
+                                    'outcome':'EVIDENCE_INSUFFICIENT','reason':'EVIDENCE_UNBOUND'})
                 continue
             clip = tuple(float(x) for x in raw_clip) if raw_clip is not None else ()
             if clip and (len(clip) != 4 or not all(math.isfinite(x) for x in clip) or clip[0] >= clip[2] or clip[1] >= clip[3]):
@@ -236,12 +236,14 @@ def _scan_region_sets(regions, source_store, index, reader_args):
         batches[region.source_sha256].append(region)
     for digest,batch in sorted(batches.items()):
         if digest not in index:
-            processed.extend({**_workload_document(r,index),'outcome':'SOURCE_UNAVAILABLE','reason':'MISSING'} for r in batch)
+            processed.extend({**_workload_document(r,index),'outcome':'SOURCE_UNAVAILABLE',
+                              'reason':'SOURCE_VERSION_UNBOUND'} for r in batch)
             continue
         try:
             content = source_store.read(digest)
         except FileNotFoundError:
-            processed.extend({**_workload_document(r,index),'outcome':'SOURCE_UNAVAILABLE','reason':'MISSING'} for r in batch)
+            processed.extend({**_workload_document(r,index),'outcome':'SOURCE_UNAVAILABLE',
+                              'reason':'SOURCE_UNAVAILABLE'} for r in batch)
             continue
         with open_region_ocr(content,digest,**reader_args) as reader, pymupdf.open(stream=content,filetype='pdf') as source_pdf:
             for region in batch:

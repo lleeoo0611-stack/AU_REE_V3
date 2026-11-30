@@ -39,6 +39,15 @@ class RegionalOCRBenchmarkTest(unittest.TestCase):
             page.insert_text((15,70), 'Hidden OCR text', render_mode=3)
             self.assertEqual([x.text for x in visible_lines(page, page.rect)], ['Mineral Resource Total 5.0'])
 
+    def test_unbound_original_locator_uses_the_catalogued_evidence_reason(self):
+        with TemporaryDirectory() as temp:
+            scope = Path(temp) / 'missing_address.json'
+            scope.write_text(json.dumps([{'source_sha256':None,'physical_page':None,'clip':None,
+                                         'r84_cells':[['P1','ore_mt']]}]))
+            rows, missing = load_regions([scope])
+        self.assertFalse(rows)
+        self.assertEqual(missing[0]['reason'], 'EVIDENCE_UNBOUND')
+
     def test_scope_groups_geometry_without_ingesting_reference_values(self):
         with TemporaryDirectory() as temp:
             scope = Path(temp) / 'regions.json'

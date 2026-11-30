@@ -474,7 +474,7 @@ def _yield_audit(before, after, builds, sources, cas):
             "selection_id": item["accepted"]["acceptance_id"], "exact_original": proof,
         })
     prior, current = derived
-    derived_new = [verify_formula(value, new.values()) for key, value in current.items() if key not in prior]
+    derived_new = [verify_formula(value, new.values(), manifest=manifest, cas=cas) for key, value in current.items() if key not in prior]
     derived_revised = [list(key) for key in sorted(prior.keys() & current.keys())
                        if without(prior[key], PROTECTED_CONTEXT | DERIVED_IDS) != without(current[key], PROTECTED_CONTEXT | DERIVED_IDS)]
     return {
