@@ -351,3 +351,172 @@ def reclassify_issuer_gaps(archived_csv, holders_receipt, out, *, expected_sha25
             "holder_bindings_sha256": holders_receipt["bindings_sha256"], "output_sha256": sha256(data).hexdigest(),
             "class_counts": {key: observed.get(key, 0) for key in (*"ABCDEF", "UNCLASSIFIED")},
             "retained_prior_primary_gap_counts": dict(Counter(row["r79_primary_gap"] for row in rows))}
+
+
+_ROLLING_SCHEMA = "issuer-gap-classification-v3"
+_UNCOVERED_NATIVE_INDEX = "OFFICIAL_INDEX_REQUEST_LIMIT_EXCLUDES_REQUIRED_PERIOD"
+
+
+def _rolling_issuer_indexes(journal, project_ids, cutoff, timezone, archive):
+    """Reopen exact successfully captured indexes and retain documented access restrictions."""
+    from .issuer_publication import archive_index_url, index_url, parse_archive_index, parse_index
+    from .sources import validate_capture_proof
+
+    by_project = defaultdict(list)
+    for item in journal:
+        code = item.get("issuer_code")
+        targets = project_ids.intersection(item.get("project_ids", ()))
+        if not code or not targets or "INDEX" not in item["label"] and "ARCHIVE" not in item["label"]:
+            continue
+        year = item.get("year")
+        expected_url = archive_index_url(code, year) if year else index_url(code)
+        if item["url"] != expected_url:
+            continue
+        reviewed = _rolling_index_evidence(item, year, code, cutoff, timezone, archive,
+                                          validate_capture_proof, parse_archive_index, parse_index)
+        for key in targets:
+            by_project[key].append(reviewed)
+    return by_project
+
+
+def _rolling_index_evidence(item, year, code, cutoff, timezone, archive, authenticate, parse_archive, parse_live):
+    from datetime import datetime
+
+    evidence = {key: item[key] for key in ("status", "http_status", "url", "completed_at", "label", "issuer_code")
+                if key in item}
+    evidence.update(year=year, source_sha256=item.get("sha256"), capture_sha256=item.get("receipt_sha256"))
+    if item["status"] in _ACCESS_DENIAL and item.get("http_status") in {200, 401, 403, 429}:
+        return {**evidence, "access_restricted": True}
+    if item["status"] != "PUBLIC_CAPTURED":
+        return evidence
+    body = archive.read(item["sha256"])
+    if body is None:
+        return {**evidence, "verification": "NATIVE_INDEX_ORIGINAL_UNAVAILABLE"}
+    for store in archive.stores:
+        try:
+            proof = authenticate(store, item["receipt_sha256"], item["sha256"], timezone)
+            capture = json.loads(store.read(item["receipt_sha256"]))
+            if (proof.public_on > cutoff or capture["requested_url"] != item["url"]
+                    or capture["final_url"] != item["url"]):
+                raise IntegrityError("Archive index capture is for another study or endpoint")
+            if year:
+                items = parse_archive(body, code, year)
+                return {**evidence, "verification": "EXACT_OFFICIAL_ARCHIVE_YEAR",
+                        "rows": len(items), "observed_days": sorted({record["archive_day"] for record in items})}
+            index = parse_live(body, code)
+            days = sorted({datetime.fromisoformat(row["date"]).astimezone(timezone).date().isoformat()
+                           for row in index["items"]})
+            return {**evidence, "verification": "EXACT_OFFICIAL_INDEX", "rows": len(index["items"]),
+                    "observed_days": days, "requested_record_limit": 200, "issuer_name": index["displayName"]}
+        except (OSError, ValueError, KeyError):
+            continue
+    return {**evidence, "verification": "INDEX_EDITION_COVERAGE_NOT_ATTESTED"}
+
+
+def _verified_rolling_gap(project, holder, history, current_indexes, window_start, cutoff):
+    """Assign a primary class at the first defensible review predicate."""
+    issuer = holder["issuer"]
+    publication = issuer.get("verified_announcement")
+    if publication and window_start <= publication["public_on"] <= cutoff:
+        return "RESOLVED", "HIGH", "VERIFIED_SCOPED_ISSUER_ANNOUNCEMENT", "REUSE_EXACT_EDITION", publication
+    lifecycle = holder.get("verified_lifecycle")
+    if lifecycle and lifecycle["status"] in {"SOLD", "MERGED", "CEASED"}:
+        return "F", "HIGH", "VERIFIED_PROJECT_LIFECYCLE", "VERIFY_SUCCESSOR_OR_TERMINAL_STATUS", lifecycle
+    if issuer["listing_status"] in {"UNLISTED_PRIVATE", "UNLISTED_GOVERNMENT"} and issuer["evidence"]:
+        return "A", "HIGH", "VERIFIED_NON_LISTED_PROJECT_ENTITY", "REVIEW_RELEVANT_NON_EXCHANGE_DISCLOSURES", issuer
+    for witness in current_indexes:
+        if witness.get("access_restricted"):
+            return "D", "HIGH", "EXACT_ISSUER_INDEX_ACCESS_RESTRICTED", "CHECK_ALTERNATE_PUBLIC_ROUTE", witness
+    if gap := _native_index_coverage_gap(current_indexes, window_start, cutoff):
+        return "C", "HIGH", _UNCOVERED_NATIVE_INDEX, "BACKFILL_UNCOVERED_NATIVE_INDEX_YEARS", gap
+    if mismatch := _recorded_scope_mismatch(history, window_start, cutoff):
+        return "E", "LOW", "NATIVE_MENTION_REQUIRES_EXACT_PROJECT_SCOPE", "BIND_LOCATION_FROM_EXACT_ISSUER_ORIGINAL", mismatch
+    if witness := _reviewed_no_mention_subset(history, window_start, cutoff):
+        return "B", "LOW", "SOME_VERIFIED_ORIGINALS_HAVE_NO_SCOPED_WITNESS", "COMPLETE_INDEX_AND_DOCUMENT_READBACK", witness
+    return ("UNRESOLVED", "LOW", "NO_DEFENSIBLE_A_TO_F_PREDICATE",
+            "VERIFY_CUTOFF_ISSUER_BINDING_AND_INDEX_COVERAGE",
+            {"previous_reason": project["r79_primary_gap"], "listing_reason": issuer["reason"]})
+
+
+def _native_index_coverage_gap(indexes, window_start, cutoff):
+    verified_years = {item["year"] for item in indexes if item.get("verification") == "EXACT_OFFICIAL_ARCHIVE_YEAR"}
+    for record in sorted(indexes, key=lambda entry: entry["url"]):
+        daily = record.get("observed_days", ())
+        if (record.get("verification") != "EXACT_OFFICIAL_INDEX" or not daily
+                or record.get("rows") != record.get("requested_record_limit")
+                or not window_start < daily[0] <= cutoff):
+            continue
+        first_year, observed_year = int(window_start[:4]), int(daily[0][:4])
+        missing = [year for year in range(first_year, observed_year + 1) if year not in verified_years]
+        if missing:
+            return {**record, "uncovered_years": missing, "observed_first_day": daily[0],
+                    "required_window_start": window_start}
+    return None
+
+
+def _reviewed_no_mention_subset(history, start, cutoff):
+    if history.get("primary_gap") != "NO_SCOPED_WITNESS_IN_REVIEWED_ORIGINALS":
+        return None
+    for source in json.loads(history.get("document_attempt_evidence", "[]")):
+        public_on = source.get("public_on")
+        if public_on and start <= public_on <= cutoff and source.get("archive_status") == "SHA256_VERIFIED":
+            return {"checked_original": source, "coverage_limit": "EXAMINED_SOURCE_SUBSET_ONLY"}
+    return None
+
+
+def _recorded_scope_mismatch(history, start, cutoff):
+    for source in json.loads(history.get("original_evidence", "[]")):
+        public_on = source.get("public_on")
+        if (public_on and start <= public_on <= cutoff and source.get("archive_status") == "SHA256_VERIFIED"
+                and source.get("witness", {}).get("binding") == _NAME_ONLY):
+            return {"checked_original": source, "coverage_limit": "MENTION_SCOPE_NOT_ESTABLISHED"}
+    return None
+
+
+def _fixed_gap_rows(path, digest):
+    binary = path.read_bytes()
+    if sha256(binary).hexdigest() != digest:
+        raise IntegrityError("Issuer gap classification requires a fixed historical CSV")
+    return _project_rows(list(csv.DictReader(StringIO(binary.decode("utf-8"), newline=""))))
+
+
+def reclassify_rolling_issuer_gaps(previous, historical, holders, journal, out, *, previous_sha256,
+                                   historical_sha256, journal_sha256, cutoff, window_start, near_window_start,
+                                   timezone, stores, expected_count):
+    """Reclassify the fixed 67-case deficit using pinned evidence from the acquisition window."""
+    prior = _fixed_gap_rows(previous, previous_sha256)
+    history = _fixed_gap_rows(historical, historical_sha256)
+    held = _project_rows(holders["rows"])
+    if (len(prior) != expected_count or not prior.keys() <= held.keys() or prior.keys() != history.keys()
+            or holders["cutoff"] != cutoff or not window_start <= near_window_start <= cutoff):
+        raise IntegrityError("Rolling gap classification changed the fixed study cohort or window")
+    raw_journal = journal.read_bytes()
+    if sha256(raw_journal).hexdigest() != journal_sha256:
+        raise IntegrityError("Rolling issuer-source acquisition journal differs from the freeze receipt")
+    requests = [json.loads(line) for line in raw_journal.splitlines() if line.strip()]
+    indexes = _rolling_issuer_indexes(requests, set(prior), cutoff, timezone,
+                                      _Archive(tuple(ContentStore(path) for path in stores)))
+    rows, window_recoveries = [], []
+    for key, project in sorted(prior.items()):
+        category, confidence, reason, action, basis = _verified_rolling_gap(
+            project, held[key], history[key], indexes[key], window_start, cutoff,
+        )
+        expanded_window = category == "RESOLVED" and basis["public_on"] < near_window_start
+        if expanded_window:
+            window_recoveries.append(key)
+        rows.append({"project_id": key, "project_name": project["project_name"], "cutoff": cutoff,
+                     "issuer_window_start": window_start, "primary_class": category, "class_confidence": confidence,
+                     "reason": reason, "next_action": action, "basis": basis, "expanded_window_recovery": expanded_window,
+                     "governed_listing_status": held[key]["issuer"]["listing_status"], "reviewed_current_indexes": indexes[key],
+                     "r80_primary_class": project["primary_class"], "r79_primary_gap": project["r79_primary_gap"]})
+    data = _csv_bytes(rows)
+    out.write_bytes(data)
+    observed = Counter(row["primary_class"] for row in rows)
+    return {"schema": _ROLLING_SCHEMA, "projects": len(rows), "cutoff": cutoff, "issuer_window_start": window_start,
+            "near_window_start": near_window_start, "class_counts": {
+                key: observed.get(key, 0) for key in (*"ABCDEF", "RESOLVED", "UNRESOLVED")
+            }, "expanded_window_recoveries": window_recoveries,
+            "class_confidence_counts": dict(Counter(row["class_confidence"] for row in rows)),
+            "inputs_sha256": {"prior": previous_sha256, "prior_evidence": historical_sha256, "journal": journal_sha256,
+                              "holder_bindings": holders["bindings_sha256"]},
+            "output_sha256": sha256(data).hexdigest()}
