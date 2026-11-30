@@ -90,10 +90,11 @@ def _pdf_fragments(pdf, page, text, ocr_pages):
     return ()
 
 
-def _visual_text(content, digest, kind, scopes, cache, ocr):
+def _visual_text(content, digest, kind, scopes, cache, ocr, *, archived_html=False):
     count, witnesses, variables, examples = Counter(), defaultdict(list), Counter(), defaultdict(list)
     pages, blank, native_rows = 0, 0, 0
     ocr_report = []
+    article_report = {}
     if kind == "pdf":
         pdf = cache.pdf(content, digest, ocr=ocr)
         pages = len(pdf.pages)
@@ -110,8 +111,16 @@ def _visual_text(content, digest, kind, scopes, cache, ocr):
                        "runtime": asdict(page.runtime) if page.runtime else None} for page in pdf.ocr_pages]
     else:
         _text_signals(cache.html(content, digest).fragments, scopes, count, witnesses)
+        if archived_html:
+            try:
+                article = cache.embedded_html(content, digest)
+            except DocumentError as error:
+                article_report = {"embedded_article": {"status": "BLOCKED", "reason": str(error)}}
+            else:
+                _text_signals(article.fragments, scopes, count, witnesses)
+                article_report = {"embedded_article": {"status": "PASS", "fragments": len(article.fragments)}}
     return {
-        "pages": pages, "blank_pdf_pages": blank, "native_rows": native_rows, "ocr_pages": ocr_report,
+        "pages": pages, "blank_pdf_pages": blank, "native_rows": native_rows, "ocr_pages": ocr_report, **article_report,
         "scope_signals": [{"project_id": project, "family": family, "count": total,
                            "witnesses": witnesses[project, family]} for (project, family), total in sorted(count.items())],
         "table_role_counts": dict(variables), "table_examples": dict(examples),
@@ -161,7 +170,8 @@ def _scan(digest, editions, scopes, read_exact, cache, ocr):
         return {"kind": kind, "status": "BLOCKED", "byte_status": "BLOCKED", "reason": reason}
     try:
         kind = _original_kind(content, kind)
-        result = (_visual_text(content, digest, kind, scopes, cache, ocr) if kind in {"pdf", "html"}
+        archived_html = kind == "html" and any("archived_publication_reference_sha256" in edition for edition in editions)
+        result = (_visual_text(content, digest, kind, scopes, cache, ocr, archived_html=archived_html) if kind in {"pdf", "html"}
                   else _structured_original(content, digest, kind, cache))
     except (DocumentError, OSError, ValueError, BadZipFile) as error:
         reason = str(error) if isinstance(error, DocumentError) else type(error).__name__

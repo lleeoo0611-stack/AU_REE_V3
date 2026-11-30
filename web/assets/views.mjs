@@ -104,6 +104,12 @@ export function evidenceDetails(entry, cell, t, status) {
   const archivedBound = entry.metadata?.archived_publication_upper_bound ?? entry.context?.archived_publication_upper_bound;
   const archivedFlag = entry.metadata?.temporal_evidence_flag ?? entry.context?.temporal_evidence_flag;
   if (archivedBound) append("archivePublicBound", archivedFlag ? `${archivedBound} · ${t(archivedFlag)}` : archivedBound);
+  for (const source of entry.metadata?.archived_publication_sources ?? []) {
+    append("archivePublicBound", `${source.archived_publication_upper_bound} · ${t("V2_ARCHIVED_PRECUTOFF_CAPTURE")}`);
+    append("sourceSha", source.source_sha256, true);
+    append("archiveProofSha", source.reference_sha256, true);
+    appendSource("sourceUrl", source.source_url);
+  }
   const printed = entry.metadata?.printed_precision_reconciliation;
   if (printed) {
     if (printed.flag) append("printedPrecisionEvidence", t(printed.flag));

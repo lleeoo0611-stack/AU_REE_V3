@@ -203,6 +203,21 @@ def _add_original_names(results, winner_editions, path, assets):
                                     "metadata_evidence": canonical_json(evidence)}
 
 
+def _archived_sources(captures):
+    sources = {}
+    for edition, url, _ in captures:
+        decision = edition["temporal_decision"]
+        if url and decision.get("relies_on_archived_publication"):
+            digest = edition["sha256"]
+            sources[digest] = {
+                "source_sha256": digest, "source_url": url, "source_capture_sha256": edition["receipt_sha256"],
+                "reference_sha256": edition["archived_publication_reference_sha256"],
+                "temporal_decision_id": decision["decision_id"],
+                "archived_publication_upper_bound": decision["archived_publication_upper_bound"],
+            }
+    return [sources[digest] for digest in sorted(sources)]
+
+
 def _source_metadata(manifest, manifest_sha, source_receipt, *, attribution_bindings=None, assets=None):
     from .contracts.temporal import archived_publication_metadata
     from .sources import SOURCE_EDITION_EVENTS
@@ -249,6 +264,8 @@ def _source_metadata(manifest, manifest_sha, source_receipt, *, attribution_bind
             "scope": "PROJECT_REFERENCE_ONLY", "display_only": True,
             **archived_publication_metadata(decision),
         }
+        if archived := _archived_sources(captures):
+            evidence["archived_publication_sources"] = archived
         common = {
             "value_state": "PRESENT", "value_origin": "SOURCE_EVIDENCE", "reason": "VERIFIED_PROJECT_SOURCE",
             "source_sha256": edition["sha256"], "source_key": edition["source_key"], "source_url": public_url,

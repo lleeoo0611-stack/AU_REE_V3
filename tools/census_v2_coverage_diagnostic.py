@@ -1455,6 +1455,8 @@ def work_lane_inputs(paths):
                            for item in row["attempted_checks"])):
                 raise ValueError("Invalid independent original reread key or gate")
             checks[key].append({"receipt_schema": schema, **row})
+            if purpose := receipt.get("purpose"):
+                checks[key][-1]["receipt_purpose"] = purpose
     return checks, pins
 
 
@@ -1514,6 +1516,238 @@ def finish_work_ledger(cohort, initial, audit_path, prior, candidate, manifest_p
             {"cells": evidence, "read_sources": native["sources"], "audit_sha256": audit_sha})
 
 
+_PURPOSE_BASELINE = "4deb8bd7ce2e6ffa46eabeffc07b07b83d758d90325d3f252b447625f70354ad"
+_PURPOSE_PINS = {
+    "census_v2_reread_ledger_receipt.json": "9a6720604319d1a0e55b52b5af3ac189f669846dcb8bcbd468cb8f7b35567a4f",
+    "census_v2_reread_residual.csv": "dcc4437732e1f7818bc57ae486ae4893a14d61226226f2a3696dbc4872bbe1c3",
+    "census_v2_temporal_archive_audit_v1.json": "2567ea8f55b52ff9d0d5cc5590f874c2bfe964509865748faad62a1fcd0c5675",
+}
+_PURPOSE_KEY = "project_id", "column_id"
+
+
+def purpose_followup_input(directory):
+    """Read the frozen dispositions, source traces and overlapping archive-proof scope."""
+    inputs = {name: (directory / name).read_bytes() for name in _PURPOSE_PINS}
+    if {name: hash_bytes(value) for name, value in inputs.items()} != _PURPOSE_PINS:
+        raise ValueError("Purpose follow-up requires the exact R78 ledger and archive audit")
+    ledger_receipt = json.loads(inputs["census_v2_reread_ledger_receipt.json"])
+    manifest = (directory / "census_original_reread_release_manifest_v1.json").read_bytes()
+    if ledger_receipt["candidate_release_id"] != hash_bytes(manifest) or hash_bytes(manifest) != _PURPOSE_BASELINE:
+        raise ValueError("Purpose follow-up requires the frozen R78 candidate")
+    artifacts = ledger_receipt["outputs_sha256"]
+    contents = {
+        "census_v2_reread_dispositions.csv": _frozen_csv(directory / "census_v2_reread_dispositions.csv.gz"),
+        "census_v2_reread_evidence.json.gz": (directory / "census_v2_reread_evidence.json.gz").read_bytes(),
+        "census_v2_reread_cohort.json": _frozen_csv(directory / "census_v2_reread_cohort.json.gz"),
+    }
+    if any(hash_bytes(payload) != artifacts[name] for name, payload in contents.items()):
+        raise ValueError("Purpose follow-up original rows or exact-read receipts changed")
+    rows = keyed_recovery_rows(csv_input(contents["census_v2_reread_dispositions.csv"])[1], _PURPOSE_KEY)
+    residual = keyed_recovery_rows(csv_input(inputs["census_v2_reread_residual.csv"])[1], _PURPOSE_KEY)
+    evidence = keyed_recovery_rows(json.loads(gzip.decompress(contents["census_v2_reread_evidence.json.gz"]))["cells"], _PURPOSE_KEY)
+    cohort = json.loads(contents["census_v2_reread_cohort.json"])
+    if (len(rows) != 1180 or rows.keys() != evidence.keys()
+            or rows.keys() != keyed_recovery_rows(cohort["cells"], _PURPOSE_KEY).keys()
+            or residual != {key: row for key, row in rows.items() if row["work_class"] != "RESOLVED"}):
+        raise ValueError("Purpose follow-up residuals differ from the frozen 1,180 Census keys")
+    decision = defaultdict(set)
+    for source in json.loads(inputs["census_v2_temporal_archive_audit_v1.json"])["records"]:
+        if source["decision18_audit_reason"] == "V2_ARCHIVE_PROOF_REVIEWED_AUTHORIZATION_PENDING":
+            for cell in source["affected_cells"]:
+                decision[cell["project_id"], cell["column_id"]].add(source["historical_sha256"])
+    pending = {key for key, row in residual.items() if row["execution_status"] == "NOT_RUN"}
+    if (len(decision) != 30 or decision.keys() - residual.keys() or len(pending) != 175
+            or len({key[0] for key in pending}) != 42 or len(pending.intersection(decision)) != 7):
+        raise ValueError("Purpose follow-up population or Decision 18 intersection changed")
+    return rows, evidence, cohort, pending, decision, json.loads(manifest)["source_manifest_hash"]
+
+
+def _purpose_followup_projection(directory, paths, v2, cohort):
+    if not paths:
+        return {}, {}, {}
+    prior, prior_display, candidate, attachment, candidate_display = paths
+    old_id, old_release = verified_release(prior, directory / "census_original_reread_release_manifest_v1.json")
+    new_id, new_release = verified_release(candidate, attachment)
+    _, _, _, before, old_build, _ = v3_data(prior)
+    _, _, _, after, new_build, _ = v3_data(candidate)
+    if (before.keys() != after.keys()
+            or old_release["output_hashes"] != old_build["scientific_artifacts"]
+            or new_release["output_hashes"] != new_build["scientific_artifacts"]
+            or (old_release["cutoff"], old_release["timezone"]) != (new_release["cutoff"], new_release["timezone"])):
+        raise ValueError("Purpose follow-up requires the matched 4,743-cell projection")
+    old_site, old_display_sha = site_core_cells(prior_display, old_release["build_receipt_sha256"], old_id)
+    new_site, new_display_sha = site_core_cells(candidate_display, new_release["build_receipt_sha256"], new_id)
+    details = {
+        "candidate_release_id": new_id, "candidate_source_manifest_sha256": new_release["source_manifest_hash"],
+        "verified_builds": {"baseline": projection_counts(prior, before, old_site),
+                            "candidate": projection_counts(candidate, after, new_site)},
+        "display_receipt_sha256": {"baseline": old_display_sha, "candidate": new_display_sha},
+    }
+    if v2:
+        _, details["historical_value_comparison"] = historical_comparison_grid(v2, cohort, before, after, old_site, new_site)
+    return after, new_site, details
+
+
+def _purpose_source_checks(store_paths, lane_checks):
+    """Verify cited bytes once across all lanes, without running scientific admission."""
+    from au_ree_v3.sources import ContentStore, IntegrityError
+
+    digests = {digest for rows in lane_checks.values() for row in rows for digest in row["checked_original_sha256"]}
+    for digest in sorted(digests):
+        status = "ABSENT_FROM_SUPPLIED_CAS"
+        for store_path in store_paths:
+            try:
+                ContentStore(store_path).read(digest)
+            except FileNotFoundError:
+                continue
+            except IntegrityError:
+                status = "SHA_MISMATCH_IN_SUPPLIED_CAS"
+                continue
+            status = "PASS"
+            break
+        yield digest, status
+
+
+def _purpose_check_sources(check, checked):
+    evidence = check.get("evidence") or check.get("detail") or check.get("quote") or check.get("observation")
+    if (not check.get("method") or not evidence or check["status"] == "NOT_RUN"
+            or check.get("check") in {"ORIGINAL", "CAS_BYTES", "SOURCE_READ"}):
+        return set()
+    digest = check.get("source_sha256") or (evidence.get("source_sha256") if isinstance(evidence, dict) else None)
+    declared = set(check.get("source_sha256s", ()))
+    if digest:
+        declared.add(digest)
+    if declared:
+        return declared & checked
+    return checked if len(checked) == 1 else set()
+
+
+def _executed_purpose_checks(domain_reviews, exact_sources):
+    """Bind scientific check executions to the exact bytes they actually used."""
+    for review in domain_reviews:
+        checked = set(review["checked_original_sha256"]) & exact_sources
+        for check in review["attempted_checks"]:
+            if proven := _purpose_check_sources(check, checked):
+                yield review, check, proven
+
+
+def _purpose_terminal(review, check):
+    if check["status"] != review["status"] or review["status"] not in {"FAIL", "BLOCKED"}:
+        return False
+    return review["status"] == "BLOCKED" or bool(check.get("typed_observation") or review.get("typed_observation"))
+
+
+def _purpose_status(row, traces, reviews, source_checks, target, projection, site):
+    if projection and _row_overlay(projection, site)[0] != "UNKNOWN":
+        reason = projection["reason"] if projection["value_state"] != "UNKNOWN" else "SOURCE_EVIDENCE_IN_VERIFIED_CANDIDATE_WEBSITE"
+        return "RESOLVED", "PASS", "", reason
+    domain_reviews = [review for review in reviews if review.get("receipt_purpose") != "TEMPORAL"]
+    if not target or not domain_reviews:
+        if projection and row["execution_status"] == "PASS":
+            return "3b", "NOT_RUN", "PROJECTION", "PRIOR_VERIFIED_PROJECTION_ABSENT_IN_CANDIDATE"
+        return tuple(row[field] for field in ("work_class", "execution_status", "first_open_gate", "reason"))
+    known_leads = {item["source_sha256"] for item in traces if item["read_status"] == "PASS"
+                   and (item["scoped_lexical_signals"] or item["native_role_cells"])}
+    exact_sources = {digest for digest, status in source_checks.items() if status == "PASS"}
+    executed = list(_executed_purpose_checks(domain_reviews, exact_sources))
+    reviewed_sources = {digest for _, _, digests in executed for digest in digests}
+    if any(review["status"] == "NOT_RUN" for review in domain_reviews) or known_leads - reviewed_sources:
+        return "3b", "NOT_RUN", row["first_open_gate"], "VERIFIED_PURPOSE_ROUTES_STILL_PENDING"
+    terminals = [(review, check) for review, check, _ in executed if _purpose_terminal(review, check)]
+    if not terminals or any(review["status"] == "PASS" for review in domain_reviews):
+        return "3b", "NOT_RUN", row["first_open_gate"], "PURPOSE_OR_VERIFIED_PROJECTION_UNFINISHED"
+    blocker = next(((review, check) for review, check in terminals if review["status"] == "BLOCKED"), None)
+    review, check = blocker or terminals[0]
+    return ("3c" if blocker else "3a"), review["status"], check["check"], check["reason"]
+
+
+def _purpose_followup_cell(key, row, origin, reviews, checks, pending, archive_sources, projection, site):
+    reviewed = sorted(reviews, key=lambda entry: entry["receipt_schema"])
+    kind, status, gate, reason = _purpose_status(
+        row, origin["native_reread"], reviewed, checks, pending or bool(archive_sources), projection, site,
+    )
+    website_state, website_value = _row_overlay(projection, site) if projection else ("NOT_RUN", "")
+    return {
+        "project_id": key[0], "column_id": key[1], "family": row["family"],
+        "baseline_pending_scope": pending, "archive_proof_scope": bool(archive_sources),
+        "baseline_execution_status": row["execution_status"], "baseline_work_class": row["work_class"],
+        "baseline_first_open_gate": row["first_open_gate"], "baseline_reason": row["reason"],
+        "baseline_census_state": row["census_after"],
+        "baseline_website_state": row["website_after"], "work_class": kind, "execution_status": status,
+        "first_open_gate": gate, "reason": reason,
+        "census_state": projection["value_state"] if projection else "NOT_RUN",
+        "census_value": projection["value"] if projection else "",
+        "website_state": website_state, "website_value": website_value,
+        "data_role": projection["data_role"] if projection else "",
+        "formal_science": bool(projection and projection["value_state"] == "PRESENT"
+                               and projection["value_origin"] in FORMAL_ORIGIN),
+        "projection": _projection_fields(projection, site) if projection else None,
+        "decision18_associated_sha256": sorted(archive_sources),
+        "original_readback": origin["native_reread"], "purpose_lanes": reviewed,
+    }
+
+
+def _purpose_counts(combined, members):
+    result = {}
+    for name, keys in members.items():
+        rows = [combined[key] for key in keys]
+        result[name] = {
+            "keys": len(rows), "execution_status": dict(Counter(row["execution_status"] for row in rows)),
+            "work_class": dict(Counter(row["work_class"] for row in rows)),
+            "class_transitions": {kind: dict(Counter(row["work_class"] for row in rows if row["baseline_work_class"] == kind))
+                                  for kind in sorted({row["baseline_work_class"] for row in rows})},
+            "first_open_gates": dict(Counter(row["first_open_gate"] for row in rows if row["first_open_gate"])),
+            "not_run_by_family": dict(Counter(row["family"] for row in rows if row["execution_status"] == "NOT_RUN")),
+            "census_added": sum(row["baseline_census_state"] == "UNKNOWN" and row["census_state"] == "PRESENT" for row in rows),
+            "website_added": sum(row["baseline_website_state"] == "UNKNOWN" and row["website_state"] == "PRESENT" for row in rows),
+            "formal_science_added": sum(row["baseline_census_state"] == "UNKNOWN" and row["formal_science"] for row in rows),
+            "recorded_current_work": sum(bool(row["purpose_lanes"]) for row in rows),
+        }
+    return result
+
+
+def write_purpose_followup(directory, output, store_paths, lane_paths=(), projections=None, v2=None, source_manifest=None):
+    rows, evidence, cohort, pending, decision, base_manifest = purpose_followup_input(directory)
+    after, site, verified = _purpose_followup_projection(directory, projections, v2, cohort)
+    reviews, pins = work_lane_inputs(lane_paths)
+    target = pending | decision.keys()
+    manifest_hashes = {base_manifest, verified.get("candidate_source_manifest_sha256")}
+    if source_manifest:
+        _, staged_sha = read_json(source_manifest)
+        if projections and staged_sha not in manifest_hashes:
+            raise ValueError("Supplied source manifest differs from the verified candidate")
+        manifest_hashes.add(staged_sha)
+        verified["staged_source_manifest_sha256"] = staged_sha
+    if reviews.keys() - target or any(pin["source_manifest_sha256"] not in manifest_hashes for pin in pins.values()):
+        raise ValueError("Purpose follow-up lane refers outside the matched keys or candidate source manifest")
+    source_checks = dict(_purpose_source_checks(store_paths, reviews))
+    combined = {}
+    for key, row in sorted(rows.items()):
+        current = after.get((key[0], row["column"]))
+        site_cell = site.get(":".join(key))
+        combined[key] = _purpose_followup_cell(key, row, evidence[key], reviews.get(key, ()), source_checks,
+                                               key in pending, decision.get(key, ()), current, site_cell)
+    counts = _purpose_counts(combined, {"pending_175": pending, "archive_proof_30": decision,
+                                       "union_198": target, "other_fixed_982": rows.keys() - target,
+                                       "frozen_1180": rows})
+    remaining = counts["pending_175"]["execution_status"].get("NOT_RUN", 0)
+    output.mkdir(parents=True, exist_ok=False)
+    detail_path = output / "census_purpose_followup_review.json"
+    detail_path.write_bytes(json_bytes({"original_byte_checks": source_checks, "cells": [combined[key] for key in sorted(target)]}))
+    csv_path = output / "census_purpose_followup_dispositions.csv"
+    excluded = {"original_readback", "purpose_lanes", "projection", "decision18_associated_sha256"}
+    write_csv(csv_path, [{k: v for k, v in row.items() if k not in excluded} for row in combined.values()])
+    receipt = {
+        "schema": "census-purpose-followup-receipt-v1", "status": "PASS", "baseline_release_id": _PURPOSE_BASELINE,
+        "baseline_pins": _PURPOSE_PINS, "cohorts": counts, "overlap": len(pending.intersection(decision)),
+        "purpose_target_status": "BLOCKED" if remaining else "PASS", "pending_175_remaining": remaining,
+        "lane_input_pins": pins, "source_bytes": dict(Counter(source_checks.values())), **verified,
+        "outputs_sha256": {path.name: hash_bytes(path.read_bytes()) for path in (detail_path, csv_path)},
+    }
+    (output / "census_purpose_followup_receipt.json").write_bytes(json_bytes(receipt))
+    return receipt
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--v2-root",type=Path)
@@ -1532,6 +1766,13 @@ if __name__=="__main__":
                         metavar=("AUDIT", "PRIOR_BUILD", "CANDIDATE_BUILD", "CANDIDATE_MANIFEST", "PRIOR_DISPLAY", "CANDIDATE_DISPLAY"))
     parser.add_argument("--work-ledger-lane", action="append", type=Path, default=[], metavar="INDEPENDENT_REREAD_RECEIPT",
                         help="Attach a Project and column keyed independent reread without changing formal admission")
+    parser.add_argument("--purpose-followup", type=Path, metavar="ARCHIVED_RESEARCH_DIRECTORY",
+                        help="Verify the fixed purpose and archive-proof cohorts against exact reread receipts")
+    parser.add_argument("--purpose-cas", type=Path, action="append", default=[], metavar="CONTENT_STORE")
+    parser.add_argument("--purpose-source-manifest", type=Path, metavar="STAGED_SOURCE_MANIFEST",
+                        help="Match staged purpose receipts before a candidate projection exists")
+    parser.add_argument("--followup-projections", type=Path, nargs=5,
+                        metavar=("PRIOR_BUILD", "PRIOR_DISPLAY", "CANDIDATE_BUILD", "CANDIDATE_MANIFEST", "CANDIDATE_DISPLAY"))
     parser.add_argument("--v3-baseline",type=Path)
     parser.add_argument("--sources", type=Path)
     parser.add_argument("--v3-previous", type=Path)
@@ -1539,6 +1780,14 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.v2_root and args.out.resolve().is_relative_to(args.v2_root.resolve()):
         raise ValueError("Never write inside the V2 reference directory")
+    if args.purpose_followup:
+        if args.work_ledger or args.work_ledger_results or not args.purpose_cas:
+            parser.error("--purpose-followup requires --purpose-cas and a separate archived work-ledger command")
+        print(write_purpose_followup(args.purpose_followup, args.out, args.purpose_cas, args.work_ledger_lane,
+                                     args.followup_projections, args.v2_root, args.purpose_source_manifest))
+        raise SystemExit(0)
+    if args.purpose_cas or args.followup_projections or args.purpose_source_manifest:
+        parser.error("Purpose CAS and projections need --purpose-followup")
     if args.work_ledger:
         cohort, initial = work_ledger_input(args.work_ledger)
         if args.work_ledger_results and not args.v2_root:
