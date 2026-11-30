@@ -8,15 +8,27 @@
   "candidate_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
   "census_v1_freeze_ready": false,
   "ci": {
-    "commit": null,
-    "jobs": {
-      "Browser interaction and release integrity": "NOT_RUN",
-      "Development governance": "NOT_RUN",
-      "Exact resource integration": "NOT_RUN",
-      "Static and unit": "NOT_RUN",
-      "verify": "NOT_RUN"
+    "commit": "e49826adf25194a24ee4eb73d82b5e3a2b4c9a47",
+    "elapsed_bounds": {
+      "elapsed_s": 84.0,
+      "first_job_started_at": "2026-11-30T18:49:57Z",
+      "last_job_completed_at": "2026-11-30T18:51:21Z"
     },
-    "runs": []
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runner_seconds": 201.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586089",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586121",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586093",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46488586086"
+    ],
+    "scope": "Five applicable remote jobs on the cited exact PR code revision."
   },
   "completion": {
     "admission": {
@@ -35,9 +47,9 @@
       "status": "PASS"
     },
     "github_ci": {
-      "achieved": false,
-      "reason": "準備 PR 時使用本機測試，遠端以 GitHub 相同提交的紀錄為準。",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "受驗提交 e49826a 的五項 GitHub 檢查均執行並通過。",
+      "status": "PASS"
     },
     "history": {
       "achieved": true,
@@ -98,10 +110,10 @@
       126
     ],
     "private_references": 0,
-    "receipt_mb": 2.891907,
-    "src_python_loc": 1917,
-    "tests_python_loc": 345,
-    "tools_python_loc": 127
+    "receipt_mb": 2.892945,
+    "src_python_loc": 1918,
+    "tests_python_loc": 365,
+    "tools_python_loc": 151
   },
   "file_lifecycle": {
     "files": [
@@ -109,7 +121,15 @@
       "A\tconfig/research_profiles/au_ree_census_evidence_fill_v13.json",
       "A\tconfig/research_profiles/census_composition_formulas_v2.json",
       "A\tconfig/research_profiles/region_ocr_v1.json",
+      "M\tdocs/development/CURRENT.md",
+      "M\tdocs/development/reason_codes_v2.md",
       "M\tdocs/development/research_method_policies_v2.md",
+      "A\tdocs/research/blocker_forecast_r85.json",
+      "A\tdocs/research/census_ocr_formulas_delta_v1.csv.gz",
+      "A\tdocs/research/census_ocr_formulas_r85.md",
+      "A\tdocs/research/census_ocr_formulas_release_manifest_v1.json",
+      "A\tdocs/research/census_ocr_formulas_replay_v1.tar.gz",
+      "A\tdocs/research/round_summary_r85.json",
       "A\tdocs/research/v2_replay_joint_r85_v1.json.gz",
       "A\tdocs/research/v2_replay_r85_reclassified_v1.csv.gz",
       "M\tsrc/au_ree_v3/census_composition_formulas.py",
@@ -122,6 +142,7 @@
       "A\tsrc/au_ree_v3/ocr_benchmark.py",
       "A\tsrc/au_ree_v3/ocr_table_review.py",
       "A\tsrc/au_ree_v3/ocr_workload.py",
+      "M\tsrc/au_ree_v3/reason_catalog.py",
       "A\tsrc/au_ree_v3/region_ocr.py",
       "A\tsrc/au_ree_v3/replay_cause.py",
       "M\tsrc/au_ree_v3/research_delta.py",
@@ -130,21 +151,16 @@
       "M\tsrc/au_ree_v3/web_publication.py",
       "A\ttests/test_classified_oxide_mass.py",
       "A\ttests/test_ocr_workload.py",
+      "M\ttests/test_reason_codes.py",
       "A\ttests/test_region_ocr.py",
       "A\ttests/test_replay_cause.py",
       "A\ttests/test_v2_policy_joint_replay.py",
       "A\ttools/audit_region_ocr.py",
+      "M\ttools/check_reason_codes.py",
       "M\ttools/verify_panel_cohorts.py",
       "M\ttools/verify_scientific_yield.py",
       "M\tweb/assets/labels.mjs",
-      "M\tweb/assets/views.mjs",
-      "A\tdocs/research/blocker_forecast_r85.json",
-      "A\tdocs/research/census_ocr_formulas_r85.md",
-      "A\tdocs/research/round_summary_r85.json",
-      "A\tdocs/research/census_ocr_formulas_release_manifest_v1.json",
-      "A\tdocs/research/census_ocr_formulas_delta_v1.csv.gz",
-      "A\tdocs/research/census_ocr_formulas_replay_v1.tar.gz",
-      "M\tdocs/development/CURRENT.md"
+      "M\tweb/assets/views.mjs"
     ],
     "reasons": "逐格分類、OCR 快取及原件測試、同聲明衍生、政策索引、獨立驗證、候選封存與逐格差異。"
   },
@@ -1645,12 +1661,18 @@
       "schema": "research-delta-v1",
       "status": "PASS"
     },
+    "ci_receipt_sha256": "9bc2d4966a0b3ccf51f45aa1ab961cf4096aa5903c76a9e34559edbb18af532d",
     "cold_replay_sha256": {
       "a": "bb7efa0517c4f0a6a299f93006053d3b6a373eab69d9cd728fb4e27807b7ba83",
       "b": "f622370568beb2c28481d36cf230ed159b1af0b8d8f5a85174f43a74ed7a60d3"
     },
     "compiler_commit": "f7a93aa617e150bd36c9378f9a47df3f4ea061a4",
     "core_website_scope": "R85 core candidate; R83 additional display overlays remain in their historical website",
+    "final_code_quick_checks": {
+      "candidate_website_browser": "PASS",
+      "emitted_reasons_checked": 774,
+      "reason_catalog_unit_tests": 7
+    },
     "full_test_cost": {
       "elapsed_s": 342.70122364899726,
       "exit_status": 0,
