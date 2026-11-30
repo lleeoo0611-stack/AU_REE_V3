@@ -124,7 +124,7 @@ async function mockData() {
   for (const id of ["1".repeat(64), "2".repeat(64)]) {
     const current = id[0] === "2";
     const records = {}, projects = [];
-    let present = 0;
+    let present = 0, notApplicable = 0;
     for (let i = 0; i < 93; i++) {
       const project = `AU-TEST-${i}`;
       const facts = new Map([[0, project], [3, `Test project ${i}`], [7, i < 30 ? "Western Australia" : "Victoria"]]);
@@ -132,12 +132,21 @@ async function mockData() {
       if (current) facts.set(1, "Test developer");
       const cells = headings.map((column_id, index) => {
         const value = facts.get(index) ?? null, lineage_id = `${project}:${index}`;
+        const inapplicable = current && i === 1 && index === 15;
         const origin = value === null ? "NONE" : index === 15 ? "FORMAL_SELECTION" : "REGISTRY_SNAPSHOT";
         if (value !== null) present++;
+        if (inapplicable) notApplicable++;
         records[lineage_id] = {project_id: project, column_id, reason: "TEST_DATA",
           ...(i === 0 && index === 15 ? { source_url: "https://example.net/issuer.pdf", physical_page: 6,
-            source_sha256: "a".repeat(64), raw_value: "150", raw_unit: "Mt", evidence_state:"FORMAL_DIRECT" } : {})};
-        return {value, state: value === null ? "UNKNOWN" : "PRESENT", origin, precision: null, lineage_id};
+            source_sha256: "a".repeat(64), raw_value: "150", raw_unit: "Mt", evidence_state:"FORMAL_DIRECT" } : {}),
+          ...(inapplicable ? {
+            reason: "ISSUER_STATES_NO_RESOURCE", evidence_state: "AFFIRMATIVELY_INAPPLICABLE",
+            source_url: "https://example.net/issuer.pdf", physical_page: 2, source_sha256: "b".repeat(64),
+            metadata: {evidence_type:"RESOURCE_APPLICABILITY_DECISION_16",
+              applicability_quote:"Test project 1 has no Mineral Resource estimate.", applicability_public_on:"2026-05-20"},
+          } : {})};
+        const state = inapplicable ? "NOT_APPLICABLE" : value === null ? "UNKNOWN" : "PRESENT";
+        return {value, state, origin:inapplicable ? null : origin, precision: null, lineage_id};
       });
       projects.push({id: project, cells});
     }
@@ -149,7 +158,7 @@ async function mockData() {
     };
     const object = {
       "census.json": envelope("web-census-v1", id, {columns:headings.map(x=>({id:x,label:x,display_group:"census"})),projects}),
-      "coverage.json": envelope("web-coverage-v1", id, {projects:93,columns:51,cells:4743,cell_states:{PRESENT:present,UNKNOWN:4743-present,NOT_APPLICABLE:0},formal_direct_cells:1,comparable_project_criteria:4}),
+      "coverage.json": envelope("web-coverage-v1", id, {projects:93,columns:51,cells:4743,cell_states:{PRESENT:present,UNKNOWN:4743-present-notApplicable,NOT_APPLICABLE:notApplicable},formal_direct_cells:1,comparable_project_criteria:4}),
       "census_evidence.json": envelope("web-evidence-v1", id, {entries:records}),
       "mcda.json": envelope("web-mcda-v1", id, mockDecision(panel, current)),
       "gis.geojson": envelope("web-gis-v1", id, {type:"FeatureCollection",features:[],status:"NO_VERIFIED_POINT"}),
@@ -296,7 +305,7 @@ async function checkMap(page, resourceOnly = false) {
     .map(project => project.id));
   const features = currentMap.features.filter(feature => !resourceOnly || resourceProjects.has(feature.properties.project_id));
   const projects = new Set(features.map(feature => feature.properties.project_id)).size;
-  const label = projects ? /合格礦址／礦床點/ : currentMap.features.length ? /沒有符合篩選的合格位置/ : /無可驗證座標/;
+  const label = projects ? /已驗證座標/ : currentMap.features.length ? /沒有符合篩選的合格位置/ : /無可驗證座標/;
   await expectText(page, "#map-details", label);
   await expectText(page, "#map-details", new RegExp(`\\b${projects} / 93\\b`));
   assert.equal(await page.locator("#map-details button").count(), features.length);
@@ -463,6 +472,80 @@ async function checkPromotedResource(page, find, original, project, contained) {
   await page.keyboard.press("Escape");
 }
 
+async function checkHistoricalRecoveryEvidence(page) {
+  const entries = JSON.parse(served.get(art(leadId, "census_evidence.json"))).entries;
+  const priorEntries = JSON.parse(served.get(art(priorId, "census_evidence.json"))).entries;
+  const cells = newCensus.projects.flatMap(project => project.cells.flatMap((cell, index) => {
+    const entry = entries[cell.lineage_id];
+    return entry ? [{project: project.id, heading: newCensus.columns[index].id, entry}] : [];
+  }));
+  const precision = cells.find(({entry}) => entry.metadata?.printed_precision_reconciliation?.flag);
+  assert(precision, "Expected a printed-precision decision backed by original witnesses");
+  const previousGrid = JSON.parse(served.get(art(priorId, "census.json")));
+  const priorEvidence = ({project, heading}) => {
+    const row = previousGrid.projects.find(item => item.id === project);
+    return priorEntries[row.cells[previousGrid.columns.findIndex(column => column.id === heading)].lineage_id];
+  };
+  assert(!priorEvidence(precision)?.metadata?.printed_precision_reconciliation);
+
+  const inspect = async ({project, heading}, tokens) => {
+    await page.fill("#search", project);
+    await expectText(page, "#table-count", /^1 \/ 93/);
+    const button = page.locator("#census-table tbody").getByRole("button", {name: new RegExp(`^${heading} ·`)});
+    await button.click();
+    const details = await page.locator("#evidence-detail").textContent();
+    assert(tokens.every(token => token && details.includes(token)));
+    await page.keyboard.press("Escape");
+  };
+  await page.click("#columns summary");
+  await page.getByRole("button", {name: "顯示全部 51 欄"}).click();
+  await page.click("#columns summary");
+  const proof = precision.entry.metadata.printed_precision_reconciliation;
+  assert(proof.positions.length >= 2);
+  const labels = {
+    PRINTED_PRECISION_RECONCILED: "原報精度區間相容，採最精確數值",
+    TABLE_PRECEDENCE: "原報精度區間衝突，依原始表格選值",
+  };
+  await inspect(precision, [labels[proof.flag], precision.entry.source_sha256, ...proof.positions.map(row => row.locator)]);
+  const representative = cells.filter(({entry}) => entry.metadata?.evidence_type === "REPRESENTATIVE_POINT_TENEMENT");
+  for (const cell of representative) {
+    assert.notEqual(priorEvidence(cell)?.metadata?.evidence_type, "REPRESENTATIVE_POINT_TENEMENT");
+    const details = cell.entry.metadata;
+    await inspect(cell, [details.dataset_version_date, details.native_id, details.calculation_crs]);
+  }
+  if (flags.includes("--representative-tenements")) assert(representative.length >= 2);
+
+  const operator = cells.find(({entry}) => entry.metadata?.attribute_role === "ISSUER_SELF_DESCRIBED_OPERATOR");
+  if (flags.includes("--issuer-operator-evidence")) assert(operator, "Expected a verified issuer operator");
+  if (operator) {
+    assert.notEqual(priorEvidence(operator)?.metadata?.attribute_role, "ISSUER_SELF_DESCRIBED_OPERATOR");
+    await inspect(operator, [operator.entry.source_sha256, operator.entry.locator, operator.entry.metadata.publication_date]);
+    metrics.issuer_operator_evidence_isolation = "PASS";
+  }
+
+  const reviews = JSON.parse(served.get(art(leadId, displayName))).review_only;
+  const previousReviews = JSON.parse(served.get(art(priorId, displayName))).review_only;
+  const tableReview = reviews.find(row => row.context.printed_precision_flag === "TABLE_PRECEDENCE");
+  assert(tableReview, "Expected the original table precedence review");
+  assert(!previousReviews.some(row => row.context.printed_precision_flag === "TABLE_PRECEDENCE"));
+  await page.fill("#search", tableReview.project_id);
+  await page.locator("#show-display").check();
+  if (await page.locator("#display-review").getAttribute("open") === null) await page.click("#display-review summary");
+  await page.locator("#display-review button").filter({hasText: tableReview.label}).first().click();
+  const detail = await page.locator("#evidence-detail").textContent();
+  assert([tableReview.source_sha256, tableReview.context.printed_precision_readings,
+    labels.TABLE_PRECEDENCE].every(token => token && detail.includes(token)));
+  await page.keyboard.press("Escape");
+  await page.locator("#show-display").uncheck();
+  await page.fill("#search", "");
+  await page.click("#columns summary");
+  await page.getByRole("button", {name: "恢復預設欄位"}).click();
+  await page.click("#columns summary");
+  metrics.printed_precision_evidence_isolation = "PASS";
+  metrics.table_precedence_preview_evidence = "PASS";
+  metrics.representative_tenement_browser_cells = representative.length;
+}
+
 async function checkReportedCensus(page) {
   assert(!synthetic && extended, "Reported Census regressions require an exact display candidate");
   const doc = JSON.parse(served.get(art(leadId, displayName)));
@@ -502,11 +585,26 @@ async function checkReportedCensus(page) {
   await nolans.click();
   const facts = leadFacts.filter(fact => fact.field_id === "forecast_annual_rate_as_reported");
   const witness = facts.find(fact => fact.project_id === nolansId && fact.raw_token === "4,357");
+  const annualClarification = facts.find(fact => fact.project_id === nolansId && fact.raw_token === "4,440");
   const dialog = page.locator("#evidence-detail");
   for (const value of [witness.quote, witness.source_sha256, witness.source_capture_sha256, "封存 Census 格"]) {
     assert((await dialog.textContent()).includes(value));
   }
   await page.keyboard.press("Escape");
+  if (annualClarification) {
+    const aggregate = facts.find(fact => fact.project_id === nolansId && fact.raw_token === "5,013");
+    assert(aggregate && aggregate.source_sha256 === annualClarification.source_sha256);
+    assert.equal(annualClarification.context.chemical_basis, "NDPR_OXIDE");
+    assert.equal(original(nolansId, treo).state, "UNKNOWN");
+    assert.doesNotMatch(await find(treo).textContent(), /5,013/);
+    await (await verify(nolansId, ndpr, /4,440.*4,357|4,357.*4,440/)).click();
+    const detail = await dialog.textContent();
+    for (const token of [annualClarification.source_sha256, annualClarification.locator, annualClarification.quote]) {
+      assert(token && detail.includes(token));
+    }
+    await page.keyboard.press("Escape");
+    metrics.nolans_forecast_scenarios_and_chemistry = "PASS";
+  }
   const dubboCell = await verify(dubbo, ndpr, /1,157.*1,037|1,037.*1,157/);
   assert.match(await dubboCell.textContent(), /years 3–15/);
   assert.match(await dubboCell.textContent(), /Life-of-mine/);
@@ -627,7 +725,9 @@ async function checkReportedCensus(page) {
   const heading = page.locator("#census-table th").filter({hasText: ndpr});
   await heading.getByRole("button").click();
   assert.equal(await heading.getAttribute("aria-sort"), "ascending");
-  assert.match(await body.locator("tr").first().textContent(), /4,357/);
+  // Multi-scenario cells have no scalar sort key. With two Nolans scenarios,
+  // the multi-scenario tie resolves by the existing numeric Project ID order.
+  assert.match(await body.locator("tr").first().textContent(), annualClarification ? /1,157/ : /4,357/);
   await page.selectOption("#data-filter", "");
 
   const downloadEvent = page.waitForEvent("download");
@@ -640,6 +740,7 @@ async function checkReportedCensus(page) {
   const priorNolans = priorFacts.find(fact => fact.project_id === nolansId
     && fact.field_id === "forecast_annual_rate_as_reported" && fact.raw_token === "4,357");
   assert.equal((await find(ndpr).textContent()).includes("4,357"), Boolean(priorNolans));
+  if (annualClarification) assert.doesNotMatch(await find(ndpr).textContent(), /4,440/);
   if (derive || promoted) {
     await page.fill("#search", circleValley);
     const earlier = prior?.review_only.find(row => row.project_id === circleValley
@@ -716,6 +817,16 @@ try {
   await expectText(page,"#evidence-detail",/SHA-256/);
   assert.match(await page.locator("#evidence-detail a").getAttribute("href"),/^https:\/\//);
   await page.keyboard.press("Escape");
+  if (synthetic) {
+    await page.fill("#search","AU-TEST-1");
+    await page.locator("#census-table tbody").getByRole("button",{name:/礦石蘊藏量_Mt.*不適用/}).click();
+    await page.locator("dialog[open]").waitFor();
+    await expectText(page,"#evidence-detail",/Test project 1 has no Mineral Resource estimate\./);
+    await expectText(page,"#evidence-detail",/2026-05-20/);
+    assert.equal(new URL(await page.locator("#evidence-detail a").getAttribute("href")).hash, "#page=2");
+    await page.keyboard.press("Escape");
+    metrics.affirmative_resource_applicability_evidence="PASS";
+  }
   await page.fill("#search","");
   const states=await page.locator("#state-filter option").count();
   if (states>2) {
@@ -726,6 +837,7 @@ try {
   metrics.search_filter_sort_columns_evidence="PASS";
   if (extended) await checkDisplay(page);
   if (flags.includes("--reported-census")) await checkReportedCensus(page);
+  if (flags.includes("--historical-recovery-evidence")) await checkHistoricalRecoveryEvidence(page);
   if (flags.includes("--census-fill")) {
     assert(!synthetic, "Census Fill regressions require the exact original candidate and baseline");
     const project = "AU-9bd8e5ed8408cd84d876", heading = "四項磁性元素皆公布";

@@ -9,11 +9,13 @@ from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.development import bind_native_quote
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.issuer_publication import (
-    PUBLICATION_SCHEMA, file_url, index_url, is_index_url, parse_index, select_latest, verify_publisher_edition,
+    NSW_PUBLIC_ATTACHMENT, PUBLICATION_SCHEMA, file_url, index_url, is_index_url, parse_index, select_latest,
+    verify_publisher_edition,
 )
 from au_ree_v3.issuer_status import (
-    INDEX_POLICY_SHA, _tenement_scope_claims, assertion_matches, bind_index_scope, current_claims,
-    index_assertion_matches, issuer_policy_supports,
+    INDEX_POLICY_SHA, OPERATOR_POLICY_SHA, OPERATOR_ROLE, _bind_operator_roles, _tenement_scope_claims,
+    assertion_matches, bind_index_scope, current_claims, index_assertion_matches,
+    issuer_policy_supports, operator_assertion_matches,
 )
 
 
@@ -24,6 +26,113 @@ ZONE = ZoneInfo("Asia/Taipei")
 def claim(text):
     doc = PDFDocument(SHA, (text,), "synthetic")
     return current_claims(doc, {"source_key": "issuer-test"}, SimpleNamespace(name="Beacon Project"), "Acacia Metals Ltd", "ACA")
+
+
+class SelfDescribedOperatorTest(unittest.TestCase):
+    issuer = "Acacia Metals Limited"
+    project = SimpleNamespace(name="Beacon Project")
+    interest = "We hold 60% of the exploration tenements for the Beacon Project."
+    operation = "The Company is manager and operator of the Beacon Project."
+
+    def bind(self, interest=None, operation=None, *, issuer=None, scope="Beacon"):
+        tenure, activity = interest or self.interest, operation or self.operation
+        document = PDFDocument(SHA, (self.issuer, tenure, activity), "synthetic")
+        witness = {"scope": scope, **{field: {"page": page, "quote": quote} for field, page, quote in (
+            ("issuer", 1, self.issuer), ("tenement_interest", 2, tenure), ("operation", 3, activity),
+        )}}
+        return _bind_operator_roles(document, {"source_key": "issuer-test"}, self.project, witness, issuer or self.issuer)
+
+    def test_independent_exact_witnesses_are_display_only_typed_developer(self):
+        result = self.bind()
+        self.assertEqual((result.kind, result.controlled, result.role), ("DEVELOPER", self.issuer, OPERATOR_ROLE))
+        self.assertEqual(result.policy_sha256, OPERATOR_POLICY_SHA)
+        self.assertEqual([anchor.page for anchor in result.anchors], [1, 2, 3])
+        self.assertTrue(issuer_policy_supports(OPERATOR_POLICY_SHA, "DEVELOPER", OPERATOR_ROLE))
+        self.assertFalse(issuer_policy_supports(OPERATOR_POLICY_SHA, "ASX_CODE", OPERATOR_ROLE))
+        self.assertFalse(issuer_policy_supports(OPERATOR_POLICY_SHA, "DEVELOPER", "CURRENT_PROJECT_HOLDER"))
+
+    def test_interest_alone_future_and_third_party_are_blocked(self):
+        for activity in (
+            "We hold an interest in the Beacon Project.",
+            "The Company will operate the Beacon Project.",
+            "The Company is not the operator of the Beacon Project.",
+            "The Beacon Project is operated by Garnet Limited.",
+            "We operate Quartz Project.",
+            "We manage marketing for the Beacon Project.",
+            "The Beacon Project crushing facility is operated by Acacia Metals Limited.",
+        ):
+            with self.subTest(activity=activity), self.assertRaisesRegex(DocumentError, "OPERATOR_RELATIONSHIP_UNBOUND"):
+                self.bind(operation=activity)
+        for tenure in ("We own 60% of the Beacon Project.", "We hold the pollution licence at the Beacon Project.",
+                       "We hold 0% of the mining leases for Beacon Project."):
+            with self.subTest(tenure=tenure), self.assertRaisesRegex(DocumentError, "TENEMENT_INTEREST_UNBOUND"):
+                self.bind(interest=tenure)
+        with self.assertRaisesRegex(DocumentError, "IDENTITY_UNBOUND"):
+            self.bind(issuer="Garnet Limited")
+
+    def test_replay_enforces_both_quotes_and_the_local_twelve_month_window(self):
+        result = self.bind()
+        specification = {"role": result.role, "scope": result.scope, "attribute_kind": result.kind,
+                         "controlled_term": result.controlled}
+        for publication, expected in (("2025-11-28", False), ("2025-11-29", True),
+                                      ("2026-11-28", True), ("2026-11-29", False)):
+            with self.subTest(publication=publication):
+                assertion = SimpleNamespace(**specification, publication_date=publication)
+                temporal = {"earliest_proven_public_date": publication, "cutoff": "2026-11-28", "observation_role": "DOCUMENT"}
+                self.assertEqual(operator_assertion_matches(assertion, result.anchors, temporal), expected)
+                self.assertFalse(operator_assertion_matches(assertion, result.anchors[:2], temporal))
+
+    def test_signed_lease_schedule_preserves_scope_and_distinct_roles(self):
+        fields = {
+            "project": "Name Of Operation Beacon Rare Earth Mine",
+            "operation": "Name Of Operator Acacia Metals Limited",
+            "leases": "Mining Leases # ML 1234 & ML 5678",
+            "tenement_interest": "Name Of Holder Of Mining Lease Acacia Metals Limited",
+            "issuer": ("I certify that this report is an accurate record for Beacon Project "
+                       "and I am authorised to make this statement on behalf of Acacia Metals Limited."),
+        }
+        for title, edits, expected in (
+            ("signed", {}, self.issuer),
+            ("different operator", {"operation": "Name Of Operator Garnet Limited"}, None),
+            ("only water licences", {"leases": "Water Licence # WAL1234"}, None),
+            ("different project", {"project": "Name Of Operation Quartz Rare Earth Mine"}, None),
+        ):
+            with self.subTest(title=title):
+                rows = {**fields, **edits}
+                document = PDFDocument(SHA, ("Summary", "\n".join(rows.values())), "synthetic")
+                witness = {"scope": "Beacon", **{field: {"page": 2, "quote": quote} for field, quote in rows.items()}}
+                if expected is None:
+                    with self.assertRaisesRegex(DocumentError, "LEASE_SCHEDULE_UNBOUND"):
+                        _bind_operator_roles(document, {"source_key": "issuer-test"}, self.project, witness, None)
+                else:
+                    result = _bind_operator_roles(document, {"source_key": "issuer-test"}, self.project, witness, None)
+                    self.assertEqual(result.controlled, expected)
+                    self.assertEqual(len(result.anchors), 5)
+
+    def test_official_nsw_index_binds_dated_public_attachment_version(self):
+        locator = ("https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent"
+                   "?AttachRef=SSD-5285-PA-53%2120260327T043132.992+GMT")
+        url = "https://www.planningportal.nsw.gov.au/issuer-annual-review"
+        raw = (f'<article><footer><time datetime="2026-11-26T08:01:19+11:00">26 November</time></footer>'
+               f'<div><h3>Content Url</h3><a href="{locator}">Annual Review</a></div>'
+               '<div><h3>Is Public</h3>On</div></article>')
+        receipt = {"requested_url": locator, "final_url": locator}
+        edition = {"sha256": SHA, "receipt_sha256": "b" * 64, "url": locator, "final_url": locator}
+        for body, expected in ((raw, True), (raw.replace("On</div>", "Off</div>"), False),
+                               (raw.replace("SSD-5285-PA-53", "SSD-5285-PA-54"), False),
+                               (raw.replace("2026-11-26", "2026-01-26"), False)):
+            index = {"url": url, "final_url": url, "sha256": sha256(body.encode()).hexdigest(),
+                     "body": body, "http_status": 200}
+            record = {"schema": PUBLICATION_SCHEMA, "source_sha256": SHA, "capture_sha256": "b" * 64,
+                      "kind": NSW_PUBLIC_ATTACHMENT, "index": index}
+            if expected:
+                proof = verify_publisher_edition(record, receipt=receipt, edition=edition,
+                                                 timezone=ZONE, reference_sha="c" * 64)
+                self.assertEqual(proof.public_on, "2026-11-26")
+            else:
+                with self.assertRaises(ValueError):
+                    verify_publisher_edition(record, receipt=receipt, edition=edition,
+                                             timezone=ZONE, reference_sha="c" * 64)
 
 
 class IssuerStatusTest(unittest.TestCase):

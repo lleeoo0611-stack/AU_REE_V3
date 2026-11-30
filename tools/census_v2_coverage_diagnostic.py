@@ -5,6 +5,7 @@ import ast
 from collections import Counter, defaultdict
 import csv
 from decimal import Decimal, InvalidOperation
+import gzip
 from hashlib import sha256
 import io
 import json
@@ -13,6 +14,7 @@ import re
 import subprocess
 
 V2_REF = "2af6f611e51eb4ac9dda73419d1afeba70d1307e"
+V2_SCIENCE = "0dff6beb5aca52e565c37289e3ab295737e76942"
 V3_BASE = "40309ea006d2eaace3fe4bbf33beccca492261de"
 V2_DIR = "results/ree-project-census/coverage-locked-20261125"
 V2_FILES = (
@@ -58,8 +60,8 @@ def json_bytes(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
 
 
-def frozen(root, path):
-    return subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"{V2_REF}:{path}"],
+def frozen(root, path, commit=V2_REF):
+    return subprocess.run(["git", "-C", str(root), "cat-file", "blob", f"{commit}:{path}"],
                           check=True, capture_output=True).stdout
 
 
@@ -293,9 +295,9 @@ def diagnostic(legacy, new, key):
     return "FORMAL_UNAVAILABLE", "NO_GOVERNED_V3_VALUE_FOR_CELL"
 
 
-def write_csv(path, rows):
+def write_csv(path, rows, fields=None):
     with path.open("w", encoding="utf-8", newline="") as file:
-        output = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
+        output = csv.DictWriter(file, fieldnames=fields or list(rows[0]), lineterminator="\n")
         output.writeheader()
         output.writerows(rows)
 
@@ -687,11 +689,449 @@ def historical_source_gaps(v2, historical_csv, sources, out):
     return result
 
 
+RECOVERY_BASELINE = "census-v2-recovery-baseline-v1"
+EDITION_STATES = ("IN_CURRENT_MANIFEST", "NOT_IN_CURRENT_MANIFEST", "NO_ARCHIVED_EDITION_SHA")
+RECOVERY_FIELDS = (
+    "project_id", "column_id", "column", "v2_value", "v2_method", "v2_source_sha256", "v2_source_url",
+    "v2_page", "v2_markers", "v2_locator", "v2_effective_date", "v2_observation_ids", "v2_attribute_ids",
+    "v3_state", "v3_first_gate", "v3_reason", "edition_status", "exact_project_edition_sha256",
+    "missing_manifest_sha256",
+)
+RECOVERY_RESIDUAL_FIELDS = (
+    "project_id", "column_id", "v2_value", "category", "reason", "tried_routes", "source_sha256",
+)
+RECOVERY_OUTCOME_FIELDS = (
+    "project_id", "column_id", "column", "v2_value", "v3_value", "v3_role", "outcome", "category",
+    "first_open_gate", "execution_status", "reason", "source_sha256", "locator", "selection_id",
+    "temporal_decision_id", "formula_sha256", "tried_routes",
+)
+VALUE_COMPARISONS = ("VALUE_MATCH", "EVIDENCE_UPDATED", "REFERENCE_OR_FORMAT_DIFFERENCE", "EMPTY", "NA")
+_DISPLAY_SCALES = {
+    "ore_mt": {"Mt": Decimal(1), "kt": Decimal("0.001"), "t": Decimal("0.000001")},
+    "treo_grade_pct": {"%": Decimal(1), "ppm": Decimal("0.0001")},
+    "contained_treo_kt": {"kt": Decimal(1), "t": Decimal("0.001")},
+    "forecast_treo_t_per_year": {"tonnes per annum": Decimal(1), "tpa": Decimal(1)},
+    "forecast_ndpr_t_per_year": {"tonnes per annum": Decimal(1), "tpa": Decimal(1)},
+}
+AVAILABLE_ORIGINAL = {"EXACT_BYTES_AVAILABLE", "NATIVE_PDF_REREAD"}
+FORMAL_ORIGIN = {"FORMAL_SELECTION", "FORMAL_DIRECT", "FORMAL_DERIVED"}
+
+
+def read_json(path):
+    raw = path.read_bytes()
+    data = gzip.decompress(raw) if path.suffix == ".gz" else raw
+    return json.loads(data), hash_bytes(data)
+
+
+def verified_release(build, attachment):
+    data = attachment.read_bytes()
+    release = json.loads(data)
+    if (release.get("schema") != "v3-native-research-release-v1"
+            or release["build_receipt_sha256"] != hash_bytes((build / "build_receipt.json").read_bytes())):
+        raise ValueError("Census recovery needs the exact archived baseline build")
+    return hash_bytes(data), release
+
+
+def keyed_markers(claims, hints):
+    by_attribute, by_observation, by_locator = {}, {}, defaultdict(set)
+    for project in claims["projects"]:
+        namespace = project.get("entity_namespace", "project_registry_v1")
+        encoded = json.dumps([namespace, str(project["id"])], ensure_ascii=False, separators=(",", ":")).encode()
+        project_id = "AU-" + hash_bytes(encoded)[:20]
+        for record in project.get("attributes", []):
+            markers = tuple(record.get("page_markers", ()))
+            if identifier := record.get("attribute_id"):
+                by_attribute[identifier] = markers
+            by_locator[project_id, record["source_sha256"], record["locator"]].update(markers)
+        for record in project.get("observations", []):
+            by_locator[project_id, record["source_sha256"], record["locator"]].update(record.get("page_markers", ()))
+    for hint in hints:
+        key = hint["project_id"], hint["source_sha256"], hint["locator"]
+        by_observation[hint["observation_id"]] = by_locator[key]
+    return by_attribute, by_observation, by_locator
+
+
+def recovery_baseline(v2, v3, release_path, sources):
+    archived = {name: frozen(v2, f"{V2_DIR}/{name}") for name in (
+        V2_FILES[0], "field_status.csv", "field_provenance.csv", "census_release.json", "asset_manifest.json",
+        "resource_statement_observations.csv",
+    )}
+    archived["data/claims.json"] = frozen(v2, "data/claims.json", V2_SCIENCE)
+    release = json.loads(archived["census_release.json"])
+    if (release["code"]["commit"] != V2_SCIENCE or release["census_csv_sha256"] != hash_bytes(archived[V2_FILES[0]])
+            or release["claims_sha256"] != hash_bytes(archived["data/claims.json"])):
+        raise ValueError("V2 historical Census or claims differs from the pinned scientific release")
+    columns, projects, old_values = grid(archived[V2_FILES[0]], KEY)
+    states = ledger(archived["field_status.csv"], old_values.keys())
+    provenance = ledger(archived["field_provenance.csv"], old_values.keys())
+    current_columns, current_projects, _, current, receipt, _ = v3_data(v3)
+    baseline_release, archived_v3 = verified_release(v3, release_path)
+    if (columns != current_columns or set(projects) != set(current_projects)
+            or receipt["input_artifacts"]["sources"] != archived_v3["source_manifest_hash"]):
+        raise ValueError("Census recovery baseline differs in scope or source manifest")
+    manifest = json.loads(sources.read_bytes())
+    exact_project = matching_source_objects(sources, archived_v3["source_manifest_hash"])
+    exact = {entry["sha256"] for entry in manifest["editions"] if entry["integrity"] == "EXACT_SHA"}
+    by_attribute, by_observation, by_locator = keyed_markers(
+        json.loads(archived["data/claims.json"]), csv_input(archived["resource_statement_observations.csv"])[1],
+    )
+    asset_index = defaultdict(list)
+    for entry in json.loads(archived["asset_manifest.json"]):
+        asset_index[entry["sha256"]].append({k: entry[k] for k in ("key", "kind", "role", "url")})
+    cells, missing = [], defaultdict(list)
+    editions, edition_shas, baseline_classes = Counter(), defaultdict(set), Counter()
+    for key, value in sorted(old_values.items()):
+        old, new = provenance[key], current[key]
+        if (states[key]["value_state"] == "PRESENT") != bool(value) or old["value"] != value:
+            raise ValueError(f"V2 archived value/state/provenance disagreement: {key}")
+        if not value:
+            continue
+        if new["value_state"] == "PRESENT":
+            classification, _ = diagnostic((value, old), (new, new["value"]), key)
+            baseline_classes[classification] += 1
+            continue
+        project, column = key
+        shas = sorted(set(SHA.findall(old["source_sha256"])))
+        present = set(shas) & exact
+        edition = ("IN_CURRENT_MANIFEST" if present else "NOT_IN_CURRENT_MANIFEST" if shas
+                   else "NO_ARCHIVED_EDITION_SHA")
+        absent = sorted(set(shas) - exact)
+        scoped = [digest for digest in shas if (project, digest) in exact_project]
+        markers = set().union(*(by_locator[project, digest, old["locator"]] for digest in shas))
+        observation_ids = json.loads(old["observation_ids"])
+        attribute_ids = json.loads(old["attribute_ids"])
+        for identifier in observation_ids:
+            markers.update(by_observation.get(identifier, ()))
+        for identifier in attribute_ids:
+            markers.update(by_attribute.get(identifier, ()))
+        first_gate = "ORIGINAL" if not scoped else "NOT_RUN"
+        cells.append(dict(zip(RECOVERY_FIELDS, (
+            project, new["column_id"], column, value, old["method"], shas, old["source_url"], old["pdf_page"],
+            sorted(markers), old["locator"], old["effective_date"], observation_ids, attribute_ids,
+            new["value_state"], first_gate, new["reason"], edition, scoped, absent,
+        ), strict=True)))
+        editions[edition] += 1
+        edition_shas[edition].update(shas)
+        for digest in absent:
+            missing[digest].append([project, new["column_id"]])
+    return {
+        "schema": RECOVERY_BASELINE, "status": "PASS", "v2_scientific_commit": V2_SCIENCE,
+        "v2_archive_commit": V2_REF, "baseline_release_id": baseline_release,
+        "source_manifest_sha256": archived_v3["source_manifest_hash"],
+        "baseline_build_receipt_sha256": archived_v3["build_receipt_sha256"],
+        "archive_input_sha256": {name: hash_bytes(data) for name, data in archived.items()},
+        "baseline_counts": {
+            "projects": len(projects), "columns": len(columns), "gaps": len(cells),
+            "v2_present": sum(bool(v) for v in old_values.values()),
+            "v3_present": sum(r["value_state"] == "PRESENT" for r in current.values()),
+            "missing_source_dependency_shas": len(missing),
+            "mixed_available_and_missing_cells": sum(
+                r["edition_status"] == "IN_CURRENT_MANIFEST" and bool(r["missing_manifest_sha256"]) for r in cells
+            ),
+        },
+        "baseline_v2_present_canonical_comparison": {**baseline_classes, "REMAINS_BLANK": len(cells)},
+        "edition_status_counts": {state: editions[state] for state in EDITION_STATES},
+        "edition_status_unique_archived_sha_counts": {state: len(edition_shas[state]) for state in EDITION_STATES},
+        "exact_available_unique_sha": len(exact & edition_shas["IN_CURRENT_MANIFEST"]),
+        "missing_source_dependencies": {digest: {"cells": keys, "catalog": asset_index[digest]}
+                                        for digest, keys in sorted(missing.items())},
+        "cells": cells,
+    }
+
+
+def write_recovery_baseline(result, out):
+    out.mkdir(parents=True, exist_ok=False)
+    matrix = out / "census_v2_recovery_baseline_v1.csv"
+    rows = [{key: json.dumps(value, ensure_ascii=False, separators=(",", ":")) if isinstance(value, list) else value
+             for key, value in row.items()} for row in result["cells"]]
+    write_csv(matrix, rows, RECOVERY_FIELDS)
+    result["matrix_sha256"] = hash_bytes(matrix.read_bytes())
+    (out / "census_v2_recovery_baseline_v1.json").write_bytes(json_bytes(result))
+
+
+def site_core_cells(directory, build_receipt_sha256, release_id):
+    receipt, receipt_digest = read_json(directory / "display_package_receipt.json")
+    display = directory / "census_display.json"
+    if (receipt["status"] != "PASS" or receipt["build_receipt_sha256"] != build_receipt_sha256
+            or receipt["release_id"] != release_id or receipt["files"][display.name] != hash_bytes(display.read_bytes())):
+        raise ValueError("Census website display was not verified for this archived build")
+    script = """
+        import {readFileSync} from "node:fs";
+        const {reportedCoreCells} = await import(process.argv[1]);
+        const display = JSON.parse(readFileSync(process.argv[2]));
+        const cells = reportedCoreCells({...display, review: display.review_only});
+        process.stdout.write(JSON.stringify(Object.fromEntries(cells)));
+    """
+    module = Path(__file__).resolve().parents[1] / "web/assets/display.mjs"
+    result = subprocess.run(["node", "--input-type=module", "-e", script, module.as_uri(), str(display)],
+                            check=True, capture_output=True)
+    return json.loads(result.stdout), receipt_digest
+
+
+def keyed_recovery_rows(items, fields):
+    rows = {tuple(row[field] for field in fields): row for row in items}
+    if len(rows) != len(items):
+        raise ValueError("Repeated Census key in a recovery receipt")
+    return rows
+
+
+def recovery_source_trace(row, raw, reviews):
+    routes = []
+    for digest in row["v2_source_sha256"]:
+        review = reviews.get(digest, {})
+        if review and review["status"] not in {
+            "EXACT_TEMPORAL_ELIGIBLE", "EXACT_TEMPORAL_UNPROVEN", "DIFFERENT_EDITION", "UNAVAILABLE",
+        }:
+            raise ValueError("Invalid historical source recovery disposition")
+        routes.append({
+            "sha256": digest, "readback": raw["source_sha256"].get(digest, "NOT_RUN"),
+            "acquisition_status": review.get("status", "BASELINE_MANIFEST"),
+            "attempts": review.get("attempts", ()),
+            "alternate_editions": [e.get("sha256", e.get("byte_sha256", "")) for e in review.get("alternate_editions", ())],
+        })
+    return routes
+
+
+def residual_category(routes):
+    if not routes:
+        return 2
+    if any(x["readback"] in AVAILABLE_ORIGINAL or x["acquisition_status"].startswith("EXACT_TEMPORAL_")
+           for x in routes):
+        return 3
+    if any(item["readback"] == "NOT_RUN" and item["acquisition_status"] == "BASELINE_MANIFEST" for item in routes):
+        raise ValueError("An original-source disposition was not executed")
+    return 1
+
+
+def residual_reason(category, sources, audit, projection):
+    if category == 2:
+        return "ORIGINAL", "NO_ARCHIVED_EDITION_SHA", "BLOCKED"
+    if category == 1:
+        status = "DIFFERENT_EDITION_NO_EXACT_HISTORICAL_BYTES" if any(
+            row["acquisition_status"] == "DIFFERENT_EDITION" for row in sources
+        ) else "EXACT_EDITION_BYTES_UNAVAILABLE"
+        return "ORIGINAL", status, "BLOCKED"
+    if not audit["routes"]:
+        if all(row["acquisition_status"] == "EXACT_TEMPORAL_UNPROVEN" for row in sources):
+            return "CUTOFF", "EXACT_EDITION_BYTES_AVAILABLE_PUBLIC_DATE_UNPROVEN", "BLOCKED"
+        return "ORIGINAL", f'NO_REPRODUCED_TYPED_ANCHOR:{projection["reason"]}', "NOT_RUN"
+    display, formal = audit["display"], audit["formal"]
+    result = formal if display["status"] in {"PASS", "PRESENT", "EVIDENCE_ONLY"} else display
+    return result["first_open_gate"] or "DISPLAY", result["reason"], result["status"]
+
+
+def recovered_cell(row, projection, site_cell, raw, audit, source_review):
+    sources = recovery_source_trace(row, raw, source_review)
+    category, gate, execution, reason = "", "", "PASS", projection["reason"]
+    role = projection["data_role"]
+    value, locator, source = projection["value"], projection["locator"], projection["source_sha256"]
+    temporal, formula = projection["temporal_decision_id"], projection["formula_sha256"]
+    display_records = []
+    if projection["value_state"] == "PRESENT":
+        outcome = "MATCHED_VALUE" if (value == row["v2_value"] or (
+            is_numeric(value) and is_numeric(row["v2_value"]) and Decimal(value) == Decimal(row["v2_value"])
+        )) else "UPDATED_WITH_EVIDENCE"
+    elif projection["value_state"] == "NOT_APPLICABLE":
+        outcome = "EVIDENCE_BACKED_NOT_APPLICABLE"
+    elif site_cell:
+        outcome, value = "SOURCE_EVIDENCE_DISPLAY", site_cell["value"]
+        display_records = site_cell["reported"]
+        role = "|".join(sorted({record["data_role"] for record in display_records}))
+        locator = "|".join(sorted({record["locator"] for record in display_records}))
+        source = "|".join(sorted({record["source_sha256"] for record in display_records}))
+        temporal = "|".join(sorted({record["context"]["temporal_decision_id"] for record in display_records
+                                    if record["context"].get("temporal_decision_id")}))
+        formula = "|".join(sorted({record["context"]["formula_sha256"] for record in display_records
+                                   if record["context"].get("formula_sha256")}))
+        reason = "SOURCE_EVIDENCE_IN_VERIFIED_CANDIDATE_WEBSITE"
+    else:
+        outcome, category = "REMAINS_BLANK", residual_category(sources)
+        gate, reason, execution = residual_reason(category, sources, audit, projection)
+    route_summary = {
+        "source_checks": sources,
+        "replay_routes": [{key: path[key] for key in ("kind", "source_sha256", "locators", "formal", "display")}
+                          for path in audit["routes"]],
+        "display_records": [{field: record[field] for field in (
+            "source_sha256", "source_capture_sha256", "locator", "scope", "data_role", "context",
+        ) if field in record} for record in display_records],
+    }
+    return {
+        "project_id": row["project_id"], "column_id": row["column_id"], "column": row["column"],
+        "v2_value": row["v2_value"], "v3_value": value, "v3_role": role, "outcome": outcome,
+        "category": category, "first_open_gate": gate, "execution_status": execution, "reason": reason,
+        "source_sha256": source or "|".join(row["v2_source_sha256"]), "locator": locator,
+        "selection_id": projection["selection_id"], "temporal_decision_id": temporal, "formula_sha256": formula,
+        "tried_routes": json.dumps(route_summary, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+    }
+
+
+def projection_counts(build, cells, site):
+    roles = Counter(row["data_role"] for row in cells.values() if row["value_state"] == "PRESENT")
+    outcomes = Counter(row["value_state"] for row in cells.values())
+    site_overlay = sum(
+        row["value_state"] == "UNKNOWN" and f"{row['project_id']}:{row['column_id']}" in site for row in cells.values()
+    )
+    decisions = json.loads((build / "build_receipt.json").read_bytes())
+    return {
+        "canonical_present": outcomes["PRESENT"], "website_present": outcomes["PRESENT"] + site_overlay,
+        "website_overlay_cells": site_overlay,
+        "verified_descriptive": sum(row["value_state"] == "PRESENT" and row["evidence_state"] == "VALIDATED_DESCRIPTIVE"
+                                    for row in cells.values()),
+        "formal_science": sum(row["value_state"] == "PRESENT" and row["value_origin"] in FORMAL_ORIGIN
+                              for row in cells.values()),
+        "not_applicable": outcomes["NOT_APPLICABLE"], "applicable_denominator": len(cells) - outcomes["NOT_APPLICABLE"],
+        "present_by_role": dict(roles), "mcda_comparable_keys": decisions["comparable_project_criteria"],
+        "mcda_complete_r1_s1": decisions["mcda_panels"]["issuer_resource_composition"]["eligible_count"],
+        "mcda_complete_six_domain": decisions["mcda_panels"]["six_domain"]["eligible_count"],
+    }
+
+
+def comparable_display_token(record, column_id, historical):
+    scale = _DISPLAY_SCALES.get(column_id, {}).get(record.get("raw_unit"))
+    raw = (record.get("raw_token") or "").replace(",", "")
+    if scale is None or not is_numeric(raw):
+        return None
+    context = record["context"]
+    known_chemistry = {
+        "treo_grade_pct": "TREO", "contained_treo_kt": "TREO", "forecast_treo_t_per_year": "TREO",
+        "forecast_ndpr_t_per_year": "NDPR_OXIDE",
+    }
+    if column_id in known_chemistry and context.get("chemical_basis") != known_chemistry[column_id]:
+        return None
+    if record["data_role"] == "FORECAST":
+        if record["publication_date"] != historical["effective_date"]:
+            return None
+    elif record["data_role"] != "REPORTED_RESOURCE" or record["source_sha256"] not in historical["source_sha256"]:
+        return None
+    return Decimal(raw) * scale
+
+
+def historical_value_comparison(key, old, current, site):
+    state = current["value_state"]
+    if state == "PRESENT":
+        class_name, _ = diagnostic((old["value"], old), (current, current["value"]), key)
+        return {"MATCHED": "VALUE_MATCH", "UPDATED_WITH_EVIDENCE": "EVIDENCE_UPDATED"}.get(
+            class_name, "REFERENCE_OR_FORMAT_DIFFERENCE",
+        )
+    if state == "NOT_APPLICABLE":
+        return "NA"
+    if site is None:
+        return "EMPTY"
+    if is_numeric(old["value"]):
+        expected = Decimal(old["value"])
+        if any(comparable_display_token(record, current["column_id"], old) == expected for record in site["reported"]):
+            return "VALUE_MATCH"
+    elif site["value"] == old["value"]:
+        return "VALUE_MATCH"
+    return "REFERENCE_OR_FORMAT_DIFFERENCE"
+
+
+def historical_comparison_grid(v2, baseline, before, after, old_site, new_site):
+    payload = frozen(v2, f"{V2_DIR}/field_provenance.csv")
+    if hash_bytes(payload) != baseline["archive_input_sha256"]["field_provenance.csv"]:
+        raise ValueError("V2 historical value comparison needs the baseline's original archived provenance")
+    historical = ledger(payload, before.keys())
+    old_counts, new_counts, comparisons = Counter(), Counter(), {}
+    for key in before:
+        prior = historical[key]
+        if not prior["value"]:
+            continue
+        column_id = before[key]["column_id"]
+        cell_key = f"{key[0]}:{column_id}"
+        left = historical_value_comparison(key, prior, before[key], old_site.get(cell_key))
+        right = historical_value_comparison(key, prior, after[key], new_site.get(cell_key))
+        old_counts[left] += 1
+        new_counts[right] += 1
+        comparisons[key] = left, right
+    names = {"before": old_counts, "after": new_counts}
+    counts = {view: {status: summary[status] for status in VALUE_COMPARISONS} for view, summary in names.items()}
+    return comparisons, counts
+
+
+def reconcile_recovery(baseline, baseline_build, current_build, current_release, audit_path, recovery_path,
+                       source_path, displays, v2):
+    _, _, _, before, _, _ = v3_data(baseline_build)
+    _, _, _, after, _, _ = v3_data(current_build)
+    candidate_id, candidate = verified_release(current_build, current_release)
+    audit, audit_sha = read_json(audit_path)
+    recovery, recovery_sha = read_json(recovery_path)
+    source_review, source_sha = read_json(source_path)
+    fixed = keyed_recovery_rows(baseline["cells"], ("project_id", "column"))
+    reviewed = keyed_recovery_rows(audit["cells"], ("project_id", "column"))
+    reread = keyed_recovery_rows(recovery["cells"], ("project_id", "column"))
+    pins = audit["input_sha256"]
+    if (audit["status"] != "PASS" or recovery["status"] != "PASS"
+            or fixed.keys() != reviewed.keys() or reread.keys() != after.keys() or before.keys() != after.keys()
+            or pins["baseline_build"] != baseline["baseline_build_receipt_sha256"]
+            or pins["current_build"] != candidate["build_receipt_sha256"] or pins["recovery"] != recovery_sha
+            or pins["fixed_cohort"] != hash_bytes(json_bytes(baseline))
+            or recovery["source_manifest_sha256"] != candidate["source_manifest_hash"]
+            or set(source_review["sources"]) != set(baseline["missing_source_dependencies"])):
+        raise ValueError("Recovery needs audited dispositions for every fixed cell and source dependency")
+    old_site, old_site_sha = site_core_cells(displays[0], pins["baseline_build"], baseline["baseline_release_id"])
+    new_site, new_site_sha = site_core_cells(displays[1], pins["current_build"], candidate_id)
+    if pins["baseline_display"] != old_site_sha or pins["current_display"] != new_site_sha:
+        raise ValueError("Recovery audit and reconciled website must describe the same exact display packages")
+    comparisons, comparison_counts = historical_comparison_grid(v2, baseline, before, after, old_site, new_site)
+    results = []
+    for key, row in fixed.items():
+        project_column = f"{row['project_id']}:{row['column_id']}"
+        result = recovered_cell(row, after[key], new_site.get(project_column), reread[key], reviewed[key],
+                                source_review["sources"])
+        result["baseline_website_present"] = project_column in old_site
+        result["baseline_v2_comparison"], result["candidate_v2_comparison"] = comparisons[key]
+        results.append(result)
+    residual = [r for r in results if r["outcome"] == "REMAINS_BLANK"]
+    previous, current = projection_counts(baseline_build, before, old_site), projection_counts(current_build, after, new_site)
+    return results, residual, {
+        "schema": "census-v2-recovery-reconciliation-v1", "status": "PASS",
+        "complete_historical_reconstruction": "BLOCKED" if residual else "PASS",
+        "baseline_release_id": baseline["baseline_release_id"], "candidate_release_id": candidate_id,
+        "baseline_matrix_sha256": baseline["matrix_sha256"], "candidate_code_commit": candidate["code_commit"],
+        "pins": {"full_cohort_gate_audit_sha256": audit_sha, "full_cohort_original_recovery_sha256": recovery_sha,
+                 "source_recovery_sha256": source_sha, "baseline_display_receipt_sha256": old_site_sha,
+                 "candidate_display_receipt_sha256": new_site_sha},
+        "cells_accounted_for": len(results), "classification_counts": dict(Counter(r["outcome"] for r in results)),
+        "v2_present_website_comparison": comparison_counts,
+        "canonical_gap_website_comparison": {
+            stage: {status: sum(r[f"{stage}_v2_comparison"] == status for r in results) for status in VALUE_COMPARISONS}
+            for stage in ("baseline", "candidate")
+        },
+        "baseline_website_present_in_canonical_gaps": sum(r["baseline_website_present"] for r in results),
+        "net_new_website_cells_in_canonical_gaps": sum(not r["baseline_website_present"] and r["v3_value"] != ""
+                                                      for r in results),
+        "residual_category_counts": dict(Counter(r["category"] for r in residual)),
+        "residual_category_3_reasons": dict(Counter(r["reason"] for r in residual if r["category"] == 3)),
+        "residual_first_open_gates": dict(Counter(r["first_open_gate"] for r in residual)),
+        "remaining_unexecuted_typed_routes": sum(r["execution_status"] == "NOT_RUN" for r in residual),
+        "archived_marker_readback": audit.get("archived_marker_readback", {}),
+        "archived_marker_workload": audit.get("archived_marker_workload", {}),
+        "before": previous, "after": current,
+    }
+
+
+def write_recovery_reconciliation(out, result, residual, receipt):
+    matrix = out / "census_v2_recovery_dispositions_v1.csv"
+    write_csv(matrix, result, (*RECOVERY_OUTCOME_FIELDS, "baseline_website_present",
+                               "baseline_v2_comparison", "candidate_v2_comparison"))
+    gaps = out / "census_v2_recovery_residual_v1.csv"
+    write_csv(gaps, [{key: row[key] for key in RECOVERY_RESIDUAL_FIELDS} for row in residual], RECOVERY_RESIDUAL_FIELDS)
+    receipt["outputs_sha256"] = {path.name: hash_bytes(path.read_bytes()) for path in (matrix, gaps)}
+    (out / "census_v2_recovery_receipt_v1.json").write_bytes(json_bytes(receipt))
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--v2-root",type=Path,required=True)
     parser.add_argument("--v3-build",type=Path)
     parser.add_argument("--historical-gaps", type=Path, help="Classify the pinned historical display gap CSV")
+    parser.add_argument("--recovery-cohort", type=Path, metavar="BASELINE_RELEASE_MANIFEST",
+                        help="Enumerate all historically populated cells still empty in this archived V3 build")
+    parser.add_argument("--recovery-reconcile", type=Path, nargs=4,
+                        metavar=("CANDIDATE_BUILD", "CANDIDATE_MANIFEST", "COHORT_AUDIT", "ORIGINAL_RECOVERY"),
+                        help="Join the fixed recovery cohort to the verified candidate outputs and executed gates")
+    parser.add_argument("--recovery-sources", type=Path, metavar="SOURCE_ACQUISITION_RECEIPT")
+    parser.add_argument("--recovery-displays", type=Path, nargs=2, metavar=("BASELINE_DISPLAY", "CANDIDATE_DISPLAY"))
     parser.add_argument("--v3-baseline",type=Path)
     parser.add_argument("--sources", type=Path)
     parser.add_argument("--v3-previous", type=Path)
@@ -699,6 +1139,21 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.out.resolve().is_relative_to(args.v2_root.resolve()):
         raise ValueError("Never write inside the V2 reference directory")
+    if args.recovery_cohort:
+        if not args.v3_build or not args.sources or args.historical_gaps:
+            parser.error("--recovery-cohort requires --v3-build and --sources")
+        result = recovery_baseline(args.v2_root, args.v3_build, args.recovery_cohort, args.sources)
+        write_recovery_baseline(result, args.out)
+        if args.recovery_reconcile:
+            if not args.recovery_sources or not args.recovery_displays:
+                parser.error("--recovery-reconcile requires --recovery-sources and --recovery-displays")
+            rows, residual, receipt = reconcile_recovery(result, args.v3_build, *args.recovery_reconcile,
+                                                         args.recovery_sources, args.recovery_displays, args.v2_root)
+            write_recovery_reconciliation(args.out, rows, residual, receipt)
+            print({k: receipt[k] for k in ("status", "cells_accounted_for", "classification_counts", "residual_category_counts")})
+            raise SystemExit(receipt["status"] != "PASS")
+        print({k: result[k] for k in ("status", "baseline_counts", "edition_status_counts", "matrix_sha256")})
+        raise SystemExit(result["status"] != "PASS")
     if args.historical_gaps:
         if not args.sources or args.v3_build:
             parser.error("--historical-gaps requires --sources and is independent of --v3-build")

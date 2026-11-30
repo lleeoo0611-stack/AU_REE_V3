@@ -10,9 +10,12 @@ from .documents import DocumentError, PDFDocument
 from .normalization import reported_interval
 from .observations import CATEGORY, NUMBER, exact_value, read_resource
 from .resource_measurements import (
-    CANONICAL_UNITS, VARIABLES, ResourceCell, ResourceStatement, check_resource_estimate,
+    CANONICAL_UNITS, VARIABLES, ResourceCell, ResourceStatement, check_resource_estimate, reconcile_printed_resource_cells,
 )
-from .resource_statement_binding import first_publication_upper_bound, located_statement_quote, reviewed_linked_resource
+from .resource_statement_binding import (
+    first_publication_upper_bound, located_printed_reading, located_statement_quote, printed_resource_identity,
+    reviewed_linked_resource,
+)
 from .resource_policy import NON_TREO_CUTOFF_ANALYTES
 from .resource_statement_text import (
     cutoff_note_groups, explicit_cutoff_literals, flatten_report_text, has_jorc_2012_statement,
@@ -47,13 +50,46 @@ def _check_jorc_and_disclosure(pages: tuple[str, ...], publication_date: str) ->
         raise DocumentError("EVIDENCE_INSUFFICIENT", "JORC_2012_UNBOUND")
 
 
+def _reconcile_quantities(statement, document, first, second, kind):
+    cells = []
+    for base, alternative in zip(first, second, strict=True):
+        pair = (base, alternative)
+        witnesses = [located_printed_reading(document, cell, role) for cell, role in zip(pair, kind, strict=True)]
+        identity = printed_resource_identity(statement, document, base.variable, "TREO",
+                                             "WHOLE_ORE" if base.variable == "grade" else None)
+        cells.extend(reconcile_printed_resource_cells(pair, witnesses, identity))
+    return tuple(cells)
+
+
+def _mt_weld_precision(statement, pages, binding, evidence):
+    document = PDFDocument(binding["precision_source_edition_sha256"], pages, "native-pdf-layout")
+    table_cells = tuple(replace(cell, token=token, table=evidence.table, row="Total", quote=evidence.quotes[2])
+                        for cell, token in zip(statement.measurements, evidence.table_tokens, strict=True))
+    narrative_mass = replace(statement.measurements[2], token=evidence.narrative_mass_token, raw_unit="million tonnes",
+                             table="Narrative", row="Resource estimate", quote=evidence.quotes[0])
+    amounts = _reconcile_quantities(statement, document, statement.measurements[:2], table_cells[:2], ("NARRATIVE", "TABLE"))
+    contained = _reconcile_quantities(statement, document, table_cells[2:], (narrative_mass,), ("TABLE", "NARRATIVE"))
+    cells = _checked_selected_precision_bundle((*amounts, *contained))
+    return replace(statement, measurements=cells)
+
+
+def _checked_selected_precision_bundle(cells):
+    if len(cells) == len(VARIABLES):
+        try:
+            check_resource_estimate(cells)
+        except DocumentError as error:
+            return tuple(replace(cell, conflict=cell.conflict or str(error)) for cell in cells)
+    return cells
+
+
 def narrative_table(pages: tuple[str, ...], binding: dict, publication_date: str) -> tuple[ResourceStatement, ...]:
     """Join an explicit narrative measurement to its cited same-page resource total."""
     settings = dict(
         binding, source={"publication_date": publication_date},
         material_basis="WHOLE_ORE", chemical_basis="TREO", category=CATEGORY,
     )
-    evidence = read_resource(pages, settings)
+    precision = binding.get("precision_source_edition_sha256")
+    evidence = read_resource(pages, settings, defer_printed_precision=bool(precision))
     page = binding["page"]
     measurements = tuple(
         ResourceCell(variable, token, unit, page, table, row, column, quote)
@@ -63,8 +99,9 @@ def narrative_table(pages: tuple[str, ...], binding: dict, publication_date: str
             ("Tonnage", "TREO grade", "Contained TREO"), evidence.quotes, strict=True,
         )
     )
-    return (ResourceStatement(binding["scope_name"], evidence.cutoff_grade, binding["effective_date"], True,
-                              measurements, ((page, evidence.title), (page, evidence.definition))),)
+    statement = ResourceStatement(binding["scope_name"], evidence.cutoff_grade, binding["effective_date"], True,
+                                  measurements, ((page, evidence.title), (page, evidence.definition)))
+    return (_mt_weld_precision(statement, pages, binding, evidence) if precision else statement,)
 
 
 def classified_sections(pages: tuple[str, ...], binding: dict, publication_date: str) -> tuple[ResourceStatement, ...]:
@@ -135,6 +172,8 @@ def cutoff_series(pages: tuple[str, ...], binding: dict, publication_date: str) 
     ):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "CUTOFF_SERIES_UNITS_UNBOUND")
     summary_row = re.compile(rf"\s*({NUMBER})\s+({NUMBER})\s+({NUMBER})\s+{NUMBER}%\s+({NUMBER})\s+{NUMBER}")
+    source_sha = binding.get("precision_source_edition_sha256")
+    document = PDFDocument(source_sha, pages, "native-pdf-layout") if source_sha else None
     result = []
     for row in table[3:]:
         match = summary_row.fullmatch(row)
@@ -157,23 +196,33 @@ def cutoff_series(pages: tuple[str, ...], binding: dict, publication_date: str) 
         detail_values = _cells(detail_total.groups(), details_page, detail_heading[1], "Total", detail_total[0].strip())
         check_resource_estimate(summary_values)
         check_resource_estimate(detail_values)
-        values = []
-        for summary, detail in zip(summary_values, detail_values, strict=True):
-            if Decimal(summary.value) == Decimal(detail.value):
-                values.append(summary)
-            else:
-                conflict = "CONFLICTING_CONTAINED_TREO_IN_SAME_STATEMENT" if summary.variable == "contained_treo_kt" else "CONFLICTING_SUMMARY_DETAIL_VALUE"
-                for item in (summary, detail):
-                    values.append(ResourceCell(item.variable, item.token, item.raw_unit, item.page, item.table,
-                                               item.row, item.column, item.quote, conflict))
         primary = exact_value(threshold) == exact_value(binding["primary_cutoff"])
-        result.append(ResourceStatement(
-            binding["scope_name"], threshold, None, primary, tuple(values),
+        statement = ResourceStatement(
+            binding["scope_name"], threshold, None, primary, (),
             ((summary_page, title[0]), (details_page, detail_heading[0]), (details_page, detail_total[0].strip())),
-        ))
+        )
+        if document is not None:
+            values = _checked_selected_precision_bundle(
+                _reconcile_quantities(statement, document, summary_values, detail_values, ("TABLE", "TABLE")),
+            )
+        else:
+            values = _legacy_cutoff_totals(summary_values, detail_values)
+        result.append(replace(statement, measurements=values))
     if sum(item.primary for item in result) != 1:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "APPROVED_CUTOFF_UNBOUND")
     return tuple(result)
+
+
+def _legacy_cutoff_totals(summary_values, detail_values):
+    values = []
+    for summary, detail in zip(summary_values, detail_values, strict=True):
+        if Decimal(summary.value) == Decimal(detail.value):
+            values.append(summary)
+        else:
+            conflict = ("CONFLICTING_CONTAINED_TREO_IN_SAME_STATEMENT" if summary.variable == "contained_treo_kt"
+                        else "CONFLICTING_SUMMARY_DETAIL_VALUE")
+            values.extend(replace(item, conflict=conflict) for item in (summary, detail))
+    return tuple(values)
 
 
 def _declared_context(pages: tuple[str, ...], binding: dict) -> tuple[tuple[int, str], ...]:
@@ -281,7 +330,8 @@ def narrative_ppm_total(pages: tuple[str, ...], binding: dict, publication_date:
         rf"(?m)^[ \t]*Total[ \t]+({NUMBER})[ \t]+({NUMBER})(?:[ \t]+{NUMBER}){{3}}[ \t]*$",
         window.split("Notes on Mineral Resource Estimation", 1)[0], "PPM_RESOURCE_TOTAL_ROW_UNBOUND",
     )
-    if tuple(map(exact_value, row.groups())) != tuple(exact_value(summary[i]) for i in (1, 2)):
+    source_sha = binding.get("precision_source_edition_sha256")
+    if not source_sha and tuple(map(exact_value, row.groups())) != tuple(exact_value(summary[i]) for i in (1, 2)):
         raise DocumentError("SCIENTIFIC_CONFLICT", "NARRATIVE_AND_PPM_TOTAL_MISMATCH")
     cells = (
         ResourceCell("ore_mt", row[1], "Mt", page, heading[0], "Total", "Mt", row[0].strip()),
@@ -289,13 +339,21 @@ def narrative_ppm_total(pages: tuple[str, ...], binding: dict, publication_date:
         ResourceCell("contained_treo_kt", summary[3], "t", summary_page, "Issuer summary", "Maiden estimate",
                      "Contained TREO", summary[0]),
     )
-    check_resource_estimate(cells)
     cutoff = binding["cutoff"]
-    return (ResourceStatement(
+    statement = ResourceStatement(
         binding["scope_name"], cutoff["value"], binding.get("effective_date"), True,
-        _chemical_holds(cells, binding), context + ((summary_page, summary[0]),),
+        (), context + ((summary_page, summary[0]),),
         binding["category"], cutoff["unit"], cutoff["analyte"], binding.get("reported_chemical_label"),
-    ),)
+    )
+    if source_sha:
+        document = PDFDocument(source_sha, pages, "native-pdf-layout")
+        narrative = tuple(replace(cell, page=summary_page, token=summary[index], table="Issuer summary",
+                                  row="Maiden estimate", quote=summary[0]) for index, cell in enumerate(cells[:2], 1))
+        quantities = _reconcile_quantities(statement, document, cells[:2], narrative, ("TABLE", "SUMMARY"))
+        cells = _checked_selected_precision_bundle((*quantities, cells[2]))
+    else:
+        check_resource_estimate(cells)
+    return (replace(statement, measurements=_chemical_holds(cells, binding)),)
 
 
 _NATIVE_CONTEXT_ROLES = {
@@ -525,6 +583,39 @@ def _vintage_gap(mapped, expected_columns, effective):
     return None
 
 
+def _native_printed_ore(statement, document, binding):
+    spec = binding.get("precision_original_quotes")
+    if spec is None or not statement.primary:
+        return statement
+    reference = spec["title_scope"]
+    cutoff, unit, analyte = spec["cutoff"]
+    printed_cutoff = re.search(rf"(?<![.\d]){re.escape(cutoff)}\s+{re.escape(unit)}\s+{re.escape(analyte)}\s+cut[- ]off\b",
+                               binding["table"]["caption"], re.I)
+    if (statement.category != spec["category"] or statement.resource_class != "MINERAL_RESOURCE"
+            or not printed_cutoff or (statement.cutoff is not None and
+                           (statement.cutoff, statement.cutoff_unit, statement.cutoff_analyte) != (cutoff, unit, analyte))
+            or not located_statement_quote(document, reference["page"], reference["quote"])):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "PRINTED_PRECISION_NATIVE_STATEMENT_CONTEXT_UNBOUND")
+    statement = replace(statement, cutoff=cutoff, cutoff_unit=unit, cutoff_analyte=analyte)
+    cells = []
+    for cell in statement.measurements:
+        if cell.variable != "ore_mt":
+            cells.append(cell)
+            continue
+        readings = [cell]
+        kinds = ["TABLE"]
+        for original in spec["readings"]:
+            if not re.search(rf"(?<![.\d]){re.escape(original['token'])}\s*{re.escape(original['unit'])}\b", original["quote"]):
+                raise DocumentError("EVIDENCE_INSUFFICIENT", "PRINTED_PRECISION_NATIVE_QUANTITY_UNBOUND")
+            readings.append(replace(cell, token=original["token"], raw_unit=original["unit"], page=original["page"],
+                                    table=original["kind"], row=original["kind"], quote=original["quote"], evidence_context=None))
+            kinds.append(original["kind"])
+        witnesses = [located_printed_reading(document, item, kind) for item, kind in zip(readings, kinds, strict=True)]
+        identity = printed_resource_identity(statement, document, cell.variable, "TREO", None)
+        cells.extend(reconcile_printed_resource_cells(readings, witnesses, identity))
+    return replace(statement, measurements=tuple(cells))
+
+
 def native_resource_table(pages: tuple[str, ...], binding: dict, publication_date: str | None) -> tuple[ResourceStatement, ...]:
     """Extract original numeric cells from proven native layout, without selecting research values."""
     source_sha = binding.get("source_sha256")
@@ -581,14 +672,15 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
                 check_resource_estimate(tuple(bundle[variable] for variable in VARIABLES), native_precision=True)
             except DocumentError as error:
                 cells = [replace(cell, conflict=str(error)) for cell in cells]
-        results.append(ResourceStatement(
+        statement = ResourceStatement(
             binding.get("scope_name") or "Unbound resource scope", cutoff.get("value"), effective,
             request.get("primary") is True and kind == "MINERAL_RESOURCE" and category == request["category"],
             tuple(cells), context,
             category or "UNKNOWN_CLASSIFICATION", cutoff.get("unit"), cutoff.get("analyte"),
             binding.get("reported_chemical_label"), members, "JORC 2012" if jorc else None, kind, date_evidence,
             cutoff_evidence,
-        ))
+        )
+        results.append(_native_printed_ore(statement, document, binding))
     return tuple(results)
 
 

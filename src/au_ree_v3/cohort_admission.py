@@ -1,18 +1,23 @@
 """Audit the uses of recovered evidence against pinned V3 research outputs."""
 
 from collections import Counter, defaultdict
+import gzip
 from hashlib import sha256
 import json
 import re
+from zoneinfo import ZoneInfo
 
 from .census import COLUMNS
 from .cohort_evidence import compare_funnels, numeric_evidence, route_evidence
 from .contracts.temporal import TEMPORAL_POLICY_VERSION
+from .development import bind_native_quote
 from .documents import DocumentCache, DocumentError
 from .fresh_census import FORMAL_CENSUS_ORIGINS
 from .native_table_work import COHORT_RECOVERY_SCHEMA, recovered_cohort_records
 from .registry import SHA256
 from .research_delta import ResearchBuild
+from .source_inventory import CheckedSourceBody, verify_source_edition
+from .sources import ContentStore, IntegrityError
 
 SCHEMA = "historical-cohort-admission-v1"
 # Different first breaks on alternative routes remain visible. The cell headline
@@ -25,10 +30,13 @@ _ORDER = (
 _PENDING = {"BLOCKED", "FAIL", "NOT_RUN"}
 _DERIVED_S1 = {"磁鐵稀土氧化物蘊藏量_kt", "磁鐵稀土佔TREO_pct", "磁性元素重算值_NdPrTbDy_kt"}
 _RESOURCE_COLUMNS = {label: variable for variable, label in COLUMNS.items()}
+_GEOGRAPHY_ORIGINS = {"GOVERNMENT_SITE_POINT", "REPRESENTATIVE_POINT_TENEMENT"}
 
 
 def _load(path):
     data = path.read_bytes()
+    if path.suffix == ".gz":
+        data = gzip.decompress(data)
     return json.loads(data), sha256(data).hexdigest()
 
 
@@ -230,7 +238,7 @@ def _paths(cell, raw, review, direct, updates):
 
 
 def _selected_description(kind, sha, locators, checks, cell):
-    is_description = kind == "TEXT" or (kind == "GEOGRAPHY" and cell.get("value_origin") == "GOVERNMENT_SITE_POINT")
+    is_description = kind == "TEXT" or (kind == "GEOGRAPHY" and cell.get("value_origin") in _GEOGRAPHY_ORIGINS)
     if (not is_description or cell.get("evidence_state") != "VALIDATED_DESCRIPTIVE" or cell["source_sha256"] != sha
             or not cell["selection_id"]):
         return False
@@ -289,6 +297,9 @@ def _route_state(path, archived, visible, forecast=()):
 
 
 def _best(routes, name):
+    if not routes:
+        return _purpose({"ORIGINAL": _check("NOT_RUN", "NO_BINARY_EVIDENCE_ROUTE_REPRODUCED")}, "PASS")
+
     def rank(route):
         state = route[name]
         gate = state["first_open_gate"]
@@ -306,7 +317,7 @@ def _governed_path(cell):
     if origin in FORMAL_CENSUS_ORIGINS:
         kind = "FORMAL_DERIVATION" if origin == "FORMAL_DERIVED" else "FORMAL_SELECTION"
     elif cell["evidence_state"] == "VALIDATED_DESCRIPTIVE":
-        kind = "GEOGRAPHY" if origin == "GOVERNMENT_SITE_POINT" else "TEXT"
+        kind = "GEOGRAPHY" if origin in _GEOGRAPHY_ORIGINS else "TEXT"
     else:
         return None
     if not (cell["selection_id"] or kind == "FORMAL_DERIVATION" and cell["formula_sha256"]):
@@ -343,7 +354,7 @@ def _archived_locator_check(source, locators, assets, cache):
 
 
 def _unrecovered_fixed_paths(row, assets, cache):
-    for route in row["routes"]:
+    for route in row.get("routes", ()):
         source, locators = route["source_sha256"], route["locators"]
         original = _archived_locator_check(source, locators, assets, cache)
         yield route["kind"], source, locators, route.get("candidate_id"), {
@@ -353,8 +364,126 @@ def _unrecovered_fixed_paths(row, assets, cache):
         }
 
 
+def _marker_targets(row):
+    sources = row.get("v2_source_sha256", ())
+    page, markers = row.get("v2_page", ""), row.get("v2_markers", ())
+    if len(sources) == 1 and page.isdecimal() and int(page) > 0 and markers:
+        yield sources[0], int(page), markers
+    locator = row.get("v2_locator", "")
+    if not locator.startswith("{"):
+        return
+    try:
+        documents = json.loads(locator).get("documents", {})
+    except json.JSONDecodeError:
+        return
+    for document in documents.values():
+        if document.get("sha256") in sources:
+            for item in document.get("pages", ()):
+                native_page, quotes = item["page"], item["markers"]
+                if type(native_page) is int and native_page > 0 and quotes:
+                    yield document["sha256"], native_page, quotes
+
+
+def _marker_groups(fixed_keys):
+    groups = defaultdict(list)
+    for key, row in fixed_keys.items():
+        for digest, page, markers in _marker_targets(row):
+            groups[digest].append((key, page, markers))
+    return groups
+
+
+def _marker_body(store, digest, historical_assets):
+    if store.path(digest).is_file():
+        return store.read(digest)
+    if historical_assets is not None:
+        for archive in (historical_assets / "assets" / digest, historical_assets / digest,
+                        historical_assets / f"{digest}.pdf"):
+            if archive.is_file():
+                return archive.read_bytes()
+    raise DocumentError("MISSING", "EXACT_PDF_BYTES_UNAVAILABLE")
+
+
+def _marker_temporal(store, manifest, digest, body, editions):
+    verified = CheckedSourceBody(store, digest, body)
+    projects = {}
+    for edition in editions:
+        if not store.path(digest).is_file() or edition["integrity"] != "EXACT_SHA":
+            continue
+        verdict = verify_source_edition(edition, verified, manifest["cutoff"], ZoneInfo(manifest["timezone"]))
+        for project in edition["project_ids"]:
+            if project not in projects or verdict["status"] == "ELIGIBLE":
+                projects[project] = verdict
+    return projects
+
+
+def _marker_anchors(document, digest, page, markers):
+    normalized = " ".join(document.locate(page).text.split())
+    if not normalized:
+        return [], _check("BLOCKED", "NATIVE_TEXT_UNAVAILABLE_ON_ARCHIVED_PAGE")
+    quotes = tuple(dict.fromkeys(" ".join(mark.split()) for mark in markers if mark.strip()))
+    if not quotes:
+        return [], _check("BLOCKED", "NO_USABLE_ARCHIVED_MARKER")
+    if any(quote not in normalized for quote in quotes):
+        return [], _check("BLOCKED", "ARCHIVED_MARKER_MISMATCH_ON_EXACT_NATIVE_PAGE",
+                          matched_markers=sum(quote in normalized for quote in quotes), expected_markers=len(quotes))
+    try:
+        anchors = [bind_native_quote(document, f"archived-marker-{digest}", page, quote, "ARCHIVED_CENSUS_MARKER").locator
+                   for quote in quotes]
+    except DocumentError:
+        blocks = [block for block in document.blocks(page)
+                  if all(quote in " ".join(block.text.split()) for quote in quotes)]
+        if len(blocks) != 1:
+            return [], _check("BLOCKED", "ARCHIVED_MARKERS_PRESENT_BUT_LOCATOR_AMBIGUOUS",
+                              matched_markers=len(quotes))
+        anchor = bind_native_quote(document, f"archived-marker-{digest}", page, blocks[0].text, "ARCHIVED_CENSUS_MARKER")
+        anchors = [anchor.locator]
+    return anchors, _check("PASS", "ARCHIVED_MARKERS_REBOUND_TO_EXACT_NATIVE_PAGE", proof_locators=anchors)
+
+
+def _historical_marker_paths(fixed_keys, manifest, store, historical_assets):
+    editions = defaultdict(list)
+    for entry in manifest["editions"]:
+        if entry["kind"] == "pdf":
+            editions[entry["sha256"]].append(entry)
+    paths, readback = defaultdict(list), Counter()
+    groups = _marker_groups(fixed_keys)
+    readback["unique_target_pdfs"] = len(groups)
+    for digest, targets in sorted(groups.items()):
+        try:
+            body = _marker_body(store, digest, historical_assets)
+            document = DocumentCache().pdf(body, digest)
+            decisions = _marker_temporal(store, manifest, digest, body, editions[digest])
+        except (OSError, DocumentError, IntegrityError) as error:
+            for key, page, _ in targets:
+                paths[key].append(("EXACT_ARCHIVED_MARKER", digest, [], None, {
+                    "ORIGINAL": _check("BLOCKED", str(error), physical_page=page),
+                }))
+            continue
+        readback["decoded_pdfs"] += 1
+        readback["decoded_physical_pages"] += len(document.pages)
+        readback["targeted_physical_pages"] += len({page for _, page, _ in targets})
+        for key, page, markers in targets:
+            try:
+                anchors, original = _marker_anchors(document, digest, page, markers)
+            except DocumentError as error:
+                anchors, original = [], _check("BLOCKED", str(error))
+            decision = decisions.get(key[0])
+            if decision:
+                state = {"ELIGIBLE": "PASS", "INELIGIBLE": "FAIL", "CONFLICT": "FAIL"}.get(decision["status"], "BLOCKED")
+                cutoff = _check(state, decision["reason"], decision_id=decision.get("decision_id"))
+            else:
+                cutoff = _check("BLOCKED", "SAME_EDITION_TEMPORAL_PROOF_OR_PROJECT_BINDING_UNPROVEN")
+            paths[key].append(("EXACT_ARCHIVED_MARKER", digest, anchors, None, {
+                "ORIGINAL": {**original, "physical_page": page},
+                "CUTOFF": cutoff,
+                "COLUMN_ROLE": _check("BLOCKED", "EXACT_MARKER_REQUIRES_PURPOSE_SPECIFIC_ROLE_AND_SCOPE"),
+            }))
+    readback["distinct_cells"] = len(paths)
+    return paths, dict(readback)
+
+
 def _audit_rows(cells, raw, review, baseline, current, old_display, display, updates, numeric, fixed_keys=None,
-                archived_assets=None):
+                archived_assets=None, marker_paths=None):
     direct = defaultdict(set)
     for candidate, row in raw.items():
         if column := COLUMNS.get(row["variable"]):
@@ -370,6 +499,8 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
         paths = list(_paths(cell, raw, review, direct, updates))
         if not paths and fixed_keys is not None:
             paths.extend(_unrecovered_fixed_paths(fixed_keys[key], archived_assets, cache))
+        if marker_paths is not None:
+            paths.extend(marker_paths.get(key, ()))
         if fixed_keys is not None and (selected := _governed_path(after)) is not None:
             paths.append(selected)
         routes = [
@@ -382,7 +513,8 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
         incumbent = before["value_state"] != "UNKNOWN" or previous
         result = {
             "project_id": key[0], "column": key[1], "column_id": after["column_id"],
-            "historical_candidate_cell": key in recovered_keys if fixed_keys is None else fixed_keys[key]["historical_candidate_cell"],
+            "historical_candidate_cell": (key in recovered_keys if fixed_keys is None
+                                          else fixed_keys[key].get("historical_candidate_cell", key in recovered_keys)),
             "historical_method": cell["historical_method"], "baseline_display_blank": not incumbent,
             "incumbent": {
                 "before": before["data_role"], "after": after["data_role"],
@@ -411,7 +543,7 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
 def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_build, current_build,
                            baseline_display=None, current_display=None, statement_review=None,
                            route_reviews=(), numeric_review=None, baseline_audit=None, fixed_cohort=None,
-                           fixed_historical_assets=None):
+                           fixed_historical_assets=None, audit_originals=None):
     """Account for every recoverable cell using immutable inputs, without writing selections."""
     old, old_hash = _load(baseline_recovery)
     receipt, receipt_hash = _load(recovery)
@@ -430,15 +562,23 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
     numeric, numeric_pin = numeric_evidence(numeric_review, cells=cells, recovery_sha=receipt_hash,
                                             database_sha=receipt["database_sha256"], build_sha=current.receipt_sha)
     fixed_keys = None
-    if fixed_historical_assets is not None and fixed_cohort is None:
+    marker_paths = None
+    marker_manifest_sha = None
+    if (fixed_historical_assets is not None or audit_originals is not None) and fixed_cohort is None:
         raise ValueError("Fixed original assets require a fixed Census cohort")
     if fixed_cohort is not None:
         frozen, fixed_sha = _load(fixed_cohort)
         fixed_keys = {(row["project_id"], row["column"]): row for row in frozen["cells"]}
         if len(fixed_keys) != len(frozen["cells"]) or not fixed_keys.keys() <= cells.keys():
             raise ValueError("Frozen cohort must contain unique known Census axes")
+    if audit_originals is not None:
+        manifest, marker_manifest_sha = _load(audit_originals[0])
+        if marker_manifest_sha != receipt["source_manifest_sha256"]:
+            raise ValueError("Marker replay requires the exact current recovery source manifest")
+        marker_paths, marker_cost = _historical_marker_paths(fixed_keys, manifest, ContentStore(audit_originals[1]),
+                                                            fixed_historical_assets)
     rows = list(_audit_rows(cells, raw, review, baseline, current, before, after, updates, numeric, fixed_keys,
-                            fixed_historical_assets))
+                            fixed_historical_assets, marker_paths))
     lost = sorted(_keys(old_cells) - _keys(cells))
     gained = sorted(_keys(cells) - _keys(old_cells))
     changed_routes = sorted(key for key in _keys(old_cells) & _keys(cells) if old_cells[key] != cells[key])
@@ -470,6 +610,12 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
     if fixed_keys is not None:
         result["input_sha256"]["fixed_cohort"] = fixed_sha
         result["coverage"]["fixed_cohort_cells"] = len(fixed_keys)
+    if marker_paths is not None:
+        result["input_sha256"]["archived_marker_manifest"] = marker_manifest_sha
+        result["archived_marker_readback"] = dict(Counter(
+            route[4]["ORIGINAL"]["reason"] for routes in marker_paths.values() for route in routes
+        ))
+        result["archived_marker_workload"] = marker_cost
     if baseline_audit is not None:
         result["gate_comparison"] = compare_funnels(baseline_audit, result)
     return result

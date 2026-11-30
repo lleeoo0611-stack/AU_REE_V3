@@ -6,7 +6,7 @@ import re
 from .comparability import TOTAL_REO_15
 from .documents import DocumentError, PDFDocument
 from .normalization import reported_interval
-from .observations import digest
+from .observations import NUMBER, digest
 from .resource_measurements import ResourceCell, ResourceStatement, VARIABLES, check_resource_estimate
 from .resource_policy import (
     CERIUM_EXCLUDED_ANALYTE, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, INFERRED_ONLY,
@@ -34,6 +34,34 @@ def located_statement_quote(document, page, quote):
         return None
     return {"source_sha256": document.source_sha256, "physical_page": page,
             "locator": witnesses[0].locator, "quote": needle}
+
+
+def located_printed_reading(document, cell, kind):
+    """Require a unique original text location for a parser-bound quantity."""
+    anchor = located_statement_quote(document, cell.page, cell.quote)
+    if anchor is None or cell.token not in re.findall(NUMBER, anchor["quote"]):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "PRINTED_PRECISION_ORIGINAL_LOCATION_UNBOUND")
+    line_numbers = re.search(r"lines (\d+)-(\d+)$", anchor["locator"])
+    start, stop = map(int, line_numbers.groups())
+    lines = document.pages[cell.page - 1].splitlines()
+    for first in range(stop - 1, start - 2, -1):
+        if anchor["quote"] in flatten_report_text(" ".join(lines[first:stop])):
+            break
+    last = next(index for index in range(first + 1, stop + 1)
+                if anchor["quote"] in flatten_report_text(" ".join(lines[first:index])))
+    anchor["locator"] = document.locate(cell.page, line=last).locator if first + 1 == last else (
+        f"PDF page {cell.page}, lines {first + 1}-{last}"
+    )
+    return {**anchor, "position_kind": kind, "token": cell.token, "raw_unit": cell.raw_unit,
+            "table": cell.table, "row": cell.row, "column": cell.column}
+
+
+def printed_resource_identity(statement, document, variable, chemistry, denominator):
+    """Scope original positions to exactly one reported Mineral Resource measure."""
+    return {"source_sha256": document.source_sha256, "scope": statement.scope, "category": statement.category,
+            "cutoff": statement.cutoff, "cutoff_unit": statement.cutoff_unit, "cutoff_analyte": statement.cutoff_analyte,
+            "effective_date": statement.effective_date, "variable": variable, "material_basis": "WHOLE_ORE",
+            "chemical_basis": chemistry, "denominator_basis": denominator}
 
 
 def first_publication_upper_bound(document, binding, caption, *, effective_date):

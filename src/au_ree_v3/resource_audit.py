@@ -60,13 +60,15 @@ def write_report(out: Path, receipt: dict, rows: list[dict]) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     audit = receipt.get("census_resource_admission", [])
     oxide_conflicts = [row for row in rows if row.get("same_statement_precision_conflict")]
-    if audit or oxide_conflicts:
+    printed_conflicts = [row for row in rows if (proof := row.get("printed_precision_reconciliation"))
+                         and proof["selected_reading"] is None and not row.get("same_statement_precision_conflict")]
+    if audit or oxide_conflicts or printed_conflicts:
         outputs = {
             "admission_decisions.jsonl": audit,
             "scientific_conflicts.jsonl": [*(
                 entry for entry in audit if entry["verdict"] in {"SCIENTIFIC_CONFLICT", "CONFLICT"}
                 or any(row["outcome"] == "SCIENTIFIC_CONFLICT" for row in entry["observations"])
-            ), *oxide_conflicts],
+            ), *oxide_conflicts, *printed_conflicts],
         }
         receipt["admission_artifact_sha256"] = {}
         for name, items in outputs.items():

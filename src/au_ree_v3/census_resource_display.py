@@ -373,6 +373,15 @@ def _reported_measurement(bound, measurement, archived, capture, edition):
     amount = re.escape(raw.raw_value)
     if not phrase or not re.search(rf"(?<![\d.,]){amount}(?![\d.,])", phrase.text) or not raw.raw_unit:
         return None
+    precision_context = {}
+    if (proof := archived.get("printed_precision_reconciliation")) and proof["flag"]:
+        precision_context = {
+            "printed_precision_flag": proof["flag"], "printed_precision_policy": proof["policy_sha256"],
+            "printed_precision_readings": " | ".join(
+                f"{position['token']} {position['raw_unit']} ({position['locator']})"
+                for position in proof["positions"]
+            ),
+        }
     return {
         "project_id": raw.project_id, "data_role": ROLE,
         "state": "SCIENTIFIC_CONFLICT" if archived["outcome"] == "SCIENTIFIC_CONFLICT" else "CANDIDATE",
@@ -393,6 +402,7 @@ def _reported_measurement(bound, measurement, archived, capture, edition):
             "publication_date_status": "AS_REPORTED" if bound.source.publication_date else UNKNOWN,
             "first_proven_public_date": edition["temporal_decision"].get("earliest_proven_public_date") or UNKNOWN,
             "physical_page": str(phrase.page), "display_rule": _REVIEW_RULE,
+            **precision_context,
         },
     }
 

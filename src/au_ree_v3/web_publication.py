@@ -20,6 +20,8 @@ from urllib.parse import parse_qsl, urlsplit
 from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
 from .contracts import canonical_json
+from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, tenement_publication_url
+from .official_geography import GOVERNMENT_COORDINATE_ORIGINS, GOVERNMENT_POINT_ORIGIN
 from .fresh_decision import POLICY_V3, R1_COMPARISON_VERSIONS, load_policy, policy_sha256, r1_exclusion_flags, r1_research_flags
 from .fresh_research import BUILD_SCHEMA
 from .issuer_publication import is_index_url
@@ -27,6 +29,10 @@ from .observations import OXIDE_VARIABLES
 from .publication import load_release
 from .registry import PROJECT_ID, PROJECT_ID_COLUMN, SHA256, load_census_columns, load_profile, load_registry
 from .research_artifacts import ARTIFACTS
+from .resource_measurements import (
+    CANONICAL_UNITS, PRINTED_PRECISION_EVIDENCE, PRINTED_PRECISION_POLICY, PRINTED_PRECISION_POLICY_SHA256,
+    preferred_printed_reading, printed_precision_positions,
+)
 from .resource_policy import (
     CERIUM_SPECIES_CONVERTED, CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND,
     FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256,
@@ -91,7 +97,11 @@ _METADATA_FIELDS = {
     "precision_review", "resource_confidence", "cutoff_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit",
     "r1_resource_selection_policy_sha256", "dataset", "dataset_version_date", "native_id", "native_crs", "crs",
     "version_reference_sha256", "scope_reference_sha256", "scope_reference_locator", "scope_reference_url",
+    "coordinate_method", "calculation_crs",
     "issuer_index_code", "issuer_index_document_key", "issuer_index_sha256", "issuer_index_url",
+    "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
+    "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
+    "applicability_index_record_sha256",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
@@ -157,6 +167,8 @@ def _government_point_query(parsed, query):
 
 def _public_query(parsed):
     query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
+    if tenement_publication_url(parsed.geturl()):
+        return True
     if (parsed.hostname, parsed.path) in _GOVERNMENT_POINT_QUERIES:
         return _government_point_query(parsed, query) is not None
     if is_index_url(parsed.geturl()):
@@ -229,7 +241,7 @@ def _csv(payload: bytes):
 
 
 def _evidence(row: dict) -> dict:
-    if row.get("evidence_state") == "VALIDATED_DESCRIPTIVE" and row.get("value_origin") != "GOVERNMENT_SITE_POINT":
+    if row.get("evidence_state") == "VALIDATED_DESCRIPTIVE" and row.get("value_origin") not in GOVERNMENT_COORDINATE_ORIGINS:
         from .project_attributes import validate_attribute_cell
 
         validate_attribute_cell(row)
@@ -248,7 +260,7 @@ def _evidence(row: dict) -> dict:
     metadata = _json_field(row, "metadata_evidence")
     if isinstance(metadata, dict) and (public := _public_metadata(metadata, row.get("source_sha256"))):
         evidence["metadata"] = public
-    if origin == "GOVERNMENT_SITE_POINT" and isinstance(metadata, dict):
+    if origin in GOVERNMENT_COORDINATE_ORIGINS and isinstance(metadata, dict):
         evidence["crs"] = metadata["crs"]
     if origin == "FORMAL_DERIVED" and isinstance(metadata, dict):
         evidence.update(_scalar_fields(metadata, {"derived_value_id", "assessment_id", "formula", "formula_registry_sha256"}))
@@ -333,6 +345,39 @@ def _published_cerium_conversion(proof, source):
     return {**fields, "factor_interval": bounds, "definition": _method_original_positions(proof.get("definition"))}
 
 
+def _published_printed_precision(proof, source):
+    identity_fields = set(PRINTED_PRECISION_POLICY["identity"])
+    if not isinstance(proof, dict) or not isinstance(proof.get("identity"), dict):
+        raise WebPublicationError("Printed precision evidence lacks its scientific identity")
+    identity = _scalar_fields(proof["identity"], identity_fields)
+    if (proof.get("policy_sha256") != PRINTED_PRECISION_POLICY_SHA256 or not _sha(source)
+            or identity.get("source_sha256") != source
+            or not all(identity.get(field) for field in ("scope", "category", "variable", "material_basis", "chemical_basis"))
+            or not isinstance(proof.get("positions"), list)):
+        raise WebPublicationError("Printed precision evidence requires a pinned policy and exact edition")
+    variable = identity["variable"]
+    expected_unit = "ppm" if variable.endswith("_ppm") else CANONICAL_UNITS.get(variable)
+    if expected_unit is None or proof.get("comparison_unit") != expected_unit:
+        raise WebPublicationError("Printed precision quantity cannot be compared in the supplied unit")
+    anchors = _method_original_positions(proof["positions"])
+    positions = [{**anchor, **_scalar_fields(row, {"position_kind", "token", "raw_unit", "table", "row", "column",
+                                                     "reported_significant_figures"})}
+                 for anchor, row in zip(anchors, proof["positions"], strict=True)]
+    if any(row["source_sha256"] != source or row.get("position_kind") not in {"TABLE", "NARRATIVE", "SUMMARY"}
+           for row in positions):
+        raise WebPublicationError("Printed precision original witness is invalid")
+    try:
+        recomputed = printed_precision_positions(positions, expected_unit)
+        selected, flag = preferred_printed_reading(recomputed)
+    except (KeyError, TypeError, ValueError) as error:
+        raise WebPublicationError("Printed precision original token is invalid") from error
+    if (selected is None or type(proof.get("selected_reading")) is not int or proof["selected_reading"] != selected
+            or proof.get("flag") != flag or proof["positions"] != recomputed):
+        raise WebPublicationError("Published printed precision selection cannot be reproduced")
+    return {"policy_sha256": PRINTED_PRECISION_POLICY_SHA256, "identity": identity, "comparison_unit": expected_unit,
+            "selected_reading": selected, "flag": flag, "positions": recomputed}
+
+
 def _method_context(metadata, source):
     try:
         flags = r1_research_flags(metadata)
@@ -350,13 +395,46 @@ def _method_context(metadata, source):
             if not isinstance(metadata.get(field), dict):
                 raise WebPublicationError("Published resource flags require the linked original method evidence")
             context[field] = publish(metadata[field], source)
+    if PRINTED_PRECISION_EVIDENCE in metadata:
+        context[PRINTED_PRECISION_EVIDENCE] = _published_printed_precision(metadata[PRINTED_PRECISION_EVIDENCE], source)
     return context
+
+
+def _public_tenement_evidence(metadata):
+    fields = {"licence", "licence_status", "native_id", "geometry_sha256", "source_sha256", "source_url", "locator", "quote"}
+    entries = []
+    for row in metadata["tenements"]:
+        issuer = row.get("project_link")
+        if issuer:
+            row = {"licence": row["licence"], "licence_status": row["licence_status"],
+                   "native_id": row["locator"]["native_id"].strip(),
+                   "geometry_sha256": row["geometry_sha256"], "source_sha256": issuer["source_sha256"],
+                   "source_url": issuer["url"], "locator": issuer["locator"], "quote": issuer["quote"]}
+        public = _scalar_fields(row, fields)
+        if set(public) != fields or not all(_sha(public[key]) for key in ("geometry_sha256", "source_sha256")):
+            raise WebPublicationError("A representative tenement requires the original government and issuer anchors")
+        entries.append(public)
+    return entries
 
 
 def _public_metadata(metadata, source):
     selected = _scalar_fields(metadata, _METADATA_FIELDS)
+    if metadata.get("evidence_type") == TENEMENT_POINT_ROLE:
+        selected["tenements"] = _public_tenement_evidence(metadata)
     if metadata.get("r1_resource_selection_policy_sha256") == RESOURCE_POLICY_V3_SHA256:
         selected.update(_method_context(metadata, source))
+    if metadata.get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16" and metadata.get("anchor"):
+        selected.update({
+            "applicability_route": metadata["route"], "applicability_quote": metadata["anchor"]["quote"],
+            "applicability_public_on": metadata["public_on"], "applicability_window_start": metadata["window_start"],
+        })
+        if metadata.get("index"):
+            selected.update(issuer_index_sha256=metadata["index"]["sha256"], issuer_index_url=metadata["index"]["url"],
+                            applicability_index_record_sha256=metadata["index_record_sha256"],
+                            applicability_a1_selection_id=metadata["a1_selection_id"])
+        else:
+            selected["applicability_publisher_record_sha256"] = metadata["publisher_record_sha256"]
+        selected = _scalar_fields(selected, _METADATA_FIELDS)
     return selected
 
 
@@ -607,9 +685,10 @@ def _check_panel(panel, project_ids, criterion_codes):
             raise WebPublicationError("MCDA sensitivity differs from the eligible cohort")
 
 
-def _point(longitude, latitude, left, right, *, government=False):
+def _point(longitude, latitude, left, right, *, origin):
     shared = ("source_sha256", "geometry_role", "temporal_decision_id", "locator", "scope_id", "crs")
-    roles = _GOVERNMENT_POINT_ROLES if government else _POINT_ROLES
+    government = origin in GOVERNMENT_COORDINATE_ORIGINS
+    roles = {TENEMENT_POINT_ROLE} if origin == TENEMENT_POINT_ROLE else _GOVERNMENT_POINT_ROLES if government else _POINT_ROLES
     if (left.get("geometry_role") not in roles or left.get("temporal_status") != "ELIGIBLE"
             or (government and any(side.get("evidence_state") != "VALIDATED_DESCRIPTIVE" for side in (left, right)))
             or left.get("crs") not in {"EPSG:4326", "OGC:CRS84"}
@@ -634,13 +713,13 @@ def _gis_view(columns, projects, evidence):
             lon, lat = [project["cells"][index] for index in ordinals]
             if lon["state"] != "PRESENT" or lat["state"] != "PRESENT":
                 continue
-            if lon["origin"] not in {"FORMAL_DIRECT", "FORMAL_SELECTION", "GOVERNMENT_SITE_POINT"} or lat["origin"] != lon["origin"]:
+            origin = lon["origin"]
+            if origin not in {"FORMAL_DIRECT", "FORMAL_SELECTION", *GOVERNMENT_COORDINATE_ORIGINS} or lat["origin"] != origin:
                 raise WebPublicationError("Present GIS coordinates are not governed site observations")
             left, right = (evidence[cell["lineage_id"]] for cell in (lon, lat))
-            government = lon["origin"] == "GOVERNMENT_SITE_POINT"
-            if government and left.get("metadata") != right.get("metadata"):
+            if origin in GOVERNMENT_COORDINATE_ORIGINS and left.get("metadata") != right.get("metadata"):
                 raise WebPublicationError("Government site coordinates disagree on edition or feature")
-            coordinates = _point(lon["value"], lat["value"], left, right, government=government)
+            coordinates = _point(lon["value"], lat["value"], left, right, origin=origin)
             features.append({
                 "type": "Feature", "id": project["id"],
                 "geometry": {"type": "Point", "coordinates": coordinates},
@@ -926,7 +1005,7 @@ def _allowed_public_evidence(row):
         raise WebPublicationError("Public evidence contains prohibited metadata or has no reason")
 
 
-def _check_geography_evidence(entry, heading, manifest):
+def _check_geography_evidence(entry, heading, manifest, origin):
     from .contracts.temporal import date_bounds
 
     proof = entry.get("metadata", {})
@@ -935,26 +1014,35 @@ def _check_geography_evidence(entry, heading, manifest):
     endpoint = urlsplit(source_url) if _public_url(source_url) else None
     source = _GOVERNMENT_POINT_QUERIES.get((endpoint.hostname, endpoint.path)) if endpoint else None
     if (
-        heading not in _COORDINATES or entry.get("geometry_role") not in _GOVERNMENT_POINT_ROLES
+        heading not in _COORDINATES
         or entry.get("temporal_status") != "ELIGIBLE" or entry.get("crs") != "EPSG:4326"
         or not entry.get("locator") or entry.get("observation_id")
         or any(not _sha(entry.get(key)) for key in (
             "source_sha256", "anchor_id", "selection_id", "validation_id", "temporal_decision_id", "scope_id",
         ))
-        or proof.get("evidence_type") != "GOVERNMENT_SITE_POINT" or proof.get("display_only") is not True
+        or proof.get("evidence_type") != origin or proof.get("display_only") is not True
         or not all(proof.get(key) for key in ("dataset", "native_id", "native_crs"))
-        or source is None or source[0] != proof.get("dataset")
         or not _sha(proof.get("version_reference_sha256")) or not _sha(proof.get("source_capture_sha256"))
         or date_bounds(version)[1] > date.fromisoformat(manifest["cutoff"])
     ):
         raise WebPublicationError("Government point lacks a purpose-specific location and eligible exact edition")
+    role = entry.get("geometry_role")
+    if origin == GOVERNMENT_POINT_ORIGIN and (role not in _GOVERNMENT_POINT_ROLES or source is None or source[0] != proof["dataset"]):
+        raise WebPublicationError("Government location is outside its published site layer")
+    if origin == TENEMENT_POINT_ROLE:
+        titles = [row["licence"] for row in proof["tenements"]]
+        if (role != TENEMENT_POINT_ROLE or endpoint is None or not tenement_publication_url(source_url)
+                or proof["dataset"] != TENEMENT_DATASET or proof.get("coordinate_method") != TENEMENT_POINT_METHOD
+                or proof.get("calculation_crs") != "EPSG:3577" or proof.get("version_reference_sha256") != entry["source_sha256"]
+                or not titles or titles != sorted(set(titles)) or proof["native_id"] != ", ".join(titles)):
+            raise WebPublicationError("Representative point lacks the pinned WA tenement group or calculation")
 
 
 def _check_descriptive_census_evidence(column, cell, entry, manifest):
     from .project_attributes import matches_public_attribute_role
 
-    if cell["origin"] == "GOVERNMENT_SITE_POINT":
-        _check_geography_evidence(entry, column["id"], manifest)
+    if cell["origin"] in GOVERNMENT_COORDINATE_ORIGINS:
+        _check_geography_evidence(entry, column["id"], manifest, cell["origin"])
         return
     descriptive = entry.get("metadata", {})
     attribute = _ATTRIBUTE_KIND.get(column["column_id"])
@@ -998,6 +1086,34 @@ def _check_census_shape(manifest, columns, projects, csv_payload):
     return valid_ids, raw
 
 
+def _check_applicability_evidence(column, entry, manifest):
+    from .census_applicability import A1_INDEX_NEGATIVE, ISSUER_NEGATIVE, PURPOSES, ROUTES, explicit_absence_quotes
+
+    proof = entry["metadata"]
+    cutoff = manifest["cutoff"]
+    publication, beginning = proof.get("applicability_public_on", ""), proof.get("applicability_window_start", "")
+    route, scope, quote = (proof.get(key) for key in ("applicability_route", "scope", "applicability_quote"))
+    if (entry["evidence_state"] != "AFFIRMATIVELY_INAPPLICABLE" or proof.get("display_only") is not True
+            or proof.get("applicability") != "AFFIRMATIVELY_INAPPLICABLE" or route not in ROUTES or entry["reason"] != route
+            or column["display_group"] not in PURPOSES or entry.get("data_role") not in {"FORMAL_OBSERVATION", "FORMAL_DERIVED"}
+            or not publication or not beginning or not scope or not quote or not entry.get("locator")
+            or not _public_url(entry.get("source_url")) or entry.get("temporal_status") != "ELIGIBLE"
+            or any(not _sha(entry.get(key)) for key in ("source_sha256", "anchor_id", "temporal_decision_id"))
+            or any(not _sha(proof.get(key)) for key in ("policy_sha256", "source_capture_sha256", "source_manifest_sha256"))
+            or entry.get("observation_id") or entry.get("selection_id")):
+        raise WebPublicationError("Public Census scientific applicability lacks purpose-bound evidence")
+    if route == ISSUER_NEGATIVE and (not beginning <= publication <= cutoff
+                                   or not _sha(proof.get("applicability_publisher_record_sha256"))
+                                   or not tuple(explicit_absence_quotes(quote, (scope,)))):
+        raise WebPublicationError("Public Census inapplicability lacks a recent affirmative issuer statement")
+    if route == A1_INDEX_NEGATIVE and (
+        not _public_url(proof.get("issuer_index_url")) or publication > cutoff
+        or any(not _sha(proof.get(key)) for key in ("issuer_index_sha256", "applicability_index_record_sha256",
+                                                   "applicability_a1_selection_id"))
+    ):
+        raise WebPublicationError("Public Census inapplicability lacks the official issuer index and A1 proof")
+
+
 def _check_public_census_cell(column, cell, project_id, row, evidence, used, manifest):
     heading = column["id"]
     value, state, lineage_id = cell["value"], cell["state"], cell["lineage_id"]
@@ -1016,6 +1132,10 @@ def _check_public_census_cell(column, cell, project_id, row, evidence, used, man
     _allowed_public_evidence(entry)
     if state == "PRESENT" and entry["evidence_state"] == "VALIDATED_DESCRIPTIVE":
         _check_descriptive_census_evidence(column, cell, entry, manifest)
+    if (entry.get("metadata") or {}).get("evidence_type") == "RESOURCE_APPLICABILITY_DECISION_16":
+        if state != "NOT_APPLICABLE":
+            raise WebPublicationError("Scientific applicability evidence is outside a NOT_APPLICABLE Census cell")
+        _check_applicability_evidence(column, entry, manifest)
     return entry
 
 

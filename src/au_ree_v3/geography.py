@@ -2,8 +2,10 @@
 
 from collections import defaultdict
 from dataclasses import asdict
-from datetime import datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from hashlib import sha256
+from io import BytesIO
 import json
 import math
 from pathlib import Path
@@ -11,10 +13,12 @@ import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
+from zipfile import BadZipFile, ZipFile
 from zoneinfo import ZoneInfo
 
 from .contracts import canonical_json
-from .contracts.temporal import date_bounds, evaluate_temporal
+from .contracts.temporal import TemporalEvidence, date_bounds, evaluate_temporal
 from .documents import DocumentCache, DocumentError
 from .sources import ContentStore, IntegrityError, SCHEMA as SOURCE_MANIFEST, validate_edition_proofs
 
@@ -22,10 +26,20 @@ from .sources import ContentStore, IntegrityError, SCHEMA as SOURCE_MANIFEST, va
 SCHEMA = "wa-tenement-evidence-v1"
 INFRASTRUCTURE_SCHEMA = "infrastructure-evidence-compatibility-v1"
 ROLE = "LEGAL_TENEMENT_BOUNDARY"
+TENEMENT_POINT_ROLE = "REPRESENTATIVE_POINT_TENEMENT"
+TENEMENT_POINT_POLICY = "wa-tenement-representative-point-v1"
+TENEMENT_POINT_METHOD = "UNION_AREA_CENTROID_AUSTRALIAN_ALBERS_TO_WGS84"
+TENEMENT_DATASET = "WA_CURRENT_MINING_TENEMENTS"
 SITE_ROLES = {"OFFICIAL_MINE_POINT", "OFFICIAL_DEPOSIT_POINT"}
 INFRASTRUCTURE_LAYERS = {"I1": "ROAD", "I2": "RAIL", "I3": "POWER_GRID", "I4": "PORT"}
 _LAYER = "CurrentTenements"
 _LICENCE = re.compile(r"[A-Z]{1,3} \d{1,3}/\d{1,6}")
+_LICENCE_IN_QUOTE = re.compile(r"\b([A-Z]{1,3})\s*(\d{1,3}/\d{1,6})\b")
+_TENEMENT_DOWNLOAD = re.compile(
+    r"/downloads/dasc/Dynamic/Tenements/CurrentTenements(?:_GDA2020)?_shp\.zip"
+)
+_TENEMENT_ARCHIVE = re.compile(r"/web/(\d{14})id_/(https://.+)")
+_TENEMENT_HOST = "warsydprdstadasc.blob.core.windows.net"
 
 _POINT_ROLES = {"mine": "OFFICIAL_MINE_POINT", "deposit": "OFFICIAL_DEPOSIT_POINT",
                 "mineral deposit": "OFFICIAL_DEPOSIT_POINT", "prospect": "PROSPECT"}
@@ -190,6 +204,172 @@ def inventory_tenements(bindings_path: Path, sources_path: Path, store: Path, ou
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(canonical_json(result) + "\n", encoding="utf-8")
     return result
+
+
+def tenement_publication_url(url, research_timezone=UTC):
+    """Recognize the public WA tenement download and its exact archive routes."""
+    outer = urlsplit(url)
+    archive = _TENEMENT_ARCHIVE.fullmatch(outer.path) if outer.hostname == "web.archive.org" else None
+    inner = urlsplit(archive[2]) if archive else outer
+    if (outer.scheme != "https" or inner.scheme != "https" or inner.netloc != _TENEMENT_HOST
+            or outer.netloc not in {_TENEMENT_HOST, "web.archive.org"} or outer.fragment
+            or not _TENEMENT_DOWNLOAD.fullmatch(inner.path)
+            or (outer.query and not re.fullmatch(r"ts=\d{14}", outer.query))):
+        return None
+    if archive is None:
+        return "DIRECT"
+    try:
+        recorded = datetime.strptime(archive[1], "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+        return recorded.astimezone(research_timezone).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _tenement_version_dictionary(payload, cache):
+    member = f"{_LAYER}_DataDictionary.pdf"
+    with ZipFile(BytesIO(payload)) as archive:
+        native = archive.read(member)
+    digest = sha256(native).hexdigest()
+    document = cache.pdf(native, digest, 3)
+    witness = re.compile(r"EXTRACT_DATE\s+Yes\s+D\s+Date layer was (?:created|extracted from source data)")
+    matching_pages = [page for page, text in enumerate(document.pages, 1) if witness.search(text)]
+    if ("Current Tenements" not in document.pages[0] or "Spatial Data Infrastructure" not in document.pages[0]
+            or len(matching_pages) != 1):
+        raise IntegrityError("Government edition date field is undocumented in the pinned archive")
+    return {"member": member, "sha256": digest, "field": "EXTRACT_DA", "page": matching_pages[0]}
+
+
+def _tenement_centroid(locations):
+    native_crs = locations[0]["crs"]
+    # GIS operates on the union in equal area, so overlap contributes only once.
+    collection = {"type": "FeatureCollection", "crs": {"type": "name", "properties": {"name": native_crs}},
+                  "features": [{"type": "Feature", "properties": {}, "geometry": row["geometry"]}
+                               for row in locations]}
+    centroid = "ST_Centroid(ST_Union(ST_Transform(geometry, 3577)))"
+    query = (f"SELECT ST_AsText({centroid}) AS albers, "
+             f"ST_AsText(ST_Transform({centroid}, 4326)) AS wgs84 FROM verified_tenements")
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "verified_tenements.geojson"
+        path.write_text(canonical_json(collection), encoding="utf-8")
+        output = subprocess.run(["ogrinfo", "-ro", "-json", "-features", "-dialect", "SQLite", "-sql", query,
+                                 str(path)], check=True, capture_output=True, timeout=30)
+    feature, = json.loads(output.stdout)["layers"][0]["features"]
+    points = {}
+    for crs, wkt in feature["properties"].items():
+        match = re.fullmatch(r"POINT\((-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)\)", wkt or "")
+        if not match:
+            raise IntegrityError("Tenement union has no valid centroid")
+        points[crs] = list(match.groups())
+    longitude, latitude = map(Decimal, points["wgs84"])
+    if not (110 <= longitude <= 156 and -45 <= latitude <= -10):
+        raise IntegrityError("Tenement centroid is outside the research geography")
+    return points
+
+
+def _tenement_group(binding, manifest, editions, content, cache, timezone, layer):
+    government = linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
+    archive_date = tenement_publication_url(government["final_url"], timezone)
+    if archive_date is None or not tenement_publication_url(government["url"]):
+        return None, "UNVERIFIED_GOVERNMENT_TENEMENT_PUBLISHER", []
+    native, dictionary = layer
+    rows = list(_locations(binding, manifest, editions, content, cache, timezone, native))
+    if any(not row.get("project_link") for row in rows):
+        return None, "PROJECT_TENEMENT_LIST_NOT_VERIFIED", rows
+    if not rows or len(rows) != len({row["licence"] for row in rows}):
+        return None, "PROJECT_TENEMENT_LIST_NOT_VERIFIED", rows
+    quote_titles = {f"{prefix} {serial}" for row in rows
+                    for prefix, serial in _LICENCE_IN_QUOTE.findall(row["project_link"]["quote"])}
+    if quote_titles != set(binding["licences"]):
+        return None, "PROJECT_TENEMENT_LIST_DOES_NOT_MATCH_ORIGINAL", rows
+    if any(not row.get("geometry") for row in rows):
+        return None, "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION", rows
+    dates = {row["effective_date"] for row in rows}
+    if len(dates) != 1:
+        return None, "GOVERNMENT_TENEMENT_EDITION_DATE_CONFLICT", rows
+    version_date, = dates
+    if archive_date != "DIRECT":
+        snapshot = date.fromisoformat(archive_date)
+        capture_date = datetime.fromisoformat(government["event_acquired_at"]).astimezone(timezone).date()
+        if not date.fromisoformat(version_date) <= snapshot <= capture_date:
+            return None, "GOVERNMENT_TENEMENT_EDITION_DATE_CONFLICT", rows
+    source = government["sha256"]
+    version_id = f"WA_CURRENT_MINING_TENEMENTS_{version_date}"
+    publisher_proof = TemporalEvidence(source, "PUBLISHER_EDITION_RECORD",
+                                       version_date if archive_date == "DIRECT" else archive_date,
+                                       f"sha256:{source}#{version_id}:{dictionary['member']}", source)
+    capture_proofs = validate_edition_proofs(content, government, timezone)
+    if not capture_proofs:
+        return None, "GOVERNMENT_TENEMENT_CAPTURE_UNVERIFIED", rows
+    decision = evaluate_geography_edition(government, manifest, (*capture_proofs, publisher_proof), version_date)
+    if decision.status != "ELIGIBLE":
+        return None, decision.reason, rows
+    ordered = sorted(rows, key=lambda row: row["licence"])
+    points = _tenement_centroid(ordered)
+    selected = {"dataset": TENEMENT_DATASET, "native_name": binding["project_marker"],
+                "native_id": ", ".join(row["licence"] for row in ordered), "native_crs": native[0],
+                "calculation_crs": "EPSG:3577", "coordinate_method": TENEMENT_POINT_METHOD,
+                "source_sha256": source, "source_capture_sha256": government["receipt_sha256"],
+                "source_url": government["final_url"], "geometry_role": TENEMENT_POINT_ROLE,
+                "version_reference_sha256": source, "dataset_version_date": version_date, "dataset_version_id": version_id,
+                "publisher_evidence_id": publisher_proof.evidence_id, "version_witness": dictionary,
+                "temporal_decision": json.loads(canonical_json(asdict(decision))), "display_only": True,
+                "crs": "EPSG:4326", "coordinates": points["wgs84"], "calculation_coordinates": points["albers"],
+                "locator": f"{_LAYER}.shp, FMT_TENID={', '.join(row['licence'] for row in ordered)}",
+                "tenements": [{key: row[key] for key in ("licence", "licence_status", "locator", "geometry_sha256",
+                                                         "precision", "project_link")}
+                              for row in ordered]}
+    return selected, TENEMENT_POINT_ROLE, rows
+
+
+def review_tenement_representatives(spec, manifest, editions, content, registry, site_projects, release_id):
+    """Evaluate the entire project cohort and fill only verified title-group gaps."""
+    projects = {project.project_id for project in registry.projects}
+    bindings = {row["project_id"]: row for row in spec["bindings"]}
+    if (spec["schema"] != SCHEMA or (spec["cutoff"], spec["timezone"]) != (manifest["cutoff"], manifest["timezone"])
+            or len(bindings) != len(spec["bindings"]) or not bindings.keys() <= projects
+            or not set(spec["unbound_projects"]) <= projects):
+        raise IntegrityError("Representative tenement bindings differ from the research scope")
+    timezone, cache = ZoneInfo(manifest["timezone"]), DocumentCache()
+    titles, layers = defaultdict(set), {}
+    for project, binding in bindings.items():
+        if project not in site_projects:
+            titles[binding["layer_sha256"]].update(binding["licences"])
+    for digest, requested in sorted(titles.items()):
+        try:
+            payload = content.read(digest)
+            layers[digest] = _read_layer(payload, requested, spec["layers"][digest]), _tenement_version_dictionary(payload, cache)
+        except (OSError, BadZipFile, DocumentError, IntegrityError, KeyError, ValueError, subprocess.SubprocessError):
+            layers[digest] = None
+    cases, selected = [], {}
+    for project in sorted(projects):
+        binding, point, rows = bindings.get(project), None, []
+        if project in site_projects:
+            state, reason = "NOT_NEEDED", "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE"
+        elif binding is None:
+            state, reason = "BLOCKED", spec["unbound_projects"].get(project, "NO_VERIFIED_PROJECT_TENEMENT_LIST")
+        elif not layers[binding["layer_sha256"]]:
+            state, reason = "BLOCKED", "OFFICIAL_TENEMENT_EDITION_OR_DICTIONARY_UNAVAILABLE"
+        else:
+            try:
+                point, reason, rows = _tenement_group(binding, manifest, editions, content, cache, timezone,
+                                                       layers[binding["layer_sha256"]])
+            except (OSError, DocumentError, IntegrityError, KeyError, TypeError, ValueError, subprocess.SubprocessError):
+                reason = "PROJECT_TENEMENT_OR_CENTROID_VERIFICATION_FAILED"
+            state = "PASS" if point else "BLOCKED"
+        cases.append({"project_id": project, "state": state, "reason": reason,
+                      "titles": [{"licence": row["licence"], "state": row["status"], "reason": row["reason"]} for row in rows]})
+        if point:
+            identity = {"project_id": project, "dataset": point["dataset"], "native_id": point["native_id"],
+                        "source_sha256": point["source_sha256"]}
+            point.update(project_id=project, release_id=release_id, evidence_type=TENEMENT_POINT_ROLE,
+                         policy=TENEMENT_POINT_POLICY, scope_id=sha256(canonical_json(identity).encode()).hexdigest(),
+                         anchor_id=sha256(canonical_json(point["tenements"]).encode()).hexdigest(),
+                         validation_id=sha256(canonical_json({"checks": cases[-1], "decision": point["temporal_decision"],
+                                                              "method": point["coordinate_method"]}).encode()).hexdigest())
+            point["selection_id"] = sha256(canonical_json(point).encode()).hexdigest()
+            selected[project] = point
+    return selected, {"policy": TENEMENT_POINT_POLICY, "cases": cases, "reviewed_projects": len(cases),
+                      "display_cells_added": 2 * len(selected), "formal_mcda_added": 0}
 
 
 def _date_upper_bound(value):

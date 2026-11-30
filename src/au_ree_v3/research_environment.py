@@ -23,11 +23,14 @@ def _tool_lock(name: str) -> dict | None:
     }
 
 
-def environment_lock(*, include_pdf_images: bool = True, include_gdal: bool = False) -> dict:
+def environment_lock(*, include_pdf_images: bool = True, include_gdal: bool = False,
+                     include_ogrinfo: bool = False) -> dict:
     """Identify the runtime and external tool files involved in scientific execution."""
     tools = ("pdftotext", "tesseract", "pdfimages") if include_pdf_images else ("pdftotext", "tesseract")
     if include_gdal:
         tools += ("gdaltransform",)
+    if include_ogrinfo:
+        tools += ("ogrinfo",)
     return {
         "python": platform.python_version(),
         "python_implementation": platform.python_implementation(),

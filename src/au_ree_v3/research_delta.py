@@ -172,8 +172,10 @@ def _census_formula_evidence(science, artifacts, receipt):
 
 
 def _check_display_metadata(cell, definition, receipt, census_receipt):
+    from .official_geography import GOVERNMENT_COORDINATE_ORIGINS
+
     origin = cell["value_origin"]
-    if origin == "GOVERNMENT_SITE_POINT":
+    if origin in GOVERNMENT_COORDINATE_ORIGINS:
         evidence = _object(cell["metadata_evidence"].encode("utf-8"), "government site metadata")
         geography = census_receipt.get("government_geography", {})
         expected = geography.get("selected", {}).get(cell["project_id"])
@@ -279,20 +281,32 @@ def _check_census_direct_selection(cell, key, observation, receipt, census_recei
 
 
 def _check_census_totals(cells, census_receipt, receipt, formal, derived, remaining_derivations):
+    from .official_geography import GOVERNMENT_COORDINATE_ORIGINS, TENEMENT_POINT_ROLE
+
     validated_attributes = [cell for cell in cells if cell.get("evidence_state") == "VALIDATED_DESCRIPTIVE"
-                            and cell.get("value_origin") != "GOVERNMENT_SITE_POINT"]
+                            and cell.get("value_origin") not in GOVERNMENT_COORDINATE_ORIGINS]
     if attributes := census_receipt.get("attribute_assessments"):
         if (attributes["display_cells"] != len(validated_attributes)
                 or attributes["selected_attributes"] != len({cell["selection_id"] for cell in validated_attributes})
                 or attributes["mcda_inputs_added"] != 0):
             raise ValueError("Census attribute count differs from its validated text ledger")
     if geography := census_receipt.get("government_geography"):
-        pairs = {(cell["project_id"], cell["column_id"]) for cell in cells if cell["value_origin"] == "GOVERNMENT_SITE_POINT"}
+        pairs = {(cell["project_id"], cell["column_id"]) for cell in cells if cell["value_origin"] in GOVERNMENT_COORDINATE_ORIGINS}
         if (
             pairs != {(project, column) for project in geography["selected"] for column in ("longitude", "latitude")}
             or geography["formal_census_cells"] != len(pairs) or geography["formal_mcda_added"] != 0
         ):
             raise ValueError("Government geography differs from its validated coordinate pairs")
+        if representatives := geography.get("representative_tenements"):
+            realized = {cell["project_id"] for cell in cells if cell["value_origin"] == TENEMENT_POINT_ROLE}
+            reviewed = [case["project_id"] for case in representatives["cases"]]
+            selected = {case["project_id"] for case in representatives["cases"] if case["state"] == "PASS"}
+            if (realized != selected or len(reviewed) != len(set(reviewed))
+                    or set(reviewed) != {cell["project_id"] for cell in cells}
+                    or representatives["reviewed_projects"] != len(reviewed)
+                    or representatives["display_cells_added"] != 2 * len(realized)
+                    or representatives["formal_mcda_added"] != 0):
+                raise ValueError("Representative tenement points differ from the exact project cohort")
     if census_receipt["formal_scientific_cells"] != formal or receipt["scientific_output_count"] != formal:
         raise ValueError("Formal Census value count differs from its exact evidence rows")
     if remaining_derivations or census_receipt.get("formal_derived_cells", 0) != derived:
@@ -321,7 +335,7 @@ def _census(artifacts, receipt, observations):
         if key[1] == PROJECT_ID_COLUMN:
             if origin != "IDENTITY" or cell["value"] != key[0] or cell["registry_sha256"] != receipt["project_registry_hash"]:
                 raise ValueError(f"Registry identity differs from its pinned Census key: {key}")
-        elif state == "PRESENT" and policy and (origin in METADATA_ORIGINS or origin == "GOVERNMENT_SITE_POINT"):
+        elif state == "PRESENT" and policy and origin in METADATA_ORIGINS:
             _check_display_metadata(cell, definition, receipt, census_receipt)
         elif state == "PRESENT" and policy and origin == "EVIDENCE_REFERENCE" and key[1] == RESOURCE_PRESENCE_COLUMN:
             validate_resource_presence(cell, definition, census_receipt, observations, ledger)

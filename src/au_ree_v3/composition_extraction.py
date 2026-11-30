@@ -1,19 +1,22 @@
 """Bind oxide component cells to the total row of a reviewed JORC statement."""
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 import re
 
-from .documents import DocumentError
+from .documents import DocumentError, PDFDocument
 from .normalization import reported_interval
 from .observations import NUMBER, OXIDE_VARIABLES, exact_value, half_width
-from .resource_measurements import ResourceCell, ResourceStatement
+from .resource_measurements import PRINTED_PRECISION_EVIDENCE, ResourceCell, ResourceStatement, reconcile_printed_resource_cells
+from .resource_statement_binding import located_printed_reading, printed_resource_identity
 
 _COLUMNS = (
     "La2O3", "CeO2", "Pr6O11", "Nd2O3", "Sm2O3", "Eu2O3", "Gd2O3", "Tb4O7",
     "Dy2O3", "Ho2O3", "Er2O3", "Tm2O3", "Yb2O3", "Lu2O3", "Y2O3",
 )
 _NEW_SPECIES = set(_COLUMNS) - OXIDE_VARIABLES.keys() - {"Y2O3"}
+_COMPANION_COLUMNS = {"Dy2O3": 2, "Y2O3": 3, "Tb4O7": 4}
 
 
 def _published_closure(values: dict[str, str], grade: ResourceCell) -> dict:
@@ -68,6 +71,31 @@ def _reviewed_oxides(review, source_sha256, values, statement, table_context):
         },
         conflict="COMPOSITION_SOURCE_PRECISION_CONFLICT" if oxide == "Y2O3" else None,
     ) for oxide in (*species, "Y2O3"))
+
+
+def _reconcile_companion_oxides(cells, document, statement):
+    grade = next(cell for cell in statement.measurements if cell.variable == "grade")
+    category_tokens = re.findall(NUMBER, grade.quote)
+    result = []
+    for cell in cells:
+        if cell.chemical_basis not in _COMPANION_COLUMNS:
+            result.append(cell)
+            continue
+        # classified_sections has already bound the exact table, row, units and scope.
+        companion = replace(cell, token=category_tokens[_COMPANION_COLUMNS[cell.chemical_basis]], raw_unit="kg/t",
+                            page=grade.page, table=grade.table, row=grade.row, quote=grade.quote)
+        pair = (cell, companion)
+        positions = [located_printed_reading(document, reading, "TABLE") for reading in pair]
+        identity = printed_resource_identity(statement, document, cell.variable, cell.chemical_basis, "WHOLE_ORE")
+        resolved = reconcile_printed_resource_cells(pair, positions, identity)
+        if len(resolved) == 2:
+            # Keep the directly reported disclosure anchor. The Census composition gate
+            # blocks the numerical derivation and retains both incompatible table readings.
+            proof = resolved[0].evidence_context[PRINTED_PRECISION_EVIDENCE]
+            result.append(replace(cell, evidence_context={**(cell.evidence_context or {}), PRINTED_PRECISION_EVIDENCE: proof}))
+        else:
+            result.extend(resolved)
+    return tuple(result)
 
 
 def classified_total_oxides(
@@ -136,10 +164,14 @@ def classified_total_oxides(
                      "Total", species, rows[0].strip(), chemical_basis=species)
         for species, variable in OXIDE_VARIABLES.items()
     )
-    return legacy + _reviewed_oxides(
+    extracted = legacy + _reviewed_oxides(
         table.get("reviewed_nonmagnetic_species"), source_sha256, by_species, statement,
         {
             "physical_page": page_number, "table": f"Table {number}", "caption": title[0], "row_quote": rows[0].strip(),
             "header": " ".join(header[0].split()), "units": " ".join(units[0].split()),
         },
     )
+    if source_sha256 and binding.get("precision_source_edition_sha256") == source_sha256:
+        document = PDFDocument(source_sha256, pages, "native-pdf-layout")
+        return _reconcile_companion_oxides(extracted, document, statement)
+    return extracted

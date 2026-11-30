@@ -140,6 +140,16 @@ jobs:
           get_fixture 'https://announcements.asx.com.au/asxpdf/20231003/pdf/05vm5l8tqfcgzg.pdf' "$cowalinya_sha"
           mkdir -p "$directory/objects"
           ln "$directory/$cowalinya_sha" "$directory/objects/$cowalinya_sha"
+          mount_ridley_sha=245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170
+          get_fixture 'https://announcements.asx.com.au/asxpdf/20260324/pdf/06xr6340xhqhn0.pdf' "$mount_ridley_sha"
+          for sha in "$mount_ridley_sha" \
+            fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503 \
+            e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0 \
+            eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5 \
+            89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864; do
+            ln "$directory/$sha" "$directory/objects/$sha"
+          done
+          AU_REE_RESOURCE_METHOD_ASSETS="$directory" python -m unittest discover -s tests -p 'test_resource_printed_precision.py' -v
           AU_REE_COHORT_CIRCLE_VALLEY_PDF="$directory/$circle_sha" \
             AU_REE_COWALINYA_ASSETS="$directory" \
             python -m unittest discover -s tests -p 'test_resource_comparability_challenge.py' -v

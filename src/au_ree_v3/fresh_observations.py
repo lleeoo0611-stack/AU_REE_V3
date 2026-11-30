@@ -45,6 +45,7 @@ def _persist_release(
     census_component_derivation_registry_sha256: str | None = None,
     resource_policy_sha256: str | None = None,
     census_composition_formula_registry_sha256: str | None = None,
+    printed_precision_policy_sha256: str | None = None,
 ) -> tuple[ResearchRelease, dict]:
     selected = proposal.selected
     decisions = tuple(sorted({item.validation.temporal_decision_id for item in selected.values()}))
@@ -54,6 +55,7 @@ def _persist_release(
     for key, pin in ((RELEASE_REGISTRY_PIN, census_derivation_registry_sha256),
                      (OXIDE_RELEASE_PIN, census_oxide_derivation_registry_sha256),
                      (components.RELEASE_PIN, census_component_derivation_registry_sha256),
+                     ("printed_resource_precision_policy", printed_precision_policy_sha256),
                      (R1_POLICY_RELEASE_PIN, resource_policy_sha256)):
         if pin is not None:
             fingerprints[key] = pin
@@ -171,7 +173,10 @@ def extract_sources(
             census_component_derivation_registry_sha256=component_pin,
             resource_policy_sha256=resource_policy_sha256,
             census_composition_formula_registry_sha256=census_composition_formula_registry_sha256,
+            printed_precision_policy_sha256=plan.spec.get("printed_precision_policy_sha256"),
         )
+        if precision_pin := plan.spec.get("printed_precision_policy_sha256"):
+            result["printed_precision_policy_sha256"] = precision_pin
         if pin is not None:
             result["census_derivation_registry_sha256"] = pin
         if oxide_pin is not None:

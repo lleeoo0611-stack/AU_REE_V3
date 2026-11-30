@@ -116,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         cohort_audit.add_argument(f"--{argument}", type=Path)
     cohort_audit.add_argument("--route-evidence", type=Path, action="append", default=[],
                               help="Attach a pinned text or geography gate replay (repeatable)")
+    cohort_audit.add_argument("--audit-originals", type=Path, nargs=2, metavar=("MANIFEST", "STORE"),
+                              help="Rebind archived quote markers to exact original PDF pages")
     build = research_commands.add_parser("build", help="Build the fresh Census and decision inputs")
     build.add_argument("--profile", type=Path, required=True)
     build.add_argument("--bindings", type=Path, required=True)
@@ -343,6 +345,7 @@ def _run_research(args) -> dict:
             route_reviews=args.route_evidence, numeric_review=args.numeric_review, baseline_audit=args.baseline_audit,
             fixed_cohort=args.fixed_cohort,
             fixed_historical_assets=args.fixed_historical_assets,
+            audit_originals=args.audit_originals,
         )
         return _write_reference_receipt(args, result)
     if args.operation == "review-development":

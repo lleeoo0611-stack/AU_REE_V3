@@ -20,6 +20,7 @@ from .fresh_decision import POLICY_SHA256, load_policy
 from .normalization import reported_interval
 from .observations import OXIDE_VARIABLES
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
+from .resource_measurements import PRINTED_PRECISION_EVIDENCE
 from .resource_policy import (
     RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256, resource_method_context,
     supports_inferred_resource,
@@ -78,6 +79,7 @@ def _lineage(item: ResearchInput) -> dict:
         "effective_date": item.raw.effective_date, "statement_id": item.raw.statement_id,
         "validation_rules_sha256": item.validation.rules_sha,
         **(resource_method_context(payload, item.raw.category) if method_fields & payload.keys() else {}),
+        **({PRINTED_PRECISION_EVIDENCE: payload[PRINTED_PRECISION_EVIDENCE]} if PRINTED_PRECISION_EVIDENCE in payload else {}),
     }
 
 

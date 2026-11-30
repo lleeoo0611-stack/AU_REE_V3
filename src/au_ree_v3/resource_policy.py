@@ -66,6 +66,7 @@ def resource_method_context(payload, category):
     return {
         **{key: payload[key] for key in (
             "effective_date_upper_bound", "estimate_date_evidence", "reported_cutoff_evidence", "chemical_reconciliation",
+            "printed_precision_reconciliation",
         ) if key in payload},
         "research_flags": resource_research_flags(category, payload.get("cutoff_analyte"), flags),
     }

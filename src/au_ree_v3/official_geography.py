@@ -16,13 +16,19 @@ from zoneinfo import ZoneInfo
 from .contracts import EntityKind, canonical_json
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .documents import DocumentCache, DocumentError
-from .geography import SITE_ROLES, evaluate_geography_edition, linked_geography_edition, infrastructure_site_compatibility, official_point_role
+from .geography import (
+    SITE_ROLES, TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_POLICY, TENEMENT_POINT_ROLE,
+    evaluate_geography_edition, infrastructure_site_compatibility, linked_geography_edition, official_point_role,
+    review_tenement_representatives, tenement_publication_url,
+)
 from .sources import CAPTURE_SCHEMA, ContentStore, IntegrityError, fetch_public, validate_capture_proof, validate_edition_proofs
 
 
 OFFICIAL_POINTS_SCHEMA = "government-native-point-candidates-v1"
 GOVERNMENT_EDITION_POLICY = "government-point-dataset-edition-v1"
+GOVERNMENT_EDITION_POLICY_V2 = "government-point-dataset-edition-v2"
 GOVERNMENT_POINT_ORIGIN = "GOVERNMENT_SITE_POINT"
+GOVERNMENT_COORDINATE_ORIGINS = frozenset({GOVERNMENT_POINT_ORIGIN, TENEMENT_POINT_ROLE})
 _GA_PRODUCT_URL = "https://pid.geoscience.gov.au/dataset/ga/150802"
 _GA_FEATURE_SOURCE = "Australian Critical Minerals Map 2025, https://doi.org/10.26186/150802"
 _GA_CITATION_URL = "https://api.datacite.org/dois/10.26186/150802"
@@ -530,11 +536,15 @@ def official_geography_evidence(bindings_path, fixed_manifest, fixed_assets, exp
 def government_geography_source_shas(bindings_path):
     """Enumerate point and publisher metadata objects required for cold replay."""
     spec = json.loads(Path(bindings_path).read_bytes())
-    if spec["schema"] != GOVERNMENT_EDITION_POLICY:
+    if spec["schema"] not in {GOVERNMENT_EDITION_POLICY, GOVERNMENT_EDITION_POLICY_V2}:
         raise IntegrityError("Unsupported government edition policy")
     return {record[key] for collection in (spec["point_responses"], spec["publisher_metadata"],
                                            spec["publisher_release_reference"])
             for record in collection.values() for key in ("source_sha256", "receipt_sha256")}
+
+
+def government_geography_uses_tenements(bindings_path):
+    return bool(bindings_path and json.loads(Path(bindings_path).read_bytes())["schema"] == GOVERNMENT_EDITION_POLICY_V2)
 
 
 def _government_record(dataset, pin, store, timezone, *, metadata=False):
@@ -735,7 +745,7 @@ def review_government_dataset_points(bindings_path, manifest, manifest_sha, asse
     """Reopen an exact fixed cohort, select the unique verified site, and preserve failures."""
     raw = Path(bindings_path).read_bytes()
     spec = json.loads(raw)
-    if (spec["schema"] != GOVERNMENT_EDITION_POLICY or spec["cutoff"] != manifest["cutoff"]
+    if (spec["schema"] not in {GOVERNMENT_EDITION_POLICY, GOVERNMENT_EDITION_POLICY_V2} or spec["cutoff"] != manifest["cutoff"]
             or spec["timezone"] != manifest["timezone"]):
         raise IntegrityError("Point bindings do not belong to the pinned research source inputs")
     projects = set(spec["fixed_project_ids"])
@@ -757,18 +767,29 @@ def review_government_dataset_points(bindings_path, manifest, manifest_sha, asse
                    "checks": {"ORIGINAL": {"status": "BLOCKED", "reason": "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE",
                                             "diagnostic": type(error).__name__}}}
         candidates[case["project_id"]].append(row)
-    picked, cells = {}, []
+    picked, cells, verified_sites = {}, [], set()
     for project in sorted(projects):
         point, reason = _unique_government_point(candidates[project])
         if point is not None:
             picked[project] = _selected_government_point(project, point, release_id)
+        if point is not None or reason == "MULTIPLE_SITES":
+            verified_sites.add(project)
         for column in ("latitude", "longitude"):
             cells.append({"project_id": project, "column_id": column, "status": "PASS" if point else "BLOCKED",
                           "reason": "VERIFIED_GOVERNMENT_SITE_POINT" if point else reason})
-    return {"schema": GOVERNMENT_EDITION_POLICY, "fixed_cohort_sha256": spec["fixed_cohort_sha256"],
+    representatives = None
+    if spec["schema"] == GOVERNMENT_EDITION_POLICY_V2:
+        replacement, representatives = review_tenement_representatives(
+            spec["representative_tenements"], manifest, editions, store, registry, verified_sites, release_id,
+        )
+        picked.update(replacement)
+    report = {"schema": spec["schema"], "fixed_cohort_sha256": spec["fixed_cohort_sha256"],
             "binding_sha256": sha256(raw).hexdigest(), "cutoff": spec["cutoff"], "timezone": spec["timezone"],
             "release_id": release_id, "issuer_source_manifest_sha256": manifest_sha, "candidates": dict(candidates),
             "selected": picked, "cells": cells, "formal_census_cells": 2 * len(picked), "formal_mcda_added": 0}
+    if representatives is not None:
+        report["representative_tenements"] = representatives
+    return report
 
 
 _COORDINATE_AXES = {"longitude": 0, "latitude": 1}
@@ -779,20 +800,23 @@ def government_point_cells(receipt):
     cells = {}
     for project, evidence in receipt["selected"].items():
         decision = evidence["temporal_decision"]
+        origin = evidence["evidence_type"]
+        representative = origin == TENEMENT_POINT_ROLE
         common = {key: evidence[key] for key in ("source_sha256", "source_url", "scope_id", "locator", "selection_id",
                                                  "validation_id", "anchor_id", "geometry_role", "release_id")}
-        common.update(value_state="PRESENT", value_origin=GOVERNMENT_POINT_ORIGIN,
-                      evidence_state="VALIDATED_DESCRIPTIVE", reason="VERIFIED_GOVERNMENT_SITE_POINT",
+        common.update(value_state="PRESENT", value_origin=origin, evidence_state="VALIDATED_DESCRIPTIVE",
+                      reason=TENEMENT_POINT_ROLE if representative else "VERIFIED_GOVERNMENT_SITE_POINT",
                       temporal_status=decision["status"], temporal_decision_id=decision["decision_id"],
                       temporal_policy_version=decision["policy_version"],
                       temporal_evidence_ids=canonical_json(decision["matching_evidence_ids"]),
                       source_key=evidence["dataset"], scope=evidence["native_name"], comparable="NO",
-                      unit="decimal_degrees", raw_unit="decimal_degrees", metadata_evidence=canonical_json(evidence))
+                      unit="decimal_degrees", raw_unit="metre" if representative else "decimal_degrees",
+                      metadata_evidence=canonical_json(evidence))
         for column, axis in _COORDINATE_AXES.items():
-            raw = evidence["native_coordinates"][axis]
+            raw = (evidence["calculation_coordinates"] if representative else evidence["native_coordinates"])[axis]
             cells[project, column] = {**common, "value": evidence["coordinates"][axis], "raw_value": raw,
-                                      "precision": canonical_json({"mode": "EXACT_SOURCE_TOKEN", "token": raw,
-                                                                   "unit": "decimal_degrees"})}
+                                      "precision": canonical_json({"mode": "COMPUTED_POSITION" if representative else "EXACT_SOURCE_TOKEN",
+                                                                   "token": raw, "unit": common["raw_unit"]})}
     return cells
 
 
@@ -802,16 +826,36 @@ def validate_government_point_cell(cell):
     axis = _COORDINATE_AXES.get(cell["column_id"])
     keys = ("project_id", "release_id", "source_sha256", "source_url", "scope_id", "locator", "selection_id",
             "validation_id", "anchor_id", "geometry_role")
-    if (axis is None or evidence["evidence_type"] != GOVERNMENT_POINT_ORIGIN
-            or evidence["policy"] != GOVERNMENT_EDITION_POLICY or evidence["crs"] != "EPSG:4326"
+    origin = evidence["evidence_type"]
+    representative = origin == TENEMENT_POINT_ROLE
+    if (axis is None or cell.get("value_origin") != origin or origin not in GOVERNMENT_COORDINATE_ORIGINS
+            or evidence["policy"] != (TENEMENT_POINT_POLICY if representative else GOVERNMENT_EDITION_POLICY)
+            or evidence["crs"] != "EPSG:4326"
             or evidence["display_only"] is not True or cell["comparable"] != "NO"
-            or evidence["geometry_role"] not in SITE_ROLES or not evidence["project_link"]
+            or not (_valid_tenement_point(evidence) if representative
+                    else evidence["geometry_role"] in SITE_ROLES and evidence["project_link"])
             or cell["source_key"] != evidence["dataset"] or cell["scope"] != evidence["native_name"]
             or not all(cell[key] == evidence[key] for key in keys)
-            or (cell["value"], cell["raw_value"]) != (evidence["coordinates"][axis], evidence["native_coordinates"][axis])
+            or (cell["value"], cell["raw_value"]) != (evidence["coordinates"][axis],
+                (evidence["calculation_coordinates"] if representative else evidence["native_coordinates"])[axis])
             or cell["temporal_status"] != temporal["status"] or temporal["status"] != "ELIGIBLE"
             or cell["temporal_decision_id"] != temporal["decision_id"]
             or temporal["source_sha256"] != cell["source_sha256"]
             or temporal["effective_date"] != evidence["dataset_version_date"]
             or evidence["publisher_evidence_id"] not in temporal["matching_evidence_ids"]):
         raise ValueError("Census coordinate differs from its governed government point")
+
+
+def _valid_tenement_point(evidence):
+    rows = evidence["tenements"]
+    return (
+        evidence["geometry_role"] == TENEMENT_POINT_ROLE and evidence["dataset"] == TENEMENT_DATASET
+        and evidence["coordinate_method"] == TENEMENT_POINT_METHOD and evidence["calculation_crs"] == "EPSG:3577"
+        and evidence["version_reference_sha256"] == evidence["source_sha256"]
+        and tenement_publication_url(evidence["source_url"]) and rows
+        and evidence["native_id"] == ", ".join(sorted({row["licence"] for row in rows}))
+        and len(rows) == len({row["licence"] for row in rows})
+        and all(row["project_link"]["temporal_decision"]["status"] == "ELIGIBLE" for row in rows)
+        and evidence["selection_id"] == sha256(canonical_json({key: value for key, value in evidence.items()
+                                                              if key != "selection_id"}).encode()).hexdigest()
+    )

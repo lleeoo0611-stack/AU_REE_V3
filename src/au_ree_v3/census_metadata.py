@@ -33,7 +33,7 @@ _METADATA_METHODS = {
 }
 _ATTRIBUTE_METHODS = {"reviewed_geological_classification", "approved_completed_stage"}
 METADATA_ORIGINS = {"IDENTITY", "REGISTRY_SNAPSHOT", "REGISTRY_MAPPING", "SOURCE_EVIDENCE", "METADATA_SUMMARY",
-                    "GOVERNMENT_SITE_POINT"}
+                    "GOVERNMENT_SITE_POINT", "REPRESENTATIVE_POINT_TENEMENT"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +58,8 @@ class CensusMetadata:
     source_reasons: dict[str, str]
     attribute_receipt: dict | None = None
     geography_receipt: dict | None = None
+    applicability: dict[str, dict] | None = None
+    applicability_receipt: dict | None = None
 
     @property
     def issuer_current_enabled(self) -> bool:
@@ -237,7 +239,7 @@ def prepare_census_metadata(
             "metadata_evidence": canonical_json(evidence),
         }
         cells.update({(project.project_id, headings[key]): value for key, value in projected.items()})
-    attribute_receipt = None
+    attributes, attribute_receipt = {}, None
     if settings.attribute_bindings_path:
         from .project_attributes import review_attributes
 
@@ -265,7 +267,16 @@ def prepare_census_metadata(
             if key in cells:
                 raise ContractViolation("An official point would overwrite an existing Census cell")
             cells[key] = value
-    return CensusMetadata(policy, settings.sha256, registry.sha256, cells, reasons, attribute_receipt, geography_receipt)
+    applicability, applicability_receipt = None, None
+    if settings.census_applicability_path:
+        from .census_applicability import review_applicability
+
+        applicability, applicability_receipt = review_applicability(
+            settings, registry, source_manifest, source_manifest_sha256, source_receipt, attribute_assets,
+            attributes, resource_selections,
+        )
+    return CensusMetadata(policy, settings.sha256, registry.sha256, cells, reasons, attribute_receipt, geography_receipt,
+                          applicability, applicability_receipt)
 
 
 def _coverage(present: int, denominator: int) -> dict:

@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import DocumentCache, DocumentError
+from au_ree_v3.geography import TENEMENT_POINT_ROLE, infrastructure_site_compatibility
 from au_ree_v3.native_geography import _nt_modat, _sarig_mindep, review_native_locations
 from au_ree_v3.official_geography import (
     _unique_government_point, _wgs84_point, government_edition_decision, government_point_cells,
@@ -71,6 +72,51 @@ class GovernmentDatasetEditionTest(unittest.TestCase):
         second = {"eligible": True, "native_id": 2}
         self.assertEqual(_unique_government_point([first, second]), (None, "MULTIPLE_SITES"))
         self.assertEqual(_unique_government_point([first]), (first, None))
+
+    @unittest.skipUnless(os.getenv("AU_REE_GOVERNMENT_DATASET_ASSETS") and os.getenv("AU_REE_GOVERNMENT_DATASET_MANIFEST"),
+                         "requires the frozen government sources, issuer anchors and tenement edition ZIPs")
+    def test_representative_points_use_exact_edition_group_and_stay_out_of_mcda(self):
+        from au_ree_v3.web_publication import _allowed_public_evidence, _check_geography_evidence, _evidence
+
+        raw = Path(os.environ["AU_REE_GOVERNMENT_DATASET_MANIFEST"]).read_bytes()
+        registry = load_registry("config/research_profiles/project_registry_2026-11-28.json")
+        report = review_government_dataset_points(
+            Path("config/research_profiles/government_point_dataset_bindings_v2.json"), json.loads(raw), sha256(raw).hexdigest(),
+            os.environ["AU_REE_GOVERNMENT_DATASET_ASSETS"], registry, "reference-release",
+        )
+        representatives = report["representative_tenements"]
+        cases = {row["project_id"]: row for row in representatives["cases"]}
+        self.assertEqual((len(cases), representatives["display_cells_added"], representatives["formal_mcda_added"]), (93, 6, 0))
+        self.assertEqual(sum(row["state"] == "NOT_NEEDED" for row in cases.values()), 9)
+        peak = cases["AU-b31d00e2272ffa6ccbd3"]
+        self.assertEqual(peak["reason"], "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION")
+        self.assertEqual(sum(row["state"] == "CANDIDATE" for row in peak["titles"]), 5)
+        expected = {
+            "AU-794821a2df9b7a244f96": (["116.472454", "-29.346466"], "2025-07-25", 3),
+            "AU-cefbde90dc34312547d3": (["121.418084", "-31.281521"], "2026-09-10", 1),
+            "AU-d0827cf51def7e0014fc": (["117.158333", "-34.549999"], "2026-09-10", 2),
+        }
+        chosen = {project: evidence for project, evidence in report["selected"].items()
+                  if evidence["geometry_role"] == TENEMENT_POINT_ROLE}
+        self.assertEqual(set(chosen), set(expected))
+        for project, row in chosen.items():
+            self.assertEqual((row["coordinates"], row["dataset_version_date"], len(row["tenements"])), expected[project])
+            self.assertIn(row["publisher_evidence_id"], row["temporal_decision"]["matching_evidence_ids"])
+            self.assertEqual(infrastructure_site_compatibility({"location_role": row["geometry_role"]})["status"],
+                             "NOT_COMPARABLE")
+        for (project, column), row in government_point_cells(report).items():
+            if project not in chosen:
+                continue
+            validate_government_point_cell({**row, "project_id": project, "column_id": column})
+            evidence = _evidence(row)
+            _allowed_public_evidence({**evidence, "project_id": project, "column_id": column})
+            title = {"longitude": "經度", "latitude": "緯度"}[column]
+            _check_geography_evidence(evidence, title, {"cutoff": "2026-11-28"}, TENEMENT_POINT_ROLE)
+            with self.assertRaises(ValueError):
+                _check_geography_evidence(evidence, title, {"cutoff": "2025-07-24"}, TENEMENT_POINT_ROLE)
+            with self.assertRaises(ValueError):
+                validate_government_point_cell({**row, "project_id": project, "column_id": column,
+                                                "geometry_role": "OFFICIAL_MINE_POINT"})
 
     @unittest.skipUnless(shutil.which("gdaltransform"), "GDAL is required for native coordinates")
     def test_coordinate_precision_keeps_original_decimal_tokens_and_rejects_wrong_axes(self):
