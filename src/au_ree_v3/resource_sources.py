@@ -83,7 +83,7 @@ def _validate_native_binding(binding: dict) -> None:
     ):
         raise ValueError("Unknown or unbound estimate publication policy")
     if any(key in binding for key in ("first_publication", "cerium_reconciliation", "cited_cutoff_tables",
-                                      "reaffirmed_estimate", "reported_base_cutoff")):
+                                      "reaffirmed_estimate", "reported_base_cutoff", "supplementary_printed_precision")):
         capture = binding.get("source_capture_sha256")
         if not isinstance(capture, str) or len(capture) != 64 or any(c not in "0123456789abcdef" for c in capture):
             raise ValueError("New resource methods require a pinned reviewed capture SHA-256")
@@ -166,6 +166,8 @@ def _last_pages(matches: list[tuple[dict, dict, Entity]]) -> dict[str, int]:
               if isinstance(witness, dict) and "page" in witness),
             *(row["page"] for row in binding.get("precision_original_quotes", {}).get("readings", ())),
             *(item["page"] for item in binding.get("context", ())),
+            *(witness["page"] for witness in binding.get("supplementary_printed_precision", {}).values()
+              if "page" in witness),
             *(value["page"] for value in binding.get("cited_cutoff_tables", {}).values()
               if isinstance(value, dict) and "page" in value),
             *(link[name]["page"] for link in binding.get("context_links", ())

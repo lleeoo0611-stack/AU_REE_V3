@@ -8,7 +8,7 @@ from .resource_table_binding import (
     CellBinding, Span, bind_page_row, candidate_caption_type, candidate_numeric_spans, classify_source_row,
     column_spans_overlap, find_first_table_row, find_table_header, is_numbered_table_caption,
     is_reviewed_resource_heading, layout_line_spans, normalize_table_label, original_line_span,
-    resource_caption_type, resource_heading_type, table_caption_spans,
+    resource_caption_type, resource_heading_type, table_caption_spans, trailing_grade_footnotes,
 )
 
 
@@ -41,6 +41,9 @@ _HEADER_MASS = re.compile(r"\b(?:tonnage|tonnes?|Mt|kt|Bt|t)\b", re.I)
 _HEADER_ANALYTE = re.compile(r"\b(?:TREO|rare earth oxides?|REO)\b", re.I)
 _HEADER_CLASS = re.compile(r"\b(?:classification|category|jorc|(?:resource )?class|deposit|prospect)\b", re.I)
 _CLASS_LABEL = re.compile(r"(?:measured|indicated|inferred|ind\s*[+]\s*inf)", re.I)
+_AREA_HEADING = re.compile(r"area|block|deposit|domain|prospect", re.I)
+_AREA_NAME = re.compile(r"[A-Za-z][A-Za-z ’'\-]{1,39}")
+_AREA_COMPOUND_ID = re.compile(r"[0-9]{1,3}(?:\s*(?:&|and|/)\s*[0-9]{1,3}){1,3}", re.I)
 _PROSE = re.compile(r"[.!?;]\s|\b(?:will|could|expects|has been|we have|released|announced|published)\b", re.I)
 _MAX_TABLE_LINES = 34
 _MAX_CAPTION_GAP = 5
@@ -82,8 +85,8 @@ def _row_kind(raw: str, page: int, line: int) -> str | None:
         return "NAMED_SCOPE"
     if _CLASS_LABEL.fullmatch(label):
         return "CLASSIFICATION"
-    if tokens[0] == spans[0] and len(spans) >= 4:
-        return "CUTOFF"
+    if tokens[0] == spans[0]:
+        return "CUTOFF" if len(spans) >= 4 else "UNLABELLED_BODY"
     return None
 
 
@@ -91,11 +94,11 @@ def _total_row(raw: str, page: int, line: int) -> bool:
     return _row_kind(raw, page, line) in {"TOTAL", "NAMED_SCOPE"}
 
 
-def _registered_header(lines: tuple[str, ...], page: int, start: int, end: int) -> bool:
+def _registered_header(lines: tuple[str, ...], page: int, start: int, end: int, *, numbered_notes=None) -> bool:
     if start >= end:
         return False
     header = " ".join(lines[line - 1] for line in range(start, end))
-    return bool(_HEADER_MASS.search(header) and _HEADER_ANALYTE.search(header)
+    return bool(_HEADER_MASS.search(header) and (_HEADER_ANALYTE.search(header) or numbered_notes)
                 and any(len(layout_line_spans(lines[i - 1], page, i)) >= 2 for i in range(start, end)))
 
 
@@ -142,6 +145,27 @@ def _cutoff_anchors(local, page, first, data, row):
     return (*headings, cutoff) if has_threshold and has_basis else ()
 
 
+def _wrapped_area_anchors(local, page, first, data, row):
+    """Recover a divided area label from the two lines adjoining its numbers."""
+    if not first < row < len(local):
+        return ()
+    above = layout_line_spans(local[row - 2], page, row - 1)
+    below = layout_line_spans(local[row], page, row + 1)
+    if (len(above) != 1 or len(below) != 1 or not _AREA_NAME.fullmatch(above[0].text)
+            or _ROW_LABEL.fullmatch(above[0].text) or _CLASS_LABEL.fullmatch(above[0].text)
+            or _RESERVE_OR_TARGET.search(above[0].text)
+            or not _AREA_COMPOUND_ID.fullmatch(below[0].text)
+            or not column_spans_overlap(above[0], below[0])):
+        return ()
+    anchors = tuple(span for line in range(first, min(data, row - 1))
+                    for span in layout_line_spans(local[line - 1], page, line)
+                    if _AREA_HEADING.fullmatch(span.text) and column_spans_overlap(span, above[0]))
+    values = candidate_numeric_spans(local[row - 1], page, row)
+    if len(anchors) != 1 or not values or max(s.end_column for s in (*above, *below, *anchors)) >= values[0].start_column:
+        return ()
+    return (*anchors, *above, *below)
+
+
 def _preceding_threshold(local, page, start, header):
     for line in range(header - 1, max(start - 1, header - 7), -1):
         label = local[line - 1]
@@ -164,8 +188,12 @@ def _row_candidates(local, page, first_data, end):
 def _layout_row(local, document, page, start, first, data, caption, line, row_kind, numbered, kind, continuation):
     if continuation:
         return _numbered_row(document, page, line, start, "NUMBERED_TABLE_CONTINUED") if row_kind == "TOTAL" else None
-    if row_kind == "CUTOFF":
-        if not (context := _cutoff_anchors(local, page, first, data, line)):
+    if row_kind in {"CUTOFF", "UNLABELLED_BODY"}:
+        context = _cutoff_anchors(local, page, first, data, line) if row_kind == "CUTOFF" else ()
+        if not context:
+            if numbered and kind == "MINERAL_RESOURCE" and (context := _wrapped_area_anchors(local, page, first, data, line)):
+                if result := _numbered_row(document, page, line, start, "WRAPPED_RESOURCE_AREA_LABEL"):
+                    return replace(result, context_anchors=context)
             return None
         strategy = "PRINTED_RESOURCE_CUTOFF_GRID"
     elif row_kind == "NAMED_SCOPE":
@@ -210,6 +238,26 @@ def _leading(local, document, page, start, end, numbered):
     return tuple(hits)
 
 
+def _trailing_row_cells(local, page, caption, headings, row_line):
+    eligible = [line for line in headings if line < row_line]
+    if not eligible:
+        return (), None
+    latest = eligible[-1]
+    first_data = find_first_table_row(local, page, latest, row_line + 1)
+    for header in reversed(eligible):
+        if (find_first_table_row(local, page, header, row_line + 1) != first_data
+                or any(_PROSE.search(local[line - 1]) for line in range(header, row_line))):
+            break
+        notes = trailing_grade_footnotes(local, page, header, first_data, caption[0].line)
+        if (header != latest and not notes
+                or not _registered_header(local, page, header, first_data, numbered_notes=notes)):
+            continue
+        cells = classify_source_row(local, page, row_line, header, first_data, caption, numbered_notes=notes)
+        if sum(cell.variable is not None for cell in cells) >= 2:
+            return cells, header
+    return (), None
+
+
 def _trailing(local, page, caption_line, start):
     # Some editions print the numbered caption below the table in layout text.
     if resource_heading_type(local[caption_line - 1].strip()) != "MINERAL_RESOURCE":
@@ -223,14 +271,8 @@ def _trailing(local, page, caption_line, start):
                 if _HEADER_CLASS.search(local[line - 1]) and len(layout_line_spans(local[line - 1], page, line)) >= 2]
     result = []
     for row_line in totals:
-        header = next((line for line in reversed(headings) if line < row_line), None)
-        if header is None or any(_PROSE.search(local[line - 1]) for line in range(header, row_line)):
-            continue
-        first_data = find_first_table_row(local, page, header, row_line + 1)
-        if not _registered_header(local, page, header, first_data):
-            continue
-        cells = classify_source_row(local, page, row_line, header, first_data, caption)
-        if sum(cell.variable is not None for cell in cells) >= 2:
+        cells, header = _trailing_row_cells(local, page, caption, headings, row_line)
+        if cells:
             context = _preceding_threshold(local, page, earliest, header)
             result.append(NativeResourceRow(page, caption_line, row_line, "RESOURCE_CAPTION_BELOW_GRID", cells, context))
     return tuple(result)

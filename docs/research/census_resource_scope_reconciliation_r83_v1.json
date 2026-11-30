@@ -1,0 +1,506 @@
+{
+  "baseline_main": "ccfe68b",
+  "cas_originals_verified": 5,
+  "cutoff": "2026-11-30",
+  "new_comparable_keys": 0,
+  "new_formal_science_cells": 0,
+  "runtime": "pdftotext version 25.03.0",
+  "schema": "resource-purpose-source-review-v1",
+  "scopes": [
+    {
+      "capture_sha256": "4cfb9eb5aace38326d4b6bf2017fd09aac25689d818a211e01723f16be1cfd7b",
+      "disposition": "CANDIDATE",
+      "first_open_gate": "INCONSISTENT_LINKED_NATIVE_QUALIFIERS",
+      "issuer_cutoff_population": "The title includes blocks exactly at 2.5% P2O5. The Note 4 and block-model methodology use strictly above the threshold.",
+      "project": "Cummins Range",
+      "project_id": "AU-9b667066e6eb66753005",
+      "quotes": [
+        {
+          "line": 36,
+          "locator": "PDF page 1, line 36",
+          "physical_page": 1,
+          "quote": "Resource where pit designs required definition.",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 37,
+          "locator": "PDF page 1, line 37",
+          "physical_page": 1,
+          "quote": "This drilling has underpinned an updated Resource estimate totalling 524Mt at 0.31% TREO and 4.6% P2O5,",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 1,
+          "locator": "PDF page 2, line 1",
+          "physical_page": 2,
+          "quote": "Table 1. Cummins Range Mineral Resource Estimate, P2O5≥2.5%",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 22,
+          "locator": "PDF page 2, line 22",
+          "physical_page": 2,
+          "quote": "Classification           (Mt)           (%)         Y2O3 (ppm)           (ppm)          (ppm)           (ppm)           (ppm)           (ppm)           (ppm)",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 26,
+          "locator": "PDF page 2, line 26",
+          "physical_page": 2,
+          "quote": "Notes:",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 28,
+          "locator": "PDF page 2, line 28",
+          "physical_page": 2,
+          "quote": "2.   TREO (ppm) includes: Light Rare Earth Oxides (LREO): La2O3, CeO2, Pr6O11, Nd2O3; and Heavy Rare Oxides (HREO): Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3,",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 29,
+          "locator": "PDF page 2, line 29",
+          "physical_page": 2,
+          "quote": "Tm2O3, Yb2O3, Lu2O3; + Y2O3",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 31,
+          "locator": "PDF page 2, line 31",
+          "physical_page": 2,
+          "quote": "4.   Mineral Resource is reported from all blocks, classiﬁed as either Indicated or Inferred, where interpolated block grade is >2.5%P2O5",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 8,
+          "locator": "PDF page 38, line 8",
+          "physical_page": 38,
+          "quote": "Moisture      • Whether the tonnages are estimated on        •   Tonnages are reported on a dry basis.",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 18,
+          "locator": "PDF page 38, line 18",
+          "physical_page": 38,
+          "quote": "parameters      grade(s) or quality parameters applied.          resource a 2.5% P2O5 cut-off grade was used. All",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 22,
+          "locator": "PDF page 41, line 22",
+          "physical_page": 41,
+          "quote": "to quantify the relative accuracy of the        by ﬁltering all blocks above the cut-off grade and",
+          "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "line": 1,
+          "locator": "PDF page 2, line 1",
+          "physical_page": 2,
+          "quote": "Table 1. Cummins Range Mineral Resource Estimate, P2O5≥2.5%",
+          "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053"
+        },
+        {
+          "line": 31,
+          "locator": "PDF page 2, line 31",
+          "physical_page": 2,
+          "quote": "4.   Mineral Resource is reported from all blocks, classiﬁed as either Indicated or Inferred, where interpolated block grade is >2.5%P2O5",
+          "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053"
+        }
+      ],
+      "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+    },
+    {
+      "additional_open_gates": [
+        "EXACT_TREO_MEMBER_SET_REQUIRED",
+        "SAME_ROW_HEAVY_MINERAL_GRADE_AND_BULK_FRACTION_UNBOUND"
+      ],
+      "candidate_calculation": {
+        "contained_interval_t": [
+          "174643.6912500000",
+          "176720.2937500000"
+        ],
+        "contained_t_point": "175680.000000",
+        "grade_pct": "0.0915",
+        "grade_rounding_interval_pct": [
+          "0.09119775",
+          "0.09180275"
+        ],
+        "illustrative_rounded_ore_interval_t": [
+          "191500000",
+          "192500000"
+        ],
+        "supplier_inputs_pct": [
+          "3.05",
+          "3.00"
+        ]
+      },
+      "candidate_positions": {
+        "contained_treo_kt": {
+          "header": {
+            "end_column": 251,
+            "line": 33,
+            "locator": "PDF page 7, line 33, columns 236-251",
+            "physical_page": 7,
+            "start_column": 236,
+            "text": "In-Situ TREO (t)"
+          },
+          "unit": "t",
+          "value": {
+            "end_column": 249,
+            "line": 34,
+            "locator": "PDF page 7, line 34, columns 243-249",
+            "physical_page": 7,
+            "start_column": 243,
+            "text": "176,000"
+          }
+        },
+        "grade": {
+          "header": {
+            "end_column": 211,
+            "line": 33,
+            "locator": "PDF page 7, line 33, columns 187-211",
+            "physical_page": 7,
+            "start_column": 187,
+            "text": "In-Situ TREO Grade(3) (%)"
+          },
+          "unit": "%",
+          "value": {
+            "end_column": 201,
+            "line": 34,
+            "locator": "PDF page 7, line 34, columns 198-201",
+            "physical_page": 7,
+            "start_column": 198,
+            "text": "0.09"
+          }
+        },
+        "ore_mt": {
+          "header": {
+            "end_column": 160,
+            "line": 33,
+            "locator": "PDF page 7, line 33, columns 149-160",
+            "physical_page": 7,
+            "start_column": 149,
+            "text": "Material (t)"
+          },
+          "unit": "t",
+          "value": {
+            "end_column": 159,
+            "line": 34,
+            "locator": "PDF page 7, line 34, columns 149-159",
+            "physical_page": 7,
+            "start_column": 149,
+            "text": "192,000,000"
+          }
+        }
+      },
+      "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3",
+      "disposition": "CANDIDATE",
+      "first_open_gate": "REVIEWED_COLUMN_QUANTITY_OR_CHEMISTRY_MISMATCH",
+      "formal_native_probe": {
+        "reason": "REVIEWED_COLUMN_QUANTITY_OR_CHEMISTRY_MISMATCH",
+        "status": "SCIENTIFIC_CONFLICT"
+      },
+      "off_manifest_publisher_proof": {
+        "active_manifest_changed": false,
+        "effective_date": null,
+        "proof": {
+          "kind": "PUBLISHER_EDITION_RECORD",
+          "public_on": "2023-05-16",
+          "reference": "https://announcements.asx.com.au/asxpdf/20230516/pdf/05pqwkp4jszx7d.pdf",
+          "reference_sha256": "3b7dd0afab48582b4c2e6d726a13b04e50821a91a0820f51ff159a9ca26b8bca",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        "reference_payload": {
+          "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3",
+          "kind": "ASX_DATED_EDITION_PATH",
+          "schema": "asx-publisher-edition-record-v1",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        "source_event_cutoff": "2026-11-30"
+      },
+      "project": "Cannie",
+      "project_id": "AU-410159af7b79ea498ec2",
+      "quotes": [
+        {
+          "line": 4,
+          "locator": "PDF page 1, line 4",
+          "physical_page": 1,
+          "quote": "16 May 2023",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 34,
+          "locator": "PDF page 1, line 34",
+          "physical_page": 1,
+          "quote": "VHM Limited (“VHM” or the “Company”) is pleased to confirm a new Inferred Mineral",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 35,
+          "locator": "PDF page 1, line 35",
+          "physical_page": 1,
+          "quote": "Resource of 192 Mt @ 3.1% Total Heavy Mineral (THM) grade resulting in an additional 5.9Mt",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 36,
+          "locator": "PDF page 1, line 36",
+          "physical_page": 1,
+          "quote": "of Heavy Mineral Sands (HMS) insitu. It brings with it, an increase of 176,000 tonnes of rare",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 37,
+          "locator": "PDF page 1, line 37",
+          "physical_page": 1,
+          "quote": "earths (TREO+Y), 1.4Mt of zircon, 0.9Mt of rutile and 1.4Mt of leucoxene to the Company’s",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 38,
+          "locator": "PDF page 1, line 38",
+          "physical_page": 1,
+          "quote": "mineral inventory. The additional Cannie Mineral Resource is located just 13.5km south of the",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 1,
+          "locator": "PDF page 2, line 1",
+          "physical_page": 2,
+          "quote": "Table 1: Company TREO inventory",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 14,
+          "locator": "PDF page 2, line 14",
+          "physical_page": 2,
+          "quote": "Cannie           Inferred               192           5.9          3.05          3.00         0.09      176,000",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 27,
+          "locator": "PDF page 2, line 27",
+          "physical_page": 2,
+          "quote": "1            Mineral Resources reported at a grade of 1.0% THM for Goschen and 1.75% THM for Cannie",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 1,
+          "locator": "PDF page 7, line 1",
+          "physical_page": 7,
+          "quote": "Appendix 1: Cannie Critical Mineral Project Maiden Mineral Resource estimate",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 4,
+          "locator": "PDF page 7, line 4",
+          "physical_page": 7,
+          "quote": "Table 3: Cannie Project Mineral Resource estimate (Inferred)",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 23,
+          "locator": "PDF page 7, line 23",
+          "physical_page": 7,
+          "quote": "Mineral Resource",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 24,
+          "locator": "PDF page 7, line 24",
+          "physical_page": 7,
+          "quote": "Area        Project                          La2O3      CeO2      Pr6O11       Nd2O3          Sm 2O3          Eu2O3      Gd2O3        Tb4O7        Dy2O3         Ho2O3     Er2O3    Tm 2O3     Yb2O3         Lu2O3           Y2O3    TREO + Y2O3",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 31,
+          "locator": "PDF page 7, line 31",
+          "physical_page": 7,
+          "quote": "Total(1)      0.5        1.1       0.1          0.4               0.08        0.004       0.07         0.01        0.07           0.02      0.05     0.01       0.05          0.01           0.5          3.0",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 33,
+          "locator": "PDF page 7, line 33",
+          "physical_page": 7,
+          "quote": "Cannie                                                                    Material (t)                          In-Situ TREO Grade(3) (%)                        In-Situ TREO (t)",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 34,
+          "locator": "PDF page 7, line 34",
+          "physical_page": 7,
+          "quote": "Mineral Resource (Inf)                                                                                                  192,000,000                                      0.09                                         176,000",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 39,
+          "locator": "PDF page 7, line 39",
+          "physical_page": 7,
+          "quote": "1                               Mineral resources reported at a cut-off grade of 1.75% THM",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 41,
+          "locator": "PDF page 7, line 41",
+          "physical_page": 7,
+          "quote": "3                               In-Situ TREO Grade is calculated by THM Grade (3.05%) multiplied by TREO Grade (3.00%)",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 56,
+          "locator": "PDF page 24, line 56",
+          "physical_page": 24,
+          "quote": "Moisture         Whether the tonnages are               Tonnages were estimated on an assumed dry",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "line": 57,
+          "locator": "PDF page 24, line 57",
+          "physical_page": 24,
+          "quote": "estimated on a dry basis or with        basis",
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        }
+      ],
+      "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+    },
+    {
+      "additional_open_gates": [
+        "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION"
+      ],
+      "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+      "chemical_scope": "The whole-ore summary names Pr6O11 and Tb4O7. The cited Annex reports separate Pr2O3 and Tb2O3 in percent of total heavy minerals. No authorized species conversion or same-grade explanation reconciles these readings.",
+      "citing_edition_sha256": "bcb0308c322a3da4296997cabc57700c2db8273c0d2bcf30fb0094dbd9ab6616",
+      "citing_edition_witnesses": [
+        {
+          "physical_page": 10,
+          "quote": "Sources: ASX announcements 3 December 2024 (MRE) and 22 October 2025 (mineralogy). The Mineral Resource estimate was prepared and first disclosed in the ASX release dated 3 December 2024."
+        },
+        {
+          "physical_page": 19,
+          "quote": "• All tonnages and grades are rounded to reflect the relative uncertainty of the estimate; columns may not sum. The Mineral Resource estimate was prepared and first disclosed in the ASX release dated 3"
+        }
+      ],
+      "disposition": "CANDIDATE",
+      "first_open_gate": "EXACT_TREO_MEMBER_SET_REQUIRED",
+      "project": "Goschen Central",
+      "project_id": "AU-447261eed0e81eae88bf",
+      "quotes": [
+        {
+          "line": 33,
+          "locator": "PDF page 3, line 33",
+          "physical_page": 3,
+          "quote": "The Goschen Central project contains over 360,000 tonnes of TREO at an estimated grade of 584 ppm,",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 40,
+          "locator": "PDF page 3, line 40",
+          "physical_page": 3,
+          "quote": "Table 2: Goschen Central Project Magnet Rare Earth assemblage at 1% Cut-off; for full results refer to Appendix 1.",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 43,
+          "locator": "PDF page 3, line 43",
+          "physical_page": 3,
+          "quote": "JORC         Tonnes          HM Grade                    TREO              Pr6O11            Nd2O3               Tb4O7                Dy2O3         TREO",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 45,
+          "locator": "PDF page 3, line 45",
+          "physical_page": 3,
+          "quote": "Indicated     210                                 2.3      2.9        29       4.2%     98       14.4%      3         0.4%      17          2.5%    684",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 46,
+          "locator": "PDF page 3, line 46",
+          "physical_page": 3,
+          "quote": "Inferred       410                                2.1      2.5        22       4.2%     76       14.3%      2         0.4%      13          2.5%    532",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 47,
+          "locator": "PDF page 3, line 47",
+          "physical_page": 3,
+          "quote": "Total         620                                 2.2      2.7        25       4.2%     84       14.3%      2         0.4%      14          2.5%    584",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 6,
+          "locator": "PDF page 12, line 6",
+          "physical_page": 12,
+          "quote": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 13,
+          "locator": "PDF page 12, line 13",
+          "physical_page": 12,
+          "quote": "Indicated          210            2.3       21             4.3            9.1          10              22         24          3.4           0.45",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 14,
+          "locator": "PDF page 12, line 14",
+          "physical_page": 12,
+          "quote": "Inferred           410            2.1       21             4.2            8.1          12              20         21          2.8           0.45",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 15,
+          "locator": "PDF page 12, line 15",
+          "physical_page": 12,
+          "quote": "Total              620            2.2       21             4.2            8.4          11              21         22          3.0           0.45",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 24,
+          "locator": "PDF page 12, line 24",
+          "physical_page": 12,
+          "quote": "Y2O3    La2O3     CeO2   Pr2O3    Nd2O3         Sm2O3     Eu2O3     Gd2O3     Tb2O3    Dy2O3    Ho2O3    Er2O3     Tm2O3    Yb2O3   Lu2O3   TREO   TREO - CeO2",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 28,
+          "locator": "PDF page 12, line 28",
+          "physical_page": 12,
+          "quote": "Total            0.45    0.44       0.9   0.11      0.38         0.071     0.0036    0.070     0.011    0.066    0.014    0.045     0.007    0.048   0.008   2.7        1.7",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 32,
+          "locator": "PDF page 12, line 32",
+          "physical_page": 12,
+          "quote": "1. Mineralisation reported above a cut-off grade of 1.0% total heavy minerals (HM).",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 34,
+          "locator": "PDF page 12, line 34",
+          "physical_page": 12,
+          "quote": "3. Total HM is from within the +38 µm to 1 mm size fraction and is reported as a percentage of the total material. Slimes is the -38 µm fraction and oversize is the +1 mm fraction.",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 38,
+          "locator": "PDF page 12, line 38",
+          "physical_page": 12,
+          "quote": "5. Rare Earth Oxides are from XRF data and are presented as percentages of the total HM component.",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "line": 25,
+          "locator": "PDF page 24, line 25",
+          "physical_page": 24,
+          "quote": "Moisture         Whether the tonnages are estimated on a dry basis or with natural moisture, and the                Tonnages have been estimated on a dry basis.",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        }
+      ],
+      "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+    }
+  ],
+  "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e"
+}

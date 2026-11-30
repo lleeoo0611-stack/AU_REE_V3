@@ -1,5 +1,6 @@
 """Reconcile witnessed detailed resource rows with a directly reported total."""
 
+from dataclasses import replace
 from decimal import Decimal
 from datetime import date
 import re
@@ -14,7 +15,7 @@ from .resource_policy import (
     CERIUM_EXCLUDED_ANALYTE, CITED_CUTOFF_TABLE_RULE, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE,
     EFFECTIVE_DATE_PUBLICATION_RULE, INFERRED_ONLY, LINKED_RESOURCE_RULE,
 )
-from .resource_table_binding import Span, is_numbered_table_caption, original_line_span
+from .resource_table_binding import Span, column_spans_overlap, is_numbered_table_caption, original_line_span, printed_unit
 from .resource_statement_text import flatten_report_text, has_jorc_2012_statement, reported_cutoff_matches, reported_date_matches
 
 _FIRST_DISCLOSURE = re.compile(
@@ -156,6 +157,115 @@ def _span(document: PDFDocument, spec: dict) -> Span:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "LINKED_RESOURCE_ORIGINAL_WITNESS_CHANGED")
     return Span(page, line, start, end, witness.text)
 
+
+_PRECISION_NOTE = re.compile(
+    r"\bvalues in this table are not rounded\b[^.;]*;\s*the reported mineral resource is shown,"
+    r"\s*rounded,\s*in Table\s+([1-9]\d*)\b", re.I,
+)
+_REPORTED_ROW = re.compile(rf"^\s*({NUMBER})\s*\(\s*(?:reported|base[ -]case)\s*\)", re.I)
+_PRECISION_WINDOW = re.compile(r"\brevenue factor\s+(\d+(?:\.\d+)?)\b", re.I)
+_PRECISION_HEADERS = {
+    "ore_mt": re.compile(r"Tonnage|Tonnes|Total tonnes", re.I),
+    "grade": re.compile(r"TREO(?:\s*\((?:ppm|%)\))?", re.I),
+    "contained_treo_kt": re.compile(r"Contained(?:\s+TREO)?", re.I),
+}
+_PRECISION_UNITS = {"ore_mt": {"t", "kt", "Mt"}, "grade": {"ppm", "%"}, "contained_treo_kt": {"t", "kt", "Mt"}}
+
+
+def _precision_originals(document, spec, statement, binding):
+    anchors = {key: located_statement_quote(document, **spec[key])
+               for key in ("precision_note", "primary_scope", "detail_scope")}
+    if any(anchor is None for anchor in anchors.values()):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EVIDENCE_UNBOUND")
+    cited = _PRECISION_NOTE.search(anchors["precision_note"]["quote"])
+    primary = re.match(r"Table\s+([1-9]\d*)\b", binding["table"]["caption"], re.I)
+    window = [_PRECISION_WINDOW.search(anchors[key]["quote"]) for key in ("primary_scope", "detail_scope")]
+    page = spec["caption"]["page"]
+    positions = [anchors[key]["physical_page"] for key in ("precision_note", "primary_scope", "detail_scope")]
+    primary_scope, detail_scope = (anchors[key]["quote"] for key in ("primary_scope", "detail_scope"))
+    if (cited is None or primary is None or cited[1] != primary[1] or positions != [page, binding["page"], page]
+            or page <= binding["page"] or not re.search(rf"\bTable\s+{primary[1]}\b", primary_scope, re.I)
+            or not all(re.search(r"\boptimised pit shells?\b", quote, re.I) for quote in (primary_scope, detail_scope))
+            or not re.search(r"\bInferred blocks\b.*?\bwhole blocks\b", detail_scope, re.I)
+            or not all(window) or Decimal(window[0][1]) != Decimal(window[1][1])
+            or statement.cutoff is None or statement.category != INFERRED_ONLY):
+        raise DocumentError("SCIENTIFIC_CONFLICT", "RESOURCE_STATEMENT_CONFLICT")
+    return anchors
+
+
+def _precision_row(document, spec, statement):
+    caption = _span(document, spec["caption"])
+    cutoff = _span(document, spec["cutoff"])
+    basis = tuple(_span(document, anchor) for anchor in spec["cutoff_header"])
+    units = " ".join(anchor.text for anchor in basis)
+    printed = rf"cut[- ]off\s+\(\s*{re.escape(statement.cutoff_unit)}\s+{re.escape(statement.cutoff_analyte)}\s*\)"
+    if (not re.fullmatch(printed, units, re.I) or not basis
+            or any(anchor.physical_page != cutoff.physical_page or not caption.line < anchor.line < cutoff.line
+                   or not column_spans_overlap(anchor, cutoff) for anchor in basis)):
+        raise DocumentError("SCIENTIFIC_CONFLICT", "RESOURCE_STATEMENT_CONFLICT")
+    lines = document.locate(caption.physical_page).text.splitlines()
+    start = caption.line
+    end = next((index for index in range(start, len(lines)) if is_numbered_table_caption(lines[index])), len(lines))
+    choices = [(index + 1, match) for index in range(start, end) if (match := _REPORTED_ROW.match(lines[index]))]
+    if (not is_numbered_table_caption(caption.text) or str(statement.cutoff_analyte).casefold() not in caption.text.casefold()
+            or not re.search(r"\bInferred Mineral Resource\b", caption.text, re.I)
+            or cutoff.physical_page != caption.physical_page or len(choices) != 1
+            or choices[0][0] != cutoff.line or choices[0][1][0].strip() != cutoff.text
+            or exact_value(choices[0][1][1]) != exact_value(statement.cutoff)):
+        raise DocumentError("SCIENTIFIC_CONFLICT", "RESOURCE_STATEMENT_CONFLICT")
+    return caption, cutoff, document.locate(cutoff.physical_page, line=cutoff.line)
+
+
+def _precision_cell(old, spans, caption, cutoff, row, proof):
+    header, unit, value = (spans[key] for key in ("header", "unit", "value"))
+    raw_unit = printed_unit(unit.text.split()[-1])
+    if (not _PRECISION_HEADERS[old.variable].fullmatch(header.text) or raw_unit not in _PRECISION_UNITS[old.variable]
+            or (old.variable == "contained_treo_kt" and "TREO" not in unit.text)
+            or any(item.physical_page != caption.physical_page for item in (header, unit, value))
+            or not (caption.line < header.line <= unit.line < cutoff.line == value.line)
+            or value.start_column <= cutoff.end_column
+            or not column_spans_overlap(header, value) or not column_spans_overlap(unit, value)
+            or not re.fullmatch(NUMBER, value.text)):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EVIDENCE_UNBOUND")
+    original = old.evidence_context["native_table_binding"]
+    superseded = {"parent_header_anchor", "header_tier_anchors", "source_alignment_offsets", "detection_rule", "footnote_marker_anchor"}
+    evidence = {**{key: item for key, item in original.items() if key not in superseded},
+                "native_unit": raw_unit, "caption_anchors": [caption.to_dict()], "header_anchor": header.to_dict(),
+                "layout_method": "ISSUER_REPORTED_PRECISION_ROW",
+                "unit_anchor": unit.to_dict(), "value_anchor": value.to_dict(), "row_anchor": row.locator,
+                "raw_rounding_interval": list(map(str, reported_interval(value.text)[1:])),
+                "reported_significant_figures": None, "unbound_native_numeric_tokens": [],
+                "supplementary_printed_precision": {**proof, "original_rounded_reading": {
+                    "value": old.token, "unit": old.raw_unit, "anchor": original["value_anchor"], "quote": old.quote,
+                }}}
+    return replace(old, token=value.text, raw_unit=raw_unit, page=value.physical_page, table=caption.text,
+                   row=cutoff.text, column=header.text, quote=row.text, conflict=None,
+                   evidence_context={"native_table_binding": evidence})
+
+
+def reconcile_reported_precision_row(statement, document, binding):
+    """Use a publisher-linked higher-precision row for the same stated resource."""
+    spec = binding.get("supplementary_printed_precision")
+    if spec is None or not statement.primary:
+        return statement
+    observed = {cell.variable: cell for cell in statement.measurements}
+    if (set(observed) != set(VARIABLES) or set(spec["observations"]) != set(VARIABLES)
+            or any(cell.evidence_issue or cell.conflict not in (None, "TONNAGE_GRADE_CONTAINED_MISMATCH")
+                   or cell.chemical_correction or cell.material_correction or cell.material_basis != "WHOLE_ORE"
+                   for cell in observed.values())):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EVIDENCE_UNBOUND")
+    anchors = _precision_originals(document, spec, statement, binding)
+    caption, cutoff, row = _precision_row(document, spec, statement)
+    native = {name: _tier(document, value) for name, value in spec["observations"].items()}
+    positions = [native[name]["value"].start_column for name in VARIABLES]
+    if positions != sorted(set(positions)):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "EVIDENCE_UNBOUND")
+    proof = {"rule": "issuer-linked-supplementary-precision-row-v1", "source_sha256": document.source_sha256,
+             "scope": statement.scope, "selected_cutoff": cutoff.to_dict(), **anchors}
+    measurements = tuple(_precision_cell(observed[name], native[name], caption, cutoff, row, proof)
+                         for name in VARIABLES)
+    check_resource_estimate(measurements, native_precision=True)
+    return replace(statement, measurements=measurements)
 
 def _tier(document, specs):
     return {role: _span(document, spec) for role, spec in specs.items()}

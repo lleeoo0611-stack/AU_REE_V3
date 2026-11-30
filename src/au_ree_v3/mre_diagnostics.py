@@ -1,12 +1,15 @@
 """Replay a source-bound diagnosis of missing selected Mineral Resource Estimates."""
 
 from collections import Counter, defaultdict
+import argparse
 import csv
+import gzip
 import json
 from pathlib import Path
 
 from .documents import DocumentCache
 from .resource_statement_text import flatten_report_text
+from .sources import ContentStore
 
 
 GATES = (
@@ -121,7 +124,8 @@ def diagnosis_totals(reviews):
 def save_diagnosis(path, reviews):
     fields = ("project_id", "project_name", "affected_cells", "source_sha256", "physical_page", "estimate_name",
               "publication_date", "first_gate", "first_reason", "category", "decision_or_policy", "why", "next_gate",
-              "next_reason", "next_why", "potential_unlock_cells", "gate_trace", "affected_columns", "witnesses")
+              "next_reason", "next_why", "potential_unlock_cells", "engineering_status", "remaining_gate",
+              "remaining_reason", "gate_trace", "affected_columns", "witnesses")
     with Path(path).open("w", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
@@ -134,10 +138,30 @@ def _compact(value):
 
 def _csv_fields(review):
     first, following = review["first"], review["next"]
+    remaining = review.get("remaining", {})
     return {"project_id": review["project_id"], "project_name": review["project_name"],
             "affected_cells": review["affected_cells"], **(review["candidate"] or {}),
             "first_gate": first["gate"], "first_reason": first["reason"], "category": first["category"],
             "decision_or_policy": first.get("decision_or_policy"), "why": first["detail"],
             "next_gate": following["gate"], "next_reason": following["reason"], "next_why": following["detail"],
             "potential_unlock_cells": review["potential_unlock_cells"],
+            "engineering_status": review.get("engineering_status"),
+            "remaining_gate": remaining.get("gate"), "remaining_reason": remaining.get("reason"),
             **{key: _compact(review[key]) for key in ("gate_trace", "affected_columns", "witnesses")}}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("reviews", "ledger", "sources", "cas", "out"):
+        parser.add_argument(f"--{name}", type=Path, required=True)
+    args = parser.parse_args()
+    ledger = json.loads(gzip.decompress(args.ledger.read_bytes()))
+    reviews = json.loads(args.reviews.read_bytes())
+    sources = json.loads(args.sources.read_bytes())
+    verified = list(verify_diagnoses(reviews, ledger, sources, ContentStore(args.cas)))
+    save_diagnosis(args.out, verified)
+    print(json.dumps(diagnosis_totals(verified), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

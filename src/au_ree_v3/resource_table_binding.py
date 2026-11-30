@@ -30,7 +30,10 @@ _UNIT = re.compile(
 _OXIDES = {part.upper(): part for part in KNOWN_OXIDE_SPECIES}
 _OXIDE = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(map(re.escape, sorted(_OXIDES))) + r")(?![A-Za-z0-9])", re.I)
 _TREO = re.compile(r"\b(?:TREO|total\s+rare\s+earth\s+oxides?)\b", re.I)
-_TREO_MODIFIER = re.compile(r"\bTREO\s*(?:[+−-]|plus\b|minus\b|including\b|excluding\b)\s*(?:Y(?:2O3)?|Sc(?:2O3)?|Ce(?:O2)?)\b", re.I)
+_TREO_MODIFIER = re.compile(
+    r"\bTREO(?:[1-9][0-9]?)?\s*(?:[+−-]|plus\b|minus\b|including\b|excluding\b)"
+    r"\s*(?:Y(?:2O3)?|Sc(?:2O3)?|Ce(?:O2)?)\b", re.I,
+)
 _NON_ORE_HEADER = re.compile(r"\b(?:HM|heavy[- ]mineral|concentrat(?:e|es|ion)|product|recoverable|annual|production|tpa|ktpa|per\s+year)\b", re.I)
 _ORE = re.compile(r"\b(?:ore(?:\s+mass)?|tonnage|tonnes?)\b", re.I)
 _CONTAINED = re.compile(r"\b(?:contained|content|mass|tonnage|tonnes?)\b", re.I)
@@ -60,6 +63,11 @@ _UNIT_NOTE = re.compile(
     r"(?:is |are )?(?:reported|stated|expressed)\s+in\s+(?P<unit>ppm|kg/t|%|Mt|kt|Bt|t)\.?\s*$", re.I,
 )
 _NOTE_HEADER = re.compile(r"\s*(?:[:\-–—]\s*)?(?:notes?|units?)\s*[:.]?\s*", re.I)
+_NUMBERED_TREO = re.compile(r"\bTREO(?P<marker>[1-9][0-9]?)\b", re.I)
+_NUMBERED_TREO_NOTE = re.compile(
+    r"^\s*(?P<marker>[1-9][0-9]?)[.)]?\s+"
+    r"Total\s+(?:REO|rare\s+earth\s+oxides?)\s*\(TREO\)\s*[:=]", re.I,
+)
 _THRESHOLD_HEADER = re.compile(r"\b(?:cut[ -]?offs?|thresholds?|COG)\b", re.I)
 _CANDIDATE_RESOURCE = re.compile(r"(?<![A-Za-z])mineral\s+resources?\b", re.I)
 _CLASSIFIED_RESOURCE = re.compile(r"\b(?:measured|indicated|inferred)\s+resources?\b", re.I)
@@ -463,7 +471,36 @@ def _header_rail(span, rails, unit_tier):
     return hits[0] if len(hits) == 1 else None
 
 
-def _layered_columns(lines, page, header_indices, *, notes=None):
+def trailing_grade_footnotes(lines, page, first_header, first_data, caption_line):
+    """Link an indexed TREO header to its unique original same-page definition."""
+    marks = {match["marker"] for line in lines[first_header - 1:first_data - 1]
+             for match in _NUMBERED_TREO.finditer(line)}
+    if not marks:
+        return {}
+    by_mark = {}
+    for index in range(caption_line + 1, min(caption_line + 25, len(lines) + 1)):
+        line = lines[index - 1]
+        if _CAPTION.match(line) or _NUMBERED_TREO.search(line):
+            break
+        if (match := _NUMBERED_TREO_NOTE.match(line)) and match["marker"] in marks:
+            by_mark.setdefault(match["marker"], []).append(original_line_span(lines, index, page))
+    return {mark: note[0] for mark, note in by_mark.items() if len(note) == 1}
+
+
+def _native_column_role(label, unit, numbered_notes):
+    role = candidate_header_role(label, unit)
+    if role or not numbered_notes:
+        return role, None
+    marks = tuple(_NUMBERED_TREO.finditer(label))
+    if len(marks) != 1 or (note := numbered_notes.get(marks[0]["marker"])) is None:
+        return None, None
+    normalized = _NUMBERED_TREO.sub("TREO", label)
+    if candidate_header_role(normalized, unit) == ("grade", "TREO"):
+        return ("grade", "TREO"), note
+    return None, None
+
+
+def _layered_columns(lines, page, header_indices, *, notes=None, numbered_notes=None):
     rows = tuple(_header_cells(lines[index - 1], page, index) for index in header_indices)
     rows = tuple(row for row in rows if row)
     if not rows:
@@ -493,7 +530,7 @@ def _layered_columns(lines, page, header_indices, *, notes=None):
         if not declared:
             continue
         unit, unit_span = declared
-        role = candidate_header_role(label, unit)
+        role, grade_note = _native_column_role(label, unit, numbered_notes)
         if role is None and classified and possible_mass_lanes == 1 and _BULK_PLACEHOLDER.fullmatch(normalize_table_label(label)):
             role = "ore_mt", None
         if role is None and in_situ and unit in _MASS and _MATERIAL_MASS.fullmatch(normalize_table_label(label)):
@@ -506,10 +543,13 @@ def _layered_columns(lines, page, header_indices, *, notes=None):
         if any(_INCOMPATIBLE_PARENT.search(note.text) and column_spans_overlap(note, rail)
                for row in rows for note in row):
             continue
-        semantic = next((span for span in tiers if _lexical_role(span.text)), rail)
+        semantic = next((span for span in tiers if _lexical_role(span.text)
+                         or (grade_note and _NUMBERED_TREO.search(span.text))), rail)
         # The leaf rail remains the geometry anchor. Preserve words separately
         # when the analyte or unit is printed on a different line.
         anchors = tiers if unit_span in tiers else (*tiers, unit_span)
+        if grade_note is not None:
+            anchors = (*anchors, grade_note)
         columns.append((rail, Column(role[0], unit, semantic, unit_span, role[1], parent, anchors)))
     multiplicity = {}
     for _, column in columns:
@@ -633,9 +673,10 @@ def _layout_holds(rails, tiers, parsed, fit=None, body=()):
     return holds
 
 
-def _layered_values(lines, page, row_line, first_header, first_data, caption, *, cross_page=False, notes=None):
+def _layered_values(lines, page, row_line, first_header, first_data, caption, *, cross_page=False,
+                    notes=None, numbered_notes=None):
     headers = range(first_header, first_data)
-    rails, columns, tiers = _layered_columns(lines, page, headers, notes=notes)
+    rails, columns, tiers = _layered_columns(lines, page, headers, notes=notes, numbered_notes=numbered_notes)
     raw = lines[row_line - 1]
     tokens = candidate_numeric_spans(raw, page, row_line)
     parsed = [_parsed_value(_strip_marker(span)[0]) for span in tokens]
@@ -874,13 +915,14 @@ def bind_page_row(document: PDFDocument, *, page: int, row_line: int, caption_li
 
 
 def classify_source_row(lines, page, row_line, first_header, first_data, caption, *,
-                         continued=False, continuation=None, notes=None):
+                         continued=False, continuation=None, notes=None, numbered_notes=None):
     """Bind original numbers to local table columns and record ambiguous assignments."""
     headers = range(first_header, first_data)
     values = _numbers(lines[row_line - 1], page, row_line)
     legacy = tuple(_classified(_automatic_columns(lines, page, headers), values, caption))
     layered, holds = (continuation, {}) if continuation is not None else _layered_values(
         lines, page, row_line, first_header, first_data, caption, cross_page=continued, notes=notes,
+        numbered_notes=numbered_notes,
     )
     known = {cell.value.start_column: cell for cell in legacy}
     results = []
