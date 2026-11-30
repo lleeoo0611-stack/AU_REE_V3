@@ -1837,8 +1837,8 @@ def _gap_cases(evidence, key, family, by_purpose, holders):
         holder = holders[key[0]]
         issuer = holder.get("issuer") or {}
         if issuer.get("reason"):
-            joined.insert(0, {"project_id": key[0], "reason": issuer["reason"],
-                              "origin": "PROJECT_HOLDER_AND_LISTING_REVIEW", "holder_review": holder})
+            joined.append({"project_id": key[0], "reason": issuer["reason"],
+                           "origin": "PROJECT_HOLDER_AND_LISTING_REVIEW", "holder_review": holder})
     if family == "formula":
         aliases = {"reported_oxide_sum_kt": "complete_oxide_sum_kt",
                    "recalculated_magnet_oxide_kt": "magnet_recalculated_kt", "magnet_oxide_kt": "mreo_kt"}

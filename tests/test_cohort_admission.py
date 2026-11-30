@@ -8,7 +8,7 @@ from au_ree_v3.cohort_admission import _best, _check, _marker_anchors, _marker_g
 from au_ree_v3.cohort_reread import _scan
 from au_ree_v3.documents import DocumentCache, PDFDocument
 from tools.census_v2_coverage_diagnostic import (
-    _gap_formula_result, _gap_typed_result, _independent_reread, _pending_work, _purpose_status,
+    _gap_cases, _gap_formula_result, _gap_typed_result, _independent_reread, _pending_work, _purpose_status,
     _typed_rule_failure, hash_bytes, historical_value_comparison, purpose_followup_input,
     purpose_gap_input, residual_category, work_ledger_input,
 )
@@ -195,6 +195,15 @@ class CohortAdmissionTest(TestCase):
         self.assertEqual(result[:3], ("3c", "BLOCKED", "FORMULA_INPUTS"))
         route, = detail["registered_formula_routes"]
         self.assertEqual(route["required_roles_not_in_selected_observations"], ["ceo2_ppm", "ore_mt"])
+
+    def test_purpose_gap_keeps_concrete_issuer_blocker_before_holder_summary(self):
+        key = ("AU-01", "unlisted_company")
+        native = {"reason": "CURRENT_PROJECT_SCOPE_NOT_ATTESTED", "status": "BLOCKED"}
+        holders = {"AU-01": {"issuer": {"reason": "EXACT_PROJECT_ISSUER_AND_EXCHANGE_STATUS_AT_CUTOFF_NOT_ATTESTED"}}}
+        cases, _ = _gap_cases({key: {"purpose_review_cases": []}}, key, "issuer",
+                              {key: [native], ("AU-01", "issuer"): []}, holders)
+        self.assertEqual(_gap_typed_result("issuer", cases, [{"read_status": "PASS"}])[-1], native["reason"])
+        self.assertEqual(cases[1]["holder_review"], holders["AU-01"])
 
     def test_purpose_followup_needs_concrete_executed_review_and_verified_alternatives(self):
         row = {"work_class": "3b", "execution_status": "NOT_RUN", "first_open_gate": "ORIGINAL", "reason": "OLD"}

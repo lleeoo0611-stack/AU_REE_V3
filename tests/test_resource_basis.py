@@ -58,7 +58,7 @@ def _hm_binding(source_sha):
         ("PUBLICATION_DATE", "ASX Announcement 18 May 2026"),
         ("EFFECTIVE_DATE", "Mineral Resource as at 12 December 2016"),
         ("JORC", "Reported under JORC Code (2012)."),
-        ("MATERIAL_BASIS", "Tonnages expressed on a dry basis."),
+        ("MATERIAL_BASIS", "Total HM is reported as a percentage of the total material."),
         ("CUTOFF", "Mineral resources reported at a cut-off grade of 0.05 % TREO."),
         ("CHEMICAL_DEFINITION", f"TREO = {' + '.join(TOTAL_REO_15)}"),
     )

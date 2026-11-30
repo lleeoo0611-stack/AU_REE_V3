@@ -372,8 +372,10 @@ _BULK_MATERIAL = re.compile(
 )
 _NON_BULK = re.compile(r"\b(?:heavy\s+mineral|concentrat(?:e|es|ion)|wet\s+tonnage)\b", re.I)
 _REPORTED_HM_MASS_FRACTION = re.compile(
-    r"\b(?:total\s+HM|THM|total heavy minerals?)\b[^.]{0,110}\bpercent(?:age)?\s+of\s+(?:the\s+)?total material\b", re.I,
+    r"\b(?:total\s+HM|THM|total heavy minerals?)\b[^.]{0,110}\bpercent(?:age)?\s+of\s+(?:the\s+)?"
+    r"(?:total\s+material|bulk\s+ore|whole[- ]ore)\b", re.I,
 )
+_WET_MASS_BASIS = re.compile(r"\bwet\s+(?:tonnage|weight|basis|ore|material)\b", re.I)
 _CLASSIFICATIONS = ("MEASURED", "INDICATED", "INFERRED")
 _ORIGINAL_CLASS_ROW = re.compile(r"^\s*(Measured|Indicated|Inferred)\s{2,}(?=[0-9-]|[–—])", re.I)
 
@@ -635,8 +637,10 @@ def _heavy_mineral_row(document, scope, mapped, context, roles):
     if not explicit_heavy_mineral_grade(f"{header.text} {parent}"):
         return None, None
     material_notes = roles.get("MATERIAL_BASIS", ())
+    if any(_WET_MASS_BASIS.search(quote) for quote in material_notes):
+        return None, "HEAVY_MINERAL_WHOLE_ORE_BASIS_CONFLICT"
     witnesses = [anchor for page, quote in context if quote in material_notes
-                 and (_BULK_MATERIAL.search(quote) or _REPORTED_HM_MASS_FRACTION.search(quote))
+                 and _REPORTED_HM_MASS_FRACTION.search(quote)
                  and (anchor := original_basis_witness(document, page, quote))]
     if HEAVY_MINERAL_MASS_FRACTION not in by_role or len(witnesses) != 1:
         return None, "SAME_ROW_HEAVY_MINERAL_GRADE_AND_BULK_FRACTION_UNBOUND"
