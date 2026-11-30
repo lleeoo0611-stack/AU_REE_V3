@@ -4,7 +4,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from tools.research_check import Step, execute, verify_result
+from au_ree_v3.research_verification import Step, execute, verify_result
 
 
 class ResearchCheckTest(TestCase):
