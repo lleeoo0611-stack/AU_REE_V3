@@ -101,12 +101,14 @@ _METADATA_FIELDS = {
     "issuer_index_code", "issuer_index_document_key", "issuer_index_sha256", "issuer_index_url",
     "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
     "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
-    "applicability_index_record_sha256", "source_attribution_quote",
+    "applicability_index_record_sha256", "source_attribution_quote", "archived_publication_upper_bound",
+    "temporal_evidence_flag",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
     "effective_date", "effective_date_upper_bound", "material_basis", "quantity", "reported_chemical_label", "reporting_standard",
     "scope_id", "source_sha256", "statement_id", "resource_confidence", "cutoff_basis",
+    "archived_publication_upper_bound", "temporal_evidence_flag",
 }
 _PRECISION_FIELDS = {"decimal_places", "raw_value", "raw_unit", "unit", "mode", "token", "rounding_half_width", "lower", "upper"}
 

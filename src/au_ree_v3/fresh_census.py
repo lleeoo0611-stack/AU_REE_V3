@@ -20,6 +20,7 @@ from .comparability import census_quantity, resource_context, resource_observati
 from .contracts import ContractViolation, ResearchRelease, canonical_json
 from .registry import PROJECT_ID_COLUMN, load_census_columns, load_profile, load_registry
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
+from .contracts.temporal import archived_publication_metadata
 from .resource_policy import (
     RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256,
     resource_flags, resource_method_context, supports_inferred_resource,
@@ -116,6 +117,8 @@ def _accepted_cell(entry: ResearchInput, *, enriched=False, resource_pin=None) -
             **(resource_method_context(payload, raw.category) if resource_pin == RESOURCE_POLICY_V3_SHA256 else {}),
             R1_POLICY_RECEIPT_PIN: resource_pin,
         })
+    if archived := archived_publication_metadata(trace):
+        cell["metadata_evidence"] = canonical_json({**json.loads(cell.get("metadata_evidence", "{}")), **archived})
     if census_only and enriched:
         bound = json.loads(raw.original_payload)["native_table_binding"]
         precision = {"mode": "EXACT_SOURCE_TOKEN", "token": raw.raw_value, "unit": raw.raw_unit,

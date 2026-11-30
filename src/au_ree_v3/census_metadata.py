@@ -204,12 +204,15 @@ def _add_original_names(results, winner_editions, path, assets):
 
 
 def _source_metadata(manifest, manifest_sha, source_receipt, *, attribution_bindings=None, assets=None):
+    from .contracts.temporal import archived_publication_metadata
+    from .sources import SOURCE_EDITION_EVENTS
+
     if manifest is None or source_receipt is None:
         return {}, {}
     if not (isinstance(manifest_sha, str) and SHA256.fullmatch(manifest_sha)):
         raise ContractViolation("verified source display metadata requires the exact manifest SHA")
     verified = set(source_receipt["verified_capture_sha256"])
-    events = {row["receipt_sha256"]: row for row in manifest["events"] if row["status"] == "PUBLIC_CAPTURED"}
+    events = {row["receipt_sha256"]: row for row in manifest["events"] if row["status"] in SOURCE_EDITION_EVENTS}
     choices = defaultdict(list)
     reasons = {}
     noneligible = {
@@ -244,6 +247,7 @@ def _source_metadata(manifest, manifest_sha, source_receipt, *, attribution_bind
             "source_capture_sha256": edition["receipt_sha256"], "source_sha256": edition["sha256"],
             "temporal_decision_id": decision["decision_id"], "verified_distinct_source_count": source_count,
             "scope": "PROJECT_REFERENCE_ONLY", "display_only": True,
+            **archived_publication_metadata(decision),
         }
         common = {
             "value_state": "PRESENT", "value_origin": "SOURCE_EVIDENCE", "reason": "VERIFIED_PROJECT_SOURCE",

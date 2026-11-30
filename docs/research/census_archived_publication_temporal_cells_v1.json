@@ -1,0 +1,758 @@
+{
+  "comparison_source_manifest_sha256": "d45740b3fe25f0db24ab10d010690c281abb06f59b0bc8114b60be3f8d6437ed",
+  "per_key": [
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "d1c867a56dab1a68a01f9c03c3d502855d2b77f06aa0bf3767abf69ccc30bd55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "6a712b4312aeb0466a2efe318f0ec26bfbdf2e85783679139e0527dd76a4cf71",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950.html",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950"
+      ],
+      "column_id": "deposit_type_code",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "d1c867a56dab1a68a01f9c03c3d502855d2b77f06aa0bf3767abf69ccc30bd55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "6a712b4312aeb0466a2efe318f0ec26bfbdf2e85783679139e0527dd76a4cf71",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950.html",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950"
+      ],
+      "column_id": "magnet_pct_of_treo",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "d1c867a56dab1a68a01f9c03c3d502855d2b77f06aa0bf3767abf69ccc30bd55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "6a712b4312aeb0466a2efe318f0ec26bfbdf2e85783679139e0527dd76a4cf71",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950.html",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950"
+      ],
+      "column_id": "oxide_sum_over_treo",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "d1c867a56dab1a68a01f9c03c3d502855d2b77f06aa0bf3767abf69ccc30bd55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "6a712b4312aeb0466a2efe318f0ec26bfbdf2e85783679139e0527dd76a4cf71",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950.html",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950"
+      ],
+      "column_id": "reported_oxide_count",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "d1c867a56dab1a68a01f9c03c3d502855d2b77f06aa0bf3767abf69ccc30bd55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "6a712b4312aeb0466a2efe318f0ec26bfbdf2e85783679139e0527dd76a4cf71",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950.html",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950"
+      ],
+      "column_id": "reported_oxide_sum_kt",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "8b86a51f2adc2d2cd70356bf39b42f9f75e1904b4088383b310350a3f9bfd89a",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "9e335ee63d1a08ffdc177cb82ac6dce4cbe5e5b62697931545449ec0d078b93a",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1.csv",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://dem-sdp.s3-ap-southeast-2.amazonaws.com/sarig_md_details_exp.csv",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1"
+      ],
+      "column_id": "latitude",
+      "project_id": "AU-0832169526bb5ec07626",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "8b86a51f2adc2d2cd70356bf39b42f9f75e1904b4088383b310350a3f9bfd89a",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "9e335ee63d1a08ffdc177cb82ac6dce4cbe5e5b62697931545449ec0d078b93a",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1.csv",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://dem-sdp.s3-ap-southeast-2.amazonaws.com/sarig_md_details_exp.csv",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1"
+      ],
+      "column_id": "longitude",
+      "project_id": "AU-0832169526bb5ec07626",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "7d66c03dd4828add071169b67af5377977f9fb9bd4f029570e2f3a3846691362",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "a5a70c48376dac6d26917ffda8386400a5d7e906425b51918e3cd82fc00ccc01",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://www.arultd.com/wp-content/uploads/2025/09/Arafura-Annual-Report-2025.pdf",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f"
+      ],
+      "column_id": "deposit_type",
+      "project_id": "AU-1345edd8165c10930e94",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "7d66c03dd4828add071169b67af5377977f9fb9bd4f029570e2f3a3846691362",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "a5a70c48376dac6d26917ffda8386400a5d7e906425b51918e3cd82fc00ccc01",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://www.arultd.com/wp-content/uploads/2025/09/Arafura-Annual-Report-2025.pdf",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f"
+      ],
+      "column_id": "deposit_type_code",
+      "project_id": "AU-1345edd8165c10930e94",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "96bdd9c95aa2beb902777babbe5484ac57e63a4ae018d424f2a6c02e4d40c78c",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "955e44b7d920e5595d18b7206381cd67b8ae7b6982d919b4d6b54cdf96cc539d",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://wcsecure.weblink.com.au/clients/fortunametals/headline.aspx?headlineid=61344787",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4"
+      ],
+      "column_id": "unlisted_company",
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "contained_treo_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "development_stage",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "development_stage_category",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "development_stage_code",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "dy2o3_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "has_four_magnet_oxides",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "has_treo_resource",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "magnet_oxide_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "magnet_pct_of_treo",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "nd2o3_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "ndpr_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "ore_mt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "oxide_sum_over_treo",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "pr6o11_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "recalculated_magnet_oxide_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "reported_oxide_count",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "reported_oxide_sum_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "tb4o7_kt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "treo_grade_pct",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    },
+    {
+      "attempted_checks": [
+        {
+          "archived_publication_upper_bound": "2026-11-25",
+          "check": "CUTOFF",
+          "comparison_decision_id": "61dcb9e49c038c354bbcc4605eda6458f6657bb41f24b74e14f365c0fb76df55",
+          "comparison_status": "CANDIDATE",
+          "decision_id": "2a5923d6d131dda71f3089d026510fb95108d02a3f83b485b6ae9b1bea39e6bf",
+          "locator": "0dff6beb5aca52e565c37289e3ab295737e76942:data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf",
+          "method": "PINNED_V2_GIT_EXPORT",
+          "quote": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+          "rule_version": "v2-archived-publication-v1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+          "status": "PASS"
+        }
+      ],
+      "checked_original_sha256": [
+        "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+      ],
+      "column_id": "unlisted_company",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "VERIFIED_ARCHIVED_PUBLICATION_TIME",
+      "status": "PASS"
+    }
+  ],
+  "purpose": "TEMPORAL",
+  "schema": "archived-publication-temporal-cell-check-v1",
+  "source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f"
+}

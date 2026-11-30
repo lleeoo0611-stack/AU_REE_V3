@@ -1,0 +1,242 @@
+{
+  "audit_sha256": "2567ea8f55b52ff9d0d5cc5590f874c2bfe964509865748faad62a1fcd0c5675",
+  "originals": [
+    {
+      "acquired_at": "2026-11-03T06:44:44.547162+00:00",
+      "bytes": 3323319,
+      "fixed_cell_keys": [
+        [
+          "AU-ee5ca893d12883df35f1",
+          "contained_treo_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "development_stage"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "development_stage_category"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "development_stage_code"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "dy2o3_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "has_four_magnet_oxides"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "has_treo_resource"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "magnet_oxide_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "nd2o3_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "ndpr_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "ore_mt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "oxide_sum_over_treo"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "pr6o11_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "recalculated_magnet_oxide_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "reported_oxide_count"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "reported_oxide_sum_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "tb4o7_kt"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "treo_grade_pct"
+        ],
+        [
+          "AU-ee5ca893d12883df35f1",
+          "unlisted_company"
+        ]
+      ],
+      "kind": "pdf",
+      "project_ids": [
+        "AU-ee5ca893d12883df35f1"
+      ],
+      "public_on": "2026-11-25",
+      "reference": "sha256:5661b12fcf5fcb801791c439d026b6531acae448726ba111dbd902dcc45de1c2",
+      "reference_sha256": "5661b12fcf5fcb801791c439d026b6531acae448726ba111dbd902dcc45de1c2",
+      "source_key": "yttria_maiden2024",
+      "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+      "status": "PASS",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+      "v2_blob_oid": "469e2c735192a45d050de797c3ef7403fb9cf3c2",
+      "v2_catalogue_locator": "/snapshots/46",
+      "v2_catalogue_path": "data/manifest.json",
+      "v2_commit": "0dff6beb5aca52e565c37289e3ab295737e76942",
+      "v2_snapshot_path": "data/snapshots/73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51.pdf"
+    },
+    {
+      "acquired_at": "2026-11-03T08:12:26.835240+00:00",
+      "bytes": 3751566,
+      "fixed_cell_keys": [
+        [
+          "AU-7c198d219aa1db3e291f",
+          "unlisted_company"
+        ]
+      ],
+      "kind": "pdf",
+      "project_ids": [
+        "AU-7c198d219aa1db3e291f"
+      ],
+      "public_on": "2026-11-25",
+      "reference": "sha256:dc62209b54a6e8b4be46d6bd4e38123e2563def917504c37694910ae3fbc23de",
+      "reference_sha256": "dc62209b54a6e8b4be46d6bd4e38123e2563def917504c37694910ae3fbc23de",
+      "source_key": "discovery_lanthanein_reports_page_3ebae993bf18",
+      "source_sha256": "c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4",
+      "status": "PASS",
+      "url": "https://wcsecure.weblink.com.au/clients/fortunametals/headline.aspx?headlineid=61344787",
+      "v2_blob_oid": "327a61fa53dbec187e5b17b1d1dc51e5c99c3719",
+      "v2_catalogue_locator": "/snapshots/83",
+      "v2_catalogue_path": "data/manifest.json",
+      "v2_commit": "0dff6beb5aca52e565c37289e3ab295737e76942",
+      "v2_snapshot_path": "data/snapshots/c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4.pdf"
+    },
+    {
+      "acquired_at": "2026-11-03T08:31:30.067637+00:00",
+      "bytes": 3907419,
+      "fixed_cell_keys": [
+        [
+          "AU-0832169526bb5ec07626",
+          "latitude"
+        ],
+        [
+          "AU-0832169526bb5ec07626",
+          "longitude"
+        ]
+      ],
+      "kind": "csv",
+      "project_ids": [
+        "AU-0832169526bb5ec07626"
+      ],
+      "public_on": "2026-11-25",
+      "reference": "sha256:f861e8f641e102ac8a97645c75c6fc407346f45082f50f620be19974b6feb29b",
+      "reference_sha256": "f861e8f641e102ac8a97645c75c6fc407346f45082f50f620be19974b6feb29b",
+      "source_key": "sa_mindep_live",
+      "source_sha256": "cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1",
+      "status": "PASS",
+      "url": "https://dem-sdp.s3-ap-southeast-2.amazonaws.com/sarig_md_details_exp.csv",
+      "v2_blob_oid": "714c7d0afddf79345dfad97d9698b8fabafba5f1",
+      "v2_catalogue_locator": "/snapshots/88",
+      "v2_catalogue_path": "data/manifest.json",
+      "v2_commit": "0dff6beb5aca52e565c37289e3ab295737e76942",
+      "v2_snapshot_path": "data/snapshots/cb23be1e28cbd8c2500e275363e46cfa217008de390f716582da6368e65343f1.csv"
+    },
+    {
+      "acquired_at": "2026-11-02T16:40:58.702003+00:00",
+      "bytes": 1442226,
+      "fixed_cell_keys": [
+        [
+          "AU-1345edd8165c10930e94",
+          "deposit_type"
+        ],
+        [
+          "AU-1345edd8165c10930e94",
+          "deposit_type_code"
+        ]
+      ],
+      "kind": "pdf",
+      "project_ids": [
+        "AU-1345edd8165c10930e94"
+      ],
+      "public_on": "2026-11-25",
+      "reference": "sha256:c2f0a58f4a1d08b5160dad859c5500327f2f20a6afbed474489576f092385c6e",
+      "reference_sha256": "c2f0a58f4a1d08b5160dad859c5500327f2f20a6afbed474489576f092385c6e",
+      "source_key": "nolans_ar2025",
+      "source_sha256": "d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f",
+      "status": "PASS",
+      "url": "https://www.arultd.com/wp-content/uploads/2025/09/Arafura-Annual-Report-2025.pdf",
+      "v2_blob_oid": "c5310ed85bb5feaa9ab114d3f48ad50bb9a96697",
+      "v2_catalogue_locator": "/snapshots/14",
+      "v2_catalogue_path": "data/manifest.json",
+      "v2_commit": "0dff6beb5aca52e565c37289e3ab295737e76942",
+      "v2_snapshot_path": "data/snapshots/d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f.pdf"
+    },
+    {
+      "acquired_at": "2026-11-03T12:15:10.660967+00:00",
+      "bytes": 337674,
+      "fixed_cell_keys": [
+        [
+          "AU-0098e17a63e7c05c213f",
+          "deposit_type_code"
+        ],
+        [
+          "AU-0098e17a63e7c05c213f",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-0098e17a63e7c05c213f",
+          "oxide_sum_over_treo"
+        ],
+        [
+          "AU-0098e17a63e7c05c213f",
+          "reported_oxide_count"
+        ],
+        [
+          "AU-0098e17a63e7c05c213f",
+          "reported_oxide_sum_kt"
+        ]
+      ],
+      "kind": "html",
+      "project_ids": [
+        "AU-0098e17a63e7c05c213f"
+      ],
+      "public_on": "2026-11-25",
+      "reference": "sha256:3c468e5380d9f7c157d131cd915e4aba2c87585a17afb4f96b1cdb24ebcda3ec",
+      "reference_sha256": "3c468e5380d9f7c157d131cd915e4aba2c87585a17afb4f96b1cdb24ebcda3ec",
+      "source_key": "wudinna_mre2026",
+      "source_sha256": "e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950",
+      "status": "PASS",
+      "url": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+      "v2_blob_oid": "fc0530f1de5b854734d66684cb753df780fa8911",
+      "v2_catalogue_locator": "/snapshots/93",
+      "v2_catalogue_path": "data/manifest.json",
+      "v2_commit": "0dff6beb5aca52e565c37289e3ab295737e76942",
+      "v2_snapshot_path": "data/snapshots/e41fa365bd85fe16c468809804da59a3918326cd9990997e0c9ce8535b5e0950.html"
+    }
+  ],
+  "scenario_sha256": {
+    "off": "d45740b3fe25f0db24ab10d010690c281abb06f59b0bc8114b60be3f8d6437ed",
+    "on": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f"
+  },
+  "schema": "archived-publication-original-verification-v1",
+  "source_acquisitions": 0,
+  "status": "PASS"
+}

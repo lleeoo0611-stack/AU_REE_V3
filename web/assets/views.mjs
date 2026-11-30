@@ -101,6 +101,9 @@ export function evidenceDetails(entry, cell, t, status) {
   append("formula", entry.formula ?? entry.derivation);
   append("precision", cell.precision);
   append("sourcePrecisionReview", entry.metadata?.precision_review);
+  const archivedBound = entry.metadata?.archived_publication_upper_bound ?? entry.context?.archived_publication_upper_bound;
+  const archivedFlag = entry.metadata?.temporal_evidence_flag ?? entry.context?.temporal_evidence_flag;
+  if (archivedBound) append("archivePublicBound", archivedFlag ? `${archivedBound} · ${t(archivedFlag)}` : archivedBound);
   const printed = entry.metadata?.printed_precision_reconciliation;
   if (printed) {
     if (printed.flag) append("printedPrecisionEvidence", t(printed.flag));

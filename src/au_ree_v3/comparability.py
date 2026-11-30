@@ -12,6 +12,7 @@ import unicodedata
 from .contracts import canonical_json
 from .observations import CATEGORY, OXIDE_VARIABLES
 from .research_inputs import ResearchInput
+from .contracts.temporal import archived_publication_metadata
 from .resource_policy import (
     CERIUM_EXCLUDED_ANALYTE, INFERRED_ONLY, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256,
     linked_report_cutoff_evidence, resource_flags, resource_method_context, supports_inferred_resource,
@@ -136,6 +137,7 @@ def scientific_context(item: ResearchInput) -> dict:
         "process_endpoint": payload.get("process_endpoint"),
         "process_scale": payload.get("process_scale"),
         "source_sha256": item.source.sha256,
+        **archived_publication_metadata(item.temporal_trace),
     }
     if {"effective_date_upper_bound", "reported_cutoff_evidence", "chemical_reconciliation"} & payload.keys():
         context.update(resource_method_context(payload, raw.category))
