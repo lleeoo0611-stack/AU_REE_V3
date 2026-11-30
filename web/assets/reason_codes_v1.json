@@ -1,5 +1,4 @@
 {
-  "version": "reason-codes-v1",
   "codes": {
     "A1_ATTRIBUTE_RECORDS_KNOWN_RESOURCE": {
       "category": "RULE_LIMIT",
@@ -1671,6 +1670,11 @@
       "en": "Evidence gap: final release build pending.",
       "zh-Hant": "證據缺口：final release build pending。"
     },
+    "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION": {
+      "category": "RULE_LIMIT",
+      "en": "The first publication date of this exact edition could not be verified.",
+      "zh-Hant": "無法核實此一確切版次的首次公開日期。"
+    },
     "FIXED_ORIGINAL_ROUTE_NOT_REPRODUCED_ON_PINNED_INPUTS": {
       "category": "RULE_LIMIT",
       "en": "Fixed original route not reproduced on pinned inputs.",
@@ -2345,6 +2349,11 @@
       "category": "DATA_GAP",
       "en": "The evidence does not establish a link to issuer reaffirmation and scope.",
       "zh-Hant": "證據尚未確立「發行人 reaffirmation 與 適用範圍」的對應關係。"
+    },
+    "ISSUER_REPORTED_BASE_CUTOFF_REQUIRED": {
+      "category": "RULE_LIMIT",
+      "en": "The baseline cut-off grade requires evidence from the issuer.",
+      "zh-Hant": "須有發行人原件證據確認資源估算採用的基準邊界品位。"
     },
     "ISSUER_REPORT_PUBLICATION_OR_OUTCOME_UNBOUND": {
       "category": "DATA_GAP",
@@ -5701,5 +5710,6 @@
       "en": "Zip member policy rejected.",
       "zh-Hant": "研究規則判定：zip 成員 規則 rejected。"
     }
-  }
+  },
+  "version": "reason-codes-v1"
 }

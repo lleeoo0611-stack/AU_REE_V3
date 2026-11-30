@@ -342,6 +342,7 @@
 | FAIL | RULE_LIMIT | 證據或執行結果未通過所列驗證。 | The evidence or run failed the stated validation. |
 | FILED_ISSUER_STUDY_RESULTS_UNBOUND | DATA_GAP | 證據尚未確立「filed 發行人 study results」的對應關係。 | The evidence does not establish a link to filed issuer study results. |
 | FINAL_RELEASE_BUILD_PENDING | DATA_GAP | 證據缺口：final release build pending。 | Evidence gap: final release build pending. |
+| FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION | RULE_LIMIT | 無法核實此一確切版次的首次公開日期。 | The first publication date of this exact edition could not be verified. |
 | FIXED_ORIGINAL_ROUTE_NOT_REPRODUCED_ON_PINNED_INPUTS | RULE_LIMIT | 研究規則判定：fixed 原件 路徑 未 reproduced on pinned 輸入。 | Fixed original route not reproduced on pinned inputs. |
 | FIXED_ORIGINAL_SHA_AND_LOCATORS_REOPENED | RULE_LIMIT | 研究規則判定：fixed 原件 SHA 與 定位 reopened。 | Fixed original SHA and locators reopened. |
 | FIXED_ORIGINAL_SHA_AND_NATIVE_QUOTE_LOCATORS_REPRODUCED | RULE_LIMIT | 重新讀取固定 SHA 的原件後，在相同位置重新確認引文。 | A second read located the same quotes at the pinned original SHA. |
@@ -477,6 +478,7 @@
 | ISSUER_PROJECT_RELATIONSHIP_NOT_ATTESTED | DATA_GAP | 來源未證明「發行人 專案 relationship」。 | The source does not attest issuer project relationship. |
 | ISSUER_PUBLICATION_REQUIRES_REPORTED_DAY | RULE_LIMIT | 研究規則判定：發行人 publication requires 原報 日。 | Issuer publication requires reported day. |
 | ISSUER_REAFFIRMATION_AND_SCOPE_UNBOUND | DATA_GAP | 證據尚未確立「發行人 reaffirmation 與 適用範圍」的對應關係。 | The evidence does not establish a link to issuer reaffirmation and scope. |
+| ISSUER_REPORTED_BASE_CUTOFF_REQUIRED | RULE_LIMIT | 須有發行人原件證據確認資源估算採用的基準邊界品位。 | The baseline cut-off grade requires evidence from the issuer. |
 | ISSUER_REPORT_PUBLICATION_OR_OUTCOME_UNBOUND | DATA_GAP | 證據尚未確立「發行人 報告 publication 或 outcome」的對應關係。 | The evidence does not establish a link to issuer report publication or outcome. |
 | ISSUER_ROLE_PROSPECTIVE | RULE_LIMIT | 研究規則判定：發行人 角色 prospective。 | Issuer role prospective. |
 | ISSUER_SCOPE_EDITION_NOT_TIME_ELIGIBLE | RULE_LIMIT | 共用時間關卡未認定「發行人 適用範圍 版次」符合截日資格。 | The temporal gate did not qualify issuer scope edition. |
