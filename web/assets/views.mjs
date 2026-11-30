@@ -123,7 +123,10 @@ export function evidenceDetails(entry, cell, t, status) {
   append("material", entry.material_basis);
   append("denominator", entry.denominator_basis);
   append("formula", entry.formula ?? entry.derivation);
-  append("locator", entry.metadata?.formula_operand_locator);
+  const operandLocator = entry.metadata?.formula_operand_locator;
+  append("locator", operandLocator);
+  const operandPage = /^physical PDF page ([1-9]\d*);/.exec(operandLocator ?? "");
+  if (operandPage) appendSource("formulaOperandSource", entry.source_url, Number(operandPage[1]));
   append("sourceQuote", entry.metadata?.formula_operand_quote);
   append("precision", cell.precision);
   append("sourcePrecisionReview", entry.metadata?.precision_review);
