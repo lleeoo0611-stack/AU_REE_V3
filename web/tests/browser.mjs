@@ -472,6 +472,35 @@ async function checkPromotedResource(page, find, original, project, contained) {
   await page.keyboard.press("Escape");
 }
 
+async function checkSourceAttribution(page) {
+  const entries = JSON.parse(served.get(art(leadId, "census_evidence.json"))).entries;
+  const priorEntries = JSON.parse(served.get(art(priorId, "census_evidence.json"))).entries;
+  const rows = Object.values(entries).filter(entry => entry.metadata?.source_attribution_quote);
+  assert(rows.length > 0, "Expected original publisher quotations in the candidate");
+  assert(!Object.values(priorEntries).some(entry => entry.metadata?.source_attribution_quote));
+  const anchor = rows[0];
+  const project = newCensus.projects.find(row => row.cells.some(cell => entries[cell.lineage_id] === anchor));
+  const index = project.cells.findIndex(cell => entries[cell.lineage_id] === anchor);
+  const heading = newCensus.columns[index].id;
+  await page.click("#columns summary");
+  await page.getByRole("button", {name: "顯示全部 51 欄"}).click();
+  await page.click("#columns summary");
+  await page.fill("#search", project.id);
+  await expectText(page, "#table-count", /^1 \/ 93/);
+  await page.locator("#census-table tbody").getByRole("button", {name: new RegExp(`^${heading} ·`)}).click();
+  const details = await page.locator("#evidence-detail").textContent();
+  assert(details.includes(anchor.metadata.source_attribution_quote));
+  assert(details.includes(anchor.source_sha256));
+  assert.match(new URL(await page.locator("#evidence-detail a").getAttribute("href")).hash, /^#page=\d+$/);
+  await page.keyboard.press("Escape");
+  await page.fill("#search", "");
+  await page.click("#columns summary");
+  await page.getByRole("button", {name: "恢復預設欄位"}).click();
+  await page.click("#columns summary");
+  metrics.publisher_attribution_rows = rows.length;
+  metrics.publisher_attribution_evidence = "PASS";
+}
+
 async function checkHistoricalRecoveryEvidence(page) {
   const entries = JSON.parse(served.get(art(leadId, "census_evidence.json"))).entries;
   const priorEntries = JSON.parse(served.get(art(priorId, "census_evidence.json"))).entries;
@@ -844,6 +873,7 @@ try {
   metrics.search_filter_sort_columns_evidence="PASS";
   if (extended) await checkDisplay(page);
   if (flags.includes("--reported-census")) await checkReportedCensus(page);
+  if (flags.includes("--publisher-attribution")) await checkSourceAttribution(page);
   if (flags.includes("--historical-recovery-evidence")) await checkHistoricalRecoveryEvidence(page);
   if (flags.includes("--census-fill")) {
     assert(!synthetic, "Census Fill regressions require the exact original candidate and baseline");
