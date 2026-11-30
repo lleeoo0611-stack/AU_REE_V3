@@ -1,0 +1,103 @@
+{
+  "schema": "census-source-attributions-v1",
+  "bindings": [
+    {
+      "source_capture_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+      "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+      "page": 1,
+      "name": "URO Corporation Pty Ltd",
+      "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: October 2023"
+    },
+    {
+      "source_capture_sha256": "268d054e030795cbdd96c565d0bba66a79b991218a045386af2a769368f41969",
+      "source_sha256": "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604",
+      "page": 1,
+      "name": "EMU NL",
+      "quote": "EMU NL (ASX: EMU) (“EMU” or “the Company”) is pleased to announce an exciting REE"
+    },
+    {
+      "source_capture_sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0",
+      "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757",
+      "page": 1,
+      "name": "URO Corporation Pty Ltd",
+      "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: November 2024"
+    },
+    {
+      "source_capture_sha256": "2a6486bf08707eee75b6c9005db3937a11398036ef3d96ce11185757483056ce",
+      "source_sha256": "9e3227e2cfbc2c75259b78b5c8096d7fe02cc18629cf47d9ef1f2af49e0843eb",
+      "page": 9,
+      "name": "Zinc of Ireland NL",
+      "quote": "The Board of Directors of Zinc of Ireland NL have authorised this announcement for"
+    },
+    {
+      "source_capture_sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166",
+      "source_sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+      "page": 1,
+      "name": "URO Corporation Pty Ltd",
+      "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: November 2024"
+    },
+    {
+      "source_capture_sha256": "480626a0c8037acba94658bf821a6b4d8aeb3ad4be3b9e7f34aee66f746d3280",
+      "source_sha256": "ea8af91a78b952f02c8d4d0a313d93e200792183dd4b5cfeea6038b2ed1abf28",
+      "page": 3,
+      "name": "Orbit Resources Limited",
+      "quote": "Orbit Resources Limited (formerly Godolphin Resources Limited) is an ASX-listed exploration"
+    },
+    {
+      "source_capture_sha256": "53f3032abdf55fb8c507cadf01bd2dc8ab6ea990e3bf2328480dc94468a4486f",
+      "source_sha256": "b015e3fa347138082ed14171e4921d32dde1377e6fe62317a0b0f8420131ef21",
+      "page": 1,
+      "name": "GREEN & GOLD MINERALS LTD",
+      "quote": "GREEN & GOLD MINERALS LTD Magmatic Hosted Heavy Rare Earths Discovered at Nutgrove"
+    },
+    {
+      "source_capture_sha256": "6d9c1a03fae33a2ab570a91e9f3d556335e24ffabdc7d33a34c7743f5b221ac3",
+      "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+      "page": 1,
+      "name": "Ragusa Minerals Limited",
+      "quote": "Ragusa Minerals Limited (ASX: RAS)"
+    },
+    {
+      "source_capture_sha256": "87f3e9d08871b83fbd7233d3674572e0cf41887acf54479a1990b070f1b3e808",
+      "source_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+      "page": 1,
+      "name": "Asra Minerals Limited",
+      "quote": "Asra Minerals Limited Phone"
+    },
+    {
+      "source_capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+      "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+      "page": 1,
+      "name": "ACDC Metals",
+      "quote": "ACDC Metals Delivers Significant Resource Upgrade for Heavy Mineral Sands and Rare Earth Elements at Goschen Central"
+    },
+    {
+      "source_capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+      "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+      "page": 3,
+      "name": "Australian Trade and Investment Commission",
+      "quote": "Australian Trade and Investment Commission Australian Critical Minerals Prospectus 1"
+    },
+    {
+      "source_capture_sha256": "d5cb354c90866dcdd973f12bf66217d2e03393adced0e0b872ab8a64bec058ce",
+      "source_sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+      "page": 2,
+      "name": "Geological Survey and Resource Strategy Division",
+      "quote": "Mineral Investment Specialist Geological Survey and Resource Strategy Division"
+    },
+    {
+      "source_capture_sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb",
+      "source_sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a",
+      "page": 1,
+      "name": "URO Corporation Pty Ltd",
+      "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: November 2024"
+    },
+    {
+      "source_capture_sha256": "f542ee3e7402cbb76ae083a13d0502f81a9e1565edf95c5cee61cdafb600b80b",
+      "source_sha256": "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+      "page": 1,
+      "name": "EMU NL",
+      "quote": "EMU NL (ASX: EMU) (“EMU” or “the Company”) is pleased to announce yet another"
+    }
+  ]
+}

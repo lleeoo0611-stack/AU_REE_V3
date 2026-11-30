@@ -45,6 +45,13 @@ def main(argv: list[str] | None = None) -> int:
     combine.add_argument("--out", type=Path, required=True)
     combine.add_argument("--store", type=Path, required=True)
     combine.add_argument("--replica", type=Path)
+    issuer_pack = source_commands.add_parser("acquire-issuer-pack", help="Capture and replay the issuer-originals cohort")
+    for argument in ("profile", "manifest", "out", "store"):
+        issuer_pack.add_argument(f"--{argument}", type=Path, required=True)
+    issuer_pack.add_argument("--located", type=Path, help="Exact official PDF URLs independently discovered in public indexes")
+    issuer_pack.add_argument("--replay-pack", type=Path, help="Replay a previously recorded source pack without network")
+    issuer_pack.add_argument("--workers", type=int, default=4)
+    issuer_pack.add_argument("--timeout", type=int, default=20)
     inventory = source_commands.add_parser("inventory", help="Inspect verified captured source content")
     for argument in ("manifest", "store", "out"):
         inventory.add_argument(f"--{argument}", type=Path, required=True)
@@ -118,6 +125,10 @@ def main(argv: list[str] | None = None) -> int:
                               help="Attach a pinned text or geography gate replay (repeatable)")
     cohort_audit.add_argument("--audit-originals", type=Path, nargs=2, metavar=("MANIFEST", "STORE"),
                               help="Rebind archived quote markers to exact original PDF pages")
+    cohort_audit.add_argument("--reread-profile", type=Path,
+                              help="Scan exact original documents independently of archived quote markers")
+    cohort_audit.add_argument("--reread-ocr-model", type=Path,
+                              help="Optionally inspect blank PDF pages using an exact local Tesseract model")
     build = research_commands.add_parser("build", help="Build the fresh Census and decision inputs")
     build.add_argument("--profile", type=Path, required=True)
     build.add_argument("--bindings", type=Path, required=True)
@@ -259,6 +270,12 @@ def _replica_options(parser) -> None:
 def _run_sources(args) -> dict:
     from .sources import acquire_sources, combine_acquisition, discover_sources
 
+    if args.operation == "acquire-issuer-pack":
+        from .issuer_originals import acquire_issuer_pack
+
+        return acquire_issuer_pack(args.profile, args.manifest, args.out, store=args.store,
+                                   located_path=args.located, replay_pack=args.replay_pack, workers=args.workers,
+                                   timeout=args.timeout)
     if args.operation in {"index-evidence", "search-evidence"}:
         from .candidate_search import build_candidate_index, search_candidates
 
@@ -345,7 +362,7 @@ def _run_research(args) -> dict:
             route_reviews=args.route_evidence, numeric_review=args.numeric_review, baseline_audit=args.baseline_audit,
             fixed_cohort=args.fixed_cohort,
             fixed_historical_assets=args.fixed_historical_assets,
-            audit_originals=args.audit_originals,
+            audit_originals=args.audit_originals, reread_profile=args.reread_profile, reread_ocr_model=args.reread_ocr_model,
         )
         return _write_reference_receipt(args, result)
     if args.operation == "review-development":

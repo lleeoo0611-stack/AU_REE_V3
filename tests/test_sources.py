@@ -96,6 +96,29 @@ class SourceCaptureTests(unittest.TestCase):
         self.assertIsNone(edition["temporal_decision"]["available_date"])
         self.assertEqual(observed["replica_inventory"]["status"], "REPLICA_UNAVAILABLE")
 
+    def test_ga_point_pretty_json_media_type_keeps_exact_replayable_capture(self):
+        url = ("https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/"
+               "MapServer/7/query?where=1%3D1&outSR=4283&f=pjson")
+        body = b'{"geometryType":"esriGeometryPoint","spatialReference":{"wkid":4283},"fields":[],"features":[]}'
+        manifest = self.acquire("ga-native", [seed("P1", url, "json")],
+                                {url: fetched(url, body, AFTER, "text/plain")})
+        edition, = manifest["editions"]
+        self.assertEqual(self.store.read(edition["sha256"]), body)
+        self.assertEqual(edition["temporal_decision"]["status"], "CANDIDATE")
+        proof, = validate_edition_proofs(self.store, edition, PROFILE.timezone)
+        self.assertEqual(proof.public_on, "2026-11-29")
+
+        other_host = url.replace("services.ga.gov.au", "unsigned.example")
+        wrong_format = url.replace("f=pjson", "f=json")
+        cases = ((other_host, other_host, body), (url, other_host, body), (wrong_format, wrong_format, body),
+                 (url, url, b'{"error":{"message":"Layer unavailable"},"features":[]}'))
+        for index, (requested, final, raw) in enumerate(cases):
+            with self.subTest(requested=requested, final=final, raw=raw):
+                blocked = self.acquire(f"ga-rejected-{index}", [seed("P1", requested, "json")],
+                                       {requested: fetched(final, raw, AFTER, "text/plain")})
+                self.assertEqual(blocked["editions"], [])
+                self.assertEqual(blocked["events"][0]["status"], "MIME_MISMATCH")
+
     def test_error_rows_are_per_project_and_invalid_html_is_not_an_edition(self):
         letter_codes = ["ok", "notfound", "forbidden", "timeout", "badmime", "interrupted"]
         outcomes = {

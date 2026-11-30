@@ -60,6 +60,12 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python -m unittest discover -s tests -p
 
 `research recover-historical-cohort` 從唯讀 V2 凍結版核對 Project ID、4,743 格血緣、來源清冊及原擷取設定的 SHA。它逐來源回讀既有 V3 CAS 或按 SHA 命名的歷史原件庫，重用原生表格解析及文字定位。能以舊線索定位一格時，同列其他已辨識角色的數值也由原件讀回。歷史擷取設定只提供位置、角色及判讀線索，候選數字來自當次讀回的原件錨點。
 
+### 固定歷史缺格的完整讀回與核對
+
+以 `PYTHONPATH=src python tools/census_v2_coverage_diagnostic.py --work-ledger docs/research --out "$start"` 從 R77 封存收據固定 1,180 個原來空白的鍵。把輸出的 `census_v2_reread_cohort.json` 傳給 `research audit-cohort-admission --fixed-cohort`，並給予 `--audit-originals` 的候選來源清冊與 CAS、同次建置的 `--reread-profile` 及可選的 `--reread-ocr-model`。原生讀回記錄驗證成功的 SHA、定位、表格欄義和範圍線索。OCR 候選記錄頁碼與模型指紋，後續的用途驗證沿用現有採納流程。
+
+用 `--work-ledger-results AUDIT PRIOR_BUILD CANDIDATE_BUILD CANDIDATE_RELEASE_MANIFEST PRIOR_DISPLAY CANDIDATE_DISPLAY` 及 `--v2-root` 核對候選研究與資料投影。可加 `--work-ledger-lane` 併入按 Project 和欄位出具的獨立核查收據，逐格記錄當次重播讀到的交集 SHA。收據分別報告固定鍵覆蓋及仍待執行的用途判定。新增的母體外投影單獨列出。
+
 候選 SQLite 使用既有 Store 契約，保存 Project、Source、Scope、原件錨點和 Raw Observation。Scope 暫繫於該表列。文字候選保留原件可唯一定位的引文及原欄位。已註冊的 TREO 含量公式可用同一原始表列的量與品位重算，結果保持影子狀態。外部圖層可輸入先前政府擷取收據及 CAS，依原生 ID 重播。缺同版原件、欄義、時間或資源範圍證據的結果保留在回讀收據。
 
 ```sh

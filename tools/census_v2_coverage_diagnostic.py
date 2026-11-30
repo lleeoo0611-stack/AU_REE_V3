@@ -1120,9 +1120,403 @@ def write_recovery_reconciliation(out, result, residual, receipt):
     (out / "census_v2_recovery_receipt_v1.json").write_bytes(json_bytes(receipt))
 
 
+_FROZEN_DISPOSITIONS = "census_v2_recovery_dispositions_v1.csv"
+_FROZEN_RESIDUAL = "census_v2_recovery_residual_v1.csv"
+_REREAD_REASONS = {
+    "ARCHIVED_MARKERS_PRESENT_BUT_LOCATOR_AMBIGUOUS", "ARCHIVED_MARKER_MISMATCH_ON_EXACT_NATIVE_PAGE",
+    "EXACT_MARKER_REQUIRES_PURPOSE_SPECIFIC_ROLE_AND_SCOPE", "ORIGINAL_QUOTE_REQUIRES_TYPED_ATTRIBUTE_ASSERTION",
+}
+_PROJECTION_FAMILIES = {
+    "governed_resource_selection": "resource", "governed_resource_presence": "resource",
+    "approved_oxide_group_mass": "formula", "approved_same_statement_ratio": "formula",
+    "approved_member_count": "formula", "approved_oxide_mass": "formula", "approved_member_presence": "formula",
+    "verified_site_point": "geography", "reviewed_geological_classification": "deposit",
+    "approved_completed_stage": "stage", "listing_status_review": "issuer",
+    "approved_production_forecast": "forecast", "reviewed_product_description": "forecast",
+    "verified_source_manifest": "source",
+}
+_WORK_FIELDS = (
+    "project_id", "column_id", "column", "family", "projection_method", "rule_sha256",
+    "prior_category", "prior_execution_status", "prior_first_open_gate", "prior_reason",
+    "initial_class", "work_class", "execution_status", "first_open_gate", "reason", "detail",
+    "census_before", "census_after", "website_before", "website_after", "source_sha256", "locator",
+    "temporal_decision_id", "selection_id", "formula_sha256",
+)
+
+
+def _frozen_csv(path):
+    payload = path.read_bytes()
+    return gzip.decompress(payload) if path.suffix == ".gz" else payload
+
+
+def _typed_rule_failure(routes):
+    """Distinguish an executed rejection of an identified value from missing evidence."""
+    for route in routes:
+        checks = route["formal"]["checks"]
+        if all(checks.get(gate, {}).get("status") == "PASS" for gate in ("ORIGINAL", "COLUMN_ROLE", "SCOPE")):
+            if gate := next((gate for gate, check in checks.items()
+                             if gate != "MCDA" and check["status"] == "FAIL"), None):
+                yield gate, checks[gate]["reason"]
+
+
+def _initial_work_class(row):
+    if row["category"] in {"1", "2"}:
+        return row["category"]
+    if row["category"] != "3":
+        raise ValueError("Unknown archived missing-evidence category")
+    if (row["execution_status"] == "NOT_RUN" or row["reason"] in _REREAD_REASONS
+            or row["reason"].startswith("NO_REPRODUCED_TYPED_ANCHOR:")):
+        return "3b"
+    return "3a" if any(_typed_rule_failure(json.loads(row["tried_routes"])["replay_routes"])) else "3c"
+
+
+def _work_field(row, definitions):
+    definition = definitions[row["column"]]
+    if row["column_id"] != definition["column_id"]:
+        raise ValueError("Archived column identity differs from the governed heading")
+    method = definition["projection_method"]
+    family = ("issuer" if row["column_id"] in {"asx_code", "developer"}
+              else _PROJECTION_FAMILIES.get(method, "other"))
+    return {"family": family, "projection_method": method}
+
+
+def _historical_policy():
+    from au_ree_v3.census_metadata import load_projection_policy
+    from au_ree_v3.registry import load_census_columns
+
+    columns = Path(__file__).resolve().parents[1] / "config/research_profiles/census_columns_v1.json"
+    return load_projection_policy(load_census_columns(columns))
+
+
+def work_ledger_input(directory):
+    """Verify the immutable original set and keep the next campaign's axes independent of its gains."""
+    archive_stem = "census_v2_recovery_baseline_v1"
+    frozen_cohort, frozen_sha = read_json(directory / f"{archive_stem}.json.gz")
+    archive_matrix = _frozen_csv(directory / f"{archive_stem}.csv.gz")
+    production, production_sha = read_json(directory / "census_v2_recovery_release_receipt_v1.json")
+    reconciliation, reconciliation_sha = read_json(directory / "census_v2_recovery_receipt_v1.json")
+    dispositions = _frozen_csv(directory / (_FROZEN_DISPOSITIONS + ".gz"))
+    residual = _frozen_csv(directory / _FROZEN_RESIDUAL)
+    pins = {_FROZEN_DISPOSITIONS: hash_bytes(dispositions), _FROZEN_RESIDUAL: hash_bytes(residual)}
+    if (reconciliation != production["science"]["historical_reconciliation"]
+            or reconciliation["candidate_release_id"] != production["release_id"]
+            or reconciliation["status"] != "PASS" or reconciliation["outputs_sha256"] != pins
+            or frozen_cohort["baseline_release_id"] != reconciliation["baseline_release_id"]
+            or frozen_cohort["matrix_sha256"] != reconciliation["baseline_matrix_sha256"]
+            or hash_bytes(archive_matrix) != frozen_cohort["matrix_sha256"]):
+        raise ValueError("Historical work ledger must come from matching archived cohort and release receipts")
+    keys = "project_id", "column_id"
+    source_rows = keyed_recovery_rows(frozen_cohort["cells"], keys)
+    frozen_rows = keyed_recovery_rows(csv_input(archive_matrix)[1], keys)
+    work_rows = keyed_recovery_rows(csv_input(dispositions)[1], keys)
+    residual_rows = keyed_recovery_rows(csv_input(residual)[1], keys)
+    remaining = {key for key, row in work_rows.items() if row["outcome"] == "REMAINS_BLANK"}
+    if (len(work_rows) != reconciliation["cells_accounted_for"] or work_rows.keys() != source_rows.keys()
+            or frozen_rows.keys() != source_rows.keys() or residual_rows.keys() != remaining
+            or any(any(work_rows[key][field] != value for field, value in row.items())
+                   for key, row in residual_rows.items())):
+        raise ValueError("Frozen residual does not equal the set of formerly empty historical cells")
+    policy = _historical_policy()
+    policy_by_name = policy.by_name
+    selected, initial = [], []
+    for key in sorted(remaining):
+        row, archived = work_rows[key], source_rows[key]
+        expected = {k: json.dumps(v, ensure_ascii=False, separators=(",", ":")) if isinstance(v, list) else v
+                    for k, v in archived.items()}
+        if frozen_rows[key] != expected or row["v2_value"] != archived["v2_value"]:
+            raise ValueError("Archived historical locator or reference value differs from the frozen matrix")
+        field = _work_field(row, policy_by_name)
+        category = _initial_work_class(row)
+        selected.append({**archived, **field, "historical_candidate_cell": True})
+        initial.append({
+            **{name: row[name] for name in ("project_id", "column_id", "column", "source_sha256")}, **field,
+            "rule_sha256": policy.sha256, "initial_class": category, "work_class": category,
+            "prior_category": row["category"], "prior_execution_status": row["execution_status"],
+            "prior_first_open_gate": row["first_open_gate"], "prior_reason": row["reason"],
+            "execution_status": "NOT_RUN" if category == "3b" else row["execution_status"],
+            "first_open_gate": row["first_open_gate"], "reason": row["reason"],
+            "detail": "Frozen baseline before the current exact-source read.",
+            "census_before": "UNKNOWN", "website_before": "UNKNOWN",
+        })
+    return {
+        **{name: frozen_cohort[name] for name in ("archive_input_sha256", "v2_archive_commit", "v2_scientific_commit")},
+        "schema": "census-v2-reread-cohort-v1", "baseline_release_id": production["release_id"],
+        "baseline_source_manifest_sha256": production["study"]["source_manifest_hash"],
+        "baseline_display_receipt_sha256": reconciliation["pins"]["candidate_display_receipt_sha256"],
+        "census_projection_policy_sha256": policy.sha256,
+        "input_sha256": {**pins, "frozen_matrix": frozen_sha, "production": production_sha,
+                         "historical_reconciliation": reconciliation_sha},
+        "cells": selected,
+    }, initial
+
+
+def _work_cross_table(rows, field):
+    return {family: dict(sorted(Counter(row[field] for row in rows if row["family"] == family).items()))
+            for family in sorted({row["family"] for row in rows})}
+
+
+def write_work_ledger(directory, cohort, initial, rows=None, details=None, supplemental=(), evidence=None):
+    directory.mkdir(parents=True, exist_ok=False)
+    (directory / "census_v2_reread_cohort.json").write_bytes(json_bytes(cohort))
+    write_csv(directory / "census_v2_reread_initial.csv", initial, _WORK_FIELDS)
+    receipt = {
+        "schema": "census-v2-reread-work-ledger-v1", "cohort_sha256": hash_bytes(json_bytes(cohort)),
+        "fixed_keys": len(initial), "initial_family_by_class": _work_cross_table(initial, "initial_class"),
+        "initial_by_class": dict(Counter(row["initial_class"] for row in initial)),
+        "initial_prior_execution_status": dict(Counter(row["prior_execution_status"] for row in initial)),
+    }
+    if rows is not None:
+        write_csv(directory / "census_v2_reread_dispositions.csv", rows, _WORK_FIELDS)
+        write_csv(directory / "census_v2_reread_residual.csv", (row for row in rows if row["work_class"] != "RESOLVED"), _WORK_FIELDS)
+        write_csv(directory / "census_v2_reread_supplemental.csv", supplemental, _WORK_FIELDS)
+        (directory / "census_v2_reread_evidence.json.gz").write_bytes(gzip.compress(json_bytes(evidence), mtime=0))
+        receipt.update({
+            **details, "final_family_by_class": _work_cross_table(rows, "work_class"),
+            "final_family_by_open_gate": _work_cross_table(rows, "first_open_gate"),
+            "final_by_class": dict(Counter(row["work_class"] for row in rows)),
+            "class_transitions": {prior: dict(Counter(row["work_class"] for row in rows if row["initial_class"] == prior))
+                                  for prior in sorted({row["initial_class"] for row in rows})},
+            "final_by_execution_status": dict(Counter(row["execution_status"] for row in rows)),
+            "supplemental_changed_keys": len(supplemental),
+        })
+    receipt["outputs_sha256"] = {path.name: hash_bytes(path.read_bytes()) for path in sorted(directory.iterdir())}
+    (directory / "census_v2_reread_ledger_receipt.json").write_bytes(json_bytes(receipt))
+    return receipt
+
+
+def _receipt_lane_checks(census):
+    checks = defaultdict(list)
+    attributes = census.get("attribute_assessments", {})
+    for row in attributes.get("cases", ()):
+        family = {"DEPOSIT_TYPE": "deposit", "DEVELOPMENT_STAGE": "stage"}.get(row["attribute_kind"])
+        if family:
+            keys = ("case_id", "verdict", "reason", "source_sha256", "page", "assertion", "assessment", "evidence")
+            checks[row["project_id"], family].append({key: row[key] for key in keys if key in row})
+    for row in attributes.get("issuer_current_attributes", ()):
+        checks[row["project_id"], row["column_id"]].append(row)
+    geography = census.get("government_geography", {})
+    for row in geography.get("cells", ()):
+        checks[row["project_id"], row["column_id"]].append(row)
+    for row in geography.get("representative_tenements", {}).get("cases", ()):
+        checks[row["project_id"], "geography"].append(row)
+    for row in census.get("science_views", {}).get("rejected_derivations", ()):
+        checks[row["project_id"], row["key"]].append(row)
+    return checks
+
+
+def _independent_reread(rows, target):
+    checked = {entry["source_sha256"] for entry in target if entry["read_status"] == "PASS"}
+    for row in rows:
+        exact_overlap = sorted(checked.intersection(row["checked_original_sha256"]))
+        yield {**row, "replay_exact_overlap": exact_overlap}
+
+
+def _work_evidence(row, route, checks, projection, independent=()):
+    joined = [*checks.get((row["project_id"], row["column_id"]), ()),
+              *checks.get((row["project_id"], row["family"]), ())]
+    return {
+        "project_id": row["project_id"], "column_id": row["column_id"],
+        "native_reread": route["native_reread"], "checked_routes": route["routes"],
+        "purpose_results": {purpose: route[purpose] for purpose in ("display", "formal", "mcda")},
+        "purpose_review_cases": joined,
+        "independent_original_checks": list(_independent_reread(independent, route["native_reread"])),
+        "projection_result": {field: projection[field] for field in (
+            "value_state", "evidence_state", "reason", "source_sha256", "locator", "rules_sha256",
+        )},
+    }
+
+
+def _scoped_attribute_failure(cases, reads):
+    exact = {record["source_sha256"] for record in reads}
+    for case in cases:
+        assertion, assessment = case.get("assertion"), case.get("assessment")
+        if not assertion or not assessment or not case.get("evidence"):
+            continue
+        if (assertion.get("source_sha256") not in exact or assertion.get("scope_kind") != "PROJECT"
+                or not assessment.get("assertion_id") or assertion.get("assertion_id") != assessment["assertion_id"]):
+            continue
+        verdict = assessment["verdict"]
+        if verdict in {"TEMPORAL_INELIGIBLE", "SCIENTIFIC_CONFLICT"}:
+            yield ("TEMPORAL" if verdict == "TEMPORAL_INELIGIBLE" else "SCIENTIFIC_CONFLICT"), assessment["reason"]
+
+
+def _independent_purpose_blocker(evidence, reads):
+    leads = {row["source_sha256"] for row in reads if row["scoped_lexical_signals"] or row["native_role_cells"]}
+    for result in evidence.get("independent_original_checks", ()):
+        overlap = set(result["replay_exact_overlap"])
+        if overlap and leads.issubset(overlap):
+            for check in result["attempted_checks"]:
+                if check["check"] == "TYPED_ATTRIBUTE_PURPOSE" and check["status"] == "BLOCKED":
+                    yield check["reason"]
+
+
+def _pending_work(row, archived, audit, evidence):
+    first = audit["display"]["first_open_gate"] or "DISPLAY"
+    attempts = evidence["native_reread"]
+    reads = [record for record in attempts if record["read_status"] == "PASS"]
+    exact = set(archived["v2_source_sha256"])
+    examined = len(reads)
+    checked_bytes = {record["source_sha256"] for record in attempts
+                     if record.get("byte_status", record["read_status"]) == "PASS"}
+    signals = sum(record["scoped_lexical_signals"] + record["native_role_cells"] for record in reads)
+    detail = (f"SHA-verified {len(checked_bytes)} of {len(attempts)} targeted editions. "
+              f"Read {examined} originals with {signals} native role or scope signals.")
+    if not exact:
+        return "2", "BLOCKED", "ORIGINAL", "NO_ARCHIVED_EDITION_SHA", detail
+    if row["prior_category"] == "1" and not checked_bytes.intersection(exact):
+        return "1", "BLOCKED", "ORIGINAL", "HISTORICAL_EXACT_EDITION_UNAVAILABLE", detail
+    active = evidence["purpose_review_cases"]
+    failure = next(_typed_rule_failure(audit["routes"]), None) or next(_scoped_attribute_failure(active, reads), None)
+    if failure:
+        return "3a", "FAIL", *failure, detail + " A bound column, source and subject reached a rejecting rule."
+    if examined == 0:
+        return "3c", "BLOCKED", "ORIGINAL", "NO_VERIFIED_READABLE_SOURCE_EDITION", detail
+    # Formula and source projections run for every cell of those families in a checked build.
+    # A separately attached domain result is needed for an executed typed review elsewhere.
+    if active or row["family"] in {"formula", "source"}:
+        explanation = ", ".join(sorted({entry["reason"] for entry in active if entry.get("reason")}))
+        if not explanation:
+            explanation = evidence["projection_result"]["reason"]
+        return "3c", "BLOCKED", first, "PURPOSE_REVIEW_INSUFFICIENT", f"{detail} Existing review: {explanation}."
+    if blocker := next(_independent_purpose_blocker(evidence, reads), None):
+        return "3c", "BLOCKED", first, blocker, f"{detail} Independent review recorded the evidence blocker."
+    if signals:
+        return ("3b", "NOT_RUN", first, "SIGNALS_REQUIRE_PURPOSE_VALIDATION",
+                detail + " Original evidence was located. A purpose-specific typed assessment is still outstanding.")
+    return ("3c", "BLOCKED", first, "NO_BOUND_TARGET_FOUND_IN_ORIGINAL_REREAD",
+            detail + " No located text or native quantity was tied to this Project and column purpose.")
+
+
+def _row_overlay(cell, site):
+    if cell["value_state"] != "UNKNOWN":
+        return cell["value_state"], cell["value"]
+    return ("PRESENT", site["value"]) if site else ("UNKNOWN", "")
+
+
+def _projection_fields(current, site):
+    fields = {name: current[name] for name in ("source_sha256", "locator", "temporal_decision_id", "selection_id", "formula_sha256")}
+    if current["value_state"] == "UNKNOWN" and site:
+        for name in ("source_sha256", "locator"):
+            fields[name] = "|".join(sorted({record[name] for record in site["reported"] if record.get(name)}))
+        for name in ("temporal_decision_id", "formula_sha256"):
+            fields[name] = "|".join(sorted({record["context"][name] for record in site["reported"]
+                                           if record["context"].get(name)}))
+    return fields
+
+
+def _finished_row(start, archived, route, current, site, evidence):
+    state, _ = _row_overlay(current, site)
+    if state != "UNKNOWN":
+        work = ("RESOLVED", "PASS", "", current["reason"] if current["value_state"] != "UNKNOWN"
+                else "SOURCE_EVIDENCE_IN_VERIFIED_CANDIDATE_WEBSITE", "Checked against the verified candidate outputs.")
+    else:
+        work = _pending_work(start, archived, route, evidence)
+    return {
+        **start, **dict(zip(("work_class", "execution_status", "first_open_gate", "reason", "detail"), work, strict=True)),
+        **{key: value or start.get(key, "") for key, value in _projection_fields(current, site).items()},
+        "census_after": current["value_state"], "website_after": state,
+        "rule_sha256": current["rules_sha256"] or start["rule_sha256"],
+    }
+
+
+def _supplemental_work(before, after, old_site, new_site, fixed, definitions):
+    for key, right in sorted(after.items()):
+        project, column = key
+        cell = project + ":" + right["column_id"]
+        old_overlay, new_overlay = old_site.get(cell), new_site.get(cell)
+        left = before[key]
+        fields = ("value_state", "value", "value_origin", "evidence_state", "source_sha256", "locator")
+        changed = any(right[name] != left[name] for name in fields) or _row_overlay(left, old_overlay) != _row_overlay(right, new_overlay)
+        if key in fixed or not changed or _row_overlay(right, new_overlay)[0] == "UNKNOWN":
+            continue
+        yield {
+            "project_id": project, "column": column, "column_id": right["column_id"], "work_class": "SUPPLEMENTAL",
+            **_work_field({"column": column, "column_id": right["column_id"]}, definitions),
+            "execution_status": "PASS", "reason": right["reason"], "rule_sha256": right["rules_sha256"],
+            "census_before": left["value_state"], "census_after": right["value_state"],
+            "website_before": _row_overlay(left, old_overlay)[0], "website_after": _row_overlay(right, new_overlay)[0],
+            **_projection_fields(right, new_overlay),
+        }
+
+
+def work_lane_inputs(paths):
+    checks, pins = defaultdict(list), {}
+    for path in paths:
+        receipt, digest = read_json(path)
+        schema, source_manifest = receipt["schema"], receipt["source_manifest_sha256"]
+        if not SHA.fullmatch(source_manifest) or schema in pins:
+            raise ValueError("Independent reread lane sources must be pinned and its schema unique")
+        pins[schema] = {"receipt_sha256": digest, "source_manifest_sha256": source_manifest}
+        rows = keyed_recovery_rows(receipt["per_key"], ("project_id", "column_id"))
+        for key, row in rows.items():
+            if (row["status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"}
+                    or not row["reason"] or not all(SHA.fullmatch(sha) for sha in row["checked_original_sha256"])
+                    or any(item["status"] not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN"} or not item["reason"]
+                           for item in row["attempted_checks"])):
+                raise ValueError("Invalid independent original reread key or gate")
+            checks[key].append({"receipt_schema": schema, **row})
+    return checks, pins
+
+
+def finish_work_ledger(cohort, initial, audit_path, prior, candidate, manifest_path, prior_display, current_display, v2, lanes=()):
+    _, _, _, before, old_build, _ = v3_data(prior)
+    _, _, _, after, new_build, census = v3_data(candidate)
+    audit, audit_sha = read_json(audit_path)
+    candidate_release_id, candidate_release = verified_release(candidate, manifest_path)
+    audited = keyed_recovery_rows(audit["cells"], ("project_id", "column"))
+    rows = keyed_recovery_rows(cohort["cells"], ("project_id", "column"))
+    pins = audit["input_sha256"]
+    native = audit.get("native_reread")
+    if (before.keys() != after.keys() or rows.keys() != audited.keys() or audit["status"] != "PASS" or native is None
+            or pins["fixed_cohort"] != hash_bytes(json_bytes(cohort))
+            or pins["baseline_build"] != hash_bytes((prior / "build_receipt.json").read_bytes())
+            or pins["current_build"] != candidate_release["build_receipt_sha256"]
+            or old_build["input_artifacts"]["sources"] != cohort["baseline_source_manifest_sha256"]
+            or native["manifest_sha256"] != candidate_release["source_manifest_hash"]
+            or native["profile_sha256"] != new_build["input_artifacts"]["profile"]):
+        raise ValueError("Work ledger needs exact checked builds, sources, profile and all frozen keys")
+    old_site, old_receipt = site_core_cells(prior_display, pins["baseline_build"], cohort["baseline_release_id"])
+    new_site, new_receipt = site_core_cells(current_display, pins["current_build"], candidate_release_id)
+    if (old_receipt != pins["baseline_display"] or new_receipt != pins["current_display"]
+            or old_receipt != cohort["baseline_display_receipt_sha256"]):
+        raise ValueError("Work ledger display uses the wrong or non-frozen package")
+    cases = _receipt_lane_checks(census)
+    lane_checks, lane_pins = work_lane_inputs(lanes)
+    if lane_checks.keys() - {(row["project_id"], row["column_id"]) for row in after.values()}:
+        raise ValueError("Independent reread references unknown Project or Census column")
+    dispositions, evidence = [], []
+    for start in initial:
+        key = start["project_id"], start["column"]
+        site_key = start["project_id"] + ":" + start["column_id"]
+        if _row_overlay(before[key], old_site.get(site_key))[0] != "UNKNOWN":
+            raise ValueError("The archived missing cell already has a value in the proposed baseline")
+        current, route, site = after[key], audited[key], new_site.get(site_key)
+        route_evidence = _work_evidence(start, route, cases, current, lane_checks.get((key[0], start["column_id"]), ()))
+        dispositions.append(_finished_row(start, rows[key], route, current, site, route_evidence))
+        evidence.append(route_evidence)
+    _, compare = historical_comparison_grid(v2, cohort, before, after, old_site, new_site)
+    pending = sum(row["execution_status"] == "NOT_RUN" for row in dispositions)
+    details = {
+        "status": "PASS", "candidate_release_id": candidate_release_id,
+        "native_reread_coverage": native["coverage"], "audit_sha256": audit_sha,
+        "independent_lane_receipts": lane_pins,
+        "independent_lane_keys_matching_exact_sources": sum(any(case["replay_exact_overlap"]
+                                                              for case in row["independent_original_checks"])
+                                                            for row in evidence),
+        "historical_production_target_status": "BLOCKED" if pending else "PASS",
+        "historical_results_pending": pending,
+        "verified_builds": {"baseline": projection_counts(prior, before, old_site),
+                            "candidate": projection_counts(candidate, after, new_site)},
+        "historical_value_comparison": compare,
+    }
+    supplemental = list(_supplemental_work(before, after, old_site, new_site, rows, _historical_policy().by_name))
+    return (dispositions, details, supplemental,
+            {"cells": evidence, "read_sources": native["sources"], "audit_sha256": audit_sha})
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--v2-root",type=Path,required=True)
+    parser.add_argument("--v2-root",type=Path)
     parser.add_argument("--v3-build",type=Path)
     parser.add_argument("--historical-gaps", type=Path, help="Classify the pinned historical display gap CSV")
     parser.add_argument("--recovery-cohort", type=Path, metavar="BASELINE_RELEASE_MANIFEST",
@@ -1132,13 +1526,31 @@ if __name__=="__main__":
                         help="Join the fixed recovery cohort to the verified candidate outputs and executed gates")
     parser.add_argument("--recovery-sources", type=Path, metavar="SOURCE_ACQUISITION_RECEIPT")
     parser.add_argument("--recovery-displays", type=Path, nargs=2, metavar=("BASELINE_DISPLAY", "CANDIDATE_DISPLAY"))
+    parser.add_argument("--work-ledger", type=Path, metavar="ARCHIVED_RESEARCH_DIRECTORY",
+                        help="Freeze the remaining historical keys from the published reconciliation")
+    parser.add_argument("--work-ledger-results", type=Path, nargs=6,
+                        metavar=("AUDIT", "PRIOR_BUILD", "CANDIDATE_BUILD", "CANDIDATE_MANIFEST", "PRIOR_DISPLAY", "CANDIDATE_DISPLAY"))
+    parser.add_argument("--work-ledger-lane", action="append", type=Path, default=[], metavar="INDEPENDENT_REREAD_RECEIPT",
+                        help="Attach a Project and column keyed independent reread without changing formal admission")
     parser.add_argument("--v3-baseline",type=Path)
     parser.add_argument("--sources", type=Path)
     parser.add_argument("--v3-previous", type=Path)
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
-    if args.out.resolve().is_relative_to(args.v2_root.resolve()):
+    if args.v2_root and args.out.resolve().is_relative_to(args.v2_root.resolve()):
         raise ValueError("Never write inside the V2 reference directory")
+    if args.work_ledger:
+        cohort, initial = work_ledger_input(args.work_ledger)
+        if args.work_ledger_results and not args.v2_root:
+            parser.error("--work-ledger-results requires the pinned --v2-root for coverage comparison")
+        if args.work_ledger_lane and not args.work_ledger_results:
+            parser.error("--work-ledger-lane needs --work-ledger-results")
+        result = (finish_work_ledger(cohort, initial, *args.work_ledger_results, args.v2_root, lanes=args.work_ledger_lane)
+                  if args.work_ledger_results else ())
+        print(write_work_ledger(args.out, cohort, initial, *result))
+        raise SystemExit(0)
+    if not args.v2_root or args.work_ledger_results or args.work_ledger_lane:
+        parser.error("other diagnostics require --v2-root; --work-ledger-results requires --work-ledger")
     if args.recovery_cohort:
         if not args.v3_build or not args.sources or args.historical_gaps:
             parser.error("--recovery-cohort requires --v3-build and --sources")

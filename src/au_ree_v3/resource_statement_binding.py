@@ -2,19 +2,20 @@
 
 from decimal import Decimal
 import re
+from statistics import median
 
 from .comparability import TOTAL_REO_15
 from .documents import DocumentError, PDFDocument
 from .normalization import reported_interval
-from .observations import NUMBER, digest
+from .observations import NUMBER, digest, exact_value
 from .resource_measurements import ResourceCell, ResourceStatement, VARIABLES, check_resource_estimate
 from .resource_policy import (
-    CERIUM_EXCLUDED_ANALYTE, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, INFERRED_ONLY,
+    CERIUM_EXCLUDED_ANALYTE, CITED_CUTOFF_TABLE_RULE, FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE,
+    INFERRED_ONLY, LINKED_RESOURCE_RULE,
 )
-from .resource_table_binding import Span
-from .resource_statement_text import flatten_report_text, reported_date_matches
+from .resource_table_binding import Span, is_numbered_table_caption, original_line_span
+from .resource_statement_text import flatten_report_text, has_jorc_2012_statement, reported_cutoff_matches, reported_date_matches
 
-RULE = "reviewed-native-linked-resource-v1"
 _FIRST_DISCLOSURE = re.compile(
     r"\bthis is the first\b.{0,70}\bmineral resource(?: estimate)? reported\b"
     r"|\b(?:is pleased to announce|announces)\b.{0,85}\bmaiden\b.{0,60}\bmineral resource\b", re.I,
@@ -22,6 +23,14 @@ _FIRST_DISCLOSURE = re.compile(
 _PUBLISHES_UPDATE = re.compile(r"\bis pleased to (?:report|announce) an updated\b.{0,30}\bmineral resource\b", re.I)
 _FIRST_UPDATE = re.compile(r"\bthis first update of (?:our|the)\b.{0,50}\bmineral resource from\b", re.I)
 _REPUBLICATION = re.compile(r"\b(?:previously|originally|prior|reissued|reproduced|superseded)\b", re.I)
+_CITED_AMOUNTS = re.compile(
+    rf"\bstands at\s+({NUMBER})\s*Mt\s+at\s+({NUMBER})\s*ppm\s+TREO"
+    rf"\s+for\s+({NUMBER})\s*t\s+of contained REO\b", re.I,
+)
+_CITED_UNITS = {
+    "grade": re.compile(r"\bGrade\s*\(ppm\)", re.I),
+    "contained_treo_kt": re.compile(r"\bContained tonnes\b", re.I),
+}
 
 
 def located_statement_quote(document, page, quote):
@@ -161,7 +170,7 @@ def _check_scope(binding, witnesses, grade, measured_cutoff):
 def reviewed_linked_resource(pages, binding, publication_date):
     """Read all positions from the same exact edition and reconcile companion evidence."""
     review = binding["linked_report"]
-    if review["rule"] != RULE or publication_date != binding["publication_date"]:
+    if review["rule"] != LINKED_RESOURCE_RULE or publication_date != binding["publication_date"]:
         raise DocumentError("SCIENTIFIC_CONFLICT", "LINKED_RESOURCE_POLICY_OR_PUBLICATION_UNBOUND")
     document = PDFDocument(binding["source_sha256"], pages, "native-pdf-layout")
     evidence = _tier(document, review["witnesses"])
@@ -176,7 +185,7 @@ def reviewed_linked_resource(pages, binding, publication_date):
     components = {species: _tier(document, spec) for species, spec in review["component_cells"].items()}
     chemical = _chemical_join(evidence["definition"], evidence["duplicate_definition"], components, grade)
     context = {key: anchor.to_dict() for key, anchor in evidence.items()}
-    proof = {"rule": RULE, "source_sha256": binding["source_sha256"], "scope": binding["scope_name"],
+    proof = {"rule": LINKED_RESOURCE_RULE, "source_sha256": binding["source_sha256"], "scope": binding["scope_name"],
              "cutoff": {"amount": evidence["cutoff_value"].text, "unit": "ppm", "operator": ">",
                         "analyte": CERIUM_EXCLUDED_ANALYTE, "material_denominator": "WHOLE_ORE"},
              "witnesses": context, "treo_definition_reconciliation": chemical}
@@ -205,3 +214,186 @@ def reviewed_linked_resource(pages, binding, publication_date):
         tuple((anchor.physical_page, anchor.text) for anchor in evidence.values()), INFERRED_ONLY,
         "ppm", CERIUM_EXCLUDED_ANALYTE, "TREO", tuple(sorted(TOTAL_REO_15)), "JORC 2012", "MINERAL_RESOURCE",
     ),)
+
+
+def _positional_fields(line, fields, page, line_number):
+    terms = [r"\s+".join(map(re.escape, term.split())) for term in fields]
+    pattern = r"\s*" + r"\s+".join(f"({term})" for term in terms) + r"\s*"
+    match = re.fullmatch(pattern, line)
+    if match is None:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_TABLE_HEADER_CHANGED")
+    return tuple(Span(page, line_number, match.start(i) + 1, match.end(i), match[i])
+                 for i in range(1, len(fields) + 1))
+
+
+def _threshold_row(lines, page, header_line, headers, threshold):
+    matches = []
+    for index in range(header_line, len(lines)):
+        if not lines[index].strip() or is_numbered_table_caption(lines[index]):
+            break
+        tokens = tuple(re.finditer(r"\S+", lines[index]))
+        if (len(tokens) != len(headers) or any(not re.fullmatch(NUMBER, token[0]) for token in tokens)
+                or exact_value(tokens[0][0]) != threshold):
+            continue
+        values = tuple(Span(page, index + 1, token.start() + 1, token.end(), token[0]) for token in tokens)
+        offsets = [value.start_column + value.end_column - header.start_column - header.end_column
+                   for value, header in zip(values, headers, strict=True)]
+        if max(abs(offset - median(offsets)) for offset in offsets) > 8:
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_TABLE_COLUMN_ALIGNMENT_UNBOUND")
+        matches.append(values)
+    if len(matches) != 1:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_TABLE_THRESHOLD_ROW_NOT_UNIQUE")
+    return matches[0]
+
+
+def _cited_table(document, spec, threshold):
+    page = spec["page"]
+    lines = tuple(document.locate(page).text.splitlines())
+    caption = original_line_span(lines, spec["caption_line"], page)
+    tier = original_line_span(lines, spec["tier_line"], page)
+    header_line = spec["header_line"]
+    match = re.match(r"Table\s+([1-9]\d*)\b", caption.text, re.I)
+    if (match is None or not re.search(r"\bTREO\b", caption.text, re.I)
+            or not re.search(r"\bcut[ -]?off\b", caption.text, re.I)
+            or not caption.line < tier.line < header_line <= len(lines)
+            or any(is_numbered_table_caption(line) for line in lines[caption.line:header_line])):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_TABLE_OR_HEADER_UNBOUND")
+    labels = tuple(spec["headers"])
+    if labels[:2] != ("TREO ppm", "Million") or len(set(labels)) != len(labels):
+        # The second table can have a standalone ppm MREO column, distinct from its cutoff header.
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_TABLE_COLUMN_ROLES_UNBOUND")
+    headers = _positional_fields(lines[header_line - 1], labels, page, header_line)
+    values = _threshold_row(lines, page, header_line, headers, threshold)
+    return match[1], caption, tier, {span.text: (span, value) for span, value in zip(headers, values, strict=True)}
+
+
+def _cited_cutoff_witnesses(document, review, binding):
+    fields = ("citation", "project_title", "jorc", "annex_scope", "dry_basis", "chemistry")
+    witnesses = {name: located_statement_quote(document, **review[name]) for name in fields}
+    if any(anchor is None for anchor in witnesses.values()):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_STATEMENT_WITNESS_UNBOUND")
+    scope = review["scope_reference"]
+    citation = witnesses["citation"]["quote"]
+    cutoff = binding["cutoff"]
+    if (not all(re.search(rf"\b{re.escape(scope)}\b", value, re.I) for value in (
+            citation, witnesses["project_title"]["quote"], witnesses["annex_scope"]["quote"], binding["scope_name"]))
+            or not re.search(r"\bInferred Mineral Resource\b", citation, re.I)
+            or not reported_cutoff_matches(cutoff, (citation,))
+            or (cutoff["analyte"], cutoff["unit"]) != ("TREO", "ppm")
+            or not has_jorc_2012_statement(witnesses["jorc"]["quote"])
+            or not re.search(r"\btonnages?\b.*\bdry\s+(?:basis|weight|density)\b", witnesses["dry_basis"]["quote"], re.I)
+            or not re.search(r"\bsum of the rare-earth oxides\s*\+\s*yttrium oxide\b.*\bscandium oxide not included\b",
+                             witnesses["chemistry"]["quote"], re.I)):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_SCOPE_CATEGORY_OR_BASIS_UNBOUND")
+    return witnesses
+
+
+def _check_cited_cutoff_annex(document, witnesses, inventory_page):
+    annex = witnesses["jorc"]["physical_page"]
+    last = max(witnesses[name]["physical_page"] for name in ("annex_scope", "dry_basis", "chemistry"))
+    if (inventory_page >= annex or any(witnesses[name]["physical_page"] < annex
+                                       for name in ("annex_scope", "dry_basis", "chemistry"))
+            or any(not re.search(r"\bCriteria\s+JORC Code explanation\s+Commentary\b",
+                                 document.locate(page).text, re.I)
+                   for page in range(annex, last + 1))):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_JORC_ANNEX_UNBOUND")
+
+
+def _check_cited_cutoff_inventory(citation, grade_fields, inventory_fields):
+    amounts = _CITED_AMOUNTS.search(citation)
+    if amounts is None:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_DECLARED_AMOUNTS_UNBOUND")
+    readings = ((grade_fields["Million"][1], inventory_fields["Million"][1]), (grade_fields["TREO"][1],),
+                (inventory_fields["TREO"][1],))
+    for reported, table_values in zip(amounts.groups(), readings, strict=True):
+        intervals = [reported_interval(token)[1:] for token in (reported, *(span.text for span in table_values))]
+        if max(interval[0] for interval in intervals) > min(interval[1] for interval in intervals):
+            raise DocumentError("SCIENTIFIC_CONFLICT", "CITED_CUTOFF_DECLARED_AMOUNTS_DISAGREE")
+
+
+def _cited_cutoff_components(fields):
+    members = {label: pair for label, pair in fields.items() if label in TOTAL_REO_15}
+    candidates = set(fields) - {"TREO ppm", "Million", "TREO", "TREO-CeO2"}
+    if candidates != set(TOTAL_REO_15) or "TREO" not in fields:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_OXIDE_COMPONENTS_UNBOUND")
+    intervals = tuple(reported_interval(value.text) for _, value in members.values())
+    lows = sum(interval[1] for interval in intervals)
+    highs = sum(interval[2] for interval in intervals)
+    _, grade_low, grade_high = reported_interval(fields["TREO"][1].text)
+    if lows > grade_high or grade_low > highs:
+        raise DocumentError("SCIENTIFIC_CONFLICT", "CITED_CUTOFF_TREO_COMPONENT_INTERVAL_CONFLICT")
+    return {label: {"header": header.to_dict(), "value": value.to_dict()}
+            for label, (header, value) in sorted(members.items())}
+
+
+def _cited_cutoff_cell(variable, field, unit, table, document, link):
+    _, caption, tier, fields = table
+    header, value = fields[field]
+    row = document.locate(value.physical_page, line=value.line)
+    unit_anchor = header
+    column = header.text
+    if variable in _CITED_UNITS:
+        match = _CITED_UNITS[variable].search(tier.text)
+        if match is None:
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_TABLE_UNIT_UNBOUND")
+        unit_anchor = Span(tier.physical_page, tier.line, tier.start_column + match.start(),
+                           tier.start_column + match.end() - 1, match[0])
+        column = f"{match[0]}: {header.text}"
+    raw_interval = [format(bound, "f") for bound in reported_interval(value.text)[1:]]
+    metadata = {"value_anchor": value.to_dict(), "header_anchor": header.to_dict(),
+                "unit_anchor": unit_anchor.to_dict(), "caption_anchors": [caption.to_dict()],
+                "row_anchor": row.locator, "raw_rounding_interval": raw_interval,
+                "linked_statement": link, "context_links_not_established": [], "reported_significant_figures": None}
+    return ResourceCell(variable, value.text, unit, value.physical_page, caption.text, fields["TREO ppm"][1].text,
+                        column, row.text, chemical_basis="TREO", material_basis="WHOLE_ORE",
+                        denominator_basis="WHOLE_ORE" if variable == "grade" else None,
+                        evidence_context={"native_table_binding": metadata})
+
+
+def reviewed_cited_cutoff_resource(pages, binding, publication_date):
+    """Extract a selected threshold and its direct inventory from cited companion tables."""
+    review = binding["cited_cutoff_tables"]
+    if review["rule"] != CITED_CUTOFF_TABLE_RULE or binding["publication_date"] != publication_date:
+        raise DocumentError("SCIENTIFIC_CONFLICT", "CITED_CUTOFF_POLICY_OR_PUBLICATION_UNBOUND")
+    document = PDFDocument(binding["source_sha256"], pages, "native-pdf-layout")
+    witnesses = _cited_cutoff_witnesses(document, review, binding)
+    threshold = exact_value(binding["cutoff"]["value"])
+    grade, inventory = (_cited_table(document, review[key], threshold) for key in ("grades", "inventory"))
+    caption_ids = [grade[0], inventory[0]]
+    citation = witnesses["citation"]["quote"]
+    cited = re.findall(r"\bTable\s+([1-9]\d*)\b", citation, re.I)
+    if (cited != caption_ids or len(set(cited)) != 2 or grade[1].physical_page >= inventory[1].physical_page
+            or witnesses["citation"]["physical_page"] >= grade[1].physical_page
+            or not re.search(r"\bTonnes\b.*\bGrade\s*\(ppm\)", grade[2].text, re.I)
+            or not re.search(r"\bTonnes\b.*\bContained tonnes\b", inventory[2].text, re.I)
+            or set(inventory[3]) != {"TREO ppm", "Million", "ppm", "MREO", "TREO"}
+            or exact_value(grade[3]["Million"][1].text) != exact_value(inventory[3]["Million"][1].text)):
+        raise DocumentError("SCIENTIFIC_CONFLICT", "CITED_CUTOFF_COMPANION_TABLES_DISAGREE")
+    title = _span(document, review["title_position"])
+    if title.text != witnesses["project_title"]["quote"]:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_PROJECT_TITLE_UNBOUND")
+    _check_cited_cutoff_annex(document, witnesses, inventory[1].physical_page)
+    _check_cited_cutoff_inventory(citation, grade[3], inventory[3])
+    for name, table in (("grade_cutoff", grade), ("inventory_cutoff", inventory)):
+        _, cutoff_value = table[3]["TREO ppm"]
+        witnesses[name] = {**cutoff_value.to_dict(), "source_sha256": document.source_sha256,
+                           "quote": document.locate(cutoff_value.physical_page, line=cutoff_value.line).text}
+    first = first_publication_upper_bound(document, binding, (title, grade[1], inventory[1]), effective_date=None)
+    if first is None:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_ESTIMATE_DATE_UNBOUND")
+    cutoff = binding["cutoff"]
+    proof = {"rule": CITED_CUTOFF_TABLE_RULE, "source_sha256": document.source_sha256,
+             "scope": binding["scope_name"], "cutoff": {"amount": cutoff["value"], "unit": cutoff["unit"],
+                 "analyte": cutoff["analyte"], "reported": cutoff["reported"], "material_denominator": "WHOLE_ORE"},
+             "witnesses": witnesses,
+             "treo_components": _cited_cutoff_components(grade[3])}
+    proof["link_sha256"] = digest(proof)
+    cells = tuple(_cited_cutoff_cell(variable, field, unit, table, document, proof) for variable, field, unit, table in (
+        ("ore_mt", "Million", "Mt", grade), ("grade", "TREO", "ppm", grade),
+        ("contained_treo_kt", "TREO", "t", inventory),
+    ))
+    check_resource_estimate(cells, native_precision=True)
+    return (ResourceStatement(binding["scope_name"], binding["cutoff"]["value"], None, True, cells,
+                              tuple((anchor["physical_page"], anchor["quote"]) for anchor in witnesses.values()),
+                              INFERRED_ONLY, "ppm", "TREO", "TREO", tuple(sorted(TOTAL_REO_15)),
+                              "JORC 2012", "MINERAL_RESOURCE", first),)

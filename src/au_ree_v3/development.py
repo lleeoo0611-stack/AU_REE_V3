@@ -129,12 +129,25 @@ def reported_calendar_date(token: str | None) -> str | None:
     raise ValueError("D1 binding date must be a reported calendar day, month, or year")
 
 
-def bind_native_quote(document: PDFDocument, source_key: str, page: int, quote: str, purpose: str) -> EvidenceAnchor:
+def _native_quote_start(view, quote, context):
+    if context is None:
+        if not quote or view.count(quote) != 1:
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEW_QUOTE_NOT_UNIQUE_ON_PAGE")
+        return view.index(quote)
+    context = _flatten(context)
+    outer, inner = view.find(context), context.find(quote)
+    if (not quote or not context or min(outer, inner) < 0
+            or outer != view.rfind(context) or inner != context.rfind(quote)):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEW_QUOTE_CONTEXT_NOT_UNIQUE_ON_PAGE")
+    return outer + inner
+
+
+def bind_native_quote(document: PDFDocument, source_key: str, page: int, quote: str, purpose: str,
+                      *, context: str | None = None) -> EvidenceAnchor:
+    """Pin one native occurrence in the existing page view, optionally by its enclosing text."""
     view = _flatten(document.locate(page).text)
     quote = _flatten(quote)
-    if not quote or view.count(quote) != 1:
-        raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEW_QUOTE_NOT_UNIQUE_ON_PAGE")
-    start = view.index(quote)
+    start = _native_quote_start(view, quote, context)
     span = {"view": "NATIVE_PDF_WHITESPACE_FOLDED", "scope": "PAGE", "start": start, "end": start + len(quote)}
     return EvidenceAnchor(
         anchor_id=_canonical_sha([SCHEMA, source_key, document.source_sha256, page, span, quote, purpose]),
@@ -264,7 +277,8 @@ def dated_study_matches(stage, role, token, statement, publication, *, policy=DA
 
 
 def _scope_anchors(binding, document, key, page, statement):
-    scope = bind_native_quote(document, key, page, binding["scope_quote"], "DEVELOPMENT_PROJECT_SCOPE")
+    scope = bind_native_quote(document, key, page, binding["scope_quote"], "DEVELOPMENT_PROJECT_SCOPE",
+                              context=binding.get("scope_context"))
     if "scope_section_quote" in binding:
         section = bind_native_quote(
             document, key, page, binding["scope_section_quote"], "DEVELOPMENT_SCOPE_SECTION",
@@ -340,7 +354,8 @@ def _attached_release(binding, document, key, scope):
 def read_milestone_evidence(binding, edition, document, proofs, cutoff):
     """Read one source-bound claim without projecting a stage or decision score."""
     page, key, digest = binding["page"], edition["source_key"], edition["sha256"]
-    statement = bind_native_quote(document, key, page, binding["quote"], "DEVELOPMENT_STAGE_CLAIM")
+    statement = bind_native_quote(document, key, page, binding["quote"], "DEVELOPMENT_STAGE_CLAIM",
+                                  context=binding.get("quote_context"))
     scope, section = _scope_anchors(binding, document, key, page, statement)
     publication = binding.get("publication")
     publication_anchor = None
@@ -466,7 +481,8 @@ def exploration_date_role(token, statement, anchors):
 def read_exploration_evidence(binding, edition, document, proofs, cutoff):
     """Bind the event date and Project scope without touching the D1 milestone reader."""
     page, key = binding["page"], edition["source_key"]
-    statement = bind_native_quote(document, key, page, binding["quote"], "DEVELOPMENT_STAGE_CLAIM")
+    statement = bind_native_quote(document, key, page, binding["quote"], "DEVELOPMENT_STAGE_CLAIM",
+                                  context=binding.get("quote_context"))
     scope, section = _scope_anchors(binding, document, key, page, statement)
     anchors = [statement, scope] + ([section] if section else [])
     if release := binding.get("release_date_quote"):

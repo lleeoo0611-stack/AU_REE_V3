@@ -14,7 +14,7 @@ from au_ree_v3.issuer_publication import (
 )
 from au_ree_v3.issuer_status import (
     INDEX_POLICY_SHA, OPERATOR_POLICY_SHA, OPERATOR_ROLE, _bind_operator_roles, _tenement_scope_claims,
-    assertion_matches, bind_index_scope, current_claims, index_assertion_matches,
+    assertion_matches, bind_index_scope, current_claims, discover_named_project_witnesses, index_assertion_matches,
     issuer_policy_supports, operator_assertion_matches,
 )
 
@@ -33,6 +33,17 @@ class SelfDescribedOperatorTest(unittest.TestCase):
     project = SimpleNamespace(name="Beacon Project")
     interest = "We hold 60% of the exploration tenements for the Beacon Project."
     operation = "The Company is manager and operator of the Beacon Project."
+
+    def test_scope_discovery_preserves_original_position_and_rejects_neighbour(self):
+        neighbouring = "Our Dune Project is adjacent to the Beacon Project."
+        owned = "Our Beacon Project returned higher assay values."
+        document = PDFDocument(SHA, (f"{neighbouring}\n\n{owned}",), "fixture")
+        witnesses = tuple(discover_named_project_witnesses(document, "edition", self.project))
+        self.assertEqual(len(witnesses), 1)
+        self.assertEqual(witnesses[0]["quote"], owned)
+        anchor = bind_index_scope(document, "edition", self.project, witnesses[0])
+        self.assertEqual(anchor.quote, owned)
+        self.assertEqual(anchor.text_span["start"], len(neighbouring) + 1)
 
     def bind(self, interest=None, operation=None, *, issuer=None, scope="Beacon"):
         tenure, activity = interest or self.interest, operation or self.operation

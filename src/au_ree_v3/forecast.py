@@ -29,6 +29,7 @@ SCHEMA = "source-bound-production-forecasts-v1"
 _CONTEXT_ORACLE_SHA256 = "3db34d7949618bf2a27fde25fbd5d17d17fb2952c82fc7a3d27dc519c1bde3c9"
 _CONTEXT_ORACLE_V2_SHA256 = "d2af32c8cc08509e7d8eeb58306c8427c65b38b611eb0a87c34b58715644a871"
 _CONTEXT_ORACLE_V3_SHA256 = "338c54fa3b8b92f7c8fe722c1ebce081a1397dd715c54a28ddda79d4e18bdc4c"
+_CONTEXT_ORACLE_V4_SHA256 = "44ae15cc401409c1dd3cf0f5d7d3316345e2f19840a11fbe8780270d32a949d1"
 _ANNUAL_NDPR_TARGET = rf"\bAverage {NUMBER} tpa NdPr production during years [0-9]+-[0-9]+"
 _PRODUCT_AVERAGE_NOTE = (
     "Average production is calculated as the arithmetic annual average following the anticipated two year ramp up "
@@ -99,6 +100,51 @@ _SCENARIOS = {
     "LIFE_OF_MINE_TARGET_AVERAGE_NDPR_OXIDE": StudyScenario(
         "FORECAST", "annual_ndpr_oxide", "NDPR_OXIDE", "tpa", "NDPR_OXIDE", "NDPR_OXIDE",
         re.compile(rf"{_ANNUAL_NDPR_TARGET} \((?P<token>{NUMBER}) tpa over LOM\)", re.I),
+    ),
+    "PFS_ANNUAL_CONTAINED_TREO_IN_MREO": StudyScenario(
+        "FORECAST", "annual_contained_treo_in_mreo", "CONTAINED_TREO_IN_MREO", "tonnes per annum", "MREO", "TREO",
+        re.compile(rf"\bannual production of Mixed Rare Earth Oxide \(MREO\) feedstock containing "
+                   rf"(?P<qualifier>approximately )?(?P<token>{NUMBER}) tonnes of Total Rare Earth Oxides \(TREO\)", re.I),
+    ),
+    "DFS_ANNUAL_TREO_IN_XENOTIME_CONCENTRATE": StudyScenario(
+        "FORECAST", "annual_contained_treo_in_xenotime", "CONTAINED_TREO_IN_XENOTIME_CONCENTRATE", "tpa",
+        "XENOTIME_CONCENTRATE", "TREO",
+        re.compile(rf"\bproduction plan forecast to produce ~?{NUMBER} tpa of xenotime concentrate at ~?{NUMBER}% "
+                   rf"TREO, containing (?P<qualifier>~)?(?P<token>{NUMBER}) tpa TREO\b", re.I),
+    ),
+    "DFS_AVERAGE_TREO_IN_CONCENTRATE": StudyScenario(
+        "FORECAST", "annual_contained_treo_in_concentrate", "CONTAINED_TREO_IN_CONCENTRATE", "tpa",
+        "RARE_EARTH_CONCENTRATE", "TREO",
+        re.compile(rf"\bAverage TREO production in concentrate tpa (?P<token>{NUMBER})\b", re.I),
+    ),
+    "DFS_AVERAGE_NDPR_IN_CONCENTRATE": StudyScenario(
+        "FORECAST", "annual_reported_ndpr_in_concentrate", "REPORTED_NDPR_IN_CONCENTRATE", "tpa",
+        "RARE_EARTH_CONCENTRATE", "NDPR_AS_REPORTED",
+        re.compile(rf"\bAverage NdPr production in concentrate tpa (?P<token>{NUMBER})\b", re.I),
+    ),
+    "COMBINED_PHASES_ANNUAL_MREO_PRODUCT": StudyScenario(
+        "FORECAST", "annual_mixed_rare_earth_oxide_product", "MIXED_RARE_EARTH_OXIDE_PRODUCT", "tpa",
+        "MREO", None,
+        re.compile(rf"\bMixed rare earth oxide Ave tpa - (?P<token>{NUMBER})\b"),
+    ),
+    "PRODUCTION_TARGET_AVERAGE_RARE_EARTH_CONCENTRATE": StudyScenario(
+        "FORECAST", "annual_rare_earth_concentrate", "RARE_EARTH_CONCENTRATE", "ktpa", "RARE_EARTH_CONCENTRATE", None,
+        re.compile(rf"\brare earth concentrate2 (?P<token>{NUMBER})ktpa\b"),
+    ),
+    "LIFE_OF_MINE_NDPR_IN_CONCENTRATE": StudyScenario(
+        "FORECAST", "annual_reported_ndpr_in_concentrate", "REPORTED_NDPR_IN_CONCENTRATE", "t pa",
+        "RARE_EARTH_CONCENTRATE", "NDPR_AS_REPORTED",
+        re.compile(rf"\bNdPr \(in concentrate\) (?P<token>{NUMBER}) t pa\b"),
+    ),
+    "SCOPING_ANNUAL_TREO_IN_MIXED_CARBONATE": StudyScenario(
+        "FORECAST", "annual_contained_treo_in_mrec", "CONTAINED_TREO_IN_MREC", "tpa", "MREC", "TREO",
+        re.compile(rf"\bAnnual Production – REO Contained in Mixed Carbonate (?P<token>{NUMBER}) tpa\b"),
+    ),
+    "COMBINED_PHASE_LIFE_OF_MINE_REEC": StudyScenario(
+        "FORECAST", "annual_rare_earth_element_concentrate", "RARE_EARTH_ELEMENT_CONCENTRATE",
+        "tonnes per annum", "RARE_EARTH_ELEMENT_CONCENTRATE", None,
+        re.compile(rf"\bof HMC and (?P<qualifier>about )?(?P<token>{NUMBER}) tonnes per annum "
+                   rf"\(t/a\) of REEC for the 40-year project life\b"),
     ),
 }
 _LIFETIME = re.compile(r"\blife-of-mine MREC production tonnes (?:" + NUMBER + r")\b", re.I)
@@ -312,6 +358,7 @@ def verify_forecast_context(production, frozen_sources, assets, oracle_path):
         "native-production-forecast-context-oracle-v1": "FIXED_144",
         "native-production-forecast-context-oracle-v2": "FIXED_NATIVE_EDITION",
         "native-production-forecast-context-oracle-v3": "FIXED_NATIVE_EDITION",
+        "native-production-forecast-context-oracle-v4": "FIXED_NATIVE_EDITION",
     }.get(oracle["schema"])
     if scope is None:
         raise ValueError("Unknown forecast context oracle")
@@ -381,6 +428,15 @@ _DISPLAY_PRODUCT = {
     "PRODUCT_TABLE_POST_RAMP_AGGREGATE_REO": ("Average REO*", "Rare earth oxide products (aggregate)"),
     "TARGET_WINDOW_AVERAGE_NDPR_OXIDE": ("NdPr oxide", "NdPr oxide"),
     "LIFE_OF_MINE_TARGET_AVERAGE_NDPR_OXIDE": ("NdPr oxide", "NdPr oxide"),
+    "PFS_ANNUAL_CONTAINED_TREO_IN_MREO": ("Mixed Rare Earth Oxide (MREO) feedstock", "Contained TREO in mixed rare earth oxide feedstock"),
+    "DFS_ANNUAL_TREO_IN_XENOTIME_CONCENTRATE": ("xenotime concentrate", "Xenotime concentrate"),
+    "DFS_AVERAGE_TREO_IN_CONCENTRATE": ("TREO production in concentrate", "Contained TREO in rare earth concentrate"),
+    "DFS_AVERAGE_NDPR_IN_CONCENTRATE": ("NdPr production in concentrate", "NdPr in rare earth concentrate, as reported"),
+    "COMBINED_PHASES_ANNUAL_MREO_PRODUCT": ("Mixed rare earth oxide", "Mixed rare earth oxide product"),
+    "PRODUCTION_TARGET_AVERAGE_RARE_EARTH_CONCENTRATE": ("rare earth concentrate", "Rare earth concentrate"),
+    "LIFE_OF_MINE_NDPR_IN_CONCENTRATE": ("NdPr (in concentrate)", "NdPr in rare earth mineral concentrate, as reported"),
+    "SCOPING_ANNUAL_TREO_IN_MIXED_CARBONATE": ("REO Contained in Mixed Carbonate", "Contained TREO in mixed rare earth carbonate"),
+    "COMBINED_PHASE_LIFE_OF_MINE_REEC": ("REEC", "Rare earth element concentrate (REEC)"),
 }
 _DISPLAY_PERIOD = {
     "BASE_CASE_LIFE_OF_MINE_AVERAGE": (
@@ -409,7 +465,9 @@ def forecast_display_facts(profile: Path, sources: Path, assets: Path, bindings:
     """Project independently corroborated study context into display-only fields."""
     from .census_display import DisplayFact
 
-    if _file_sha256(oracle_path) not in {_CONTEXT_ORACLE_SHA256, _CONTEXT_ORACLE_V2_SHA256, _CONTEXT_ORACLE_V3_SHA256}:
+    if _file_sha256(oracle_path) not in {
+        _CONTEXT_ORACLE_SHA256, _CONTEXT_ORACLE_V2_SHA256, _CONTEXT_ORACLE_V3_SHA256, _CONTEXT_ORACLE_V4_SHA256,
+    }:
         raise ValueError("Forecast display requires the registered independent native context oracle")
     production = _production_forecast_review(profile, sources, assets, bindings)
     verified = verify_forecast_context(production, sources, assets, oracle_path)

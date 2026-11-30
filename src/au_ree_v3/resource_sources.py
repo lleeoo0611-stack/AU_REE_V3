@@ -76,7 +76,7 @@ def _validate_native_binding(binding: dict) -> None:
     uses = {CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE}
     if binding.get("research_use", NATIVE_RESOURCE_CANDIDATE) not in uses:
         raise ValueError("Unknown native resource research use")
-    if any(key in binding for key in ("first_publication", "cerium_reconciliation")):
+    if any(key in binding for key in ("first_publication", "cerium_reconciliation", "cited_cutoff_tables")):
         capture = binding.get("source_capture_sha256")
         if not isinstance(capture, str) or len(capture) != 64 or any(c not in "0123456789abcdef" for c in capture):
             raise ValueError("New resource methods require a pinned reviewed capture SHA-256")
@@ -131,6 +131,8 @@ def _last_pages(matches: list[tuple[dict, dict, Entity]]) -> dict[str, int]:
             binding.get("table", {}).get("header_page", 1),
             *(row["page"] for row in binding.get("precision_original_quotes", {}).get("readings", ())),
             *(item["page"] for item in binding.get("context", ())),
+            *(value["page"] for value in binding.get("cited_cutoff_tables", {}).values()
+              if isinstance(value, dict) and "page" in value),
             *(link[name]["page"] for link in binding.get("context_links", ())
               for name in ("start", "end", "reference") if name in link),
         )

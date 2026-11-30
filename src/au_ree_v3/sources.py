@@ -205,7 +205,27 @@ def fetch_public(url: str, method: str, timeout: float, max_bytes: int) -> HttpR
         return HttpResult("DOWNLOAD_INTERRUPTED", url, _now(), detail=str(error))
 
 
-def _kind(url: str, planned: str | None, body: bytes, mime: str | None) -> str | None:
+def _plain_ga_point_json(url: str, final_url: str, body: bytes, mime: str) -> bool:
+    """Recognize Geoscience Australia's native pJSON point response media type."""
+    if mime != "text/plain" or final_url != url:
+        return False
+    url_parts = urlsplit(url)
+    if (url_parts.scheme != "https" or url_parts.netloc != "services.ga.gov.au"
+            or not re.fullmatch(r"/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/[567]/query",
+                                url_parts.path)
+            or parse_qs(url_parts.query).get("f") != ["pjson"]):
+        return False
+    try:
+        response = json.loads(body)
+    except (UnicodeDecodeError, ValueError):
+        return False
+    return (isinstance(response, dict) and "error" not in response
+            and response.get("geometryType") == "esriGeometryPoint"
+            and isinstance(response.get("spatialReference"), dict)
+            and isinstance(response.get("fields"), list) and isinstance(response.get("features"), list))
+
+
+def _kind(url: str, planned: str | None, body: bytes, mime: str | None, *, final_url: str) -> str | None:
     mime = mime or ""
     prefix = body[:4096].lstrip()
     if not prefix:
@@ -220,6 +240,8 @@ def _kind(url: str, planned: str | None, body: bytes, mime: str | None) -> str |
         detected = "xlsx" if planned == "xlsx" or mime.endswith("spreadsheetml.sheet") else "zip"
     elif mime in {"application/json", "application/geo+json"} and prefix.startswith((b"[", b"{")):
         detected = "geojson" if planned == "geojson" or mime == "application/geo+json" else "json"
+    elif _plain_ga_point_json(url, final_url, body, mime):
+        detected = "json"
     elif mime in {"text/csv", "application/csv", "text/tab-separated-values"}:
         detected = "csv"
     else:
@@ -239,7 +261,8 @@ def validate_capture_proof(store: ContentStore, receipt_sha256: str, source_sha2
             or receipt["method"] != "ANONYMOUS_HTTPS_GET"
             or not _public_url(receipt["requested_url"]) or not _public_url(receipt["final_url"])
             or receipt["bytes"] != len(raw)
-            or _kind(receipt["requested_url"], receipt["kind"], raw, receipt["response_mime"]) is None):
+            or _kind(receipt["requested_url"], receipt["kind"], raw, receipt["response_mime"],
+                     final_url=receipt["final_url"]) is None):
         raise IntegrityError("Public response does not prove the exact source edition")
     original = datetime.fromisoformat(receipt["acquired_at"])
     if original.utcoffset() is None or original.astimezone(timezone.utc).isoformat() != receipt["acquired_at_utc"]:
@@ -420,11 +443,12 @@ def _csv(path: Path, rows: list[dict]) -> None:
                              for key, value in row.items()})
 
 
-def _run_requests(plans, method, workers, timeout, max_bytes, fetcher):
+def public_responses(plans, method, workers, timeout, max_bytes, fetcher, *, restricted_hosts=None):
+    """Yield anonymous responses in plan order, retaining host restrictions between batches."""
     if workers < 1 or timeout <= 0 or max_bytes <= 0:
         raise ValueError("Invalid public capture resource limits")
 
-    restricted = {}
+    restricted = restricted_hosts if restricted_hosts is not None else {}
 
     def lookup_host(group):
         host, requests = group
@@ -461,7 +485,7 @@ def discover_sources(
     plans = _planned_seeds(ids, seeds, per_project_limit)
     out.mkdir(parents=True, exist_ok=True)
     events = [_request_receipt(seed, response, profile.timezone)
-              for seed, response in zip(plans, _run_requests(plans, "HEAD", workers, timeout, 1, fetcher), strict=True)]
+              for seed, response in zip(plans, public_responses(plans, "HEAD", workers, timeout, 1, fetcher), strict=True)]
     projects = _projects(ids, events)
     result = {
         "schema": "fresh-source-discovery-v1", "profile_id": profile.profile_id,
@@ -484,7 +508,7 @@ def _capture(seed: dict, response: HttpResult, store: ContentStore, profile, pri
     if (response.http_status != 200 or response.payload is None
             or not _public_url(seed["url"]) or not _public_url(response.final_url)):
         return {**event, "status": "SOURCE_POLICY_RESTRICTED"}, None
-    kind = _kind(seed["url"], seed.get("kind"), response.payload, response.response_mime)
+    kind = _kind(seed["url"], seed.get("kind"), response.payload, response.response_mime, final_url=response.final_url)
     if kind is None:
         return {**event, "status": "MIME_MISMATCH", "bytes": len(response.payload)}, None
     digest = sha256(response.payload).hexdigest()
@@ -568,7 +592,7 @@ def acquire_sources(
             by_sha[capture[1]["sha256"]].append(capture)
     events = []
     editions = []
-    for seed, response in zip(plans, _run_requests(plans, "GET", workers, timeout, max_bytes, fetcher), strict=True):
+    for seed, response in zip(plans, public_responses(plans, "GET", workers, timeout, max_bytes, fetcher), strict=True):
         event, edition = _capture(seed, response, primary, profile, prior, by_sha)
         events.append(event)
         if edition is not None:
@@ -577,6 +601,38 @@ def acquire_sources(
         profile, ids, events, editions, primary, replica, out,
         elapsed_seconds=perf_counter() - started,
     )
+
+
+def capture_source_annex(profile_path, prior_manifest, reviewed_responses, out, *, store, purpose):
+    """Save derived acquisition plans using verified immutable response and edition contracts."""
+    profile, ids, _seeds = _profile_inputs(profile_path)
+    content = ContentStore(store)
+    previous = json.loads(Path(prior_manifest).read_bytes())
+    if (previous["schema"], previous["profile_id"], previous["cutoff"], previous["timezone"]) != (
+        SCHEMA, profile.profile_id, profile.research_cutoff.isoformat(), profile.timezone.key,
+    ):
+        raise IntegrityError("Source annex uses a different fixed profile")
+    prior, by_sha = defaultdict(list), defaultdict(list)
+    for row in previous["events"]:
+        if row["status"] == "PUBLIC_CAPTURED":
+            locator = row["receipt_sha256"]
+            receipt = json.loads(content.read(locator))
+            prior[row["requested_url"]].append((locator, receipt))
+            by_sha[row["sha256"]].append((locator, receipt))
+    events, editions = [], []
+    for seed, response, proof in reviewed_responses:
+        if not seed["project_ids"] or not set(seed["project_ids"]) <= set(ids):
+            raise IntegrityError("A reviewed source needs a registered Project scope")
+        event, edition = _capture(seed, response, content, profile, prior, by_sha)
+        if edition is not None and proof is not None:
+            try:
+                edition = add_publisher_edition_proof(content, edition, proof, profile)
+            except ValueError:
+                edition = {**edition, "publication_review_reason": "PUBLISHER_EDITION_LINK_UNCONFIRMED"}
+        events.append(event)
+        if edition is not None:
+            editions.append(edition)
+    return _write_manifest(profile, ids, events, editions, content, None, out, purpose=purpose)
 
 
 def _write_manifest(profile, ids, events, editions, primary, replica, out, **metadata) -> dict:

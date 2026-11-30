@@ -6,8 +6,10 @@ from types import SimpleNamespace
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from au_ree_v3.documents import DocumentCache
+from au_ree_v3.comparability import TOTAL_REO_15
+from au_ree_v3.documents import DocumentCache, DocumentError
 from au_ree_v3.registry import load_registry
+from au_ree_v3.resource_statement_binding import reviewed_cited_cutoff_resource
 from au_ree_v3.table_geometry_review import (
     SCHEMA, _matching_cell, _matching_row, _review_cases, additional_geometry_reviews, geometry_resource_reviews,
 )
@@ -16,6 +18,7 @@ CONFIG = Path(__file__).resolve().parents[1] / "config/research_profiles"
 TOWER_SHA = "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
 REDLINGS_SHA = "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
 KOPPAMURRA_SHA = "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+SANDY_MITCHELL_SHA = "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79"
 
 
 class GeometryReviewTest(TestCase):
@@ -122,3 +125,70 @@ class GeometryReviewTest(TestCase):
         wrong["positioned_cases"][0]["cells"][0]["row_label"] = "700"
         with self.assertRaisesRegex(ValueError, "row label differs"):
             read(wrong)
+
+    @skipUnless(os.environ.get("AU_REE_POSITIONED_REVIEW_ASSETS"), "exact Redlings PDF required")
+    def test_cited_cutoff_companion_inventory_requires_independent_original_witnesses(self):
+        spec = json.loads((CONFIG / "resource_bindings_v10.json").read_bytes())
+        binding, = [row for row in spec["bindings"] if row.get("cited_cutoff_tables")]
+        raw = (Path(os.environ["AU_REE_POSITIONED_REVIEW_ASSETS"]) / REDLINGS_SHA).read_bytes()
+        pages = DocumentCache().pdf(raw, REDLINGS_SHA, 18).pages
+        statement, = reviewed_cited_cutoff_resource(pages, binding, "2025-01-22")
+        self.assertEqual(statement.category, "INFERRED_ONLY")
+        self.assertEqual((statement.effective_date, statement.effective_date_upper_bound), (None, "2025-01-22"))
+        self.assertEqual((statement.cutoff, statement.cutoff_unit, statement.cutoff_analyte), ("800", "ppm", "TREO"))
+        self.assertEqual([(cell.variable, cell.token, cell.page, cell.raw_unit) for cell in statement.measurements], [
+            ("ore_mt", "11", 2, "Mt"), ("grade", "1130", 2, "ppm"), ("contained_treo_kt", "12,430", 3, "t"),
+        ])
+        proofs = [cell.evidence_context["native_table_binding"] for cell in statement.measurements]
+        self.assertEqual(len({row["linked_statement"]["link_sha256"] for row in proofs}), 1)
+        self.assertEqual(set(proofs[0]["linked_statement"]["treo_components"]), set(TOTAL_REO_15))
+        self.assertEqual(len({cell.column for cell in statement.measurements}), 3)
+
+        for bad, expected in (
+            ({**binding, "scope_name": "Unrelated Mineral Resource"}, "SCOPE_CATEGORY_OR_BASIS_UNBOUND"),
+            ({**binding, "cutoff": {**binding["cutoff"], "value": "1000"}}, "SCOPE_CATEGORY_OR_BASIS_UNBOUND"),
+        ):
+            with self.subTest(expected=expected, scope=bad["scope_name"], threshold=bad["cutoff"]["value"]):
+                with self.assertRaisesRegex(DocumentError, expected):
+                    reviewed_cited_cutoff_resource(pages, bad, "2025-01-22")
+        for page, old, changed, expected in (
+            (3, "12,430", "12,432", "DECLARED_AMOUNTS_DISAGREE"),
+            (2, "Pr6O11", "Pr2O3 ", "TABLE_HEADER_CHANGED"),
+            (13, "JORC Code explanation", "Unrelated material", "JORC_ANNEX_UNBOUND"),
+        ):
+            with self.subTest(page=page, text=old):
+                mutated = list(pages)
+                self.assertIn(old, mutated[page - 1])
+                mutated[page - 1] = mutated[page - 1].replace(old, changed, 1)
+                with self.assertRaisesRegex(DocumentError, expected):
+                    reviewed_cited_cutoff_resource(tuple(mutated), binding, "2025-01-22")
+
+    @skipUnless(os.environ.get("AU_REE_POSITIONED_REVIEW_ASSETS"), "exact Sandy Mitchell PDF required")
+    def test_named_mineral_resource_tonnage_retains_reported_cutoff_in_display(self):
+        spec = json.loads((CONFIG / "resource_table_geometry_review_v8.json").read_bytes())
+        spec["cases"] = []
+        project = "AU-3eb7131e4daea18a60a0"
+        case, = [row for row in spec["positioned_cases"] if row["project_id"] == project]
+        spec["positioned_cases"] = [case]
+        capture = case["capture_sha256"]
+        original = (Path(os.environ["AU_REE_POSITIONED_REVIEW_ASSETS"]) / SANDY_MITCHELL_SHA).read_bytes()
+        edition = {
+            "receipt_sha256": capture, "edition_id": "sandy-mitchell-fixture", "sha256": SANDY_MITCHELL_SHA,
+            "kind": "pdf", "project_ids": [project], "publication_date": None,
+            "url": "https://announcements.asx.com.au/asxpdf/20260930/pdf/074ptqy2vylmy7.pdf",
+            "temporal_decision": {"status": "ELIGIBLE", "earliest_proven_public_date": "2026-11-28", "decision_id": capture},
+        }
+        registry = load_registry(CONFIG / "project_registry_2026-11-28.json")
+        def read():
+            return tuple(geometry_resource_reviews(
+                spec, editions={capture: edition}, registry=registry, manifest_sha=spec["source_manifest_sha256"],
+                content=SimpleNamespace(read=lambda _: original), cache=DocumentCache(), archived=(),
+            ))
+
+        row, = read()
+        self.assertEqual((row["state"], row["context"]["display_value"], row["context"]["reported_cutoff"]),
+                         ("CANDIDATE", "379.4 Mt", "1,957ppm MzEq"))
+        self.assertEqual(row["context"]["census_column_id"], "ore_mt")
+        case["named_table_cutoff"] = {"value": "1957", "unit": "ppm", "analyte": "TREO", "reported": "1,957ppm TREO"}
+        with self.assertRaisesRegex(ValueError, "cutoff differs"):
+            read()

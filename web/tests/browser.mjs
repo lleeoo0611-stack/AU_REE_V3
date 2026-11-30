@@ -725,9 +725,13 @@ async function checkReportedCensus(page) {
   const heading = page.locator("#census-table th").filter({hasText: ndpr});
   await heading.getByRole("button").click();
   assert.equal(await heading.getAttribute("aria-sort"), "ascending");
-  // Multi-scenario cells have no scalar sort key. With two Nolans scenarios,
-  // the multi-scenario tie resolves by the existing numeric Project ID order.
-  assert.match(await body.locator("tr").first().textContent(), annualClarification ? /1,157/ : /4,357/);
+  // Multi-scenario cells use the Project ID tie-breaker, even when another
+  // newly recovered project sorts above both of these fixed cases.
+  const sortedRows = await body.locator("tr").allTextContents();
+  const nolansPosition = sortedRows.findIndex(row => row.includes(nolansId));
+  const dubboPosition = sortedRows.findIndex(row => row.includes(dubbo));
+  assert(nolansPosition >= 0 && dubboPosition >= 0);
+  assert(annualClarification ? dubboPosition < nolansPosition : nolansPosition < dubboPosition);
   await page.selectOption("#data-filter", "");
 
   const downloadEvent = page.waitForEvent("download");
@@ -739,8 +743,11 @@ async function checkReportedCensus(page) {
   await version(page, priorId);
   const priorNolans = priorFacts.find(fact => fact.project_id === nolansId
     && fact.field_id === "forecast_annual_rate_as_reported" && fact.raw_token === "4,357");
-  assert.equal((await find(ndpr).textContent()).includes("4,357"), Boolean(priorNolans));
-  if (annualClarification) assert.doesNotMatch(await find(ndpr).textContent(), /4,440/);
+  const priorClarification = priorFacts.some(fact => fact.project_id === nolansId
+    && fact.field_id === "forecast_annual_rate_as_reported" && fact.raw_token === "4,440");
+  const priorForecasts = await find(ndpr).textContent();
+  assert.equal(priorForecasts.includes("4,357"), Boolean(priorNolans));
+  assert.equal(priorForecasts.includes("4,440"), priorClarification);
   if (derive || promoted) {
     await page.fill("#search", circleValley);
     const earlier = prior?.review_only.find(row => row.project_id === circleValley

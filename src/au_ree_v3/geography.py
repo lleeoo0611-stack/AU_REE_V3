@@ -106,12 +106,15 @@ def _issuer_link(binding, title, manifest, editions, content, cache, timezone):
     for first, last in binding["issuer_lines"]:
         lines = [doc.locate(page, line=line).text for line in range(first, last + 1)]
         quote = " ".join(" ".join(lines).split())
-        if (binding["project_marker"].casefold() in quote.casefold()
-                and re.search(rf"(?<!\w){re.escape(title.replace(' ', ''))}(?!\d)", quote)):
+        if binding["project_marker"].casefold() in quote.casefold() and title in _quoted_title_ids(quote):
             return {"source_sha256": issuer["sha256"], "url": issuer["final_url"],
                     "locator": f"PDF page {page}, lines {first}-{last}", "quote": quote,
                     "temporal_decision": asdict(decision)}
     raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_LICENCE_QUOTE_MISSING")
+
+
+def _quoted_title_ids(quote):
+    return {f"{prefix} {serial}" for prefix, serial in _LICENCE_IN_QUOTE.findall(quote)}
 
 
 def _locations(binding, manifest, editions, content, cache, timezone, layer):
@@ -125,7 +128,7 @@ def _locations(binding, manifest, editions, content, cache, timezone, layer):
         try:
             row["project_link"] = _issuer_link(binding, title, manifest, editions, content, cache, timezone)
         except (DocumentError, FileNotFoundError, IntegrityError) as error:
-            reason = error.reason if isinstance(error, DocumentError) else "ISSUER_EDITION_READBACK_FAILED"
+            reason = str(error) if isinstance(error, DocumentError) else "ISSUER_EDITION_READBACK_FAILED"
             yield {**row, "status": "CANDIDATE", "reason": reason}
             continue
         matches = features[title]
@@ -277,8 +280,7 @@ def _tenement_group(binding, manifest, editions, content, cache, timezone, layer
         return None, "PROJECT_TENEMENT_LIST_NOT_VERIFIED", rows
     if not rows or len(rows) != len({row["licence"] for row in rows}):
         return None, "PROJECT_TENEMENT_LIST_NOT_VERIFIED", rows
-    quote_titles = {f"{prefix} {serial}" for row in rows
-                    for prefix, serial in _LICENCE_IN_QUOTE.findall(row["project_link"]["quote"])}
+    quote_titles = set().union(*(_quoted_title_ids(row["project_link"]["quote"]) for row in rows))
     if quote_titles != set(binding["licences"]):
         return None, "PROJECT_TENEMENT_LIST_DOES_NOT_MATCH_ORIGINAL", rows
     if any(not row.get("geometry") for row in rows):

@@ -11,7 +11,7 @@ from .census import COLUMNS
 from .cohort_evidence import compare_funnels, numeric_evidence, route_evidence
 from .contracts.temporal import TEMPORAL_POLICY_VERSION
 from .development import bind_native_quote
-from .documents import DocumentCache, DocumentError
+from .documents import DocumentCache, DocumentError, OCRConfig
 from .fresh_census import FORMAL_CENSUS_ORIGINS
 from .native_table_work import COHORT_RECOVERY_SCHEMA, recovered_cohort_records
 from .registry import SHA256
@@ -440,7 +440,7 @@ def _marker_anchors(document, digest, page, markers):
     return anchors, _check("PASS", "ARCHIVED_MARKERS_REBOUND_TO_EXACT_NATIVE_PAGE", proof_locators=anchors)
 
 
-def _historical_marker_paths(fixed_keys, manifest, store, historical_assets):
+def _historical_marker_paths(fixed_keys, manifest, store, historical_assets, cache=None):
     editions = defaultdict(list)
     for entry in manifest["editions"]:
         if entry["kind"] == "pdf":
@@ -451,7 +451,7 @@ def _historical_marker_paths(fixed_keys, manifest, store, historical_assets):
     for digest, targets in sorted(groups.items()):
         try:
             body = _marker_body(store, digest, historical_assets)
-            document = DocumentCache().pdf(body, digest)
+            document = (cache if cache is not None else DocumentCache()).pdf(body, digest)
             decisions = _marker_temporal(store, manifest, digest, body, editions[digest])
         except (OSError, DocumentError, IntegrityError) as error:
             for key, page, _ in targets:
@@ -540,10 +540,30 @@ def _audit_rows(cells, raw, review, baseline, current, old_display, display, upd
         yield result
 
 
+def _attach_native_reread(result, fixed_keys, current, audit_originals, profile, historical_assets, cache, ocr_model):
+    from .cohort_reread import reread_cohort
+    from .registry import load_profile
+
+    if fixed_keys is None or audit_originals is None or any("family" not in row for row in fixed_keys.values()):
+        raise ValueError("A native reread needs the classified work cohort and exact source inputs")
+    settings = load_profile(profile)
+    manifest, pin = _load(audit_originals[0])
+    artifacts = current.receipt["input_artifacts"]
+    if artifacts["profile"] != settings.sha256 or artifacts["sources"] != pin:
+        raise ValueError("Native reread profile or source differs from the checked build")
+    store = ContentStore(audit_originals[1])
+    attempts, summary = reread_cohort(fixed_keys, manifest, settings,
+                                      lambda digest: _marker_body(store, digest, historical_assets), cache,
+                                      OCRConfig(ocr_model) if ocr_model is not None else None)
+    result["native_reread"] = {"profile_sha256": settings.sha256, "manifest_sha256": pin, **summary}
+    for row in result["cells"]:
+        row["native_reread"] = attempts[row["project_id"], row["column"]]
+
+
 def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_build, current_build,
                            baseline_display=None, current_display=None, statement_review=None,
                            route_reviews=(), numeric_review=None, baseline_audit=None, fixed_cohort=None,
-                           fixed_historical_assets=None, audit_originals=None):
+                           fixed_historical_assets=None, audit_originals=None, reread_profile=None, reread_ocr_model=None):
     """Account for every recoverable cell using immutable inputs, without writing selections."""
     old, old_hash = _load(baseline_recovery)
     receipt, receipt_hash = _load(recovery)
@@ -564,6 +584,7 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
     fixed_keys = None
     marker_paths = None
     marker_manifest_sha = None
+    reread_cache = DocumentCache() if reread_profile is not None else None
     if (fixed_historical_assets is not None or audit_originals is not None) and fixed_cohort is None:
         raise ValueError("Fixed original assets require a fixed Census cohort")
     if fixed_cohort is not None:
@@ -576,7 +597,7 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
         if marker_manifest_sha != receipt["source_manifest_sha256"]:
             raise ValueError("Marker replay requires the exact current recovery source manifest")
         marker_paths, marker_cost = _historical_marker_paths(fixed_keys, manifest, ContentStore(audit_originals[1]),
-                                                            fixed_historical_assets)
+                                                            fixed_historical_assets, reread_cache)
     rows = list(_audit_rows(cells, raw, review, baseline, current, before, after, updates, numeric, fixed_keys,
                             fixed_historical_assets, marker_paths))
     lost = sorted(_keys(old_cells) - _keys(cells))
@@ -618,4 +639,9 @@ def audit_cohort_admission(*, recovery, database, baseline_recovery, baseline_bu
         result["archived_marker_workload"] = marker_cost
     if baseline_audit is not None:
         result["gate_comparison"] = compare_funnels(baseline_audit, result)
+    if reread_profile is not None:
+        _attach_native_reread(result, fixed_keys, current, audit_originals, reread_profile,
+                              fixed_historical_assets, reread_cache, reread_ocr_model)
+    elif reread_ocr_model is not None:
+        raise ValueError("OCR candidates require an exact original reread profile")
     return result

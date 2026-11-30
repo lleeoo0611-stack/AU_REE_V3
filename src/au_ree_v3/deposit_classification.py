@@ -71,7 +71,10 @@ def load_deposit_routes(data, manifest_sha):
     projects = [row["project_id"] for row in spec["cases"]]
     if len(projects) != 27 or len(projects) != len(set(projects)):
         raise ContractViolation("Deposit scope requires unique fixed Project cases")
-    return [("DEPOSIT_TYPE", {**row, "adapter": ADAPTER, "legacy_rules": values}) for row in spec["cases"]]
+    cases = [*spec["cases"], *spec.get("supplemental_cases", ())]
+    if len({row["case_id"] for row in cases}) != len(cases):
+        raise ContractViolation("Supplemental deposit cases repeat a bound case identity")
+    return [("DEPOSIT_TYPE", {**row, "adapter": ADAPTER, "legacy_rules": values}) for row in cases]
 
 
 def legacy_deposit_match(text, project_id, rules, *, host_review=None, selected_ore_sha=None):
@@ -101,7 +104,7 @@ def _anchor(document, key, spec, role):
     if "region" in spec:
         region = NativeRegion(page=spec["page"], **spec["region"])
         return region.anchor(document, key, spec["quote"], role)
-    return bind_native_quote(document, key, spec["page"], spec["quote"], role)
+    return bind_native_quote(document, key, spec["page"], spec["quote"], role, context=spec.get("context_quote"))
 
 
 def _within(statement, item):
