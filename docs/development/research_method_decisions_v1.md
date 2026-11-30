@@ -47,3 +47,14 @@
 | 13 | [本輪驗收與候選狀態](../research/census_method_decisions_r76_production_receipt_v1.json) |
 
 上述決定在 [研究設定 v6](../../config/research_profiles/au_ree_census_evidence_fill_v6.json) 及 [MCDA 政策 v3](../../src/au_ree_v3/fresh_decision_policy_v3.json) 生效。原版本照其各自的封存程式與政策重播。
+
+## 2026-11-30 的歷史原件尋回方法授權
+
+本次使用者交付並指示執行的《AU_REE_V3 第 77 輪：V2 歷史值一次重抓、一次重核》載明研究者賴力維於 2026-11-30 確認。原附件 SHA-256 為 `a3159d85f5c6ae5c23c16d3bfa67b35ece501c4cd80907be272083472befb7b0`。起點為 `ebc7bd94513e07e53d9fc5acea81bb49689a9272`，適用研究截日 2026-11-28（Asia/Taipei）的 93 案。各方法依對應的新設定和用途驗證生效。
+
+| # | 決定 | 原附件內容 |
+| --- | --- | --- |
+| 14 | 同聲明印刷精度衝突 | 同一份聲明、同一 Scope 與資源分類內，同一量值在不同位置（表格、內文、摘要）印出不同精度時，取**小數位數最多**的那個。若數值在各自的印刷精度區間內**互不相容**（不只是四捨五入差異），以**表格**為準。標 `PRINTED_PRECISION_RECONCILED` 或 `TABLE_PRECEDENCE`，所有版本的原件位置一起保留。不同聲明、不同 Scope 之間不適用。 |
+| 15 | 礦權中心點當代表點 | 沒有礦場或礦床點時，可用該 Project 礦權的中心點當座標，標 `REPRESENTATIVE_POINT_TENEMENT`，記礦權號與資料集版本日（時間證據比照決定 4）。進 Census 展示，**不進 MCDA**。一個 Project 有多個礦權時，只在礦權清單可由原件綁定到該 Project 時才算，記錄用了哪幾個礦權與計算方式。 |
+| 16 | 不適用路徑 | 資源與組成類欄位在有**正面證據**時記為 `NOT_APPLICABLE`：(a) 發行人在截日前 12 個月內的公告明示該 Project 尚無資源估算；或 (b) 該 Project 已核驗為 A1（決定 11），且發行人公告索引在同一期間內查無該 Project 的資源估算公告。兩者都要記證據位置。沒有正面證據的仍是 `UNKNOWN`，不得因為「查不到」就記不適用。 |
+| 17 | 開發商角色 | 發行人在截日前 12 個月內的原件中，同時 (a) 持有該 Project 礦權權益，且 (b) 自述為該 Project 的 operator 或 manager，就算開發商，標 `ISSUER_SELF_DESCRIBED_OPERATOR`，記兩段證據位置。只持有權益、沒有自述營運角色的，維持受阻。 |
