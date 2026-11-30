@@ -359,6 +359,11 @@ def prepare_census_metadata(
             settings.project_holders_path, settings, registry, source_manifest, source_receipt, attribute_assets, attributes,
             issuer_reviews=(attribute_receipt or {}).get("issuer_current_attributes"),
         )
+        from .holder_issuer_chain import holder_listing_cells
+        for (project_id, column_id), value in holder_listing_cells(holder_rows, source_manifest_sha256, release_id).items():
+            key = project_id, headings[column_id]
+            if key not in cells and (project_id, column_id) not in attributes:
+                cells[key] = value
     applicability, applicability_receipt = None, None
     if settings.census_applicability_path:
         from .census_applicability import review_applicability

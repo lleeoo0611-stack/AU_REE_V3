@@ -16,6 +16,7 @@ from .development import bind_native_quote, reported_calendar_date
 from .documents import DocumentCache, DocumentError
 from .exchange_listing import asx_removal_pins, exchange_listing_pins, load_asx_directory, review_asx_removals
 from .geography import review_registered_tenement_holders
+from .holder_issuer_chain import resolve_holder_issuer
 from .issuer_publication import completed_months, current_window_start
 from .issuer_status import index_scope_aliases
 from .registry import SHA256
@@ -24,6 +25,7 @@ from .sources import ContentStore, validate_capture_proof, validate_edition_proo
 
 SCHEMA = "project-holders-v1"
 ROLLING_SCHEMA = "project-holders-v2"
+TITLE_ISSUER_SCHEMA = "project-holders-v3"
 ISSUER_SCHEDULE = "ISSUER_TENEMENT_SCHEDULE"
 LISTING_STATES = frozenset({"LISTED", "UNLISTED_PRIVATE", "UNLISTED_GOVERNMENT", "DELISTED", "UNKNOWN"})
 _FUTURE_OR_FORMER = re.compile(
@@ -94,7 +96,7 @@ def _check_holder(holder):
 def _binding_rows(path, settings, registry):
     payload = path.read_bytes()
     spec = json.loads(payload)
-    if (spec.get("schema") not in {SCHEMA, ROLLING_SCHEMA} or spec.get("cutoff") != settings.research_cutoff.isoformat()
+    if (spec.get("schema") not in {SCHEMA, ROLLING_SCHEMA, TITLE_ISSUER_SCHEMA} or spec.get("cutoff") != settings.research_cutoff.isoformat()
             or spec.get("timezone") != str(settings.timezone)):
         raise ContractViolation("Project holder table uses another study cutoff or contract")
     projects = {project.project_id: project.name for project in registry.projects}
@@ -120,6 +122,10 @@ def project_holder_source_shas(path):
         digests.update((pin["source_sha256"], pin["receipt_sha256"]))
     for pin in asx_removal_pins(document).values():
         digests.update((pin["archive_sha256"], pin["capture_sha256"]))
+    if government_pin := document.get("government_title_editions"):
+        from .government_title_editions import government_title_source_shas, load_government_title_spec
+
+        digests.update(government_title_source_shas(load_government_title_spec(path, government_pin)))
     return digests
 
 def _check_binding_row(row, name):
@@ -477,7 +483,7 @@ def _title_key(value):
     return re.sub(r"\s+", "", value).upper()
 
 
-def _wa_scope(binding, row, registered, project, editions, verified, content, cache, settings):
+def _wa_scope(binding, row, registered, project, editions, verified, content, cache, settings, *, title_matches=None):
     title = _title_key(binding["tenement_id"])
     if scope := binding.get("scope"):
         edition = editions.get(scope["source_capture_sha256"])
@@ -488,7 +494,8 @@ def _wa_scope(binding, row, registered, project, editions, verified, content, ca
         document = cache.pdf(content.read(edition["sha256"]), edition["sha256"])
         anchor = bind_native_quote(document, edition["source_key"], scope["page"], scope["quote"], "PROJECT_TITLE_SCOPE",
                                    context=scope.get("context"))
-        if not (_tenure(anchor.quote, title) and any(_has(anchor.quote, name) for name in _project_title_aliases(project))):
+        if not ((title_matches or _tenure)(anchor.quote, title)
+                and any(_has(anchor.quote, name) for name in _project_title_aliases(project))):
             return None
         return {**scope, "locator": anchor.locator, "anchor_id": anchor.anchor_id}
     for prior in registered:
@@ -596,6 +603,38 @@ def _tag_registered(row, holdings, reason):
                                             "registered": government, "issuer_reported": candidates})
 
 
+
+def _current_title_review(path, document, settings, projects, rows, registered, editions, verified, content, cache):
+    if not (pin := document.get("government_title_editions")):
+        return {}
+    from .government_title_editions import load_government_title_spec, review_title_editions, title_identity, verify_native_title_scope
+
+    row_by_project = {row["project_id"]: row for row in rows}
+
+    def scope_resolver(binding, title, project):
+        project_row = row_by_project[project.project_id]
+        if not binding.get("scope") or title_identity(title) != title_identity(binding["tenement_id"]):
+            return None
+        if scope := verify_native_title_scope(binding, project, editions, verified, content, cache):
+            return scope
+        return _wa_scope(binding, project_row, registered.get(project.project_id, ([], ""))[0], project,
+                         editions, verified, content, cache, settings,
+                         title_matches=lambda text, expected: any(title_identity(item.group()) == title_identity(expected)
+                                                                  for item in _TENEMENT.finditer(text) if "/" not in item.group()))
+
+    spec = load_government_title_spec(path, pin)
+    return review_title_editions(spec, settings, projects, scope_resolver, content)
+
+
+def _enrich_issuer_links(row, ledger, directory, editions, verified, content, cache, settings):
+    project = row["project_id"]
+    sources = [witness for witness in ledger if witness["project_id"] == project]
+    issuer, links, reason = resolve_holder_issuer(row, sources, directory, editions, verified, content, cache, settings)
+    if issuer["listing_status"] == "UNKNOWN" and reason in {"CURRENT_TITLE_HOLDER_AND_LISTED_PARENT_UNBOUND", "CONFLICTING_TITLE_HOLDER_ISSUER_LINKS"}:
+        issuer = {**issuer, "prior_listing_reason": issuer["reason"], "reason": reason}
+    row["issuer"] = {**issuer, "verified_holder_issuer_links": links, "holder_issuer_link_reason": reason}
+    return reason
+
 def review_project_holders(path, settings, registry, manifest, source_receipt, assets, attributes, *, issuer_reviews=None):
     """Re-run holding claims and record current issuer/operator results without mixing entity roles."""
     if manifest is None or source_receipt is None or not assets:
@@ -606,7 +645,7 @@ def review_project_holders(path, settings, registry, manifest, source_receipt, a
     verified = frozenset(source_receipt["verified_capture_sha256"])
     document = json.loads(path.read_bytes())
     rolling = None
-    if document["schema"] == ROLLING_SCHEMA:
+    if document["schema"] in {ROLLING_SCHEMA, TITLE_ISSUER_SCHEMA}:
         removals = review_asx_removals(document, settings, content)
         earlier = _review_removal_scopes(document, registry, editions, verified, content, cache, settings, removals)
         publications = {**earlier, **_rolling_issuer_reviews(issuer_reviews)}
@@ -617,12 +656,19 @@ def review_project_holders(path, settings, registry, manifest, source_receipt, a
     spec = document.get("government_wa")
     projects = {project.project_id: project for project in registry.projects}
     wa = _verified_wa_cases(spec, rows, registered, projects, editions, verified, content, cache, settings) if spec else {}
+    v3 = document["schema"] == TITLE_ISSUER_SCHEMA
+    current_titles = _current_title_review(path, document, settings, projects, rows, registered, editions, verified,
+                                           content, cache) if v3 else {}
+    link_reasons = Counter()
     for row in rows:
         previous, reason = registered.get(row["project_id"], ([], "NO_VERSIONED_EXACT_GOVERNMENT_PROJECT_TITLE_LINK"))
-        gov_rows = wa.get(row["project_id"], [])
+        gov_rows = [*wa.get(row["project_id"], ()), *current_titles.get(row["project_id"], ())]
         combined, history = _combine_registered_history(previous, gov_rows)
         _tag_registered(row, combined, "GOVERNMENT_HOLDER_FIELD_AT_DATASET_EDITION" if combined else reason)
         row.update(registered_holding_history=history, government_title_review=gov_rows)
+        if v3:
+            link_reasons[_enrich_issuer_links(row, document.get("issuer_legal_links", ()), rolling[0], editions, verified,
+                                               content, cache, settings)] += 1
     return rows, {
         "schema": document["schema"], "bindings_sha256": digest, "projects": len(rows),
         "cutoff": settings.research_cutoff.isoformat(), "timezone": str(settings.timezone),
@@ -637,6 +683,7 @@ def review_project_holders(path, settings, registry, manifest, source_receipt, a
                                                  for item in (*row["holders"], *row["registered_holders"]))),
         "holder_sources": sorted({item["evidence"]["source_sha256"] for row in rows for item in row["holders"]}),
         "rows": rows,
+        **({"holder_issuer_link_counts": dict(link_reasons)} if v3 else {}),
         **({"exchange_directory": rolling[0].edition if rolling[0] else None,
             "exchange_directory_rows": len(rolling[0].rows) if rolling[0] else 0,
             "verified_scoped_announcements": len(rolling[1]),
