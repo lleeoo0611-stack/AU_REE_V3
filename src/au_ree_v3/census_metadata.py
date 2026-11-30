@@ -349,14 +349,26 @@ def prepare_census_metadata(
             if key in cells:
                 raise ContractViolation("An official point would overwrite an existing Census cell")
             cells[key] = value
+    holding_receipt, holder_rows = None, None
+    if settings.project_holders_path:
+        from .project_holders import review_project_holders
+
+        holder_rows, holding_receipt = review_project_holders(
+            settings.project_holders_path, settings, registry, source_manifest, source_receipt, attribute_assets, attributes,
+        )
     applicability, applicability_receipt = None, None
     if settings.census_applicability_path:
         from .census_applicability import review_applicability
 
         applicability, applicability_receipt = review_applicability(
             settings, registry, source_manifest, source_manifest_sha256, source_receipt, attribute_assets,
-            attributes, resource_selections,
+            attributes, resource_selections, holder_rows=holder_rows,
         )
+    if holding_receipt is not None:
+        from .project_holders import attach_applicability_outcomes
+
+        attach_applicability_outcomes(holding_receipt, applicability_receipt)
+        attribute_receipt = {**(attribute_receipt or {}), "project_holder_review": holding_receipt}
     return CensusMetadata(policy, settings.sha256, registry.sha256, cells, reasons, attribute_receipt, geography_receipt,
                           applicability, applicability_receipt)
 

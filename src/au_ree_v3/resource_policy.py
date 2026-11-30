@@ -16,6 +16,8 @@ CERIUM_EXCLUDED_ANALYTE = "TREO-CeO2"
 ESTIMATE_DATE_UPPER_BOUND = "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION"
 CUTOFF_BASIS_NON_TREO = "CUTOFF_BASIS_NON_TREO"
 CERIUM_SPECIES_CONVERTED = "SPECIES_CONVERTED_CE2O3_TO_CEO2"
+TREO_EXCLUDES_Y2O3 = "TREO_EXCLUDES_Y2O3"
+CONVERTED_FROM_HM_BASIS = "CONVERTED_FROM_HM_BASIS"
 FIRST_PUBLIC_RESOURCE_RULE = "first-public-resource-statement-v1"
 FIRST_PUBLICATION_UPPER_BOUND = "FIRST_PUBLICATION_UPPER_BOUND"
 NON_TREO_CUTOFF_ANALYTES = frozenset(("MREO", "NdPr", "Nb2O5", "P2O5", "THM", "TREO+Y2O3"))
@@ -47,10 +49,19 @@ RESOURCE_POLICY_V3_SHA256 = digest({
     "cerium_species_normalization": CERIUM_SPECIES_CONVERTED,
 })
 
+RESOURCE_POLICY_V4_SHA256 = digest({
+    "version": "approved-r1-resource-selection-v4",
+    "base": RESOURCE_POLICY_V3_SHA256,
+    "method_decisions": [22, 23, 24, 25, 26],
+    "reported_yttrium_exclusion": TREO_EXCLUDES_Y2O3,
+    "heavy_mineral_normalization": CONVERTED_FROM_HM_BASIS,
+    "s1_admission": "UNCHANGED",
+})
+
 
 def supports_inferred_resource(policy_sha) -> bool:
     """Identify versions that admit the R73 Inferred-only and Ce-excluded cases."""
-    return policy_sha in (RESOURCE_POLICY_SHA256, RESOURCE_POLICY_V3_SHA256)
+    return policy_sha in (RESOURCE_POLICY_SHA256, RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256)
 
 
 def resource_research_flags(category, cutoff_analyte, additional=()):
@@ -73,7 +84,8 @@ def resource_method_context(payload, category):
     return {
         **{key: payload[key] for key in (
             "effective_date_upper_bound", "estimate_date_evidence", "reported_cutoff_evidence", "chemical_reconciliation",
-            "printed_precision_reconciliation",
+            "printed_precision_reconciliation", "resource_chemistry_evidence", "heavy_mineral_conversion",
+            "reaffirmed_estimate_evidence", "reported_base_cutoff_evidence",
         ) if key in payload},
         "research_flags": resource_research_flags(category, payload.get("cutoff_analyte"), flags),
     }

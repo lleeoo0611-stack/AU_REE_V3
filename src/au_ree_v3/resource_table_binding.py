@@ -119,6 +119,7 @@ class Column:
     chemical_basis: str | None
     parent_header: Span | None = None
     header_tiers: tuple[Span, ...] = ()
+    shared_unit: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,7 +350,7 @@ def candidate_caption_type(lines, page, caption, first_header, first_data):
 
 def _line_match(column: Column, value: Span, inline: Span | None) -> bool:
     return column_spans_overlap(column.header, value) and (
-        column_spans_overlap(column.unit_label, value) if column.unit_label else inline is not None
+        column.shared_unit or (column_spans_overlap(column.unit_label, value) if column.unit_label else inline is not None)
     )
 
 
@@ -963,10 +964,14 @@ def _in_group(document, headers, entry, terms):
     return filtered, requested
 
 
-def _reviewed_column_options(document, headers, entry, header_terms):
+def _reviewed_column_options(document, headers, entry, header_terms, *, shared_unit=None, precise_unit=False):
     if entry.get("unit_inline") is True:
         return [(term, None, segment, None) for term, segment in header_terms]
+    if shared_unit:
+        return [(term, shared_unit, segment, shared_unit) for term, segment in header_terms]
     unit_terms = _heading_terms(document, headers, entry["unit_line"], entry["unit_label"])
+    if precise_unit:
+        unit_terms = [(term, term) for term, _ in unit_terms]
     return [
         (header, unit_label, header_segment, unit_segment)
         for header, header_segment in header_terms for unit_label, unit_segment in unit_terms
@@ -974,20 +979,47 @@ def _reviewed_column_options(document, headers, entry, header_terms):
     ]
 
 
-def _reviewed_columns(document, headers, entries):
+def _reviewed_role(label, unit, extended_methods):
+    role = _role(label, unit)
+    if role is not None or not extended_methods:
+        return role
+    from .resource_basis import (
+        HEAVY_MINERAL_MASS_FRACTION, explicit_heavy_mineral_grade, explicit_heavy_mineral_percent,
+        explicit_yttrium_exclusion,
+    )
+
+    if unit == "%" and explicit_heavy_mineral_percent(label):
+        return HEAVY_MINERAL_MASS_FRACTION, None
+    if unit in {"%", "ppm"} and (explicit_yttrium_exclusion(label) or explicit_heavy_mineral_grade(label)):
+        return "grade", "TREO"
+    if unit in _MASS and explicit_yttrium_exclusion(label) and re.search(r"\bcontained\b", label, re.I):
+        return "contained_treo_kt", "TREO"
+    return None
+
+
+def _reviewed_columns(document, headers, entries, *, extended_methods=False):
+    from .resource_basis import HEAVY_MINERAL_MASS_FRACTION, explicit_heavy_mineral_grade, explicit_yttrium_exclusion
+
     columns = []
     for entry in entries:
         header_terms = _heading_terms(document, headers, entry["header_line"], entry["header"])
         header_terms, parent = _in_group(document, headers, entry, header_terms)
-        options = _reviewed_column_options(document, headers, entry, header_terms)
+        shared_unit = (parent if extended_methods and entry.get("unit_from_group") is True and parent
+                       and entry["variable"] == "grade" and entry["unit"] == "%" and "%" in parent.text
+                       and explicit_heavy_mineral_grade(f"TREO {parent.text}") else None)
+        precise_unit = extended_methods and (entry["variable"] == HEAVY_MINERAL_MASS_FRACTION
+                         or explicit_heavy_mineral_grade(entry["header"]) or explicit_yttrium_exclusion(entry["header"]))
+        options = _reviewed_column_options(document, headers, entry, header_terms, shared_unit=shared_unit,
+                                           precise_unit=precise_unit)
         compatible = []
         for header, unit_label, header_segment, unit_segment in options:
             label = (f"{header_segment.text} {unit_segment.text}"
                      if unit_segment and header_segment != unit_segment else header_segment.text)
-            role = _role(label, entry["unit"])
+            role = _reviewed_role(label, entry["unit"], extended_methods)
             if role and role[0] == entry["variable"]:
                 compatible.append((
-                    Column(role[0], entry["unit"], header_segment, unit_segment, role[1], parent), header, unit_label,
+                    Column(role[0], entry["unit"], header_segment, unit_segment, role[1], parent,
+                           shared_unit=bool(shared_unit)), header, unit_label,
                 ))
         if len(options) == 1 and not compatible:
             raise DocumentError("SCIENTIFIC_CONFLICT", "REVIEWED_COLUMN_QUANTITY_OR_CHEMISTRY_MISMATCH")
@@ -1066,7 +1098,8 @@ def reviewed_table_rows(document: PDFDocument, binding: dict):
     if (header_line - caption[-1].line > 30 or header_spans[0].line <= caption[-1].line
             or any(_CAPTION.match(line) for line in header_lines[caption[-1].line:header_line])):
         raise DocumentError("SCIENTIFIC_CONFLICT", "HEADERS_OUTSIDE_REVIEWED_CAPTION")
-    columns = _reviewed_columns(document, header_spans, table["columns"])
+    columns = _reviewed_columns(document, header_spans, table["columns"],
+                                extended_methods=binding.get("extended_methods") is True)
     row_lines = _lines(document, page)
     start = header_line
     if page != header_page:

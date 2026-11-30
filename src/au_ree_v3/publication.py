@@ -327,6 +327,10 @@ def archive_release(
         geography_path = _artifact_path(profile.parent, geography["path"])
         official_objects.update(government_geography_source_shas(geography_path))
         include_ogrinfo = government_geography_uses_tenements(geography_path)
+    if holders := profile_doc["inputs"].get("project_holders"):
+        from .project_holders import project_holder_source_shas
+
+        official_objects.update(project_holder_source_shas(_artifact_path(profile.parent, holders["path"])))
     for sha256 in sorted(official_objects):
         _checked_read(primary, sha256)
 

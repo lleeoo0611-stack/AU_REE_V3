@@ -1,6 +1,7 @@
 """Decision 16 scientific applicability from exact issuer evidence."""
 
 from collections import Counter, defaultdict
+from dataclasses import replace
 from datetime import date, datetime
 from hashlib import sha256
 import json
@@ -206,7 +207,13 @@ def _a1_index_absence(project, stage, indexes, settings, records_by_key, content
     return None, {"reason": reviews[0]["reason"], "indexes": reviews}
 
 
-def review_applicability(settings, registry, manifest, manifest_sha, source_receipt, assets, attributes, resource_selections):
+def _issuer_authorities(holder_rows):
+    return {row["project_id"]: row["issuer"] for row in holder_rows or ()
+            if row["issuer"]["listing_status"] == "LISTED" and row["issuer"].get("exchange") == "ASX"}
+
+
+def review_applicability(settings, registry, manifest, manifest_sha, source_receipt, assets, attributes, resource_selections,
+                         *, holder_rows=None):
     """Replay both authorized evidence routes against all project IDs in the released cohort."""
     if manifest is None or not source_receipt or not assets or not manifest_sha:
         raise ContractViolation("Resource applicability requires a verified release manifest and CAS")
@@ -229,12 +236,15 @@ def review_applicability(settings, registry, manifest, manifest_sha, source_rece
     cells, rows = {}, []
     beginning = current_window_start(settings.research_cutoff).isoformat()
     cutoff = settings.research_cutoff.isoformat()
+    authorities = _issuer_authorities(holder_rows)
     for project in registry.projects:
         project_id = project.project_id
         if project_id in (resource_selections or {}):
             reason = "GOVERNED_RESOURCE_EXISTS" if resource_selections[project_id] else "GOVERNED_RESOURCE_CONTEXT_UNRESOLVED"
             rows.append({"project_id": project_id, "status": "RETAINED_RESOURCE", "reason": reason})
             continue
+        if authority := authorities.get(project_id):
+            project = replace(project, listing_code=authority["ticker"], developer=authority["legal_name"] or project.developer)
         evidence, route_a = _absolute_issuer_absence(project, by_project[project_id], content, cache)
         route_b = {"reason": "ISSUER_AFFIRMATION_ALREADY_VERIFIED"}
         if evidence is None:

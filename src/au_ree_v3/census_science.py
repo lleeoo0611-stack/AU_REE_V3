@@ -23,7 +23,7 @@ from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, Research
 from .resource_measurements import PRINTED_PRECISION_EVIDENCE
 from .resource_policy import (
     FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, RELEASE_PIN as R1_POLICY_RELEASE_PIN,
-    RESOURCE_POLICY_V3_SHA256, resource_method_context, supports_inferred_resource,
+    RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256, resource_method_context, supports_inferred_resource,
 )
 
 
@@ -445,7 +445,8 @@ def project_science_views(inputs: tuple[ResearchInput, ...], release: ResearchRe
     formal = release.release_mode == "FORMAL" and release.validation_status == "PASS"
     resource_pin = (release.result_fingerprints or {}).get(R1_POLICY_RELEASE_PIN)
     r1_v2 = supports_inferred_resource(resource_pin)
-    method_decisions = resource_pin == RESOURCE_POLICY_V3_SHA256
+    method_decisions = resource_pin in {RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256}
+    extended_methods = resource_pin == RESOURCE_POLICY_V4_SHA256
     grouped = defaultdict(lambda: defaultdict(list))
     for item in inputs:
         if item.raw.variable in _STATEMENT_VARIABLES:
@@ -474,7 +475,8 @@ def project_science_views(inputs: tuple[ResearchInput, ...], release: ResearchRe
                 "inputs": [_lineage(ore), _lineage(grade)],
                 "contained_shadow": shadow_contained_mass(ore, grade).to_dict(),
             }
-        resource = resource_bundle(values, r1_v2=r1_v2, method_decisions=method_decisions)
+        resource = resource_bundle(values, r1_v2=r1_v2, method_decisions=method_decisions,
+                                   extended_methods=extended_methods)
         if not resource.comparable:
             continue
         _, grade, _ = resource.inputs

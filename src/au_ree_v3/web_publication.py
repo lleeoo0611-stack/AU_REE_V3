@@ -19,10 +19,14 @@ from urllib.parse import parse_qsl, urlsplit
 
 from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
+from .comparability import TOTAL_REO_15
 from .contracts import canonical_json
 from .geography import TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_ROLE, tenement_publication_url
 from .official_geography import GOVERNMENT_COORDINATE_ORIGINS, GOVERNMENT_POINT_ORIGIN
-from .fresh_decision import POLICY_V3, R1_COMPARISON_VERSIONS, load_policy, policy_sha256, r1_exclusion_flags, r1_research_flags
+from .fresh_decision import (
+    R1_COMPARISON_VERSIONS, RESOURCE_METHOD_COMPARISONS, criterion_exclusion_flags, load_policy,
+    policy_sha256, r1_research_flags,
+)
 from .fresh_research import BUILD_SCHEMA
 from .issuer_publication import is_index_url
 from .observations import OXIDE_VARIABLES
@@ -33,9 +37,11 @@ from .resource_measurements import (
     CANONICAL_UNITS, PRINTED_PRECISION_EVIDENCE, PRINTED_PRECISION_POLICY, PRINTED_PRECISION_POLICY_SHA256,
     preferred_printed_reading, printed_precision_positions,
 )
+from .resource_basis import verified_yttrium_exclusion
 from .resource_policy import (
     CERIUM_SPECIES_CONVERTED, CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND,
-    FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES, RESOURCE_POLICY_V3_SHA256,
+    FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND, NON_TREO_CUTOFF_ANALYTES,
+    RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
 )
 
 if TYPE_CHECKING:
@@ -102,7 +108,7 @@ _METADATA_FIELDS = {
     "applicability", "applicability_route", "applicability_quote", "applicability_public_on",
     "applicability_window_start", "applicability_publisher_record_sha256", "applicability_a1_selection_id",
     "applicability_index_record_sha256", "source_attribution_quote", "archived_publication_upper_bound",
-    "temporal_evidence_flag",
+    "temporal_evidence_flag", "research_method_flag", "completion_date_upper_bound",
 }
 _CONTEXT_FIELDS = {
     "category", "chemical_basis", "cutoff_analyte", "cutoff_grade", "cutoff_unit", "denominator_basis",
@@ -382,6 +388,81 @@ def _published_printed_precision(proof, source):
             "selected_reading": selected, "flag": flag, "positions": recomputed}
 
 
+def _published_yttria_exclusion(proof, source):
+    public = _scalar_fields(proof, {"rule", "source_sha256", "scope"})
+    members = proof.get("reported_treo_members")
+    witnesses = _method_original_positions(proof.get("witnesses"))
+    result = {**public, "reported_treo_members": members, "witnesses": witnesses}
+    if (not _sha(source) or not public.get("scope") or not isinstance(members, list)
+            or any(not isinstance(member, str) for member in members) or len(set(members)) != len(members)
+            or not verified_yttrium_exclusion(result, (source, public["scope"], members), TOTAL_REO_15)):
+        raise WebPublicationError("TREO excluding yttria requires the exact evidence and oxide set")
+    return result
+
+
+def _published_row_span(span):
+    fields = _scalar_fields(span, {"physical_page", "line", "start_column", "end_column", "text", "locator"})
+    if (set(fields) != {"physical_page", "line", "start_column", "end_column", "text", "locator"}
+            or type(fields["physical_page"]) is not int or fields["physical_page"] < 1
+            or not fields["text"] or not fields["locator"]):
+        raise WebPublicationError("Heavy-mineral conversion requires an exact located row span")
+    return fields
+
+
+def _published_heavy_mineral_conversion(proof, source):
+    public = _scalar_fields(proof, {"rule", "source_sha256", "scope", "grade_token", "grade_unit",
+                                     "heavy_mineral_percent", "normalized_decimal", "formula"})
+    if (public.get("rule") != "heavy-mineral-grade-to-whole-ore-v1" or public.get("source_sha256") != source
+            or not _sha(source) or public.get("formula") != "reported_grade * HM_percent / 100"
+            or public.get("grade_unit") not in {"%", "ppm"} or not public.get("scope")):
+        raise WebPublicationError("Heavy-mineral conversion requires the approved material rule")
+    keys = ("grade_value", "grade_header", "hm_value", "hm_header")
+    spans = {key: _published_row_span(proof.get(key) or {}) for key in keys}
+    for key in ("grade_denominator_header", "hm_unit_header"):
+        if value := proof.get(key):
+            spans[key] = _published_row_span(value)
+    material, = _method_original_positions([proof.get("material_witness")])
+    if material.get("source_sha256") != source:
+        raise WebPublicationError("Heavy-mineral material witness is from a different original")
+    grade, hm = (spans[field] for field in ("grade_value", "hm_value"))
+    interval = proof.get("normalized_interval")
+    try:
+        amount, fraction, normalized = (Decimal(public[key].replace(",", "")) for key in
+                                         ("grade_token", "heavy_mineral_percent", "normalized_decimal"))
+        low, high = (Decimal(token) for token in interval)
+        valid = 0 < fraction <= 100 and 0 <= low <= normalized <= high and normalized == amount * fraction / 100
+    except (KeyError, InvalidOperation, TypeError, ValueError) as error:
+        raise WebPublicationError("Heavy-mineral conversion has an invalid numeric basis") from error
+    if not valid or (grade["physical_page"], grade["line"]) != (hm["physical_page"], hm["line"]):
+        raise WebPublicationError("Heavy-mineral grade and mass fraction must bind the same native row")
+    return {**public, **spans, "material_witness": material, "normalized_interval": list(interval)}
+
+
+def _published_primary_cutoff(proof, source):
+    fields = _scalar_fields(proof, {"policy_sha256", "source_sha256", "scope", "amount", "unit", "analyte"})
+    witness, = _method_original_positions([proof.get("witness")])
+    if (fields.get("policy_sha256") != RESOURCE_POLICY_V4_SHA256 or not _sha(source)
+            or fields.get("source_sha256") != source or witness.get("source_sha256") != source
+            or not fields.get("scope") or not fields.get("analyte") or fields.get("unit") not in {"%", "ppm"}
+            or not _scaled_number(fields.get("amount"))):
+        raise WebPublicationError("Issuer-designated cutoff requires the located original threshold")
+    return {**fields, "witness": witness}
+
+
+def _published_reaffirmed_estimate(proof, source):
+    fields = _scalar_fields(proof, {"policy_sha256", "source_sha256", "original_source_sha256", "original_source_url",
+                                     "original_statement_id", "effective_date", "proof_sha256"})
+    witness, = _method_original_positions([proof.get("restatement")])
+    original = fields.get("original_source_sha256")
+    if (fields.get("policy_sha256") != RESOURCE_POLICY_V4_SHA256 or not _sha(source)
+            or fields.get("source_sha256") != source or witness.get("source_sha256") != source
+            or not _sha(original) or original == source or not _public_url(fields.get("original_source_url"))
+            or not _sha(fields.get("original_statement_id")) or not _sha(fields.get("proof_sha256"))
+            or not fields.get("effective_date") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields["effective_date"])):
+        raise WebPublicationError("Reaffirmed estimate requires distinct exact source and original estimate")
+    return {**fields, "restatement": witness}
+
+
 def _method_context(metadata, source):
     try:
         flags = r1_research_flags(metadata)
@@ -394,6 +475,10 @@ def _method_context(metadata, source):
     for field, flag, publish in (
         ("reported_cutoff_evidence", CUTOFF_BASIS_NON_TREO, _published_alternative_cutoff),
         ("chemical_reconciliation", CERIUM_SPECIES_CONVERTED, _published_cerium_conversion),
+        ("resource_chemistry_evidence", "TREO_EXCLUDES_Y2O3", _published_yttria_exclusion),
+        ("heavy_mineral_conversion", "CONVERTED_FROM_HM_BASIS", _published_heavy_mineral_conversion),
+        ("reaffirmed_estimate_evidence", "REAFFIRMED_ESTIMATE", _published_reaffirmed_estimate),
+        ("reported_base_cutoff_evidence", "PRIMARY_REPORTED_CUTOFF", _published_primary_cutoff),
     ):
         if flag in flags:
             if not isinstance(metadata.get(field), dict):
@@ -434,7 +519,7 @@ def _public_metadata(metadata, source, *, verify_projection=False, resource_pres
         selected["tenements"] = _public_tenement_evidence(metadata)
     if "archived_publication_sources" in metadata:
         selected["archived_publication_sources"] = _public_archived_sources(metadata)
-    if metadata.get("r1_resource_selection_policy_sha256") == RESOURCE_POLICY_V3_SHA256:
+    if metadata.get("r1_resource_selection_policy_sha256") in (RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256):
         selected.update(_method_context(metadata, source))
     elif resource_presence:
         statement = metadata if verify_projection else metadata.get("statement", {})
@@ -614,7 +699,7 @@ def _mcda_panel(panel_id, panel, result):
 
 def _published_context(context, policy_version):
     context = context or {}
-    if policy_version != POLICY_V3:
+    if policy_version not in RESOURCE_METHOD_COMPARISONS:
         return _scalar_fields(context, _CONTEXT_FIELDS - {"effective_date_upper_bound"}) or None
     fields = _scalar_fields(context, _CONTEXT_FIELDS)
     if fields.get("effective_date") and fields.get("effective_date_upper_bound"):
@@ -1358,8 +1443,12 @@ def _check_r1_comparisons(mcda, project_ids, codes):
     base_panels = {panel["id"]: panel for panel in mcda["panels"]}
     for variant, flags in variants.items():
         group = comparison[variant]
+        exclusions = {
+            project: {code for code, row in cells.items() if criterion_exclusion_flags(code, row, flags, version)}
+            for project, cells in criteria.items()
+        }
         eligible = sorted(project for project, cells in criteria.items() if cells["R1"]["state"] == "COMPARABLE"
-                          and not r1_exclusion_flags(cells["R1"]["scientific_context"], flags, version))
+                          and "R1" not in exclusions[project])
         if (set(group) != {"r1_comparable_projects", "panels"} or group["r1_comparable_projects"] != eligible
                 or [panel["id"] for panel in group["panels"]] != sorted(base_panels)):
             raise WebPublicationError("R1 scenario does not match its admitted Project set or panel definitions")
@@ -1367,7 +1456,7 @@ def _check_r1_comparisons(mcda, project_ids, codes):
             _check_panel(panel, project_ids, codes)
             base = base_panels[panel["id"]]
             expected = sorted(project for project in base["eligible_projects"]
-                              if "R1" not in base["criterion_codes"] or project in eligible)
+                              if not exclusions[project].intersection(base["criterion_codes"]))
             if (panel["eligible_projects"] != expected
                     or any(panel[key] != base[key] for key in ("criterion_codes", "scenario_weights", "minimum_cohort"))
                     or (variant == "all_eligible" and panel != base)):

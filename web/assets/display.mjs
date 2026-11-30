@@ -6,6 +6,8 @@ export const DISPLAY_SCHEMA = "web-census-display-v2";
 const roles = new Set(["REPORTED_RESOURCE", "COMPLETED_STUDY", "FORECAST", "ENGINEERING_PLAN"]);
 const coreResourceRule = "as-reported-resource-review-v1";
 const derivedResourceRule = "derived-contained-treo-preview-v1";
+const ndprNoteFlag = "NDPR_OXIDE_ONLY_FORECAST";
+const ndprNotePolicy = "ndpr-oxide-only-annual-forecast-note-v1";
 const depositReviewRoles = new Set(["SPECULATIVE_DEPOSIT_STYLE", "SOURCE_REPORTED_DEPOSIT_CONTEXT"]);
 const reviewStates = new Set(["CANDIDATE", "SHADOW", "SCIENTIFIC_CONFLICT", "EVIDENCE_INSUFFICIENT"]);
 const groups = new Set(["resource", "study", "forecast", "geology", "location"]);
@@ -206,6 +208,7 @@ export function reportedCoreCells(display) {
   const cells = new Map();
   if (!display) return cells;
   const facts = Object.values(display.facts);
+  const notes = new Map();
   const periods = new Map(facts.filter(fact => fact.field_id === "forecast_scenario_or_period")
     .map(fact => [subjectKey(fact), fact.value]));
   const add = (column, record, amount, period = null) => {
@@ -219,6 +222,12 @@ export function reportedCoreCells(display) {
     } else if (fact.field_id === "forecast_annual_rate_as_reported") {
       const column = annualRateColumn(fact);
       if (column) add(column, fact, fact.raw_token, periods.get(subjectKey(fact)));
+      if (column === "forecast_ndpr_t_per_year" && fact.context.research_method_flag === ndprNoteFlag
+          && fact.context.note_policy === ndprNotePolicy && signedNumber.test(fact.raw_token)) {
+        const key = cellKey(fact.project_id, "forecast_treo_t_per_year");
+        if (!notes.has(key)) notes.set(key, []);
+        notes.get(key).push(fact);
+      }
     }
   }
   for (const fact of display.review) {
@@ -252,10 +261,14 @@ export function reportedCoreCells(display) {
       sortAmount: amount && signedNumber.test(amount) ? Number(amount.replaceAll(",", "")) : null,
     });
   }
+  for (const [key, witnesses] of notes) {
+    if (!cells.has(key)) cells.set(key, {ndprOnlyNotes: witnesses, reported: witnesses});
+  }
   return cells;
 }
 
 export function reportedCoreCell(cells, project, column, archived) {
   if (archived?.state !== "UNKNOWN") return archived;
-  return cells.get(cellKey(project, column)) ?? archived;
+  const preview = cells.get(cellKey(project, column));
+  return preview?.ndprOnlyNotes ? {...archived, ...preview} : preview ?? archived;
 }

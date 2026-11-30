@@ -22,7 +22,8 @@ from .registry import PROJECT_ID_COLUMN, load_census_columns, load_profile, load
 from .research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, ResearchInput, checked_research_inputs
 from .contracts.temporal import archived_publication_metadata
 from .resource_policy import (
-    RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256,
+    RECEIPT_PIN as R1_POLICY_RECEIPT_PIN, RELEASE_PIN as R1_POLICY_RELEASE_PIN,
+    RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
     resource_flags, resource_method_context, supports_inferred_resource,
 )
 from .store import Store
@@ -114,7 +115,8 @@ def _accepted_cell(entry: ResearchInput, *, enriched=False, resource_pin=None) -
         cell["metadata_evidence"] = canonical_json({
             **resource_flags(raw.category, payload.get("cutoff_analyte")),
             **{key: payload.get(key) for key in ("cutoff_analyte", "cutoff_grade", "cutoff_unit")},
-            **(resource_method_context(payload, raw.category) if resource_pin == RESOURCE_POLICY_V3_SHA256 else {}),
+            **(resource_method_context(payload, raw.category)
+               if resource_pin in {RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256} else {}),
             R1_POLICY_RECEIPT_PIN: resource_pin,
         })
     if archived := archived_publication_metadata(trace):

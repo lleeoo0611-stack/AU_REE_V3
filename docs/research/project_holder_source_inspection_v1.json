@@ -1,0 +1,471 @@
+{
+  "candidate_only_government_leads": {
+    "NSW_TITLES_TITLE_GRANTED": 4,
+    "QUEENSLAND_EPM_GRANTED": 6,
+    "VIC_MINERAL_TENEMENTS": 5
+  },
+  "exchange_inspection": {
+    "ASX": {
+      "listed_company_csv_rows": 2059,
+      "role": "POST_CUTOFF_CODE_AND_NAME_CORROBORATION_ONLY",
+      "source_native_date_heading": "ASX listed companies as at Mon Nov 30 23:23:39 AEDT 2026",
+      "source_sha256": "27a526f5c7593b81ec8a5ca76cbaebaba8683a9b0644060aa0e43d2814065eec"
+    },
+    "LSE": {
+      "identifying_native_title": "COBRA RESOURCES PLC (COBR)",
+      "role": "PUBLIC_EXCHANGE_IDENTITY_CLUE_EXACT_CUTOFF_STATE_NOT_ATTESTED",
+      "source_sha256": "dd1cd843d25d8564014e62f21f9f58be2f7392a9bf2f8617c904da843fd43d84"
+    }
+  },
+  "fixed_registry_projects": 93,
+  "government_wa": {
+    "accepted_new_native_title_rows": 32,
+    "all_retained_government_projects": 18,
+    "all_retained_government_title_rows": 39,
+    "blocked_new_native_title_rows": [
+      {
+        "project_id": "AU-c4391f8d2a6690076436",
+        "reason": "TITLE_EDITION_OUTSIDE_NATIVE_GRANTED_INTERVAL",
+        "tenement_id": "E 80/4820"
+      },
+      {
+        "project_id": "AU-efff91a06cf344122d88",
+        "reason": "TITLE_EDITION_OUTSIDE_NATIVE_GRANTED_INTERVAL",
+        "tenement_id": "M 38/58"
+      },
+      {
+        "project_id": "AU-efff91a06cf344122d88",
+        "reason": "TITLE_EDITION_OUTSIDE_NATIVE_GRANTED_INTERVAL",
+        "tenement_id": "M 38/59"
+      }
+    ],
+    "candidate_scope_binding_count": 35,
+    "earlier_independently_repeated_queries": {
+      "data": {
+        "capture": {
+          "acquired_at": "2026-11-30T12:56:52.215265+00:00",
+          "acquired_at_utc": "2026-11-30T12:56:52.215265+00:00",
+          "bytes": 5580,
+          "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+70%2F5037%27%2C%27E+70%2F6140%27%2C%27E+70%2F6397%27%2C%27E+70%2F6398%27%2C%27E+59%2F2905%27%2C%27E+74%2F695%27%2C%27E+63%2F2162%27%2C%27E+63%2F2163%27%2C%27E+74%2F694%27%2C%27E+74%2F766%27%2C%27E+63%2F2344%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+80%2F5173%27%2C%27E+80%2F5656%27%2C%27E+63%2F1496%27%2C%27E+63%2F2056%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json",
+          "http_status": 200,
+          "kind": "json",
+          "method": "ANONYMOUS_HTTPS_GET",
+          "requested_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+70%2F5037%27%2C%27E+70%2F6140%27%2C%27E+70%2F6397%27%2C%27E+70%2F6398%27%2C%27E+59%2F2905%27%2C%27E+74%2F695%27%2C%27E+63%2F2162%27%2C%27E+63%2F2163%27%2C%27E+74%2F694%27%2C%27E+74%2F766%27%2C%27E+63%2F2344%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+80%2F5173%27%2C%27E+80%2F5656%27%2C%27E+63%2F1496%27%2C%27E+63%2F2056%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json",
+          "response_mime": "application/json",
+          "schema": "public-response-capture-v1",
+          "sha256": "659e4293cfd30c439e7500db044bd9a3a02cf57f8455172a77b4bbae1617a9cd",
+          "status": "PUBLIC_CAPTURED"
+        },
+        "receipt_sha256": "c89644d40badd5d48830e17104e9dd3a27ef8eb9ddfe658f83ff59debbf223f8",
+        "source_sha256": "659e4293cfd30c439e7500db044bd9a3a02cf57f8455172a77b4bbae1617a9cd"
+      },
+      "metadata": {
+        "capture": {
+          "acquired_at": "2026-11-30T12:56:48.555236+00:00",
+          "acquired_at_utc": "2026-11-30T12:56:48.555236+00:00",
+          "bytes": 15846,
+          "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3?f=json",
+          "http_status": 200,
+          "kind": "json",
+          "method": "ANONYMOUS_HTTPS_GET",
+          "requested_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3?f=json",
+          "response_mime": "application/json",
+          "schema": "public-response-capture-v1",
+          "sha256": "d9cbc9782c471024965541fd62bf80cc4e3947dcc1b7cc6584845f19f5a493d5",
+          "status": "PUBLIC_CAPTURED"
+        },
+        "receipt_sha256": "e4c26a2f007f42f01b52e0c82be63e0ec7d9cf80f3add842d6c905e9f7c54f1e",
+        "source_sha256": "d9cbc9782c471024965541fd62bf80cc4e3947dcc1b7cc6584845f19f5a493d5"
+      }
+    },
+    "effective_version_field": "extract_da",
+    "effective_version_in_taipei": "2026-11-27",
+    "expanded_native_query": {
+      "capture": {
+        "acquired_at": "2026-11-30T13:07:36.548721+00:00",
+        "acquired_at_utc": "2026-11-30T13:07:36.548721+00:00",
+        "bytes": 14017,
+        "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+45%2F4266%27%2C%27E+59%2F2714%27%2C%27E+59%2F2715%27%2C%27E+59%2F2742%27%2C%27E+63%2F1469%27%2C%27E+63%2F1496%27%2C%27E+63%2F1972%27%2C%27E+63%2F2056%27%2C%27E+63%2F2115%27%2C%27E+63%2F2144%27%2C%27E+63%2F2145%27%2C%27E+63%2F2151%27%2C%27E+63%2F2185%27%2C%27E+63%2F2214%27%2C%27E+63%2F2289%27%2C%27E+63%2F2290%27%2C%27E+63%2F2291%27%2C%27E+63%2F2292%27%2C%27E+69%2F3904%27%2C%27E+69%2F3905%27%2C%27E+69%2F3907%27%2C%27E+70%2F4988%27%2C%27E+70%2F5037%27%2C%27E+70%2F5168%27%2C%27E+70%2F5169%27%2C%27E+70%2F5875%27%2C%27E+70%2F6136%27%2C%27E+70%2F6140%27%2C%27E+70%2F6146%27%2C%27E+70%2F6519%27%2C%27E+70%2F6520%27%2C%27E+74%2F690%27%2C%27E+74%2F691%27%2C%27E+77%2F3009%27%2C%27E+80%2F4820%27%2C%27E+80%2F5031%27%2C%27E+80%2F5032%27%2C%27E+80%2F5169%27%2C%27E+80%2F5173%27%2C%27E+80%2F5469%27%2C%27E+80%2F5470%27%2C%27E+80%2F5522%27%2C%27E+80%2F5656%27%2C%27E+80%2F5897%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%2C%27M+38%2F326%27%2C%27M+38%2F327%27%2C%27M+38%2F58%27%2C%27M+38%2F59%27%2C%27M+80%2F627%27%2C%27M+80%2F650%27%2C%27P+80%2F1626%27%2C%27P+80%2F1628%27%2C%27P+80%2F1629%27%2C%27P+80%2F1630%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json",
+        "http_status": 200,
+        "kind": "json",
+        "method": "ANONYMOUS_HTTPS_GET",
+        "requested_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+45%2F4266%27%2C%27E+59%2F2714%27%2C%27E+59%2F2715%27%2C%27E+59%2F2742%27%2C%27E+63%2F1469%27%2C%27E+63%2F1496%27%2C%27E+63%2F1972%27%2C%27E+63%2F2056%27%2C%27E+63%2F2115%27%2C%27E+63%2F2144%27%2C%27E+63%2F2145%27%2C%27E+63%2F2151%27%2C%27E+63%2F2185%27%2C%27E+63%2F2214%27%2C%27E+63%2F2289%27%2C%27E+63%2F2290%27%2C%27E+63%2F2291%27%2C%27E+63%2F2292%27%2C%27E+69%2F3904%27%2C%27E+69%2F3905%27%2C%27E+69%2F3907%27%2C%27E+70%2F4988%27%2C%27E+70%2F5037%27%2C%27E+70%2F5168%27%2C%27E+70%2F5169%27%2C%27E+70%2F5875%27%2C%27E+70%2F6136%27%2C%27E+70%2F6140%27%2C%27E+70%2F6146%27%2C%27E+70%2F6519%27%2C%27E+70%2F6520%27%2C%27E+74%2F690%27%2C%27E+74%2F691%27%2C%27E+77%2F3009%27%2C%27E+80%2F4820%27%2C%27E+80%2F5031%27%2C%27E+80%2F5032%27%2C%27E+80%2F5169%27%2C%27E+80%2F5173%27%2C%27E+80%2F5469%27%2C%27E+80%2F5470%27%2C%27E+80%2F5522%27%2C%27E+80%2F5656%27%2C%27E+80%2F5897%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%2C%27M+38%2F326%27%2C%27M+38%2F327%27%2C%27M+38%2F58%27%2C%27M+38%2F59%27%2C%27M+80%2F627%27%2C%27M+80%2F650%27%2C%27P+80%2F1626%27%2C%27P+80%2F1628%27%2C%27P+80%2F1629%27%2C%27P+80%2F1630%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json",
+        "response_mime": "application/json",
+        "schema": "public-response-capture-v1",
+        "sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+        "status": "PUBLIC_CAPTURED"
+      },
+      "receipt_sha256": "20b07491357851a4bbe75fddfdd421108435e22f11839df6761b40d07e7f0c09",
+      "source_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261"
+    },
+    "reported_holder_count_per_returned_title_distinct": [
+      1
+    ],
+    "returned_status_counts": {
+      "LIVE": 35
+    },
+    "title_query_requested": 59,
+    "title_query_returned": 35,
+    "validity_scope": "Native extraction date proves this registered title state on the documented dataset edition. An exact cutoff-day change record is separate."
+  },
+  "inclusion_notes": [
+    "Government title, issuer, operator and beneficial participation are separate roles.",
+    "A listed issuer or nominal title holder cannot establish current status of another legal entity.",
+    "The holder directory is probed using honest identifying user agents, one initial request per host per batch and separated repeat attempts. Login, 403, and session redirect paths were left as dispositions.",
+    "R79 PDF originals remain frozen. Public acquisition originals are held in the local content store by SHA and outside Git."
+  ],
+  "issuer_holder_proposals": 17,
+  "local_original_readback": {
+    "elapsed_seconds": 20.937,
+    "parser": "pdftotext -layout",
+    "physical_pages": 10992,
+    "sha_readback_or_pdf_failures": [],
+    "sources_with_holder_or_schedule_text": 129,
+    "unique_scoped_source_pdfs": 231
+  },
+  "project_holder_input_sha256": "82292c763dfb779a2b629bba7a5a2e4e7fbbf778469544b95b6fe54bacf9b952",
+  "public_attempts": 30,
+  "public_requests": [
+    {
+      "attempted_at": "2026-11-30T12:46:58.189338+00:00",
+      "bytes": 111870,
+      "host": "catalogue.data.wa.gov.au",
+      "http_status": 200,
+      "label": "WA_DATAWA",
+      "last_modified": null,
+      "response_type": "application/json;charset=utf-8",
+      "seconds": 2.019,
+      "sha256": "a5ecb0e4ace39ac24b8bb615538882c427564c4c82c5e58f4dde339d61067b07",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://catalogue.data.wa.gov.au/api/3/action/package_search?q=Mining%20Tenements"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.190326+00:00",
+      "bytes": 13191,
+      "host": "services.slip.wa.gov.au",
+      "http_status": 200,
+      "label": "WA_SLIP",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 1.058,
+      "sha256": "d5f85d6dcfd0a4d7f1fde966f5f9cc8536328de8fbd66c4adf5b5f7dfe45591e",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer?f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.191047+00:00",
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>",
+      "host": "catalogue.sarig.sa.gov.au",
+      "label": "SA_SARIG",
+      "reason": "ENVIRONMENT_PROXY_REFUSED_HOST_ROUTE",
+      "seconds": 0.263,
+      "status": "NETWORK_REQUEST_FAILED",
+      "url": "https://catalogue.sarig.sa.gov.au/geoserver/sarig/wfs?service=WFS&version=2.0.0&request=GetCapabilities"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.191900+00:00",
+      "bytes": 21970,
+      "host": "data.sa.gov.au",
+      "http_status": 200,
+      "label": "SA_DATA",
+      "last_modified": null,
+      "response_type": "application/json;charset=utf-8",
+      "seconds": 1.329,
+      "sha256": "14f201b1edc23dc6594c274ad8e8828ad64c237f421ebf91d04a33f183fc47fc",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://data.sa.gov.au/data/api/3/action/package_search?q=Mineral%20Exploration%20Licences"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.192559+00:00",
+      "bytes": 98976,
+      "host": "geology.information.qld.gov.au",
+      "http_status": 200,
+      "label": "QLD_GEOGLOBE",
+      "last_modified": null,
+      "response_type": "application/xml",
+      "seconds": 1.902,
+      "sha256": "510577aba0e04e8e30c698839533149c26ee41f48238aeb5c4e9a7fc024015e6",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://geology.information.qld.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.193031+00:00",
+      "bytes": 136105,
+      "host": "www.data.qld.gov.au",
+      "http_status": 200,
+      "label": "QLD_DATA",
+      "last_modified": null,
+      "response_type": "application/json;charset=utf-8",
+      "seconds": 1.889,
+      "sha256": "db1f1dccf49fbc86f5358ea86dbb3525fac0a7bece3ecd95f4be52b0c563f7d9",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://www.data.qld.gov.au/api/3/action/package_search?q=mining%20permit%20exploration%20tenures"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.193697+00:00",
+      "bytes": 94,
+      "host": "mapprod3.environment.nsw.gov.au",
+      "http_status": 200,
+      "label": "NSW_TITLES",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 1.039,
+      "sha256": "e2066a31e72e08f679dd3f433906084a84721b9d178f1144ffda401167112d41",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Resources/MinView/MapServer?f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.194427+00:00",
+      "bytes": 86347,
+      "host": "data.nsw.gov.au",
+      "http_status": 200,
+      "label": "NSW_DATA",
+      "last_modified": null,
+      "response_type": "application/json;charset=utf-8",
+      "seconds": 1.209,
+      "sha256": "06eb9e4808cfd051107769dbc2ecf7f450f35b56d1c72e5e333c3b9c3449b4a4",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://data.nsw.gov.au/data/api/3/action/package_search?q=Mining%20Titles"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.195705+00:00",
+      "host": "strike.nt.gov.au",
+      "http_status": 302,
+      "label": "NT_STRIKE",
+      "reason": "SESSION_REDIRECT_NOT_FOLLOWED",
+      "seconds": 1.571,
+      "status": "REDIRECT_REQUIRES_PUBLIC_ENDPOINT_REVIEW",
+      "url": "https://strike.nt.gov.au/"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.196597+00:00",
+      "bytes": 11822,
+      "host": "data.nt.gov.au",
+      "http_status": 200,
+      "label": "NT_DATA",
+      "last_modified": null,
+      "response_type": "text/html; charset=utf-8",
+      "seconds": 1.183,
+      "sha256": "d881887db73b1034e34627ad5b62feead107681c10f044998d739e39ae73fffb",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://data.nt.gov.au/dataset?search=Mineral%20titles"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:58.453946+00:00",
+      "host": "opendata.maps.vic.gov.au",
+      "http_status": 504,
+      "label": "VIC_WFS",
+      "seconds": 11.486,
+      "status": "HTTP_REQUEST_FAILED",
+      "url": "https://opendata.maps.vic.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetCapabilities"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:59.232427+00:00",
+      "bytes": 13129,
+      "host": "services.thelist.tas.gov.au",
+      "http_status": 200,
+      "label": "TAS_SERVICES",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 2.453,
+      "sha256": "2ffb2fb593b83103e0d255357fc899f3b81e8005820302d13a2c25af25bbaf5a",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/OpenDataWFS/MapServer?f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:59.248289+00:00",
+      "bytes": 106080,
+      "host": "www.asx.com.au",
+      "http_status": 200,
+      "label": "ASX_DIRECTORY",
+      "last_modified": null,
+      "response_type": "text/csv;charset=UTF-8",
+      "seconds": 0.959,
+      "sha256": "27a526f5c7593b81ec8a5ca76cbaebaba8683a9b0644060aa0e43d2814065eec",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://www.asx.com.au/asx/research/ASXListedCompanies.csv"
+    },
+    {
+      "attempted_at": "2026-11-30T12:46:59.379450+00:00",
+      "host": "www.londonstockexchange.com",
+      "http_status": 301,
+      "label": "LSE_COBR_DIRECTORY",
+      "public_redirect_path": "/en/quote/equity/COBR/cobra-resources-plc",
+      "seconds": 0.617,
+      "status": "REDIRECT_REQUIRES_PUBLIC_ENDPOINT_REVIEW",
+      "url": "https://www.londonstockexchange.com/stock/COBR/cobra-resources-plc/company-page"
+    },
+    {
+      "attempted_at": "2026-11-30T12:50:40.762200+00:00",
+      "host": "data-downloads.slip.wa.gov.au",
+      "http_status": 302,
+      "label": "WA_DMIRS003_SHAPEFILE",
+      "reason": "ACCESS_REQUIRES_ACCOUNT_LOGIN",
+      "seconds": 0.705,
+      "status": "ACCESS_RESTRICTION_HOST_HALTED",
+      "url": "https://data-downloads.slip.wa.gov.au/DMIRS-003/Shapefile"
+    },
+    {
+      "attempted_at": "2026-11-30T12:50:40.763435+00:00",
+      "bytes": 15846,
+      "host": "services.slip.wa.gov.au",
+      "http_status": 200,
+      "label": "WA_DMIRS003_LAYER",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 1.403,
+      "sha256": "d9cbc9782c471024965541fd62bf80cc4e3947dcc1b7cc6584845f19f5a493d5",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3?f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:50:40.764368+00:00",
+      "host": "services.sarig.sa.gov.au",
+      "http_status": 404,
+      "label": "SA_MIN_TENEMENTS_WFS",
+      "seconds": 2.553,
+      "status": "HTTP_REQUEST_FAILED",
+      "url": "https://services.sarig.sa.gov.au/vector/mineral_tenements/wfs?service=wfs&version=1.1.0&REQUEST=GetCapabilities"
+    },
+    {
+      "attempted_at": "2026-11-30T12:50:40.765178+00:00",
+      "bytes": 30491,
+      "host": "spatial-gis.information.qld.gov.au",
+      "http_status": 200,
+      "label": "QLD_MINE_PERMITS",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 2.113,
+      "sha256": "c03a38210ad809722d5e58faaf06c3be1bc07a44a5e9503947fb571b8b5db8b8",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer?f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:50:40.765958+00:00",
+      "bytes": 122584,
+      "host": "public-gs.geoscience.nsw.gov.au",
+      "http_status": 200,
+      "label": "NSW_TITLES_WFS",
+      "last_modified": null,
+      "response_type": "application/xml",
+      "seconds": 1.931,
+      "sha256": "2942e888d00cadac783317994c81fd0c2aeed4f1b4f19dc95589612938f7f878",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&acceptversions=2.0.0&request=GetCapabilities"
+    },
+    {
+      "attempted_at": "2026-11-30T12:50:40.770026+00:00",
+      "bytes": 242406,
+      "host": "www.londonstockexchange.com",
+      "http_status": 200,
+      "label": "LSE_COBR_QUOTE",
+      "last_modified": "Sat, 28 Nov 2026 20:19:53 GMT",
+      "response_type": "text/html;charset=utf-8",
+      "seconds": 0.941,
+      "sha256": "dd1cd843d25d8564014e62f21f9f58be2f7392a9bf2f8617c904da843fd43d84",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://www.londonstockexchange.com/en/quote/equity/COBR/cobra-resources-plc"
+    },
+    {
+      "attempted_at": "2026-11-30T12:52:39.874111+00:00",
+      "bytes": 5580,
+      "host": "services.slip.wa.gov.au",
+      "http_status": 200,
+      "label": "WA_DMIRS_20_NATIVE_TITLE_RECORDS",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 1.154,
+      "sha256": "659e4293cfd30c439e7500db044bd9a3a02cf57f8455172a77b4bbae1617a9cd",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/3/query?where=fmt_tenid+IN+%28%27E+15%2F1495%27%2C%27E+70%2F5037%27%2C%27E+70%2F6140%27%2C%27E+70%2F6397%27%2C%27E+70%2F6398%27%2C%27E+59%2F2905%27%2C%27E+74%2F695%27%2C%27E+63%2F2162%27%2C%27E+63%2F2163%27%2C%27E+74%2F694%27%2C%27E+74%2F766%27%2C%27E+63%2F2344%27%2C%27E+37%2F1311%27%2C%27E+37%2F1376%27%2C%27E+80%2F5173%27%2C%27E+80%2F5656%27%2C%27E+63%2F1496%27%2C%27E+63%2F2056%27%2C%27M+20%2F543%27%2C%27M+20%2F544%27%29&outFields=fmt_tenid%2Ctenid%2Ctenstatus%2Choldercnt%2Cholder1%2Cholder2%2Cholder3%2Cholder4%2Cholder5%2Cholder6%2Cholder7%2Cholder8%2Cholder9%2Cgrantdate%2Cstartdate%2Cenddate%2Cextract_da&returnGeometry=false&f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:52:39.875125+00:00",
+      "bytes": 7497,
+      "host": "spatial-gis.information.qld.gov.au",
+      "http_status": 200,
+      "label": "QLD_EPM_SCHEMA",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 1.221,
+      "sha256": "a2102165a89232e395e9846bb90a8be4e41119d992388e7871f5023fcbada99a",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3?f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:52:39.875959+00:00",
+      "bytes": 2691,
+      "host": "public-gs.geoscience.nsw.gov.au",
+      "http_status": 200,
+      "label": "NSW_GRANTED_TITLES_SCHEMA",
+      "last_modified": null,
+      "response_type": "application/gml+xml; version=3.2",
+      "seconds": 1.514,
+      "sha256": "34b8e07804e2982b8e18ad3c64c9654151ed180735b53ce375d6affec3ab4c74",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=mining-and-exploration%3Atitles_title_granted"
+    },
+    {
+      "attempted_at": "2026-11-30T12:52:39.876433+00:00",
+      "host": "opendata.maps.vic.gov.au",
+      "http_status": 504,
+      "label": "VIC_KNOWN_TITLE_OWNERS",
+      "seconds": 11.578,
+      "status": "HTTP_REQUEST_FAILED",
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&propertyName=tno%2Cown_name%2Cactive%2Cstatus%2Cgrantl_dt%2Cexpl_dt&count=40&CQL_FILTER=tno+IN+%28%27EL006419%27%2C%27EL006664%27%2C%27EL006666%27%2C%27MIN007256%27%2C%27RL006806%27%2C%27MIN005532%27%29"
+    },
+    {
+      "attempted_at": "2026-11-30T12:55:58.332413+00:00",
+      "bytes": 1948,
+      "host": "spatial-gis.information.qld.gov.au",
+      "http_status": 200,
+      "label": "QLD_NATIVE_EPM_TITLE_OWNERS",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 1.612,
+      "sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+    },
+    {
+      "attempted_at": "2026-11-30T12:55:58.333508+00:00",
+      "host": "public-gs.geoscience.nsw.gov.au",
+      "http_status": 400,
+      "label": "NSW_NATIVE_TITLE_OWNERS",
+      "seconds": 1.471,
+      "status": "HTTP_REQUEST_FAILED",
+      "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Ctitle_code%2Ctitle_no%2Cstatus&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+    },
+    {
+      "attempted_at": "2026-11-30T12:59:01.117266+00:00",
+      "bytes": 1388,
+      "host": "public-gs.geoscience.nsw.gov.au",
+      "http_status": 200,
+      "label": "NSW_NATIVE_TITLE_OWNERS_FIXED_PROPERTIES",
+      "last_modified": null,
+      "response_type": "application/json;charset=UTF-8",
+      "seconds": 1.763,
+      "sha256": "e70bbdac43de05d00884a69724d841825d7e7ab519aa93ef0980188869bc3b82",
+      "status": "RESPONSE_CAPTURED",
+      "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+    }
+  ],
+  "r79_source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+  "rate_controls": {
+    "expanded_source": "same exact public endpoint, >3 seconds after preceding capture",
+    "host_repeat_delay_seconds": 3.05,
+    "policy_for_redirects_and_denials": "Stop on login, proxy refusal, permission restriction, rate limit or CAPTCHA."
+  },
+  "requested_hosts": 18,
+  "research_cutoff": "2026-11-28",
+  "schema": "project-holder-source-inspection-v1",
+  "status": "PASS",
+  "status_counts": {
+    "ACCESS_RESTRICTION_HOST_HALTED": 1,
+    "HTTP_REQUEST_FAILED": 4,
+    "NETWORK_REQUEST_FAILED": 1,
+    "REDIRECT_REQUIRES_PUBLIC_ENDPOINT_REVIEW": 2,
+    "RESPONSE_CAPTURED": 19
+  },
+  "timezone": "Asia/Taipei"
+}

@@ -14,6 +14,7 @@ from .research_inputs import (
     CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE, RESOURCE_RULE,
 )
 from .resource_measurements import PRINTED_PRECISION_POLICY_SHA256
+from .resource_policy import RESOURCE_POLICY_V4_SHA256
 from .sources import ContentStore, IntegrityError, SCHEMA as ACQUISITION_SCHEMA, validate_edition_proofs
 
 SCHEMA = "fresh-resource-extraction-v1"
@@ -76,10 +77,35 @@ def _validate_native_binding(binding: dict) -> None:
     uses = {CENSUS_RESOURCE_USE, MCDA_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE}
     if binding.get("research_use", NATIVE_RESOURCE_CANDIDATE) not in uses:
         raise ValueError("Unknown native resource research use")
-    if any(key in binding for key in ("first_publication", "cerium_reconciliation", "cited_cutoff_tables")):
+    if any(key in binding for key in ("first_publication", "cerium_reconciliation", "cited_cutoff_tables",
+                                      "reaffirmed_estimate", "reported_base_cutoff")):
         capture = binding.get("source_capture_sha256")
         if not isinstance(capture, str) or len(capture) != 64 or any(c not in "0123456789abcdef" for c in capture):
             raise ValueError("New resource methods require a pinned reviewed capture SHA-256")
+
+
+def _validate_purpose_reviews(spec, native):
+    cases = {binding["case_id"]: binding for binding in native}
+    for binding in spec["bindings"]:
+        if "extended_methods" in binding:
+            raise ValueError("Resource method capabilities are controlled by the configured policy SHA")
+        active = {"reaffirmed_estimate", "reported_base_cutoff"} & binding.keys()
+        if not active:
+            continue
+        if spec.get("resource_method_policy_sha256") != RESOURCE_POLICY_V4_SHA256 or binding["case_id"] not in cases:
+            raise ValueError("Reviewed source purposes require an exact v4 native resource binding")
+        for name in active:
+            review = binding[name]
+            required = {"page", "quote", "scope_reference"} | ({"original_case_id"} if name == "reaffirmed_estimate" else set())
+            if (not isinstance(review, dict) or set(review) != required or type(review["page"]) is not int
+                    or review["page"] < 1 or not all(isinstance(review[key], str) and review[key].strip()
+                                                    for key in required - {"page"})):
+                raise ValueError("Reviewed purpose must contain exact source and scope witnesses")
+        if review := binding.get("reaffirmed_estimate"):
+            original = cases.get(review["original_case_id"])
+            if (not original or "reaffirmed_estimate" in original or "source_capture_sha256" not in original
+                    or original["source_sha256"] == binding["source_sha256"] or original["project"] != binding["project"]):
+                raise ValueError("Reaffirmed estimate must name a separate exact original for the same Project")
 
 
 def plan_sources(bindings: Path, receipt: Path, database: Path, out: Path) -> SourcePlan:
@@ -104,6 +130,7 @@ def plan_source_editions(spec: dict, manifest: dict, manifest_sha: str) -> Sourc
     native = [binding for binding in spec["bindings"] if binding["strategy"] == NATIVE_STRATEGY]
     for binding in native:
         _validate_native_binding(binding)
+    _validate_purpose_reviews(spec, native)
     pin = spec.get("printed_precision_policy_sha256")
     if pin not in {None, PRINTED_PRECISION_POLICY_SHA256}:
         raise ValueError("Unknown printed resource precision policy")
@@ -129,6 +156,7 @@ def _last_pages(matches: list[tuple[dict, dict, Entity]]) -> dict[str, int]:
             binding.get("composition_table", {}).get("page", 1),
             binding.get("treo_image_context", {}).get("physical_page", 1),
             binding.get("table", {}).get("header_page", 1),
+            *(binding.get(name, {}).get("page", 1) for name in ("reaffirmed_estimate", "reported_base_cutoff")),
             *(row["page"] for row in binding.get("precision_original_quotes", {}).get("readings", ())),
             *(item["page"] for item in binding.get("context", ())),
             *(value["page"] for value in binding.get("cited_cutoff_tables", {}).values()

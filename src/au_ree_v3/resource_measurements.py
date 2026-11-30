@@ -41,6 +41,7 @@ class ResourceCell:
     material_basis: str | None = None
     denominator_basis: str | None = None
     chemical_correction: dict | None = None
+    material_correction: dict | None = None
 
     @property
     def normalized_unit(self) -> str:
@@ -55,6 +56,8 @@ class ResourceCell:
 
     @property
     def value(self) -> str:
+        if self.material_correction is not None:
+            return self.material_correction["normalized_decimal"]
         if self.chemical_correction is not None:
             return self.chemical_correction["normalized_decimal"]
         value = exact_value(self.token)
@@ -84,6 +87,9 @@ class ResourceStatement:
     reported_cutoff_evidence: dict | None = None
     chemical_reconciliation: dict | None = None
     research_flags: tuple[str, ...] = ()
+    chemistry_evidence: dict | None = None
+    reported_base_cutoff_evidence: dict | None = None
+    reaffirmed_estimate_evidence: dict | None = None
 
     @property
     def effective_date_upper_bound(self) -> str | None:

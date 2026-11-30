@@ -26,6 +26,8 @@ if TYPE_CHECKING:
 
 
 SCHEMA = "source-bound-production-forecasts-v1"
+NDPR_ONLY_NOTE = "NDPR_OXIDE_ONLY_FORECAST"
+NDPR_ONLY_NOTE_SCHEMA = "ndpr-oxide-only-annual-forecast-note-v1"
 _CONTEXT_ORACLE_SHA256 = "3db34d7949618bf2a27fde25fbd5d17d17fb2952c82fc7a3d27dc519c1bde3c9"
 _CONTEXT_ORACLE_V2_SHA256 = "d2af32c8cc08509e7d8eeb58306c8427c65b38b611eb0a87c34b58715644a871"
 _CONTEXT_ORACLE_V3_SHA256 = "338c54fa3b8b92f7c8fe722c1ebce081a1397dd715c54a28ddda79d4e18bdc4c"
@@ -460,6 +462,32 @@ def _display_quote(anchor, spans, token):
             f"{span['first_line']}–{span['last_line']}")
 
 
+def _ndpr_note_cases(spec, cases, reviewed):
+    note = spec.get("ndpr_only_notes")
+    if note is None:
+        return frozenset()
+    ids = note["case_ids"]
+    eligible = {case["case_id"] for case in reviewed}
+    if note["schema"] != NDPR_ONLY_NOTE_SCHEMA or len(ids) != len(set(ids)) or not set(ids) <= eligible:
+        raise ValueError("NdPr-only notes require distinct independently reviewed annual forecasts")
+    for case_id in ids:
+        case = cases[case_id]
+        context = case["scenario_context"]
+        if context["chemical_basis"] != "NDPR_OXIDE" or context["product_basis"] != "NDPR_OXIDE":
+            raise ValueError("NdPr-only Census note cannot re-label other production basis")
+        if any(_paired_annual_treo(case, other) for other in cases.values()):
+            raise ValueError("NdPr-only Census notes cannot suppress a reported annual TREO or REO rate")
+    return frozenset(ids)
+
+
+def _paired_annual_treo(left, right):
+    return (
+        right["source_sha256"] == left["source_sha256"] and right["study"] == left["study"]
+        and right["status"] == "VERIFIED_SHADOW"
+        and right["scenario_context"]["chemical_basis"] in {"TREO", "REO"}
+    )
+
+
 def forecast_display_facts(profile: Path, sources: Path, assets: Path, bindings: Path, *,
                            oracle_path: Path) -> tuple[DisplayFact, ...]:
     """Project independently corroborated study context into display-only fields."""
@@ -472,6 +500,7 @@ def forecast_display_facts(profile: Path, sources: Path, assets: Path, bindings:
     production = _production_forecast_review(profile, sources, assets, bindings)
     verified = verify_forecast_context(production, sources, assets, oracle_path)
     by_case = {row["case_id"]: row for row in production["cases"]}
+    note_cases = _ndpr_note_cases(json.loads(bindings.read_bytes()), by_case, verified["cases"])
     facts = []
     for case in verified["cases"]:
         row = by_case[case["case_id"]]
@@ -501,12 +530,16 @@ def forecast_display_facts(profile: Path, sources: Path, assets: Path, bindings:
         product_quote, product_locator = _display_quote(anchor, case["source_spans"], product_token)
         period_quote, period_locator = _display_quote(anchor, case["source_spans"], period_token)
         rate_value = " ".join(part for part in (qualifier, case["amount"], case["native_unit"]) if part)
+        annual = common
+        if case["case_id"] in note_cases:
+            annual = {**common, "context": {**context, "research_method_flag": NDPR_ONLY_NOTE,
+                                           "note_policy": NDPR_ONLY_NOTE_SCHEMA}}
         facts.extend((
             DisplayFact(field_id="forecast_product_and_basis", value=product_value, raw_token=product_token,
                         raw_unit="", locator=product_locator, quote=product_quote, **common),
             DisplayFact(field_id="forecast_scenario_or_period", value=period_value, raw_token=period_token,
                         raw_unit="", locator=period_locator, quote=period_quote, **common),
             DisplayFact(field_id="forecast_annual_rate_as_reported", value=rate_value, raw_token=case["amount"],
-                        raw_unit=case["native_unit"], locator=anchor["locator"], quote=anchor["quote"], **common),
+                        raw_unit=case["native_unit"], locator=anchor["locator"], quote=anchor["quote"], **annual),
         ))
     return tuple(facts)

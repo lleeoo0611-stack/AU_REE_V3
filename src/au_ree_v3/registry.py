@@ -66,6 +66,7 @@ class ResearchProfile:
     government_geography_path: Path | None = None
     census_applicability_path: Path | None = None
     census_source_attributions_path: Path | None = None
+    project_holders_path: Path | None = None
 
 
 def _read(path: Path, version: str) -> tuple[dict, str]:
@@ -153,6 +154,8 @@ def load_profile(path: Path | str) -> ResearchProfile:
         if "census_applicability" in inputs else None,
         census_source_attributions_path=_pinned_profile_path(path.parent, inputs["census_source_attributions"])
         if "census_source_attributions" in inputs else None,
+        project_holders_path=_pinned_profile_path(path.parent, inputs["project_holders"])
+        if "project_holders" in inputs else None,
     )
 
 

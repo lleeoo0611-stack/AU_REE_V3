@@ -1,0 +1,1187 @@
+{
+  "admissions": [
+    {
+      "case_id": "jupiter-september-2026-direct-resource",
+      "reason": "EXACT_DIRECT_CENSUS_RESOURCE_OBSERVATION",
+      "reported_base_cutoff_evidence": {
+        "amount": "1000",
+        "analyte": "TREO",
+        "policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+        "scope": "Jupiter Mineral Resource September 2026 Total",
+        "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "unit": "ppm",
+        "witness": {
+          "locator": "PDF page 18, lines 43-52",
+          "physical_page": 18,
+          "quote": "Indicated and Inferred Mineral Resources for the Jupiter clay-hosted REE deposit at a range of lower cut- offs are given in Table 8. At the 1,000 ppm TREO lower cut-off used for headline reporting in this announcement",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        }
+      },
+      "research_flags": [
+        "PRIMARY_REPORTED_CUTOFF"
+      ],
+      "verdict": "SELECTED"
+    },
+    {
+      "case_id": "north-stanmore-august-2026-direct-resource",
+      "reason": "EXACT_DIRECT_CENSUS_RESOURCE_OBSERVATION",
+      "reported_base_cutoff_evidence": null,
+      "research_flags": [],
+      "verdict": "SELECTED"
+    },
+    {
+      "case_id": "nolans-bore-2017-reported-resource",
+      "reason": "EXACT_DIRECT_CENSUS_RESOURCE_OBSERVATION",
+      "reported_base_cutoff_evidence": null,
+      "research_flags": [],
+      "verdict": "SELECTED"
+    },
+    {
+      "case_id": "cowalinya-dated-inferred-resource-total",
+      "reason": "COMPLETE_DIRECT_REPORTED_RESOURCE_BUNDLE",
+      "reported_base_cutoff_evidence": null,
+      "research_flags": [
+        "CUTOFF_TREO_EXCL_CE",
+        "INFERRED_ONLY"
+      ],
+      "verdict": "SELECTED"
+    },
+    {
+      "case_id": "circle-valley-first-estimate-published-resource",
+      "reason": "EXACT_DIRECT_CENSUS_RESOURCE_OBSERVATION",
+      "reported_base_cutoff_evidence": null,
+      "research_flags": [
+        "CUTOFF_TREO_EXCL_CE",
+        "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+        "INFERRED_ONLY"
+      ],
+      "verdict": "SELECTED"
+    },
+    {
+      "case_id": "barkly-first-updated-estimate-mreo-cutoff",
+      "reason": "CONFLICTING_NATIVE_MEASUREMENT",
+      "reported_base_cutoff_evidence": null,
+      "research_flags": [
+        "CUTOFF_BASIS_NON_TREO",
+        "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+        "INFERRED_ONLY"
+      ],
+      "verdict": "SCIENTIFIC_CONFLICT"
+    },
+    {
+      "case_id": "mount-ridley-original-ore-precision",
+      "reason": "NO_AUTHORIZED_NATIVE_RESOURCE_USE",
+      "reported_base_cutoff_evidence": null,
+      "research_flags": [
+        "INFERRED_ONLY"
+      ],
+      "verdict": "CANDIDATE_ONLY"
+    },
+    {
+      "case_id": "redlings-maiden-cited-cutoff-resource",
+      "reason": "COMPLETE_DIRECT_REPORTED_RESOURCE_BUNDLE",
+      "reported_base_cutoff_evidence": null,
+      "research_flags": [
+        "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+        "INFERRED_ONLY"
+      ],
+      "verdict": "SELECTED"
+    },
+    {
+      "case_id": "splinter-rock-reported-base-cutoff-resource",
+      "reason": "HISTORICAL_OBSERVATION_DATE_MISSING",
+      "reported_base_cutoff_evidence": {
+        "amount": "1000",
+        "analyte": "TREO",
+        "policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+        "scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "unit": "ppm",
+        "witness": {
+          "locator": "PDF page 3, lines 1-6",
+          "physical_page": 3,
+          "quote": "The Mineral Resource estimate for Splinter Rock has been reported at a 1,000 ppm TREO cut-off grade.",
+          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+        }
+      },
+      "research_flags": [
+        "PRIMARY_REPORTED_CUTOFF"
+      ],
+      "verdict": "CANDIDATE"
+    }
+  ],
+  "bindings_sha256": "5d531abd4b9b38977ecc3f86dcd93bb6082dc3bf5fa2afeae129dd18c8573cb7",
+  "candidate_probe_metrics": {
+    "peak_rss_kib": 99464,
+    "real_seconds": 3.985
+  },
+  "counts": {
+    "candidate_count": 69,
+    "parsed_source_count": 15,
+    "selected_count": 41,
+    "source_count": 15,
+    "status": "PASS",
+    "validated_count": 47
+  },
+  "derivation_outcomes": [
+    {
+      "assessment_id": "71210db3af857d08470e108c4071aaaea422f6183dc211a1c8228a68d5793f62",
+      "formula_id": "contained-treo-from-mt-pct-v1",
+      "project_id": "AU-1345edd8165c10930e94",
+      "reason": "SAME_STATEMENT_APPROVED_CENSUS_TREO_DERIVATION",
+      "resource_methods": {
+        "derivation_research_flags": [
+          "DERIVED_CONTAINED"
+        ],
+        "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+        "research_flags": []
+      },
+      "rounding_interval": [
+        "1415.25",
+        "1497.25"
+      ],
+      "status": "APPROVED",
+      "value": "1456"
+    },
+    {
+      "assessment_id": "5d0966f6b960dadb874859a74f2f4aca8e398379e5e0fcb7e0e04fa25b04a271",
+      "formula_id": "contained-treo-from-mt-ppm-v1",
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "reason": "SAME_STATEMENT_APPROVED_CENSUS_TREO_DERIVATION",
+      "resource_methods": {
+        "derivation_research_flags": [
+          "DERIVED_CONTAINED"
+        ],
+        "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+        "research_flags": []
+      },
+      "rounding_interval": [
+        "134.556224825",
+        "134.563839225"
+      ],
+      "status": "APPROVED",
+      "value": "134.560032"
+    },
+    {
+      "assessment_id": "f68215f87a6949f85a8cc5ec431ee76fd0e17f61bedf622efd5b867a8c18b9dc",
+      "formula_id": "contained-treo-from-mt-ppm-v1",
+      "project_id": "AU-785536db5ff12c25350d",
+      "reason": "SAME_STATEMENT_APPROVED_CENSUS_TREO_DERIVATION",
+      "resource_methods": {
+        "derivation_research_flags": [
+          "DERIVED_CONTAINED"
+        ],
+        "effective_date_upper_bound": "2023-06-14",
+        "estimate_date_evidence": {
+          "caption_evidence": [
+            {
+              "end_column": 94,
+              "line": 21,
+              "locator": "PDF page 2, line 21, columns 44-94",
+              "physical_page": 2,
+              "start_column": 44,
+              "text": "Table 1 – Circle Valley Rare Earth Mineral Resource"
+            }
+          ],
+          "date": "2023-06-14",
+          "date_witness": {
+            "locator": "PDF page 1, lines 3-3",
+            "physical_page": 1,
+            "quote": "14 June 2023",
+            "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+          },
+          "locator": "PDF page 1, lines 19-52",
+          "mode": "FIRST_PUBLICATION_UPPER_BOUND",
+          "physical_page": 1,
+          "quote": "This is the first rare earth Mineral Resource reported for Circle Valley",
+          "rule": "first-public-resource-statement-v1",
+          "scope_reference": "Circle Valley",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+        "research_flags": [
+          "CUTOFF_TREO_EXCL_CE",
+          "ESTIMATE_DATE_UPPER_BOUND_PUBLICATION",
+          "INFERRED_ONLY"
+        ]
+      },
+      "rounding_interval": [
+        "86.72625",
+        "87.71425"
+      ],
+      "status": "APPROVED",
+      "value": "87.22"
+    },
+    {
+      "assessment_id": "35e172c6a5b188fc0fc032a001a2d2d7e9b952543fc2e8ccb9adf1e3698a4472",
+      "formula_id": "contained-treo-from-mt-ppm-v1",
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "reason": "SAME_STATEMENT_APPROVED_CENSUS_TREO_DERIVATION",
+      "resource_methods": {
+        "derivation_research_flags": [
+          "DERIVED_CONTAINED"
+        ],
+        "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+        "reported_base_cutoff_evidence": {
+          "amount": "1000",
+          "analyte": "TREO",
+          "policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+          "scope": "Jupiter Mineral Resource September 2026 Total",
+          "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+          "unit": "ppm",
+          "witness": {
+            "locator": "PDF page 18, lines 43-52",
+            "physical_page": 18,
+            "quote": "Indicated and Inferred Mineral Resources for the Jupiter clay-hosted REE deposit at a range of lower cut- offs are given in Table 8. At the 1,000 ppm TREO lower cut-off used for headline reporting in this announcement",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+          }
+        },
+        "research_flags": [
+          "PRIMARY_REPORTED_CUTOFF"
+        ]
+      },
+      "rounding_interval": [
+        "2722.5",
+        "3062.5"
+      ],
+      "status": "APPROVED",
+      "value": "2890"
+    }
+  ],
+  "fixed_dispositions": {
+    "24": {
+      "blocking_reasons": {
+        "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT": 4,
+        "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION": 4,
+        "ORIGINAL_ESTIMATE_AND_FULL_REPORTED_CHEMICAL_BASIS_UNBOUND": 1,
+        "ORIGINAL_ESTIMATE_EFFECTIVE_DATE_AND_DRY_WHOLE_ORE_BASIS_UNBOUND": 2,
+        "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE": 4
+      },
+      "fixed_grid_keys": 15,
+      "formal_increment": 0,
+      "per_key": [
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 14, lines 28-36",
+            "native_page_sha256": "3e41ee17cd186515ed1db489a656881e3c8f754d2a5dc24064587cbe27c5a5c9",
+            "physical_page": 14,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+          },
+          "project_id": "AU-908fd6f4461622e89548",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "YANGIBANA_NAMED_MRE_REAFFIRMED_NO_EXACT_CHEMICAL_BASIS",
+          "r80_first_gate": "ORIGINAL_ESTIMATE_AND_FULL_REPORTED_CHEMICAL_BASIS_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-15",
+            "native_page_sha256": "288c523e922dfa933d5a7f5a96402c150b03d69f08888283774f2aeb6f350b2d",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+          },
+          "project_id": "AU-a8258e4989c7bd95b7af",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "MT_CLERE_TABLE_IS_REAFFIRMATION_WITH_UNPROVEN_MATERIAL_AND_NO_CONTAINED",
+          "r80_first_gate": "ORIGINAL_ESTIMATE_EFFECTIVE_DATE_AND_DRY_WHOLE_ORE_BASIS_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-15",
+            "native_page_sha256": "288c523e922dfa933d5a7f5a96402c150b03d69f08888283774f2aeb6f350b2d",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+          },
+          "project_id": "AU-a8258e4989c7bd95b7af",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "MT_CLERE_TABLE_IS_REAFFIRMATION_WITH_UNPROVEN_MATERIAL_AND_NO_CONTAINED",
+          "r80_first_gate": "ORIGINAL_ESTIMATE_EFFECTIVE_DATE_AND_DRY_WHOLE_ORE_BASIS_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-30",
+            "native_page_sha256": "adc63084ae347539323014a8441b7ea0faa537c382a28019140d6c76ff043e0b",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+          },
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SALAZAR_COMBINED_NEW_AND_REAFFIRMED_ESTIMATE_SCOPE",
+          "r80_first_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-30",
+            "native_page_sha256": "adc63084ae347539323014a8441b7ea0faa537c382a28019140d6c76ff043e0b",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+          },
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SALAZAR_COMBINED_NEW_AND_REAFFIRMED_ESTIMATE_SCOPE",
+          "r80_first_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "ore_mt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-30",
+            "native_page_sha256": "adc63084ae347539323014a8441b7ea0faa537c382a28019140d6c76ff043e0b",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+          },
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SALAZAR_COMBINED_NEW_AND_REAFFIRMED_ESTIMATE_SCOPE",
+          "r80_first_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-30",
+            "native_page_sha256": "adc63084ae347539323014a8441b7ea0faa537c382a28019140d6c76ff043e0b",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+          },
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SALAZAR_COMBINED_NEW_AND_REAFFIRMED_ESTIMATE_SCOPE",
+          "r80_first_gate": "RESTATEMENT_COMBINES_REVISED_NEWMONT_AND_HISTORICAL_OCONNOR_SCOPE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "ore_mt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ORIGINAL_EFFECTIVE_DATE_NOT_STATED_IN_KENNEDY_MAIDEN_EDITION",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 94, lines 7-32",
+            "native_page_sha256": "463884c3f0c14ecdde0e320ad1467353f727aa4855fe5287e170fc697c38b427",
+            "physical_page": 94,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+          },
+          "project_id": "AU-d28382dfa82f1664065e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "NARRABURRA_MULTIPLE_REPORTING_SCOPES_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 94, lines 7-32",
+            "native_page_sha256": "463884c3f0c14ecdde0e320ad1467353f727aa4855fe5287e170fc697c38b427",
+            "physical_page": 94,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+          },
+          "project_id": "AU-d28382dfa82f1664065e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "NARRABURRA_MULTIPLE_REPORTING_SCOPES_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "ore_mt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 94, lines 7-32",
+            "native_page_sha256": "463884c3f0c14ecdde0e320ad1467353f727aa4855fe5287e170fc697c38b427",
+            "physical_page": 94,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+          },
+          "project_id": "AU-d28382dfa82f1664065e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "NARRABURRA_MULTIPLE_REPORTING_SCOPES_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 94, lines 7-32",
+            "native_page_sha256": "463884c3f0c14ecdde0e320ad1467353f727aa4855fe5287e170fc697c38b427",
+            "physical_page": 94,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+          },
+          "project_id": "AU-d28382dfa82f1664065e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "NARRABURRA_MULTIPLE_REPORTING_SCOPES_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "NARRABURRA_RESOURCE_TOTAL_AND_ELEMENT_REPORT_SCOPES_NOT_EQUIVALENT",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        }
+      ]
+    },
+    "25": {
+      "blocking_reasons": {
+        "BASE_CASE_USES_ECONOMIC_US_DOLLARS_PER_TONNE_IN_COMBINED_RESOURCE": 4,
+        "CONTEMPORANEOUS_DIFFERING_CUTOFF_ROWS_AND_CONTAINED_QUANTITY_INDEPENDENT_CONFLICT": 1,
+        "ISSUER_NAMES_BOTH_325_AND_475_PPM_THRESHOLDS_FOR_REPORTING": 4,
+        "REPORTED_CUTOFF_VERIFIED; ACTUAL_RESOURCE_ESTIMATE_DATE_AND_NATIVE_CLASSIFICATION_UNBOUND": 2,
+        "REPORTED_P2O5_AND_TREO_ALTERNATIVES_DISTINCT; EXACT_TREO_CHEMICAL_BASIS_UNBOUND": 3
+      },
+      "fixed_grid_keys": 14,
+      "formal_increment": 0,
+      "per_key": [
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {
+            "REPORTED_BASE_CUTOFF": "PASS"
+          },
+          "original_readback": {
+            "locator": "PDF page 2, lines 44-56",
+            "native_page_sha256": "fde161d9aea8c2761665352267b74b39025a1f688242dd2bb9374a47dc23582e",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+          },
+          "project_id": "AU-2262a37ca19531f08da3",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SPLINTER_ORIGINAL_UPDATE_REFERENCE_AND_NO_SAME_ROW_CONTAINED_MASS",
+          "r80_first_gate": "REPORTED_CUTOFF_VERIFIED; ACTUAL_RESOURCE_ESTIMATE_DATE_AND_NATIVE_CLASSIFICATION_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {
+            "REPORTED_BASE_CUTOFF": "PASS"
+          },
+          "original_readback": {
+            "locator": "PDF page 2, lines 44-56",
+            "native_page_sha256": "fde161d9aea8c2761665352267b74b39025a1f688242dd2bb9374a47dc23582e",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+          },
+          "project_id": "AU-2262a37ca19531f08da3",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SPLINTER_ORIGINAL_UPDATE_REFERENCE_AND_NO_SAME_ROW_CONTAINED_MASS",
+          "r80_first_gate": "REPORTED_CUTOFF_VERIFIED; ACTUAL_RESOURCE_ESTIMATE_DATE_AND_NATIVE_CLASSIFICATION_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 1, lines 19-32",
+            "native_page_sha256": "6129eab6cc35c81c87108f812524bb0bcf571d450c9ae2cf618201d81b5c1ace",
+            "physical_page": 1,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+          },
+          "project_id": "AU-8f3fe174a998d20ee4cf",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "YIN_MULTIPLE_CUTOFFS_WITH_TYPED_AMOUNT_CONFLICT",
+          "r80_first_gate": "CONTEMPORANEOUS_DIFFERING_CUTOFF_ROWS_AND_CONTAINED_QUANTITY_INDEPENDENT_CONFLICT",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 2, lines 20-31",
+            "native_page_sha256": "0f749b4e802be1648208d603d7812e5c5184e5ddae390bf76ed9735e8dbfcf6f",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+          },
+          "project_id": "AU-9b667066e6eb66753005",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "CUMMINS_COMPETING_CUTOFF_SCOPE_AND_REPORTED_CHEMICAL_LABEL",
+          "r80_first_gate": "REPORTED_P2O5_AND_TREO_ALTERNATIVES_DISTINCT; EXACT_TREO_CHEMICAL_BASIS_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 2, lines 20-31",
+            "native_page_sha256": "0f749b4e802be1648208d603d7812e5c5184e5ddae390bf76ed9735e8dbfcf6f",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+          },
+          "project_id": "AU-9b667066e6eb66753005",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "CUMMINS_COMPETING_CUTOFF_SCOPE_AND_REPORTED_CHEMICAL_LABEL",
+          "r80_first_gate": "REPORTED_P2O5_AND_TREO_ALTERNATIVES_DISTINCT; EXACT_TREO_CHEMICAL_BASIS_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 2, lines 20-31",
+            "native_page_sha256": "0f749b4e802be1648208d603d7812e5c5184e5ddae390bf76ed9735e8dbfcf6f",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+          },
+          "project_id": "AU-9b667066e6eb66753005",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "CUMMINS_COMPETING_CUTOFF_SCOPE_AND_REPORTED_CHEMICAL_LABEL",
+          "r80_first_gate": "REPORTED_P2O5_AND_TREO_ALTERNATIVES_DISTINCT; EXACT_TREO_CHEMICAL_BASIS_UNBOUND",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ISSUER_NAMES_BOTH_325_AND_475_PPM_THRESHOLDS_FOR_REPORTING",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ISSUER_NAMES_BOTH_325_AND_475_PPM_THRESHOLDS_FOR_REPORTING",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "ore_mt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ISSUER_NAMES_BOTH_325_AND_475_PPM_THRESHOLDS_FOR_REPORTING",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "ISSUER_NAMES_BOTH_325_AND_475_PPM_THRESHOLDS_FOR_REPORTING",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 1, lines 38-59",
+            "native_page_sha256": "45f70a326397110ec6947985911e27a532f9194aac42bf2bc8ed9f22db3286c6",
+            "physical_page": 1,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+          },
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "DEEP_LEADS_ECONOMIC_AND_COMBINED_SCOPE_NOT_NUMERIC_TREO_CUTOFF",
+          "r80_first_gate": "BASE_CASE_USES_ECONOMIC_US_DOLLARS_PER_TONNE_IN_COMBINED_RESOURCE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "has_treo_resource",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 1, lines 38-59",
+            "native_page_sha256": "45f70a326397110ec6947985911e27a532f9194aac42bf2bc8ed9f22db3286c6",
+            "physical_page": 1,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+          },
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "DEEP_LEADS_ECONOMIC_AND_COMBINED_SCOPE_NOT_NUMERIC_TREO_CUTOFF",
+          "r80_first_gate": "BASE_CASE_USES_ECONOMIC_US_DOLLARS_PER_TONNE_IN_COMBINED_RESOURCE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "ore_mt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 1, lines 38-59",
+            "native_page_sha256": "45f70a326397110ec6947985911e27a532f9194aac42bf2bc8ed9f22db3286c6",
+            "physical_page": 1,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+          },
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "DEEP_LEADS_ECONOMIC_AND_COMBINED_SCOPE_NOT_NUMERIC_TREO_CUTOFF",
+          "r80_first_gate": "BASE_CASE_USES_ECONOMIC_US_DOLLARS_PER_TONNE_IN_COMBINED_RESOURCE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "treo_grade_pct",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 1, lines 38-59",
+            "native_page_sha256": "45f70a326397110ec6947985911e27a532f9194aac42bf2bc8ed9f22db3286c6",
+            "physical_page": 1,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+          },
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "DEEP_LEADS_ECONOMIC_AND_COMBINED_SCOPE_NOT_NUMERIC_TREO_CUTOFF",
+          "r80_first_gate": "BASE_CASE_USES_ECONOMIC_US_DOLLARS_PER_TONNE_IN_COMBINED_RESOURCE",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        }
+      ]
+    },
+    "26": {
+      "blocking_reasons": {
+        "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR": 23
+      },
+      "fixed_grid_keys": 23,
+      "formal_increment": 0,
+      "per_key": [
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-176852ef1348ac10d154",
+          "r79_first_gate": "ORIGINAL",
+          "r79_reason": "NO_BOUND_TARGET_FOUND_IN_ORIGINAL_REREAD",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 2, lines 44-56",
+            "native_page_sha256": "fde161d9aea8c2761665352267b74b39025a1f688242dd2bb9374a47dc23582e",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+          },
+          "project_id": "AU-2262a37ca19531f08da3",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SPLINTER_ORIGINAL_UPDATE_REFERENCE_AND_NO_SAME_ROW_CONTAINED_MASS",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 14, lines 47-52",
+            "native_page_sha256": "3e41ee17cd186515ed1db489a656881e3c8f754d2a5dc24064587cbe27c5a5c9",
+            "physical_page": 14,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+          },
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "BROCKMAN_PRINTED_TREO_WITH_SEPARATE_YTTRIUM_AND_NO_CONTAINED_COLUMN",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 26, lines 8-25",
+            "native_page_sha256": "8d38edc00e2e5803f4d530d4869ca5e6f6098428c503a0bea453788bbd0f7291",
+            "physical_page": 26,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab"
+          },
+          "project_id": "AU-2cfeb25aefee0c4f95fb",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "DUBBO_REPUBLISHED_TREO_EXCLUDES_YTTRIUM_AND_NO_CONTAINED_COLUMN",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 2, lines 13-32",
+            "native_page_sha256": "9e1c707707a49ba3658f86f54d65553f76f036b6b0444d6099c31af2cf74b31c",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097"
+          },
+          "project_id": "AU-2fc429d0556dfa0b95c4",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "DONALD_TREO_PERCENT_OF_HEAVY_MINERAL_NOT_ORE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "r79_first_gate": "ORIGINAL",
+          "r79_reason": "NO_BOUND_TARGET_FOUND_IN_ORIGINAL_REREAD",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 6, lines 4-8",
+            "native_page_sha256": "9d7c2d363002999b8b03f50d07ec8ade09bcb5bc62dfe918a2e9b080a3e2d3a1",
+            "physical_page": 6,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79"
+          },
+          "project_id": "AU-3eb7131e4daea18a60a0",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SANDY_MITCHELL_MONAZITE_EQUIVALENT_IS_NOT_TREO",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 33-41",
+            "native_page_sha256": "08318fa2036a72231c071b192ce1b0b893d7710be24cff833c08bf06d979ce1e",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+          },
+          "project_id": "AU-410159af7b79ea498ec2",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "CANNIE_NATIVE_RECALCULATION_AND_HEAVY_MINERAL_CUTOFF_NOT_REGISTERED_SCIENCE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-447261eed0e81eae88bf",
+          "r79_first_gate": "ORIGINAL",
+          "r79_reason": "NO_BOUND_TARGET_FOUND_IN_ORIGINAL_REREAD",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 8, lines 1-10",
+            "native_page_sha256": "0edfb662e46366feef6e340a08baa844cd6313e59de68fcb2cf5163b75f86ed2",
+            "physical_page": 8,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+          },
+          "project_id": "AU-49b538453133bd968e8d",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KOPPAMURRA_DIRECT_ORE_GRADE_NO_CONTAINED_AND_NO_EXACT_ORIGINAL_EFFECTIVE_DATE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-574465211976ec57b1ef",
+          "r79_first_gate": "ORIGINAL",
+          "r79_reason": "HISTORICAL_EXACT_EDITION_UNAVAILABLE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-7537d9555628040fab40",
+          "r79_first_gate": "COLUMN_ROLE",
+          "r79_reason": "NO_BOUND_TARGET_FOUND_IN_ORIGINAL_REREAD",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 1, lines 30-42",
+            "native_page_sha256": "b2f1464e0be7baa894f2e2f6cfb911a75e3c82b9894538320b5f59fd964a3459",
+            "physical_page": 1,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4"
+          },
+          "project_id": "AU-7c198d219aa1db3e291f",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "NO_EXACT_TREO_MEMBER_SET_AND_SPLIT_NAMED_RESOURCE_ROW",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 2, lines 20-31",
+            "native_page_sha256": "0f749b4e802be1648208d603d7812e5c5184e5ddae390bf76ed9735e8dbfcf6f",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+          },
+          "project_id": "AU-9b667066e6eb66753005",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "CUMMINS_COMPETING_CUTOFF_SCOPE_AND_REPORTED_CHEMICAL_LABEL",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-15",
+            "native_page_sha256": "288c523e922dfa933d5a7f5a96402c150b03d69f08888283774f2aeb6f350b2d",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+          },
+          "project_id": "AU-a8258e4989c7bd95b7af",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "MT_CLERE_TABLE_IS_REAFFIRMATION_WITH_UNPROVEN_MATERIAL_AND_NO_CONTAINED",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 7, lines 6-30",
+            "native_page_sha256": "adc63084ae347539323014a8441b7ea0faa537c382a28019140d6c76ff043e0b",
+            "physical_page": 7,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+          },
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "SALAZAR_COMBINED_NEW_AND_REAFFIRMED_ESTIMATE_SCOPE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 65, lines 7-28",
+            "native_page_sha256": "0b7a4431e928030702dbba0b0ccd979f65b7e9472ab805ccd57f7df583d36e2a",
+            "physical_page": 65,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          },
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "KENNEDY_ALTERNATIVE_CUTOFFS_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-d0ce731e1d8198ffaf58",
+          "r79_first_gate": "ORIGINAL",
+          "r79_reason": "HISTORICAL_EXACT_EDITION_UNAVAILABLE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 1, lines 38-59",
+            "native_page_sha256": "45f70a326397110ec6947985911e27a532f9194aac42bf2bc8ed9f22db3286c6",
+            "physical_page": 1,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+          },
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "DEEP_LEADS_ECONOMIC_AND_COMBINED_SCOPE_NOT_NUMERIC_TREO_CUTOFF",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 94, lines 7-32",
+            "native_page_sha256": "463884c3f0c14ecdde0e320ad1467353f727aa4855fe5287e170fc697c38b427",
+            "physical_page": 94,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+          },
+          "project_id": "AU-d28382dfa82f1664065e",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "NARRABURRA_MULTIPLE_REPORTING_SCOPES_AND_REAFFIRMED_ESTIMATE",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-d2cd77f89298d6dae330",
+          "r79_first_gate": "ORIGINAL",
+          "r79_reason": "NO_BOUND_TARGET_FOUND_IN_ORIGINAL_REREAD",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": null,
+          "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+          "r79_first_gate": "COLUMN_ROLE",
+          "r79_reason": "NO_BOUND_TARGET_FOUND_IN_ORIGINAL_REREAD",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        },
+        {
+          "column_id": "contained_treo_kt",
+          "gates_cleared": {},
+          "original_readback": {
+            "locator": "PDF page 2, lines 16-32",
+            "native_page_sha256": "d432039619a4027e3420c5fa4ebd99ccb2d2146fe8a2a525bbbf7409f2ebc6e3",
+            "physical_page": 2,
+            "prior_quote_exact_readback": true,
+            "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+          },
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "r79_first_gate": "EXACT_RESOURCE_SCOPE_STATEMENT",
+          "r79_reason": "EXACT_ORIGINAL_TREO_RESOURCE_WITHOUT_DRY_DENOMINATOR_OR_CONTAINED_ROW",
+          "r80_first_gate": "MISSING_EXACT_RELEASE_ORE_AND_GRADE_PAIR",
+          "r80_status": "BLOCKED",
+          "retained_binding_role_check": {}
+        }
+      ]
+    }
+  },
+  "kennedy_cross_original": {
+    "annual_native_rows": {
+      "325": {
+        "line": 17,
+        "ore_mt": "150",
+        "physical_page": 65,
+        "treo_ppm": "1,000"
+      },
+      "475": {
+        "line": 23,
+        "ore_mt": "88",
+        "physical_page": 65,
+        "treo_ppm": "1,200"
+      }
+    },
+    "annual_source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+    "annual_table_page": 65,
+    "original_response": {
+      "bytes": 1980546,
+      "estimate_day_role_phrase_count": 0,
+      "http_status": 200,
+      "native_cutoff_rows": {
+        "325": {
+          "line": 9,
+          "ore_mt": "150",
+          "physical_page": 6,
+          "treo_ppm": "1,000"
+        },
+        "475": {
+          "line": 11,
+          "ore_mt": "88",
+          "physical_page": 6,
+          "treo_ppm": "1,200"
+        }
+      },
+      "pages_checked": 16,
+      "publication_page": 1,
+      "publication_printed_day": "2024-07-04",
+      "retrieval_utc": "2026-11-30T12:47:18Z",
+      "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+      "treatment": "REVIEW_CAS; not bound to an admissible release selection",
+      "two_cutoffs_reported_page": 8,
+      "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf",
+      "user_agent": "AU_REE_V3/1.0 (research evidence verification; https://github.com/lleeoo0611-stack/AU_REE_V3)"
+    },
+    "reason": "ORIGINAL_PUBLICATION_DAY_IS_KNOWN_BUT_EXACT_ESTIMATE_EFFECTIVE_DAY_NOT_DECLARED",
+    "same_orig_annual_nominal_quantities": {
+      "325": true,
+      "475": true
+    },
+    "tested_status": "BLOCKED"
+  },
+  "r79_ledger_sha256": "9222ae12ea1309f86614d2f609c97b20fb603dff4a92d5cf0c34d6c749f7ea6f",
+  "r79_source_readback_sha256": "795fd08f798cd371f901397a47cbc22c7e952358528dda4cf6be5273b7fe7eec",
+  "resource_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+  "retained_calculations_with_derived_flag": 4,
+  "retained_formal_cutoff_cells": 3,
+  "schema": "census-resource-purpose-rules-verification-v1",
+  "source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f"
+}

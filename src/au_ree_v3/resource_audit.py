@@ -51,6 +51,11 @@ def _admission_record(decision: NativeAdmission) -> dict:
         result["reported_cutoff_evidence"] = item.statement.reported_cutoff_evidence
     if item.statement.chemical_reconciliation:
         result["chemical_reconciliation"] = item.statement.chemical_reconciliation
+    result.update({key: value for key, value in (
+        ("reaffirmed_estimate_evidence", item.statement.reaffirmed_estimate_evidence),
+        ("reported_base_cutoff_evidence", item.statement.reported_base_cutoff_evidence),
+        ("resource_chemistry_evidence", item.statement.chemistry_evidence),
+    ) if value is not None})
     if item.statement.research_flags:
         result["research_flags"] = list(item.statement.research_flags)
     return result

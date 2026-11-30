@@ -55,13 +55,16 @@ def _precision(assessment):
 
 
 def _evidence(record, assessment):
+    methods = dict(assessment.get("resource_methods") or {})
+    if derived_flags := methods.pop("derivation_research_flags", None):
+        methods["research_flags"] = sorted({*methods.get("research_flags", ()), *derived_flags})
     return {
         "derived_value_id": record.derived_id,
         "assessment_id": assessment["assessment_id"],
         "formula": record.formula,
         "formula_registry_sha256": assessment["formula_registry_sha256"],
         "evidence_type": assessment["purpose"],
-        **(assessment.get("resource_methods") or {}),
+        **methods,
     }
 
 
@@ -130,7 +133,10 @@ def _check_input(proof, assessment, selected, ledger):
         raise ValueError("Census derivation input precision differs from its approved cell")
     if methods := assessment.get("resource_methods"):
         original_methods = json.loads(row["metadata_evidence"])
-        if any(original_methods.get(key) != value for key, value in methods.items()):
+        derived_only = {"derivation_research_flags"}
+        if proof["variable"] == "ore_mt":
+            derived_only.add("heavy_mineral_conversion")
+        if any(original_methods.get(key) != value for key, value in methods.items() if key not in derived_only):
             raise ValueError("Census derivation resource methods differ from its selected input")
 
 

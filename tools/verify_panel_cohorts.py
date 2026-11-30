@@ -230,6 +230,16 @@ def _source_method_flags(context):
                 "Ce2O3", "CeO2", context["source_sha256"]):
             raise ValueError("Independent R1 input could not link the reported cerium reconciliation")
         flags.append("SPECIES_CONVERTED_CE2O3_TO_CEO2")
+    for field, flag in (
+        ("resource_chemistry_evidence", "TREO_EXCLUDES_Y2O3"),
+        ("heavy_mineral_conversion", "CONVERTED_FROM_HM_BASIS"),
+        ("reaffirmed_estimate_evidence", "REAFFIRMED_ESTIMATE"),
+        ("reported_base_cutoff_evidence", "PRIMARY_REPORTED_CUTOFF"),
+    ):
+        if proof := context.get(field):
+            if proof.get("source_sha256") != context["source_sha256"]:
+                raise ValueError(f"Independent R1 input lacks same-edition evidence for {flag}")
+            flags.append(flag)
     if sorted(flags) != sorted(context["research_flags"]):
         raise ValueError("Independent R1 flags differ from the recorded statement methods")
     return set(flags)
@@ -243,20 +253,28 @@ def _r1_variants(version, rows):
                     "exclude_treo_excl_ceo2": ["TREO_EXCL_CEO2"], "exclude_both": ["INFERRED_ONLY", "TREO_EXCL_CEO2"]}
         markers = {project: {context["resource_confidence"], context["cutoff_basis"]}
                    for project, context in comparable.items()}
-    elif version == "fresh-decision-policy-v3":
+    elif version in ("fresh-decision-policy-v3", "fresh-decision-policy-v4"):
         variants = {"all_eligible": [], "exclude_all_flags": list(_R1_FLAG_COHORTS.values()),
                     **{name: [flag] for name, flag in _R1_FLAG_COHORTS.items()}}
         markers = {project: _source_method_flags(context) for project, context in comparable.items()}
+        if version == "fresh-decision-policy-v4":
+            variants.update({
+                "exclude_treo_without_y2o3": ["TREO_EXCLUDES_Y2O3"],
+                "exclude_r80_method_flags": [
+                    "INTERPRETED_DEPOSIT_STYLE", "MILESTONE_BY_PUBLICATION", "TREO_EXCLUDES_Y2O3",
+                    "CONVERTED_FROM_HM_BASIS", "REAFFIRMED_ESTIMATE", "DERIVED_CONTAINED",
+                ],
+            })
     else:
         raise ValueError("Independent Oracle has no model for this R1 comparison version")
     return variants, markers
 
 
-def _verify_flag_panel(panel_name, project_ids, rows, actual, brief, policy):
+def _verify_flag_panel(panel_name, exclusions, rows, actual, brief, policy):
     codes = policy["panels"][panel_name]
     matrix = {project: {code: _utility(row[code]["accepted_value"], policy["criteria"][code]) for code in codes}
               for project, row in rows.items()
-              if ("R1" not in codes or project in project_ids)
+              if not set(codes).intersection(exclusions.get(project, ()))
               and all(row[code]["state"] == "COMPARABLE" for code in codes)}
     status = "PASS" if len(matrix) >= policy["minimum_cohort"] else "INSUFFICIENT_COHORT"
     expected = {"eligible_projects": sorted(matrix), "eligible_count": len(matrix),
@@ -279,19 +297,32 @@ def verify_r1_policy_cohorts(inputs, results, receipt):
     if variants != policy["r1_admission"]["comparison_variants"] or variants.keys() != observed.keys() or variants.keys() != summaries.keys():
         raise ValueError("Independent R1 Oracle did not find the exact supported cohorts")
     groups = {}
+    extended = inputs["policy_version"] == "fresh-decision-policy-v4"
     for name, holds in variants.items():
         exclusions = {project: [flag for flag in holds if flag in flags]
                       for project, flags in marks.items() if set(holds) & flags}
         eligible = sorted(marks.keys() - exclusions.keys())
+        criterion_exclusions = {project: {"R1": flags} for project, flags in exclusions.items()}
+        if extended:
+            new_flags = set(variants["exclude_r80_method_flags"])
+            for project, cells in rows.items():
+                for code, cell in cells.items():
+                    if code == "R1" or cell["state"] != "COMPARABLE":
+                        continue
+                    context_flags = (cell.get("scientific_context") or {}).get("research_flags", ())
+                    if methods := [flag for flag in holds if flag in new_flags and flag in context_flags]:
+                        criterion_exclusions.setdefault(project, {})[code] = methods
         actual, brief = observed[name], summaries[name]
         if (actual["excluded_projects"] != exclusions or brief["excluded_projects"] != exclusions
                 or actual["r1_comparable_projects"] != eligible or brief["r1_comparable_projects"] != eligible
                 or brief["r1_comparable_count"] != len(eligible)
                 or actual["panels"].keys() != policy["panels"].keys() or brief["panels"].keys() != policy["panels"].keys()):
             raise ValueError(f"Independent R1 Oracle found different flag exclusions: {name}")
+        if extended and any(item["excluded_criteria"] != criterion_exclusions for item in (actual, brief)):
+            raise ValueError(f"Independent Oracle found different criterion-level exclusions: {name}")
         groups[name] = {
             "r1_count": len(eligible), "excluded": exclusions,
-            "panels": {panel: _verify_flag_panel(panel, set(eligible), rows, actual["panels"][panel], brief["panels"][panel], policy)
+            "panels": {panel: _verify_flag_panel(panel, criterion_exclusions, rows, actual["panels"][panel], brief["panels"][panel], policy)
                        for panel in policy["panels"]},
         }
     return groups
@@ -460,7 +491,7 @@ def _yield_audit(before, after, builds, sources, cas):
 
 
 def audit_r1_policy_transition(before, after, delta):
-    """Check a v2-to-v3 method transition against both pinned decision artifacts."""
+    """Check a reviewed method transition against both exact decision policies."""
     from verify_display_research_equivalence import read, sha_file
     from verify_scientific_yield import db
 
@@ -468,10 +499,12 @@ def audit_r1_policy_transition(before, after, delta):
     old, new = [read(root / "decision/mcda_inputs.json") for root in roots]
     prior_result, result = [read(root / "decision/mcda_results.json") for root in roots]
     prior_receipt, receipt = [read(root / "decision/decision_receipt.json") for root in roots]
-    if (old["policy_version"], new["policy_version"]) != ("fresh-decision-policy-v2", "fresh-decision-policy-v3"):
-        raise ValueError("Expected the fixed v2-to-v3 R1 admission-policy transition")
+    versions = (old["policy_version"], new["policy_version"])
+    if versions not in (("fresh-decision-policy-v2", "fresh-decision-policy-v3"),
+                        ("fresh-decision-policy-v3", "fresh-decision-policy-v4")):
+        raise ValueError("Expected a supported R1 admission-policy transition")
     policy_dir = Path(__file__).resolve().parents[1] / "src" / "au_ree_v3"
-    for index, doc in enumerate((old, new), 2):
+    for index, doc in zip((version[-1] for version in versions), (old, new), strict=True):
         path = policy_dir / f"fresh_decision_policy_v{index}.json"
         if sha_file(path) != doc["policy_sha256"] or read(path) != doc["policy"]:
             raise ValueError(f"MCDA policy v{index} differs from its approved bytes")
@@ -491,14 +524,16 @@ def audit_r1_policy_transition(before, after, delta):
         tables = [row[0] for row in connection.execute(
             "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
         )]
+    previous_name, current_name = (("baseline_seven_variants", "nine_variants") if versions[1].endswith("v4")
+                                   else ("baseline_four_variants", "seven_variants"))
     return {
         "schema": "independent-census-r1-policy-acceptance-v2", "status": "PASS",
         "decision_inputs_sha256": [sha_file(root / "decision/mcda_inputs.json") for root in roots],
         "grid": _census_audit(before, after, delta), "criterion_axis_pair": [prior_axes, axes],
         "comparable_keys_pair": [len(previous), len(current)], "comparable_added": sorted(current - previous),
         "comparable_removed": sorted(previous - current), "mcda_primary": primary,
-        "baseline_four_variants": verify_r1_policy_cohorts(old, prior_result, prior_receipt),
-        "seven_variants": verify_r1_policy_cohorts(new, result, receipt),
+        previous_name: verify_r1_policy_cohorts(old, prior_result, prior_receipt),
+        current_name: verify_r1_policy_cohorts(new, result, receipt),
         "candidate_sqlite": {"status": "PASS", "sha256": sha_file(database), "tables": tables},
     }
 

@@ -9,14 +9,14 @@ from au_ree_v3.comparability import TOTAL_REO_15
 from au_ree_v3.contracts import ContractViolation, DerivedValue
 from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.derivations import (
-    FORMULA_REGISTRY_SHA256, RELEASE_REGISTRY_PIN, assess_census_pair, checked_census_derivations,
+    DERIVED_CONTAINED, FORMULA_REGISTRY_SHA256, RELEASE_REGISTRY_PIN, assess_census_pair, checked_census_derivations,
     persist_census_treo, verify_derivation_assessment,
 )
 from au_ree_v3.observations import digest
 from au_ree_v3.research_inputs import CENSUS_RESOURCE_RULE, CENSUS_RESOURCE_USE, checked_research_inputs
 from au_ree_v3.resource_policy import (
     ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND,
-    RELEASE_PIN as R1_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256,
+    RELEASE_PIN as R1_RELEASE_PIN, RESOURCE_POLICY_V3_SHA256, RESOURCE_POLICY_V4_SHA256,
 )
 from au_ree_v3.store import Store
 from test_store import (
@@ -86,6 +86,21 @@ def _item_payload(item, *, drop=(), **edits):
 
 
 class DerivationPolicyTests(unittest.TestCase):
+    def test_decision_26_pins_only_the_derived_same_row_contribution(self):
+        prior = _seed(self.store)
+        selected = {item.raw.variable: item for item in checked_research_inputs(self.store, prior, purpose="CENSUS")}
+        active = replace(prior, result_fingerprints={**prior.result_fingerprints, R1_RELEASE_PIN: RESOURCE_POLICY_V4_SHA256})
+        result = assess_census_pair(selected["ore_mt"], selected["grade"], active)
+        self.assertEqual((result.status, result.value), ("APPROVED", "400"))
+        self.assertEqual(result.resource_methods["derivation_research_flags"], [DERIVED_CONTAINED])
+        self.assertEqual(result.resource_methods["research_flags"], [])
+        self.assertTrue(verify_derivation_assessment(result.to_dict()))
+        tampered = result.to_dict()
+        tampered["resource_methods"]["derivation_research_flags"] = []
+        tampered.pop("assessment_id")
+        tampered["assessment_id"] = digest(tampered)
+        self.assertFalse(verify_derivation_assessment(tampered))
+
     def test_resource_methods_pin_keeps_bound_and_original_cutoff_in_formula_receipt(self):
         prior = _seed(self.store)
         selected = {item.raw.variable: item for item in checked_research_inputs(self.store, prior, purpose="CENSUS")}
