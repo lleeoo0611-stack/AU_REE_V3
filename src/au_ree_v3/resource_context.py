@@ -11,7 +11,7 @@ from .contracts.temporal import TemporalDecision, TemporalEvidence, evaluate_tem
 from .documents import DocumentError
 from .comparability import TOTAL_REO_15
 from .observations import digest
-from .research_inputs import NATIVE_RESOURCE_CANDIDATE
+from .research_inputs import CENSUS_RESOURCE_USE, NATIVE_RESOURCE_CANDIDATE
 from .resource_adjudication import (
     PRIMARY_REPORTED_CUTOFF, cutoff_identity, publication_bound_origin, reaffirmed_estimate, reported_primary_cutoff,
 )
@@ -138,6 +138,9 @@ def _make_cell(
     denominator = cell.denominator_basis if native else (
         "WHOLE_ORE" if cell.variable == "grade" or cell.variable.endswith("_ppm") else None
     )
+    declared_use = binding.get("research_use", NATIVE_RESOURCE_CANDIDATE)
+    if native and (cell.evidence_context or {}).get("native_table_binding", {}).get("reviewed_composition_component") is True:
+        declared_use = CENSUS_RESOURCE_USE
     raw = RawObservation(
         observation_id=observation_id, id_version="fresh-resource-observation-v1",
         project_id=project.entity_id, scope_id=scope.scope_id,
@@ -159,7 +162,7 @@ def _make_cell(
             **({"chemical_correction": cell.chemical_correction} if cell.chemical_correction is not None else {}),
             **({"heavy_mineral_conversion": cell.material_correction} if cell.material_correction else {}),
             **({
-                "research_use": binding.get("research_use", NATIVE_RESOURCE_CANDIDATE),
+                "research_use": declared_use,
                 "resource_class": statement.resource_class,
                 "treo_members": statement.treo_members,
             } if native else {}),
