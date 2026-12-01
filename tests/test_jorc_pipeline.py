@@ -121,6 +121,23 @@ class JorcPipelineTests(unittest.TestCase):
         self.assertNotIn("99%", metallurgy["commentary"])
         self.assertEqual(metallurgy["technical_mentions"]["acid_consumption"], ["acid consumption 22 kg/t"])
 
+    def test_native_continuation_uses_the_issuer_column(self):
+        original = write_pdf(([
+            text(45, 765, "JORC Code 2012 Edition - Table 1"),
+            text(45, 746, "Section 1 Sampling Techniques and Data"),
+            text(45, 710, "Criteria"), text(350, 710, "Commentary"),
+            text(45, 690, "Sampling"), text(170, 690, "Code instruction"),
+            text(350, 690, "Representative sample A."),
+            text(45, 676, "techniques"), text(170, 676, "More code"),
+            text(350, 676, "It was collected in the field."),
+            text(45, 660, "Drilling techniques"), text(170, 660, "Code information"),
+            text(350, 660, "Diamond methods."),
+        ],))
+        report = parse_jorc_report(original, sha256(original).hexdigest())
+        sample = next(row for row in report["table_1_sections"] if row["criterion"] == "sampling_techniques")
+        self.assertEqual(sample["commentary"], "Representative sample A. It was collected in the field.")
+        self.assertIn("native commentary lines", sample["locator"])
+
     def test_frozen_cas_export_is_repeatable_and_never_fetches(self):
         original = self.store.put(PDF)
         manifest = self.root / "source_manifest.json"

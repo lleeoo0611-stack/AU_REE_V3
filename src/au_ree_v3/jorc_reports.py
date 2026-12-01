@@ -1,5 +1,6 @@
 """Extract source-bound JORC table and technical evidence from exact local PDFs."""
 
+from collections import Counter
 from dataclasses import asdict
 import re
 
@@ -17,7 +18,7 @@ _CLAUSE = {
     "geology": r"geology",
     "estimation_and_reporting": r"estimation and reporting of mineral resources",
     "cutoff_parameters": r"cut[\s-]*off parameters",
-    "metallurgical_factors": r"metallurgical factors or assumptions",
+    "metallurgical_factors": r"metallurgical factors(?: or assumptions)?",
 }
 _CLAUSE_RE = {key: re.compile(rf"^\s*(?:[•·]\s*)?{pattern}\b", re.I) for key, pattern in _CLAUSE.items()}
 _APPENDIX = re.compile(r"^\s*(?:appendix[^\n:]{0,20}:\s*)?(?:JORC(?: code)?[^.\n]{0,65}table\s*1|table\s*1[^.\n]{0,65}JORC)\b", re.I | re.M)
@@ -85,7 +86,8 @@ def _technical_notes(text):
 
 
 def _clause_record(key, text, number, section, table, row, locator):
-    return {"criterion": key, "commentary": text, "physical_page": number, "section": section,
+    return {"criterion": key, "commentary": text[:2000], "commentary_truncated": len(text) > 2000,
+            "physical_page": number, "section": section,
             "table_index": table, "row_index": row, "locator": locator,
             "technical_mentions": _technical_notes(text) if key == "metallurgical_factors" else {}}
 
@@ -107,13 +109,55 @@ def _table_clauses(page, number, section):
                                      f"PDF page {number}, table {ordinal}, row {row_index}, column {commentary_column + 1}")
 
 
+def _native_columns(lines):
+    header = re.compile(r"criteri(?:a|on)\s+(?:(?P<explanation>JORC Code explanation)\s+)?(?P<commentary>commentary)\b", re.I)
+    for index, line in enumerate(lines):
+        if match := header.search(line):
+            end_mid = match.end("explanation") if match["explanation"] else match.start("commentary") - 4
+            anchors = Counter()
+            for row in lines[index + 1:]:
+                cells = list(re.finditer(r"\S(?:.*?\S)?(?=\s{3,}|$)", row))
+                if len(cells) == 3 and match.start() < cells[1].start() <= end_mid < cells[2].start() <= match.end():
+                    anchors[(cells[1].start(), cells[2].start())] += 1
+            if anchors:
+                return (index, *anchors.most_common(1)[0][0])
+    return None
+
+
+def _native_criterion(lines, index, middle):
+    current = lines[index][:middle].strip()
+    if not current:
+        return None
+    following = lines[index + 1:index + 3]
+    return _clause_key(current) or _clause_key(" ".join([current, *(row[:middle].strip() for row in following)]))
+
+
 def _native_clauses(text, number, section, found):
-    for line, raw in enumerate(text.splitlines(), 1):
-        columns = [value.strip() for value in re.split(r"\s{3,}", raw.strip()) if value.strip()]
-        if len(columns) < 3 or not (key := _clause_key(columns[0])) or key in found:
-            continue
-        yield _clause_record(key, columns[-1], number, section, None, None,
-                             f"PDF page {number}, native text line {line}, final aligned column")
+    lines = text.splitlines()
+    if (columns := _native_columns(lines)) is None:
+        return
+    header, middle, right = columns
+    active = None
+    previous_left = ""
+    notes = []
+    for index in range(header + 1, len(lines)):
+        line = lines[index]
+        left = line[:middle].strip()
+        label = _native_criterion(lines, index, middle)
+        if label or (left and not previous_left):
+            if active and notes:
+                start, key = active
+                yield _clause_record(key, _clean(" ".join(notes)), number, section, None, None,
+                                     f"PDF page {number}, native commentary lines {start + 1}-{index}")
+            active = (index, label) if label and label not in found else None
+            notes = []
+        if active and not line[right-2:right].strip() and line[right:].strip():
+            notes.append(line[right:].strip())
+        previous_left = left
+    if active and notes:
+        start, key = active
+        yield _clause_record(key, _clean(" ".join(notes)), number, section, None, None,
+                             f"PDF page {number}, native commentary lines {start + 1}-{len(lines)}")
 
 
 def _table_1(document, pages):
@@ -161,7 +205,7 @@ def parse_jorc_report(payload: bytes, source_sha256: str, *, cache=None) -> dict
     """Keep original page positions and candidate text for follow-up adjudication."""
     original = (cache or DocumentCache()).pdf(payload, source_sha256)
     if not any(page.strip() for page in original.pages):
-        raise DocumentError("EVIDENCE_INSUFFICIENT", "PDF_TEXT_UNAVAILABLE")
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "SOURCE_TEXT_UNREADABLE")
     with open_table_geometry(payload, "pdfplumber") as reader:
         notes = _table_1(reader.document, original.pages)
         resources = _resource_report(reader, original.pages)
