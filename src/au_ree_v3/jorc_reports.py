@@ -5,7 +5,7 @@ from dataclasses import asdict
 import re
 
 from .documents import DocumentCache, DocumentError
-from .resource_table_binding import resource_heading_type
+from .resource_table_binding import candidate_number_match, layout_line_spans, resource_heading_type
 from .table_geometry import open_table_geometry
 
 
@@ -37,6 +37,11 @@ _TECHNICAL = {
                                    r"\s*(?:kg\s*/\s*t|kilograms per tonne)", re.I),
     "process": re.compile(r"\b(?:beneficiation|calcination|MREC|mixed rare earth carbonate|flowsheet)\b", re.I),
 }
+_HM_ASSEMBLAGE = re.compile(r"\b(?:mineral )?assemblage (?:in|of) (?:HM|heavy minerals?)(?:[0-9*†‡]+)?\b", re.I)
+_HM_CUTOFF = re.compile(r"\bcut[ -]?off(?: grade)?(?: of| at|:)?\s*(?:\d+(?:\.\d+)?)\s*%\s*(?:HM|heavy minerals?)\b", re.I)
+_HM_CAPTION = re.compile(r"^\s*(?:table\s+[\w.-]+[:.)]?\s|[^.!?]{0,85}\bmineral resources?\s+(?:estimate|summary)\s*$)", re.I)
+_HM_UNITS = {"Mt", "kt", "t", "%"}
+_RESOURCE_CLASS_LABEL = re.compile(r"^(measured|indicated|inferred|sub[ -]?total|total|all)(?:[0-9*†‡]+)?$", re.I)
 _COMMENTARY = re.compile(r"^(?:commentary|comment|issuer commentary)$", re.I)
 
 
@@ -164,7 +169,10 @@ def _table_1(document, pages):
     notes = []
     for number, section in _section_pages(pages):
         page = document.pages[number - 1]
-        structured = list(_table_clauses(page, number, section))
+        try:
+            structured = list(_table_clauses(page, number, section))
+        finally:
+            page.close()
         notes.extend(structured)
         notes.extend(_native_clauses(pages[number - 1], number, section, {row["criterion"] for row in structured}))
     return notes
@@ -201,6 +209,59 @@ def _resource_report(reader, pages):
     return extracted
 
 
+def _hm_cells(spans, units):
+    values = tuple(span for span in spans if candidate_number_match(span.text))
+    if len(values) != len(units) or any(
+            abs(value.start_column - unit.start_column) > 3 for value, unit in zip(values, units, strict=True)):
+        return []
+    return [{**value.to_dict(), "unit": unit.text, "unit_witness": unit.to_dict(), "role": None}
+            for value, unit in zip(values, units, strict=True)]
+
+
+def _hm_panel(number, lines, units, caption, unit_index):
+    headers = [{"locator": f"PDF page {number}, line {index + 1}", "text": line.strip()}
+               for index, line in enumerate(lines[caption + 1:unit_index], caption + 1) if line.strip()]
+    if not _HM_ASSEMBLAGE.search(" ".join(header["text"] for header in headers)):
+        return []
+    end = next((index for index in range(unit_index + 1, len(lines))
+                if lines[index].strip().casefold() == "notes:" or resource_heading_type(lines[index])), len(lines))
+    notes = [{"locator": f"PDF page {number}, line {index + 1}", "text": line.strip()}
+             for index, line in enumerate(lines[end:end + 7], end)
+             if _HM_CUTOFF.search(line) or re.search(r"percentage of the HM content", line, re.I)]
+    rows = []
+    for index in range(unit_index + 1, end):
+        spans = layout_line_spans(lines[index], number, index + 1, disjoint=True)
+        if not (cells := _hm_cells(spans, units)):
+            continue
+        labels = [span.text for span in spans if span.end_column < cells[0]["start_column"]]
+        if not labels or not (category := _RESOURCE_CLASS_LABEL.fullmatch(labels[-1])):
+            continue
+        rows.append({"physical_page": number, "row_index": index + 1, "table_kind": "MINERAL_RESOURCE",
+                     "category": category[1].upper(), "material_context": "HEAVY_MINERAL_ASSEMBLAGE",
+                     "row_label": " ".join(labels), "text": lines[index].strip(),
+                     "caption": lines[caption].strip(), "caption_locator": f"PDF page {number}, line {caption + 1}",
+                     "header_lines": headers,
+                     "material_and_cutoff_notes": notes, "locator": f"PDF page {number}, line {index + 1}", "cells": cells})
+    return rows
+
+
+def _heavy_mineral_rows(pages):
+    for number, page in enumerate(pages, 1):
+        if not _HM_ASSEMBLAGE.search(page):
+            continue
+        lines = page.splitlines()
+        for index, line in enumerate(lines):
+            units = layout_line_spans(line, number, index + 1, disjoint=True)
+            if len(units) < 4 or not all(span.text in _HM_UNITS for span in units):
+                continue
+            if not {span.text for span in units} & {"Mt", "kt", "t"} or not any(span.text == "%" for span in units):
+                continue
+            caption = next((n for n in range(index - 1, max(-1, index - 14), -1)
+                            if _HM_CAPTION.match(lines[n])), None)
+            if caption is not None and resource_heading_type(lines[caption]) == "MINERAL_RESOURCE":
+                yield from _hm_panel(number, lines, units, caption, index)
+
+
 def parse_jorc_report(payload: bytes, source_sha256: str, *, cache=None) -> dict:
     """Keep original page positions and candidate text for follow-up adjudication."""
     original = (cache or DocumentCache()).pdf(payload, source_sha256)
@@ -209,6 +270,7 @@ def parse_jorc_report(payload: bytes, source_sha256: str, *, cache=None) -> dict
     with open_table_geometry(payload, "pdfplumber") as reader:
         notes = _table_1(reader.document, original.pages)
         resources = _resource_report(reader, original.pages)
+    resources.extend(_heavy_mineral_rows(original.pages))
     metrics, people = _summaries(original.pages)
     return {"physical_pages": len(original.pages), "pdf_text_engine": original.runtime, "resource_rows": resources,
             "table_1_sections": notes, "headline_metrics": metrics, "competent_person_candidates": people}
