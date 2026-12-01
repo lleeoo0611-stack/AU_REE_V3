@@ -187,7 +187,7 @@ def _score_line(pair, assets, config, results, native_positions):
                                      "image_sha256", "text_sha256", "resource_table")}
     row.update(prediction_sha256=prediction_sha, **score_text(expected, prediction))
     if native_positions is not None:
-        row["column_displacement"] = _displacement(native_positions.get(pair["image_sha256"]), image, config)
+        row["column_displacement"] = _displacement(native_positions.get(_position_key(pair)), image, config)
     return row
 
 
@@ -237,6 +237,10 @@ def _original_position(page, pair, lines, dpi):
     return confirmed[0], (image.x, image.y), (image.width, image.height), pair["bbox"]
 
 
+def _position_key(pair):
+    return pair["source_sha256"], pair["physical_page"], tuple(pair["bbox"]), pair["image_sha256"]
+
+
 def _native_holdout_positions(pairs, originals, dpi):
     """Require the same original token boxes, text and raster before scoring column location."""
     import pymupdf
@@ -252,7 +256,12 @@ def _native_holdout_positions(pairs, originals, dpi):
                 page = pdf[number - 1]
                 native = visible_lines(page, tuple(page.rect))
                 for pair in lines:
-                    positions[pair["image_sha256"]] = _original_position(page, pair, native, dpi)
+                    position = _original_position(page, pair, native, dpi)
+                    if position is None and pair["partition"] == "fixed_holdout":
+                        # R85 also recorded lines restricted to the reported crop.
+                        cropped = visible_lines(page, tuple(pair["bbox"]))
+                        position = _original_position(page, pair, cropped, dpi)
+                    positions[_position_key(pair)] = position
     return positions
 
 
