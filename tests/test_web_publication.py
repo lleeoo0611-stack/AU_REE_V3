@@ -25,9 +25,10 @@ from au_ree_v3.resource_policy import (
     CUTOFF_BASIS_NON_TREO, ESTIMATE_DATE_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, FIRST_PUBLICATION_UPPER_BOUND,
     RESOURCE_POLICY_V3_SHA256,
 )
+from au_ree_v3.web_resource_evidence import same_estimate_date
 from au_ree_v3.web_publication import (
     CANDIDATE, WebPublicationError, _allowed_public_evidence, _check_source_attribution, _coverage_view, _evidence,
-    _gis_view, _public_url, _public_value, _published_context, _same_estimate_date,
+    _gis_view, _public_url, _public_value, _published_context,
     export_web, verify_web_release,
 )
 
@@ -120,8 +121,8 @@ class WebPublicationTests(unittest.TestCase):
         _allowed_public_evidence(entry)
         self.assertNotIn("effective_date", entry)
         self.assertEqual(entry["metadata"]["estimate_date_evidence"], proof)
-        self.assertTrue(_same_estimate_date(entry, {"metadata": {"estimate_date_evidence": proof}}))
-        self.assertFalse(_same_estimate_date(entry, {"effective_date": date}))
+        self.assertTrue(same_estimate_date(entry, {"metadata": {"estimate_date_evidence": proof}}))
+        self.assertFalse(same_estimate_date(entry, {"effective_date": date}))
 
     def test_publisher_quote_survives_public_verification_only_for_bound_source_name(self):
         source, capture, anchor_id = "1" * 64, "2" * 64, "3" * 64
@@ -174,9 +175,9 @@ class WebPublicationTests(unittest.TestCase):
         self.assertEqual(published, {key: value for key, value in context.items() if key != "effective_date"})
         self.assertEqual(_published_context(context, POLICY_V2), {"source_sha256": source})
         bound = {"metadata": {**published, "r1_resource_selection_policy_sha256": RESOURCE_POLICY_V3_SHA256}}
-        self.assertTrue(_same_estimate_date(bound, deepcopy(bound)))
-        self.assertFalse(_same_estimate_date(bound, {"effective_date": date}))
-        self.assertFalse(_same_estimate_date(bound, {"metadata": {"estimate_date_evidence": {**proof, "physical_page": 2}}}))
+        self.assertTrue(same_estimate_date(bound, deepcopy(bound)))
+        self.assertFalse(same_estimate_date(bound, {"effective_date": date}))
+        self.assertFalse(same_estimate_date(bound, {"metadata": {"estimate_date_evidence": {**proof, "physical_page": 2}}}))
         rejected = (
             {**context, "effective_date": date},
             {**context, "estimate_date_evidence": {**proof, "source_sha256": "b" * 64}},
