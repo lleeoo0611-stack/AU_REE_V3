@@ -474,27 +474,30 @@ def _cited_cutoff_components(fields):
             for label, (header, value) in sorted(members.items())}
 
 
-def _cited_cutoff_cell(variable, field, unit, table, document, link):
+def _cited_cutoff_cell(variable, field, unit, table, document, link, *, species=None):
     _, caption, tier, fields = table
     header, value = fields[field]
     row = document.locate(value.physical_page, line=value.line)
     unit_anchor = header
     column = header.text
-    if variable in _CITED_UNITS:
-        match = _CITED_UNITS[variable].search(tier.text)
+    unit_pattern = _CITED_UNITS["grade"] if species else _CITED_UNITS.get(variable)
+    if unit_pattern:
+        match = unit_pattern.search(tier.text)
         if match is None:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "CITED_CUTOFF_TABLE_UNIT_UNBOUND")
         unit_anchor = Span(tier.physical_page, tier.line, tier.start_column + match.start(),
                            tier.start_column + match.end() - 1, match[0])
-        column = f"{match[0]}: {header.text}"
+        column = header.text if species else f"{match[0]}: {header.text}"
     raw_interval = [format(bound, "f") for bound in reported_interval(value.text)[1:]]
     metadata = {"value_anchor": value.to_dict(), "header_anchor": header.to_dict(),
                 "unit_anchor": unit_anchor.to_dict(), "caption_anchors": [caption.to_dict()],
                 "row_anchor": row.locator, "raw_rounding_interval": raw_interval,
                 "linked_statement": link, "context_links_not_established": [], "reported_significant_figures": None}
+    if species:
+        metadata["reviewed_composition_component"] = True
     return ResourceCell(variable, value.text, unit, value.physical_page, caption.text, fields["TREO ppm"][1].text,
-                        column, row.text, chemical_basis="TREO", material_basis="WHOLE_ORE",
-                        denominator_basis="WHOLE_ORE" if variable == "grade" else None,
+                        column, row.text, chemical_basis=species or "TREO", material_basis="WHOLE_ORE",
+                        denominator_basis="WHOLE_ORE" if species or variable == "grade" else None,
                         evidence_context={"native_table_binding": metadata})
 
 
@@ -541,7 +544,11 @@ def reviewed_cited_cutoff_resource(pages, binding, publication_date):
         ("contained_treo_kt", "TREO", "t", inventory),
     ))
     check_resource_estimate(cells, native_precision=True)
-    return (ResourceStatement(binding["scope_name"], binding["cutoff"]["value"], None, True, cells,
+    components = ()
+    if review.get("emit_verified_components") is True:
+        components = tuple(_cited_cutoff_cell(f"{species.lower()}_ppm", species, "ppm", grade, document, proof,
+                                              species=species) for species in proof["treo_components"])
+    return (ResourceStatement(binding["scope_name"], binding["cutoff"]["value"], None, True, cells + components,
                               tuple((anchor["physical_page"], anchor["quote"]) for anchor in witnesses.values()),
                               INFERRED_ONLY, "ppm", "TREO", "TREO", tuple(sorted(TOTAL_REO_15)),
                               "JORC 2012", "MINERAL_RESOURCE", first),)

@@ -14,6 +14,8 @@ Census 有值 1,416 格，正式科學值 67 格。現行 MCDA 有 9 個可比�
 
 R86 的擷取層實驗沿用封存候選。OCR 微調受離線模型缺件阻礙，列欄分類仍供研究診斷。 [實測報告](../research/extraction_ml_r86.md) · [輪次收據](../research/round_summary_r86.json)
 
+R89 的候選研究使用 [原件綁定 v15](../../config/research_profiles/resource_bindings_v15.json)，依既有主題 D 公式增加 Redlings 組成資料。歷史 R85 候選保留，R89 的研究候選、逐格 Oracle 及雙冷重播另列於 [R89 收據](../research/round_summary_r89.json)。
+
 離線重播使用既有來源 CAS、補充 CAS 物件及依候選清冊重建的 Git 程式封存物件。補充包以 SHA 作為檔名。以固定 Git 提交執行 `git archive --format=tar <commit>`，先核對候選清冊的 `code_archive_sha256` 再匯入。候選網站的現行與嚴格面板由 `research export-web --compact-mcda` 產生。
 
 ## 每輪固定流程

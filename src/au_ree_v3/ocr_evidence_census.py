@@ -27,7 +27,7 @@ _EXTERNAL = {"issuer_listing": ["ASX issuer list", "ASIC company register"],
 _AMBIGUOUS = re.compile(r"\b(?:no|not|never|may|might|could|planned|potential|preliminary|analogous|targeting)\b", re.I)
 
 
-def _census_key(row):
+def census_cell_key(row):
     return row["project_id"], row["column_id"]
 
 
@@ -36,18 +36,18 @@ def _receipt_json(path):
         return json.load(stream)
 
 
-def _receipt_csv(path):
+def receipt_csv(path):
     with open_gzip(path, "rt", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
-def _frozen_blockers(docs, forecast):
-    excluded = {_census_key(json.loads(row["after_cell"]))
-                for row in _receipt_csv(docs / "census_ocr_formulas_delta_v1.csv.gz")
+def frozen_blockers(docs, forecast):
+    excluded = {census_cell_key(json.loads(row["after_cell"]))
+                for row in receipt_csv(docs / "census_ocr_formulas_delta_v1.csv.gz")
                 if row["change"] == "FORMAL_DERIVED_ADDED"}
     ledger = _receipt_json(docs / "census_rolling_cutoff_ledger_v3.json.gz")["cells"]
     blockers = [row for row in ledger if row["blocking_reason"]
-                and _census_key(row) not in excluded]
+                and census_cell_key(row) not in excluded]
     expected = {row["blocking_reason"]: row["cells"] for row in forecast["blocking_reasons"]}
     if Counter(row["blocking_reason"] for row in blockers) != expected:
         raise ValueError("The frozen OCR worklist does not match the R87 blocker forecast")
@@ -66,7 +66,7 @@ def _add_page_ref(refs, digest, page, origin, *, clip=None, raster_table=False):
             refs[key].append(witness)
 
 
-def _row_citations(historical, current):
+def row_citations(historical, current):
     refs = defaultdict(list)
     for item in json.loads(historical.get("readback") or "[]"):
         _add_page_ref(refs, item.get("source_sha256"), item.get("physical_page"), "R85_EXACT_READBACK")
@@ -256,16 +256,16 @@ def census_ocr_evidence(docs, source_manifest, source_root, *, visual_review=(),
     start = perf_counter()
     docs, source_manifest = Path(docs), Path(source_manifest)
     forecast = json.loads((docs / "blocker_forecast_r87.json").read_bytes())
-    blockers = _frozen_blockers(docs, forecast)
-    current = {_census_key(row): row for row in blockers}
-    historical = {_census_key(row): row for row in _receipt_csv(docs / "v2_replay_r85_reclassified_v1.csv.gz")}
+    blockers = frozen_blockers(docs, forecast)
+    current = {census_cell_key(row): row for row in blockers}
+    historical = {census_cell_key(row): row for row in receipt_csv(docs / "v2_replay_r85_reclassified_v1.csv.gz")}
     categories = {row["blocking_reason"]: row["category"] for row in forecast["blocking_reasons"]}
     historical_text = {key for key, row in historical.items() if row["replay_cause"] == "TEXT_JUDGMENT"}
     if len(historical_text) != 282:
         raise ValueError("The frozen R85 text census must include exactly 282 cells")
     reachability, combined = {}, defaultdict(list)
     for key in sorted(set(current) | historical_text):
-        citations = _row_citations(historical.get(key, {}), current.get(key, {}))
+        citations = row_citations(historical.get(key, {}), current.get(key, {}))
         reason = current.get(key, {}).get("blocking_reason")
         if reason in _PRIORITY or (categories.get(reason) == "DATA_GAP" and citations):
             reachability[key] = citations
@@ -283,7 +283,7 @@ def census_ocr_evidence(docs, source_manifest, source_root, *, visual_review=(),
     text_start = perf_counter()
     text_rows = []
     for key in sorted(historical_text):
-        refs = _row_citations(historical[key], current.get(key, {}))
+        refs = row_citations(historical[key], current.get(key, {}))
         group = _text_group(key[1])
         text_rows.append({"project_id": key[0], "column_id": key[1], "group": group, "citations": sorted(refs),
                           **_text_disposition(group, refs, pages, lines)})

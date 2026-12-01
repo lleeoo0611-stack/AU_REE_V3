@@ -194,11 +194,51 @@ def _reported_mass_consistent(ore_value, ore_half, grade, contained):
     return low <= inventory <= high
 
 
+def _is_composition_measurement(measurement):
+    raw = measurement.raw
+    return (raw.chemical_basis in TOTAL_REO_15
+            and raw.variable == f"{raw.chemical_basis.lower()}_ppm"
+            and json.loads(raw.original_payload).get("native_table_binding", {}).get("reviewed_composition_component") is True)
+
+
+def _approved_native_components(item):
+    """Pass exact, selected-statement oxide inputs to Census alone."""
+    grades = [cell for cell in item.measurements if cell.raw.variable == "grade"]
+    if len(grades) != 1:
+        return ()
+    grade, = grades
+    groups = defaultdict(list)
+    for cell in item.measurements:
+        if _is_composition_measurement(cell):
+            groups[cell.raw.variable].append(cell)
+    approved = []
+    for choices in groups.values():
+        if len(choices) != 1:
+            continue
+        cell, = choices
+        raw, anchor = cell.raw, cell.anchor
+        binding = json.loads(raw.original_payload).get("native_table_binding", {})
+        if (cell.validation.outcome == "VALIDATED" and raw.raw_unit == cell.candidate.unit == "ppm"
+                and raw.chemical_basis in item.statement.treo_members
+                and raw.chemical_basis == cell.candidate.chemical_basis
+                and raw.material_basis == raw.denominator_basis == "WHOLE_ORE"
+                and cell.candidate.material_basis == cell.candidate.denominator_basis == "WHOLE_ORE"
+                and (raw.project_id, raw.scope_id, raw.statement_id, raw.source_sha) ==
+                    (grade.raw.project_id, grade.raw.scope_id, grade.raw.statement_id, grade.raw.source_sha)
+                and (anchor.page, anchor.table, anchor.row, anchor.quote) ==
+                    (grade.anchor.page, grade.anchor.table, grade.anchor.row, grade.anchor.quote)
+                and anchor.column.casefold() == raw.chemical_basis.casefold()
+                and all(binding.get(key) for key in ("value_anchor", "header_anchor", "unit_anchor", "caption_anchors"))):
+            approved.append(cell)
+    return tuple(approved)
+
+
 def native_resource_verdict(item: BoundStatement, *, r1_v2=False, method_decisions=False,
                             extended_methods=False) -> tuple[str, str]:
     if item.research_use not in _NATIVE_FORMAL_USES:
         return "CANDIDATE_ONLY", "NO_AUTHORIZED_NATIVE_RESOURCE_USE"
-    if any(cell.validation.outcome == "SCIENTIFIC_CONFLICT" for cell in item.measurements):
+    bundle = tuple(cell for cell in item.measurements if not _is_composition_measurement(cell))
+    if any(cell.validation.outcome == "SCIENTIFIC_CONFLICT" for cell in bundle):
         return "SCIENTIFIC_CONFLICT", "CONFLICTING_NATIVE_MEASUREMENT"
     if item.decision.status != "ELIGIBLE":
         return item.decision.status, item.decision.reason
@@ -206,7 +246,7 @@ def native_resource_verdict(item: BoundStatement, *, r1_v2=False, method_decisio
                                  extended_methods=extended_methods):
         return issue
     full = item.research_use == MCDA_RESOURCE_USE
-    if issue := _native_bundle_issue(item.measurements, full, r1_v2=r1_v2, extended_methods=extended_methods):
+    if issue := _native_bundle_issue(bundle, full, r1_v2=r1_v2, extended_methods=extended_methods):
         return issue
     if full:
         return _reported_bundle_verdict(item.statement)
@@ -294,9 +334,11 @@ def propose_selections(statements: list[BoundStatement], *, r1_v2=False, method_
             continue
         item = decision.statement
         project_id = item.project.entity_id
-        selection[project_id] = item.measurements
+        bundle = tuple(cell for cell in item.measurements if not _is_composition_measurement(cell))
+        components = _approved_native_components(item)
+        selection[project_id] = bundle + components
         reasons[project_id] = decision.policy
-        if item.research_use == CENSUS_RESOURCE_USE:
-            scoped_ids.update(cell.raw.observation_id for cell in item.measurements)
+        scoped_ids.update(cell.raw.observation_id for cell in (bundle + components if item.research_use == CENSUS_RESOURCE_USE
+                                                               else components))
     selected = {item.raw.observation_id: item for items in selection.values() for item in items}
     return SelectionProposal(selected, reasons, admissions, scoped_ids)

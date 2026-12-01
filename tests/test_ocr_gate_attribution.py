@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 from au_ree_v3.ocr_deletion_audit import deletion_cause
-from au_ree_v3.ocr_evidence_census import _page_class, _row_citations, _text_disposition
+from au_ree_v3.ocr_evidence_census import _page_class, row_citations, _text_disposition
 from au_ree_v3.ocr_model_benchmark import DEFAULT_PROFILE, load_profile, paired_ocr_adoption
 from au_ree_v3.ocr_training_audit import _failure_events
 from au_ree_v3.region_ocr import OCRWord
@@ -40,7 +40,7 @@ class OCRGateAttributionTests(unittest.TestCase):
     def test_page_address_does_not_substitute_different_pdf(self):
         old = "a" * 64
         new = "b" * 64
-        refs = _row_citations({"v2_source_sha256": json.dumps([old]), "v2_page": "5"},
+        refs = row_citations({"v2_source_sha256": json.dumps([old]), "v2_page": "5"},
                               {"after": {"source_sha256": new, "locator": "PDF page 2, line 5"}})
         self.assertEqual(set(refs), {(old, 5), (new, 2)})
         page = {key: {"status": "EXACT_PDF_NOT_PINNED"} for key in refs}

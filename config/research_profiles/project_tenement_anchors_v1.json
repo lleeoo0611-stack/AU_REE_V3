@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "name": "EPM 28644",
+      "original_project_name": "Aramac REE Project",
+      "physical_page": 6,
+      "project_id": "AU-88dfe58aac214c33e576",
+      "quote": "At the Aramac REE Project, the granting of EPM 28644 has allowed us to advance exploration activities,",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "source_sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd"
+    },
+    {
+      "name": "E45/4266",
+      "original_project_name": "Coondina Li-Sn-Ta-REE Project",
+      "physical_page": 1,
+      "project_id": "AU-8c5887498873bf838e09",
+      "quote": "targeting the rare earth elements over the Coondina Li-Sn-Ta-REE Project (E45/4266).",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "source_sha256": "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f"
+    }
+  ],
+  "research_cutoff": "2026-11-30",
+  "schema": "project-tenement-anchors-v1"
+}
