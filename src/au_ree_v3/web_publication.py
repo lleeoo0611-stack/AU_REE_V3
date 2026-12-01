@@ -1086,6 +1086,7 @@ def _export_web(*, profile, research_build, release_id, out, release_root, autho
         artifacts["observations/observations.jsonl"], evidence, set(project_ids), decision_inputs,
         census_receipt.get("science_views", {}),
     )
+    _propagate_scoped_estimate_bounds(evidence)
     mcda = _mcda_view(decision_inputs, decision_results, decision_receipt, project_ids, compact=compact_mcda)
     views = {
         "census.json": {"columns": columns, "projects": projects, "selected_composition": composition},
@@ -1150,7 +1151,10 @@ def _allowed_public_evidence(row):
         or ("physical_page" in row and (type(row["physical_page"]) is not int or row["physical_page"] < 1))
         or ("metadata" in row and row["metadata"] != _public_metadata(
             row["metadata"], row.get("source_sha256"), verify_projection=True,
-            resource_presence=row["reason"] == "VERIFIED_TREO_RESOURCE_STATEMENT",
+            resource_presence=(row["reason"] == "VERIFIED_TREO_RESOURCE_STATEMENT"
+                               or ("estimate_date_evidence" in row["metadata"]
+                                   and row["evidence_state"] in {"FORMAL_DIRECT", "FORMAL_DERIVED", "DESCRIPTIVE_ONLY"}
+                                   and row.get("temporal_status") == "ELIGIBLE" and bool(row.get("statement_id")))),
         ))
         or (row.get("effective_date") and (row.get("metadata") or {}).get("effective_date_upper_bound"))
         or any(key in row and row[key] != _id_list(row[key]) for key in ("input_observation_ids", "temporal_evidence_ids"))
@@ -1379,6 +1383,38 @@ def _check_census(manifest, census, evidence, csv_payload):
     if set(evidence) != used:
         raise WebPublicationError("Web evidence contains orphaned entries or missing cell lineage")
     return valid_ids
+
+
+def _propagate_scoped_estimate_bounds(evidence):
+    """Expose existing first-publication proofs on linked composition evidence."""
+    from .census import COLUMNS as RESOURCE_COLUMNS
+
+    fields = ("project_id", "source_sha256", "scope_id", "statement_id", "category", "temporal_decision_id")
+    scoped = {}
+    for entry in evidence.values():
+        identity = tuple(entry.get(key) for key in fields)
+        metadata = entry.get("metadata", {})
+        if (not all(identity) or entry.get("effective_date") or entry.get("column_id") != RESOURCE_COLUMNS["grade"]
+                or entry.get("evidence_state") != "FORMAL_DIRECT" or not metadata.get("estimate_date_evidence")):
+            continue
+        proof = {name: metadata[name] for name in ("estimate_date_evidence", "effective_date_upper_bound")}
+        proof["research_flags"] = [flag for flag in metadata.get("research_flags", [])
+                                   if flag in {ESTIMATE_DATE_UPPER_BOUND, EFFECTIVE_DATE_BY_PUBLICATION}]
+        if scoped.setdefault(identity, proof) != proof:
+            raise WebPublicationError("A source statement has conflicting first-publication witnesses")
+    for entry in evidence.values():
+        if entry.get("effective_date") or entry.get("evidence_state") not in {
+            "FORMAL_DIRECT", "FORMAL_DERIVED", "DESCRIPTIVE_ONLY",
+        }:
+            continue
+        identity = tuple(entry.get(key) for key in fields)
+        if proof := scoped.get(identity):
+            metadata = entry.setdefault("metadata", {})
+            for key, value in proof.items():
+                if key == "research_flags":
+                    metadata.setdefault(key, value)
+                elif metadata.setdefault(key, value) != value:
+                    raise WebPublicationError("Linked Census evidence disagrees with its first-publication witness")
 
 
 def _same_estimate_date(left, right):

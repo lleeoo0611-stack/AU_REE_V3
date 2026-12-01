@@ -5,11 +5,13 @@ from pathlib import Path
 import unittest
 from decimal import Decimal
 
+from au_ree_v3.census import COLUMNS
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.issuer_status import index_scope_aliases
 from au_ree_v3.project_scope_evidence import bind_project_section, read_scope_register, verify_registered_scope
 from au_ree_v3.registry import Project
 from au_ree_v3.resource_statement_binding import reviewed_cited_cutoff_resource
+from au_ree_v3.web_publication import _propagate_scoped_estimate_bounds
 
 _CONFIG = Path("config/research_profiles")
 _RED = "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
@@ -45,6 +47,18 @@ class SourceScopedInputsTest(unittest.TestCase):
         tenements = read_scope_register(_CONFIG / "project_tenement_anchors_v1.json", "tenements")
         self.assertIn("Jungle Well", {item["name"] for item in aliases})
         self.assertIn("EPM 28644", {item["name"] for item in tenements})
+
+    def test_first_publication_proof_only_propagates_inside_the_exact_statement(self):
+        identity = {"project_id": "p", "source_sha256": "s", "scope_id": "sc", "statement_id": "st",
+                    "category": "inferred", "temporal_decision_id": "d"}
+        proof = {"estimate_date_evidence": {"date": "2025-01-22"}, "effective_date_upper_bound": "2025-01-22",
+                 "research_flags": ["ESTIMATE_DATE_UPPER_BOUND_PUBLICATION"]}
+        direct = {**identity, "evidence_state": "FORMAL_DIRECT", "column_id": COLUMNS["grade"], "metadata": proof}
+        same = {**identity, "evidence_state": "FORMAL_DERIVED"}
+        outside = {**identity, "scope_id": "other", "evidence_state": "FORMAL_DERIVED"}
+        _propagate_scoped_estimate_bounds({"base": direct, "same": same, "outside": outside})
+        self.assertEqual(same["metadata"], proof)
+        self.assertNotIn("metadata", outside)
 
     def test_redlings_components_follow_the_existing_selected_800_ppm_row(self):
         if not (root := os.environ.get("AU_REE_POSITIONED_REVIEW_ASSETS")):
