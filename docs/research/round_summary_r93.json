@@ -1,0 +1,214 @@
+{
+  "base_commit": "a1ead7018c510c0499f63ab1a599edd419c8eef0",
+  "candidate_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "c43e570d6830f0bee3cfe031587461afc5114c81",
+    "jobs": {
+      "Development governance": "success",
+      "Exact resource integration (online attempt)": "failure",
+      "Frozen reference integrity": "skipped",
+      "Static and unit": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46665465639",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46665466040"
+    ]
+  },
+  "completion": {
+    "catalogue": {
+      "achieved": true,
+      "reason": "HTTP HTML, rendered HTML, CKAN and ArcGIS catalogue receipts contain 12 distinct public locators.",
+      "status": "PASS"
+    },
+    "formal_release": {
+      "achieved": false,
+      "reason": "The independent failure-domain verification remains blocked.",
+      "status": "BLOCKED"
+    },
+    "frozen_fixture": {
+      "achieved": true,
+      "reason": "17 archived originals were hash checked and 136 selected integration cases passed. Both cold rebuilds preserved eight scientific fingerprints.",
+      "status": "PASS"
+    },
+    "selected_live_downloads": {
+      "achieved": false,
+      "reason": "One PDF was recorded. The WA GeoJSON request redirected and the GA robots request returned 403.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1436,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 255,
+    "website_present": 1436
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 0.113081,
+    "src_python_loc": 49873,
+    "tests_python_loc": 19707,
+    "tools_python_loc": 19935
+  },
+  "evidence": {
+    "path": "docs/research/public_catalogue_frozen_fixture_verification_v1.tar.gz",
+    "sha256": "7934148c7abf8d7911707d8da3b09fa945cde2397f61c781a2140f40b802e95c"
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Wall-clock times cover the independent offline verification. Fetch was not run during this verification. Zeros indicate phases not timed in the offline work unit.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 207.321,
+    "parse": 0.071,
+    "quick": 6.19,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "fixed_suite": {
+      "code_commit": "c43e570d6830f0bee3cfe031587461afc5114c81",
+      "log_sha256": "e73d2d3cce47c91e9a2abd2b0ab199365cdaae24c6e48dc5a96e67d4130a74b5",
+      "modules": [
+        "test_pipeline",
+        "test_fresh_observations",
+        "test_resource_yield",
+        "test_composition_extraction",
+        "test_oxide_derivations",
+        "test_native_resource_positives",
+        "test_resource_printed_precision",
+        "test_resource_comparability_challenge",
+        "test_table_geometry",
+        "test_table_geometry_review",
+        "test_resource_relationships",
+        "test_research_consolidation",
+        "test_development",
+        "test_technical_processing",
+        "test_geography",
+        "test_native_geography",
+        "test_public_source_intake",
+        "test_source_link_discovery",
+        "test_public_catalogue",
+        "test_issuer_originals",
+        "test_issuer_copy_review",
+        "test_sources"
+      ],
+      "optional_tests_not_selected": [
+        "test_composition_extraction.ConstituentAdmissionIntegrationTests.test_only_independent_constituents_change_formal_selection",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_original_oxide_values_intervals_and_existing_group",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_quantity_scope_cutoff_and_signed_rewrites_are_rejected",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_dimensional_scope_and_definitions_fail_closed",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_exact_original_group_and_preserved_historical_release",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_mass_does_not_require_r1_inventory_or_the_mcda_policy",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_signed_rewrite_and_sqlite_write_are_refused",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_eleven_sources_original_statement_roles_and_conflicts",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_replays_missing_category_and_effective_date_gates_on_exact_editions",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_tower_reports_its_numbered_modified_treo_cutoff",
+        "test_resource_comparability_challenge.ExactResourceComparabilityChallengeTest.test_independent_source_readback_and_formal_lineage_refusal",
+        "test_development.DevelopmentMilestoneTests.test_all_frozen_v2_exploration_proposals_have_identical_codes_and_labels",
+        "test_development.DevelopmentMilestoneTests.test_charley_exchange_release_on_exact_original",
+        "test_development.DevelopmentMilestoneTests.test_frozen_issuer_evidence_cross_checks_completed_and_future_claims",
+        "test_development.DevelopmentMilestoneTests.test_luni_filed_results_rebuild_validated_attribute_from_exact_original",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_corpus_pilot_is_repeatable_and_keeps_its_results_shadow",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_heldout_company_families_cannot_be_mixed",
+        "test_geography.ExactGovernmentSourceTest.test_boundaries_only_with_issuer_and_cutoff_fingerprints",
+        "test_native_geography.ExactNativeGeographyTest.test_originals_scope_date_and_cutoff_replay",
+        "test_native_geography.ExactNativeGeographyTest.test_wrong_original_hash_isolated_from_other_government_sources",
+        "test_native_geography.GovernmentDatasetEditionTest.test_real_fixed_project_coordinates_and_candidate_isolation",
+        "test_native_geography.GovernmentDatasetEditionTest.test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+      ],
+      "peak_rss_kib": 106548,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 136,
+      "verified_fixture_sha256": [
+        "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+        "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+        "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+        "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      ],
+      "wall_seconds": 21.384427387994947
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "oracle_elapsed_seconds": 185.9366930039978
+  },
+  "worklist_1180": {
+    "BLOCKED": 1025,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 145,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
