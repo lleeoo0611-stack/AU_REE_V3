@@ -1,6 +1,7 @@
 """Capture public catalogue locators and render selected pages for source discovery."""
 
 from dataclasses import asdict
+from functools import partial
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -133,8 +134,6 @@ def intake_public_sources(plan: Path, store: Path, out: Path, *, replay=None, ch
         receipt = _read_replay(content, replay, entries, plan_sha)
     else:
         if renderer is None:
-            from functools import partial
-
             from .public_page_renderer import render_public_page
 
             renderer = partial(render_public_page, executable=chromium)

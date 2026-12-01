@@ -12,8 +12,8 @@ from au_ree_v3.contracts import canonical_json
 from au_ree_v3.contracts.temporal import evaluate_temporal
 from au_ree_v3.registry import load_profile
 from au_ree_v3.sources import (
-    SCHEMA as SOURCE_SCHEMA, ContentStore, IntegrityError, _capture, _kind, _public_url, _write_manifest,
-    fetch_public, public_responses, validate_edition_proofs,
+    SCHEMA as SOURCE_SCHEMA, ContentStore, IntegrityError, _capture, _kind, _write_manifest,
+    fetch_public, is_public_https_url, public_responses, validate_edition_proofs,
 )
 
 
@@ -218,7 +218,7 @@ def recover_public_editions(*, profile_path, fixed_manifest, bindings, store, ou
     responses = public_responses(plans, "GET", 4, 24, 12 * 1024 * 1024, fetcher)
     for plan, response in zip(plans, responses, strict=True):
         if (prior_sources and response.status == "FETCHED" and response.http_status == 200
-                and response.payload is not None and _public_url(plan["url"]) and _public_url(response.final_url)
+                and response.payload is not None and is_public_https_url(plan["url"]) and is_public_https_url(response.final_url)
                 and _kind(plan["url"], plan["kind"], response.payload, response.response_mime,
                           final_url=response.final_url)):
             digest = sha256(response.payload).hexdigest()
