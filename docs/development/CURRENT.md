@@ -4,6 +4,8 @@ R99 開發候選為 `f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca
 
 R100 在 R99 封存科學結果上提供獨立 Census 展示預覽。51 欄網站有值由 1,452 增至 1,496 格，包含 44 格可點回原件的直報數字。候選展示另用 [原件欄位定位 v12](../../config/research_profiles/resource_table_geometry_review_v12.json)。[實測、限制與重播](../research/census_resource_display_r100.md)
 
+R101 完成 R100 尚待處理的 9 案與其餘 45 案資源缺口的逐案核對。封存候選為 `b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a`。網站 51 欄有值增至 1,509 格，封存 Census 有值增至 1,464 格。建置採用[研究設定 v16](../../config/research_profiles/au_ree_census_evidence_fill_v16.json)、[里程碑綁定 v16](../../config/research_profiles/development_milestone_bindings_v16.json)與[原件欄位定位 v13](../../config/research_profiles/resource_table_geometry_review_v13.json)。[逐案診斷與驗證](../research/census_blocker_recovery_r101.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |

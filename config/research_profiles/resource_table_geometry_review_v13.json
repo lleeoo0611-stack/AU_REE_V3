@@ -1,0 +1,1661 @@
+{
+  "schema": "resource-table-geometry-review-v1",
+  "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+  "method": "pymupdf",
+  "runtime": "1.26.6",
+  "cases": [],
+  "layout_cases": [
+    {
+      "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "page": 2,
+      "row_line": 7,
+      "scope_name": "Kennedy",
+      "scope_quotes": [
+        "Table 1: Kennedy Project Inferred MRE"
+      ],
+      "row_quote": "475 88 1,200 560 39 150 4.4 25 220",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "ANNEX",
+          "rail": [
+            27,
+            32
+          ],
+          "headers": [
+            [
+              3,
+              "Tonnes"
+            ],
+            [
+              4,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            42,
+            46
+          ],
+          "headers": [
+            [
+              3,
+              "TREO"
+            ],
+            [
+              4,
+              "(ppm)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Cut-off TREO- Tonnes TREO TREO-CeO2 Pr6O11 Nd2O3 Tb4O7 Dy2O3 MREO2 CeO2 (Mt) (ppm) (ppm) (ppm) (ppm) (ppm) (ppm) (ppm) (ppm)"
+      }
+    },
+    {
+      "capture_sha256": "3a7098f1ed36ca2debf8a3bffa18d11a8eb4f09450a827946bf413ce3bf8e754",
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "page": 14,
+      "row_line": 52,
+      "scope_name": "Brockman",
+      "scope_quotes": [
+        "Table 4: Updated JORC Code (2012) Brockman Project Mineral Resources. Lower cut-off grade is 700 ppm Nb2O5."
+      ],
+      "row_quote": "TOTAL 41.6 0.20 0.17 0.35 0.02 0.11 0.86",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            26,
+            33
+          ],
+          "headers": [
+            [
+              50,
+              "M Tonnes"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            44,
+            49
+          ],
+          "headers": [
+            [
+              50,
+              "% TREO"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Table 4: Updated JORC Code (2012) Brockman Project Mineral Resources. Lower cut-off grade is 700 ppm Nb2O5."
+      }
+    },
+    {
+      "capture_sha256": "3a7098f1ed36ca2debf8a3bffa18d11a8eb4f09450a827946bf413ce3bf8e754",
+      "project_id": "AU-908fd6f4461622e89548",
+      "page": 14,
+      "row_line": 36,
+      "scope_name": "Yangibana",
+      "scope_quotes": [
+        "Table 2: Total Yangibana Project JORC Code (2012) Mineral Resource, October 2023."
+      ],
+      "row_quote": "TOTAL 29.93 0.93 0.32 276,955",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            54,
+            71
+          ],
+          "headers": [
+            [
+              30,
+              "M Tonnes"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            75,
+            88
+          ],
+          "headers": [
+            [
+              30,
+              "% TREO"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            118,
+            129
+          ],
+          "headers": [
+            [
+              30,
+              "TREO t"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {}
+    },
+    {
+      "capture_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+      "project_id": "AU-49b538453133bd968e8d",
+      "page": 8,
+      "row_line": 9,
+      "scope_name": "Koppamurra",
+      "scope_quotes": [
+        "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)"
+      ],
+      "row_quote": "Total 243 1.6 751 493 25.3 121 257 35 132 26 25",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            43,
+            50
+          ],
+          "headers": [
+            [
+              2,
+              "Material"
+            ],
+            [
+              5,
+              "Mt"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            68,
+            71
+          ],
+          "headers": [
+            [
+              2,
+              "TREO"
+            ],
+            [
+              5,
+              "ppm"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {}
+    },
+    {
+      "capture_sha256": "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46",
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "page": 7,
+      "row_line": 11,
+      "scope_name": "Tower",
+      "scope_quotes": [
+        "Tower Mineral Resource Summary"
+      ],
+      "row_quote": "Total(1) 101 840 517 267 233 607 2 32",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            48,
+            53
+          ],
+          "headers": [
+            [
+              7,
+              "Tonnes"
+            ],
+            [
+              8,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            67,
+            71
+          ],
+          "headers": [
+            [
+              7,
+              "TREO"
+            ],
+            [
+              8,
+              "(ppm)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "(1) Mineral Resources previously reported to the ASX on 21 November 2022.titled “KTA Delivers Maiden Rare Earth Mineral Resource at Tower”. The Mineral Resource us based on a cut-off grade of 300 ppm TREO-CeO2. The Mineral resource are produced in accordance with the 2012 Edition of the Australian Code for Reporting of Mineral Resources and Ore Reserves (JORC 2012). The Company is not aware of any new information or data that materially affects the information included in this announcement and that all material assumptions and technical parameters underpinning the"
+      }
+    },
+    {
+      "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "page": 6,
+      "row_line": 9,
+      "scope_name": "Mount Ridley",
+      "scope_quotes": [
+        "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)",
+        "Block 1 Inferred 1.89 35,366,009 746 305 441 193",
+        "Block 2 Inferred 1.79 87,180,242 947 388 560 249"
+      ],
+      "row_quote": "Total Inferred 1.82 122,546,251 889 364 525 233",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            69,
+            79
+          ],
+          "headers": [
+            [
+              4,
+              "Tonnage"
+            ],
+            [
+              6,
+              "(t)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            89,
+            101
+          ],
+          "headers": [
+            [
+              4,
+              "Average Grade"
+            ],
+            [
+              6,
+              "(TREO ppm)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)"
+      }
+    },
+    {
+      "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "page": 6,
+      "row_line": 25,
+      "scope_name": "Mount Ridley",
+      "scope_quotes": [
+        "Table 2 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by TREO, HREO, LREO & MREO (using a >300 ppm TREO cut-off)",
+        "Block 1 Inferred 26,366 10,783 15,583 6,835",
+        "Block 2 Inferred 82,588 33,827 48,761 21,698"
+      ],
+      "row_quote": "Total Inferred 108,954 44,610 64,344 28,533",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            96,
+            102
+          ],
+          "headers": [
+            [
+              15,
+              "TREO"
+            ],
+            [
+              22,
+              "(t)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "LREO & MREO (using a >300 ppm TREO cut-off)"
+      }
+    },
+    {
+      "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3",
+      "project_id": "AU-410159af7b79ea498ec2",
+      "page": 7,
+      "row_line": 34,
+      "scope_name": "Cannie",
+      "scope_quotes": [
+        "Table 3: Cannie Project Mineral Resource estimate (Inferred)",
+        "Cannie Material (t) In-Situ TREO Grade(3) (%) In-Situ TREO (t)"
+      ],
+      "row_quote": "Mineral Resource (Inf) 192,000,000 0.09 176,000",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            149,
+            160
+          ],
+          "headers": [
+            [
+              33,
+              "Material (t)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            187,
+            211
+          ],
+          "headers": [
+            [
+              33,
+              "In-Situ TREO Grade(3) (%)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            236,
+            251
+          ],
+          "headers": [
+            [
+              33,
+              "In-Situ TREO (t)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "1 Mineral resources reported at a cut-off grade of 1.75% THM"
+      }
+    },
+    {
+      "capture_sha256": "9f70d974225fbc5c3105626b9c3b11bb4605046f903a6aa97e099c9d52189134",
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "page": 7,
+      "row_line": 24,
+      "scope_name": "Salazar",
+      "scope_quotes": [
+        "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource"
+      ],
+      "row_quote": "TOTAL 230 1178 55 193 22 4.0",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            47,
+            52
+          ],
+          "headers": [
+            [
+              10,
+              "Tonnes"
+            ],
+            [
+              12,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            59,
+            63
+          ],
+          "headers": [
+            [
+              10,
+              "TREO*"
+            ],
+            [
+              12,
+              "(ppm)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Cut-off Tonnes TREO* Pr6O11 Nd2O3 Dy2O3 Tb4O7 (TREO Deposit Category (Mt) (ppm) ppm ppm ppm ppm"
+      }
+    },
+    {
+      "capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "page": 26,
+      "row_line": 25,
+      "scope_name": "Dubbo",
+      "scope_quotes": [
+        "Table 2 - Dubbo Project Toongi JORC Resource (2017)"
+      ],
+      "row_quote": "Total 75.18 1.89 0.04 0.44 0.03 1,400 7,400 1,660",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            46,
+            51
+          ],
+          "headers": [
+            [
+              8,
+              "Tonnes"
+            ],
+            [
+              10,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            117,
+            123
+          ],
+          "headers": [
+            [
+              8,
+              "TREO 10"
+            ],
+            [
+              10,
+              "(ppm)"
+            ]
+          ],
+          "material": "TREO excluding Y2O3 as reported"
+        }
+      ],
+      "qualifiers": {
+        "reported_denominator": "10 TREO is the sum of all rare earth oxides excluding ZrO , HfO , Ta O and Y O"
+      }
+    },
+    {
+      "capture_sha256": "9607e930599c15c427eae51172bbd05b1520ff78a18e7695bfb4d616494584e0",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "page": 2,
+      "row_line": 21,
+      "scope_name": "Yttria",
+      "scope_quotes": [
+        "Yttria Mineral Resource Estimate in accordance with the JORC (2012) Code"
+      ],
+      "row_quote": "Total 15.0 490 110 220 270 15 64 24 3.7 68 0.6 1.0",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            33,
+            38
+          ],
+          "headers": [
+            [
+              17,
+              "Tonnes"
+            ],
+            [
+              18,
+              "Mt"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            42,
+            45
+          ],
+          "headers": [
+            [
+              17,
+              "TREO"
+            ],
+            [
+              18,
+              "ppm"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_denominator": "• Total Rare Earth Oxides (TREO) defined as La, Ce, Pr, Nd Sm, Eu, Gd, Tb, Dy, Ho, Er, Tm, Yb, Lu plus Y",
+        "reported_cutoff": "• Rare Earth Mineral Resources reported above a cut-off grade of 200 ppm TREO-Ce"
+      }
+    },
+    {
+      "capture_sha256": "041e5cebb2257540e78bbae10265f620c14520573017b41cf625a8282de2acdd",
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "page": 6,
+      "row_line": 24,
+      "scope_name": "Deep Leads",
+      "scope_quotes": [
+        "The JORC-compliant resource estimated for the Deep Leads-Rubble Mound and Wind Break rare earth element (REE) deposits has increased by 70% to 89 million tonnes at a cut-off grade (cog) of US$30/tonne (equal to 350ppm TREO-CeO2) as shown in Table 1. (Note that 1 ppm = 1 gram per tonne).",
+        "Table 1: Resource Estimates"
+      ],
+      "row_quote": "Totals 88.6 4.2 12.0 7.8 844 652 221 147 37 5.2 31 26% 4.3%",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            27,
+            42
+          ],
+          "headers": [
+            [
+              12,
+              "Resource Million"
+            ],
+            [
+              14,
+              "Category Tonnes"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            69,
+            72
+          ],
+          "headers": [
+            [
+              12,
+              "TREO"
+            ],
+            [
+              14,
+              "ppm"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Parameters: Note 1 ppm = 1 gram/t: Block cut-off grade (cog) = US$30/t (~350ppm TREO-CeO2) Min thickness = 2 metres Density = 1.9 t/metre"
+      }
+    },
+    {
+      "capture_sha256": "8c8decf9f2f10e0d161f76fcbba17db957e900753b5ddaef22d23c67a65fe7f1",
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "page": 1,
+      "row_line": 35,
+      "scope_name": "Lyons",
+      "scope_quotes": [
+        "Table 1: Inferred Mineral Resources at Lyons above 0.2% TREO",
+        "Lyons 0.69 0.33 0.15 0.23 2,266 12&13"
+      ],
+      "row_quote": "0.69 0.33 0.15 0.23 2,266",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            33,
+            38
+          ],
+          "headers": [
+            [
+              31,
+              "Tonnes"
+            ],
+            [
+              33,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            47,
+            50
+          ],
+          "headers": [
+            [
+              31,
+              "TREO"
+            ],
+            [
+              33,
+              "(%)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            87,
+            91
+          ],
+          "headers": [
+            [
+              31,
+              "TREO"
+            ],
+            [
+              33,
+              "(t)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_denominator": "Tonnages are dry metric tonnes. Minor discrepancies may occur due to rounding.",
+        "reported_cutoff": "Table 1: Inferred Mineral Resources at Lyons above 0.2% TREO"
+      }
+    },
+    {
+      "capture_sha256": "753ba118588741a7848b68bb1d869979b98f59ab8daf2604aad35fb5eeca4061",
+      "project_id": "AU-af44c2bd1173b453953f",
+      "page": 9,
+      "row_line": 57,
+      "scope_name": "Aileron",
+      "scope_quotes": [
+        "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1"
+      ],
+      "row_quote": "Total 120 0.77 919 0.36 433 5.7 6,858",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            50,
+            56
+          ],
+          "headers": [
+            [
+              48,
+              "Tonnage"
+            ],
+            [
+              49,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            114,
+            118
+          ],
+          "headers": [
+            [
+              48,
+              "TREO"
+            ],
+            [
+              49,
+              "(%)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            135,
+            140
+          ],
+          "headers": [
+            [
+              48,
+              "TREO"
+            ],
+            [
+              49,
+              "(kt)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "0.25% Nb205 cut-off Deposit Tonnage Nb2o5 Nb2o5 TREO TREO P2O5 P2O5 (Mt) (%) (kt) (%) (kt) (%) (kt)"
+      }
+    },
+    {
+      "capture_sha256": "7678b998dd6882d03df860ef75210f94ca119e1bef05843455cc6b7210e55fc2",
+      "project_id": "AU-ff758cad5beb276d327d",
+      "page": 3,
+      "row_line": 29,
+      "scope_name": "WIM100",
+      "scope_quotes": [
+        "2026 WIM100 Mineral Resource estimate"
+      ],
+      "row_quote": "Total 540 25 4.6 13 34 18 7 6 2.2 0.5",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            17,
+            23
+          ],
+          "headers": [
+            [
+              21,
+              "Tonnes1"
+            ],
+            [
+              24,
+              "Mt3"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            38,
+            41
+          ],
+          "headers": [
+            [
+              20,
+              "HM"
+            ],
+            [
+              24,
+              "%"
+            ]
+          ],
+          "material": "Heavy minerals as percentage of material"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            97,
+            104
+          ],
+          "headers": [
+            [
+              22,
+              "Monazite"
+            ],
+            [
+              24,
+              "%"
+            ]
+          ],
+          "material": "Percentage of heavy mineral content"
+        }
+      ],
+      "qualifiers": {
+        "reported_denominator": "2. The mineral assemblage is reported as a percentage of the HM content.",
+        "reported_cutoff": "1. Mineral Resources are reported at a cut-off grade of 1.0% HM."
+      }
+    },
+    {
+      "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "page": 6,
+      "row_line": 20,
+      "scope_name": "Donald",
+      "scope_quotes": [
+        "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)"
+      ],
+      "row_quote": "Total 530 4.0 18 10 16 7.1 22 21 1.6 0.64 33 11 0.45 0.27 0.055 0.20 0.040 0.0062 1.4",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            53,
+            58
+          ],
+          "headers": [
+            [
+              9,
+              "Tonnes"
+            ],
+            [
+              11,
+              "Mt"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            64,
+            66
+          ],
+          "headers": [
+            [
+              10,
+              "HM"
+            ],
+            [
+              11,
+              "%"
+            ]
+          ],
+          "material": "Heavy minerals as percentage of material"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            235,
+            238
+          ],
+          "headers": [
+            [
+              11,
+              "TREO"
+            ]
+          ],
+          "unit": "%",
+          "unit_quote": [
+            9,
+            "% of Total HM"
+          ],
+          "material": "TREO percentage of total heavy minerals"
+        }
+      ],
+      "qualifiers": {
+        "reported_denominator": "• TiO2, ZrO2+HfO2 from XRF and REOs from laser ablation data are presented as percentages of the total HM component.",
+        "reported_cutoff": "• Mineral Resource reported above a cut-off grade of 1.0% total HM."
+      }
+    },
+    {
+      "capture_sha256": "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e",
+      "project_id": "AU-fb4e914f86102baa414a",
+      "page": 4,
+      "row_line": 57,
+      "scope_name": "WIM150",
+      "scope_quotes": [
+        "WIM150 Mineral Resources"
+      ],
+      "row_quote": "Total 1,650 3.7 19.6 20.7 11.7 31.4 6.0 2.1 0.38",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            36,
+            42
+          ],
+          "headers": [
+            [
+              25,
+              "Million"
+            ],
+            [
+              26,
+              "tonnes"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            46,
+            58
+          ],
+          "headers": [
+            [
+              25,
+              "% total heavy"
+            ],
+            [
+              26,
+              "minerals"
+            ]
+          ],
+          "material": "Total heavy mineral 20–75 µm fraction as percentage of material"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            120,
+            128
+          ],
+          "headers": [
+            [
+              25,
+              "Monazite*"
+            ]
+          ],
+          "unit": "%",
+          "unit_quote": 23,
+          "material": "Percentage of 20–75 µm total heavy minerals"
+        }
+      ],
+      "qualifiers": {
+        "reported_denominator": "The current resource model estimates a Mineral Resource of 1,650 Mt at 3.7% total heavy minerals in the 20 µm to 75 µm size fraction reported above a 1% total heavy mineral cut off. The Mineral Resource lies within tenement"
+      }
+    },
+    {
+      "capture_sha256": "19f771b5e4243beae67be019725233b3b800ccb706e11517f165c92fb9983d04",
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "page": 13,
+      "row_line": 21,
+      "scope_name": "Copi",
+      "scope_quotes": [
+        "Table 2 JORC Compliant Mineral Resource",
+        "1. The Copi Project Mineral Resource has been classified and reported in accordance with the guidelines of the JORC Code (2012)."
+      ],
+      "row_quote": "Total Mineral Resource 818 1.0 4.2 7.1 16 34 13 15 1.1 0.13",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            91,
+            97
+          ],
+          "headers": [
+            [
+              7,
+              "Million"
+            ],
+            [
+              8,
+              "tonnes"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_denominator": "3. The majority of the total HM is from within the +53 µm to -1 mm size fraction and is reported as a percentage of the total material. The majority of slimes are from the -53µm Notes: fraction and oversize is the +1 mm fraction."
+      }
+    },
+    {
+      "capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "page": 3,
+      "row_line": 44,
+      "scope_name": "Balranald",
+      "scope_quotes": [
+        "Table 1: West Balranald Mineral Resource Estimate"
+      ],
+      "row_quote": "Total 36.8 12.4 34 6 64 6 12 11 0.9",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "ANNEX",
+          "rail": [
+            44,
+            50
+          ],
+          "headers": [
+            [
+              36,
+              "Tonnes1"
+            ],
+            [
+              40,
+              "Mt"
+            ]
+          ],
+          "material": "Whole ore, West Balranald scope"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            68,
+            69
+          ],
+          "headers": [
+            [
+              40,
+              "%"
+            ]
+          ],
+          "material": "Heavy mineral percentage of West Balranald material"
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "2. Mineral Resources are reported at a cut-off grade of 3.0% HM"
+      }
+    },
+    {
+      "capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+      "project_id": "AU-176852ef1348ac10d154",
+      "page": 17,
+      "row_line": 19,
+      "scope_name": "Nowie",
+      "scope_quotes": [
+        "Table 1: Nowie Mineral Resource estimate (Inferred)"
+      ],
+      "row_quote": "Total 16.4 0.6 1.73 3.8% 19% 5% 16% 16% 24% 5% 0.5% 2.1%",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            56,
+            63
+          ],
+          "headers": [
+            [
+              6,
+              "Material"
+            ],
+            [
+              10,
+              "(Mt)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "1. Mineral resource reporting THM reported at a cut-off of 1% TVHM (THM x TVHM)"
+      }
+    },
+    {
+      "capture_sha256": "4cfb9eb5aace38326d4b6bf2017fd09aac25689d818a211e01723f16be1cfd7b",
+      "project_id": "AU-9b667066e6eb66753005",
+      "page": 2,
+      "row_line": 25,
+      "scope_name": "Cummins Range",
+      "scope_quotes": [
+        "Table 1. Cummins Range Mineral Resource Estimate, P2O5≥2.5%"
+      ],
+      "row_quote": "Total 524.3 4.6 3,120 190 520 150 580 70 50",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "ANNEX",
+          "rail": [
+            44,
+            49
+          ],
+          "headers": [
+            [
+              21,
+              "Tonnes"
+            ],
+            [
+              22,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            73,
+            82
+          ],
+          "headers": [
+            [
+              21,
+              "TREO +"
+            ],
+            [
+              22,
+              "Y2O3 (ppm)"
+            ]
+          ],
+          "material": "TREO plus Y2O3, combined phosphate cut-off basis"
+        }
+      ],
+      "qualifiers": {
+        "reported_context": "4. Mineral Resource is reported from all blocks, classified as either Indicated or Inferred, where interpolated block grade is >2.5%P2O5"
+      }
+    },
+    {
+      "capture_sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "page": 55,
+      "row_line": 28,
+      "scope_name": "Sandy Mitchell",
+      "scope_quotes": [
+        "MINERAL RESOURCE STATEMENT – SANDY MITCHELL As at 22 September 2026"
+      ],
+      "row_quote": "Total 379,421 5,430 250 100 240 270 150 90 1,340 80 340 370 50 670 2.7 1.1 12.0 16.2 3.0",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            43,
+            50
+          ],
+          "headers": [
+            [
+              8,
+              "Tonnes"
+            ],
+            [
+              10,
+              "(000)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            172,
+            176
+          ],
+          "headers": [
+            [
+              8,
+              "TREO"
+            ],
+            [
+              10,
+              "(ppm)"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            180,
+            187
+          ],
+          "headers": [
+            [
+              8,
+              "TREO + Y"
+            ],
+            [
+              10,
+              "(ppm)"
+            ]
+          ],
+          "material": "TREO plus Y as reported"
+        }
+      ],
+      "qualifiers": {}
+    },
+    {
+      "capture_sha256": "c2829ba8c609d8190bb580926f25e072c82fae06e1b450a962d02d4cd43b62d1",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "page": 11,
+      "row_line": 30,
+      "scope_name": "Yin",
+      "scope_quotes": [
+        "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off.",
+        "Resource Estimate A summary of the current Resource of 29.98Mt @ 1.04% TREO is shown below. A series of TREO% cut-offs has"
+      ],
+      "row_quote": "TOTAL 29.98 1.04 29 312,300 89,300",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            42,
+            47
+          ],
+          "headers": [
+            [
+              16,
+              "Tonnes"
+            ],
+            [
+              18,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            52,
+            56
+          ],
+          "headers": [
+            [
+              16,
+              "TREO"
+            ],
+            [
+              18,
+              "(%)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off."
+      }
+    },
+    {
+      "capture_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "page": 8,
+      "scope_name": "Narraburra",
+      "scope_quotes": [
+        "Table 2: Narraburra Mineral Resource Estimation table including mineralised granitic bed-rock."
+      ],
+      "pair_quote": "classification separated the 94.9 Mt @ 738.95 ppm TREO resources as 50% Indicated (47.6 Mt) and 50%",
+      "material": "WHOLE_ORE",
+      "pair_use": "CORE",
+      "qualifiers": {
+        "reported_cutoff": "In-situ Mineral Resources were reported by using a 300ppm cut-off based on TREO-CeO2. The JORC"
+      }
+    },
+    {
+      "capture_sha256": "6d9c1a03fae33a2ab570a91e9f3d556335e24ffabdc7d33a34c7743f5b221ac3",
+      "project_id": "AU-4286ab9c245effb445ff",
+      "page": 1,
+      "scope_name": "Burracoppin",
+      "scope_quotes": [
+        "BURRACOPPIN PROJECT 96Mt MAIDEN INFERRED (JORC 2012) COMBINED MINERAL RESOURCE ESTIMATE"
+      ],
+      "pair_quote": "36Mt at 1,356ppm Total Rare Earth Oxides (TREO) of Rare Earth bearing material (using 400ppm TREO cut-off) within the -45µm size fraction, contained within the global resource",
+      "material": "Rare earth bearing material within the -45 µm size fraction",
+      "pair_use": "ANNEX",
+      "qualifiers": {
+        "reported_cutoff": "material (using 400ppm TREO cut-off) within the -45µm size fraction,"
+      }
+    },
+    {
+      "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "page": 1,
+      "scope_name": "Kennedy",
+      "scope_quotes": [
+        "DevEx Resources (ASX: DEV; DevEx or the Company) is pleased to announce a maiden Inferred Mineral Resource Estimate (MRE) for its 100%-owned Kennedy Rare Earths Project (Kennedy Project) in North Queensland (Figure 1)."
+      ],
+      "pair_quote": "totals 150 million tonnes at 1,000ppm TREO (470ppm TREO-CeO2) using a cut-off grade of",
+      "material": "WHOLE_ORE",
+      "pair_use": "CORE",
+      "qualifiers": {
+        "reported_cutoff": "totals 150 million tonnes at 1,000ppm TREO (470ppm TREO-CeO2) using a cut-off grade of 325ppm TREO-CeO2 (Tables 1 and 2 and Figures 2 and 4) or 88Mt @ 1,200ppm TREO (470ppm"
+      }
+    },
+    {
+      "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+      "project_id": "AU-447261eed0e81eae88bf",
+      "page": 1,
+      "row_line": 54,
+      "scope_name": "Goschen Central",
+      "scope_quotes": [
+        "Table 1: Goschen Central Project Mineral Resource at 1% cut-off, for full results refer to Appendix 1."
+      ],
+      "row_quote": "Total 620 2.2 8.4 11 21 22 3.0 0.45",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            52,
+            57
+          ],
+          "headers": [
+            [
+              48,
+              "Tonnes"
+            ],
+            [
+              50,
+              "Mt"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            63,
+            70
+          ],
+          "headers": [
+            [
+              48,
+              "Total HM"
+            ],
+            [
+              50,
+              "%"
+            ]
+          ],
+          "material": "Heavy minerals as percentage of ore"
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Table 1: Goschen Central Project Mineral Resource at 1% cut-off, for full results refer to Appendix 1."
+      }
+    },
+    {
+      "capture_sha256": "b588445937d879ff5535f3866df95662a53955de5afa1eae64e137d0adbb623c",
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "page": 7,
+      "row_line": 45,
+      "scope_name": "Block 3 East",
+      "scope_quotes": [
+        "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025"
+      ],
+      "row_quote": "7.23 102 538 104",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "ANNEX",
+          "rail": [
+            13,
+            24
+          ],
+          "headers": [
+            [
+              43,
+              "Tonnage (Mt)"
+            ]
+          ],
+          "material": "Ga2O3-cutoff mineral resource"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            70,
+            79
+          ],
+          "headers": [
+            [
+              43,
+              "TREO (ppm)"
+            ]
+          ],
+          "material": "TREO by-product basis in gallium resource"
+        }
+      ],
+      "qualifiers": {}
+    },
+    {
+      "capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "page": 7,
+      "row_line": 26,
+      "scope_name": "Total Indicated Resources",
+      "scope_quotes": [
+        "Table 2: Charley Creek Resource Estimate.",
+        "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+      ],
+      "row_quote": "RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            53,
+            63
+          ],
+          "headers": [
+            [
+              16,
+              "Mass"
+            ],
+            [
+              19,
+              "Tonnes"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            70,
+            74
+          ],
+          "headers": [
+            [
+              18,
+              "TREO"
+            ],
+            [
+              19,
+              "ppm"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_resource_category": "TOTAL INDICATED"
+      }
+    },
+    {
+      "capture_sha256": "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b",
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "page": 85,
+      "row_line": 28,
+      "scope_name": "Coburn",
+      "scope_quotes": [
+        "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North"
+      ],
+      "row_quote": "Total 1606 19.6 1.2 48 7 22 5 3 2",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            45,
+            52
+          ],
+          "headers": [
+            [
+              23,
+              "Material"
+            ],
+            [
+              24,
+              "(Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            116,
+            121
+          ],
+          "headers": [
+            [
+              23,
+              "Zircon"
+            ],
+            [
+              24,
+              "(%)"
+            ]
+          ],
+          "material": "Zircon percentage in valuable in-situ heavy minerals as reported"
+        }
+      ],
+      "qualifiers": {
+        "reported_context": "Ore (1) Valuable HM Grade (In-Situ) (2)"
+      }
+    },
+    {
+      "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "page": 46,
+      "row_line": 43,
+      "scope_name": "Avonbank",
+      "scope_quotes": [
+        "Avonbank is a Tier 1 world-class zircon-rich heavy mineral sands",
+        "Mineral Resources as at Dec-17 (1% THM cut-off):"
+      ],
+      "row_quote": "Total 490 4.0 20 16 8.8 27 2.0 0.6",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "ANNEX",
+          "rail": [
+            22,
+            27
+          ],
+          "headers": [
+            [
+              37,
+              "Tonnes"
+            ],
+            [
+              38,
+              "(mt)"
+            ]
+          ],
+          "material": "Government prospectus summary, total material, historical 2017 estimate"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            32,
+            39
+          ],
+          "headers": [
+            [
+              37,
+              "Total HM"
+            ],
+            [
+              38,
+              "(%)"
+            ]
+          ],
+          "material": "Government prospectus summary, total heavy mineral grade"
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Mineral Resources as at Dec-17 (1% THM cut-off):"
+      }
+    },
+    {
+      "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+      "project_id": "AU-7537d9555628040fab40",
+      "page": 36,
+      "row_line": 44,
+      "scope_name": "Fingerboards",
+      "scope_quotes": [
+        "The Fingerboards Project located in East Gippsland has a very large resource with exceptionally high REE",
+        "Mineral Resources as at Aug-22 (economic cut-off of A$5/t mine gate value):"
+      ],
+      "row_quote": "Total 1,170 0.5 1.0 0.05",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "ANNEX",
+          "rail": [
+            34,
+            39
+          ],
+          "headers": [
+            [
+              39,
+              "Tonnes"
+            ],
+            [
+              40,
+              "(Mt)"
+            ]
+          ],
+          "material": "Government prospectus summary, total material, historical August 2022 estimate"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            75,
+            85
+          ],
+          "headers": [
+            [
+              39,
+              "TREO + Y2O3"
+            ],
+            [
+              40,
+              "(%)"
+            ]
+          ],
+          "material": "Government prospectus summary, TREO plus Y2O3"
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Mineral Resources as at Aug-22 (economic cut-off of A$5/t mine gate value):"
+      }
+    },
+    {
+      "capture_sha256": "cb3879f5f27dfc65a88588360729ed3a1434b78e5c27206c19f2e53a990eb531",
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "page": 40,
+      "row_line": 9,
+      "scope_name": "Luni",
+      "scope_quotes": [
+        "Table 3-1: 2026 Mineral Resource estimate",
+        "The Luni MRE spans approximately 3.7 km east–west and 1.4 LUNI MRE DIMENSIONS"
+      ],
+      "row_quote": "Total 220 1.0 2,200 10.8 24,000",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "ANNEX",
+          "rail": [
+            49,
+            59
+          ],
+          "headers": [
+            [
+              3,
+              "Tonnes (Mt)"
+            ]
+          ],
+          "material": "Global niobium-phosphate MRE tonnage"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            71,
+            79
+          ],
+          "headers": [
+            [
+              3,
+              "Nb2O5 (%)"
+            ]
+          ],
+          "material": "Niobium pentoxide grade from the global niobium-phosphate MRE"
+        },
+        {
+          "use": "ANNEX",
+          "rail": [
+            114,
+            121
+          ],
+          "headers": [
+            [
+              3,
+              "P₂O₅ (%)"
+            ]
+          ],
+          "material": "Phosphorus pentoxide grade from the global niobium-phosphate MRE"
+        }
+      ],
+      "qualifiers": {
+        "reported_context": "2. The effective date of the Mineral Resource estimate is 13 May 2026.",
+        "reported_cutoff": "shell, and above a 0.25% Nb2O5 cut-off grade."
+      }
+    }
+  ]
+}
