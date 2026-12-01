@@ -9,6 +9,7 @@ from time import sleep
 from urllib.parse import urldefrag, urlsplit
 
 from .contracts import canonical_json
+from .public_intake_schedule import run_intake_schedule, verify_intake_objects
 from .sources import (
     ContentStore, fetch_public, is_access_restricted, is_public_https_url, public_response_record, robots_allows,
     validate_capture_proof,
@@ -41,6 +42,8 @@ def load_public_intake_plan(path):
             raise ValueError("Each public entry requires a unique HTTPS URL and publisher reference")
         seen.add(locator)
         _validate_transport(entry)
+        if type(entry.get("priority", 100)) is not int or not 0 <= entry.get("priority", 100) <= 999:
+            raise ValueError("Public intake priority must be an integer from 0 to 999")
     return plan["entries"], sha256(raw).hexdigest()
 
 
@@ -56,6 +59,17 @@ def _validate_transport(entry):
         raise ValueError("Invalid public intake capture options")
     if transport == "http" and (resources or "ready_selector" in entry):
         raise ValueError("Only a browser entry may declare render inputs")
+    expected = entry.get("expected_content_types", [])
+    if not isinstance(expected, list) or any(not isinstance(item, str) or "/" not in item for item in expected):
+        raise ValueError("Expected media types must be an explicit MIME list")
+    conditional = entry.get("render_if_missing", False)
+    if type(conditional) is not bool or conditional and transport != "playwright":
+        raise ValueError("Conditional rendering requires a declared browser entry")
+    more = entry.get("load_more")
+    if more is not None and (transport != "playwright" or not isinstance(more, dict)
+            or not isinstance(more.get("button_selector"), str) or not more["button_selector"].strip()
+            or type(more.get("max_clicks")) is not int or not 1 <= more["max_clicks"] <= 3):
+        raise ValueError("Load more requires a declared browser button and one to three clicks")
     if transport == "playwright" and not entry.get("ready_selector"):
         raise ValueError("A browser entry requires a public document selector")
     host = urlsplit(entry["url"]).hostname
@@ -65,14 +79,14 @@ def _validate_transport(entry):
         raise ValueError("Browser resources must be explicitly listed HTTPS URLs on the publisher host")
 
 
-def _get(url, timeout, fetcher, pause, max_bytes):
+def _get(url, timeout, fetcher, pause, max_bytes, retry_attempts):
     attempts = []
-    for attempt in range(2):
+    for attempt in range(retry_attempts):
         result = fetcher(url, "GET", timeout, max_bytes, allow_redirects=False)
         attempts.append({"status": result.status, "http_status": result.http_status, "at": result.at})
-        if is_access_restricted(result) or result.status not in TRANSIENT or attempt:
+        if is_access_restricted(result) or result.status not in TRANSIENT or attempt + 1 == retry_attempts:
             break
-        pause(1)
+        pause(2 ** attempt)
     return result, attempts
 
 
@@ -81,7 +95,7 @@ def _intake_row(entry):
             "transport": entry["transport"], "response": None, "browser": None, "resources": {}}
 
 
-def _capture_entry(entry, content, restricted_hosts, robots, fetcher, render, timeout, pause):
+def _capture_entry(entry, content, restricted_hosts, robots, fetcher, render, timeout, pause, retry_attempts):
     locator, _fragment = urldefrag(entry["url"])
     host = urlsplit(locator).hostname
     row = _intake_row(entry)
@@ -89,7 +103,7 @@ def _capture_entry(entry, content, restricted_hosts, robots, fetcher, render, ti
         return {**row, "status": "HOST_RESTRICTED_AFTER_RESPONSE"}
 
     def get(url, max_bytes=MAX_BYTES):
-        result, attempts = _get(url, timeout, fetcher, pause, max_bytes)
+        result, attempts = _get(url, timeout, fetcher, pause, max_bytes, retry_attempts)
         if is_access_restricted(result):
             restricted_hosts.add(host)
         return result, {**public_response_record(result, content), "attempts": attempts}
@@ -111,10 +125,19 @@ def _capture_entry(entry, content, restricted_hosts, robots, fetcher, render, ti
         if not robots_allows(locator, rules):
             return {**row, "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED"}
     result, row["response"] = get(locator, entry.get("max_bytes", MAX_BYTES))
+    expected = entry.get("expected_content_types", [])
+    if result.status == "FETCHED" and expected and result.response_mime not in expected:
+        return {**row, "status": "MIME_MISMATCH"}
     if is_access_restricted(result) or result.status != "FETCHED" or entry["transport"] == "http":
         return {**row, "status": result.status}
     if result.response_mime != "text/html":
         return {**row, "status": "MIME_MISMATCH"}
+    if entry.get("render_if_missing") and not entry.get("load_more"):
+        from .public_page_renderer import has_static_content
+
+        if has_static_content(result.payload, result.final_url, entry["ready_selector"]):
+            return {**row, "status": "FETCHED", "routing": "ready-in-http"}
+        row["routing"] = "declared-browser-fallback"
     resource_results = {}
     status, rendered, engine = render(entry, result, resource, timeout, MAX_BYTES)
     if status in {"ACCESS_CHALLENGE", "AUTHENTICATION_REQUIRED", "TERMS_CONFIRMATION_REQUIRED"}:
@@ -134,11 +157,7 @@ def read_public_intake(content, replay, entries, plan_sha):
     for digest in receipt.get("archive_inputs", ()):
         content.read(digest)
     for row in receipt["entries"]:
-        items = [(item, "sha256") for item in row["resources"].values()]
-        items.extend(((row["response"], "sha256"), (row["browser"], "dom_sha256")))
-        for item, key in items:
-            if item is not None and item[key] is not None and len(content.read(item[key])) != item["bytes"]:
-                raise ValueError("Source intake replay found a missing or inconsistent response")
+        verify_intake_objects(content, row)
     return receipt
 
 
@@ -222,15 +241,23 @@ def _archive_intake(entries, content, plan_sha, captures, issuer_pack):
 
 
 def intake_public_sources(plan: Path, store: Path, out: Path, *, replay=None, chromium=None,
-                          capture_shas=(), issuer_pack=None, timeout=15, fetcher=fetch_public, pause=sleep, renderer=None):
+                          capture_shas=(), issuer_pack=None, timeout=15, fetcher=fetch_public, pause=sleep, renderer=None,
+                          http_backend="standard", workers=1, min_interval=0.0, retry_attempts=2, checkpoint=False, resume=None):
     """Capture or read back a discovery-only receipt. Research admission remains separate."""
     if not 0 < timeout <= 60:
         raise ValueError("Source intake timeout must be between 0 and 60 seconds")
     entries, plan_sha = load_public_intake_plan(plan)
     content = ContentStore(store)
     _validate_catalogue_review(entries, content)
-    if replay is not None and (capture_shas or issuer_pack is not None):
-        raise ValueError("Supply a replay receipt or archived acquisition inputs")
+    if http_backend not in {"standard", "scrapling"} or type(workers) is not int or not 1 <= workers <= 8:
+        raise ValueError("Choose a public HTTP transport and one to eight workers")
+    if not 0 <= min_interval <= 10:
+        raise ValueError("Public host spacing must be between 0 and 10 seconds")
+    if type(retry_attempts) is not int or not 1 <= retry_attempts <= 4:
+        raise ValueError("Intake allows one to four attempts for transient errors")
+    if (replay is not None and (capture_shas or issuer_pack is not None)
+            or resume and (replay is not None or capture_shas or issuer_pack is not None)):
+        raise ValueError("Supply one replay, archived input set or checkpoint")
     if replay is not None:
         receipt = read_public_intake(content, replay, entries, plan_sha)
     elif capture_shas or issuer_pack is not None:
@@ -240,11 +267,32 @@ def intake_public_sources(plan: Path, store: Path, out: Path, *, replay=None, ch
             from .public_page_renderer import render_public_page
 
             renderer = partial(render_public_page, executable=chromium)
-        restricted_hosts, robots = set(), {}
-        rows = [_capture_entry(entry, content, restricted_hosts, robots, fetcher, renderer, timeout, pause)
-                for entry in entries]
+        backend = {"name": "standard"}
+        if http_backend == "scrapling":
+            from .scrapling_http import fetch_scrapling, runtime
+
+            _, _, _, backend = runtime()
+            if fetcher is fetch_public:
+                fetcher = fetch_scrapling
+        settings = {"backend": backend, "workers": workers, "min_interval_seconds": float(min_interval),
+                    "retry_attempts": retry_attempts, "timeout_seconds": timeout, "chromium": str(chromium) if chromium else None}
+        scheduled = http_backend == "scrapling" or workers != 1 or min_interval or retry_attempts != 2 or checkpoint or resume or any("priority" in entry for entry in entries)
+        if scheduled:
+            def capture(entry, restricted, robots, paced):
+                if http_backend == "scrapling":
+                    entry = {**entry, "check_robots": True}
+                return _capture_entry(entry, content, restricted, robots, paced, renderer, timeout, pause, retry_attempts)
+
+            rows = run_intake_schedule(entries, content, out, plan_sha, settings, capture, fetcher,
+                                       pause, checkpoint=checkpoint, resume=resume)
+        else:
+            restricted_hosts, robots = set(), {}
+            rows = [_capture_entry(entry, content, restricted_hosts, robots, fetcher, renderer, timeout, pause, retry_attempts)
+                    for entry in entries]
         receipt = {"schema": RECEIPT_SCHEMA, "use": "SOURCE_DISCOVERY_ONLY",
                    "plan_sha256": plan_sha, "entries": rows}
+        if scheduled:
+            receipt["execution"] = settings
     raw = (canonical_json(receipt) + "\n").encode()
     digest = content.put(raw)
     out.mkdir(parents=True, exist_ok=True)

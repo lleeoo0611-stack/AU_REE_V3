@@ -6,6 +6,25 @@ from urllib.parse import urldefrag
 from .sources import is_access_restricted, public_access_restriction
 
 
+def has_static_content(body, url, selector):
+    """Check a declared CSS readiness marker in the original public HTML."""
+    try:
+        from scrapling import Selector
+    except ImportError as error:
+        raise ValueError("Install the source-discovery extra for conditional rendering") from error
+    return bool(Selector(body, url=url, adaptive=False).css(selector))
+
+
+def _expand_public_list(page, policy, timeout, restricted):
+    button = page.locator(policy["button_selector"]).and_(page.locator('button[type="button"]'))
+    for _ in range(policy["max_clicks"]):
+        if restricted or public_access_restriction(page.content().encode()) or button.count() != 1:
+            break
+        if not button.is_visible() or not button.is_enabled():
+            break
+        button.click(timeout=timeout * 1000)
+
+
 def render_public_page(entry, response, get_asset, timeout, max_bytes, *, executable=None):
     """Replay the document and declared public resources into an isolated Chromium context."""
     try:
@@ -42,6 +61,8 @@ def render_public_page(entry, response, get_asset, timeout, max_bytes, *, execut
             engine = {"chromium": browser.version, "playwright": version("playwright")}
             try:
                 page.goto(entry["url"], wait_until="domcontentloaded", timeout=timeout * 1000)
+                if entry.get("load_more"):
+                    _expand_public_list(page, entry["load_more"], timeout, restricted)
                 # Keep a single readiness contract for each page. A timeout is a recorded gap.
                 page.locator(entry["ready_selector"]).first.wait_for(state="attached", timeout=timeout * 1000)
             except BrowserTimeout:

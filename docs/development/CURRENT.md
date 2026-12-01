@@ -76,6 +76,24 @@ au-ree-v3 sources discover-catalogue --plan "$plan" --store "$store" \
 
 挑選候選後，以相同指令加上 `--select <確切 URL>`（可重複）產生 `reviewed_public_intake_plan.json`，再交給 `sources intake-public`。每個續取項目都連回原目錄、解析物件 SHA、資料類型與已宣告的 Project。取得前驗證這些見證，遵守 robots 並保存失敗原因。 [試跑收據](../research/public_catalogue_integration_receipt.json)記錄四個即時入口、後續取件和封存輸入的讀回。Census 與 MCDA 的時間資格和科學准入仍由各自契約判定。
 
+### Scrapling 取件、目錄續跑與選取器回讀
+
+`source-discovery` 提供 Scrapling 0.5.2 的 HTML、CSS 與 XPath 解析。`scrapling-http` 提供個別選用的匿名 HTTP GET。它保留原始 bytes，限制回應大小，並保存 HTTP 狀態及可供診斷的標頭。原始文件與已擴展的 DOM 各自寫入 CAS。已宣告的公開頁面可借助本地 Chromium 擷取 JavaScript 產生的索引。若原始 HTML 已包含 `ready_selector`，`render_if_missing` 會直接使用 HTTP 回應。`load_more` 可指定同頁的 `button[type="button"]`，最多點擊三次。
+
+```bash
+python -m pip install '.[scrapling-http,public-browser]'
+plan=config/research_profiles/public_catalogue_intake_v1.json
+store=work/public-catalogue/cas
+au-ree-v3 sources intake-public --plan "$plan" --store "$store" --out work/public-catalogue/batch \
+  --http-backend scrapling --workers 4 --min-interval 1 --retry-attempts 3 --checkpoint
+```
+
+中斷時，以相同的設定加上 `--resume-sha256`，指向 `public_source_intake_checkpoint.json` 記載的 SHA。完整離線重播使用 `--replay-sha256`。批次依已宣告優先序處理，同一主機每次只處理一個請求，並保存限流、失效及其它失敗狀態。
+
+`sources crawl-public` 以明列的種子計畫遍歷範圍內的同主機目錄，可設定頁數及深度；PDF 及外部主機網址作為候選保留。使用同一輸出目錄和 `--resume` 恢復各批次；完整收據可用 `--replay-sha256` 離線重播。目錄可使用 `html`、`xml-feed` 或 `csv-feed`，另有既有的 ASX JSON、CKAN 與 ArcGIS 原生解析。開啟 `adaptive_witness` 須提供同一頁面的舊取件收據 SHA 及標題規則。Scrapling 重新定位唯一錨點後，仍驗證目的地主機、路徑與標題；匹配過程與新舊頁面 SHA 一併保存。
+
+[本輪能力清冊、實測與已知限制](../research/round_summary_r96.json)。
+
 ### JORC 候選取件與 Table 1
 
 這個命令需要系統安裝 Poppler 的 pdftotext。ASX 代碼預設從 [13 家清單](../../config/ree_tickers.txt)讀取。收集入口使用匿名公開 JSON，僅在未發生存取限制時查看遺留 HTML 索引。遺留索引保留公告 ID、標題、日期及原頁 SHA。Scrapling 解析 [明列的發行人官網](../../config/research_profiles/jorc_publisher_catalogues_v1.json)以找出公告 PDF，現有取件流程核查 robots、內容與 SHA。
@@ -89,7 +107,7 @@ au-ree-v3 sources jorc --profile config/research_profiles/au_ree_census_evidence
 
 以 `--source-manifest <已有清冊>` 和同一 CAS 離線擷取，並用 `--as-of YYYY-MM-DD` 固定查詢日。輸出包含 `ree_jorc_manifest.json`、`ree_jorc_tables.csv` 和 `ree_table1_metallurgy.csv`，保留物理頁碼、表格或原文行定位、原印單位和來源 SHA。Table 1 優先擷取發行人 Commentary 欄。重礦物表保存原報資源列、單位位置、表頭及可定位的分母與 cutoff 註腳。欄位或日期未能確認時留空，資源量與儲量依原件標題分類。已取得的 ASX 索引線索會保留原頁與收據 SHA。出版者發生存取限制時清單改列定位用途。Census 和 MCDA 的選值須經現有科學准入。
 
-[排程工作](../../.github/workflows/asx_ree_jorc.yml)於平日 UTC 09:00 執行，也支援手動觸發。輸出與請求收據作為候選研究產物保存，原始 PDF 留在工作 CAS。索引含已解析原件 SHA 清單。需要完整重播時須另保存對應的原始物件。[23 份原件的離線驗證與收據](../research/round_summary_r95.json)。
+[排程工作](../../.github/workflows/asx_ree_jorc.yml)設定平日 UTC 09:00 排程，GitHub 目前標記為手動停用。工作流程接受選項 `publisher_http_backend=scrapling`，套用至已宣告的發行人目錄；ASX 原生索引與 PDF 取件維持原來的入口。輸出與請求收據作為候選研究產物保存，原始 PDF 留在工作 CAS。索引含已解析原件 SHA 清單。需要完整重播時須另保存對應的原始物件。[23 份原件的離線驗證與收據](../research/round_summary_r95.json)。
 
 ## 每輪固定流程
 
