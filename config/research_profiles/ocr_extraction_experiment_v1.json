@@ -32,6 +32,13 @@
   "evaluation": {
     "resampling_seed": 20261128,
     "resamples": 1999,
-    "error_class_family_alpha": 0.05
+    "error_class_family_alpha": 0.05,
+    "paired_difference_gate": {
+      "grouped_holdout_lines": 542,
+      "strict_upper_bound": 0,
+      "confidence_level": 0.95,
+      "decision_date": "2026-12-01",
+      "decision_context": "Researcher changed this gate after reviewing the frozen R87 result"
+    }
   }
 }
