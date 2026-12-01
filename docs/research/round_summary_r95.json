@@ -1,0 +1,421 @@
+{
+  "base_commit": "0bd76bb52321f4dc6e1b170cd41ece5922e8d3e1",
+  "candidate_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+  "candidate_worklist": {
+    "changes": {
+      "candidate_resource_rows": 22,
+      "census_display": 0,
+      "complete_r1_s1": 0,
+      "formal_scientific": 0,
+      "mcda_keys": 0
+    },
+    "counts": {
+      "before_resource_rows": 30,
+      "bound_mass_and_treo_rows": 0,
+      "competent_person": 28,
+      "documents": 23,
+      "headline_metrics": 6,
+      "heavy_mineral_rows": 22,
+      "pages": 832,
+      "resource_rows": 52,
+      "table_1_sections": 68
+    },
+    "oracle": {
+      "hm_truth": [
+        {
+          "FN": 0,
+          "FP": 0,
+          "TP": 14,
+          "baseline_hm_context_rows": 0,
+          "baseline_note": "Counts refer to the HM-aware output lane with original unit and header witnesses.",
+          "baseline_witnessed_tp": 0,
+          "physical_pages": [
+            1,
+            3
+          ],
+          "source_sha256": "20fa3a7b40b2022081ccc585e00cb51d3809affa161bbbe4ae4ceb158d45eb5b"
+        },
+        {
+          "FN": 0,
+          "FP": 0,
+          "TP": 8,
+          "baseline_hm_context_rows": 0,
+          "baseline_note": "Counts refer to the HM-aware output lane with original unit and header witnesses.",
+          "baseline_witnessed_tp": 0,
+          "physical_pages": [
+            3,
+            11
+          ],
+          "source_sha256": "6d52e4ae25ade73849e0a7091ce1c834677af41fa2d8cc9d699fac724a73e7a8"
+        }
+      ],
+      "mt_weld_regression": {
+        "page_count": 59,
+        "rows": {
+          "MINERAL_RESOURCE": 18,
+          "ORE_RESERVE": 24
+        },
+        "sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+        "table_1_sections": 8
+      },
+      "native_compatibility_diagnostics": [
+        {
+          "native_resource_rows": {
+            "1": [],
+            "2": []
+          },
+          "physical_pages": [
+            1,
+            2
+          ],
+          "sha256": "224a0fc5764c79d3d5ba2e96162823e3c1d78a8362ef9e60ec32a0e73a5ecd0a"
+        },
+        {
+          "native_resource_rows": {
+            "1": [],
+            "18": [],
+            "3": []
+          },
+          "physical_pages": [
+            1,
+            3,
+            18
+          ],
+          "sha256": "38cca45b3b4a1da7b221b629025142b90fa47be1477eebaf52083529658c1294"
+        },
+        {
+          "native_resource_rows": {
+            "1": [],
+            "2": []
+          },
+          "physical_pages": [
+            1,
+            2
+          ],
+          "sha256": "bf3a181969859b5ac351cf2cfe032797642d43de55f99793e8930ceabf96633e"
+        },
+        {
+          "native_resource_rows": {
+            "1": [],
+            "2": []
+          },
+          "physical_pages": [
+            1,
+            2
+          ],
+          "sha256": "1925dc429151e335cc7f54c494d994c293bbccc7d7113e4f4af3aedf010d8fbf"
+        }
+      ],
+      "oracle": "Manually enumerated original printed rows; independently checked against PyMuPDF PDF text layer.",
+      "status": "PASS"
+    },
+    "post_freeze_sources": 23,
+    "scheduled_supplement": {
+      "deduplicated_overlap": null,
+      "raw_editions_compared": 0,
+      "workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46672540431",
+      "workflow_manifest_sha256": "8880d4bf7fc1d425babb0b53ec01c0917500dfb13d353d525747415402df350c",
+      "workflow_reported_editions": 3
+    },
+    "sealed_study_acquisition": {
+      "cutoff": "2026-12-01",
+      "last_request_completed_at": "2026-12-01T10:34:16.961893+00:00",
+      "post_freeze_sources": 23,
+      "sealed_at": "2026-12-01T10:34:16.961893+00:00",
+      "sha256": "e3d99d92310548d92b19b873b0135c9193a06e373640e8faff58bcd93f6f5473",
+      "study_cutoff_timezone": "Asia/Taipei"
+    },
+    "selected_source_capture_range_taipei": [
+      "2026-12-01T21:49:21.495278+08:00",
+      "2026-12-01T21:51:28.536744+08:00"
+    ],
+    "unique_project_ids": 10,
+    "verified_candidate_exports": {
+      "ree_jorc_manifest.json": "597e41bc1139397950c38de9adb229fc3bfa0232f273628331db1c113e75fdc2",
+      "ree_jorc_tables.csv": "29d255a762264699a0ad86f68fc912fb5c939e23be46574bd11c2271d297f8fd",
+      "ree_table1_metallurgy.csv": "af0a3fb6ee5213d029896bcceefb30e7bec32c6cb6742d3f67ac37aa4f9659b1"
+    }
+  },
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Governance and maintainability": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "census_projection_and_mcda": {
+      "achieved": 0,
+      "reason": "Fixed study acquisition already sealed before all 23 fetches; no released-source projection was changed. No whole-ore mass plus TREO row cleared this candidate screening.",
+      "status": "BLOCKED"
+    },
+    "fixed_source_cohort": {
+      "achieved": 23,
+      "reason": "Independently rehashed and replayed all scoped sources from the pinned V2-code public survey.",
+      "status": "PASS"
+    },
+    "formal_release": {
+      "achieved": false,
+      "reason": "No approved independent failure-domain receipt.",
+      "status": "BLOCKED"
+    },
+    "original_table_and_cutoff_evidence": {
+      "achieved": 22,
+      "reason": "Independent source-page witness rows for WIM100 and West Balranald. Material-linked raw evidence only.",
+      "status": "PASS"
+    },
+    "prior_workflow_supplement": {
+      "achieved": 0,
+      "reason": "The workflow log records three captures, but this workspace could not read its metadata ZIP and the workflow preserves no original PDF bytes after the runner ends. Overlap is unverified.",
+      "status": "BLOCKED"
+    },
+    "same_input_compatibility": {
+      "achieved": true,
+      "reason": "Exact frozen outputs and current readback agree; two candidate replays and two research cold replays were compared independently.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1436,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 255,
+    "website_present": 1436
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "deployment": {
+    "f5_independent_fault_domain": "BLOCKED",
+    "formal_pointer_updated": false,
+    "frozen_candidate_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a"
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges": 789,
+    "max_ast_branch_score": 49,
+    "modules": 148,
+    "private_references": 0,
+    "receipt_mb": 0.1837,
+    "src_python_loc": 66,
+    "tests_python_loc": 54,
+    "tools_python_loc": 0
+  },
+  "evidence": {
+    "path": "docs/research/jorc_candidate_readback_v2.tar.gz",
+    "sha256": "c49e749ba905e71be4d3819d475a0801ee7045b0dac7c50d500accac65d44169"
+  },
+  "examined_code_commit": "e359b7f21e9e8551822a19d531ebc53202f4c352",
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "fixed_suite": {
+      "code_commit": "e359b7f21e9e8551822a19d531ebc53202f4c352",
+      "log_sha256": "972608a05dc114b68d5589fd08a045d1d6ff7761d3a5089e245346e5470d47c4",
+      "modules": [
+        "test_pipeline",
+        "test_fresh_observations",
+        "test_resource_yield",
+        "test_composition_extraction",
+        "test_oxide_derivations",
+        "test_native_resource_positives",
+        "test_resource_printed_precision",
+        "test_resource_comparability_challenge",
+        "test_table_geometry",
+        "test_table_geometry_review",
+        "test_resource_relationships",
+        "test_research_consolidation",
+        "test_development",
+        "test_technical_processing",
+        "test_geography",
+        "test_native_geography",
+        "test_public_source_intake",
+        "test_source_link_discovery",
+        "test_public_catalogue",
+        "test_issuer_originals",
+        "test_issuer_copy_review",
+        "test_sources",
+        "test_jorc_pipeline"
+      ],
+      "optional_tests_not_selected": [
+        "test_composition_extraction.ConstituentAdmissionIntegrationTests.test_only_independent_constituents_change_formal_selection",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_original_oxide_values_intervals_and_existing_group",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_quantity_scope_cutoff_and_signed_rewrites_are_rejected",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_dimensional_scope_and_definitions_fail_closed",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_exact_original_group_and_preserved_historical_release",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_mass_does_not_require_r1_inventory_or_the_mcda_policy",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_signed_rewrite_and_sqlite_write_are_refused",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_eleven_sources_original_statement_roles_and_conflicts",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_replays_missing_category_and_effective_date_gates_on_exact_editions",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_tower_reports_its_numbered_modified_treo_cutoff",
+        "test_resource_comparability_challenge.ExactResourceComparabilityChallengeTest.test_independent_source_readback_and_formal_lineage_refusal",
+        "test_development.DevelopmentMilestoneTests.test_all_frozen_v2_exploration_proposals_have_identical_codes_and_labels",
+        "test_development.DevelopmentMilestoneTests.test_charley_exchange_release_on_exact_original",
+        "test_development.DevelopmentMilestoneTests.test_frozen_issuer_evidence_cross_checks_completed_and_future_claims",
+        "test_development.DevelopmentMilestoneTests.test_luni_filed_results_rebuild_validated_attribute_from_exact_original",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_corpus_pilot_is_repeatable_and_keeps_its_results_shadow",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_heldout_company_families_cannot_be_mixed",
+        "test_geography.ExactGovernmentSourceTest.test_boundaries_only_with_issuer_and_cutoff_fingerprints",
+        "test_native_geography.ExactNativeGeographyTest.test_originals_scope_date_and_cutoff_replay",
+        "test_native_geography.ExactNativeGeographyTest.test_wrong_original_hash_isolated_from_other_government_sources",
+        "test_native_geography.GovernmentDatasetEditionTest.test_real_fixed_project_coordinates_and_candidate_isolation",
+        "test_native_geography.GovernmentDatasetEditionTest.test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+      ],
+      "peak_rss_kib": 106388,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 144,
+      "verified_fixture_sha256": [
+        "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+        "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+        "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+        "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      ],
+      "wall_seconds": 27.133188404986868
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "frozen_science": {
+      "browser": {
+        "browser": "156.0.8078.79",
+        "candidate_state": "UNKNOWN",
+        "column_id": "unlisted_company",
+        "formal_pointer_written": false,
+        "historical_value": "否",
+        "new": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+        "old": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+        "page_errors": [],
+        "project_id": "AU-d28382dfa82f1664065e",
+        "status": "PASS"
+      },
+      "cold_replays": 2,
+      "elapsed_seconds": 202.98484812202514,
+      "executed": true,
+      "output_hashes": {
+        "census/cell_status.csv": "8f86e27dcaa211b8c9b4a6c92f65e24174f0e308834eef08698130b0cf8f87c9",
+        "census/census.csv": "092bb15e5341c900509cbcb6850f72c37a0b1707694688f9527210bca2879105",
+        "census/census_receipt.json": "de3216668851c2211f517247f2ae5434715064bc23f1a0e5de095f3899c220b3",
+        "decision/decision_receipt.json": "d3e4105a42f1694afd9acbd2a00977adc9f8bab1921aafb5e00d56076b283598",
+        "decision/mcda_inputs.json": "f57767af17c74bb091e25ded6916a321c75d10ef9a5a2b97b1fa9b156da6bfbc",
+        "decision/mcda_results.json": "7df7d18d77f3381ae7fb42b0951f76054caf0364f4ae021829e7be997727a76c",
+        "observations/extraction.json": "759cff1aed5b023b4d3647ef91a4d7001fcc030ca21ef3d9e83f94fef69fd4a1",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "jorc_corpus": {
+      "a": {
+        "captured_entries": 23,
+        "elapsed_seconds": 101.64,
+        "peak_rss_kib": 76168,
+        "receipt_sha256": "597e41bc1139397950c38de9adb229fc3bfa0232f273628331db1c113e75fdc2",
+        "source_manifest_sha256": "bc14b35d045b9cb0af9f531b2e4d2b68ccfcbc8563142df34cd0258e3f1f3a04",
+        "status": "PASS",
+        "total_entries": 9
+      },
+      "b": {
+        "captured_entries": 23,
+        "elapsed_seconds": 106.286,
+        "peak_rss_kib": 77096,
+        "receipt_sha256": "597e41bc1139397950c38de9adb229fc3bfa0232f273628331db1c113e75fdc2",
+        "source_manifest_sha256": "bc14b35d045b9cb0af9f531b2e4d2b68ccfcbc8563142df34cd0258e3f1f3a04",
+        "status": "PASS",
+        "total_entries": 9
+      },
+      "baseline": {
+        "captured_entries": 23,
+        "elapsed_seconds": 91.546,
+        "peak_rss_kib": 1452852,
+        "receipt_sha256": "3da755492990107529b2a66ce434e0169f9357f445e011f89da65eb5c73e6744",
+        "source_manifest_sha256": "bc14b35d045b9cb0af9f531b2e4d2b68ccfcbc8563142df34cd0258e3f1f3a04",
+        "status": "PASS",
+        "total_entries": 9
+      },
+      "network_requests": 0,
+      "runtime_comparison": "A and B each use a separate CAS and ran concurrently. Baseline was a separate process.",
+      "same_outputs": true
+    },
+    "pytest": {
+      "log_sha256": "289e5eac8c2800b589cb8664e103302ec92ed06e8bb1549054bf0ccbbae9b909",
+      "passed": 774,
+      "skipped": 116,
+      "subtests_passed": 411,
+      "wall_seconds": 34.77
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1025,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 145,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
