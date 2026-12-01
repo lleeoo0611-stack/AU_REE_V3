@@ -76,6 +76,21 @@ au-ree-v3 sources discover-catalogue --plan "$plan" --store "$store" \
 
 挑選候選後，以相同指令加上 `--select <確切 URL>`（可重複）產生 `reviewed_public_intake_plan.json`，再交給 `sources intake-public`。每個續取項目都連回原目錄、解析物件 SHA、資料類型與已宣告的 Project。取得前驗證這些見證，遵守 robots 並保存失敗原因。 [試跑收據](../research/public_catalogue_integration_receipt.json)記錄四個即時入口、後續取件和封存輸入的讀回。Census 與 MCDA 的時間資格和科學准入仍由各自契約判定。
 
+### JORC 候選取件與 Table 1
+
+這個命令需要系統安裝 Poppler 的 pdftotext。ASX 代碼預設從 [13 家清單](../../config/ree_tickers.txt)讀取。收集入口使用匿名公開 JSON，僅在未發生存取限制時查看遺留 HTML 索引。遺留索引保留公告 ID、標題、日期及原頁 SHA。Scrapling 解析 [明列的發行人官網](../../config/research_profiles/jorc_publisher_catalogues_v1.json)以找出公告 PDF，現有取件流程核查 robots、內容與 SHA。
+
+```bash
+python -m pip install -r requirements.txt
+au-ree-v3 sources jorc --profile config/research_profiles/au_ree_census_evidence_fill_v14.json \
+  --publisher-plan config/research_profiles/jorc_publisher_catalogues_v1.json \
+  --tickers ARU,ILU --limit 2 --store work/jorc/cas --out work/jorc/candidates
+```
+
+以 `--source-manifest <已有清冊>` 和同一 CAS 離線擷取，並用 `--as-of YYYY-MM-DD` 固定查詢日。輸出包含 `ree_jorc_manifest.json`、`ree_jorc_tables.csv` 和 `ree_table1_metallurgy.csv`，保留物理頁碼、表格或原文行定位、原印單位和來源 SHA。Table 1 優先擷取發行人 Commentary 欄。欄位或日期未能確認時留空，資源量與儲量依原件標題分類。Census 和 MCDA 的選值須經現有科學准入。
+
+[排程工作](../../.github/workflows/asx_ree_jorc.yml)於平日 UTC 09:00 執行，也支援手動觸發。輸出與請求收據作為候選研究產物保存，原始 PDF 留在工作 CAS。需要完整重播時須另保存對應的原始物件。
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。

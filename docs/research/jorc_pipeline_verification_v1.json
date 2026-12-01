@@ -1,0 +1,197 @@
+{
+  "binary_equal_candidate_outputs": true,
+  "code_commit": "774f7eef10af5d99f010b9531489401a1dd0e6d9",
+  "exact_pdf_replay": {
+    "csv_sha256": {
+      "resource_tables": "5397a62ea76a5b30eeebe735e54a66b79119fe17eb720aa72ee2e8ab7bd41aa5",
+      "table_1": "c741a15dc0303e85fbd268ae8f7dedd112c8ddeca5ae3258341ddbee347bfead"
+    },
+    "documents": [
+      {
+        "mineral_resource_rows": 0,
+        "ore_reserve_rows": 0,
+        "physical_pages": 16,
+        "source_sha256": "d6b17eba358012b4c5e2c4aaa8614ecf76efdd50f38a912cdecf3c103a5be5b6",
+        "table_1": [],
+        "ticker": "DEV",
+        "url": "https://www.devexresources.com.au/wp-content/uploads/2024/06/61221279.pdf"
+      },
+      {
+        "mineral_resource_rows": 18,
+        "ore_reserve_rows": 24,
+        "physical_pages": 59,
+        "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+        "table_1": [
+          {
+            "criterion": "sampling_techniques",
+            "locator": "PDF page 29, native commentary lines 5-42",
+            "physical_page": 29,
+            "section": 1
+          },
+          {
+            "criterion": "drilling_techniques",
+            "locator": "PDF page 30, native commentary lines 2-28",
+            "physical_page": 30,
+            "section": 1
+          },
+          {
+            "criterion": "exploration_by_other_parties",
+            "locator": "PDF page 38, native commentary lines 14-21",
+            "physical_page": 38,
+            "section": 2
+          },
+          {
+            "criterion": "geology",
+            "locator": "PDF page 38, native commentary lines 22-39",
+            "physical_page": 38,
+            "section": 2
+          },
+          {
+            "criterion": "cutoff_parameters",
+            "locator": "PDF page 45, native commentary lines 24-27",
+            "physical_page": 45,
+            "section": 3
+          },
+          {
+            "criterion": "metallurgical_factors",
+            "locator": "PDF page 46, native commentary lines 6-32",
+            "physical_page": 46,
+            "section": 3
+          },
+          {
+            "criterion": "cutoff_parameters",
+            "locator": "PDF page 50, native commentary lines 19-27",
+            "physical_page": 50,
+            "section": 4
+          },
+          {
+            "criterion": "metallurgical_factors",
+            "locator": "PDF page 52, native commentary lines 5-42",
+            "physical_page": 52,
+            "section": 4
+          }
+        ],
+        "ticker": "LYC",
+        "url": "https://wcsecure.weblink.com.au/pdf/LYC/02835257.pdf"
+      },
+      {
+        "mineral_resource_rows": 0,
+        "ore_reserve_rows": 0,
+        "physical_pages": 32,
+        "source_sha256": "20fa3a7b40b2022081ccc585e00cb51d3809affa161bbbe4ae4ceb158d45eb5b",
+        "table_1": [
+          {
+            "criterion": "sampling_techniques",
+            "locator": "PDF page 16, native commentary lines 9-38",
+            "physical_page": 16,
+            "section": 1
+          },
+          {
+            "criterion": "drilling_techniques",
+            "locator": "PDF page 16, native commentary lines 39-43",
+            "physical_page": 16,
+            "section": 1
+          },
+          {
+            "criterion": "exploration_by_other_parties",
+            "locator": "PDF page 23, native commentary lines 29-32",
+            "physical_page": 23,
+            "section": 2
+          },
+          {
+            "criterion": "geology",
+            "locator": "PDF page 23, native commentary lines 33-42",
+            "physical_page": 23,
+            "section": 2
+          },
+          {
+            "criterion": "cutoff_parameters",
+            "locator": "PDF page 30, native commentary lines 5-7",
+            "physical_page": 30,
+            "section": 3
+          },
+          {
+            "criterion": "metallurgical_factors",
+            "locator": "PDF page 30, native commentary lines 18-34",
+            "physical_page": 30,
+            "section": 3
+          }
+        ],
+        "ticker": "ILU",
+        "url": "https://www.iluka.com/media/t5nctvdr/wim100-mineral-resource-estimate-update.pdf"
+      }
+    ],
+    "manifest_sha256": "7403e2338f07d272aba9ac4b0f74b4f87416e6d732936d39c50d0a13440bb2c5",
+    "ticker_coverage": {
+      "DEV": {
+        "mode": "offline",
+        "parsed_pdf_editions": 1
+      },
+      "ILU": {
+        "mode": "offline",
+        "parsed_pdf_editions": 1
+      },
+      "LYC": {
+        "mode": "offline",
+        "parsed_pdf_editions": 1
+      }
+    }
+  },
+  "formal_observation_delta": 0,
+  "live_catalogues": {
+    "csv_sha256": {
+      "resource_tables": "bde3b8fc52f935ac0dc833e098b1c230e97f77c5ad78b1190951c8b7d829f662",
+      "table_1": "d87ac2d18c85926cb92c84032bcc39f239d221496a72a96b0f6ec38abc464e35"
+    },
+    "documents": [
+      {
+        "mineral_resource_rows": 0,
+        "ore_reserve_rows": 0,
+        "physical_pages": 157,
+        "source_sha256": "3dc4c5467268965fb01bbd3a07ea251ee08970d56c3bff4acbcaea247d74210c",
+        "table_1": [],
+        "ticker": "ARU",
+        "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+      },
+      {
+        "mineral_resource_rows": 15,
+        "ore_reserve_rows": 0,
+        "physical_pages": 176,
+        "source_sha256": "f78d0cf142412be89ec65a6726f898a6128cd4cf2a9f1d1a18a29500c0a11ba3",
+        "table_1": [],
+        "ticker": "ILU",
+        "url": "https://www.iluka.com/media/yhwn2hzi/iluka-ar25-final-single-pages-18226.pdf"
+      }
+    ],
+    "manifest_sha256": "bc908a24427bc0e81f75e5f984ac6cfdf2d0ae2896d63cb86e90720f0a1f0b08",
+    "ticker_coverage": {
+      "ARU": {
+        "legacy_index": "parsed",
+        "legacy_index_sha256": "1587885e32828d36039a120c62bf9a346d3aed4f515964ead31b14c2f7e1a3f0",
+        "official_index_sha256": "2544977923ac390ac2f76ba99e60ad56407591d698ec60cb66c060c26f6470b4",
+        "official_json": "parsed",
+        "official_json_leads": 0,
+        "parsed_pdf_editions": 1
+      },
+      "ILU": {
+        "legacy_index": "parsed",
+        "legacy_index_sha256": "1587885e32828d36039a120c62bf9a346d3aed4f515964ead31b14c2f7e1a3f0",
+        "official_index_sha256": "2544977923ac390ac2f76ba99e60ad56407591d698ec60cb66c060c26f6470b4",
+        "official_json": "parsed",
+        "official_json_leads": 0,
+        "parsed_pdf_editions": 1
+      }
+    }
+  },
+  "offline_case_count": 142,
+  "offline_separate_cas_runs": 2,
+  "pytest": {
+    "log_sha256": "c7f945a5a4685867f99d27e4a3cb9d8506ff79f6dc0f62f0ee9fe776cd0e3367",
+    "passed": 772,
+    "skipped": 116,
+    "subtests_passed": 411,
+    "wall_seconds": 27.43
+  },
+  "rebuild_scope": "candidate-evidence-only",
+  "schema": "jorc-candidate-pipeline-verification-v1"
+}

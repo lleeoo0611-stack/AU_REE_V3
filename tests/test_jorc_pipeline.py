@@ -1,0 +1,212 @@
+import csv
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from au_ree_v3.asx_jorc import load_tickers, run_jorc_pipeline
+from au_ree_v3.issuer_publication import archive_index_url, file_url, index_url
+from au_ree_v3.jorc_reports import parse_jorc_report
+from au_ree_v3.sources import ContentStore, HttpResult
+
+
+PROFILE = Path("config/research_profiles/au_ree_census_evidence_fill_v14.json")
+PROJECT = "AU-1345edd8165c10930e94"
+AT = "2026-12-01T00:00:00+00:00"
+DAY = "2026-12-01"
+
+
+def text(x, y, value, size=9):
+    escaped = value.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    return f"BT /F1 {size} Tf 1 0 0 1 {x} {y} Tm ({escaped}) Tj ET"
+
+
+def grid(xs, y, rows, step=28):
+    lower = y - len(rows) * step
+    lines = [f"{x} {lower} m {x} {y} l S" for x in xs]
+    lines.extend(f"{xs[0]} {top} m {xs[-1]} {top} l S" for top in range(y, lower - 1, -step))
+    lines.extend(text(x + 5, y - i*step - 16, cell, 8) for i, row in enumerate(rows) for x, cell in zip(xs, row))
+    return lines
+
+
+def write_pdf(pages):
+    ids = [4 + 2*i for i in range(len(pages))]
+    listing = " ".join(f"{i} 0 R" for i in ids)
+    objects = [b"<< /Type /Catalog /Pages 2 0 R >>",
+               f"<< /Type /Pages /Count {len(ids)} /Kids [{listing}] >>".encode(),
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    for page_id, lines in zip(ids, pages, strict=True):
+        body = "\n".join(lines).encode("ascii") + b"\n"
+        objects.extend([f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents {page_id + 1} 0 R >>".encode(),
+                        f"<< /Length {len(body)} >>\nstream\n".encode() + body + b"endstream"])
+    result = bytearray(b"%PDF-1.4\n")
+    positions = []
+    for n, body in enumerate(objects, 1):
+        positions.append(len(result))
+        result.extend(f"{n} 0 obj\n".encode() + body + b"\nendobj\n")
+    xref = len(result)
+    result.extend(f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode())
+    result.extend(b"".join(f"{line:010d} 00000 n \n".encode() for line in positions))
+    result.extend(f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode())
+    return bytes(result)
+
+
+RESOURCE = [
+    text(45, 765, "Nolans has 12.50 Mt @ 2.10% TREO"),
+    text(45, 747, "Competent Person: Dr Jane Example"),
+    text(45, 680, "Table 1: Mineral Resource Estimate"),
+    *grid((45, 160, 280, 400, 550), 650, [
+        ("Class", "Tonnage (Mt)", "TREO (%)", "NdPr (%)"),
+        ("Measured", "12.50", "2.10", "0.40"),
+        ("Indicated", "8.50", "1.90", "0.35"),
+        ("Inferred", "6.25", "1.30", "0.30"),
+    ]),
+    text(45, 425, "Table 2: Ore Reserve"),
+    *grid((45, 160, 280, 400, 550), 395, [
+        ("Class", "Tonnage (Mt)", "TREO (%)", "NdPr (%)"),
+        ("Proved", "9.10", "1.91", "0.35"),
+        ("Probable", "3.05", "1.55", "0.31"),
+    ]),
+]
+SAMPLING = [
+    text(45, 765, "JORC Code 2012 Edition - Table 1"),
+    text(45, 746, "Section 1 Sampling Techniques and Data"),
+    *grid((45, 195, 365, 595), 710, [
+        ("Criteria", "JORC Code explanation", "Commentary"),
+        ("Sampling techniques", "Code asks about representativity", "Test samples weighed in the field."),
+        ("Drilling techniques", "Code asks how holes were drilled", "Diamond core was logged."),
+    ]),
+]
+METALLURGY = [
+    text(45, 765, "Section 3 Estimation and Reporting of Mineral Resources"),
+    *grid((45, 195, 365, 595), 730, [
+        ("Criteria", "JORC Code explanation", "Commentary"),
+        ("Cut-off parameters", "Code says discuss cutoff", "The cutoff used was 500 ppm TREO."),
+        ("Metallurgical factors or assumptions", "Code example says 99% recovery", "Leach recovery was 81%; acid consumption 22 kg/t."),
+    ]),
+]
+PDF = write_pdf((RESOURCE, SAMPLING, METALLURGY))
+
+
+def response(url, mime, data):
+    return HttpResult("FETCHED", url, AT, 200, mime, data)
+
+
+def index(code, items):
+    return json.dumps({"data": {"symbol": code, "displayName": code, "xid": "fixture", "items": items}}).encode()
+
+
+class JorcPipelineTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.store = ContentStore(self.root / "cas")
+
+    def test_multi_page_jorc_sections_and_resources_remain_distinct(self):
+        result = parse_jorc_report(PDF, sha256(PDF).hexdigest())
+        self.assertEqual(result["physical_pages"], 3)
+        self.assertEqual(result["headline_metrics"][0]["treo_grade"], "2.10")
+        self.assertEqual(result["competent_person_candidates"][0]["name"], "Dr Jane Example")
+        classes = {(row["table_kind"], row["category"]) for row in result["resource_rows"]}
+        self.assertIn(("MINERAL_RESOURCE", "MEASURED_ONLY"), classes)
+        self.assertIn(("ORE_RESERVE", "PROVED"), classes)
+        notes = {(row["criterion"], row["physical_page"]): row for row in result["table_1_sections"]}
+        self.assertIn(("sampling_techniques", 2), notes)
+        self.assertIn(("drilling_techniques", 2), notes)
+        metallurgy = notes["metallurgical_factors", 3]
+        self.assertEqual(metallurgy["section"], 3)
+        self.assertIn("81%", metallurgy["commentary"])
+        self.assertNotIn("99%", metallurgy["commentary"])
+        self.assertEqual(metallurgy["technical_mentions"]["acid_consumption"], ["acid consumption 22 kg/t"])
+
+    def test_native_continuation_uses_the_issuer_column(self):
+        original = write_pdf(([
+            text(45, 765, "JORC Code 2012 Edition - Table 1"),
+            text(45, 746, "Section 1 Sampling Techniques and Data"),
+            text(45, 710, "Criteria"), text(350, 710, "Commentary"),
+            text(45, 690, "Sampling"), text(170, 690, "Code instruction"),
+            text(350, 690, "Representative sample A."),
+            text(45, 676, "techniques"), text(170, 676, "More code"),
+            text(350, 676, "It was collected in the field."),
+            text(45, 660, "Drilling techniques"), text(170, 660, "Code information"),
+            text(350, 660, "Diamond methods."),
+        ],))
+        report = parse_jorc_report(original, sha256(original).hexdigest())
+        sample = next(row for row in report["table_1_sections"] if row["criterion"] == "sampling_techniques")
+        self.assertEqual(sample["commentary"], "Representative sample A. It was collected in the field.")
+        self.assertIn("native commentary lines", sample["locator"])
+
+    def test_frozen_cas_export_is_repeatable_and_never_fetches(self):
+        original = self.store.put(PDF)
+        manifest = self.root / "source_manifest.json"
+        manifest.write_text(json.dumps({"schema": "fresh-source-manifest-v1", "editions": [
+            {"sha256": original, "kind": "pdf", "url": "https://issuer.example/report.pdf", "project_ids": [PROJECT],
+             "publication_date": "2026-11-27", "title": "=HYPERLINK(\"unsafe\")"},
+            {"sha256": "a"*64, "kind": "pdf", "url": "https://issuer.example/missing.pdf", "project_ids": [PROJECT]},
+        ]}))
+        def no_fetch(*args, **kwargs):
+            self.fail("Offline source replay attempted a request")
+        first, second = self.root / "first", self.root / "second"
+        calls = [run_jorc_pipeline(PROFILE, self.store.root, dest, codes=["ARU"], limit=2, as_of=DAY,
+                                   source_manifest=manifest, fetcher=no_fetch) for dest in (first, second)]
+        self.assertEqual(calls[0], calls[1])
+        self.assertEqual(calls[0]["captured_entries"], 1)
+        for file in ("ree_jorc_manifest.json", "ree_jorc_tables.csv", "ree_table1_metallurgy.csv"):
+            self.assertEqual((first/file).read_bytes(), (second/file).read_bytes())
+        report = json.loads((first/"ree_jorc_manifest.json").read_bytes())
+        self.assertEqual({item["screen"] for item in report["documents"]}, {"parsed", "missing-or-invalid-original"})
+        with (first/"ree_table1_metallurgy.csv").open(newline="") as stream:
+            self.assertTrue(next(csv.DictReader(stream))["title"].startswith("'="))
+
+    def test_anonymous_json_and_archive_locator_flow(self):
+        official = index_url("ARU")
+        empty = index_url("LYC")
+        legacy = archive_index_url("LYC", 2026)
+        key = "2924-123456-6A1234567"
+        published = file_url(key)
+        archive = b"""<html><span class="searchperiod">Released between 01/01/2026 and 31/12/2026</span>
+        <table summary="Most recent company announcements"><caption>Announcements released as LYC</caption><tr>
+        <td>20/11/2026</td><td><a href="/asx/v2/statistics/displayAnnouncement.do?display=pdf&amp;idsId=01234567">
+        Mineral Resource Update</a></td></tr></table></html>"""
+        urls = []
+        def fetch(url, *_args, **_options):
+            urls.append(url)
+            if url.endswith("/robots.txt"):
+                return HttpResult("HTTP_404", url, AT, 404)
+            if url == official:
+                return response(url, "application/json", index("ARU", [
+                    {"documentKey": key, "date": AT, "headline": "Nolans Mineral Resource"},
+                    {"documentKey": "2924-222222-6A7654321", "date": "2027-01-01T00:00:00+00:00",
+                     "headline": "Future Ore Reserve"},
+                ]))
+            if url == empty:
+                return response(url, "application/json", index("LYC", []))
+            if url == legacy:
+                return response(url, "text/html", archive)
+            if url == published:
+                return response(url, "application/pdf", PDF)
+            self.fail(url)
+        result = run_jorc_pipeline(PROFILE, self.store.root, self.root/"online", codes=["ARU", "LYC"],
+                                   limit=1, as_of=DAY, fetcher=fetch, request_interval=0)
+        self.assertEqual(result["captured_entries"], 1)
+        self.assertIn(legacy, urls)
+        manifest = json.loads((self.root/"online/ree_jorc_manifest.json").read_bytes())
+        self.assertEqual(manifest["ticker_coverage"]["LYC"]["legacy_public_locators"][0]["state"], "locator-only")
+
+    def test_restricted_publisher_stays_blocked(self):
+        from unittest.mock import Mock
+
+        robots = "https://asx.api.markitdigital.com/robots.txt"
+        fetch = Mock(return_value=HttpResult("HTTP_403", robots, AT, 403))
+        result = run_jorc_pipeline(PROFILE, self.store.root, self.root/"online", codes=["ARU", "LYC"],
+                                   as_of=DAY, fetcher=fetch, request_interval=0)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual([c.args[0] for c in fetch.call_args_list], [robots])
+
+    def test_ticker_file_and_invalid_limit(self):
+        self.assertEqual(load_tickers("aru,LYC,ARU", Path("missing")), ["ARU", "LYC"])
+        self.assertEqual(len(load_tickers(None, Path("config/ree_tickers.txt"))), 13)
+        with self.assertRaises(ValueError):
+            run_jorc_pipeline(PROFILE, self.store.root, self.root, codes=["ARU"], limit=21)
