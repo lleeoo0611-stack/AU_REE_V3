@@ -116,9 +116,11 @@ def _online_indexes(codes, store, out, as_of, fetch):
     for code, row in zip(fallback, legacy_rows, strict=True):
         leads, state = _from_index(row, code, as_of, store, legacy_sha, _legacy_candidates)
         coverage[code].update(legacy_index=state, legacy_index_sha256=legacy_sha, legacy_public_locators=leads)
-    if publisher_restricted or any(row["status"] in _LIMITED for row in legacy_rows):
-        candidates = []
-    return candidates, coverage
+    restricted = publisher_restricted or any(row["status"] in _LIMITED for row in legacy_rows)
+    for lead in candidates:
+        coverage[lead["ticker"]].setdefault("official_public_locators", []).append(
+            {**lead, "state": "locator-only" if restricted else "download-eligible"})
+    return ([] if restricted else candidates), coverage
 
 
 def _publisher_catalogues(path, code_by_project, store, out, fetch):
@@ -290,7 +292,9 @@ def run_jorc_pipeline(profile_path, store_path, out, *, codes, limit=5, as_of=No
                   (row for document in documents for row in _columns(document, "resource_rows")))
     methodology = _csv(out / "ree_table1_metallurgy.csv", (*columns, "criterion", "section", "locator", "row_data_json"),
                        (row for document in documents for row in _columns(document, "table_1_sections")))
+    editions = sorted({row["source_sha256"] for row in documents if row["screen"] == "parsed"})
     result = {"schema": SCHEMA, "use": "SOURCE_DISCOVERY_ONLY", "status": "PASS" if counts else "BLOCKED",
+              "verified_parsed_original_sha256": editions,
               "as_of": day.isoformat(), "ticker_coverage": coverage, "publisher_catalogue_sha256": catalog_sha,
               "documents": documents, "csv_sha256": {"resource_tables": tables, "table_1": methodology}}
     digest = _write_json(out / "ree_jorc_manifest.json", result)

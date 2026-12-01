@@ -121,6 +121,32 @@ class JorcPipelineTests(unittest.TestCase):
         self.assertNotIn("99%", metallurgy["commentary"])
         self.assertEqual(metallurgy["technical_mentions"]["acid_consumption"], ["acid consumption 22 kg/t"])
 
+    def test_mineral_assemblage_preserves_original_units_without_treo_roles(self):
+        rows = [
+            text(45, 765, "Table 1: Mineral Resource Estimate"),
+            text(300, 730, "Mineral Assemblage in HM2"),
+            text(150, 710, "Resource"), text(225, 710, "HM"), text(300, 710, "Monazite"),
+            text(375, 710, "Xenotime"),
+            text(150, 690, "Mt"), text(225, 690, "%"), text(300, 690, "%"), text(375, 690, "%"),
+            text(45, 670, "Total3"), text(150, 670, "440"), text(225, 670, "4.7"),
+            text(300, 670, "2.2"), text(375, 670, "0.5"),
+            text(45, 640, "Notes:"),
+            text(45, 625, "1. Reported at a cut-off grade of 1.0% HM"),
+            text(45, 600, "Total3"), text(150, 600, "999"), text(225, 600, "99"),
+            text(300, 600, "99"), text(375, 600, "99"),
+        ]
+        reserve = [text(45, 765, "Table 1: Ore Reserve"), *rows[1:]]
+        content = write_pdf((rows, reserve))
+        original = parse_jorc_report(content, sha256(content).hexdigest())
+        mineral, = original["resource_rows"]
+        self.assertEqual(mineral["physical_page"], 1)
+        self.assertEqual(mineral["category"], "TOTAL")
+        self.assertEqual(mineral["material_context"], "HEAVY_MINERAL_ASSEMBLAGE")
+        self.assertEqual([(cell["text"], cell["unit"], cell["role"]) for cell in mineral["cells"]],
+                         [("440", "Mt", None), ("4.7", "%", None), ("2.2", "%", None), ("0.5", "%", None)])
+        self.assertIn("1.0% HM", mineral["material_and_cutoff_notes"][0]["text"])
+        self.assertEqual(original["headline_metrics"], [])
+
     def test_native_continuation_uses_the_issuer_column(self):
         original = write_pdf(([
             text(45, 765, "JORC Code 2012 Edition - Table 1"),
@@ -204,6 +230,34 @@ class JorcPipelineTests(unittest.TestCase):
                                    as_of=DAY, fetcher=fetch, request_interval=0)
         self.assertEqual(result["status"], "BLOCKED")
         self.assertEqual([c.args[0] for c in fetch.call_args_list], [robots])
+
+    def test_successful_locator_survives_a_later_publisher_restriction(self):
+        accepted, denied, untouched = (index_url(code) for code in ("ARU", "LYC", "ILU"))
+        key = "2924-123456-6A1234567"
+        requests = []
+
+        def fetch(url, *_args, **_options):
+            requests.append(url)
+            if url.endswith("/robots.txt"):
+                return HttpResult("HTTP_404", url, AT, 404)
+            if url == accepted:
+                return response(url, "application/json", index("ARU", [
+                    {"documentKey": key, "date": AT, "headline": "Nolans Mineral Resource"},
+                ]))
+            if url == denied:
+                return HttpResult("HTTP_403", url, AT, 403)
+            self.fail(url)
+
+        out = self.root / "mixed"
+        result = run_jorc_pipeline(PROFILE, self.store.root, out, codes=["ARU", "LYC", "ILU"],
+                                   as_of=DAY, fetcher=fetch, request_interval=0)
+        manifest = json.loads((out / "ree_jorc_manifest.json").read_bytes())
+        retained, = manifest["ticker_coverage"]["ARU"]["official_public_locators"]
+        self.assertEqual((retained["url"], retained["state"]), (file_url(key), "locator-only"))
+        self.store.read(retained["catalogue"]["source_sha256"])
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertNotIn(untouched, requests)
+        self.assertNotIn(file_url(key), requests)
 
     def test_ticker_file_and_invalid_limit(self):
         self.assertEqual(load_tickers("aru,LYC,ARU", Path("missing")), ["ARU", "LYC"])
