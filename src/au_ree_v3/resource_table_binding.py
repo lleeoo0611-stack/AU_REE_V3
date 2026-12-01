@@ -11,13 +11,12 @@ from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER
 from .resource_table_layout import CellBinding, Column, Span
 from .resource_table_layout import DETECTION_RULE as DETECTION_RULE, RULE as RULE
-
 _CAPTION = re.compile(r"^\s*(?:table|figure)\s+[A-Z]?\d+(?:[.-]\d+)*\b", re.I)
 _RESOURCE = re.compile(r"\bmineral\s+resources?\b", re.I)
 _REVIEWED_RESOURCE_HEADING = re.compile(r"\s*mineral resource estimate\s*", re.I)
 _RESERVE = re.compile(r"\b(?:ore|mineral)\s+reserves?\b", re.I)
 _TARGET = re.compile(r"\bexploration\s+targets?\b", re.I)
-_CELL = re.compile(r"\S+(?:[ \t]\S+)*(?=\s{2,}|$)")
+_CELL = re.compile(r"\S(?:.*?\S)?(?=\s{2,}|$)")
 _VALUE = re.compile(
     rf"(?P<number>{NUMBER})(?:[ \t]+(?P<unit>Bt|Mt|kt|t|ppm|kg/t)|[ \t]*(?P<percent>%))?",
     re.I,
@@ -136,9 +135,10 @@ def _lines(document: PDFDocument, page: int) -> tuple[str, ...]:
     return tuple(document.locate(page).text.splitlines())
 
 
-def layout_line_spans(line: str, page: int, index: int) -> tuple[Span, ...]:
+def layout_line_spans(line: str, page: int, index: int, *, disjoint=False) -> tuple[Span, ...]:
     """Split a layout line on column padding while keeping original source coordinates."""
-    return tuple(Span(page, index, match.start() + 1, match.end(), match[0]) for match in _CELL.finditer(line))
+    matches = re.finditer(r"\S+(?:[ \t]\S+)*(?=\s{2,}|$)", line) if disjoint else _CELL.finditer(line)
+    return tuple(Span(page, index, match.start() + 1, match.end(), match[0]) for match in matches)
 
 
 def original_line_span(lines: tuple[str, ...], index: int, page: int) -> Span:
@@ -213,8 +213,8 @@ def _role(label: str, unit: str) -> tuple[str, str | None] | None:
     return None
 
 
-def _numbers(line: str, page: int, index: int) -> tuple[Span, ...]:
-    return tuple(span for span in layout_line_spans(line, page, index) if _VALUE.fullmatch(span.text))
+def _numbers(line: str, page: int, index: int, *, disjoint=False) -> tuple[Span, ...]:
+    return tuple(span for span in layout_line_spans(line, page, index, disjoint=disjoint) if _VALUE.fullmatch(span.text))
 
 
 def candidate_header_role(label: str, unit: str) -> tuple[str, str | None] | None:
@@ -1121,7 +1121,7 @@ def reviewed_table_rows(document: PDFDocument, binding: dict):
         if len(found) != 1:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_TOTAL_OR_CLASSIFICATION_ROW_NOT_UNIQUE")
         index, = found
-        values = _numbers(row_lines[index - 1], page, index)
+        values = _numbers(row_lines[index - 1], page, index, disjoint=table.get("numeric_layout") == "padded-cells-v1")
         aligned = tuple(_classified([column for column, _, _ in columns], values, caption))
         by_variable = _reviewed_values(document, page, index, caption, columns, aligned)
         if not by_variable:

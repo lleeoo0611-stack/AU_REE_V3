@@ -1970,6 +1970,7 @@
           "Prospect Category",
           "(Mt) (ppm) (ppm) (ppm) (ppm) (ppm) (ppm) (%)"
         ],
+        "numeric_layout": "padded-cells-v1",
         "rows": [
           {
             "category": "INDICATED_INFERRED_TOTAL",

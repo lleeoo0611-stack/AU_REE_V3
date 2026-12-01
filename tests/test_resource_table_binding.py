@@ -59,7 +59,7 @@ BINDING = {
 class NativeLayoutTests(unittest.TestCase):
     def test_single_character_oxide_cells_remain_separate(self):
         row = "Total    682    1,338    64    226    3       14    307    22.9%"
-        spans = layout_line_spans(row, 2, 56)
+        spans = layout_line_spans(row, 2, 56, disjoint=True)
         self.assertEqual([span.text for span in spans], ["Total", "682", "1,338", "64", "226", "3", "14", "307", "22.9%"])
         self.assertTrue(all(row[span.start_column - 1:span.end_column] == span.text for span in spans))
 
