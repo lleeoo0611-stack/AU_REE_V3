@@ -11,7 +11,7 @@ from au_ree_v3.issuer_status import index_scope_aliases
 from au_ree_v3.project_scope_evidence import bind_project_section, read_scope_register, verify_registered_scope
 from au_ree_v3.registry import Project
 from au_ree_v3.resource_statement_binding import reviewed_cited_cutoff_resource
-from au_ree_v3.web_publication import _propagate_scoped_estimate_bounds
+from au_ree_v3.web_resource_evidence import propagate_scoped_estimate_bounds
 
 _CONFIG = Path("config/research_profiles")
 _RED = "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
@@ -56,7 +56,7 @@ class SourceScopedInputsTest(unittest.TestCase):
         direct = {**identity, "evidence_state": "FORMAL_DIRECT", "column_id": COLUMNS["grade"], "metadata": proof}
         same = {**identity, "evidence_state": "FORMAL_DERIVED"}
         outside = {**identity, "scope_id": "other", "evidence_state": "FORMAL_DERIVED"}
-        _propagate_scoped_estimate_bounds({"base": direct, "same": same, "outside": outside})
+        propagate_scoped_estimate_bounds({"base": direct, "same": same, "outside": outside})
         self.assertEqual(same["metadata"], proof)
         self.assertNotIn("metadata", outside)
 

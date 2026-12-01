@@ -19,6 +19,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from .census_metadata import METADATA_ORIGINS, load_projection_policy
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
+from .web_resource_evidence import needs_scoped_estimate_witness, propagate_scoped_estimate_bounds, same_estimate_date
 from .comparability import TOTAL_REO_15
 from .contracts import canonical_json
 from .decision_comparison import check_web_comparisons, consolidate_decision_comparison
@@ -1068,7 +1069,9 @@ def export_web(
         )
     except (DisplayPackageError, WebDiagnosticError) as error:
         raise WebPublicationError(str(error)) from error
-    except (KeyError, TypeError, UnicodeError, OverflowError) as error:
+    except WebPublicationError:
+        raise
+    except (KeyError, TypeError, UnicodeError, OverflowError, ValueError) as error:
         raise WebPublicationError("Invalid research build or projected data schema") from error
 
 
@@ -1086,7 +1089,7 @@ def _export_web(*, profile, research_build, release_id, out, release_root, autho
         artifacts["observations/observations.jsonl"], evidence, set(project_ids), decision_inputs,
         census_receipt.get("science_views", {}),
     )
-    _propagate_scoped_estimate_bounds(evidence)
+    propagate_scoped_estimate_bounds(evidence)
     mcda = _mcda_view(decision_inputs, decision_results, decision_receipt, project_ids, compact=compact_mcda)
     views = {
         "census.json": {"columns": columns, "projects": projects, "selected_composition": composition},
@@ -1151,10 +1154,7 @@ def _allowed_public_evidence(row):
         or ("physical_page" in row and (type(row["physical_page"]) is not int or row["physical_page"] < 1))
         or ("metadata" in row and row["metadata"] != _public_metadata(
             row["metadata"], row.get("source_sha256"), verify_projection=True,
-            resource_presence=(row["reason"] == "VERIFIED_TREO_RESOURCE_STATEMENT"
-                               or ("estimate_date_evidence" in row["metadata"]
-                                   and row["evidence_state"] in {"FORMAL_DIRECT", "FORMAL_DERIVED", "DESCRIPTIVE_ONLY"}
-                                   and row.get("temporal_status") == "ELIGIBLE" and bool(row.get("statement_id")))),
+            resource_presence=needs_scoped_estimate_witness(row),
         ))
         or (row.get("effective_date") and (row.get("metadata") or {}).get("effective_date_upper_bound"))
         or any(key in row and row[key] != _id_list(row[key]) for key in ("input_observation_ids", "temporal_evidence_ids"))
@@ -1385,46 +1385,6 @@ def _check_census(manifest, census, evidence, csv_payload):
     return valid_ids
 
 
-def _propagate_scoped_estimate_bounds(evidence):
-    """Expose existing first-publication proofs on linked composition evidence."""
-    from .census import COLUMNS as RESOURCE_COLUMNS
-
-    fields = ("project_id", "source_sha256", "scope_id", "statement_id", "category", "temporal_decision_id")
-    scoped = {}
-    for entry in evidence.values():
-        identity = tuple(entry.get(key) for key in fields)
-        metadata = entry.get("metadata", {})
-        if (not all(identity) or entry.get("effective_date") or entry.get("column_id") != RESOURCE_COLUMNS["grade"]
-                or entry.get("evidence_state") != "FORMAL_DIRECT" or not metadata.get("estimate_date_evidence")):
-            continue
-        proof = {name: metadata[name] for name in ("estimate_date_evidence", "effective_date_upper_bound")}
-        proof["research_flags"] = [flag for flag in metadata.get("research_flags", [])
-                                   if flag in {ESTIMATE_DATE_UPPER_BOUND, EFFECTIVE_DATE_BY_PUBLICATION}]
-        if scoped.setdefault(identity, proof) != proof:
-            raise WebPublicationError("A source statement has conflicting first-publication witnesses")
-    for entry in evidence.values():
-        if entry.get("effective_date") or entry.get("evidence_state") not in {
-            "FORMAL_DIRECT", "FORMAL_DERIVED", "DESCRIPTIVE_ONLY",
-        }:
-            continue
-        identity = tuple(entry.get(key) for key in fields)
-        if proof := scoped.get(identity):
-            metadata = entry.setdefault("metadata", {})
-            for key, value in proof.items():
-                if key == "research_flags":
-                    metadata.setdefault(key, value)
-                elif metadata.setdefault(key, value) != value:
-                    raise WebPublicationError("Linked Census evidence disagrees with its first-publication witness")
-
-
-def _same_estimate_date(left, right):
-    first, second = (entry.get("effective_date") for entry in (left, right))
-    if first or second:
-        return first == second
-    before, after = (entry.get("metadata", {}).get("estimate_date_evidence") for entry in (left, right))
-    return bool(before) and before == after
-
-
 def _check_derived_references(derived, direct):
     if not derived:
         return
@@ -1456,7 +1416,7 @@ def _check_derived_references(derived, direct):
             or entry.get("formula_sha256") != formula["sha256"]
             or entry.get("formula_registry_sha256") != registry or entry.get("raw_value")
             or any(not entry.get(key) or item.get(key) != entry[key] for item in inputs for key in fields)
-            or any(not _same_estimate_date(entry, item) for item in inputs)
+            or any(not same_estimate_date(entry, item) for item in inputs)
             or any(item.get("material_basis") != "WHOLE_ORE" or item.get("chemical_basis") != FORMULA_INPUT_CHEMISTRY[item["column_id"]] for item in inputs)
         ):
             raise WebPublicationError("Formal derived Census cell lacks matching scoped inputs or approved formula evidence")
@@ -1475,7 +1435,7 @@ def _check_evidence_references(references, direct):
             raise WebPublicationError("Present Census evidence reference lacks eligible source or context")
         measurements = [direct.get((entry["project_id"], observation_id)) for observation_id in linked]
         if any(item is None or any(entry[key] != item.get(key) for key in context)
-               or not _same_estimate_date(entry, item) for item in measurements):
+               or not same_estimate_date(entry, item) for item in measurements):
             raise WebPublicationError("Census evidence reference points outside its accepted statement")
         if entry["column_id"] == _RESOURCE_REFERENCE_HEADING and (
             {item["column_id"] for item in measurements} != _RESOURCE_MEASUREMENT_HEADINGS
