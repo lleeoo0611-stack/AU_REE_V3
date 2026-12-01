@@ -57,35 +57,67 @@ def _classify(response, body, url, at, max_bytes):
     return HttpResult("FETCHED", *args, body, headers=metadata)
 
 
-def fetch_scrapling(url, method, timeout, max_bytes, *, allow_redirects=False):
-    """Fetch exact bytes with a strict ceiling and no internal retries or redirects."""
-    if method != "GET" or allow_redirects or not 0 < max_bytes or not 0 < timeout:
-        raise ValueError("Scrapling intake requires a bounded GET with explicit redirect review")
-    at = lambda: datetime.now(timezone.utc).isoformat()
-    if not is_public_https_url(url):
-        return HttpResult("SOURCE_POLICY_RESTRICTED", url, at())
-    fetcher, curl_error, abort_write, _metadata = runtime()
-    data = bytearray()
-    oversized = False
+class _BoundedGet:
+    def __init__(self, url, method, timeout, max_bytes, allow_redirects):
+        if method != "GET" or allow_redirects or not 0 < max_bytes or not 0 < timeout:
+            raise ValueError("Scrapling intake requires a bounded GET with explicit redirect review")
+        self.url = url
+        self.limit = max_bytes
+        self.timeout = timeout
+        self.data = bytearray()
+        self.oversized = False
 
-    def bounded(chunk):
-        nonlocal oversized
-        if len(data) + len(chunk) > max_bytes:
-            oversized = True
-            return abort_write
-        data.extend(chunk)
-        return len(chunk)
+    def options(self, abort_write):
+        def bounded(chunk):
+            if len(self.data) + len(chunk) > self.limit:
+                self.oversized = True
+                return abort_write
+            self.data.extend(chunk)
+            return len(chunk)
 
-    try:
-        response = fetcher.get(
-            url, timeout=timeout, follow_redirects=False, retries=1, verify=get_default_verify_paths().cafile or True,
-            impersonate=None, stealthy_headers=False, discard_cookies=True,
-            accept_encoding="identity", content_callback=bounded,
+        return dict(
+            timeout=self.timeout, follow_redirects=False, retries=1,
+            verify=get_default_verify_paths().cafile or True, impersonate=None, stealthy_headers=False,
+            discard_cookies=True, accept_encoding="identity", content_callback=bounded,
             headers={"User-Agent": "AU_REE_V3/1.0 (public research source verification)"},
         )
+
+    def result(self, response=None, error=None):
+        at = datetime.now(timezone.utc).isoformat()
+        if not is_public_https_url(self.url):
+            return HttpResult("SOURCE_POLICY_RESTRICTED", self.url, at)
+        if self.oversized:
+            code = response.status if response is not None else None
+            return HttpResult("RESPONSE_TOO_LARGE", self.url, at, code)
+        if error is not None:
+            status = "TIMEOUT" if error.code == 28 else "NETWORK_ERROR"
+            return HttpResult(status, self.url, at, detail=f"curl error {int(error.code)}")
+        return _classify(response, bytes(self.data), self.url, at, self.limit)
+
+
+def fetch_scrapling(url, method, timeout, max_bytes, *, allow_redirects=False):
+    """Fetch exact bytes with a strict ceiling and no internal retries or redirects."""
+    request = _BoundedGet(url, method, timeout, max_bytes, allow_redirects)
+    if not is_public_https_url(url):
+        return request.result()
+    fetcher, curl_error, abort_write, _metadata = runtime()
+    try:
+        response = fetcher.get(url, **request.options(abort_write))
     except curl_error as error:
-        status = "RESPONSE_TOO_LARGE" if oversized else "TIMEOUT" if error.code == 28 else "NETWORK_ERROR"
-        return HttpResult(status, url, at(), detail=f"curl error {int(error.code)}")
-    if oversized:
-        return HttpResult("RESPONSE_TOO_LARGE", url, at(), response.status)
-    return _classify(response, bytes(data), url, at(), max_bytes)
+        return request.result(error=error)
+    return request.result(response)
+
+
+async def fetch_scrapling_async(url, method, timeout, max_bytes, *, allow_redirects=False):
+    """Use Scrapling AsyncFetcher with the same exact-byte and access checks."""
+    request = _BoundedGet(url, method, timeout, max_bytes, allow_redirects)
+    if not is_public_https_url(url):
+        return request.result()
+    _, curl_error, abort_write, _metadata = runtime()
+    from scrapling.fetchers import AsyncFetcher
+
+    try:
+        response = await AsyncFetcher.get(url, **request.options(abort_write))
+    except curl_error as error:
+        return request.result(error=error)
+    return request.result(response)

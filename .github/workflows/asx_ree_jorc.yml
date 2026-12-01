@@ -41,13 +41,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install the pinned public pipeline
-        env:
-          PUBLISHER_HTTP_BACKEND: ${{ inputs.publisher_http_backend || 'standard' }}
         run: |
-          python -m pip install -r requirements.txt
-          if [[ "$PUBLISHER_HTTP_BACKEND" == "scrapling" ]]; then
-            python -m pip install '.[scrapling-http]'
-          fi
+          python -m pip install -r requirements.txt '.[scrapling-http,asx-download]'
           if ! command -v pdftotext; then
             sudo apt-get update
             sudo apt-get install --yes poppler-utils

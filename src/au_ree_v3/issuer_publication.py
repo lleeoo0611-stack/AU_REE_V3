@@ -31,6 +31,11 @@ def index_url(code):
     return f"{INDEX_ROOT}/companies/{code}/announcements?count=200"
 
 
+def recent_index_url(code):
+    """Request the recent public announcement feed without changing frozen index URLs."""
+    return index_url(code).split("?", 1)[0] + "?count=20&market_price_distribution_consumed=true"
+
+
 def is_index_url(url):
     return bool(re.fullmatch(rf"{re.escape(INDEX_ROOT)}/companies/{_CODE.pattern}/announcements\?count=200", url))
 
@@ -118,11 +123,41 @@ def file_url(document_key):
     return f"{INDEX_ROOT}/file/{document_key}"
 
 
-def parse_index(raw, code):
+def _issuer_index(raw, code):
     issuer = json.loads(raw)["data"]
     if (issuer["symbol"] != code or not issuer["displayName"].strip() or not issuer.get("xid")
             or not isinstance(issuer["items"], list)):
         raise ValueError("Official ASX index differs from its requested issuer")
+    return issuer
+
+
+def parse_recent_index(raw, code):
+    """Read public PDF locators and timezone-aware release timestamps from the recent feed."""
+    for entry in _issuer_index(raw, code)["items"]:
+        if not isinstance(entry, dict):
+            continue
+        title = entry.get("headline")
+        if not isinstance(title, str) or not title.strip():
+            continue
+        timestamp = entry.get("documentReleaseDate") or entry.get("date")
+        try:
+            instant = datetime.fromisoformat(timestamp)
+        except (TypeError, ValueError):
+            continue
+        if instant.utcoffset() is None:
+            continue
+        url = entry.get("url")
+        if not isinstance(url, str) or not (is_dated_asx_pdf(url) or
+                                             re.fullmatch(rf"{re.escape(INDEX_ROOT)}/file/{_DOCUMENT.pattern}", url)):
+            try:
+                url = file_url(entry.get("documentKey"))
+            except ValueError:
+                continue
+        yield title, instant, url
+
+
+def parse_index(raw, code):
+    issuer = _issuer_index(raw, code)
     seen = set()
     for entry in issuer["items"]:
         key = entry["documentKey"]
