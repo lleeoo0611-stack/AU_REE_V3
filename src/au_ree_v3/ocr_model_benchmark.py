@@ -207,6 +207,11 @@ def evaluate(profile, pairs, assets, local_models, results, workers, *, native_p
         with TemporaryDirectory(dir=results.root) as stage, ThreadPoolExecutor(workers) as pool:
             staged = Path(stage) / "eng.traineddata"
             staged.write_bytes(model)
+            if native_positions is not None:
+                # An isolated tessdata directory does not inherit the system TSV preset.
+                tsv = staged.parent / "configs" / "tsv"
+                tsv.parent.mkdir()
+                tsv.write_text("tessedit_create_tsv 1\n", encoding="ascii")
             config = OCRConfig(staged, profile["dpi"], profile["page_segmentation_mode"])
             rows = list(pool.map(lambda p: _score_line(p, assets, config, results, native_positions), holdout))
         models[role] = {"status": "PASS", "model_sha256": profile["models"][role]["sha256"],
