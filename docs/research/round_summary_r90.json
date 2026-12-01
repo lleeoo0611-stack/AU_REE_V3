@@ -1,0 +1,305 @@
+{
+  "base_commit": "31ba709627687c6b9c359d3c118cefc56155afa3",
+  "candidate_id": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "aa2caf92771eb8e6cbf5507cf93e326cd4789dce",
+    "jobs": {
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success"
+    },
+    "migration_runner_seconds": {
+      "Exact resource integration": 88,
+      "Frozen reference integrity": 25,
+      "Static and unit": 54
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46622283808",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46622872970"
+    ]
+  },
+  "completion": {
+    "cohort_inventory": {
+      "achieved": true,
+      "reason": "All 4,743 keys were inventoried. Keys with no new extraction are explicitly marked.",
+      "status": "PASS"
+    },
+    "cold_replay_and_browser": {
+      "achieved": true,
+      "reason": "Two CAS cold replays matched, and Chromium checked evidence and previous-candidate switching.",
+      "status": "PASS"
+    },
+    "exact_inputs": {
+      "achieved": true,
+      "reason": "Four original oxide concentrations recovered from the approved Splinter Rock statement.",
+      "status": "PASS"
+    },
+    "fixed_suite": {
+      "achieved": true,
+      "reason": "868 tests passed without skips. The sealed log includes the test wall time and peak RSS.",
+      "status": "PASS"
+    },
+    "formal_publishing": {
+      "achieved": false,
+      "reason": "Independent failure domain remains unverified.",
+      "status": "BLOCKED"
+    },
+    "intake": {
+      "achieved": true,
+      "reason": "Three official entry points returned HTTP 200. MINEDEX rendered in Chromium. A second CAS read back all raw responses and the separate DOM.",
+      "status": "PASS"
+    },
+    "target_yield": {
+      "achieved": false,
+      "reason": "Six net new qualified cells at one project; target was 150 at 25 projects.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1441,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 265,
+    "website_present": 1441
+  },
+  "cutoff": "2026-11-30",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_dependency_edges_after": 769,
+    "internal_static_dependency_edges_before": 764,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 1.963117,
+    "src_and_tools_python_net": 232,
+    "src_python_loc": 49356,
+    "tests_python_loc": 19382,
+    "tools_python_loc": 19935,
+    "tools_python_net": 0
+  },
+  "evidence": {
+    "members": [
+      "browser.json",
+      "candidate_release_manifest.json",
+      "candidate_supplement.tar.gz",
+      "candidate_web.tar.gz",
+      "census-coverage.json.gz",
+      "cohort-counts.json",
+      "cold-a.json",
+      "cold-b.json",
+      "fixed-suite.json",
+      "fixed-suite.log.gz",
+      "mcda-equivalence.json",
+      "oracle.json",
+      "public-source-intake.json",
+      "science.json",
+      "scientific-build.json",
+      "web.json"
+    ],
+    "path": "docs/research/census_source_coverage_r90_v1.tar.gz",
+    "sha256": "d7be8694f5c0cd5b1f00f8168432cc2b9fa2582fcb25c2d0884657c9d6839074"
+  },
+  "file_lifecycle": {
+    "added": [
+      "public intake and optional renderer modules",
+      "public locator plan v1",
+      "reviewed resource bindings v16",
+      "unit and Chromium intake regression",
+      "science archive and R90 receipts"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "source transport and CLI",
+      "source edition recovery interface",
+      "reviewed resource alignment and evidence",
+      "original-pdf regression",
+      "migration workflow and dependency declaration",
+      "CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "new_evidence_cleaned": {
+    "formal_census_derived": 6,
+    "independent_original_editions": 1,
+    "new_comparable_keys": 0,
+    "new_retained_project_count": 1,
+    "raw_oxide_concentrations": 4
+  },
+  "phase_timing": {
+    "development": 390,
+    "fetch": 8.882,
+    "full": 522.162758,
+    "parse": 85.92856094699528,
+    "quick": 3.8659878709877376,
+    "reporting": 1.484513805989991
+  },
+  "phase_timing_limits": "parse includes source verification and build; full includes that build once. Development is wall time between first code commit and final compiler commit. Reporting times the evidence seal.",
+  "schema": "round-summary-v1",
+  "source_acquisition": {
+    "cutoff_protection": "A-27 and A-29 keep post-freeze catalogue captures out of the frozen research candidate",
+    "frozen_research_source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+    "new_source_editions_added_to_frozen_profile": 0,
+    "official_endpoints_completed": 3,
+    "purpose": "SOURCE_DISCOVERY_ONLY",
+    "receipts_sha256": "585bbd21dce90f9b35ca5e57cf2b338953c316312023182ddf447b6027b7ecaa",
+    "transport_counts": {
+      "FETCHED": 2,
+      "RENDERED": 1
+    }
+  },
+  "verification": {
+    "browser": {
+      "after": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+      "before": "d67644e6de285a360b0a114169569b0aac573177ba21bd52e951352974f765b5",
+      "browser_errors": [],
+      "column_id": "tb4o7_kt",
+      "formal_pointer_published": false,
+      "original_pdf_served_from_local_cas": true,
+      "project_id": "AU-2262a37ca19531f08da3",
+      "runtime": "156.0.8078.79",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "status": "PASS",
+      "value": "2.046"
+    },
+    "columns": 51,
+    "fixed_suite": {
+      "code_commit": "65f8971518eefe62e51d1f36fbe19d9d9cf230b5",
+      "log_sha256": "d7a96e353e0c5a1a5e065a46ed2bcac104d72b145d4adb5d7e7fdd5139e09c64",
+      "peak_rss_kib": 323404,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 868,
+      "wall_seconds": 332.13790489701205
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "mcda_equivalence": {
+      "excluded_release_linkage_fields": [
+        "release_id",
+        "selection_id",
+        "validation_id",
+        "mcda_inputs_sha256"
+      ],
+      "new_inputs_sha256": "fe43259c459458d59875f757f1b56ae724bdbd13045e2c29f4771424c79aa7c2",
+      "old_inputs_sha256": "d1d197bdb3687b03ef71c3b53657c525be295bd8d7f4d9099cf44fa043eda033",
+      "scientific_sha256": {
+        "mcda_inputs.json": "ffc6e2644d412564491fcf17797e03ca5ed48b31ed7828877c7b9aac06d8456e",
+        "mcda_results.json": "66d9fc7b645fb9e09277eedc4b9f5d0abd8682984fa589a934fd1b223ce17aa9"
+      },
+      "status": "PASS"
+    },
+    "projects": 93,
+    "science": {
+      "after": {
+        "evidence_states": {
+          "DESCRIPTIVE_ONLY": 1085,
+          "EVIDENCE_INSUFFICIENT": 3302,
+          "FORMAL_DERIVED": 60,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 265
+        },
+        "present": 1441
+      },
+      "baseline_cell_status_sha256": "4f1d963171c94ea8c41e9654d0fe34e9cac63cd246f2eebec2084a06c78ccce7",
+      "before": {
+        "evidence_states": {
+          "DESCRIPTIVE_ONLY": 1085,
+          "EVIDENCE_INSUFFICIENT": 3308,
+          "FORMAL_DERIVED": 54,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 265
+        },
+        "present": 1435
+      },
+      "candidate_manifest_sha256": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+      "comparable_keys": 9,
+      "compiler_commit": "65f8971518eefe62e51d1f36fbe19d9d9cf230b5",
+      "gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS",
+        "F4": "PASS",
+        "F5": "BLOCKED"
+      },
+      "matched_cold_artifacts": 8,
+      "mcda_inputs_sha256": "fe43259c459458d59875f757f1b56ae724bdbd13045e2c29f4771424c79aa7c2",
+      "observations": {
+        "candidate_count": 88,
+        "selected_count": 65,
+        "validated_count": 71
+      },
+      "peak_rss_kib": 272156,
+      "release_id": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+      "timing": {
+        "build": 85.92856094699528,
+        "dual_cas": 101.58813989399641,
+        "web": 2.5081524800043553
+      }
+    },
+    "unaffected_scientific_cells": 4737
+  },
+  "worklist_1180": {
+    "BLOCKED": 1020,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 150,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
