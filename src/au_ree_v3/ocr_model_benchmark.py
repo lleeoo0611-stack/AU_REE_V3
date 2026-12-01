@@ -223,8 +223,10 @@ def evaluate(profile, pairs, assets, local_models, results, workers, *, native_p
 def _original_position(page, pair, lines, dpi):
     import pymupdf
 
+    # R85 fingerprints the newline-terminated ground-truth file verbatim.
+    suffix = "\n" if pair["partition"] == "fixed_holdout" else ""
     confirmed = [line for line in lines if line.bbox == tuple(pair["text_bbox"])
-                 and sha256(line.text.encode()).hexdigest() == pair["text_sha256"]]
+                 and sha256((line.text + suffix).encode()).hexdigest() == pair["text_sha256"]]
     if len(confirmed) != 1:
         return None
     zoom = dpi / 72
