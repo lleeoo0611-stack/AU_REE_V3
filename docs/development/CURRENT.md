@@ -50,7 +50,7 @@ au-ree-v3 sources discover-links --plan "$plan" --store work/issuer-links/cas \
   --out work/issuer-links/discovery --intake-sha256 "$receipt_sha256"
 ```
 
-`discover-links` 重讀 CAS 中已核對的原始 HTML 或隔離渲染結果。使用相同的 plan、取得收據及套件版本可重新產生相同 SHA 的線索收據。
+`discover-links` 重讀 CAS 中已核對的原始 HTML 或隔離渲染結果。使用相同的 plan、取得收據及套件版本可重新產生相同 SHA 的線索收據。 [實測收據](../research/scrapling_source_discovery_receipt.json)附三個公開入口、18 筆連結及四份可核對原件。
 
 ## 每輪固定流程
 
