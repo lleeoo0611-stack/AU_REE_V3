@@ -16,7 +16,24 @@ R86 的擷取層實驗沿用封存候選。OCR 微調受離線模型缺件阻礙
 
 R89 的候選研究使用 [原件綁定 v15](../../config/research_profiles/resource_bindings_v15.json)，依既有主題 D 公式增加 Redlings 組成資料。歷史 R85 候選保留，R89 的研究候選、逐格 Oracle 及雙冷重播另列於 [R89 收據](../research/round_summary_r89.json)。
 
+R90 候選使用[原件綁定 v16](../../config/research_profiles/resource_bindings_v16.json)，從 Splinter Rock 原件第 2 頁增加六格 Census 衍生科學值。公開目錄尋回結果與封存科學清冊分開核對。[R90 報告](../research/census_source_coverage_r90.md) · [輪次收據](../research/round_summary_r90.json)
+
 離線重播使用既有來源 CAS、補充 CAS 物件及依候選清冊重建的 Git 程式封存物件。補充包以 SHA 作為檔名。以固定 Git 提交執行 `git archive --format=tar <commit>`，先核對候選清冊的 `code_archive_sha256` 再匯入。候選網站的現行與嚴格面板由 `research export-web --compact-mcda` 產生。
+
+## 公開來源尋回
+
+[來源入口設定 v1](../../config/research_profiles/public_source_intake_v1.json) 固定西澳 MINEDEX 的目錄、CKAN API 與 Geoscience Australia 的公開圖層目錄。API 使用匿名 HTTPS。需要執行頁面 JavaScript 的入口使用 Playwright，主頁及明列的同站資源均經同一 HTTPS 取得器讀取。回應原始 bytes 及瀏覽器 DOM 各有獨立 SHA。可用以下命令執行和離線核對。
+
+```bash
+python -m pip install '.[public-browser]'
+python -m playwright install chromium
+au-ree-v3 sources intake-public --plan config/research_profiles/public_source_intake_v1.json \
+  --store work/public-intake/cas --out work/public-intake/online
+au-ree-v3 sources intake-public --plan config/research_profiles/public_source_intake_v1.json \
+  --store work/public-intake/cas --out work/public-intake/offline --replay-sha256 <receipt_sha256>
+```
+
+HTTP 401、403、407、429、451、驗證頁及使用條款確認頁會停止該主機的批次請求。暫時性傳輸失敗重試一次。官網另行列出的公開 API 或鏡像可按其來源獨立登錄。使用授權匯入的原件前核對原始位元組 SHA、出版者版次、Project 與用途。收據只提供來源定位，研究資格與封存檢查沿用現有 Source Manifest 和 Temporal Gate。
 
 ## 每輪固定流程
 

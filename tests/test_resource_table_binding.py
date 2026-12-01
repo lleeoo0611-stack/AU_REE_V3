@@ -1,11 +1,15 @@
 """Independent native layout, scope, and Decimal conversion checks."""
 
 from copy import deepcopy
+import json
+import os
+from pathlib import Path
 import unittest
 
-from au_ree_v3.documents import DocumentError, PDFDocument
+from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.resource_extraction import native_resource_table
-from au_ree_v3.resource_table_binding import _baseline_overlap, bind_page_row, reviewed_table_rows
+from au_ree_v3.resource_table_binding import _baseline_overlap, bind_page_row, layout_line_spans, reviewed_table_rows
+from au_ree_v3.sources import ContentStore
 
 SHA = "a" * 64
 CAPTION = "Table 1 Example Hill Mineral Resource Estimate as at 21 September 2026"
@@ -53,6 +57,39 @@ BINDING = {
 
 
 class NativeLayoutTests(unittest.TestCase):
+    def test_single_character_oxide_cells_remain_separate(self):
+        row = "Total    682    1,338    64    226    3       14    307    22.9%"
+        spans = layout_line_spans(row, 2, 56, disjoint=True)
+        self.assertEqual([span.text for span in spans], ["Total", "682", "1,338", "64", "226", "3", "14", "307", "22.9%"])
+        self.assertTrue(all(row[span.start_column - 1:span.end_column] == span.text for span in spans))
+
+    @unittest.skipUnless(os.environ.get("AU_REE_RESOURCE_PUBLICATION_ASSETS"), "Exact publisher PDF fixture")
+    def test_splinter_rock_oxide_columns_replay_the_original_total(self):
+        path = Path(__file__).resolve().parents[1] / "config/research_profiles/resource_bindings_v16.json"
+        spec = json.loads(path.read_bytes())
+        binding, = [row for row in spec["bindings"] if row["case_id"] == "splinter-rock-reported-base-cutoff-resource"]
+        cas = ContentStore(Path(os.environ["AU_REE_RESOURCE_PUBLICATION_ASSETS"]))
+        digest = binding["source_sha256"]
+        pdf = DocumentCache().pdf(cas.read(digest), digest)
+        statement, = native_resource_table(pdf.pages, binding, binding["publication_date"])
+
+        self.assertEqual(statement.category, "INDICATED_INFERRED_TOTAL")
+        self.assertEqual((statement.cutoff, statement.cutoff_unit, statement.cutoff_analyte), ("1000", "ppm", "TREO"))
+        expected = {"ore_mt": "682", "grade": "1,338", "pr6o11_ppm": "64", "nd2o3_ppm": "226",
+                    "tb4o7_ppm": "3", "dy2o3_ppm": "14"}
+        self.assertEqual({cell.variable: cell.token for cell in statement.measurements}, expected)
+        for cell in statement.measurements:
+            self.assertIsNone(cell.evidence_issue)
+            self.assertEqual(cell.material_basis, "WHOLE_ORE")
+            trace = cell.evidence_context["native_table_binding"]
+            if cell.variable not in {"ore_mt", "grade"}:
+                self.assertTrue(trace["reviewed_composition_component"])
+            for key in ("value_anchor", "header_anchor", "unit_anchor"):
+                anchor = trace[key]
+                actual = pdf.locate(2, line=anchor["line"], column=anchor["start_column"],
+                                    end_column=anchor["end_column"]).text
+                self.assertEqual(actual, anchor["text"])
+
     def test_reordered_native_fields_bind_exact_quantities_and_precision(self):
         statement, = native_resource_table((PAGE,), BINDING, BINDING["publication_date"])
         self.assertTrue(statement.primary)

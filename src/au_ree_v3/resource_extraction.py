@@ -766,6 +766,9 @@ def native_resource_table(pages: tuple[str, ...], binding: dict, publication_dat
                             raw_rounding_interval=interval, reported_significant_figures=significant_figures,
                             unbound_native_numeric_tokens=[item.value.to_dict() for item in unbound],
                             contextual_holds=issues, context_links_not_established=disconnected)
+            if (cell.chemical_basis in members and cell.unit == "ppm"
+                    and cell.variable in binding.get("census_composition_columns", ())):
+                evidence["reviewed_composition_component"] = True
             issue = issues[0] if issues else None
             chemistry = cell.chemical_basis or ("TREO" if (members or chemistry_proof) and material == "WHOLE_ORE" else None)
             raw_material, denominator = _measurement_material(cell.variable, material, conversion)

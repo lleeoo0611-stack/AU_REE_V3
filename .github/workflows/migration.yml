@@ -39,6 +39,12 @@ jobs:
       - run: python -m compileall -q src tests tools
       - run: python -m au_ree_v3 migration --help
       - run: python -m unittest discover -s tests -v
+      - run: python -m pip install '.[public-browser]'
+      - run: python -m playwright install --with-deps chromium
+      - name: Verify anonymous browser intake and CAS replay
+        env:
+          AU_REE_PUBLIC_BROWSER: "1"
+        run: python -m unittest discover -s tests -p test_public_source_intake.py -v
 
   frozen-reference:
     name: Frozen reference integrity
