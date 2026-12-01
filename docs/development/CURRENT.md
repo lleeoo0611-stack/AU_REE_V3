@@ -18,6 +18,21 @@ R89 的候選研究使用 [原件綁定 v15](../../config/research_profiles/reso
 
 離線重播使用既有來源 CAS、補充 CAS 物件及依候選清冊重建的 Git 程式封存物件。補充包以 SHA 作為檔名。以固定 Git 提交執行 `git archive --format=tar <commit>`，先核對候選清冊的 `code_archive_sha256` 再匯入。候選網站的現行與嚴格面板由 `research export-web --compact-mcda` 產生。
 
+## 公開來源尋回
+
+[來源入口設定 v1](../../config/research_profiles/public_source_intake_v1.json) 固定西澳 MINEDEX 的目錄、CKAN API 與 Geoscience Australia 的公開圖層目錄。API 使用匿名 HTTPS。需要執行頁面 JavaScript 的入口使用 Playwright，主頁及明列的同站資源均經同一 HTTPS 取得器讀取。回應原始 bytes 及瀏覽器 DOM 各有獨立 SHA。可用以下命令執行和離線核對。
+
+```bash
+python -m pip install '.[public-browser]'
+python -m playwright install chromium
+au-ree-v3 sources intake-public --plan config/research_profiles/public_source_intake_v1.json \
+  --store work/public-intake/cas --out work/public-intake/online
+au-ree-v3 sources intake-public --plan config/research_profiles/public_source_intake_v1.json \
+  --store work/public-intake/cas --out work/public-intake/offline --replay-sha256 <receipt_sha256>
+```
+
+HTTP 401、403、407、429、451、驗證頁及使用條款確認頁會停止該主機的批次請求。暫時性傳輸失敗重試一次。官網另行列出的公開 API 或鏡像可按其來源獨立登錄。使用授權匯入的原件前核對原始位元組 SHA、出版者版次、Project 與用途。收據只提供來源定位，研究資格與封存檢查沿用現有 Source Manifest 和 Temporal Gate。
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
