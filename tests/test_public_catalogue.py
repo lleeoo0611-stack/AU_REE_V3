@@ -140,6 +140,43 @@ class PublicCatalogueTests(unittest.TestCase):
         self.assertEqual(receipt["entries"][1]["status"], "HTTP_403")
         self.assertFalse(receipt["entries"][1]["leads"])
 
+    @unittest.skipUnless(importlib.util.find_spec("scrapling"), "Scrapling source-discovery extra")
+    def test_adaptive_xpath_uses_a_pinned_earlier_page_and_rechecks_scope(self):
+        old = b'<html><body><section><a class="old" id="mre" href="/reports/a.pdf">JORC MRE</a></section></body></html>'
+        new = old.replace(b'class="old"', b'class="redesign"').replace(b'a.pdf', b'b.pdf')
+        entry = self.entry(PUBLISHER, "html", {"issuer.example": ["/reports/"]},
+                           selector='//a[@class="old"]', selector_engine="xpath", anchor_pattern="JORC MRE")
+        previous = self.capture([entry], {PUBLISHER: self.response(PUBLISHER, "text/html", old)})
+        entry["catalogue"]["adaptive_witness"] = previous
+        latest = self.capture([entry], {PUBLISHER: self.response(PUBLISHER, "text/html", new)})
+        report, receipt = self.parse(latest, "redirected-selector")
+        row, = receipt["entries"]
+        self.assertEqual(report["catalogue_leads"], 1)
+        self.assertEqual(row["leads"][0]["url"], "https://issuer.example/reports/b.pdf")
+        self.assertEqual(row["adaptive_selection"]["witness_html_sha256"], self.cas.put(old))
+        self.assertEqual(row["adaptive_selection"]["current_html_sha256"], self.cas.put(new))
+        self.assertEqual(self.parse(latest, "offline"), (report, receipt))
+        offsite = new.replace(b'"/reports/b.pdf"', b'"https://other.example/reports/b.pdf"')
+        unsafe = self.capture([entry], {PUBLISHER: self.response(PUBLISHER, "text/html", offsite)})
+        self.assertEqual(self.parse(unsafe, "offsite")[0]["catalogue_leads"], 0)
+
+    def test_xml_and_csv_feeds_keep_only_declared_public_locators(self):
+        xml, csv = PORTAL + "sitemap.xml", PORTAL + "feed.csv"
+        feeds = [
+            self.entry(xml, "xml-feed", {"geo.example": ["/data/"]}),
+            self.entry(csv, "csv-feed", {"geo.example": ["/data/"]},
+                       columns={"url": "href", "title": "description", "publication": "released"}),
+        ]
+        sha = self.capture(feeds, {
+            xml: self.response(xml, "application/xml",
+                               b"<urlset><url><loc>https://geo.example/data/a.pdf</loc></url>"
+                               b"<url><loc>https://other.example/data/a.pdf</loc></url></urlset>"),
+            csv: self.response(csv, "text/csv", b"href,description,released\n/data/a.csv,Dataset,2026-11-30\n"),
+        })
+        report, evidence = self.parse(sha, "feeds")
+        self.assertEqual(report["catalogue_leads"], 2)
+        self.assertEqual(evidence["entries"][1]["leads"][0]["as_reported_publication"], "2026-11-30")
+
     def test_native_issuer_index_reuses_exact_document_keys(self):
         index = index_url("AR3")
         scope = {"asx.api.markitdigital.com": ["/asx-research/1.0/file/"]}

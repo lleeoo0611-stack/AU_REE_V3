@@ -5,12 +5,16 @@ import json
 import re
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
+from .catalogue_feeds import csv_feed_links, xml_feed_links
 from .contracts import canonical_json
 from .issuer_publication import file_url, index_url, parse_index
 from .public_source_intake import (
-    CATALOGUE_SCHEMA, MAX_DOWNLOAD_BYTES, PLAN_SCHEMA, catalogue_witnesses, load_public_intake_plan, read_public_intake,
+    CATALOGUE_SCHEMA, MAX_DOWNLOAD_BYTES, PLAN_SCHEMA, RECEIPT_SCHEMA, catalogue_witnesses, load_public_intake_plan,
+    read_public_intake,
+
 )
-from .sources import ContentStore, is_public_https_url, public_access_restriction
+from .public_intake_schedule import verify_intake_objects
+from .sources import ContentStore, IntegrityError, is_public_https_url, public_access_restriction
 
 
 SCHEMA = "source-link-discovery-v1"
@@ -42,16 +46,31 @@ def _pdf_url(page_url, href, destinations):
     return None
 
 
-def _html_anchors(html, url, selector):
+def _selector_tree(html, url):
     try:
         from scrapling import Selector
     except ImportError as error:
         raise ValueError("Install the source-discovery extra to parse public HTML") from error
 
-    for anchor in Selector(html, url=url, adaptive=False).css(selector):
-        if anchor.tag == "a" and (href := anchor.attrib.get("href")):
-            text = anchor.attrib.get("aria-label") or anchor.get_all_text(separator=" ", strip=True)
-            yield href, " ".join(text.split())
+    return Selector(html, url=url, adaptive=False)
+
+
+def _select(tree, policy):
+    return getattr(tree, policy.get("selector_engine", "css"))(policy["selector"])
+
+
+def _anchor(anchor):
+    href = anchor.attrib.get("href") if getattr(anchor, "tag", None) == "a" else None
+    if href:
+        text = anchor.attrib.get("aria-label") or anchor.get_all_text(separator=" ", strip=True)
+        return href, " ".join(text.split())
+    return None
+
+
+def _html_anchors(html, url, selector):
+    for element in _selector_tree(html, url).css(selector):
+        if anchor := _anchor(element):
+            yield anchor
 
 
 def _leads(html, url, policy):
@@ -131,9 +150,24 @@ def _catalogue_policy(entry):
         raise ValueError("Catalogue project IDs must match the Project ID contract")
     if adapter == "issuer-index" and entry["url"] != index_url(policy.get("issuer_code")):
         raise ValueError("Issuer index must match the declared ASX code")
-    if adapter == "html" and not policy.get("selector", "").strip():
-        raise ValueError("HTML catalogue requires an explicit link selector")
+    if adapter == "html":
+        _html_policy(policy)
+    if adapter == "csv-feed":
+        columns = policy.get("columns")
+        if not isinstance(columns, dict) or not isinstance(columns.get("url"), str) or not columns["url"].strip():
+            raise ValueError("CSV feed requires a declared URL column")
     return policy
+
+
+def _html_policy(policy):
+    if not policy.get("selector", "").strip() or policy.get("selector_engine", "css") not in {"css", "xpath"}:
+        raise ValueError("HTML catalogue requires a CSS or XPath link selector")
+    if "anchor_pattern" in policy:
+        re.compile(policy["anchor_pattern"])
+    if witness := policy.get("adaptive_witness"):
+        if (not isinstance(witness, str) or not re.fullmatch(r"[0-9a-f]{64}", witness)
+                or not policy.get("anchor_pattern")):
+            raise ValueError("Adaptive matching requires a pinned prior intake and a title pattern")
 
 
 def _catalogue_url(base, href, destinations, *, allow_version=False):
@@ -155,12 +189,77 @@ def _catalogue_url(base, href, destinations, *, allow_version=False):
     return locator._replace(path=quote(locator.path, safe="/%:@!$&'()*+,;=-._~"), fragment="").geturl()
 
 
-def _html_catalogue(payload, url, policy):
-    for href, text in _html_anchors(payload, url, policy["selector"]):
-        locator = _catalogue_url(url, href, policy["destinations"], allow_version=policy.get("numeric_version_query") is True)
-        if locator:
-            suffix = unquote(urlsplit(locator).path).rsplit(".", 1)[-1].lower()
-            yield {"url": locator, "kind": _FILE_KINDS.get(suffix, "web-resource"), "label": text[:400]}
+def _link_record(url, href, text, policy, published=None):
+    locator = _catalogue_url(url, href, policy["destinations"], allow_version=policy.get("numeric_version_query") is True)
+    if locator:
+        suffix = unquote(urlsplit(locator).path).rsplit(".", 1)[-1].lower()
+        lead = {"url": locator, "kind": _FILE_KINDS.get(suffix, "web-resource"), "label": text[:400]}
+        if published:
+            lead["as_reported_publication"] = published[:128]
+        return lead
+    return None
+
+
+def _html_link(element, url, policy):
+    if (anchor := _anchor(element)) and (not policy.get("anchor_pattern")
+            or re.search(policy["anchor_pattern"], anchor[1], re.I)):
+        return _link_record(url, *anchor, policy)
+    return None
+
+
+def _previous_anchor(content, witness, url, policy):
+    receipt = json.loads(content.read(witness))
+    if receipt.get("schema") != RECEIPT_SCHEMA:
+        raise ValueError("Adaptive witness must be a public intake receipt")
+    rows = [row for row in receipt["entries"] if row["url"] == url and row["status"] in {"FETCHED", "RENDERED"}]
+    if len(rows) != 1:
+        raise ValueError("Adaptive witness requires one exact prior publisher page")
+    row, = rows
+    verify_intake_objects(content, row)
+    response, browser = row["response"], row["browser"]
+    if response["response_mime"] not in ("text/html", "application/xhtml+xml") or response["final_url"] != url:
+        raise ValueError("Adaptive witness is not original HTML of the same publisher page")
+    digest = browser["dom_sha256"] if row["status"] == "RENDERED" else response["sha256"]
+    previous = content.read(digest)
+    if public_access_restriction(previous):
+        raise ValueError("Restricted HTML cannot be used as an adaptive witness")
+    candidates = [element for element in _select(_selector_tree(previous, url), policy)
+                  if _html_link(element, url, policy)]
+    if len(candidates) != 1:
+        raise ValueError("Adaptive witness requires one scoped anchor in the original selector")
+    return candidates[0], digest
+
+
+def _html_catalogue(payload, url, policy, content):
+    tree = _selector_tree(payload, url)
+    direct = [lead for element in _select(tree, policy) if (lead := _html_link(element, url, policy))]
+    if direct or not (witness := policy.get("adaptive_witness")):
+        return direct, None
+    try:
+        reference, prior_html = _previous_anchor(content, witness, url, policy)
+    except (IntegrityError, KeyError, OSError, TypeError, ValueError):
+        return [], {"method": "scrapling-relocate", "reason": "prior scoped anchor could not be verified",
+                    "selector": policy["selector"], "witness_intake_sha256": witness,
+                    "parser_version": version("scrapling")}
+    threshold = 70
+    matches = tree.relocate(reference, percentage=threshold, selector_type=True)
+    accepted = [_html_link(element, url, policy) for element in matches] if len(matches) == 1 else []
+    leads = [lead for lead in accepted if lead]
+    trace = {"method": "scrapling-relocate", "reason": "no eligible primary selector match",
+             "selector": policy["selector"], "selector_engine": policy.get("selector_engine", "css"),
+             "witness_intake_sha256": witness, "witness_html_sha256": prior_html,
+             "parser_version": version("scrapling"), "threshold_percent": threshold,
+             "best_match_count": len(matches), "scoped_match_count": len(leads)}
+    if leads:
+        trace.update(matched_url=leads[0]["url"], matched_text=leads[0]["label"])
+    return leads, trace
+
+
+def _feed_catalogue(payload, url, policy):
+    links = xml_feed_links(payload) if policy["adapter"] == "xml-feed" else csv_feed_links(payload, policy)
+    for href, text, printed in links:
+        if lead := _link_record(url, href, text, policy, printed):
+            yield lead
 
 
 def _ckan_catalogue(payload, url, policy):
@@ -204,7 +303,12 @@ def _issuer_catalogue(payload, url, policy):
 
 
 _CATALOGUE_ADAPTERS = {"html": _html_catalogue, "ckan": _ckan_catalogue, "arcgis": _arcgis_catalogue,
-                       "issuer-index": _issuer_catalogue}
+                       "issuer-index": _issuer_catalogue, "xml-feed": _feed_catalogue, "csv-feed": _feed_catalogue}
+_CATALOGUE_MIME = {
+    "html": ("text/html", "application/xhtml+xml"),
+    "xml-feed": ("application/xml", "text/xml", "application/atom+xml", "application/rss+xml"),
+    "csv-feed": ("text/csv", "application/csv"),
+}
 
 
 def _catalogue_entry(entry, captured, content):
@@ -216,7 +320,7 @@ def _catalogue_entry(entry, captured, content):
            "parsed_sha256": None, "project_ids": policy.get("project_ids", []), "leads": [], "truncated": False}
     if row["status"] not in {"FETCHED", "RENDERED"} or not raw or raw["http_status"] != 200 or not raw["sha256"]:
         return row
-    mime = ("text/html", "application/xhtml+xml") if adapter == "html" else ("application/json", "text/plain", "text/json")
+    mime = _CATALOGUE_MIME.get(adapter, ("application/json", "text/plain", "text/json"))
     if raw["response_mime"] not in mime or adapter != "html" and browser:
         return {**row, "status": "MIME_MISMATCH"}
     digest = browser["dom_sha256"] if row["status"] == "RENDERED" else raw["sha256"]
@@ -225,7 +329,13 @@ def _catalogue_entry(entry, captured, content):
         return {**row, "status": restriction}
     try:
         leads = {}
-        for lead in _CATALOGUE_ADAPTERS[adapter](payload, raw["final_url"], policy):
+        if adapter == "html":
+            extracted, trace = _html_catalogue(payload, raw["final_url"], policy, content)
+            if trace is not None:
+                row["adaptive_selection"] = {**trace, "current_html_sha256": digest, "source_url": entry["url"]}
+        else:
+            extracted = _CATALOGUE_ADAPTERS[adapter](payload, raw["final_url"], policy)
+        for lead in extracted:
             leads.setdefault(lead["url"], lead)
     except (KeyError, TypeError, ValueError):
         if adapter == "html":

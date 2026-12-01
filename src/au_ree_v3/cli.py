@@ -76,6 +76,12 @@ def _run(argv: list[str] | None = None) -> int:
     intake.add_argument("--replay-sha256", help="Read only the pinned intake receipt and objects from CAS")
     intake.add_argument("--capture-sha256", action="append", default=[], help="Reuse an exact source or GIS capture receipt in CAS")
     intake.add_argument("--issuer-pack", type=Path, help="Reuse exact recorded publisher responses from CAS")
+    intake.add_argument("--http-backend", choices=("standard", "scrapling"), default="standard")
+    intake.add_argument("--workers", type=int, default=1, help="Concurrent public host lanes")
+    intake.add_argument("--min-interval", type=float, default=0, help="Seconds between requests to any one host")
+    intake.add_argument("--retry-attempts", type=int, default=2, help="Total attempts for transient errors")
+    intake.add_argument("--checkpoint", action="store_true", help="Save completed rows and a pinned checkpoint in CAS")
+    intake.add_argument("--resume-sha256", help="Continue a matching checkpoint without refetching completed rows")
     links = source_commands.add_parser("discover-links", help="Parse source leads from pinned public intake HTML")
     for argument in ("plan", "store", "out"):
         links.add_argument(f"--{argument}", type=Path, required=True)
@@ -85,6 +91,16 @@ def _run(argv: list[str] | None = None) -> int:
         catalogue.add_argument(f"--{argument}", type=Path, required=True)
     catalogue.add_argument("--intake-sha256", required=True)
     catalogue.add_argument("--select", action="append", default=[], help="Exact discovered URL to include in a reviewed download plan")
+    crawl = source_commands.add_parser("crawl-public", help="Follow declared public catalogue links in bounded batches")
+    for argument in ("plan", "store", "out"):
+        crawl.add_argument(f"--{argument}", type=Path, required=True)
+    crawl.add_argument("--max-depth", type=int, default=1)
+    crawl.add_argument("--max-pages", type=int, default=30)
+    crawl.add_argument("--workers", type=int, default=4)
+    crawl.add_argument("--min-interval", type=float, default=1)
+    crawl.add_argument("--http-backend", choices=("standard", "scrapling"), default="standard")
+    crawl.add_argument("--replay-sha256", help="Replay all sealed waves without network")
+    crawl.add_argument("--resume", action="store_true", help="Resume checkpoints in the same output directory")
     jorc = source_commands.add_parser("jorc", help="Collect public JORC PDFs and export exact-source research candidates")
     for argument in ("profile", "store"):
         jorc.add_argument(f"--{argument}", type=Path, required=True)
@@ -93,6 +109,8 @@ def _run(argv: list[str] | None = None) -> int:
     jorc.add_argument("--ticker-file", type=Path, default=Path("config/ree_tickers.txt"))
     jorc.add_argument("--limit", type=int, default=5, help="Maximum PDFs per ticker")
     jorc.add_argument("--as-of", help="Catalogue query day in Asia/Taipei (YYYY-MM-DD)")
+    jorc.add_argument("--publisher-http-backend", choices=("standard", "scrapling"), default="standard",
+                      help="Optional HTTP transport for the declared issuer catalogues")
     mode = jorc.add_mutually_exclusive_group()
     mode.add_argument("--source-manifest", "--skip-scrape", type=Path, help="Parse an existing V3 manifest and CAS offline")
     mode.add_argument("--publisher-plan", type=Path, help="Additional declared issuer-site catalogues")
@@ -323,7 +341,9 @@ def _run_sources(args) -> dict:
         from .public_source_intake import intake_public_sources
 
         return intake_public_sources(args.plan, args.store, args.out, replay=args.replay_sha256,
-                                     chromium=args.chromium, capture_shas=args.capture_sha256, issuer_pack=args.issuer_pack)
+                                     chromium=args.chromium, capture_shas=args.capture_sha256, issuer_pack=args.issuer_pack,
+                                     http_backend=args.http_backend, workers=args.workers, min_interval=args.min_interval,
+                                     retry_attempts=args.retry_attempts, checkpoint=args.checkpoint, resume=args.resume_sha256)
     if args.operation == "discover-links":
         from .source_link_discovery import discover_pdf_links
 
@@ -333,12 +353,18 @@ def _run_sources(args) -> dict:
 
         return discover_public_catalogues(args.plan, args.store, args.out, intake_sha256=args.intake_sha256,
                                           selected=args.select)
+    if args.operation == "crawl-public":
+        from .public_catalogue_walk import walk_public_catalogues
+
+        return walk_public_catalogues(args.plan, args.store, args.out, max_depth=args.max_depth,
+                                      max_pages=args.max_pages, workers=args.workers, min_interval=args.min_interval,
+                                      http_backend=args.http_backend, replay=args.replay_sha256, resume=args.resume)
     if args.operation == "jorc":
         from .asx_jorc import load_tickers, run_jorc_pipeline
 
         return run_jorc_pipeline(args.profile, args.store, args.out, codes=load_tickers(args.tickers, args.ticker_file),
                                  limit=args.limit, as_of=args.as_of, source_manifest=args.source_manifest,
-                                 publisher_plan=args.publisher_plan)
+                                 publisher_plan=args.publisher_plan, publisher_http_backend=args.publisher_http_backend)
     if args.operation == "acquire-issuer-pack":
         from .issuer_originals import acquire_issuer_pack
 

@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 import csv
 from datetime import date, datetime
+from functools import partial
 from hashlib import sha256
 import json
 import re
@@ -48,13 +49,13 @@ def _write_json(path, data):
     return sha256(raw).hexdigest()
 
 
-def _run_intake(entries, store, directory, fetch):
+def _run_intake(entries, store, directory, fetch, *, backend="standard"):
     if not entries:
         return None, []
     directory.mkdir(parents=True, exist_ok=True)
     plan = directory / "plan.json"
     _write_json(plan, {"schema": PLAN_SCHEMA, "entries": entries})
-    result = intake_public_sources(plan, store.root, directory, fetcher=fetch)
+    result = intake_public_sources(plan, store.root, directory, fetcher=fetch, http_backend=backend)
     digest = result["receipt_sha256"]
     return digest, json.loads(store.read(digest))["entries"]
 
@@ -123,7 +124,7 @@ def _online_indexes(codes, store, out, as_of, fetch):
     return ([] if restricted else candidates), coverage
 
 
-def _publisher_catalogues(path, code_by_project, store, out, fetch):
+def _publisher_catalogues(path, code_by_project, store, out, fetch, *, backend):
     if not path:
         return [], None
     source = json.loads(path.read_bytes())
@@ -131,7 +132,7 @@ def _publisher_catalogues(path, code_by_project, store, out, fetch):
         raise ValueError("Publisher catalogue uses an unsupported acquisition plan")
     entries = [{**entry, "check_robots": True} for entry in source["entries"]
                if set(entry.get("catalogue", {}).get("project_ids", ())) & code_by_project.keys()]
-    pin, _rows = _run_intake(entries, store, out, fetch)
+    pin, _rows = _run_intake(entries, store, out, fetch, backend=backend)
     if not pin:
         return [], None
     result = discover_public_catalogues(out / "plan.json", store.root, out, intake_sha256=pin)
@@ -247,7 +248,7 @@ def _columns(document, key):
 
 
 def run_jorc_pipeline(profile_path, store_path, out, *, codes, limit=5, as_of=None, source_manifest=None,
-                      publisher_plan=None, fetcher=fetch_public, pause=sleep, request_interval=3.0):
+                      publisher_plan=None, fetcher=fetch_public, pause=sleep, request_interval=3.0, publisher_http_backend="standard"):
     """Build a verifiable research candidate corpus from declared public captures or an existing CAS."""
     if type(limit) is not int or not 1 <= limit <= 20 or not 0 <= request_interval <= 10:
         raise ValueError("JORC collection limits must be bounded")
@@ -262,14 +263,26 @@ def run_jorc_pipeline(profile_path, store_path, out, *, codes, limit=5, as_of=No
     day = date.fromisoformat(as_of) if as_of else datetime.now(TIMEZONE).date()
     out.mkdir(parents=True, exist_ok=True)
 
-    # Single paced, anonymous transport with each host's access decisions enforced by intake.
+    # Exchange API and originals keep their existing transport. Declared issuer catalogues can opt in.
+    if publisher_http_backend not in {"standard", "scrapling"} or (
+            publisher_http_backend != "standard" and publisher_plan is None):
+        raise ValueError("A publisher HTTP backend requires a live publisher plan")
+    publisher_fetch = fetcher
+    if publisher_http_backend == "scrapling":
+        from .scrapling_http import fetch_scrapling
+
+        publisher_fetch = fetch_scrapling
     made_request = False
-    def paced_fetch(*args, **kwargs):
+
+    def paced(transport, *args, **kwargs):
         nonlocal made_request
         if made_request and request_interval:
             pause(request_interval)
         made_request = True
-        return fetcher(*args, **kwargs)
+        return transport(*args, **kwargs)
+
+    paced_fetch = partial(paced, fetcher)
+    paced_publisher = partial(paced, publisher_fetch)
 
     catalog_sha = None
     if source_manifest:
@@ -277,7 +290,8 @@ def run_jorc_pipeline(profile_path, store_path, out, *, codes, limit=5, as_of=No
         coverage = {code: {"mode": "offline"} for code in codes}
     else:
         indexed, coverage = _online_indexes(codes, store, out, day, paced_fetch)
-        published, catalog_sha = _publisher_catalogues(publisher_plan, code_by_project, store, out / "publishers", paced_fetch)
+        published, catalog_sha = _publisher_catalogues(publisher_plan, code_by_project, store, out / "publishers",
+                                                     paced_publisher, backend=publisher_http_backend)
         candidates = list(_download(_limit_by_ticker(indexed + published, limit), store, out / "downloads", paced_fetch))
     cache = DocumentCache()
     documents = [{**_report(candidate, store, cache),

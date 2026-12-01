@@ -46,8 +46,8 @@ def _lookup_store(content, prior, fetcher):
             body = content.read(row["sha256"]) if row["sha256"] else None
             if body is not None and len(body) != row["bytes"]:
                 raise IntegrityError("Recorded response size differs from its exact bytes")
-            return HttpResult(**{name: row[name] for name in HttpResult.__dataclass_fields__ if name != "payload"},
-                              payload=body)
+            fields = {name: row[name] for name in HttpResult.__dataclass_fields__ if name not in {"payload", "headers"}}
+            return HttpResult(**fields, payload=body, headers=row.get("headers"))
         return fetcher(url, method, timeout, max_bytes)
     return fetch
 

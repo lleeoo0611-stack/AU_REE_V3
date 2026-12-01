@@ -13,6 +13,14 @@ on:
         default: "5"
         type: string
 
+      publisher_http_backend:
+        description: "Anonymous HTTP client for declared issuer catalogues"
+        type: choice
+        options:
+          - standard
+          - scrapling
+        default: standard
+
 permissions:
   contents: read
 
@@ -33,8 +41,13 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install the pinned public pipeline
+        env:
+          PUBLISHER_HTTP_BACKEND: ${{ inputs.publisher_http_backend || 'standard' }}
         run: |
           python -m pip install -r requirements.txt
+          if [[ "$PUBLISHER_HTTP_BACKEND" == "scrapling" ]]; then
+            python -m pip install '.[scrapling-http]'
+          fi
           if ! command -v pdftotext; then
             sudo apt-get update
             sudo apt-get install --yes poppler-utils
@@ -45,6 +58,7 @@ jobs:
         env:
           REQUESTED_TICKERS: ${{ inputs.tickers }}
           DOCUMENT_LIMIT: ${{ inputs.limit || '5' }}
+          PUBLISHER_HTTP_BACKEND: ${{ inputs.publisher_http_backend || 'standard' }}
         run: |
           options=()
           if [[ -n "$REQUESTED_TICKERS" ]]; then
@@ -53,6 +67,7 @@ jobs:
           au-ree-v3 sources jorc \
             --profile config/research_profiles/au_ree_census_evidence_fill_v14.json \
             --publisher-plan config/research_profiles/jorc_publisher_catalogues_v1.json \
+            --publisher-http-backend "$PUBLISHER_HTTP_BACKEND" \
             --limit "$DOCUMENT_LIMIT" --store "$RUNNER_TEMP/jorc-cas" --out work/jorc \
             "${options[@]}"
       - name: Upload candidate outputs and request receipts

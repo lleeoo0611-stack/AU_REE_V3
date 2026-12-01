@@ -141,11 +141,13 @@ class HttpResult:
     response_mime: str | None = None
     payload: bytes | None = None
     detail: str | None = None
+    headers: dict[str, str] | None = None
 
 
 def public_response_record(result: HttpResult, content: ContentStore) -> dict:
     """Bind a public response to its exact bytes for acquisition and offline replay."""
-    fields = {key: value for key, value in asdict(result).items() if key != "payload"}
+    fields = {key: value for key, value in asdict(result).items()
+              if key != "payload" and (key != "headers" or value)}
     payload = result.payload
     return {**fields, "sha256": content.put(payload) if payload is not None else None,
             "bytes": len(payload) if payload is not None else None}
