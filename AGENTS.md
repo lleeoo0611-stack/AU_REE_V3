@@ -11,6 +11,8 @@
 - 依第 11 節以 merge base 衡量 `tools/` 的 Python 淨增。每個 PR 上限 300 行。研究輪次的驗收資料請保存為 `docs/research/round_summary_rNN.json`，平行輪次可加小寫字尾，由 CI 驗證欄位。
 - 以短期 PR 整合 `main`。使用 [PR 範本](.github/pull_request_template.md)，在內容中各以一行填寫 `Risk:`（`low`、`medium`、`high` 或 `highest`）、`Verification:`（實際結果）及 `Maintenance:`（可維護性變化）。適用的命令及證據收據可附於後文。
 
+- 研究者已授權 Codex 收尾與合併本專案由其開發的 PR。適用驗收、CI 與儲存庫保護條件通過後，自行合併至 `main` 並確認合併後的 CI。僅在權限、儲存庫保護或仍需研究者決定的事項阻礙整合時回報。研究發布、科學採納與 F5 依原授權及 Gate 執行。
+
 ## 執行入口
 
 - `src/au_ree_v3/` 放研究與資料契約，`config/research_profiles/` 放版本化輸入，`web/` 放候選網站。[現行研究入口](docs/development/CURRENT.md) 記錄有效設定與研究版本。

@@ -460,7 +460,7 @@
       }
     }
   },
-  "base_commit": "4c76d912a14b0cb7f8105be55c05c59a43fa937c",
+  "base_commit": "0f8afb8161d99b7cc3a00df68886a4ef932f7b69",
   "blocker_categories": {
     "DATA_GAP": 683,
     "ENGINEERING": 44,
@@ -470,7 +470,7 @@
   "census_v1_freeze_ready": false,
   "ci": {
     "commit": null,
-    "detail": "Public main has not integrated the frozen R87 prerequisite PR #88.",
+    "detail": "R87 was integrated before opening the R88 PR. R88 remote checks have not yet run.",
     "jobs": {
       "Development governance": "NOT_RUN",
       "Exact resource integration": "NOT_RUN",
@@ -497,8 +497,8 @@
     },
     "github_integration": {
       "achieved": false,
-      "reason": "Public main has not integrated the frozen R87 prerequisite PR #88.",
-      "status": "BLOCKED"
+      "reason": "R88 has been rebased onto the verified R87 merge and is awaiting GitHub validation.",
+      "status": "NOT_RUN"
     },
     "paired_reassessment": {
       "achieved": true,
@@ -755,8 +755,10 @@
       "A\tdocs/research/ocr_gate_attribution_r88.md",
       "A\tdocs/research/round_summary_r88.json",
       "A\tdocs/research/blocker_forecast_r88.json",
-      "A\tdocs/research/ocr_gate_attribution_r88_v1.tar.gz"
+      "A\tdocs/research/ocr_gate_attribution_r88_v1.tar.gz",
+      "M\tAGENTS.md"
     ],
+    "integration_workflow": "Record the researcher’s continuing authorization for Codex to merge its own PRs after applicable validation.",
     "retired_removed_or_combined": []
   },
   "gaps_67": {
