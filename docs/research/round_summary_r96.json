@@ -1,0 +1,762 @@
+{
+  "base_commit": "223fd3a2c725913c7df306b7eacfd070ece66e20",
+  "candidate_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Public ASX REE JORC candidates": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "adaptive_and_feeds": {
+      "achieved": true,
+      "reason": "Pinned HTML and scoped link recovery, with native publisher, geological and feed adapters tested.",
+      "status": "PASS"
+    },
+    "bounded_walk_cache_and_resume": {
+      "achieved": true,
+      "reason": "Shared acquisition receipts, blocked-host propagation, fixture interruption and no-network resume.",
+      "status": "PASS"
+    },
+    "f5_formal_publication": {
+      "achieved": false,
+      "reason": "Independent backup domain still requires verified configuration.",
+      "status": "BLOCKED"
+    },
+    "formal_increment": {
+      "achieved": 0,
+      "reason": "Existing candidate research compared at identical hashes. Discovery-only runs have no new provenance admitted to its fixed acquisition.",
+      "status": "PASS"
+    },
+    "inventory_and_versions": {
+      "achieved": 16,
+      "reason": "Inspected upstream 0.5.2 APIs, optional closure, reference branch, and core CLI without site-packages.",
+      "status": "PASS"
+    },
+    "live_complete_ablation": {
+      "achieved": false,
+      "reason": "Two of three baseline live roots did not satisfy their robots response policy. Controlled ablation and independently accessible first-party pair completed.",
+      "status": "BLOCKED"
+    },
+    "public_http_and_isolated_render": {
+      "achieved": true,
+      "reason": "Exact-byte standard and Scrapling HTTP for the shared successful issuer URL; real offline Chromium scripted-page rendering.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1436,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 255,
+    "website_present": 1436
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges": [
+      789,
+      803
+    ],
+    "max_ast_branch_score": 49,
+    "modules": [
+      148,
+      152
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.10081,
+    "src_python_loc": 580,
+    "tests_python_loc": 239,
+    "tools_python_loc": 0
+  },
+  "evidence": {
+    "path": "docs/research/scrapling_acquisition_verification_v1.tar.gz",
+    "sha256": "eb4ff8d3c688a0e598873dbadbffb8645027a5da096f9699dc8b362c17018757"
+  },
+  "examined_code_commit": "d28e214bf7178c5ba58a91c8c96c4fbbf9f04c8c",
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Fetch includes live catalogue parsing. Controlled ablation includes scripted retrieval, parsing and Chromium. Full is historical integrity verification; full unit-suite execution is recorded separately. Development and reporting are unmeasured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 9.225,
+    "full": 204.57386238899198,
+    "parse": 5.6558,
+    "quick": 4.15,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "scrapling_inventory": [
+    {
+      "capability": "HTTP Fetching",
+      "implementation": "Scrapling Fetcher.get plus curl byte callback",
+      "state": "optional wired",
+      "validation": "raw body, timeout, MIME, retry and refusal checked"
+    },
+    {
+      "capability": "Async Fetching",
+      "implementation": "ThreadPoolExecutor, one request at a time per host lane",
+      "state": "bounded parallel scheduler",
+      "validation": "Native AsyncFetcher was inspected. Actual transport uses synchronous bounded clients in separate lanes."
+    },
+    {
+      "capability": "Browser Fetching",
+      "implementation": "isolated Playwright Chromium, static readiness check with Scrapling",
+      "state": "existing engine extended",
+      "validation": "real JavaScript and load-more test"
+    },
+    {
+      "capability": "Browser Sessions",
+      "implementation": "Playwright context per page",
+      "state": "ephemeral isolated contexts",
+      "validation": "public scripts limited to declared same-host resources"
+    },
+    {
+      "capability": "HTML Parsing",
+      "implementation": "Scrapling Selector on original HTML or captured DOM",
+      "state": "existing and retained",
+      "validation": "old and altered issuer pages"
+    },
+    {
+      "capability": "CSS Selectors",
+      "implementation": "Selector.css",
+      "state": "existing and retained",
+      "validation": "legacy output and browser readiness"
+    },
+    {
+      "capability": "XPath",
+      "implementation": "Selector.xpath",
+      "state": "integrated",
+      "validation": "pinned source and selector regression"
+    },
+    {
+      "capability": "Adaptive Parsing",
+      "implementation": "Selector.relocate, pinned prior intake and unique scoped anchor",
+      "state": "integrated opt-in",
+      "validation": "record relocation threshold, ambiguity, original and altered fingerprints"
+    },
+    {
+      "capability": "Link Discovery",
+      "implementation": "public catalogue parser with exact Project and locator witnesses",
+      "state": "existing with new adapters",
+      "validation": "scope, duplicate, query and mirror checks"
+    },
+    {
+      "capability": "Spider Crawling",
+      "implementation": "AU_REE breadth-first runner reusing governed intake, Scrapling for HTML links",
+      "state": "controlled catalogue walk",
+      "validation": "same-host, depth, budget, refusal and offline replay tests"
+    },
+    {
+      "capability": "Sitemap / Feed",
+      "implementation": "XML sitemap, RSS and Atom; configured CSV columns",
+      "state": "integrated",
+      "validation": "XML and CSV synthetic fixtures, publisher time metadata remains as reported"
+    },
+    {
+      "capability": "AutoThrottle",
+      "implementation": "fixed per-host spacing, transient backoff, host stop on 429",
+      "state": "controlled batch scheduling",
+      "validation": "child requests, retry and cross-wave stop"
+    },
+    {
+      "capability": "Cache",
+      "implementation": "immutable exact source bytes and intake digests",
+      "state": "existing CAS with intake reuse",
+      "validation": "checkpoint warm cache hits and cold replay"
+    },
+    {
+      "capability": "Checkpoint / Resume",
+      "implementation": "CAS checkpoint snapshot per batch; exact plan and execution policy",
+      "state": "integrated",
+      "validation": "partial failure, corruption guard and complete zero-request replay"
+    },
+    {
+      "capability": "Proxy / Retry",
+      "implementation": "inherit infrastructure connection, no proxy rotation; record Retry-After when returned by Scrapling",
+      "state": "anonymous bounded retry",
+      "validation": "429 stops host with existing policy"
+    },
+    {
+      "capability": "CLI / MCP",
+      "implementation": "intake-public, crawl-public, discover-catalogue and JORC option",
+      "state": "native CLI integrated",
+      "validation": "Upstream CLI and MCP considered as dev tools. Pipeline keeps local repeatable CLI and no MCP runtime requirement."
+    }
+  ],
+  "source_study": {
+    "comparable_project_criterion_delta": 0,
+    "controlled_ablation": {
+      "historical_mirror_byte_match": true,
+      "methodology": "Fixed scripted response cohort and one real archived PDF. B–E use the production adapter with a deterministic simulated Scrapling socket response. Chromium, selector, CAS and scheduler execute normally. Delays model independent host latency.",
+      "outcomes": {
+        "A": {
+          "browser_child_peak_rss_kib": 40332,
+          "captured_responses": 6,
+          "catalogue_locators": 1,
+          "discovery_sha256": "225ec3c1997822c021cb2ec6fe80b50e8671d37ce60fd21422af3cd07b961368",
+          "elapsed_seconds": 0.5296,
+          "plan_sha256": "fee5f1adae7d79321e1034ffa5af73c2e4fbc6adee09ceec395097964a35d6fc",
+          "process_cpu_seconds": 0.1774,
+          "process_peak_rss_kib_cumulative": 40332,
+          "receipt_sha256": "1ee9f04dbd7ec5ece75a57430c289a57c20ee9505b661569bc89116f4d64d412",
+          "requests": 14,
+          "statuses": {
+            "https://locked.example/denied": "HTTP_403",
+            "https://locked.example/later": "HOST_RESTRICTED_AFTER_RESPONSE",
+            "https://public.example/current.pdf": "FETCHED",
+            "https://public.example/mirror.pdf": "FETCHED",
+            "https://public.example/revised": "FETCHED",
+            "https://publisher.example/gone": "HTTP_404",
+            "https://publisher.example/original.pdf": "FETCHED",
+            "https://publisher.example/static": "FETCHED",
+            "https://registry.example/dynamic": "FETCHED",
+            "https://registry.example/timeout": "TIMEOUT"
+          }
+        },
+        "B": {
+          "browser_child_peak_rss_kib": 43584,
+          "captured_responses": 6,
+          "catalogue_locators": 1,
+          "discovery_sha256": "9398da6ae8d0cd4c383377f98802fdde727b78db520784468fb48e33cd348cd2",
+          "elapsed_seconds": 0.4252,
+          "plan_sha256": "fee5f1adae7d79321e1034ffa5af73c2e4fbc6adee09ceec395097964a35d6fc",
+          "process_cpu_seconds": 0.0741,
+          "process_peak_rss_kib_cumulative": 43584,
+          "receipt_sha256": "9ead42dfe3f47b57ac52bed0533321f8065534b872bf9934fa985b8c3f941a89",
+          "requests": 14,
+          "statuses": {
+            "https://locked.example/denied": "HTTP_403",
+            "https://locked.example/later": "HOST_RESTRICTED_AFTER_RESPONSE",
+            "https://public.example/current.pdf": "FETCHED",
+            "https://public.example/mirror.pdf": "FETCHED",
+            "https://public.example/revised": "FETCHED",
+            "https://publisher.example/gone": "HTTP_404",
+            "https://publisher.example/original.pdf": "FETCHED",
+            "https://publisher.example/static": "FETCHED",
+            "https://registry.example/dynamic": "FETCHED",
+            "https://registry.example/timeout": "TIMEOUT"
+          }
+        },
+        "C": {
+          "browser_child_peak_rss_kib": 50880,
+          "captured_responses": 6,
+          "catalogue_locators": 2,
+          "discovery_sha256": "4eaf909c19d1de0aeb2276dfb6bb0b9ad7266c655be820e32d69c81168f6d8e4",
+          "elapsed_seconds": 1.8558,
+          "plan_sha256": "27193bff2a10b14a01c0ab78135d6565487a7c07bb2123f5a38600accd35bfa0",
+          "process_cpu_seconds": 0.1451,
+          "process_peak_rss_kib_cumulative": 50880,
+          "receipt_sha256": "82feb4138cd8b14e7fbb0393be709f7545834622b3377605e7625cb42e51620f",
+          "requests": 15,
+          "statuses": {
+            "https://locked.example/denied": "HTTP_403",
+            "https://locked.example/later": "HOST_RESTRICTED_AFTER_RESPONSE",
+            "https://public.example/current.pdf": "FETCHED",
+            "https://public.example/mirror.pdf": "FETCHED",
+            "https://public.example/revised": "FETCHED",
+            "https://publisher.example/gone": "HTTP_404",
+            "https://publisher.example/original.pdf": "FETCHED",
+            "https://publisher.example/static": "FETCHED",
+            "https://registry.example/dynamic": "RENDERED",
+            "https://registry.example/timeout": "TIMEOUT"
+          }
+        },
+        "D": {
+          "browser_child_peak_rss_kib": 51520,
+          "captured_responses": 6,
+          "catalogue_locators": 3,
+          "discovery_sha256": "87d3d07d0f947921fff33db7405d5c8c8543a0dddb2ddb5ae17e1c389288cf7b",
+          "elapsed_seconds": 1.6863,
+          "plan_sha256": "39f2949d5c6448e7f5f072afb8794feaccb4aefa5e70084d60e5d53ac5ae4140",
+          "process_cpu_seconds": 0.0921,
+          "process_peak_rss_kib_cumulative": 51520,
+          "receipt_sha256": "e24293413c7277d86a3f2200588fdf058feeda7755b53d363000d1c1844f173f",
+          "requests": 15,
+          "statuses": {
+            "https://locked.example/denied": "HTTP_403",
+            "https://locked.example/later": "HOST_RESTRICTED_AFTER_RESPONSE",
+            "https://public.example/current.pdf": "FETCHED",
+            "https://public.example/mirror.pdf": "FETCHED",
+            "https://public.example/revised": "FETCHED",
+            "https://publisher.example/gone": "HTTP_404",
+            "https://publisher.example/original.pdf": "FETCHED",
+            "https://publisher.example/static": "FETCHED",
+            "https://registry.example/dynamic": "RENDERED",
+            "https://registry.example/timeout": "TIMEOUT"
+          }
+        },
+        "E": {
+          "browser_child_peak_rss_kib": 63680,
+          "cache": {
+            "completed_rows": 10,
+            "elapsed_seconds": 0.0117,
+            "network_requests": 0,
+            "reused_rows": 10,
+            "same_receipt": true
+          },
+          "captured_responses": 6,
+          "catalogue_locators": 3,
+          "discovery_sha256": "758f6ff4453ad736f0f1ee2b1a0e4ac6b81927ed8ab61034f683beb32553ebef",
+          "elapsed_seconds": 1.1589,
+          "plan_sha256": "39f2949d5c6448e7f5f072afb8794feaccb4aefa5e70084d60e5d53ac5ae4140",
+          "process_cpu_seconds": 0.0893,
+          "process_peak_rss_kib_cumulative": 63680,
+          "receipt_sha256": "d0445fb8d1172c4cb8844c87c23eb121556f71c1666dad7f10c7fb2225550087",
+          "requests": 15,
+          "statuses": {
+            "https://locked.example/denied": "HTTP_403",
+            "https://locked.example/later": "HOST_RESTRICTED_AFTER_RESPONSE",
+            "https://public.example/current.pdf": "FETCHED",
+            "https://public.example/mirror.pdf": "FETCHED",
+            "https://public.example/revised": "FETCHED",
+            "https://publisher.example/gone": "HTTP_404",
+            "https://publisher.example/original.pdf": "FETCHED",
+            "https://publisher.example/static": "FETCHED",
+            "https://registry.example/dynamic": "RENDERED",
+            "https://registry.example/timeout": "TIMEOUT"
+          }
+        }
+      },
+      "pinned_pdf_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+      "same_case_urls": [
+        "https://locked.example/denied",
+        "https://locked.example/later",
+        "https://public.example/current.pdf",
+        "https://public.example/mirror.pdf",
+        "https://public.example/revised",
+        "https://publisher.example/gone",
+        "https://publisher.example/original.pdf",
+        "https://publisher.example/static",
+        "https://registry.example/dynamic",
+        "https://registry.example/script.js",
+        "https://registry.example/timeout"
+      ],
+      "status": "PASS",
+      "synthetic_edition_hash": "15c91b7e4967f13ca6745bd4e0e3c76f884dc97c8f5226b2d897fdf0a9f39901"
+    },
+    "deployment": {
+      "formal_pointer_updated": false,
+      "source_discovery_only": true
+    },
+    "display_cell_delta": 0,
+    "formal_scientific_delta": 0,
+    "live_comparable_pair": {
+      "A_standard_sequential": {
+        "captures": 1,
+        "catalogue_locators": 1,
+        "discovery_receipt_sha256": "08c951d74e0ecd1d874e9d96edcbc6b7aa33c51011e33cba48c3589a623784f8",
+        "exact_locators": [
+          [
+            "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+            [
+              "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+            ]
+          ]
+        ],
+        "intake_receipt_sha256": "dc29e0d3b55700c6e07309dcf8dd56909f447c051f61ec2a68c63b2455b12438",
+        "original_hashes": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083"
+        },
+        "peak_rss_kib_cumulative": 34252,
+        "python_cpu_seconds": 0.0843,
+        "request_count": 2,
+        "request_log": [
+          {
+            "http_status": 200,
+            "payload_sha256": "be98be82d294ae29bee473b296ed9bf271d152a6a64edec7b3b96220fb633bfc",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/robots.txt"
+          },
+          {
+            "http_status": 200,
+            "payload_sha256": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/"
+          }
+        ],
+        "row_states": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "FETCHED"
+        },
+        "same_host_roots": 1,
+        "wall_seconds": 1.9067
+      },
+      "B_scrapling_sequential": {
+        "captures": 1,
+        "catalogue_locators": 1,
+        "discovery_receipt_sha256": "c5f4422552e76830a6a5da3498732b23d6d54df73057df50c07319f94b6c49d0",
+        "exact_locators": [
+          [
+            "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+            [
+              "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+            ]
+          ]
+        ],
+        "intake_receipt_sha256": "1cd1eaab8a1df5e909c4026a48cbe662443e03af53c3935f46f5c0d50d85368e",
+        "original_hashes": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083"
+        },
+        "peak_rss_kib_cumulative": 52908,
+        "python_cpu_seconds": 0.0342,
+        "request_count": 2,
+        "request_log": [
+          {
+            "http_status": 200,
+            "payload_sha256": "be98be82d294ae29bee473b296ed9bf271d152a6a64edec7b3b96220fb633bfc",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/robots.txt"
+          },
+          {
+            "http_status": 200,
+            "payload_sha256": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/"
+          }
+        ],
+        "row_states": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "FETCHED"
+        },
+        "same_host_roots": 1,
+        "wall_seconds": 0.7583
+      },
+      "E_resumed_cache": {
+        "captures": 1,
+        "catalogue_locators": 1,
+        "discovery_receipt_sha256": "30b3735e9b57cc4133aef620f946eaa233d60fa07f3f31f5a1b59a435f67a54e",
+        "exact_locators": [
+          [
+            "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+            [
+              "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+            ]
+          ]
+        ],
+        "intake_receipt_sha256": "283367c57fce0bcf0aaa4d1a05158cd26e9b24f4db6ac5c87f659e68287d51d1",
+        "original_hashes": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083"
+        },
+        "peak_rss_kib_cumulative": 54572,
+        "python_cpu_seconds": 0.0117,
+        "request_count": 0,
+        "request_log": [],
+        "row_states": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "FETCHED"
+        },
+        "same_host_roots": 1,
+        "wall_seconds": 0.012
+      },
+      "E_scrapling_concurrent": {
+        "captures": 1,
+        "catalogue_locators": 1,
+        "discovery_receipt_sha256": "30b3735e9b57cc4133aef620f946eaa233d60fa07f3f31f5a1b59a435f67a54e",
+        "exact_locators": [
+          [
+            "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+            [
+              "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+            ]
+          ]
+        ],
+        "intake_receipt_sha256": "283367c57fce0bcf0aaa4d1a05158cd26e9b24f4db6ac5c87f659e68287d51d1",
+        "original_hashes": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083"
+        },
+        "peak_rss_kib_cumulative": 54572,
+        "python_cpu_seconds": 0.0309,
+        "request_count": 2,
+        "request_log": [
+          {
+            "http_status": 200,
+            "payload_sha256": "be98be82d294ae29bee473b296ed9bf271d152a6a64edec7b3b96220fb633bfc",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/robots.txt"
+          },
+          {
+            "http_status": 200,
+            "payload_sha256": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/"
+          }
+        ],
+        "row_states": {
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "FETCHED"
+        },
+        "same_host_roots": 1,
+        "wall_seconds": 0.7781
+      },
+      "cohort_kind": "Public publisher and government live responses, discovery purpose",
+      "plan_sha256": "543d6f7bc331226bcb6d9bc4fc1d695507f1af135d4a6dfb2a4f8e0cfc9e242d",
+      "policy": "No HTTP experiment sent credentials, impersonated another client, followed a redirect, or retried after an access restriction.",
+      "runtime": {
+        "curl_cffi": "0.17.0",
+        "name": "scrapling-http",
+        "scrapling": "0.5.2"
+      }
+    },
+    "live_roots": {
+      "A_standard_sequential": {
+        "captures": 1,
+        "catalogue_locators": 1,
+        "discovery_receipt_sha256": "57edfd7d0f04262b0fd5a19cd33448418bc4abc5e089790d87c004b515498e11",
+        "exact_locators": [
+          [
+            "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+            [
+              "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+            ]
+          ],
+          [
+            "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001",
+            []
+          ],
+          [
+            "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson",
+            []
+          ]
+        ],
+        "intake_receipt_sha256": "7eee416c1c1c6d7e1b906d87ba220b86fc7288abe98797f2f3509ff2ee7a067c",
+        "original_hashes": {
+          "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001": null,
+          "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson": null,
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083"
+        },
+        "original_mean_request_seconds": null,
+        "peak_rss_kib_cumulative": 35816,
+        "python_cpu_seconds": 0.2138,
+        "request_count": 4,
+        "request_log": [
+          {
+            "http_status": 200,
+            "payload_sha256": "be98be82d294ae29bee473b296ed9bf271d152a6a64edec7b3b96220fb633bfc",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/robots.txt"
+          },
+          {
+            "http_status": 200,
+            "payload_sha256": "2611dd228de9e259635b455775a925825d2b3deca185663d1fffcff043171083",
+            "status": "FETCHED",
+            "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/"
+          },
+          {
+            "http_status": 200,
+            "payload_sha256": "398986b5a01810101215f5cfe113cd528362c083e7adfd07d28a1037d78242d6",
+            "status": "FETCHED",
+            "url": "https://catalogue.data.wa.gov.au/robots.txt"
+          },
+          {
+            "http_status": 403,
+            "payload_sha256": null,
+            "status": "HTTP_403",
+            "url": "https://services.ga.gov.au/robots.txt"
+          }
+        ],
+        "row_states": {
+          "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "https://www.arultd.com/projects/nolans/definitive-feasibility-study/": "FETCHED"
+        },
+        "wall_seconds": 5.7699
+      },
+      "blocked_comparison_reason": "At least one baseline endpoint limited or did not return a valid response; no alternate transport was tried on the cohort.",
+      "cohort_kind": "Public publisher and government live responses, discovery purpose",
+      "plan_sha256": "74a8a6d19eaa1ef86d3072e5ad1c4ff3bfb9643fb2b46ecb366a793be5ff44b1",
+      "policy": "No HTTP experiment sent credentials, impersonated another client, followed a redirect, or retried after an access restriction.",
+      "runtime": {
+        "curl_cffi": "0.17.0",
+        "name": "scrapling-http",
+        "scrapling": "0.5.2"
+      }
+    },
+    "mcda_cohort_delta": 0,
+    "reference_branch": "14267b3873db46fa701c2250c63207fa5481b065",
+    "scope": "Live first-party discovery and controlled replay. Existing scientific contracts and eligibility.",
+    "validated_observation_delta": 0,
+    "verified_source_delta": 0
+  },
+  "verification": {
+    "core_without_optional_imports": "PASS",
+    "fixed_suite": {
+      "code_commit": "d28e214bf7178c5ba58a91c8c96c4fbbf9f04c8c",
+      "log_sha256": "67f4828a7c7307bbfafb42e582aeae48079df05fb5db4f273353bf93a40678da",
+      "modules": [
+        "test_pipeline",
+        "test_fresh_observations",
+        "test_resource_yield",
+        "test_composition_extraction",
+        "test_oxide_derivations",
+        "test_native_resource_positives",
+        "test_resource_printed_precision",
+        "test_resource_comparability_challenge",
+        "test_table_geometry",
+        "test_table_geometry_review",
+        "test_resource_relationships",
+        "test_research_consolidation",
+        "test_development",
+        "test_technical_processing",
+        "test_geography",
+        "test_native_geography",
+        "test_public_source_intake",
+        "test_source_link_discovery",
+        "test_public_catalogue",
+        "test_issuer_originals",
+        "test_issuer_copy_review",
+        "test_sources",
+        "test_jorc_pipeline",
+        "test_public_catalogue_walk",
+        "test_scrapling_http"
+      ],
+      "optional_tests_not_selected": [
+        "test_composition_extraction.ConstituentAdmissionIntegrationTests.test_only_independent_constituents_change_formal_selection",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_original_oxide_values_intervals_and_existing_group",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_quantity_scope_cutoff_and_signed_rewrites_are_rejected",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_dimensional_scope_and_definitions_fail_closed",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_exact_original_group_and_preserved_historical_release",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_mass_does_not_require_r1_inventory_or_the_mcda_policy",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_signed_rewrite_and_sqlite_write_are_refused",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_eleven_sources_original_statement_roles_and_conflicts",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_replays_missing_category_and_effective_date_gates_on_exact_editions",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_tower_reports_its_numbered_modified_treo_cutoff",
+        "test_resource_comparability_challenge.ExactResourceComparabilityChallengeTest.test_independent_source_readback_and_formal_lineage_refusal",
+        "test_development.DevelopmentMilestoneTests.test_all_frozen_v2_exploration_proposals_have_identical_codes_and_labels",
+        "test_development.DevelopmentMilestoneTests.test_charley_exchange_release_on_exact_original",
+        "test_development.DevelopmentMilestoneTests.test_frozen_issuer_evidence_cross_checks_completed_and_future_claims",
+        "test_development.DevelopmentMilestoneTests.test_luni_filed_results_rebuild_validated_attribute_from_exact_original",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_corpus_pilot_is_repeatable_and_keeps_its_results_shadow",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_heldout_company_families_cannot_be_mixed",
+        "test_geography.ExactGovernmentSourceTest.test_boundaries_only_with_issuer_and_cutoff_fingerprints",
+        "test_native_geography.ExactNativeGeographyTest.test_originals_scope_date_and_cutoff_replay",
+        "test_native_geography.ExactNativeGeographyTest.test_wrong_original_hash_isolated_from_other_government_sources",
+        "test_native_geography.GovernmentDatasetEditionTest.test_real_fixed_project_coordinates_and_candidate_isolation",
+        "test_native_geography.GovernmentDatasetEditionTest.test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+      ],
+      "peak_rss_kib": 114924,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 156,
+      "verified_fixture_sha256": [
+        "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+        "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+        "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+        "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      ],
+      "wall_seconds": 21.36825007299194
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "frozen_science": {
+      "browser": {
+        "browser": "156.0.8078.79",
+        "candidate_state": "UNKNOWN",
+        "column_id": "unlisted_company",
+        "formal_pointer_written": false,
+        "historical_value": "否",
+        "new": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+        "old": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+        "page_errors": [],
+        "project_id": "AU-d28382dfa82f1664065e",
+        "status": "PASS"
+      },
+      "cold_replays": 2,
+      "elapsed_seconds": 204.57386238899198,
+      "executed": true,
+      "output_hashes": {
+        "census/cell_status.csv": "8f86e27dcaa211b8c9b4a6c92f65e24174f0e308834eef08698130b0cf8f87c9",
+        "census/census.csv": "092bb15e5341c900509cbcb6850f72c37a0b1707694688f9527210bca2879105",
+        "census/census_receipt.json": "de3216668851c2211f517247f2ae5434715064bc23f1a0e5de095f3899c220b3",
+        "decision/decision_receipt.json": "d3e4105a42f1694afd9acbd2a00977adc9f8bab1921aafb5e00d56076b283598",
+        "decision/mcda_inputs.json": "f57767af17c74bb091e25ded6916a321c75d10ef9a5a2b97b1fa9b156da6bfbc",
+        "decision/mcda_results.json": "7df7d18d77f3381ae7fb42b0951f76054caf0364f4ae021829e7be997727a76c",
+        "observations/extraction.json": "759cff1aed5b023b4d3647ef91a4d7001fcc030ca21ef3d9e83f94fef69fd4a1",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "optional_http_browser_dependency_rebuild": "PASS",
+    "pytest": {
+      "log_sha256": "d1bc068855f32b65fa3716dea093b2e390432a0988a01cd875c1d67cd096271d",
+      "passed": 786,
+      "skipped": 116,
+      "subtests_passed": 411,
+      "wall_seconds": 27.18
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1025,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 145,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
