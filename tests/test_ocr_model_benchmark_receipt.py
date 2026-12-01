@@ -11,7 +11,7 @@ from au_ree_v3.ocr_model_benchmark import aggregate_scores, validate_partitions
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "docs/research/ocr_model_benchmark_r86_v1.tar.gz"
-PROFILE = ROOT / "config/research_profiles/ocr_extraction_experiment_v1.json"
+PROFILE = ROOT / "tests/fixtures/ocr_extraction_experiment_r86.json"
 
 
 class FrozenOCRBenchmarkTests(TestCase):

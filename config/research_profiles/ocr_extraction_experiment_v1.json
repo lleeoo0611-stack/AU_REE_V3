@@ -8,8 +8,8 @@
       "provenance": "R85 model pin; matches installed tesseract-ocr-eng 1:4.1.0-2 and the locally preserved upstream tessdata_fast file"
     },
     "stock_best": {
-      "sha256": null,
-      "provenance": "tesseract-ocr/tessdata_best English float checkpoint unavailable in local CAS and tool cache"
+      "sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+      "provenance": "tesseract-ocr/tessdata_best @ e12c65a915945e4c28e237a9b52bc4a8f39a0cec, eng.traineddata"
     },
     "tuned": {
       "sha256": null,
@@ -20,8 +20,8 @@
     "sample_order_seed": 20261128,
     "iterations": 1000,
     "learning_rate": "0.0001",
-    "tesstrain_revision": null,
-    "tesstrain_line_box_sha256": null,
+    "tesstrain_revision": "405346a3a67d8e4e049341d1da6a4b752e0b8351",
+    "tesstrain_line_box_sha256": "05095500cc08daf07783d6a79fbd7c76659c251dcd4142f3296b883bd97e01bd",
     "lstm_training_config_sha256": "3d1f8e5ab4e41467fdd938dc4d266eea081b477f8d74ab6b198dd1d854b5301c",
     "tool_binary_sha256": {
       "tesseract": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",

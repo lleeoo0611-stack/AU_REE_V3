@@ -6,7 +6,8 @@ import unittest
 from zipfile import ZipFile
 
 from au_ree_v3.ocr_model_benchmark import (
-    DEFAULT_PROFILE, LineAssets, aggregate_scores, assess_model_adoption, json_bytes, load_profile, model_path,
+    DEFAULT_PROFILE, LineAssets, aggregate_scores, assess_interval_comparisons, assess_model_adoption, json_bytes,
+    load_profile, model_path,
     score_text, validate_partitions,
 )
 from au_ree_v3.ocr_model_training import training_order
@@ -91,3 +92,46 @@ class OCRModelExperimentTests(unittest.TestCase):
             self.assertEqual(assess_model_adoption(passing, results, profile["evaluation"])["status"], "PASS")
             self.assertEqual(assess_model_adoption(passing | {"tuned": best}, results,
                                                   profile["evaluation"])["status"], "FAIL")
+
+
+    def test_r87_interval_gate_compares_fallback_even_if_training_is_unavailable(self):
+        with TemporaryDirectory() as folder:
+            store = ContentStore(Path(folder))
+            profile, _ = load_profile(DEFAULT_PROFILE)
+
+            def evaluated(observations):
+                rows = [{"partition": "holdout", "component_sha256": str(index), "resource_table": True,
+                         "column_displacement": index} | score_text("Total 100.5", observed)
+                        for index, observed in enumerate(observations)]
+                return {"status": "PASS", "scores": aggregate_scores(rows),
+                        "rows_sha256": store.put(json_bytes(rows))}
+
+            fast = evaluated(["Total 200.5", "Total 200.5"])
+            best = evaluated(["Total 100.5", "Total 100.5"])
+            missing = {"status": "BLOCKED"}
+            models = {"stock_fast": fast, "stock_best": best, "tuned": missing}
+            outcome = assess_interval_comparisons(models, store, profile["evaluation"])
+            self.assertEqual(outcome["stock_best_vs_stock_fast"]["status"], "PASS")
+            self.assertEqual(outcome["tuned_vs_stock_best"]["status"], "BLOCKED")
+            self.assertEqual(outcome["groups"]["stock_best"]["grouped_all"]["column_displacement_count"], 1)
+            self.assertEqual(outcome["resamples"], 1999)
+            self.assertEqual(outcome["groups"]["stock_best"]["grouped_all"]["confidence_interval"]["numeric"], [0, 0])
+
+    def test_r87_interval_gate_rejects_lower_point_estimate_with_overlapping_intervals(self):
+        with TemporaryDirectory() as folder:
+            store = ContentStore(Path(folder))
+            profile, _ = load_profile(DEFAULT_PROFILE)
+
+            def evaluated(observations):
+                rows = [{"partition": "holdout", "component_sha256": str(index), "resource_table": True}
+                        | score_text("Total 100", observed) for index, observed in enumerate(observations)]
+                return {"status": "PASS", "scores": aggregate_scores(rows),
+                        "rows_sha256": store.put(json_bytes(rows))}
+
+            best = evaluated(["Total 100", "Total 200"])
+            tuned = evaluated(["Total 100", "Total 100"])
+            models = {"stock_fast": best, "stock_best": best, "tuned": tuned}
+            outcome = assess_interval_comparisons(models, store, profile["evaluation"])
+            gated = outcome["tuned_vs_stock_best"]
+            self.assertLess(gated["candidate_numeric_cer"], gated["baseline_numeric_cer"])
+            self.assertEqual(gated["status"], "FAIL")

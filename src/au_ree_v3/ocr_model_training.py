@@ -11,6 +11,7 @@ import re
 from subprocess import run
 from sys import executable, version as python_version
 from tempfile import TemporaryDirectory
+from time import perf_counter
 
 from .ocr_model_benchmark import (
     DEFAULT_PROFILE, HASH, LineAssets, json_bytes, load_corpora, load_profile, model_path,
@@ -63,6 +64,7 @@ def _write_sample(pair, assets, number, work, helper, training_config, model, dp
 
 
 def _run_training(work, assets, order, best, helper, training_config, profile):
+    preparation_started = perf_counter()
     models = work / "models"
     models.mkdir()
     original = models / "eng.traineddata"
@@ -76,6 +78,7 @@ def _run_training(work, assets, order, best, helper, training_config, profile):
     list_file = work / "train.list"
     list_file.write_text("".join(sample.name + "\n" for sample in samples), encoding="utf-8")
     training = profile["training"]
+    training_started = perf_counter()
     logs = _command(["lstmtraining", "--continue_from", start.name, "--traineddata", original,
                      "--train_listfile", list_file.name, "--model_output", "eng",
                      "--sequential_training", "--max_iterations", str(training["iterations"]),
@@ -83,7 +86,9 @@ def _run_training(work, assets, order, best, helper, training_config, profile):
     model = work / "tuned.traineddata"
     _command(["lstmtraining", "--stop_training", "--continue_from", "eng_checkpoint",
               "--traineddata", original, "--model_output", model.name], work)
-    return model, samples, logs.stderr
+    timing = {"lstmf_seconds": training_started - preparation_started,
+              "training_seconds": perf_counter() - training_started}
+    return model, samples, logs.stderr, timing
 
 
 def _plan(profile, pairs, local):
@@ -119,6 +124,7 @@ def _arguments():
     cli.add_argument("--tesstrain-helper", type=Path)
     cli.add_argument("--training-config", type=Path)
     cli.add_argument("--expected-model-sha256")
+    cli.add_argument("--phase-timing", type=Path, help="Write wall-clock measurements outside the replay receipt")
     return cli.parse_args()
 
 
@@ -142,7 +148,7 @@ def main():
     with ExitStack() as stack:
         work = Path(stack.enter_context(TemporaryDirectory(dir=args.output_cas)))
         assets = LineAssets(stack, args.input_cas)
-        model, samples, training_log = _run_training(work, assets, order, best, helper, config, profile)
+        model, samples, training_log, timing = _run_training(work, assets, order, best, helper, config, profile)
         model_sha = results.put(model.read_bytes())
         if args.expected_model_sha256 and model_sha != args.expected_model_sha256:
             raise ValueError("Rebuilt traineddata differs from the expected model SHA-256")
@@ -159,6 +165,8 @@ def main():
                    "helper_environment": {"python_version": python_version, "python_sha256": sha_file(executable),
                                           "pillow": version("Pillow")}}
     _write_receipt(args.out, results, receipt)
+    if args.phase_timing:
+        args.phase_timing.write_bytes(json_bytes(timing))
 
 
 def _write_receipt(out, results, receipt):
