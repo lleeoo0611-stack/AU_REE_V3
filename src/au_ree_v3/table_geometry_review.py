@@ -146,8 +146,14 @@ def geometry_resource_reviews(review, *, editions, registry, manifest_sha, conte
 
         records.extend(positioned_resource_records(positioned, editions=editions, projects=projects,
                                                    content=content, cache=cache))
-    keys = {(record["project_id"], record["variable"]) for record in records}
-    if len(keys) != len(records):
+    if layout := review.get("layout_cases"):
+        from .resource_display_layout import reviewed_layout_records
+
+        records.extend(reviewed_layout_records(layout, editions=editions, projects=projects,
+                                               content=content, cache=cache))
+    keys = {(record["project_id"], record["variable"]) for record in records
+            if record["variable"] != "other_reported_quantity"}
+    if len(keys) != sum(record["variable"] != "other_reported_quantity" for record in records):
         raise ValueError("Multiple reviewed original values target the same Census quantity")
     if statements is not None:
         records = [statements.enrich_geometry(record) for record in records]
