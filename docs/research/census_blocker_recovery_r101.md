@@ -21,7 +21,7 @@
 | Mt Stirling | Yttria 的證據有獨立專案範圍，仍缺 Mt Stirling 專屬資源表。 |
 | Splinter | WAMEX A109432 第 72 頁是歷史線索。標準公開取件的 robots 請求回傳 HTTP 403，尚未取得原件。 |
 
-[54 案逐案原因、來源與剩餘欄格](blocker_forecast_r101.json) · [逐格結果、來源指紋與重播](round_summary_r101.json)
+[54 案逐案原因、來源、欄格與重播](round_summary_r101.json) · [固定對照清單的阻礙分布](blocker_forecast_r101.json)
 
 建置沿用 `DocumentCache`、原件表格定位、發行人探勘證據驗證，以及 Source Manifest 和 Temporal Gate。公開取得完全沿用現有模組。使用 [研究設定 v16](../../config/research_profiles/au_ree_census_evidence_fill_v16.json) 執行現有 `research build`。依 [R100 展示建置](census_resource_display_r100.md) 執行 `research build-display`，改用新的候選封存索引並指定 `--table-geometry-review config/research_profiles/resource_table_geometry_review_v13.json`。兩種預覽的清冊指紋各自保留，可透過版本選單切換。
 
