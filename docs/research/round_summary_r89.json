@@ -8,14 +8,32 @@
   "candidate_id": "d67644e6de285a360b0a114169569b0aac573177ba21bd52e951352974f765b5",
   "census_v1_freeze_ready": false,
   "ci": {
-    "commit": null,
+    "commit": "e14c05457700067d6747054ed37552c6e6da2aaa",
+    "fixture_transport": "Local existing source CAS plus CI verification of its sealed fixed-test and two cold replay proofs",
     "jobs": {
-      "Development governance": "NOT_RUN",
-      "Exact resource integration": "NOT_RUN",
-      "Frozen reference integrity": "NOT_RUN",
-      "Static and unit": "NOT_RUN"
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Research website verification": "success",
+      "Static and unit": "success"
     },
-    "runs": []
+    "runner_seconds": {
+      "Browser interaction and release integrity": 42.0,
+      "Development governance": 20.0,
+      "Exact resource integration": 16.0,
+      "Frozen reference integrity": 39.0,
+      "Research website verification": 26.0,
+      "Static and unit": 30.0
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46613308995",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46613309023",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46613309072",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46613309134",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46613354861"
+    ],
+    "third_party_research_fixture_downloads_this_round": 0
   },
   "completion": {
     "cold_replay_and_browser": {
@@ -44,9 +62,9 @@
       "status": "PASS"
     },
     "github_ci": {
-      "achieved": false,
-      "reason": "Remote workflows are updated after exact local acceptance.",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "All applicable checks passed on the recorded code and evidence commit. This follow-up records the observed results only.",
+      "status": "PASS"
     },
     "governed_census_write": {
       "achieved": true,
