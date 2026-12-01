@@ -234,6 +234,15 @@
     "LISTED": 25,
     "UNKNOWN": 66
   },
+  "phase_measurement_note": "No network intake in this round. Parse is the slower of two concurrent exact-source CAS runs and full is the gated historical run with two cold replays; the unit suite and Chromium are reported separately. Development and reporting were not separately timed.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 202.98484812202514,
+    "parse": 106.286,
+    "quick": 0.79,
+    "reporting": 0
+  },
   "schema": "round-summary-v1",
   "verification": {
     "fixed_suite": {
