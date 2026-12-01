@@ -21,7 +21,10 @@ from .geography import (
     evaluate_geography_edition, infrastructure_site_compatibility, linked_geography_edition, official_point_role,
     review_tenement_representatives, tenement_publication_url,
 )
-from .sources import CAPTURE_SCHEMA, ContentStore, IntegrityError, fetch_public, validate_capture_proof, validate_edition_proofs
+from .sources import (
+    CAPTURE_SCHEMA, ContentStore, IntegrityError, fetch_public, public_response_record, validate_capture_proof,
+    validate_edition_proofs,
+)
 
 
 OFFICIAL_POINTS_SCHEMA = "government-native-point-candidates-v1"
@@ -207,12 +210,13 @@ def _read_point_capture(dataset, url, store, recorded, fetcher, timezone):
             elif response.http_status != 200 or not response.payload:
                 capture["status"] = "INCOMPLETE_RESPONSE"
             else:
-                capture["source_sha256"] = store.put(response.payload)
+                stored = public_response_record(response, store)
+                capture["source_sha256"] = stored["sha256"]
                 receipt = {
                     **{key: capture[key] for key in ("requested_url", "final_url", "acquired_at", "http_status")},
                     "schema": CAPTURE_SCHEMA, "status": "PUBLIC_CAPTURED", "method": "ANONYMOUS_HTTPS_GET",
                     "kind": "json", "response_mime": response.response_mime, "sha256": capture["source_sha256"],
-                    "bytes": len(response.payload),
+                    "bytes": stored["bytes"],
                     "acquired_at_utc": datetime.fromisoformat(response.at).astimezone(UTC).isoformat(),
                 }
                 capture["receipt_sha256"] = store.put(canonical_json(receipt).encode())

@@ -1,11 +1,15 @@
 """Extract PDF source leads offline from verified public intake objects."""
 
 from importlib.metadata import version
+import json
 import re
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from .contracts import canonical_json
-from .public_source_intake import load_public_intake_plan, read_public_intake
+from .issuer_publication import file_url, index_url, parse_index
+from .public_source_intake import (
+    CATALOGUE_SCHEMA, MAX_DOWNLOAD_BYTES, PLAN_SCHEMA, catalogue_witnesses, load_public_intake_plan, read_public_intake,
+)
 from .sources import ContentStore, is_public_https_url, public_access_restriction
 
 
@@ -32,39 +36,31 @@ def _rules(entry):
 
 
 def _pdf_url(page_url, href, destinations):
-    try:
-        locator = urlsplit(urljoin(page_url, href))
-        valid = (is_public_https_url(locator.geturl()) and locator.port in (None, 443)
-                 and not locator.query)
-    except ValueError:
-        return None
-    path = unquote(locator.path)
-    prefixes = tuple(destinations.get(locator.hostname, ()))
-    if (not valid or not path.lower().endswith(".pdf") or "\\" in path
-            or set(path.split("/")) & {".", ".."}
-            or not path.startswith(prefixes)):
-        return None
-    return locator._replace(fragment="").geturl()
+    url = _catalogue_url(page_url, href, destinations)
+    if url and unquote(urlsplit(url).path).lower().endswith(".pdf"):
+        return url
+    return None
 
 
-def _leads(html, url, policy):
+def _html_anchors(html, url, selector):
     try:
         from scrapling import Selector
     except ImportError as error:
         raise ValueError("Install the source-discovery extra to parse public HTML") from error
 
-    selection = Selector(html, url=url, adaptive=False).css(policy["selector"])
+    for anchor in Selector(html, url=url, adaptive=False).css(selector):
+        if anchor.tag == "a" and (href := anchor.attrib.get("href")):
+            text = anchor.attrib.get("aria-label") or anchor.get_all_text(separator=" ", strip=True)
+            yield href, " ".join(text.split())
+
+
+def _leads(html, url, policy):
     text_pattern = re.compile(policy["anchor_pattern"], re.I) if "anchor_pattern" in policy else None
     leads = {}
-    for anchor in selection:
-        if anchor.tag != "a" or not anchor.attrib.get("href"):
-            continue
-        pdf = _pdf_url(url, anchor.attrib["href"], policy["destinations"])
-        if pdf and pdf not in leads:
-            raw_text = anchor.attrib.get("aria-label") or anchor.get_all_text(separator=" ", strip=True)
-            quote = " ".join(raw_text.split())
-            if text_pattern is None or text_pattern.search(quote):
-                leads[pdf] = {"url": pdf, "anchor_text": quote[:400], "project_id": policy["project_id"]}
+    for href, text in _html_anchors(html, url, policy["selector"]):
+        pdf = _pdf_url(url, href, policy["destinations"])
+        if pdf and pdf not in leads and (text_pattern is None or text_pattern.search(text)):
+            leads[pdf] = {"url": pdf, "anchor_text": text[:400], "project_id": policy["project_id"]}
     return list(leads.values())
 
 
@@ -105,3 +101,172 @@ def discover_pdf_links(plan, store, out, *, intake_sha256):
     unique = {(lead["project_id"], lead["url"]) for page in pages for lead in page["leads"]}
     return {"status": "PASS" if parsed else "BLOCKED", "receipt_sha256": digest,
             "parsed_pages": parsed, "pdf_leads": len(unique)}
+
+
+_CKAN_FORMATS = {
+    "GEOJSON": "geojson", "GEOPACKAGE": "geopackage", "FGDB": "geodatabase", "SHP": "shapefile",
+    "CSV": "csv", "KML": "kml", "KMZ": "kmz", "JSON": "json", "ZIP": "zip", "PDF": "pdf",
+    "WFS": "wfs", "WMS": "wms", "API ARCGIS SERVER MAP SERVICE": "arcgis-layer",
+}
+_FILE_KINDS = {kind: kind for kind in ("pdf", "csv", "geojson", "json", "zip", "kml", "kmz", "xlsx")}
+_FILE_KINDS.update(gpkg="geopackage", shp="shapefile")
+
+
+def _catalogue_policy(entry):
+    policy = entry["catalogue"]
+    adapter = policy.get("adapter")
+    destinations = policy.get("destinations")
+    limit = policy.get("limit", 50)
+    if adapter not in _CATALOGUE_ADAPTERS or type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("A catalogue requires a supported adapter and a bounded lead count")
+    if (not isinstance(destinations, dict) or not destinations or any(
+        not isinstance(host, str) or not host or host != urlsplit(f"https://{host}").hostname
+        or not isinstance(prefixes, list) or not prefixes
+        or any(not isinstance(path, str) or not (path.startswith("/") and path.endswith("/"))
+               for path in prefixes) for host, prefixes in destinations.items()
+    )):
+        raise ValueError("A catalogue requires explicit destination hosts and path prefixes")
+    projects = policy.get("project_ids", [])
+    if not isinstance(projects, list) or any(not isinstance(pid, str) or not _PROJECT_ID.fullmatch(pid) for pid in projects):
+        raise ValueError("Catalogue project IDs must match the Project ID contract")
+    if adapter == "issuer-index" and entry["url"] != index_url(policy.get("issuer_code")):
+        raise ValueError("Issuer index must match the declared ASX code")
+    if adapter == "html" and not policy.get("selector", "").strip():
+        raise ValueError("HTML catalogue requires an explicit link selector")
+    return policy
+
+
+def _catalogue_url(base, href, destinations, *, allow_version=False):
+    if not isinstance(href, str) or not href.strip() or re.search(r"[\x00-\x1f\x7f]", href):
+        return None
+    try:
+        locator = urlsplit(urljoin(base, href))
+        if not is_public_https_url(locator.geturl()) or locator.port not in (None, 443):
+            return None
+    except ValueError:
+        return None
+    if locator.query and not (allow_version and re.fullmatch(r"v=[0-9]{1,32}", locator.query)):
+        return None
+    path = unquote(locator.path)
+    if (not path.startswith(tuple(destinations.get(locator.hostname, ())))
+            or set(path.split("/")) & {".", ".."} or "\\" in path
+            or re.search(r"%[0-9a-f]{2}|[\x00-\x1f\x7f]", path, re.I)):
+        return None
+    return locator._replace(path=quote(locator.path, safe="/%:@!$&'()*+,;=-._~"), fragment="").geturl()
+
+
+def _html_catalogue(payload, url, policy):
+    for href, text in _html_anchors(payload, url, policy["selector"]):
+        locator = _catalogue_url(url, href, policy["destinations"], allow_version=policy.get("numeric_version_query") is True)
+        if locator:
+            suffix = unquote(urlsplit(locator).path).rsplit(".", 1)[-1].lower()
+            yield {"url": locator, "kind": _FILE_KINDS.get(suffix, "web-resource"), "label": text[:400]}
+
+
+def _ckan_catalogue(payload, url, policy):
+    parsed = json.loads(payload)
+    if not isinstance(parsed, dict) or parsed.get("success") is not True or not isinstance(parsed.get("result"), dict):
+        raise ValueError("Expected a successful CKAN package response")
+    resources = parsed["result"].get("resources")
+    if not isinstance(resources, list):
+        raise ValueError("Expected the CKAN package resource list")
+    for resource in resources:
+        if not isinstance(resource, dict):
+            continue
+        kind = _CKAN_FORMATS.get(str(resource.get("format", "")).upper().strip())
+        locator = _catalogue_url(url, resource.get("url"), policy["destinations"])
+        if kind and locator:
+            yield {"url": locator, "kind": kind, "label": str(resource.get("name") or "")[:400],
+                   "catalogue_id": resource.get("id")}
+
+
+def _arcgis_catalogue(payload, url, policy):
+    parsed = json.loads(payload)
+    index = urlsplit(url)._replace(query="", fragment="").geturl()
+    if not index.endswith("/layers") or not isinstance(parsed, dict) or not isinstance(parsed.get("layers"), list):
+        raise ValueError("Expected an ArcGIS service layer-list response")
+    base = index.removesuffix("/layers")
+    for layer in parsed["layers"]:
+        if not isinstance(layer, dict) or type(layer.get("id")) is not int or layer["id"] < 0:
+            continue
+        locator = _catalogue_url(url, f"{base}/{layer['id']}", policy["destinations"])
+        if locator:
+            yield {"url": locator + "?f=pjson", "kind": "arcgis-layer",
+                   "label": str(layer.get("name") or "")[:400], "catalogue_id": layer["id"]}
+
+
+def _issuer_catalogue(payload, url, policy):
+    for item in parse_index(payload, policy["issuer_code"])["items"]:
+        key = item["documentKey"]
+        if key and (locator := _catalogue_url(url, file_url(key), policy["destinations"])):
+            yield {"url": locator, "kind": "pdf", "label": str(item.get("headline") or "")[:400],
+                   "catalogue_id": key}
+
+
+_CATALOGUE_ADAPTERS = {"html": _html_catalogue, "ckan": _ckan_catalogue, "arcgis": _arcgis_catalogue,
+                       "issuer-index": _issuer_catalogue}
+
+
+def _catalogue_entry(entry, captured, content):
+    policy = _catalogue_policy(entry)
+    adapter = policy["adapter"]
+    raw, browser = captured["response"], captured["browser"]
+    row = {"url": entry["url"], "publisher_reference": entry["publisher_reference"], "adapter": adapter,
+           "status": captured["status"], "raw_response_sha256": raw["sha256"] if raw else None,
+           "parsed_sha256": None, "project_ids": policy.get("project_ids", []), "leads": [], "truncated": False}
+    if row["status"] not in {"FETCHED", "RENDERED"} or not raw or raw["http_status"] != 200 or not raw["sha256"]:
+        return row
+    mime = ("text/html", "application/xhtml+xml") if adapter == "html" else ("application/json", "text/plain", "text/json")
+    if raw["response_mime"] not in mime or adapter != "html" and browser:
+        return {**row, "status": "MIME_MISMATCH"}
+    digest = browser["dom_sha256"] if row["status"] == "RENDERED" else raw["sha256"]
+    payload = content.read(digest)
+    if restriction := public_access_restriction(payload):
+        return {**row, "status": restriction}
+    try:
+        leads = {}
+        for lead in _CATALOGUE_ADAPTERS[adapter](payload, raw["final_url"], policy):
+            leads.setdefault(lead["url"], lead)
+    except (KeyError, TypeError, ValueError):
+        if adapter == "html":
+            raise
+        return {**row, "status": "CATALOGUE_INVALID", "parsed_sha256": digest}
+    limit = policy.get("limit", 50)
+    return {**row, "status": "PARSED", "parsed_sha256": digest, "leads": list(leads.values())[:limit],
+            "truncated": len(leads) > limit}
+
+
+def _catalogue_review_plan(receipt, receipt_sha, selected):
+    by_url = catalogue_witnesses(receipt)
+    if set(selected) - by_url.keys():
+        raise ValueError("Reviewed URLs must exactly match published locators in this discovery receipt")
+    return {"schema": PLAN_SCHEMA, "entries": [
+        {"url": url, "publisher_reference": by_url[url][0]["publisher_reference"], "transport": "http",
+         "check_robots": True, "max_bytes": MAX_DOWNLOAD_BYTES,
+         "catalogue_discovery_sha256": receipt_sha, "catalogue_evidence": by_url[url]}
+        for url in dict.fromkeys(selected)
+    ]}
+
+
+def discover_public_catalogues(plan, store, out, *, intake_sha256, selected=()):
+    """Discover scoped file/service locators from exact public inputs, entirely offline."""
+    entries, plan_sha = load_public_intake_plan(plan)
+    content = ContentStore(store)
+    intake = read_public_intake(content, intake_sha256, entries, plan_sha)
+    rows = [_catalogue_entry(entry, captured, content)
+            for entry, captured in zip(entries, intake["entries"], strict=True) if "catalogue" in entry]
+    if not rows:
+        raise ValueError("Source intake plan has no catalogue policies")
+    parsed = [row for row in rows if row["status"] == "PARSED"]
+    parser = {"name": "Scrapling", "version": version("scrapling")} if any(row["adapter"] == "html" for row in parsed) else None
+    receipt = {"schema": CATALOGUE_SCHEMA, "use": "SOURCE_DISCOVERY_ONLY", "intake_sha256": intake_sha256,
+               "plan_sha256": plan_sha, "html_parser": parser, "entries": rows}
+    raw = (canonical_json(receipt) + "\n").encode()
+    digest = content.put(raw)
+    reviewed = _catalogue_review_plan(receipt, digest, selected) if selected else None
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "public_catalogue_discovery.json").write_bytes(raw)
+    if reviewed:
+        (out / "reviewed_public_intake_plan.json").write_text(canonical_json(reviewed) + "\n", encoding="utf-8")
+    return {"status": "PASS" if parsed else "BLOCKED", "receipt_sha256": digest, "parsed_pages": len(parsed),
+            "catalogue_leads": len({lead["url"] for row in parsed for lead in row["leads"]})}
