@@ -109,7 +109,8 @@ def _persist_release(
         return release, store.integrity()
 
 
-def _bound_original_cases(plan, reader, *, method_decisions, extended_methods, classified_oxide=False):
+def bind_source_plan(plan, reader, *, method_decisions, extended_methods, classified_oxide=False):
+    """Bind all authorized original statements under the current extraction policy."""
     cases = plan.unmatched_cases()
     statements = []
     originals = {}
@@ -161,8 +162,8 @@ def extract_sources(
             raise ValueError("Unknown Census component formula registry")
         required_pages[components.REVIEW["source_sha256"]] = components.REVIEW["dry_basis"]["physical_page"]
     reader = ResourceSourceReader(assets, plan, DocumentCache(), required_pages=required_pages)
-    cases, statements = _bound_original_cases(plan, reader, method_decisions=method_decisions,
-                                               extended_methods=extended_methods, classified_oxide=classified_oxide)
+    cases, statements = bind_source_plan(plan, reader, method_decisions=method_decisions,
+                                         extended_methods=extended_methods, classified_oxide=classified_oxide)
     proposal = propose_selections(statements, r1_v2=resource_policy_sha256 is not None, method_decisions=method_decisions,
                                   extended_methods=extended_methods)
     result, rows = prepare_report(plan, reader, cases, statements, proposal)

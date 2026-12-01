@@ -1,0 +1,187 @@
+{
+  "blocked_cells": 1065,
+  "blocking_reasons": [
+    {
+      "blocking_reason": "MISSING_REQUIRED_INPUT",
+      "category": "DATA_GAP",
+      "cells": 177,
+      "projects": 11
+    },
+    {
+      "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 163,
+      "projects": 57
+    },
+    {
+      "blocking_reason": "SOURCE_RESTATES_ESTIMATE",
+      "category": "RULE_LIMIT",
+      "cells": 107,
+      "projects": 8
+    },
+    {
+      "blocking_reason": "ESTIMATE_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 71,
+      "projects": 7
+    },
+    {
+      "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
+      "category": "DATA_GAP",
+      "cells": 64,
+      "projects": 32
+    },
+    {
+      "blocking_reason": "DEPOSIT_CLASSIFICATION_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 57,
+      "projects": 35
+    },
+    {
+      "blocking_reason": "UNSUPPORTED_CUTOFF_BASIS",
+      "category": "RULE_LIMIT",
+      "cells": 56,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 50,
+      "projects": 3
+    },
+    {
+      "blocking_reason": "SOURCE_UNAVAILABLE",
+      "category": "ENGINEERING",
+      "cells": 35,
+      "projects": 19
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 33,
+      "projects": 20
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_ACQUIRED",
+      "category": "DATA_GAP",
+      "cells": 32,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 27,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "VALUE_NOT_REPORTED",
+      "category": "DATA_GAP",
+      "cells": 27,
+      "projects": 5
+    },
+    {
+      "blocking_reason": "FORMAL_SCOPE_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "MATERIAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_SCOPE_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_STATEMENT_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "EXPLORATION_CLAIM_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 15,
+      "projects": 5
+    },
+    {
+      "blocking_reason": "NO_ISSUER_ANNOUNCEMENT",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "projects": 13
+    },
+    {
+      "blocking_reason": "SOURCE_INDEX_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "projects": 13
+    },
+    {
+      "blocking_reason": "EVENT_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 10,
+      "projects": 4
+    },
+    {
+      "blocking_reason": "FORECAST_PRODUCT_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 10,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "NO_APPROVED_SELECTION",
+      "category": "DATA_GAP",
+      "cells": 10,
+      "projects": 9
+    },
+    {
+      "blocking_reason": "CUTOFF_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 9,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "SOURCE_SERVICE_ERROR",
+      "category": "ENGINEERING",
+      "cells": 9,
+      "projects": 9
+    },
+    {
+      "blocking_reason": "ROUNDING_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 6,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 4,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RULE_USE_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 3,
+      "projects": 1
+    }
+  ],
+  "extraction_prerequisites": {
+    "ocr_float_training": "Missing hash-verified stock best and official tesstrain; no new acquisition in R86.",
+    "table_model": "Use exact Project, edition and scope bindings; literals alone do not identify an admitted MRE."
+  },
+  "fixed_worklist_removed_cells": 15,
+  "inherited_from": {
+    "path": "docs/research/blocker_forecast_r85.json",
+    "reason": "Eight reproducible scientific outputs have identical hashes.",
+    "sha256": "e5898b6f6b81b602742fd4da8ec65c5cf631c5e6bcbefc73c2ca63833b4f5b74"
+  },
+  "method_decision_questions": [],
+  "method_decision_questions_source": "docs/research/blocker_forecast_r85.json",
+  "release_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+  "schema": "census-blocker-forecast-v1"
+}
