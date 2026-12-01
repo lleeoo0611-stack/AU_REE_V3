@@ -1,6 +1,8 @@
 # AU_REE_V3 現行研究入口
 
-研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
+R99 開發候選為 `f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522`，研究截日為 **2026-12-01（Asia/Taipei）**。Census 1,452 格有值。候選與正式研究發布依 F5 管理。[逐格增量與重播](../research/census_original_attribute_coverage_r99.md)
+
+R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
 |---|---|
@@ -21,6 +23,8 @@ R90 候選使用[原件綁定 v16](../../config/research_profiles/resource_bindi
 離線重播使用既有來源 CAS、補充 CAS 物件及依候選清冊重建的 Git 程式封存物件。補充包以 SHA 作為檔名。以固定 Git 提交執行 `git archive --format=tar <commit>`，先核對候選清冊的 `code_archive_sha256` 再匯入。候選網站的現行與嚴格面板由 `research export-web --compact-mcda` 產生。
 
 R91 開發候選使用[研究設定 v14](../../config/research_profiles/au_ree_census_evidence_fill_v14.json)與[原件綁定 v17](../../config/research_profiles/resource_bindings_v17.json)。以本輪末次來源請求換算臺北日期為 2026-12-01；候選重播固定該輪證據，下一輪仍可更新開發截日。R90 及更早版本各自保留。[R91 報告](../research/issuer_copies_r91.md) · [規則稽核](../research/issuer_copies_rule_audit_r91.md)
+
+R99 的 Census 候選建置使用[研究設定 v15](../../config/research_profiles/au_ree_census_evidence_fill_v15.json)、[里程碑綁定 v15](../../config/research_profiles/development_milestone_bindings_v15.json)與[礦床描述 v11](../../config/research_profiles/deposit_classification_v11.json)，沿用 R91 的來源清冊及截日。新增綁定逐筆回讀發行人原件，依 E-5、E-20 與 F-19 產生具日期、範圍及原文定位的 Census 屬性。
 
 ## 公開來源尋回
 
