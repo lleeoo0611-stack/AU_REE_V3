@@ -17,7 +17,7 @@ _RESOURCE = re.compile(r"\bmineral\s+resources?\b", re.I)
 _REVIEWED_RESOURCE_HEADING = re.compile(r"\s*mineral resource estimate\s*", re.I)
 _RESERVE = re.compile(r"\b(?:ore|mineral)\s+reserves?\b", re.I)
 _TARGET = re.compile(r"\bexploration\s+targets?\b", re.I)
-_CELL = re.compile(r"\S(?:.*?\S)?(?=\s{2,}|$)")
+_CELL = re.compile(r"\S+(?:[ \t]\S+)*(?=\s{2,}|$)")
 _VALUE = re.compile(
     rf"(?P<number>{NUMBER})(?:[ \t]+(?P<unit>Bt|Mt|kt|t|ppm|kg/t)|[ \t]*(?P<percent>%))?",
     re.I,

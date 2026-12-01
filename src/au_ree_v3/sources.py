@@ -100,7 +100,7 @@ class ContentStore:
         return by_url
 
 
-def _public_url(url: str) -> bool:
+def is_public_https_url(url: str) -> bool:
     try:
         parts = urlsplit(url)
         host = parts.hostname
@@ -119,8 +119,11 @@ def _public_url(url: str) -> bool:
 class _PublicRedirect(HTTPRedirectHandler):
     max_redirections = 5
 
+    def __init__(self, allow_redirects):
+        self.allow_redirects = allow_redirects
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not _public_url(newurl):
+        if not self.allow_redirects or not is_public_https_url(newurl):
             raise HTTPError(newurl, code, "SOURCE_POLICY_RESTRICTED", headers, fp)
         redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
         if redirected is not None and req.get_method() == "HEAD":
@@ -143,7 +146,7 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _access_restriction(body: bytes) -> str | None:
+def public_access_restriction(body: bytes) -> str | None:
     header = body[:16 * 1024].lstrip().lower()
     if not header.startswith((b"<!doctype html", b"<html")):
         return None
@@ -151,14 +154,15 @@ def _access_restriction(body: bytes) -> str | None:
         return "TERMS_CONFIRMATION_REQUIRED"
     if b"<title>single sign on" in header or b"<title>single sign-on" in header:
         return "AUTHENTICATION_REQUIRED"
-    if any(token in header for token in (b"<title>access denied", b"<title>just a moment", b"<title>request rejected")):
+    if any(token in header for token in (b"<title>access denied", b"<title>just a moment", b"<title>request rejected", b"<title>captcha",
+                                       b"<title>verify you are human", b"<title>human verification")):
         return "ACCESS_CHALLENGE"
     return None
 
 
-def fetch_public(url: str, method: str, timeout: float, max_bytes: int) -> HttpResult:
+def fetch_public(url: str, method: str, timeout: float, max_bytes: int, *, allow_redirects=True) -> HttpResult:
     """Fetch an anonymous HTTPS response without authentication or access workarounds."""
-    if not _public_url(url):
+    if not is_public_https_url(url):
         return HttpResult("SOURCE_POLICY_RESTRICTED", url, _now())
     request = Request(url, method=method, headers={
         "User-Agent": "AU_REE_V3/1.0 (public research source verification)",
@@ -166,7 +170,7 @@ def fetch_public(url: str, method: str, timeout: float, max_bytes: int) -> HttpR
     })
     started = monotonic()
     try:
-        with build_opener(_PublicRedirect).open(request, timeout=timeout) as response:
+        with build_opener(_PublicRedirect(allow_redirects)).open(request, timeout=timeout) as response:
             final = response.url
             mime = response.headers.get_content_type()
             status = response.status
@@ -192,7 +196,7 @@ def fetch_public(url: str, method: str, timeout: float, max_bytes: int) -> HttpR
             if length is not None and size != int(length):
                 return HttpResult("INCOMPLETE_RESPONSE", final, _now(), status, mime)
             payload = b"".join(chunks)
-            if restriction := _access_restriction(payload):
+            if restriction := public_access_restriction(payload):
                 public_locator = urlsplit(final)._replace(query="", fragment="").geturl()
                 return HttpResult(restriction, public_locator, _now(), status, mime)
             return HttpResult("FETCHED", final, _now(), status, mime, payload)
@@ -237,7 +241,7 @@ def _kind(url: str, planned: str | None, body: bytes, mime: str | None, *, final
         detected = "pdf"
     elif prefix.lower().startswith((b"<!doctype html", b"<html", b"<?xml")):
         detected = "html" if not prefix.lower().startswith(b"<?xml") else "xml"
-        if _access_restriction(body):
+        if public_access_restriction(body):
             return None
     elif prefix.startswith(b"PK\x03\x04"):
         detected = "xlsx" if planned == "xlsx" or mime.endswith("spreadsheetml.sheet") else "zip"
@@ -262,7 +266,7 @@ def validate_capture_proof(store: ContentStore, receipt_sha256: str, source_sha2
     if (receipt["schema"] != CAPTURE_SCHEMA or receipt["sha256"] != source_sha256
             or receipt["status"] != "PUBLIC_CAPTURED" or receipt["http_status"] != 200
             or receipt["method"] != "ANONYMOUS_HTTPS_GET"
-            or not _public_url(receipt["requested_url"]) or not _public_url(receipt["final_url"])
+            or not is_public_https_url(receipt["requested_url"]) or not is_public_https_url(receipt["final_url"])
             or receipt["bytes"] != len(raw)
             or _kind(receipt["requested_url"], receipt["kind"], raw, receipt["response_mime"],
                      final_url=receipt["final_url"]) is None):
@@ -548,6 +552,12 @@ def _csv(path: Path, rows: list[dict]) -> None:
                              for key, value in row.items()})
 
 
+def is_access_restricted(result: HttpResult) -> bool:
+    return result.http_status in {401, 403, 407, 429, 451} or result.status in {
+        "ACCESS_CHALLENGE", "AUTHENTICATION_REQUIRED", "TERMS_CONFIRMATION_REQUIRED", "SOURCE_POLICY_RESTRICTED",
+    }
+
+
 def public_responses(plans, method, workers, timeout, max_bytes, fetcher, *, restricted_hosts=None):
     """Yield anonymous responses in plan order, retaining host restrictions between batches."""
     if workers < 1 or timeout <= 0 or max_bytes <= 0:
@@ -563,9 +573,7 @@ def public_responses(plans, method, workers, timeout, max_bytes, fetcher, *, res
                 result = HttpResult("HOST_RESTRICTED_AFTER_RESPONSE", url, _now(), detail=earlier)
             else:
                 result = fetcher(url, method, timeout, max_bytes)
-                if (result.http_status in {401, 403, 429, 451} or result.status in {
-                    "ACCESS_CHALLENGE", "AUTHENTICATION_REQUIRED", "TERMS_CONFIRMATION_REQUIRED", "SOURCE_POLICY_RESTRICTED",
-                }):
+                if is_access_restricted(result):
                     restricted[host] = result.status
             results.append((index, result))
         return results
@@ -612,7 +620,7 @@ def _capture(seed: dict, response: HttpResult, store: ContentStore, profile, pri
     if response.status != "FETCHED":
         return event, None
     if (response.http_status != 200 or response.payload is None
-            or not _public_url(seed["url"]) or not _public_url(response.final_url)):
+            or not is_public_https_url(seed["url"]) or not is_public_https_url(response.final_url)):
         return {**event, "status": "SOURCE_POLICY_RESTRICTED"}, None
     kind = _kind(seed["url"], seed.get("kind"), response.payload, response.response_mime, final_url=response.final_url)
     if kind is None:
