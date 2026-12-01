@@ -23,7 +23,8 @@ def _allowed_url(url):
             and urlsplit(url).port in {None, 443})
 
 
-def _plan(path):
+def load_public_intake_plan(path):
+    """Read, validate, and fingerprint the exact intake plan."""
     raw = path.read_bytes()
     plan = json.loads(raw)
     if plan["schema"] != PLAN_SCHEMA or not plan["entries"]:
@@ -108,7 +109,8 @@ def _capture_entry(entry, content, restricted_hosts, fetcher, render, timeout, p
     return {**row, "status": status}
 
 
-def _read_replay(content, replay, entries, plan_sha):
+def read_public_intake(content, replay, entries, plan_sha):
+    """Read a pinned intake receipt and verify all of its exact CAS objects."""
     receipt = json.loads(content.read(replay))
     if receipt["schema"] != RECEIPT_SCHEMA or receipt["plan_sha256"] != plan_sha:
         raise ValueError("Source intake replay does not match the pinned plan")
@@ -128,10 +130,10 @@ def intake_public_sources(plan: Path, store: Path, out: Path, *, replay=None, ch
     """Capture or read back a discovery-only receipt. Research admission remains separate."""
     if not 0 < timeout <= 60:
         raise ValueError("Source intake timeout must be between 0 and 60 seconds")
-    entries, plan_sha = _plan(plan)
+    entries, plan_sha = load_public_intake_plan(plan)
     content = ContentStore(store)
     if replay is not None:
-        receipt = _read_replay(content, replay, entries, plan_sha)
+        receipt = read_public_intake(content, replay, entries, plan_sha)
     else:
         if renderer is None:
             from .public_page_renderer import render_public_page
