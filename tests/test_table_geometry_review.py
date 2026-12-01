@@ -192,3 +192,64 @@ class GeometryReviewTest(TestCase):
         case["named_table_cutoff"] = {"value": "1957", "unit": "ppm", "analyte": "TREO", "reported": "1,957ppm TREO"}
         with self.assertRaisesRegex(ValueError, "cutoff differs"):
             read()
+
+
+class ReviewedLayoutDisplayTest(TestCase):
+    def setUp(self):
+        from au_ree_v3.documents import PDFDocument
+
+        self.project = SimpleNamespace(project_id="AU-1", name="Example Rare Earth Project")
+        self.edition = {"sha256": "a" * 64, "kind": "pdf", "project_ids": ["AU-1"], "receipt_sha256": "b" * 64,
+                        "url": "https://example.com/report.pdf", "edition_id": "edition",
+                        "temporal_decision": {"status": "ELIGIBLE", "decision_id": "c" * 64}}
+        self.caption = "Example Mineral Resource Estimate"
+        page = "\n".join((self.caption, f"{'JORC':16}{'Tonnes':12}{'TREO':12}{'HM':12}",
+                          f"{'Category':16}{'Mt':12}{'ppm':12}{'%':12}", f"{'Total':16}{'50':12}{'200':12}{'3.4':12}"))
+        self.cache = SimpleNamespace(pdf=lambda *_: PDFDocument(self.edition["sha256"], (page,), "text-layout"))
+        self.case = {"capture_sha256": "b" * 64, "project_id": "AU-1", "page": 1, "scope_name": "Example",
+                     "scope_quotes": [self.caption], "row_line": 4, "row_quote": "Total 50 200 3.4",
+                     "material": "WHOLE_ORE",
+                     "columns": [{"use": "CORE", "rail": [17, 24], "headers": [[2, "Tonnes"], [3, "Mt"]]},
+                                 {"use": "CORE", "rail": [29, 36], "headers": [[2, "TREO"], [3, "ppm"]]},
+                                 {"use": "ANNEX", "rail": [41, 48], "headers": [[2, "HM"], [3, "%"]]}]}
+
+    def replay(self, *cases):
+        from au_ree_v3.resource_display_layout import reviewed_layout_records
+
+        return reviewed_layout_records(cases, editions={"b" * 64: self.edition}, projects={"AU-1": self.project},
+                                       content=SimpleNamespace(read=lambda _: b"PDF"), cache=self.cache)
+
+    def test_independent_columns_replay_without_an_estimate_date_or_formal_selection(self):
+        records = self.replay(self.case)
+        self.assertEqual([(row["variable"], row["value_anchor"]["text"], row["native_unit"]) for row in records],
+                         [("ore_mt", "50", "Mt"), ("grade", "200", "ppm"), ("other_reported_quantity", "3.4", "%")])
+        self.assertEqual(records[0]["value_anchor"]["locator"], "PDF page 1, line 4, columns 17-18")
+
+    def test_changed_row_wrong_role_and_pre_cutoff_capture_fail(self):
+        for mutation, phrase in (
+            ({"row_quote": "Total 51 200 3.4"}, "differs from the frozen PDF"),
+            ({"columns": [{**self.case["columns"][2], "use": "CORE"}]}, "same quantity and basis"),
+            ({"material": "FINE_FRACTION"}, "matching whole-ore"),
+            ({"scope_name": "Different", "scope_quotes": ["JORC"]}, "Mineral Resource statement"),
+        ):
+            with self.subTest(mutation=mutation):
+                with self.assertRaisesRegex(ValueError, phrase):
+                    self.replay({**self.case, **mutation})
+        self.edition["temporal_decision"]["status"] = "INELIGIBLE"
+        with self.assertRaisesRegex(ValueError, "eligible Project"):
+            self.replay(self.case)
+
+    def test_two_readings_cannot_silently_compete_for_a_core_slot(self):
+        with self.assertRaisesRegex(ValueError, "repeats an original value"):
+            self.replay(self.case, self.case)
+
+    def test_public_planning_attachment_is_limited_to_its_document_route(self):
+        from au_ree_v3.web_publication import _public_url
+
+        source = "https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent"
+        query = "?AttachRef=PDA-39468490%2120220420T012349.556+GMT"
+        self.assertTrue(_public_url(source + query))
+        for changed in (source + "/private" + query, source + query + "&id=123", source + "?AttachRef=private",
+                        source.replace("majorprojects", "different") + query):
+            with self.subTest(changed=changed):
+                self.assertFalse(_public_url(changed))

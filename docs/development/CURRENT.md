@@ -2,6 +2,8 @@
 
 R99 開發候選為 `f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522`，研究截日為 **2026-12-01（Asia/Taipei）**。Census 1,452 格有值。候選與正式研究發布依 F5 管理。[逐格增量與重播](../research/census_original_attribute_coverage_r99.md)
 
+R100 在 R99 封存科學結果上提供獨立 Census 展示預覽。51 欄網站有值由 1,452 增至 1,496 格，包含 44 格可點回原件的直報數字。候選展示另用 [原件欄位定位 v12](../../config/research_profiles/resource_table_geometry_review_v12.json)。[實測、限制與重播](../research/census_resource_display_r100.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |

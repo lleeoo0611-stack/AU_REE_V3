@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlsplit
 
-from .census_metadata import METADATA_ORIGINS, load_projection_policy
+from .census_metadata import METADATA_ORIGINS, load_projection_policy, public_planning_attachment
 from .census_science import MAGNET_DISCLOSURE_COLUMN, MAGNET_DISCLOSURE_ROLE
 from .web_resource_evidence import needs_scoped_estimate_witness, propagate_scoped_estimate_bounds, same_estimate_date
 from .comparability import TOTAL_REO_15
@@ -197,7 +197,7 @@ def _public_query(parsed):
     query = [(key.lower(), value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)]
     if (title_query := government_title_publication_query(parsed, query)) is not None:
         return title_query
-    if tenement_publication_url(parsed.geturl()):
+    if tenement_publication_url(parsed.geturl()) or public_planning_attachment(parsed, query):
         return True
     snapshot = _GOVERNMENT_SNAPSHOT_QUERIES.get((parsed.hostname, parsed.path))
     if snapshot is not None:

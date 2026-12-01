@@ -627,7 +627,7 @@ def validate_magnet_disclosure(cell, definition, census_receipt, observations):
     if len(ids) != len(MAGNET) or len(set(ids)) != len(MAGNET):
         raise ValueError("Magnet oxide disclosure requires four distinct selected observations")
     expected = _disclosure_cell(evidence, inputs[0], MAGNET_DISCLOSURE_REASON)
-    if any(cell[key] != str(value) for key, value in expected.items()):
+    if any(cell[key] != ("" if value is None else str(value)) for key, value in expected.items()):
         raise ValueError("Magnet oxide disclosure differs from its projected evidence")
     statement = evidence["statement"]
     basis = science.get("verified_resource_presence", {}).get(project, {}).get("statement")

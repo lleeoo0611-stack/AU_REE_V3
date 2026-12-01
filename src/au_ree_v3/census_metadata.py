@@ -105,6 +105,17 @@ def public_source_url(value) -> str | None:
     return None
 
 
+def public_planning_attachment(parsed, query) -> bool:
+    """Recognize the public NSW planning portal attachment identifier."""
+    return (
+        parsed.scheme == "https" and parsed.hostname == "majorprojects.planningportal.nsw.gov.au"
+        and parsed.port in (None, 443) and not parsed.fragment
+        and parsed.path == "/prweb/PRRestService/mp/01/getContent"
+        and len(query) == 1 and query[0][0] == "attachref"
+        and re.fullmatch(r"PDA-[0-9]{8}!20[0-9]{6}T[0-9]{6}\.[0-9]{3} GMT", query[0][1]) is not None
+    )
+
+
 def _registry_metadata(project, policy, registry_sha, snapshot_cutoff) -> dict[str, dict]:
     cells = {}
 
