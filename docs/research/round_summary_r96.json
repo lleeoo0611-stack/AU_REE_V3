@@ -34,6 +34,11 @@
       "reason": "Existing candidate research compared at identical hashes. Discovery-only runs have no new provenance admitted to its fixed acquisition.",
       "status": "PASS"
     },
+    "github_jorc_dispatch": {
+      "achieved": false,
+      "reason": "GitHub workflow disabled_manually. A local run of the equivalent committed CLI captured and parsed one already-known exact PDF.",
+      "status": "BLOCKED"
+    },
     "inventory_and_versions": {
       "achieved": 16,
       "reason": "Inspected upstream 0.5.2 APIs, optional closure, reference branch, and core CLI without site-packages.",
@@ -73,14 +78,14 @@
       152
     ],
     "private_references": 0,
-    "receipt_mb": 0.10081,
+    "receipt_mb": 0.10266,
     "src_python_loc": 580,
     "tests_python_loc": 239,
     "tools_python_loc": 0
   },
   "evidence": {
     "path": "docs/research/scrapling_acquisition_verification_v1.tar.gz",
-    "sha256": "eb4ff8d3c688a0e598873dbadbffb8645027a5da096f9699dc8b362c17018757"
+    "sha256": "b6a45a8f6179d793db49dfc6fbc28cba94f506add84b565b9ec2ef4df8b9b3b5"
   },
   "examined_code_commit": "d28e214bf7178c5ba58a91c8c96c4fbbf9f04c8c",
   "gaps_67": {
@@ -371,6 +376,21 @@
     },
     "display_cell_delta": 0,
     "formal_scientific_delta": 0,
+    "jorc_deployment": {
+      "github_dispatch_http_status": 422,
+      "github_workflow_state": "disabled_manually",
+      "local_manifest_sha256": "14b9e505dd38163c42a2b8e85e1fb06adf9a1f97096e0557382c30d11b0a1658",
+      "local_status": "PASS",
+      "new_source_editions": 0,
+      "publisher_backend": {
+        "curl_cffi": "0.17.0",
+        "name": "scrapling-http",
+        "scrapling": "0.5.2"
+      },
+      "verified_parsed_original_sha256": [
+        "3dc4c5467268965fb01bbd3a07ea251ee08970d56c3bff4acbcaea247d74210c"
+      ]
+    },
     "live_comparable_pair": {
       "A_standard_sequential": {
         "captures": 1,
