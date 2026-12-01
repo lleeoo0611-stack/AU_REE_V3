@@ -1,0 +1,549 @@
+{
+  "assessment": {
+    "comparisons": {
+      "confidence_level": 0.95,
+      "groups": {
+        "stock_best": {
+          "fixed_all": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 5,
+              "numeric": [
+                0.013447432762836185,
+                0.052845528455284556
+              ],
+              "text": [
+                0.011363636363636364,
+                0.043407043407043405
+              ]
+            },
+            "position_scored_lines": 32
+          },
+          "grouped_all": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 8,
+              "numeric": [
+                0.009894459102902375,
+                0.029006526468455404
+              ],
+              "text": [
+                0.012006137322593018,
+                0.03393057110862262
+              ]
+            },
+            "position_scored_lines": 542
+          },
+          "grouped_resource": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 4,
+              "numeric": [
+                0.0,
+                0.019230769230769232
+              ],
+              "text": [
+                0.004962779156327543,
+                0.35036496350364965
+              ]
+            },
+            "position_scored_lines": 15
+          }
+        },
+        "stock_fast": {
+          "fixed_all": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 5,
+              "numeric": [
+                0.0,
+                0.010638297872340425
+              ],
+              "text": [
+                0.0,
+                0.03732503888024884
+              ]
+            },
+            "position_scored_lines": 32
+          },
+          "grouped_all": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 8,
+              "numeric": [
+                0.007029524000803374,
+                0.02923728813559322
+              ],
+              "text": [
+                0.011564513464397819,
+                0.03353557180851064
+              ]
+            },
+            "position_scored_lines": 542
+          },
+          "grouped_resource": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 4,
+              "numeric": [
+                0.0,
+                0.028846153846153848
+              ],
+              "text": [
+                0.006342494714587738,
+                0.31386861313868614
+              ]
+            },
+            "position_scored_lines": 15
+          }
+        },
+        "tuned": {
+          "fixed_all": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 5,
+              "numeric": [
+                0.0,
+                0.04424778761061947
+              ],
+              "text": [
+                0.0,
+                0.043859649122807015
+              ]
+            },
+            "position_scored_lines": 32
+          },
+          "grouped_all": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 8,
+              "numeric": [
+                0.005219206680584551,
+                0.020154373927958835
+              ],
+              "text": [
+                0.005560200668896321,
+                0.024475804835023856
+              ]
+            },
+            "position_scored_lines": 542
+          },
+          "grouped_resource": {
+            "column_displacement_count": 0,
+            "confidence_interval": {
+              "issuer_family_clusters": 4,
+              "numeric": [
+                0.0,
+                0.0
+              ],
+              "text": [
+                0.0,
+                0.20437956204379562
+              ]
+            },
+            "position_scored_lines": 15
+          }
+        }
+      },
+      "resamples": 1999,
+      "resampling_unit": "issuer-family component",
+      "seed": 20261128,
+      "stock_best_vs_stock_fast": {
+        "baseline": "stock_fast",
+        "baseline_numeric_cer": 0.01446350487722839,
+        "baseline_numeric_ci": [
+          0.007029524000803374,
+          0.02923728813559322
+        ],
+        "candidate": "stock_best",
+        "candidate_numeric_cer": 0.017490750084090144,
+        "candidate_numeric_ci": [
+          0.009894459102902375,
+          0.029006526468455404
+        ],
+        "grouped_text_deletion_difference": 18,
+        "status": "FAIL"
+      },
+      "tuned_vs_stock_best": {
+        "baseline": "stock_best",
+        "baseline_numeric_cer": 0.017490750084090144,
+        "baseline_numeric_ci": [
+          0.009894459102902375,
+          0.029006526468455404
+        ],
+        "candidate": "tuned",
+        "candidate_numeric_cer": 0.010427177934746047,
+        "candidate_numeric_ci": [
+          0.005219206680584551,
+          0.020154373927958835
+        ],
+        "grouped_text_deletion_difference": -12,
+        "status": "FAIL"
+      }
+    },
+    "receipt_sha256": "52000a98ea7b35d563cc02d423aedbeb44ed725d7f5c1a5fe8868b4f057767eb",
+    "timing": {
+      "elapsed_seconds": 461.5657691939996,
+      "fixed_position_recheck_seconds": 28.821090222991188,
+      "peak_rss_kib": 108364
+    }
+  },
+  "base_commit": "2329cab80c9303f9b59afc6ebde7962e185e3855",
+  "blocker_categories": {
+    "DATA_GAP": 683,
+    "ENGINEERING": 44,
+    "RULE_LIMIT": 338
+  },
+  "candidate_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "afd3ea9ed691ada6e39c5fa4e6c75b1d713c74ff",
+    "jobs": {
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success"
+    },
+    "runner_seconds": 329.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46594146598",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46594146930",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46594139402"
+    ],
+    "scope": "Exact completed OCR source revision. Frozen reference ran in the explicit no-release dispatch."
+  },
+  "completion": {
+    "downstream": {
+      "achieved": false,
+      "reason": "46 格保持固定，候選未通過前置模型門檻。",
+      "status": "NOT_RUN"
+    },
+    "dual_cas_training": {
+      "achieved": true,
+      "reason": "同一套固定訓練語料在兩套 CAS 得到相同模型 SHA。",
+      "status": "PASS"
+    },
+    "environment": {
+      "achieved": true,
+      "reason": "兩個取得檔及執行環境 SHA 覆核通過，研究者核准暫存路徑。",
+      "status": "PASS"
+    },
+    "evaluation": {
+      "achieved": true,
+      "reason": "三模型在固定留出上完成 CER、95% 區間、字元編輯與原件幾何核對。",
+      "status": "PASS"
+    },
+    "exact_fixtures": {
+      "achieved": true,
+      "reason": "固定夾具完整測試完成。",
+      "status": "PASS"
+    },
+    "github_ci": {
+      "achieved": true,
+      "reason": "受驗 GitHub Actions 紀錄見 ci。",
+      "status": "PASS"
+    },
+    "model_adoption": {
+      "achieved": false,
+      "reason": "兩組比較未達 R87 採用條件。",
+      "status": "FAIL"
+    },
+    "publication": {
+      "achieved": false,
+      "reason": "獨立故障域未驗證。",
+      "status": "BLOCKED"
+    },
+    "scientific_replay": {
+      "achieved": true,
+      "reason": "重新建置的八項科學產物與封存一致，F4 重用同版 R86 雙 CAS 收據。",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1416,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 67,
+    "validated_descriptive": 265,
+    "website_present": 1416
+  },
+  "cutoff": "2026-11-30",
+  "decisions": {},
+  "downstream": {
+    "detail": "Both grouped OCR interval comparison gates failed.",
+    "executed_cells": 0,
+    "fixed_cells": 46,
+    "formal_writes": 0,
+    "status": "NOT_RUN"
+  },
+  "engineering": {
+    "cycles": 0,
+    "dependencies": [
+      739,
+      740
+    ],
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 0.864527,
+    "src_python_loc": 146,
+    "tests_python_loc": 44,
+    "tools_python_loc": 0
+  },
+  "environment": {
+    "counts": {
+      "fixed_holdout": 32,
+      "holdout": 542,
+      "train": 2528
+    },
+    "environment_setup_seconds": 2.311820960007026,
+    "input_cas_independent_inode_readback": true,
+    "input_digests": [
+      "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+      "05095500cc08daf07783d6a79fbd7c76659c251dcd4142f3296b883bd97e01bd",
+      "3d1f8e5ab4e41467fdd938dc4d266eea081b477f8d74ab6b198dd1d854b5301c",
+      "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "92618cddc3efd2960d9cf0ac2925a455ec0c12e9439a38f81373cd782958ad10",
+      "531867aeb1246acee5c95ae5c9f2bac7353e5232348b630ea3b8fe3e02361d58"
+    ],
+    "iterations": 1000,
+    "lstm_config_sha256": "3d1f8e5ab4e41467fdd938dc4d266eea081b477f8d74ab6b198dd1d854b5301c",
+    "pair_objects": 6200,
+    "profile_sha256": "531867aeb1246acee5c95ae5c9f2bac7353e5232348b630ea3b8fe3e02361d58",
+    "researcher_path_authorization": "SHA match at temporary input path passes. Both continuations use independently materialized CAS objects only.",
+    "source_image_archive_sha256": "eb667de5f309c507020418e3a623ded649fc0dae2b5111779037e14bcc202ccc",
+    "source_manifest_sha256": "92618cddc3efd2960d9cf0ac2925a455ec0c12e9439a38f81373cd782958ad10",
+    "source_setup_checks": [
+      {
+        "acquisition": "Downloaded from fixed upstream URL in this task",
+        "expected_sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+        "observed_sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+        "staged_path": "/dev/shm/au-ree-r87/ocr-assets/eng_best.traineddata",
+        "upstream_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/eng.traineddata"
+      },
+      {
+        "acquisition": "Downloaded from fixed upstream URL in this task",
+        "expected_sha256": "05095500cc08daf07783d6a79fbd7c76659c251dcd4142f3296b883bd97e01bd",
+        "observed_sha256": "05095500cc08daf07783d6a79fbd7c76659c251dcd4142f3296b883bd97e01bd",
+        "staged_path": "/dev/shm/au-ree-r87/ocr-assets/generate_line_box.py",
+        "upstream_url": "https://raw.githubusercontent.com/tesseract-ocr/tesstrain/405346a3a67d8e4e049341d1da6a4b752e0b8351/generate_line_box.py"
+      }
+    ],
+    "tool_binary_checks": {
+      "combine_tessdata": {
+        "expected_sha256": "6b5b5b204c18dd1c97f903dd03950a01b5eea4534ef32b073351fc5881182c68",
+        "observed_sha256": "6b5b5b204c18dd1c97f903dd03950a01b5eea4534ef32b073351fc5881182c68"
+      },
+      "lstmtraining": {
+        "expected_sha256": "031b8815a599e208117cc3be53abf6c54423746dfdc2d4631eb9ebd791dc614f",
+        "observed_sha256": "031b8815a599e208117cc3be53abf6c54423746dfdc2d4631eb9ebd791dc614f"
+      },
+      "tesseract": {
+        "expected_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+        "observed_sha256": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b"
+      }
+    },
+    "training_code": "4552d22492811d2e9cebde40e79a7fef7ce45a13"
+  },
+  "evidence": {
+    "bytes": 864527,
+    "path": "docs/research/ocr_finetune_r87_v1.tar.gz",
+    "sha256": "ba12fb153678866d9955f64528eeafbd154b9062bd1f8a42f1241ba8fc1f07e3"
+  },
+  "file_lifecycle": {
+    "files": [
+      "A\tdocs/research/blocker_forecast_r87.json",
+      "A\tdocs/research/ocr_finetune_r87.md",
+      "A\tdocs/research/ocr_finetune_r87_v1.tar.gz",
+      "A\tdocs/research/round_summary_r87.json",
+      "A\ttests/fixtures/ocr_extraction_experiment_r86.json",
+      "M\tconfig/research_profiles/ocr_extraction_experiment_v1.json",
+      "M\tsrc/au_ree_v3/ocr_model_benchmark.py",
+      "M\tsrc/au_ree_v3/ocr_model_training.py",
+      "M\ttests/test_ocr_model_benchmark_receipt.py",
+      "M\ttests/test_ocr_model_experiment.py"
+    ],
+    "reason": "固定輸入、階段計時、置信區間與原件欄位位置的實驗驗證。R86 夾具使用封存版 profile，原件與正式資料版本保留。"
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "ocr_phase_timing": {
+    "downstream": null,
+    "environment": 2.311820960007026,
+    "evaluation": 461.5657691939996,
+    "lstmf": 660.0976008850121,
+    "training": 751.4908128869865,
+    "verification": 394.4859946289944
+  },
+  "phase_timing": {
+    "development": 1609.1608986854553,
+    "fetch": 0,
+    "full": 394.4859946289944,
+    "parse": 660.0976008850121,
+    "quick": 0,
+    "reporting": 0.5478864979959326
+  },
+  "schema": "round-summary-v1",
+  "training": {
+    "engine_logs": {
+      "a": {
+        "final_checkpoint": "At iteration 302/1000/1108, mean rms=0.684%, delta=1.760%, BCER train=6.052%, BWER train=11.835%, skip ratio=10.800%, New best BCER = 6.052 wrote checkpoint.",
+        "log_sha256": "ed91aa22527c4f44df9f6ec5b84b13eece798adc218651cb6a3a7da0c177bfd1",
+        "unencodable_transcription_messages": 108
+      },
+      "b": {
+        "final_checkpoint": "At iteration 302/1000/1108, mean rms=0.684%, delta=1.760%, BCER train=6.052%, BWER train=11.835%, skip ratio=10.800%, New best BCER = 6.052 wrote checkpoint.",
+        "log_sha256": "ed91aa22527c4f44df9f6ec5b84b13eece798adc218651cb6a3a7da0c177bfd1",
+        "unencodable_transcription_messages": 108
+      }
+    },
+    "match": true,
+    "models": {
+      "a": {
+        "archival": {
+          "archive_bytes": 12426067,
+          "archive_sha256": "c8b1184fae69573736a25f9f75afeb202e93d9f3afed2e6b224e54a1779f95e4",
+          "lstmf_distinct": 2528,
+          "lstmf_total_bytes": 14130345,
+          "result_objects": 11
+        },
+        "lstmf_seconds": 327.24456851300783,
+        "model_sha256": "dc870a913a0508371c269556163468465fa7fe494188b1b1e19cafae934133c4",
+        "peak_child_rss_kib": 374924,
+        "training_seconds": 338.2787001779943,
+        "wall_seconds": 667.2456583169987
+      },
+      "b": {
+        "archival": {
+          "lstmf_distinct": 2528,
+          "lstmf_total_bytes": 14130345,
+          "result_objects": 11
+        },
+        "lstmf_seconds": 332.85303237200424,
+        "model_sha256": "dc870a913a0508371c269556163468465fa7fe494188b1b1e19cafae934133c4",
+        "peak_child_rss_kib": 374924,
+        "training_seconds": 413.2121127089922,
+        "wall_seconds": 747.6232154070021
+      }
+    },
+    "sample_artifact": {
+      "sample_count_verified": 2528,
+      "sample_digest_sequence_equal": true,
+      "sha256": "c8b1184fae69573736a25f9f75afeb202e93d9f3afed2e6b224e54a1779f95e4",
+      "source_lane": "a"
+    },
+    "training_receipts_byte_identical": true
+  },
+  "verification": {
+    "affected_ocr_tests": {
+      "code_commit": "afd3ea9ed691ada6e39c5fa4e6c75b1d713c74ff",
+      "status": "PASS",
+      "test_count": 11
+    },
+    "f4_reuse": {
+      "compared_sha256": {
+        "a": "4d4ac6c0299afbe3ed1a90811eff1f469764addd078c2295f1487a3670453354",
+        "b": "4237eb0ca28f60f466b902cdc61bd396a9d62896b7825de281c2ed72d3ee68c9"
+      },
+      "matching_candidate": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+      "source": "docs/research/round_summary_r86.json"
+    },
+    "fixed_geometry_recheck": {
+      "exact_same_text_and_numeric_rows": true,
+      "grouped_measurements_reused": 542,
+      "parent_receipt_sha256": "7c7e76958e6222484a4cd4cea4fe131b6b5d806b73dd28e93d3b4d30a3fed128",
+      "scope": 32,
+      "source_manifest_sha256": "92618cddc3efd2960d9cf0ac2925a455ec0c12e9439a38f81373cd782958ad10"
+    },
+    "local_fixtures": {
+      "code_commit": "480868af00c55cbdfbb03cf694c257f75fa41851",
+      "elapsed_seconds": 312.8132732350059,
+      "exit_code": 0,
+      "log_sha256": "055845bf1b932e92a5504b480861bcb42b7f4a2a98229547928cd5615efe3d17",
+      "peak_rss_kib": 314436,
+      "skipped": 0,
+      "status": "PASS",
+      "test_count": 850
+    },
+    "scientific_rebuild": {
+      "build_gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS"
+      },
+      "code_commit": "480868af00c55cbdfbb03cf694c257f75fa41851",
+      "elapsed_seconds": 81.67272139398847,
+      "frozen_compiler_commit": "f7a93aa617e150bd36c9378f9a47df3f4ea061a4",
+      "peak_rss_kib": 122416,
+      "status": "PASS",
+      "verified_scientific_artifacts": {
+        "census/cell_status.csv": "a92edc7a6f51bc4bba44de7dcc8232f92a487d8ba45757cdaddc6626c4874646",
+        "census/census.csv": "fe25e6df73e18ac487076e037964652a013c421f57846426143471060471c14b",
+        "census/census_receipt.json": "7266a8534c3252c3a0aaa9974ee09250726f46205d21efce9a9b07c29f2e7cd5",
+        "decision/decision_receipt.json": "ae1060d201a380cb6386dfb935866120b50e1d4eeab6ec31b4791b3d1cc5c54d",
+        "decision/mcda_inputs.json": "a5070ea0d4939a5f7eecd332aeba4d77cbb2a7f0757e93e4b95c19819a97275e",
+        "decision/mcda_results.json": "aa920e487b4fe2a64783a030c5f3792042f2e8507caa9735312475afb821005b",
+        "observations/extraction.json": "18181169df8ab5ad8b525c6dc5737ed07a98209fc041ba75d9877fb645f2a735",
+        "observations/observations.jsonl": "f748ba52296935caed6a4330b1ba13be996561178a96217d5e4a8464888b2aa7"
+      }
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1045,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 125,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 177,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
