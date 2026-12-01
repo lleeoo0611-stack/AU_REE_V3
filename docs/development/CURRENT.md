@@ -22,6 +22,8 @@ R90 候選使用[原件綁定 v16](../../config/research_profiles/resource_bindi
 
 R91 開發候選使用[研究設定 v14](../../config/research_profiles/au_ree_census_evidence_fill_v14.json)與[原件綁定 v17](../../config/research_profiles/resource_bindings_v17.json)。以本輪末次來源請求換算臺北日期為 2026-12-01；候選重播固定該輪證據，下一輪仍可更新開發截日。R90 及更早版本各自保留。[R91 報告](../research/issuer_copies_r91.md) · [規則稽核](../research/issuer_copies_rule_audit_r91.md)
 
+R99 的 Census 補欄試算使用[研究設定 v15](../../config/research_profiles/au_ree_census_evidence_fill_v15.json)、[里程碑綁定 v15](../../config/research_profiles/development_milestone_bindings_v15.json)與[礦床描述 v11](../../config/research_profiles/deposit_classification_v11.json)，沿用 R91 的來源清冊及截日。新增綁定逐筆回讀發行人原件，依 E-5、E-20 與 F-19 產生具日期、範圍及原文定位的 Census 屬性。
+
 ## 公開來源尋回
 
 [來源入口設定 v1](../../config/research_profiles/public_source_intake_v1.json) 固定西澳 MINEDEX 的目錄、CKAN API 與 Geoscience Australia 的公開圖層目錄。API 使用匿名 HTTPS。需要執行頁面 JavaScript 的入口使用 Playwright，主頁及明列的同站資源均經同一 HTTPS 取得器讀取。回應原始 bytes 及瀏覽器 DOM 各有獨立 SHA。可用以下命令執行和離線核對。
