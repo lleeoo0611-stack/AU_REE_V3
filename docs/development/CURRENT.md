@@ -58,23 +58,23 @@ au-ree-v3 sources discover-links --plan "$plan" --store work/issuer-links/cas \
 
 | 外部資料入口 | 共用方式 |
 | --- | --- |
-| 公開發行人索引、政府目錄 | \`intake-public\` 保存 HTML／DOM，\`discover-catalogue\` 離線查找指定範圍內的標籤及連結 |
+| 公開發行人索引、政府目錄 | `intake-public` 保存 HTML／DOM，`discover-catalogue` 離線查找指定範圍內的標籤及連結 |
 | 原始 PDF、CSV、地理資料檔及服務 | 以候選清單的確切 URL 產生審查後的取得計畫，使用原件擷取、robots 查核及 CAS 讀回 |
-| 專案來源取得、發行人公告批次、官方 GIS | 可用 \`--capture-sha256\` 重用既有來源或 GIS 取得收據，或用 \`--issuer-pack\` 重用既有公告批次的 CAS 回應 |
+| 專案來源取得、發行人公告批次、官方 GIS | 可用 `--capture-sha256` 重用既有來源或 GIS 取得收據，或用 `--issuer-pack` 重用既有公告批次的 CAS 回應 |
 | 研究備份 | 依既有 S3 物件版本與獨立故障域契約驗證 |
 
-\`\`\`bash
+```bash
 python -m pip install '.[source-discovery,public-browser]'
 python -m playwright install chromium
 plan=config/research_profiles/public_catalogue_intake_v1.json
 store=work/public-catalogue/cas
 au-ree-v3 sources intake-public --plan "$plan" --store "$store" --out work/public-catalogue/intake
 receipt=$(sha256sum work/public-catalogue/intake/public_source_intake.json | cut -d ' ' -f 1)
-au-ree-v3 sources discover-catalogue --plan "$plan" --store "$store" \\
+au-ree-v3 sources discover-catalogue --plan "$plan" --store "$store" \
   --out work/public-catalogue/discovery --intake-sha256 "$receipt"
-\`\`\`
+```
 
-挑選候選後，以相同指令加上 \`--select <確切 URL>\`（可重複）產生 \`reviewed_public_intake_plan.json\`，再交給 \`sources intake-public\`。每個續取項目都連回原目錄、解析物件 SHA、資料類型與已宣告的 Project。取得前驗證這些見證，遵守 robots 並保存失敗原因。Census 與 MCDA 的時間資格和科學准入仍由各自契約判定。
+挑選候選後，以相同指令加上 `--select <確切 URL>`（可重複）產生 `reviewed_public_intake_plan.json`，再交給 `sources intake-public`。每個續取項目都連回原目錄、解析物件 SHA、資料類型與已宣告的 Project。取得前驗證這些見證，遵守 robots 並保存失敗原因。 [試跑收據](../research/public_catalogue_integration_receipt.json)記錄四個即時入口、後續取件和封存輸入的讀回。Census 與 MCDA 的時間資格和科學准入仍由各自契約判定。
 
 ## 每輪固定流程
 
