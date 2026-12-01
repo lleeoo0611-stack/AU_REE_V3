@@ -1,11 +1,12 @@
 """Compare hash-pinned Tesseract models on the same offline source-visible lines."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from hashlib import sha256
 import json
+from math import ceil, floor
 from os import environ
 from pathlib import Path
 from random import Random
@@ -16,7 +17,8 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 from .documents import OCRConfig, run_tesseract
-from .ocr_benchmark import character_comparison, literal_text
+from .ocr_benchmark import character_comparison, count_displaced_tokens, literal_text, visible_lines
+from .region_ocr import OCRImage, words_from_tesseract_tsv
 from .sources import ContentStore
 
 DEFAULT_PROFILE = Path("config/research_profiles/ocr_extraction_experiment_v1.json")
@@ -176,18 +178,20 @@ def aggregate_scores(rows):
     } for partition in HOLDOUTS if (group := [r for r in rows if r["partition"] == partition])}
 
 
-def _score_line(pair, assets, config, results):
+def _score_line(pair, assets, config, results, native_positions):
     image = assets.read(pair["image_sha256"])
     expected = assets.read(pair["text_sha256"]).decode("utf-8")
     prediction = run_tesseract(image, config)
     prediction_sha = results.put(prediction.encode())
-    return {key: pair[key] for key in ("partition", "component_sha256", "source_sha256", "physical_page",
-                                      "image_sha256", "text_sha256", "resource_table")} | {
-        "prediction_sha256": prediction_sha, **score_text(expected, prediction)
-    }
+    row = {key: pair[key] for key in ("partition", "component_sha256", "source_sha256", "physical_page",
+                                     "image_sha256", "text_sha256", "resource_table")}
+    row.update(prediction_sha256=prediction_sha, **score_text(expected, prediction))
+    if native_positions is not None:
+        row["column_displacement"] = _displacement(native_positions.get(pair["image_sha256"]), image, config)
+    return row
 
 
-def evaluate(profile, pairs, assets, local_models, results, workers):
+def evaluate(profile, pairs, assets, local_models, results, workers, *, native_positions=None):
     """Produce measured rows for available models and explicit missing comparisons."""
     holdout = [pair for pair in pairs if pair["partition"] in HOLDOUTS]
     environ["OMP_THREAD_LIMIT"] = "1"
@@ -204,11 +208,123 @@ def evaluate(profile, pairs, assets, local_models, results, workers):
             staged = Path(stage) / "eng.traineddata"
             staged.write_bytes(model)
             config = OCRConfig(staged, profile["dpi"], profile["page_segmentation_mode"])
-            rows = list(pool.map(lambda p: _score_line(p, assets, config, results), holdout))
+            rows = list(pool.map(lambda p: _score_line(p, assets, config, results, native_positions), holdout))
         models[role] = {"status": "PASS", "model_sha256": profile["models"][role]["sha256"],
                         "rows_sha256": results.put(json_bytes(rows)), "scores": aggregate_scores(rows)}
     return models
 
+
+
+def _original_position(page, pair, lines, dpi):
+    import pymupdf
+
+    confirmed = [line for line in lines if line.bbox == tuple(pair["text_bbox"])
+                 and sha256(line.text.encode()).hexdigest() == pair["text_sha256"]]
+    if len(confirmed) != 1:
+        return None
+    zoom = dpi / 72
+    image = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=pymupdf.Rect(pair["bbox"]),
+                            colorspace=pymupdf.csGRAY, alpha=False)
+    if sha256(image.tobytes("png")).hexdigest() != pair["image_sha256"]:
+        return None
+    return confirmed[0], (image.x, image.y), (image.width, image.height), pair["bbox"]
+
+
+def _native_holdout_positions(pairs, originals, dpi):
+    """Require the same original token boxes, text and raster before scoring column location."""
+    import pymupdf
+
+    plans = defaultdict(lambda: defaultdict(list))
+    for pair in pairs:
+        if pair["partition"] in HOLDOUTS:
+            plans[pair["source_sha256"]][pair["physical_page"]].append(pair)
+    positions = {}
+    for digest, pages in plans.items():
+        with pymupdf.open(stream=originals.read(digest), filetype="pdf") as pdf:
+            for number, lines in pages.items():
+                page = pdf[number - 1]
+                native = visible_lines(page, tuple(page.rect))
+                for pair in lines:
+                    positions[pair["image_sha256"]] = _original_position(page, pair, native, dpi)
+    return positions
+
+
+def _displacement(position, png, config):
+    if position is None:
+        return None
+    native, origin, size, clip = position
+    image = OCRImage(png, tuple(clip), config.dpi, origin, size)
+    observed = words_from_tesseract_tsv(run_tesseract(png, config, tsv=True), image, 0)
+    return count_displaced_tokens(native, observed)
+
+
+def _cer_intervals(rows, evaluation):
+    """Percentile 95% CER intervals, resampling entire issuer-family components."""
+    groups = defaultdict(lambda: [0, 0, 0, 0])
+    for row in rows:
+        totals = groups[row["component_sha256"]]
+        for index, field in enumerate(("text", "numeric")):
+            totals[2 * index] += row[field]["edit_distance"]
+            totals[2 * index + 1] += row[field]["expected_chars"]
+    random = Random(evaluation["resampling_seed"])
+    clusters = [groups[key] for key in sorted(groups)]
+    rates = {"text": [], "numeric": []}
+    for _ in range(evaluation["resamples"]):
+        if not clusters:
+            break
+        totals = tuple(map(sum, zip(*random.choices(clusters, k=len(clusters)), strict=True)))
+        for index, field in enumerate(rates):
+            edits, characters = totals[2 * index:2 * index + 2]
+            if characters:
+                rates[field].append(edits / characters)
+    return {"issuer_family_clusters": len(clusters), **{field: _percentile_bounds(values)
+                                                          for field, values in rates.items()}}
+
+
+def _percentile_bounds(values):
+    rates = sorted(values)
+    if not rates:
+        return None
+    last = len(rates) - 1
+    return [rates[floor(last * .025)], rates[ceil(last * .975)]]
+
+
+def _interval_groups(rows, evaluation):
+    groups = {"grouped_all": [row for row in rows if row["partition"] == "holdout"],
+              "grouped_resource": [row for row in rows if row["partition"] == "holdout" and row["resource_table"]],
+              "fixed_all": [row for row in rows if row["partition"] == "fixed_holdout"]}
+    return {key: {"confidence_interval": _cer_intervals(group, evaluation),
+                  "position_scored_lines": sum(row.get("column_displacement") is not None for row in group),
+                  "column_displacement_count": sum(row.get("column_displacement") or 0 for row in group)}
+            for key, group in groups.items()}
+
+
+def _interval_gate(models, groups, baseline, candidate):
+    if baseline not in groups or candidate not in groups:
+        return {"status": "BLOCKED"}
+    baseline_ci, candidate_ci = [groups[role]["grouped_all"]["confidence_interval"]["numeric"]
+                                 for role in (baseline, candidate)]
+    baseline_cer, candidate_cer = [models[role]["scores"]["holdout"]["all"]["numeric"]["cer"]
+                                   for role in (baseline, candidate)]
+    if None in (baseline_ci, candidate_ci, baseline_cer, candidate_cer):
+        return {"status": "BLOCKED"}
+    passed = candidate_cer < baseline_cer and candidate_ci[1] < baseline_ci[0]
+    deletion_difference = (models[candidate]["scores"]["holdout"]["all"]["text"]["edit_operations"]["deletion"]
+                           - models[baseline]["scores"]["holdout"]["all"]["text"]["edit_operations"]["deletion"])
+    return {"status": "PASS" if passed else "FAIL", "baseline": baseline, "candidate": candidate,
+            "baseline_numeric_cer": baseline_cer, "candidate_numeric_cer": candidate_cer,
+            "baseline_numeric_ci": baseline_ci, "candidate_numeric_ci": candidate_ci,
+            "grouped_text_deletion_difference": deletion_difference}
+
+
+def assess_interval_comparisons(models, results, evaluation):
+    """Compare R87 candidates independently under the grouped 95% interval rule."""
+    groups = {role: _interval_groups(json.loads(results.read(model["rows_sha256"])), evaluation)
+              for role, model in models.items() if model["status"] == "PASS"}
+    return {"resamples": evaluation["resamples"], "seed": evaluation["resampling_seed"],
+            "confidence_level": .95, "resampling_unit": "issuer-family component",
+            "groups": groups, "tuned_vs_stock_best": _interval_gate(models, groups, "stock_best", "tuned"),
+            "stock_best_vs_stock_fast": _interval_gate(models, groups, "stock_fast", "stock_best")}
 
 def _error_regressions(best, tuned, seed, runs, alpha):
     """One-sided issuer-family cluster bootstrap with a corrected family-wise rate."""
@@ -276,6 +392,8 @@ def _arguments():
     cli.add_argument("--output-cas", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--workers", type=int, default=1)
+    cli.add_argument("--interval-comparison", action="store_true")
+    cli.add_argument("--original-cas", type=Path, help="Verify token geometry from the frozen original PDFs")
     cli.add_argument("--expected-sha256", help="Verify the exact replayed benchmark receipt")
     for role in MODEL_ROLES:
         cli.add_argument("--" + role.replace("_", "-"), type=Path)
@@ -291,14 +409,18 @@ def main():
     results.put(args.profile.read_bytes())
     for manifest in args.corpus:
         results.put(manifest.read_bytes())
+    positions = (_native_holdout_positions(pairs, ContentStore(args.original_cas), profile["dpi"])
+                 if args.original_cas else None)
     with ExitStack() as stack:
         assets = LineAssets(stack, args.input_cas)
-        scores = evaluate(profile, pairs, assets, models, results, args.workers)
+        scores = evaluate(profile, pairs, assets, models, results, args.workers, native_positions=positions)
     receipt = {"schema": "ocr-model-holdout-benchmark-v1", "profile_sha256": profile_sha, "corpora": inputs,
                "tool": tool_fingerprint("tesseract"), "evaluator_sha256": results.put(Path(__file__).read_bytes()),
                "normalization": "R85 literal Unicode and ordered signed numeric tokens",
                "model_comparison_level": "line raster; numeric token order, without inferred cell positions",
                "models": scores, "adoption": assess_model_adoption(scores, results, profile["evaluation"])}
+    if args.interval_comparison:
+        receipt["interval_comparison"] = assess_interval_comparisons(scores, results, profile["evaluation"])
     payload = json_bytes(receipt)
     digest = results.put(payload)
     if args.expected_sha256 and args.expected_sha256 != digest:
