@@ -118,7 +118,7 @@ def count_displaced_tokens(line, words):
     )
 
 
-def _edit_path(expected, actual):
+def character_edits(expected, actual):
     # Explicit unit-cost Unicode Levenshtein edits. Ties prefer same axial order on every replay.
     lengths = [list(range(len(actual)+1))] + [[i] + [0]*len(actual) for i in range(1,len(expected)+1)]
     for i,a in enumerate(expected,1):
@@ -157,7 +157,7 @@ def _type(text, index):
 
 def character_comparison(expected, actual):
     edits, errors = Counter(), Counter()
-    for operation,i,j in _edit_path(expected,actual):
+    for operation,i,j in character_edits(expected,actual):
         edits[operation] += 1
         category = (_type(expected,i) if operation != 'insertion' else None) or (
             _type(actual,j) if operation != 'deletion' else None)

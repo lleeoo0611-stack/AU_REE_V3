@@ -4,6 +4,7 @@ import argparse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+from gzip import decompress
 from hashlib import sha256
 import json
 from math import ceil, floor
@@ -13,6 +14,7 @@ from random import Random
 import re
 from shutil import which
 from subprocess import run
+from tarfile import open as open_tar
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
@@ -282,6 +284,10 @@ def _cer_intervals(rows, evaluation):
         for index, field in enumerate(("text", "numeric")):
             totals[2 * index] += row[field]["edit_distance"]
             totals[2 * index + 1] += row[field]["expected_chars"]
+    return _cluster_intervals(groups, evaluation)
+
+
+def _cluster_intervals(groups, evaluation):
     random = Random(evaluation["resampling_seed"])
     clusters = [groups[key] for key in sorted(groups)]
     rates = {"text": [], "numeric": []}
@@ -303,6 +309,69 @@ def _percentile_bounds(values):
         return None
     last = len(rates) - 1
     return [rates[floor(last * .025)], rates[ceil(last * .975)]]
+
+
+def _frozen_scores(archive, benchmark):
+    rows = {}
+    for role in MODEL_ROLES:
+        payload = decompress(archive.extractfile(f"line-scores-{role}.json.gz").read())
+        saved = benchmark["models"][role]
+        scores = json.loads(payload)
+        if sha256(payload).hexdigest() != saved["rows_sha256"] or aggregate_scores(scores) != saved["scores"]:
+            raise ValueError(f"Frozen OCR rows or point estimates differ for {role}")
+        rows[role] = [row for row in scores if row["partition"] == "holdout"]
+    return rows
+
+
+def _paired_intervals(candidate, baseline, evaluation):
+    identity = ("component_sha256", "source_sha256", "physical_page", "image_sha256",
+                "text_sha256", "resource_table")
+    groups = defaultdict(lambda: [0, 0, 0, 0])
+    for left, right in zip(candidate, baseline, strict=True):
+        if any(left[key] != right[key] for key in identity):
+            raise ValueError("Frozen OCR comparison does not have matching lines")
+        totals = groups[left["component_sha256"]]
+        for index, field in enumerate(("text", "numeric")):
+            if left[field]["expected_chars"] != right[field]["expected_chars"]:
+                raise ValueError("Paired OCR denominators differ")
+            totals[2 * index] += left[field]["edit_distance"] - right[field]["edit_distance"]
+            totals[2 * index + 1] += left[field]["expected_chars"]
+    return _cluster_intervals(groups, evaluation)
+
+
+def paired_ocr_adoption(archive_path, profile):
+    """Reassess R87 without changing historical scores or running inference."""
+    evaluation = profile["evaluation"]
+    policy = evaluation["paired_difference_gate"]
+    with open_tar(archive_path) as archive:
+        benchmark = json.load(archive.extractfile("benchmark.json"))
+        frozen_profile = archive.extractfile("assessment-profile.json").read()
+        frozen_evaluation = json.loads(frozen_profile)["evaluation"]
+        if (sha256(frozen_profile).hexdigest() != benchmark["profile_sha256"]
+                or any(evaluation[key] != frozen_evaluation[key] for key in ("resampling_seed", "resamples"))):
+            raise ValueError("Paired OCR bootstrap must use the frozen R87 resampling settings")
+        rows = _frozen_scores(archive, benchmark)
+    if any(len(group) != policy["grouped_holdout_lines"] for group in rows.values()):
+        raise ValueError("Unexpected R87 grouped holdout size")
+    points = {role: {field: model["scores"]["holdout"]["all"][field]["cer"]
+                     for field in ("text", "numeric")} for role, model in benchmark["models"].items()}
+    comparisons = []
+    for candidate, baseline, adoption in (
+        ("tuned", "stock_best", True), ("stock_best", "stock_fast", True), ("tuned", "stock_fast", False)
+    ):
+        intervals = _paired_intervals(rows[candidate], rows[baseline], evaluation)
+        numeric = intervals["numeric"]
+        comparisons.append({"candidate": candidate, "baseline": baseline, "adoption_test": adoption,
+                            "status": ("PASS" if numeric and numeric[1] < policy["strict_upper_bound"]
+                                       else "FAIL") if adoption else "REFERENCE_ONLY",
+                            "point_difference": {field: points[candidate][field] - points[baseline][field]
+                                                 for field in ("text", "numeric")},
+                            "intervals": intervals})
+    return {"schema": "ocr-paired-adoption-v1", "archive_sha256": sha_file(archive_path),
+            "policy": policy, "resampling_seed": evaluation["resampling_seed"],
+            "resamples": evaluation["resamples"], "frozen_points": points, "historical_gate": benchmark["adoption"],
+            "row_sha256": {role: benchmark["models"][role]["rows_sha256"] for role in MODEL_ROLES},
+            "comparisons": comparisons}
 
 
 def _interval_groups(rows, evaluation):
