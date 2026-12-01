@@ -469,15 +469,25 @@
   "candidate_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
   "census_v1_freeze_ready": false,
   "ci": {
-    "commit": null,
-    "detail": "R87 was integrated before opening the R88 PR. R88 remote checks have not yet run.",
+    "commit": "577cca8a889df3d1920e71d550bf5c1a498bc94f",
+    "detail": "Verified code and governance commit. The following commit records the completed checks in this receipt only.",
     "jobs": {
-      "Development governance": "NOT_RUN",
-      "Exact resource integration": "NOT_RUN",
-      "Frozen reference integrity": "NOT_RUN",
-      "Static and unit": "NOT_RUN"
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success"
     },
-    "runs": []
+    "runner_seconds": {
+      "Development governance": 26.0,
+      "Exact resource integration": 102.0,
+      "Frozen reference integrity": 28.0,
+      "Static and unit": 31.0
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46603264818",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46603264886",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46603324711"
+    ]
   },
   "completion": {
     "conditional_downstream": {
@@ -496,9 +506,9 @@
       "status": "PASS"
     },
     "github_integration": {
-      "achieved": false,
-      "reason": "R88 has been rebased onto the verified R87 merge and is awaiting GitHub validation.",
-      "status": "NOT_RUN"
+      "achieved": true,
+      "reason": "All four applicable remote checks passed on the recorded code and governance commit. The pull request tracks final checks and integration.",
+      "status": "PASS"
     },
     "paired_reassessment": {
       "achieved": true,
