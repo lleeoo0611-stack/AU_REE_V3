@@ -37,6 +37,21 @@ au-ree-v3 sources intake-public --plan config/research_profiles/public_source_in
 
 HTTP 401、403、407、429、451、驗證頁及使用條款確認頁會停止該主機的批次請求。暫時性傳輸失敗重試一次。官網另行列出的公開 API 或鏡像可按其來源獨立登錄。使用授權匯入的原件前核對原始位元組 SHA、出版者版次、Project 與用途。收據只提供來源定位，研究資格與封存檢查沿用現有 Source Manifest 和 Temporal Gate。
 
+### Scrapling 公開 PDF 線索
+
+[發行人來源設定 v1](../../config/research_profiles/issuer_link_discovery_v1.json) 為 DevEx、Orbit 與 Arafura 設定 Project、CSS selector、出口主機及路徑。先以現行 intake 取得原始 HTML，再由 Scrapling Selector 離線解析。每筆線索保留 Project、頁面 URL、文字、selector 和 HTML SHA，供審查後交回既有 PDF 取得與證據驗證流程。
+
+```bash
+python -m pip install '.[source-discovery]'
+plan=config/research_profiles/issuer_link_discovery_v1.json
+au-ree-v3 sources intake-public --plan "$plan" --store work/issuer-links/cas --out work/issuer-links/intake
+receipt_sha256=$(sha256sum work/issuer-links/intake/public_source_intake.json | cut -d ' ' -f 1)
+au-ree-v3 sources discover-links --plan "$plan" --store work/issuer-links/cas \
+  --out work/issuer-links/discovery --intake-sha256 "$receipt_sha256"
+```
+
+`discover-links` 重讀 CAS 中已核對的原始 HTML 或隔離渲染結果。使用相同的 plan、取得收據及套件版本可重新產生相同 SHA 的線索收據。 [實測收據](../research/scrapling_source_discovery_receipt.json)附三個公開入口、18 筆連結及四份可核對原件。
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。

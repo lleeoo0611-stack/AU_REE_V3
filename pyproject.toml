@@ -10,6 +10,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
+source-discovery = ["scrapling==0.5.2"]
 public-browser = ["playwright==1.62.0"]
 resource-tables = ["PyMuPDF==1.26.6", "pdfplumber==0.11.9", "pdfminer.six==20251230"]
 table-transformer-cpu = ["PyMuPDF==1.26.6", "onnxruntime==1.21.1", "numpy==2.3.5", "Pillow==13.0.0"]
