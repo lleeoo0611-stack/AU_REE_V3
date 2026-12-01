@@ -1,0 +1,274 @@
+{
+  "acquisition": {
+    "automatic_asx_or_mirror_requests": 0,
+    "cas_path": "/workspace/au-ree-r91-intake",
+    "eligible_research_shas": 259,
+    "new_originals": 2,
+    "physical_pages": 56
+  },
+  "base_commit": "fad68c7ccdeed06843809265081a7a685232369c",
+  "candidate_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "090570debd27c64eee27e22b104d34c4581c3542",
+    "jobs": {
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46630321687",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46629752780"
+    ]
+  },
+  "completion": {
+    "cutoff_rollover": {
+      "achieved": true,
+      "reason": "Both the new authorized research cutoff and the immutable predecessor are pinned.",
+      "status": "PASS"
+    },
+    "formal_release": {
+      "achieved": false,
+      "reason": "Independent backup failure domain remains unverified.",
+      "status": "BLOCKED"
+    },
+    "frozen_census_mcda_oracle": {
+      "achieved": true,
+      "reason": "Independent original/source-count and old-directory checks, two cold readbacks, MCDA results unchanged.",
+      "status": "PASS"
+    },
+    "initial_rules_audit": {
+      "achieved": true,
+      "reason": "Read-only catalogue of current cutoff, source identity and restatement gates in first commit.",
+      "status": "PASS"
+    },
+    "issuer_policy_breadth": {
+      "achieved": false,
+      "reason": "The registry has 93 projects and 76 developer groups. Per-host terms investigation was limited to the priority docket.",
+      "status": "BLOCKED"
+    },
+    "issuer_priority_review": {
+      "achieved": true,
+      "reason": "Twelve dossiers and two verified issuer PDF captures.",
+      "status": "PASS"
+    },
+    "scenario_trials": {
+      "achieved": false,
+      "reason": "Two actual issuer copies had no second matching exact edition or independently eligible historical estimate. Other cases and mirror trials are explicitly NOT_RUN.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1436,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 255,
+    "website_present": 1436
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {
+    "A-27": {
+      "in_scope": 93,
+      "passed": 93
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_dependency_edges_after": 771,
+    "internal_static_dependency_edges_before": 769,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 1.905389,
+    "src_and_tools_python_net": 115,
+    "src_python_loc": 49471,
+    "tests_python_loc": 19451,
+    "tools_python_loc": 19935,
+    "tools_python_net": 0
+  },
+  "evidence": {
+    "members": [
+      "annex-source-manifest.json.gz",
+      "browser.json",
+      "candidate_release_manifest.json",
+      "candidate_supplement.tar.gz",
+      "cold-a.json",
+      "cold-b.json",
+      "combined-source-manifest.json.gz",
+      "fixed-suite.json",
+      "fixed-suite.log.gz",
+      "oracle.json",
+      "rolled-prior-source-manifest.json.gz",
+      "science.json",
+      "scientific-build.json",
+      "web.json"
+    ],
+    "path": "docs/research/issuer_copies_replay_r91_v1.tar.gz",
+    "sha256": "ba02d7a9db751716dc6154403e744ecd77846a04eccd6c4125d9610e35135548"
+  },
+  "file_lifecycle": {
+    "added": [
+      "issuer copy review and tests",
+      "issuer target and rollover settings",
+      "rule audit, source inventory, dossiers and evidence receipts"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_timing": {
+    "development": 713,
+    "fetch": 11.486465,
+    "full": 504.62735759300995,
+    "parse": 84.26233773800777,
+    "quick": 0.323,
+    "reporting": 1.3879512540006544
+  },
+  "schema": "round-summary-v1",
+  "task_timing": {
+    "acquisition_seconds": 11.486465,
+    "cold_science_seconds": 109.03475718000846,
+    "decision_and_dossier_compilation_seconds": 1.6412363190029282,
+    "fixed_suite_seconds": 309.10888631299895,
+    "issuer_inventory": "UNMEASURED",
+    "rule_audit": "UNMEASURED"
+  },
+  "verification": {
+    "browser": {
+      "browser": "156.0.8078.79",
+      "candidate_state": "UNKNOWN",
+      "column_id": "unlisted_company",
+      "formal_pointer_written": false,
+      "historical_value": "否",
+      "new": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+      "old": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+      "page_errors": [],
+      "project_id": "AU-d28382dfa82f1664065e",
+      "status": "PASS"
+    },
+    "byte_identical_serialized_cells": 4006,
+    "changed_census_values": 7,
+    "cold_artifacts": 8,
+    "fixed_suite": {
+      "code_commit": "090570debd27c64eee27e22b104d34c4581c3542",
+      "log_sha256": "4a7c900b664aff69390468cc2cc2e921d7fc8072ab9c5f06e60e7f7971bbb4f5",
+      "peak_rss_kib": 339004,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 873,
+      "wall_seconds": 309.10888631299895
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "science": {
+      "after": {
+        "present": 1436,
+        "states": {
+          "DESCRIPTIVE_ONLY": 1090,
+          "EVIDENCE_INSUFFICIENT": 3307,
+          "FORMAL_DERIVED": 60,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 255
+        }
+      },
+      "before": {
+        "present": 1441,
+        "states": {
+          "DESCRIPTIVE_ONLY": 1085,
+          "EVIDENCE_INSUFFICIENT": 3302,
+          "FORMAL_DERIVED": 60,
+          "FORMAL_DIRECT": 31,
+          "VALIDATED_DESCRIPTIVE": 265
+        }
+      },
+      "compiler_commit": "090570debd27c64eee27e22b104d34c4581c3542",
+      "cutoff": "2026-12-01",
+      "gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS",
+        "F4": "PASS",
+        "F5": "BLOCKED"
+      },
+      "matched_cold_artifacts": 8,
+      "mcda_comparable_keys": 9,
+      "observation_counts": {
+        "candidate_count": 88,
+        "selected_count": 65,
+        "validated_count": 71
+      },
+      "release_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+      "rss_kib": 337432,
+      "timing": {
+        "build": 84.26233773800777,
+        "dual_cas": 109.03475718000846,
+        "web": 2.2213763619947713
+      }
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1025,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 145,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
