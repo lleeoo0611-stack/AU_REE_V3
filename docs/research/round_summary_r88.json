@@ -1,0 +1,898 @@
+{
+  "assessment": {
+    "archive_sha256": "ba12fb153678866d9955f64528eeafbd154b9062bd1f8a42f1241ba8fc1f07e3",
+    "comparisons": [
+      {
+        "adoption_test": true,
+        "baseline": "stock_best",
+        "candidate": "tuned",
+        "intervals": {
+          "issuer_family_clusters": 8,
+          "numeric": [
+            -0.01902398676592225,
+            0.0004116920543433512
+          ],
+          "text": [
+            -0.013281884646628756,
+            -0.0049227442164869245
+          ]
+        },
+        "point_difference": {
+          "numeric": -0.007063572149344097,
+          "text": -0.008445285967601357
+        },
+        "status": "FAIL"
+      },
+      {
+        "adoption_test": true,
+        "baseline": "stock_fast",
+        "candidate": "stock_best",
+        "intervals": {
+          "issuer_family_clusters": 8,
+          "numeric": [
+            -0.00585480093676815,
+            0.009765625
+          ],
+          "text": [
+            -0.0006187097838640488,
+            0.0010077955953404275
+          ]
+        },
+        "point_difference": {
+          "numeric": 0.0030272452068617547,
+          "text": 0.00036065278153457614
+        },
+        "status": "FAIL"
+      },
+      {
+        "adoption_test": false,
+        "baseline": "stock_fast",
+        "candidate": "tuned",
+        "intervals": {
+          "issuer_family_clusters": 8,
+          "numeric": [
+            -0.013095861707700367,
+            0.001343054489639294
+          ],
+          "text": [
+            -0.01367299942429476,
+            -0.004230953656954277
+          ]
+        },
+        "point_difference": {
+          "numeric": -0.004036326942482342,
+          "text": -0.00808463318606678
+        },
+        "status": "REFERENCE_ONLY"
+      }
+    ],
+    "frozen_points": {
+      "stock_best": {
+        "numeric": 0.017490750084090144,
+        "text": 0.02467466113665735
+      },
+      "stock_fast": {
+        "numeric": 0.01446350487722839,
+        "text": 0.024314008355122773
+      },
+      "tuned": {
+        "numeric": 0.010427177934746047,
+        "text": 0.016229375169055992
+      }
+    },
+    "historical_gate": {
+      "detail": "Experimental comparison only; existing deterministic admission still applies",
+      "error_regressions": {
+        "fixed_holdout/all": {
+          "other_character": {
+            "additional_errors": 3,
+            "p": 0.376,
+            "significant": false
+          }
+        },
+        "fixed_holdout/resource_table": {},
+        "holdout/all": {
+          "chemical_formula": {
+            "additional_errors": 1,
+            "p": 0.3225,
+            "significant": false
+          }
+        },
+        "holdout/resource_table": {}
+      },
+      "numeric_cer": {
+        "fixed_holdout": {
+          "all": [
+            0.022388059701492536,
+            0.007462686567164179
+          ],
+          "resource_table": [
+            0.014652014652014652,
+            0.0
+          ]
+        },
+        "holdout": {
+          "all": [
+            0.017490750084090144,
+            0.010427177934746047
+          ],
+          "resource_table": [
+            0.00477326968973747,
+            0.0
+          ]
+        }
+      },
+      "numeric_pair_order": [
+        "stock_best",
+        "tuned"
+      ],
+      "per_test_alpha": 0.0025,
+      "status": "PASS"
+    },
+    "policy": {
+      "confidence_level": 0.95,
+      "decision_context": "Researcher changed this gate after reviewing the frozen R87 result",
+      "decision_date": "2026-12-01",
+      "grouped_holdout_lines": 542,
+      "strict_upper_bound": 0
+    },
+    "resamples": 1999,
+    "resampling_seed": 20261128,
+    "row_sha256": {
+      "stock_best": "b160b3564564078d6575c94fba2b1a20a44b88fa2f64f865c3d3816efd2e91d4",
+      "stock_fast": "cfb7ba9880ac4cddeba1f678ef9b750abf39e952b11b745449fe285b05835efc",
+      "tuned": "2b8ce3f4777b43c8a3a560bbd091e101187a40b2ecb490192f1701ef373c277f"
+    },
+    "schema": "ocr-paired-adoption-v1"
+  },
+  "attribution": {
+    "deletion_causes": {
+      "confidence_filter": 0,
+      "no_detected_word_box": 1866,
+      "other": 1278,
+      "outside_frozen_clip": 37
+    },
+    "factor_scores": {
+      "c0_dpi200": {
+        "lines": 474,
+        "numeric": {
+          "cer": 0.18236819360414866,
+          "character_error_classes": {
+            "chemical_formula": 0,
+            "decimal_or_thousands_separator": 261,
+            "other_character": 1405,
+            "percent_or_ppm": 22,
+            "table_line_like_glyph": 0
+          },
+          "edit_distance": 1688,
+          "edit_operations": {
+            "deletion": 1563,
+            "insertion": 108,
+            "substitution": 17
+          },
+          "exact_line": 328,
+          "expected_chars": 9256,
+          "observed_chars": 7801
+        },
+        "text": {
+          "cer": 0.21952877208880833,
+          "character_error_classes": {
+            "chemical_formula": 694,
+            "decimal_or_thousands_separator": 260,
+            "other_character": 3411,
+            "percent_or_ppm": 168,
+            "table_line_like_glyph": 312
+          },
+          "edit_distance": 4845,
+          "edit_operations": {
+            "deletion": 3181,
+            "insertion": 767,
+            "substitution": 897
+          },
+          "exact_line": 177,
+          "expected_chars": 22070,
+          "observed_chars": 19656
+        }
+      },
+      "c60_dpi200": {
+        "lines": 474,
+        "numeric": {
+          "cer": 0.22687986171132238,
+          "character_error_classes": {
+            "chemical_formula": 0,
+            "decimal_or_thousands_separator": 317,
+            "other_character": 1761,
+            "percent_or_ppm": 22,
+            "table_line_like_glyph": 0
+          },
+          "edit_distance": 2100,
+          "edit_operations": {
+            "deletion": 2064,
+            "insertion": 30,
+            "substitution": 6
+          },
+          "exact_line": 327,
+          "expected_chars": 9256,
+          "observed_chars": 7222
+        },
+        "text": {
+          "cer": 0.2868599909379248,
+          "character_error_classes": {
+            "chemical_formula": 1048,
+            "decimal_or_thousands_separator": 315,
+            "other_character": 4459,
+            "percent_or_ppm": 346,
+            "table_line_like_glyph": 163
+          },
+          "edit_distance": 6331,
+          "edit_operations": {
+            "deletion": 5691,
+            "insertion": 248,
+            "substitution": 392
+          },
+          "exact_line": 173,
+          "expected_chars": 22070,
+          "observed_chars": 16627
+        }
+      },
+      "c80_dpi200": {
+        "lines": 474,
+        "numeric": {
+          "cer": 0.3079083837510804,
+          "character_error_classes": {
+            "chemical_formula": 0,
+            "decimal_or_thousands_separator": 423,
+            "other_character": 2399,
+            "percent_or_ppm": 28,
+            "table_line_like_glyph": 0
+          },
+          "edit_distance": 2850,
+          "edit_operations": {
+            "deletion": 2841,
+            "insertion": 9,
+            "substitution": 0
+          },
+          "exact_line": 322,
+          "expected_chars": 9256,
+          "observed_chars": 6424
+        },
+        "text": {
+          "cer": 0.35269596737652925,
+          "character_error_classes": {
+            "chemical_formula": 1243,
+            "decimal_or_thousands_separator": 420,
+            "other_character": 5583,
+            "percent_or_ppm": 424,
+            "table_line_like_glyph": 114
+          },
+          "edit_distance": 7784,
+          "edit_operations": {
+            "deletion": 7457,
+            "insertion": 134,
+            "substitution": 193
+          },
+          "exact_line": 161,
+          "expected_chars": 22070,
+          "observed_chars": 14747
+        }
+      },
+      "c80_dpi400": {
+        "lines": 474,
+        "numeric": {
+          "cer": 0.2530250648228176,
+          "character_error_classes": {
+            "chemical_formula": 0,
+            "decimal_or_thousands_separator": 354,
+            "other_character": 1961,
+            "percent_or_ppm": 27,
+            "table_line_like_glyph": 0
+          },
+          "edit_distance": 2342,
+          "edit_operations": {
+            "deletion": 2334,
+            "insertion": 7,
+            "substitution": 1
+          },
+          "exact_line": 347,
+          "expected_chars": 9256,
+          "observed_chars": 6929
+        },
+        "text": {
+          "cer": 0.3381060262800181,
+          "character_error_classes": {
+            "chemical_formula": 1194,
+            "decimal_or_thousands_separator": 351,
+            "other_character": 5278,
+            "percent_or_ppm": 432,
+            "table_line_like_glyph": 207
+          },
+          "edit_distance": 7462,
+          "edit_operations": {
+            "deletion": 6909,
+            "insertion": 199,
+            "substitution": 354
+          },
+          "exact_line": 178,
+          "expected_chars": 22070,
+          "observed_chars": 15360
+        }
+      },
+      "c80_dpi600": {
+        "lines": 474,
+        "numeric": {
+          "cer": 0.30466724286949004,
+          "character_error_classes": {
+            "chemical_formula": 0,
+            "decimal_or_thousands_separator": 368,
+            "other_character": 2424,
+            "percent_or_ppm": 28,
+            "table_line_like_glyph": 0
+          },
+          "edit_distance": 2820,
+          "edit_operations": {
+            "deletion": 2809,
+            "insertion": 8,
+            "substitution": 3
+          },
+          "exact_line": 333,
+          "expected_chars": 9256,
+          "observed_chars": 6455
+        },
+        "text": {
+          "cer": 0.3539193475305845,
+          "character_error_classes": {
+            "chemical_formula": 1139,
+            "decimal_or_thousands_separator": 367,
+            "other_character": 5803,
+            "percent_or_ppm": 387,
+            "table_line_like_glyph": 115
+          },
+          "edit_distance": 7811,
+          "edit_operations": {
+            "deletion": 7476,
+            "insertion": 125,
+            "substitution": 210
+          },
+          "exact_line": 170,
+          "expected_chars": 22070,
+          "observed_chars": 14719
+        }
+      }
+    },
+    "reachability": {
+      "confirmed_raster_table_cells": 35,
+      "page_classes": {
+        "CITATION_UNVERIFIED": 32,
+        "CITED_RASTER_TABLE_CONFIRMED": 35,
+        "CITED_VECTOR_TEXT_NO_RASTER_ONLY_AREA": 504,
+        "NO_CITED_PAGE": 11
+      },
+      "potential_raster_upper_bound": 35,
+      "reachable_scope": 582,
+      "scope_by_blocker": {
+        "CHEMICAL_BASIS_UNBOUND": 50,
+        "ESTIMATE_DATE_UNBOUND": 71,
+        "EVENT_DATE_UNBOUND": 9,
+        "EVIDENCE_UNBOUND": 33,
+        "JORC_CLASSIFICATION_UNBOUND": 4,
+        "MATERIAL_BASIS_UNBOUND": 16,
+        "MISSING_REQUIRED_INPUT": 177,
+        "NO_APPROVED_SELECTION": 10,
+        "NO_ISSUER_ANNOUNCEMENT": 13,
+        "PROJECT_SCOPE_UNBOUND": 127,
+        "SOURCE_INDEX_UNBOUND": 13,
+        "SOURCE_NOT_ACQUIRED": 32,
+        "VALUE_NOT_REPORTED": 27
+      }
+    },
+    "rejected_training": {
+      "categories": {
+        "CHEMICAL_SUBSCRIPT_DIGIT": 1,
+        "OTHER": 106,
+        "UNIT_SYMBOL": 1
+      },
+      "first_unsupported_lines_by_code_point": {
+        "U+00B5": 1,
+        "U+00E1": 1,
+        "U+00E7": 1,
+        "U+00FC": 1,
+        "U+0178": 1,
+        "U+0197": 4,
+        "U+2010": 1,
+        "U+2013": 24,
+        "U+2020": 1,
+        "U+2022": 63,
+        "U+2082": 1,
+        "U+2265": 1,
+        "U+25AA": 4,
+        "U+25CF": 1,
+        "U+2756": 1,
+        "U+F050": 1,
+        "U+F0A7": 1
+      },
+      "first_unsupported_occurrences_by_code_point": {
+        "U+00B5": 1,
+        "U+00E1": 1,
+        "U+00E7": 1,
+        "U+00FC": 1,
+        "U+0178": 1,
+        "U+0197": 12,
+        "U+2010": 1,
+        "U+2013": 26,
+        "U+2020": 1,
+        "U+2022": 72,
+        "U+2082": 1,
+        "U+2265": 1,
+        "U+25AA": 4,
+        "U+25CF": 1,
+        "U+2756": 1,
+        "U+F050": 1,
+        "U+F0A7": 1
+      },
+      "rejected_lines": 108,
+      "schema": "ocr-rejected-line-audit-v1",
+      "source_attribution": {
+        "UNIQUE": 108
+      },
+      "starting_model_sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+      "training_log_sha256": "ed91aa22527c4f44df9f6ec5b84b13eece798adc218651cb6a3a7da0c177bfd1",
+      "training_manifest_sha256": "92618cddc3efd2960d9cf0ac2925a455ec0c12e9439a38f81373cd782958ad10",
+      "training_samples": 2528
+    },
+    "text_groups": {
+      "deposit_type": {
+        "EXTERNAL_STRUCTURED_DATA_MAY_HELP": 82,
+        "KEYWORDS_WITH_CONTEXT_LIMIT": 1
+      },
+      "development": {
+        "KEYWORDS_PRESENT_CONTEXT_UNRESOLVED": 55,
+        "NO_KEYWORDS_ON_VERIFIED_CITED_PAGES": 51
+      },
+      "issuer_listing": {
+        "EXTERNAL_STRUCTURED_DATA_MAY_HELP": 62
+      },
+      "other": {
+        "KEYWORDS_PRESENT_CONTEXT_UNRESOLVED": 3
+      },
+      "product": {
+        "KEYWORDS_PRESENT_CONTEXT_UNRESOLVED": 25,
+        "NO_KEYWORDS_ON_VERIFIED_CITED_PAGES": 3
+      }
+    }
+  },
+  "base_commit": "4c76d912a14b0cb7f8105be55c05c59a43fa937c",
+  "blocker_categories": {
+    "DATA_GAP": 683,
+    "ENGINEERING": 44,
+    "RULE_LIMIT": 338
+  },
+  "candidate_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "detail": "Public main has not integrated the frozen R87 prerequisite PR #88.",
+    "jobs": {
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "conditional_downstream": {
+      "achieved": false,
+      "reason": "No model passed. The frozen 46-cell worklist remains unchanged.",
+      "status": "NOT_RUN"
+    },
+    "fixed_fixtures": {
+      "achieved": true,
+      "reason": "Exact local fixtures exercised without skips.",
+      "status": "PASS"
+    },
+    "four_diagnostic_receipts": {
+      "achieved": true,
+      "reason": "Training Unicode, losses, cited pages, and text cells are itemised.",
+      "status": "PASS"
+    },
+    "github_integration": {
+      "achieved": false,
+      "reason": "Public main has not integrated the frozen R87 prerequisite PR #88.",
+      "status": "BLOCKED"
+    },
+    "paired_reassessment": {
+      "achieved": true,
+      "reason": "Three frozen comparisons reproduced. Both adoption gates failed.",
+      "status": "PASS"
+    },
+    "reports": {
+      "achieved": true,
+      "reason": "Round summary, forecast, and deterministic receipt package sealed.",
+      "status": "PASS"
+    },
+    "scientific_equivalence": {
+      "achieved": true,
+      "reason": "All eight artifact SHA-256 digests reproduce exactly.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1416,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 67,
+    "validated_descriptive": 265,
+    "website_present": 1416
+  },
+  "cutoff": "2026-11-30",
+  "decisions": {},
+  "downstream": {
+    "detail": "Both paired numeric CER gates failed. No model was applied downstream.",
+    "executed_cells": 0,
+    "fixed_cell_keys": [
+      [
+        "AU-216d0983f6892f9b58f9",
+        "ceo2_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "dy2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "er2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "eu2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "gd2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "has_four_magnet_oxides"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "has_treo_resource"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "ho2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "hree8_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "la2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "lu2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "magnet_oxide_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "nd2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "ndpr_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "oxide_sum_over_treo"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "pr6o11_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "recalculated_magnet_oxide_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "reported_oxide_count"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "reported_oxide_sum_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "sm2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "tb4o7_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "tm2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "y2o3_kt"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "yb2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "ceo2_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "dy2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "er2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "eu2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "gd2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "has_four_magnet_oxides"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "ho2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "hree8_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "la2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "lu2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "nd2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "ndpr_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "oxide_sum_over_treo"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "pr6o11_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "recalculated_magnet_oxide_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "reported_oxide_count"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "reported_oxide_sum_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "sm2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "tb4o7_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "tm2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "y2o3_kt"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "yb2o3_kt"
+      ]
+    ],
+    "fixed_cells": 46,
+    "formal_writes": 0,
+    "status": "NOT_RUN"
+  },
+  "engineering": {
+    "cycles": 0,
+    "dependencies": [
+      740,
+      753
+    ],
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "modules": [
+      135,
+      139
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.306854,
+    "src_python_loc": 647,
+    "tests_python_loc": 61,
+    "tools_python_loc": 0
+  },
+  "evidence": {
+    "bytes": 306854,
+    "path": "docs/research/ocr_gate_attribution_r88_v1.tar.gz",
+    "sha256": "cd9746148e6cda8aa1f0e648e95fd581b3b32ebe06027d3f233954aa5d94f25c"
+  },
+  "file_lifecycle": {
+    "files": [
+      "M\tconfig/research_profiles/ocr_extraction_experiment_v1.json",
+      "M\tsrc/au_ree_v3/ocr_benchmark.py",
+      "A\tsrc/au_ree_v3/ocr_deletion_audit.py",
+      "A\tsrc/au_ree_v3/ocr_evidence_census.py",
+      "A\tsrc/au_ree_v3/ocr_gate_attribution.py",
+      "M\tsrc/au_ree_v3/ocr_model_benchmark.py",
+      "A\tsrc/au_ree_v3/ocr_training_audit.py",
+      "A\ttests/test_ocr_gate_attribution.py",
+      "A\tdocs/research/ocr_gate_attribution_r88.md",
+      "A\tdocs/research/round_summary_r88.json",
+      "A\tdocs/research/blocker_forecast_r88.json",
+      "A\tdocs/research/ocr_gate_attribution_r88_v1.tar.gz"
+    ],
+    "retired_removed_or_combined": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "ocr_phase_timing": {
+    "deletion_attribution": 113.45141977100866,
+    "downstream": null,
+    "paired_reassessment": 0.09791370300808921,
+    "reachability": 13.110468983999453,
+    "rejected_lines": 0.42065000599541236,
+    "text_grouping": 0.07260574700194411,
+    "verification": 502.290991122996
+  },
+  "phase_timing": {
+    "development": 114.0425892270141,
+    "fetch": 0,
+    "full": 502.290991122996,
+    "parse": 13.110468983999453,
+    "quick": 0,
+    "reporting": 0.22340936100226827
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "F4_reuse": {
+      "basis": "Frozen science artifact fingerprints are unchanged and the same website tree applies.",
+      "r87_summary_sha256": "059f1208d7f9f9d188697d718f3a19217833882975c0f49b8a384eede012ecf4",
+      "status": "PASS"
+    },
+    "audit_repeat": {
+      "cold_repeat_wall_seconds": 124.60587774399028,
+      "fingerprints": {
+        "deletion-audit.json.gz": "a92b5213b14a3ed7a0569340fe66296bbaf40416f9a3ad3c70c9b7365bf83162",
+        "evidence-census.json.gz": "de4e2bc0251d4192efc986e632d179e475648019dc2a84181d10bca04491b9f7",
+        "paired-adoption.json": "2b6491e8395e2696fca9785debbf7fa3293cd609e95e4e560f60f4ecc586b80b",
+        "training-audit.json": "d3326268b7da662dda2b0310f3d7a2b055c61ffbe19d5272139892cc9e4f1608"
+      },
+      "shared_inputs": [
+        "immutable R85 work receipt and line crops",
+        "pinned R87 corpus archive",
+        "installed pinned stock fast model"
+      ],
+      "source_cas": [
+        "R82 CAS A",
+        "R82 CAS B"
+      ],
+      "status": "PASS",
+      "training_cas": [
+        "R87 training CAS A",
+        "R87 training CAS B"
+      ]
+    },
+    "fixed_fixtures": {
+      "log_sha256": "0c46709b89c0be75580832daccf5bb92acbee83486ac76c81d46ecfd27e944f0",
+      "peak_rss_kib": 325704,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 855,
+      "wall_seconds": 304.439
+    },
+    "scientific_rebuild": {
+      "build_gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS"
+      },
+      "elapsed_seconds": 73.24611337900569,
+      "peak_rss_kib": 124120,
+      "status": "PASS",
+      "verified_scientific_artifacts": {
+        "census/cell_status.csv": "a92edc7a6f51bc4bba44de7dcc8232f92a487d8ba45757cdaddc6626c4874646",
+        "census/census.csv": "fe25e6df73e18ac487076e037964652a013c421f57846426143471060471c14b",
+        "census/census_receipt.json": "7266a8534c3252c3a0aaa9974ee09250726f46205d21efce9a9b07c29f2e7cd5",
+        "decision/decision_receipt.json": "ae1060d201a380cb6386dfb935866120b50e1d4eeab6ec31b4791b3d1cc5c54d",
+        "decision/mcda_inputs.json": "a5070ea0d4939a5f7eecd332aeba4d77cbb2a7f0757e93e4b95c19819a97275e",
+        "decision/mcda_results.json": "aa920e487b4fe2a64783a030c5f3792042f2e8507caa9735312475afb821005b",
+        "observations/extraction.json": "18181169df8ab5ad8b525c6dc5737ed07a98209fc041ba75d9877fb645f2a735",
+        "observations/observations.jsonl": "f748ba52296935caed6a4330b1ba13be996561178a96217d5e4a8464888b2aa7"
+      }
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1045,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 125,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 177,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
