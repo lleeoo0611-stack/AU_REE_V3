@@ -17,6 +17,7 @@ from tempfile import NamedTemporaryFile
 from time import monotonic, perf_counter
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
+from urllib.robotparser import RobotFileParser
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zoneinfo import ZoneInfo
 
@@ -140,6 +141,29 @@ class HttpResult:
     response_mime: str | None = None
     payload: bytes | None = None
     detail: str | None = None
+
+
+def public_response_record(result: HttpResult, content: ContentStore) -> dict:
+    """Bind a public response to its exact bytes for acquisition and offline replay."""
+    fields = {key: value for key, value in asdict(result).items() if key != "payload"}
+    payload = result.payload
+    return {**fields, "sha256": content.put(payload) if payload is not None else None,
+            "bytes": len(payload) if payload is not None else None}
+
+
+def robots_allows(url: str, result: HttpResult) -> bool:
+    """Honor publisher rules for a reviewed candidate locator."""
+    if result.http_status == 404:
+        return True
+    if result.status != "FETCHED" or result.response_mime not in {"text/plain", None}:
+        return False
+    try:
+        lines = result.payload.decode("utf-8-sig").splitlines()
+    except (AttributeError, UnicodeError):
+        return False
+    rules = RobotFileParser()
+    rules.parse(lines)
+    return rules.can_fetch("AU_REE_V3", url)
 
 
 def _now() -> str:

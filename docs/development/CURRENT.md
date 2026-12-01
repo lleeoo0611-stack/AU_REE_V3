@@ -52,6 +52,30 @@ au-ree-v3 sources discover-links --plan "$plan" --store work/issuer-links/cas \
 
 `discover-links` 重讀 CAS 中已核對的原始 HTML 或隔離渲染結果。使用相同的 plan、取得收據及套件版本可重新產生相同 SHA 的線索收據。 [實測收據](../research/scrapling_source_discovery_receipt.json)附三個公開入口、18 筆連結及四份可核對原件。
 
+### 共用公開目錄與取件
+
+[共用公開來源設定 v1](../../config/research_profiles/public_catalogue_intake_v1.json) 包含發行人公告、WA MINEDEX 與 Geoscience Australia。所有入口先保存原始回應，接著由適用的解析器離線產生候選定位。Scrapling Selector 處理 HTML 與隔離渲染的 DOM。CKAN 資源、ArcGIS 圖層及已錄得的發行人 JSON 索引使用原生欄位與文件鍵。
+
+| 外部資料入口 | 共用方式 |
+| --- | --- |
+| 公開發行人索引、政府目錄 | `intake-public` 保存 HTML／DOM，`discover-catalogue` 離線查找指定範圍內的標籤及連結 |
+| 原始 PDF、CSV、地理資料檔及服務 | 以候選清單的確切 URL 產生審查後的取得計畫，使用原件擷取、robots 查核及 CAS 讀回 |
+| 專案來源取得、發行人公告批次、官方 GIS | 可用 `--capture-sha256` 重用既有來源或 GIS 取得收據，或用 `--issuer-pack` 重用既有公告批次的 CAS 回應 |
+| 研究備份 | 依既有 S3 物件版本與獨立故障域契約驗證 |
+
+```bash
+python -m pip install '.[source-discovery,public-browser]'
+python -m playwright install chromium
+plan=config/research_profiles/public_catalogue_intake_v1.json
+store=work/public-catalogue/cas
+au-ree-v3 sources intake-public --plan "$plan" --store "$store" --out work/public-catalogue/intake
+receipt=$(sha256sum work/public-catalogue/intake/public_source_intake.json | cut -d ' ' -f 1)
+au-ree-v3 sources discover-catalogue --plan "$plan" --store "$store" \
+  --out work/public-catalogue/discovery --intake-sha256 "$receipt"
+```
+
+挑選候選後，以相同指令加上 `--select <確切 URL>`（可重複）產生 `reviewed_public_intake_plan.json`，再交給 `sources intake-public`。每個續取項目都連回原目錄、解析物件 SHA、資料類型與已宣告的 Project。取得前驗證這些見證，遵守 robots 並保存失敗原因。 [試跑收據](../research/public_catalogue_integration_receipt.json)記錄四個即時入口、後續取件和封存輸入的讀回。Census 與 MCDA 的時間資格和科學准入仍由各自契約判定。
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。

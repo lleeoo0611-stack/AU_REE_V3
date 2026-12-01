@@ -1,7 +1,6 @@
 """Capture and reread scoped issuer disclosures inside the research window."""
 
 from collections import Counter, defaultdict
-from dataclasses import asdict
 from datetime import date, datetime
 from hashlib import sha256
 import json
@@ -16,7 +15,7 @@ from .issuer_publication import (
 from .issuer_status import bind_index_scope, index_scope_aliases
 from .registry import load_profile, load_registry
 from .sources import (
-    ContentStore, HttpResult, IntegrityError, capture_source_annex, fetch_public, public_responses,
+    ContentStore, HttpResult, IntegrityError, capture_source_annex, fetch_public, public_response_record, public_responses,
     validate_edition_proofs,
 )
 
@@ -61,10 +60,7 @@ def _responses(urls, requests, content, fetch, workers, timeout, limit, restrict
     replies = (fetch(url, "GET", timeout, limit) for url in urls) if offline else public_responses(
         plans, "GET", workers, timeout, limit, fetch, restricted_hosts=restricted)
     for url, response in zip(urls, replies, strict=True):
-        row = {key: value for key, value in asdict(response).items() if key != "payload"}
-        row["url"] = url
-        row["sha256"] = content.put(response.payload) if response.payload is not None else None
-        row["bytes"] = len(response.payload) if response.payload is not None else None
+        row = {**public_response_record(response, content), "url": url}
         requests[url] = row
         yield url, row, response
 

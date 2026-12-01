@@ -4,13 +4,11 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import unicodedata
 from urllib.parse import urlsplit
-from urllib.robotparser import RobotFileParser
 
 from .documents import DocumentCache, DocumentError
-from .sources import fetch_public, is_access_restricted, is_public_https_url
+from .sources import fetch_public, is_access_restricted, is_public_https_url, public_response_record, robots_allows
 
 
-USER_AGENT = "AU_REE_V3"
 EXCLUDED_DOMAINS = ("asx.com.au", "asxonline.com", "markitdigital.com", "marketindex.com.au", "listcorp.com")
 _WATERMARK_LINES = {"for personal use only"}
 
@@ -25,25 +23,10 @@ def _issuer_url(value):
 def _request(url, content, fetcher, *, limit):
     started = datetime.now(timezone.utc).isoformat()
     response = fetcher(url, "GET", 15, limit, allow_redirects=False)
-    item = {"url": url, "started_at": started, "completed_at": response.at, "status": response.status,
-            "http_status": response.http_status, "response_mime": response.response_mime,
-            "sha256": content.put(response.payload) if response.payload is not None else None,
-            "bytes": len(response.payload) if response.payload is not None else None}
-    return response, item
-
-
-def _document_permission(url, response):
-    if response.http_status == 404:
-        return True
-    if response.status != "FETCHED" or response.response_mime not in ("text/plain", None):
-        return False
-    try:
-        lines = response.payload.decode("utf-8-sig").splitlines()
-    except UnicodeError:
-        return False
-    rules = RobotFileParser()
-    rules.parse(lines)
-    return rules.can_fetch(USER_AGENT, url)
+    record = public_response_record(response, content)
+    fields = ("status", "http_status", "response_mime", "sha256", "bytes")
+    return response, {"url": url, "started_at": started, "completed_at": response.at,
+                      **{key: record[key] for key in fields}}
 
 
 def capture_issuer_targets(entries, content, *, fetcher=fetch_public, byte_budget=64 * 1024 * 1024):
@@ -66,7 +49,7 @@ def capture_issuer_targets(entries, content, *, fetcher=fetch_public, byte_budge
             robots[host] = _request(f"https://{host}/robots.txt", content, fetcher, limit=256 * 1024)
             ledger.append(robots[host][1])
         rule_response, record["robots"] = robots[host]
-        if not _document_permission(url, rule_response):
+        if not robots_allows(url, rule_response):
             record["status"] = "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED"
             continue
         if byte_budget <= 0:

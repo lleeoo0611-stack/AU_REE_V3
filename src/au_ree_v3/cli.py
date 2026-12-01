@@ -74,10 +74,17 @@ def _run(argv: list[str] | None = None) -> int:
         intake.add_argument(f"--{argument}", type=Path, required=True)
     intake.add_argument("--chromium", help="Path to an installed Chromium executable")
     intake.add_argument("--replay-sha256", help="Read only the pinned intake receipt and objects from CAS")
+    intake.add_argument("--capture-sha256", action="append", default=[], help="Reuse an exact source or GIS capture receipt in CAS")
+    intake.add_argument("--issuer-pack", type=Path, help="Reuse exact recorded publisher responses from CAS")
     links = source_commands.add_parser("discover-links", help="Parse source leads from pinned public intake HTML")
     for argument in ("plan", "store", "out"):
         links.add_argument(f"--{argument}", type=Path, required=True)
     links.add_argument("--intake-sha256", required=True)
+    catalogue = source_commands.add_parser("discover-catalogue", help="Discover and review public HTML and API locators offline")
+    for argument in ("plan", "store", "out"):
+        catalogue.add_argument(f"--{argument}", type=Path, required=True)
+    catalogue.add_argument("--intake-sha256", required=True)
+    catalogue.add_argument("--select", action="append", default=[], help="Exact discovered URL to include in a reviewed download plan")
     inventory = source_commands.add_parser("inventory", help="Inspect verified captured source content")
     for argument in ("manifest", "store", "out"):
         inventory.add_argument(f"--{argument}", type=Path, required=True)
@@ -284,7 +291,7 @@ def _run(argv: list[str] | None = None) -> int:
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return EXIT_CODES[result["status"]]
     response = {"operation": operation, "status": result["status"], "receipt_directory": str(args.out)}
-    for key in ("reason", "release_id", "gates", "F4", "F5", "receipt_sha256", "captured_entries", "total_entries", "parsed_pages", "pdf_leads"):
+    for key in ("reason", "release_id", "gates", "F4", "F5", "receipt_sha256", "captured_entries", "total_entries", "parsed_pages", "pdf_leads", "catalogue_leads"):
         if key in result:
             response[key] = result[key]
     print(json.dumps(response, ensure_ascii=False))
@@ -305,11 +312,16 @@ def _run_sources(args) -> dict:
         from .public_source_intake import intake_public_sources
 
         return intake_public_sources(args.plan, args.store, args.out, replay=args.replay_sha256,
-                                     chromium=args.chromium)
+                                     chromium=args.chromium, capture_shas=args.capture_sha256, issuer_pack=args.issuer_pack)
     if args.operation == "discover-links":
         from .source_link_discovery import discover_pdf_links
 
         return discover_pdf_links(args.plan, args.store, args.out, intake_sha256=args.intake_sha256)
+    if args.operation == "discover-catalogue":
+        from .source_link_discovery import discover_public_catalogues
+
+        return discover_public_catalogues(args.plan, args.store, args.out, intake_sha256=args.intake_sha256,
+                                          selected=args.select)
     if args.operation == "acquire-issuer-pack":
         from .issuer_originals import acquire_issuer_pack
 
