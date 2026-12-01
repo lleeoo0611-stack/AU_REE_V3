@@ -85,6 +85,17 @@ def _run(argv: list[str] | None = None) -> int:
         catalogue.add_argument(f"--{argument}", type=Path, required=True)
     catalogue.add_argument("--intake-sha256", required=True)
     catalogue.add_argument("--select", action="append", default=[], help="Exact discovered URL to include in a reviewed download plan")
+    jorc = source_commands.add_parser("jorc", help="Collect public JORC PDFs and export exact-source research candidates")
+    for argument in ("profile", "store"):
+        jorc.add_argument(f"--{argument}", type=Path, required=True)
+    jorc.add_argument("--out", "--output-dir", type=Path, required=True)
+    jorc.add_argument("--tickers", help="Comma-separated registered ASX codes")
+    jorc.add_argument("--ticker-file", type=Path, default=Path("config/ree_tickers.txt"))
+    jorc.add_argument("--limit", type=int, default=5, help="Maximum PDFs per ticker")
+    jorc.add_argument("--as-of", help="Catalogue query day in Asia/Taipei (YYYY-MM-DD)")
+    mode = jorc.add_mutually_exclusive_group()
+    mode.add_argument("--source-manifest", "--skip-scrape", type=Path, help="Parse an existing V3 manifest and CAS offline")
+    mode.add_argument("--publisher-plan", type=Path, help="Additional declared issuer-site catalogues")
     inventory = source_commands.add_parser("inventory", help="Inspect verified captured source content")
     for argument in ("manifest", "store", "out"):
         inventory.add_argument(f"--{argument}", type=Path, required=True)
@@ -322,6 +333,12 @@ def _run_sources(args) -> dict:
 
         return discover_public_catalogues(args.plan, args.store, args.out, intake_sha256=args.intake_sha256,
                                           selected=args.select)
+    if args.operation == "jorc":
+        from .asx_jorc import load_tickers, run_jorc_pipeline
+
+        return run_jorc_pipeline(args.profile, args.store, args.out, codes=load_tickers(args.tickers, args.ticker_file),
+                                 limit=args.limit, as_of=args.as_of, source_manifest=args.source_manifest,
+                                 publisher_plan=args.publisher_plan)
     if args.operation == "acquire-issuer-pack":
         from .issuer_originals import acquire_issuer_pack
 
