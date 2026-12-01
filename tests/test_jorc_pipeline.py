@@ -1,12 +1,15 @@
 import csv
 from hashlib import sha256
+from importlib.util import find_spec
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import AsyncMock, patch
 
 from au_ree_v3.asx_jorc import load_tickers, run_jorc_pipeline
-from au_ree_v3.issuer_publication import archive_index_url, file_url, index_url
+from au_ree_v3.issuer_publication import file_url, recent_index_url
 from au_ree_v3.jorc_reports import parse_jorc_report
 from au_ree_v3.sources import ContentStore, HttpResult
 
@@ -186,17 +189,14 @@ class JorcPipelineTests(unittest.TestCase):
         with (first/"ree_table1_metallurgy.csv").open(newline="") as stream:
             self.assertTrue(next(csv.DictReader(stream))["title"].startswith("'="))
 
-    def test_anonymous_json_and_archive_locator_flow(self):
-        official = index_url("ARU")
-        empty = index_url("LYC")
-        legacy = archive_index_url("LYC", 2026)
+    def test_anonymous_json_uses_direct_urls_or_document_keys(self):
+        official = recent_index_url("ARU")
+        empty = recent_index_url("LYC")
         key = "2924-123456-6A1234567"
-        published = file_url(key)
-        archive = b"""<html><span class="searchperiod">Released between 01/01/2026 and 31/12/2026</span>
-        <table summary="Most recent company announcements"><caption>Announcements released as LYC</caption><tr>
-        <td>20/11/2026</td><td><a href="/asx/v2/statistics/displayAnnouncement.do?display=pdf&amp;idsId=01234567">
-        Mineral Resource Update</a></td></tr></table></html>"""
+        from_key = file_url(key)
+        direct = "https://announcements.asx.com.au/asxpdf/20261130/pdf/example.pdf"
         urls = []
+
         def fetch(url, *_args, **_options):
             urls.append(url)
             if url.endswith("/robots.txt"):
@@ -204,22 +204,100 @@ class JorcPipelineTests(unittest.TestCase):
             if url == official:
                 return response(url, "application/json", index("ARU", [
                     {"documentKey": key, "date": AT, "headline": "Nolans Mineral Resource"},
+                    {"url": direct, "documentReleaseDate": "2026-11-30T00:00:00+00:00", "headline": "Nolans PFS"},
                     {"documentKey": "2924-222222-6A7654321", "date": "2027-01-01T00:00:00+00:00",
                      "headline": "Future Ore Reserve"},
+                    {"url": "https://publisher.example/invalid.pdf", "date": AT, "headline": "JORC"},
+                    {"documentKey": "2924-333333-6A0000000", "date": AT, "headline": "Appendix 3Y"},
                 ]))
             if url == empty:
                 return response(url, "application/json", index("LYC", []))
-            if url == legacy:
-                return response(url, "text/html", archive)
-            if url == published:
+            if url in {from_key, direct}:
                 return response(url, "application/pdf", PDF)
             self.fail(url)
+
         result = run_jorc_pipeline(PROFILE, self.store.root, self.root/"online", codes=["ARU", "LYC"],
-                                   limit=1, as_of=DAY, fetcher=fetch, request_interval=0)
-        self.assertEqual(result["captured_entries"], 1)
-        self.assertIn(legacy, urls)
+                                   limit=2, as_of=DAY, fetcher=fetch, request_interval=0)
+        self.assertEqual(result["captured_entries"], 2)
+        self.assertEqual([url for url in urls if not url.endswith("/robots.txt")], [official, empty, from_key, direct])
         manifest = json.loads((self.root/"online/ree_jorc_manifest.json").read_bytes())
-        self.assertEqual(manifest["ticker_coverage"]["LYC"]["legacy_public_locators"][0]["state"], "locator-only")
+        self.assertEqual(manifest["ticker_coverage"]["LYC"]["official_json_leads"], 0)
+        self.assertEqual({row["published_on"] for row in manifest["documents"]}, {"2026-12-01", "2026-11-30"})
+
+    def test_html_skips_pdf_and_other_public_documents_continue(self):
+        official = recent_index_url("ARU")
+        key = "2924-123456-6A1234567"
+        pdf_url = file_url(key)
+        html_url = file_url("2924-222222-6A7654321")
+        html = b"<html><form><button>Agree and proceed</button></form></html>"
+        attempts = []
+
+        def fetch(url, method, *_args, **_options):
+            attempts.append((method, url))
+            if url.endswith("/robots.txt"):
+                return HttpResult("HTTP_404", url, AT, 404)
+            if url == official:
+                return response(url, "application/json", index("ARU", [
+                    {"url": html_url, "date": AT, "headline": "JORC Update"},
+                    {"documentKey": key, "date": AT, "headline": "Nolans Mineral Resource"},
+                ]))
+            if url == html_url:
+                return response(url, "text/html", html)
+            if url == pdf_url:
+                return response(url, "application/pdf", PDF)
+            self.fail(url)
+
+        out = self.root / "mixed-content"
+        with self.assertLogs("au_ree_v3.asx_jorc", "WARNING") as warnings:
+            result = run_jorc_pipeline(PROFILE, self.store.root, out, codes=["ARU"], limit=2, as_of=DAY,
+                                       fetcher=fetch, request_interval=0)
+        self.assertEqual(result["captured_entries"], 1)
+        self.assertIn("non-PDF announcement", warnings.output[0])
+        self.assertEqual(set(method for method, _ in attempts), {"GET"})
+        self.assertEqual([url for _, url in attempts if not url.endswith("/robots.txt")], [official, html_url, pdf_url])
+        manifest = json.loads((out/"ree_jorc_manifest.json").read_bytes())
+        rejected, accepted = manifest["documents"]
+        self.assertEqual((rejected["download_status"], rejected["source_sha256"]), ("MIME_MISMATCH", None))
+        self.assertEqual(self.store.read(accepted["source_sha256"]), PDF)
+        self.assertFalse(self.store.path(sha256(html).hexdigest()).exists())
+
+    @unittest.skipUnless(all(find_spec(name) for name in ("httpx", "patchright", "curl_cffi")), "Live JORC extras")
+    def test_configured_async_clients_read_json_and_pdf_without_session_cookies(self):
+        import httpx
+        from scrapling.fetchers import AsyncFetcher
+
+        key = "2924-123456-6A1234567"
+        other_key = "2924-222222-6A7654321"
+        requests = []
+
+        async def catalogue(url, **options):
+            self.assertFalse(options["stealthy_headers"])
+            self.assertIsNone(options["impersonate"])
+            self.assertTrue(options["discard_cookies"])
+            if url.endswith("/robots.txt"):
+                return SimpleNamespace(status=404, headers={}, url=url)
+            self.assertEqual(url, recent_index_url("ARU"))
+            body = index("ARU", [{"headline": title, "documentKey": document_key, "date": AT}
+                                 for title, document_key in (("Nolans DFS", key), ("Metallurgical results", other_key))])
+            self.assertEqual(options["content_callback"](body), len(body))
+            return SimpleNamespace(status=200, url=url, headers={"content-type": "application/json"})
+
+        def document(request):
+            self.assertEqual(request.method, "GET")
+            self.assertNotIn("cookie", request.headers)
+            requests.append(str(request.url))
+            return httpx.Response(200, headers={"content-type": "application/pdf", "set-cookie": "test=ignored; Path=/"},
+                                  stream=httpx.ByteStream(PDF))
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(document))
+        output = self.root / "real-adapters"
+        with (patch.object(AsyncFetcher, "get", new_callable=AsyncMock, side_effect=catalogue) as capture,
+              patch("httpx.AsyncClient", return_value=client)):
+            result = run_jorc_pipeline(PROFILE, self.store.root, output, codes=["ARU"], limit=2, as_of=DAY, request_interval=0)
+        self.assertEqual(result["captured_entries"], 2)
+        self.assertEqual(capture.await_count, 3)  # robots for each stage and one catalogue
+        self.assertEqual(requests, [file_url(other_key), file_url(key)])
+        self.assertTrue(client.is_closed)
 
     def test_restricted_publisher_stays_blocked(self):
         from unittest.mock import Mock
@@ -232,7 +310,7 @@ class JorcPipelineTests(unittest.TestCase):
         self.assertEqual([c.args[0] for c in fetch.call_args_list], [robots])
 
     def test_successful_locator_survives_a_later_publisher_restriction(self):
-        accepted, denied, untouched = (index_url(code) for code in ("ARU", "LYC", "ILU"))
+        accepted, denied, untouched = (recent_index_url(code) for code in ("ARU", "LYC", "ILU"))
         key = "2924-123456-6A1234567"
         requests = []
 

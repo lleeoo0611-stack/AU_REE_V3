@@ -1,0 +1,274 @@
+{
+  "base_commit": "8e8787292077193259f71765b7b8636152c71692",
+  "candidate_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "e4826b6c04a7308a94d62f5d004acb6c811344e2",
+    "jobs": {
+      "Development governance": "success",
+      "Exact resource integration": "failure",
+      "Frozen reference integrity": "skipped",
+      "Research website verification": "success",
+      "Static and unit": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46717301047",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46717301051",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46717301075"
+    ]
+  },
+  "completion": {
+    "direct_pdf_validation": {
+      "achieved": 2,
+      "reason": "Two genuine PDFs parsed in the live run. ARR is a Wyoming rare-earth project, and WCN reports Canadian copper. Both are outside the Australian REE research scope.",
+      "status": "PASS"
+    },
+    "f5_formal_publication": {
+      "achieved": false,
+      "reason": "Independent backup domain is outside the acquisition change.",
+      "status": "BLOCKED"
+    },
+    "formal_scientific_yield": {
+      "achieved": 0,
+      "reason": "The scoped change is discovery-only. Both frozen output hash sets match the existing candidate.",
+      "status": "PASS"
+    },
+    "html_response_isolation": {
+      "achieved": true,
+      "reason": "Offline fixtures recorded a skipped non-PDF response, preserved the valid PDF, and observed only GET requests.",
+      "status": "PASS"
+    },
+    "public_recent_metadata": {
+      "achieved": 12,
+      "reason": "Twelve of the thirteen configured ticker indexes responded. ASM returned HTTP 400. All successful queries returned five items. WCN was exercised separately.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1436,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 255,
+    "website_present": 1436
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges": [
+      803,
+      806
+    ],
+    "max_ast_branch_score": 49,
+    "modules": [
+      152,
+      153
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.098254,
+    "src_python_loc": 142,
+    "tests_python_loc": 78,
+    "tools_python_loc": 0
+  },
+  "evidence": {
+    "path": "docs/research/asx_recent_feed_verification_v1.tar.gz",
+    "sha256": "26846d1663024a7ff0ef29339664c8736fff70ac725ee3a8347f101514a31c0c"
+  },
+  "examined_code_commit": "e4826b6c04a7308a94d62f5d004acb6c811344e2",
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Live network and parsing were measured together (97.18 seconds, 264244 KiB RSS). Full fixed tests and cold replays ran in parallel. Other phases were not separately measured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 180.7819717650127,
+    "parse": 0,
+    "quick": 29.45,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "fixed_suite": {
+      "code_commit": "e4826b6c04a7308a94d62f5d004acb6c811344e2",
+      "log_sha256": "82d37f49400b518b7a007fdd03459fdf11669d8db7bf6b94ee0cb1faee92fdf1",
+      "modules": [
+        "test_pipeline",
+        "test_fresh_observations",
+        "test_resource_yield",
+        "test_composition_extraction",
+        "test_oxide_derivations",
+        "test_native_resource_positives",
+        "test_resource_printed_precision",
+        "test_resource_comparability_challenge",
+        "test_table_geometry",
+        "test_table_geometry_review",
+        "test_resource_relationships",
+        "test_research_consolidation",
+        "test_development",
+        "test_technical_processing",
+        "test_geography",
+        "test_native_geography",
+        "test_public_source_intake",
+        "test_source_link_discovery",
+        "test_public_catalogue",
+        "test_issuer_originals",
+        "test_issuer_copy_review",
+        "test_sources",
+        "test_jorc_pipeline",
+        "test_public_catalogue_walk",
+        "test_scrapling_http"
+      ],
+      "optional_tests_not_selected": [
+        "test_composition_extraction.ConstituentAdmissionIntegrationTests.test_only_independent_constituents_change_formal_selection",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_original_oxide_values_intervals_and_existing_group",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_quantity_scope_cutoff_and_signed_rewrites_are_rejected",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_dimensional_scope_and_definitions_fail_closed",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_exact_original_group_and_preserved_historical_release",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_mass_does_not_require_r1_inventory_or_the_mcda_policy",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_signed_rewrite_and_sqlite_write_are_refused",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_eleven_sources_original_statement_roles_and_conflicts",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_replays_missing_category_and_effective_date_gates_on_exact_editions",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_tower_reports_its_numbered_modified_treo_cutoff",
+        "test_resource_comparability_challenge.ExactResourceComparabilityChallengeTest.test_independent_source_readback_and_formal_lineage_refusal",
+        "test_development.DevelopmentMilestoneTests.test_all_frozen_v2_exploration_proposals_have_identical_codes_and_labels",
+        "test_development.DevelopmentMilestoneTests.test_charley_exchange_release_on_exact_original",
+        "test_development.DevelopmentMilestoneTests.test_frozen_issuer_evidence_cross_checks_completed_and_future_claims",
+        "test_development.DevelopmentMilestoneTests.test_luni_filed_results_rebuild_validated_attribute_from_exact_original",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_corpus_pilot_is_repeatable_and_keeps_its_results_shadow",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_heldout_company_families_cannot_be_mixed",
+        "test_geography.ExactGovernmentSourceTest.test_boundaries_only_with_issuer_and_cutoff_fingerprints",
+        "test_native_geography.ExactNativeGeographyTest.test_originals_scope_date_and_cutoff_replay",
+        "test_native_geography.ExactNativeGeographyTest.test_wrong_original_hash_isolated_from_other_government_sources",
+        "test_native_geography.GovernmentDatasetEditionTest.test_real_fixed_project_coordinates_and_candidate_isolation",
+        "test_native_geography.GovernmentDatasetEditionTest.test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+      ],
+      "peak_rss_kib": 128456,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 158,
+      "verified_fixture_sha256": [
+        "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+        "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+        "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+        "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      ],
+      "wall_seconds": 25.150005320989294
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "frozen_science": {
+      "archive_commit": "090570debd27c64eee27e22b104d34c4581c3542",
+      "archive_release_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+      "cold_replay_runs": 2,
+      "elapsed_seconds": 180.7819717650127,
+      "executed_repository_commit": "e4826b6c04a7308a94d62f5d004acb6c811344e2",
+      "gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS"
+      },
+      "scientific_hashes_expected": {
+        "census/cell_status.csv": "8f86e27dcaa211b8c9b4a6c92f65e24174f0e308834eef08698130b0cf8f87c9",
+        "census/census.csv": "092bb15e5341c900509cbcb6850f72c37a0b1707694688f9527210bca2879105",
+        "census/census_receipt.json": "de3216668851c2211f517247f2ae5434715064bc23f1a0e5de095f3899c220b3",
+        "decision/decision_receipt.json": "d3e4105a42f1694afd9acbd2a00977adc9f8bab1921aafb5e00d56076b283598",
+        "decision/mcda_inputs.json": "f57767af17c74bb091e25ded6916a321c75d10ef9a5a2b97b1fa9b156da6bfbc",
+        "decision/mcda_results.json": "7df7d18d77f3381ae7fb42b0951f76054caf0364f4ae021829e7be997727a76c",
+        "observations/extraction.json": "759cff1aed5b023b4d3647ef91a4d7001fcc030ca21ef3d9e83f94fef69fd4a1",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "scientific_hashes_observed": {
+        "census/cell_status.csv": "8f86e27dcaa211b8c9b4a6c92f65e24174f0e308834eef08698130b0cf8f87c9",
+        "census/census.csv": "092bb15e5341c900509cbcb6850f72c37a0b1707694688f9527210bca2879105",
+        "census/census_receipt.json": "de3216668851c2211f517247f2ae5434715064bc23f1a0e5de095f3899c220b3",
+        "decision/decision_receipt.json": "d3e4105a42f1694afd9acbd2a00977adc9f8bab1921aafb5e00d56076b283598",
+        "decision/mcda_inputs.json": "f57767af17c74bb091e25ded6916a321c75d10ef9a5a2b97b1fa9b156da6bfbc",
+        "decision/mcda_results.json": "7df7d18d77f3381ae7fb42b0951f76054caf0364f4ae021829e7be997727a76c",
+        "observations/extraction.json": "759cff1aed5b023b4d3647ef91a4d7001fcc030ca21ef3d9e83f94fef69fd4a1",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "status": "PASS"
+    },
+    "initial_hosted_integration": "Fixed Lynas publisher URL returned HTTP 404 before the test. The pre-existing SHA-verified PDF was restored locally and the exact suite rerun against this code commit.",
+    "pytest": {
+      "log_sha256": "79b5c842550b7275200436a515d6a85d2b7fd456b7d32e3dfd891b6eb33f31fd",
+      "passed": 786,
+      "skipped": 118,
+      "subtests_passed": 411,
+      "wall_seconds": 29.45
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1025,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 145,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
