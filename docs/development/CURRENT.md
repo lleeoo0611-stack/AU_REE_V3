@@ -78,7 +78,7 @@ au-ree-v3 sources discover-catalogue --plan "$plan" --store "$store" \
 
 ### JORC 候選取件與 Table 1
 
-ASX 代碼預設從 [13 家清單](../../config/ree_tickers.txt)讀取。收集入口使用匿名公開 JSON，僅在未發生存取限制時查看遺留 HTML 索引。遺留索引保留公告 ID、標題、日期及原頁 SHA。Scrapling 解析 [明列的發行人官網](../../config/research_profiles/jorc_publisher_catalogues_v1.json)以找出公告 PDF，現有取件流程核查 robots、內容與 SHA。
+這個命令需要系統安裝 Poppler 的 pdftotext。ASX 代碼預設從 [13 家清單](../../config/ree_tickers.txt)讀取。收集入口使用匿名公開 JSON，僅在未發生存取限制時查看遺留 HTML 索引。遺留索引保留公告 ID、標題、日期及原頁 SHA。Scrapling 解析 [明列的發行人官網](../../config/research_profiles/jorc_publisher_catalogues_v1.json)以找出公告 PDF，現有取件流程核查 robots、內容與 SHA。
 
 ```bash
 python -m pip install -r requirements.txt
