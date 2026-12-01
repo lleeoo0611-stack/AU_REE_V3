@@ -1,0 +1,373 @@
+{
+  "cutoff": "2026-11-30",
+  "policy_changed": false,
+  "schema": "census-input-scope-decision-list-v1",
+  "separation": "A verified zero under existing gates is distinct from an unmeasured counterfactual.",
+  "subject_decisions": [
+    {
+      "affected_cells": [
+        [
+          "AU-176852ef1348ac10d154",
+          "unlisted_company"
+        ],
+        [
+          "AU-203b4d90e5c23a323610",
+          "unlisted_company"
+        ],
+        [
+          "AU-41ee0148c804293cfc39",
+          "unlisted_company"
+        ],
+        [
+          "AU-75fe0f1a81005bd19586",
+          "unlisted_company"
+        ],
+        [
+          "AU-794821a2df9b7a244f96",
+          "unlisted_company"
+        ],
+        [
+          "AU-c5e94422a89a23f82408",
+          "unlisted_company"
+        ],
+        [
+          "AU-d2cd77f89298d6dae330",
+          "unlisted_company"
+        ],
+        [
+          "AU-e6d859a831ed5954b440",
+          "unlisted_company"
+        ]
+      ],
+      "description": "An issuer is named on the original, but a company-level statement does not identify the target Project.",
+      "issue": "COMPANY_LEVEL",
+      "options": [
+        {
+          "gate_trial": "CURRENT_BUILD",
+          "option": "Maintain exact Project evidence",
+          "unlocked_cells": 0
+        },
+        {
+          "gate_trial": "The retained 93-project registry was counted by developer. A count of one cannot establish the full company portfolio.",
+          "independently_proven_sole_project": 0,
+          "option": "Permit company-level statements only with independent proof of a sole in-scope REE project and verified issuer status",
+          "single_project_in_frozen_cohort": 6,
+          "unlocked_cells": 0
+        }
+      ],
+      "status": "RESEARCH_DECISION_REQUIRED",
+      "witnesses": [
+        {
+          "physical_page": 1,
+          "quote": "VHM Limited",
+          "source_sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9"
+        },
+        {
+          "physical_page": 1,
+          "quote": "New Frontier Minerals Limited (ASX: NFM) (“New Frontier” or “the Company”) (ASX: NFM) is pleased to",
+          "source_sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226"
+        },
+        {
+          "physical_page": 1,
+          "quote": "Great Divide Mining Ltd (the Company or GDM) (ASX:GDM), a new Queensland gold, antimony and critical",
+          "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+        }
+      ]
+    },
+    {
+      "affected_cells": [
+        [
+          "AU-12cc237ae66c7a6508ca",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-1345edd8165c10930e94",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-4ec1fb08563b42352d29",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-6d807eb7caec9db0f35e",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-9bd8e5ed8408cd84d876",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-ad64122c217f0dbfabc8",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-dac3c8e40326b8244cdb",
+          "magnet_oxide_kt"
+        ]
+      ],
+      "description": "Original chemistry and declared denominator must remain distinct from transformed aggregates.",
+      "issue": "FORMULA_ALTERNATE_DENOMINATOR",
+      "options": [
+        {
+          "gate_trial": "CURRENT_BUILD",
+          "option": "Keep the existing denominator and registered formula",
+          "unlocked_cells": 0
+        },
+        {
+          "gate_trial": "Inspected all matching projected rows and native source bindings. No alternate denominator output has an approved method and all required matched input evidence.",
+          "option": "Separately authorize a fully witnessed alternate formula with compatible measured inputs and publish the result as a separate research method",
+          "unlocked_cells": null,
+          "unmeasured_counterfactual": true,
+          "verified_admissible_under_current_gates": 0
+        },
+        {
+          "conditional_cells_passing_other_checked_gates": 1,
+          "gate_trial": "Exact source, scope, statement, eligible decision, category, material, positive denominator and bounded ratio all passed for one cell. Current formula still requires the denominator in the same physical row.",
+          "option": "Keep the selected native TREO denominator. Consider a separately authorized exact linked companion table for the existing magnet-share formula.",
+          "unlocked_cells_under_current_policy": 0,
+          "witness_rows": [
+            {
+              "locator": "PDF page 2, line 34, columns 38-39; Table 1 - Rounded estimates by TREO cut-off. The figures in this table are rounded to reflect the precision of the estimates; 800; Million",
+              "physical_page": 2,
+              "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+            },
+            {
+              "locator": "PDF page 3, line 8, columns 107-112; Table 2 - Contained tonnes of MREO and TREO by cut-off. The figures in this table are rounded to reflect the precision of the; 800; Contained tonnes: TREO",
+              "physical_page": 3,
+              "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+            },
+            {
+              "locator": "PDF page 2, line 34, columns 85-87; Table 1 - Rounded estimates by TREO cut-off. The figures in this table are rounded to reflect the precision of the estimates; 800; Tb4O7",
+              "physical_page": 2,
+              "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+            }
+          ]
+        }
+      ],
+      "status": "RESEARCH_DECISION_REQUIRED",
+      "witnesses": [
+        {
+          "physical_page": 1,
+          "quote": "The maiden Redlings Inferred Mineral Resource, reported at a cut-off grade of 800 ppm TREO stands at 11Mt at 1,130 ppm TREO for 12,430t of contained REO (Table 1 and Table 2).",
+          "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+        },
+        {
+          "physical_page": 2,
+          "quote": "Figure 1: Mineral Resources for the Nolans Bore deposit as at 07 June 2017 using a 1% TREO Cut-Off Grade.",
+          "source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f"
+        },
+        {
+          "physical_page": 97,
+          "quote": "The August 2026 North Stanmore Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO and comprises:",
+          "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
+        }
+      ]
+    },
+    {
+      "affected_cells": [
+        [
+          "AU-2262a37ca19531f08da3",
+          "dy2o3_kt"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "has_four_magnet_oxides"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "magnet_oxide_kt"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "magnet_pct_of_treo"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "nd2o3_kt"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "ndpr_kt"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "oxide_sum_over_treo"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "pr6o11_kt"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "recalculated_magnet_oxide_kt"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "reported_oxide_count"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "reported_oxide_sum_kt"
+        ],
+        [
+          "AU-2262a37ca19531f08da3",
+          "tb4o7_kt"
+        ]
+      ],
+      "description": "The native table classified two additional source roles but the full reviewed input bundle raised a positional ambiguity.",
+      "issue": "SPLINTER_NATIVE_ALIGNMENT",
+      "options": [
+        {
+          "gate_trial": "CURRENT_BUILD",
+          "option": "Retain the previously verified resource bundle",
+          "unlocked_cells": 0
+        },
+        {
+          "existing_values_in_rejected_trial": 3,
+          "gate_trial": "EXECUTED",
+          "held_by": "REVIEWED_NUMERIC_COLUMN_ALIGNMENT_UNBOUND",
+          "option": "Trial the four extra native columns with existing header/geometry validation",
+          "unlocked_cells": 0
+        }
+      ],
+      "status": "ENGINEERING_FOLLOW_UP",
+      "witnesses": [
+        {
+          "physical_page": 2,
+          "quote": "Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade",
+          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+        }
+      ]
+    },
+    {
+      "affected_cells": [
+        [
+          "AU-216d0983f6892f9b58f9",
+          "ceo2_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "dy2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "er2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "eu2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "gd2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "has_four_magnet_oxides"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "ho2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "hree8_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "la2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "lu2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "magnet_oxide_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "nd2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "ndpr_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "oxide_sum_over_treo"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "pr6o11_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "recalculated_magnet_oxide_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "reported_oxide_count"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "reported_oxide_sum_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "sm2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "tb4o7_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "tm2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "y2o3_kt"
+        ],
+        [
+          "AU-216d0983f6892f9b58f9",
+          "yb2o3_kt"
+        ]
+      ],
+      "description": "The fixed stock-fast read either lacks an arithmetic operand or does not reconstruct a resource row.",
+      "issue": "NUMERIC_IMAGE_ARITHMETIC",
+      "options": [
+        {
+          "gate_trial": "EXECUTED",
+          "option": "Maintain the existing OCR thresholds and arithmetic requirement",
+          "unlocked_cells": 0
+        },
+        {
+          "gate_trial": "No qualifying alternate original identified in the scoped round",
+          "option": "Require an independently readable issuer table of the same estimate",
+          "unlocked_cells": null
+        }
+      ],
+      "status": "DATA_GAP_OR_ENGINEERING",
+      "witnesses": [
+        {
+          "physical_page": 136,
+          "quote": "The current August 2026 MRE ≥300ppm for individual light rare earth elements and individual heavy rare earth elements is shown below –",
+          "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
+        }
+      ]
+    }
+  ],
+  "trial_status_counts": {
+    "BLOCKED": 321,
+    "PASS": 19
+  }
+}

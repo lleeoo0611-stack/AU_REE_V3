@@ -1,0 +1,425 @@
+{
+  "base_commit": "07d9f2bfa92e812536fa0f1df6ca454a1272f585",
+  "blocker_categories": {
+    "DATA_GAP": 664,
+    "ENGINEERING": 44,
+    "RULE_LIMIT": 338
+  },
+  "candidate_id": "d67644e6de285a360b0a114169569b0aac573177ba21bd52e951352974f765b5",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "cold_replay_and_browser": {
+      "achieved": true,
+      "reason": "Eight artifacts matched in two local cold replays. Offline Chromium validated two candidates and a source evidence dialog.",
+      "status": "PASS"
+    },
+    "decisions": {
+      "achieved": true,
+      "reason": "Current gates were checked. Unapproved alternate-method counterfactuals stay unmeasured.",
+      "status": "PASS"
+    },
+    "diagnosis_coverage": {
+      "achieved": true,
+      "reason": "177 formula cells across 11 projects and 163 scope cells across 57 projects.",
+      "status": "PASS"
+    },
+    "external_inventory": {
+      "achieved": true,
+      "reason": "Inventory only, 144 text and 64 location keys, no external research data requests.",
+      "status": "PASS"
+    },
+    "fixed_fixtures": {
+      "achieved": true,
+      "reason": "860 original-fixture local tests passed with zero skips.",
+      "status": "PASS"
+    },
+    "github_ci": {
+      "achieved": false,
+      "reason": "Remote workflows are updated after exact local acceptance.",
+      "status": "NOT_RUN"
+    },
+    "governed_census_write": {
+      "achieved": true,
+      "reason": "19 added cells have exact V3 sources and an independent Oracle.",
+      "status": "PASS"
+    },
+    "provenance_retention": {
+      "achieved": true,
+      "reason": "4,724 unaffected tracked scientific payloads byte-identical; candidate release-dependent ledger fields differ.",
+      "status": "PASS"
+    },
+    "scope_binding": {
+      "achieved": true,
+      "reason": "Two aliases, two tenement references, and one bounded multi-project section validated. No new scope cell admitted.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1435,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 85,
+    "validated_descriptive": 265,
+    "website_present": 1435
+  },
+  "cutoff": "2026-11-30",
+  "decisions": {},
+  "diagnosis": {
+    "formula": {
+      "NEEDS_DECISION": {
+        "cells": 9,
+        "projects": 9
+      },
+      "RECOVERABLE_OCR": {
+        "cells": 23,
+        "projects": 1
+      },
+      "RECOVERABLE_SAME_SOURCE": {
+        "cells": 145,
+        "projects": 10
+      }
+    },
+    "scope": {
+      "ALIAS": {
+        "cells": 38,
+        "projects": 15
+      },
+      "COMPANY_LEVEL": {
+        "cells": 8,
+        "projects": 8
+      },
+      "MULTI_PROJECT_SOURCE": {
+        "cells": 38,
+        "projects": 12
+      },
+      "OTHER": {
+        "cells": 41,
+        "projects": 11
+      },
+      "TENEMENT": {
+        "cells": 38,
+        "projects": 18
+      }
+    },
+    "scope_routes": {
+      "attribute_batches.py:development": {
+        "cells": 73,
+        "projects": 27
+      },
+      "deposit_classification.py": {
+        "cells": 62,
+        "projects": 32
+      },
+      "government_point_dataset.py": {
+        "cells": 2,
+        "projects": 1
+      },
+      "issuer_status.py:index": {
+        "cells": 21,
+        "projects": 21
+      },
+      "issuer_status.py:operator": {
+        "cells": 5,
+        "projects": 5
+      }
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "dependencies": [
+      753,
+      764
+    ],
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "modules": [
+      139,
+      142
+    ],
+    "private_references": 0,
+    "receipt_mb": 1.61386,
+    "src_python_loc": 421,
+    "tests_python_loc": 92,
+    "tools_python_loc": 0
+  },
+  "evidence": {
+    "bytes": 1613860,
+    "path": "docs/research/inputs_scope_r89_v1.tar.gz",
+    "sha256": "fbc6898f02e0293bddf6c553bff844ec71aad90e3671309da6eb09ebbdfb3aee"
+  },
+  "file_lifecycle": {
+    "files": [
+      "A\tconfig/research_profiles/project_scope_aliases_v1.json",
+      "A\tconfig/research_profiles/project_tenement_anchors_v1.json",
+      "A\tconfig/research_profiles/resource_bindings_v15.json",
+      "M\tdocs/development/CURRENT.md",
+      "A\tdocs/research/inputs_scope_r89_v1.tar.gz",
+      "A\tsrc/au_ree_v3/census_input_diagnosis.py",
+      "M\tsrc/au_ree_v3/ocr_evidence_census.py",
+      "A\tsrc/au_ree_v3/project_scope_evidence.py",
+      "M\tsrc/au_ree_v3/resource_context.py",
+      "M\tsrc/au_ree_v3/resource_selection.py",
+      "M\tsrc/au_ree_v3/resource_statement_binding.py",
+      "M\tsrc/au_ree_v3/web_publication.py",
+      "A\tsrc/au_ree_v3/web_resource_evidence.py",
+      "A\ttests/test_census_input_scope.py",
+      "M\ttests/test_ocr_gate_attribution.py",
+      "M\ttests/test_web_publication.py",
+      "M\t.github/workflows/migration.yml",
+      "A\tdocs/research/inputs_scope_r89.md",
+      "A\tdocs/research/round_summary_r89.json",
+      "A\tdocs/research/blocker_forecast_r89.json",
+      "A\tdocs/research/external_sources_inventory_r89.json",
+      "A\tdocs/research/decision_list_r89.json"
+    ],
+    "retired_removed_or_combined": [],
+    "workflow_change": "Policy-compliant, per-receipt offline fixture verification. Existing CI fixture transport remains default for other changes."
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "inputs_scope_phase_timing": {
+    "diagnosis": 80.22020905000682,
+    "input_recovery": 94.84027575200889,
+    "inventory": 0.42777410898997914,
+    "scope_binding": 0.2257088360056514,
+    "verification": 402.1843646069907,
+    "write": 94.84027575200889
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "mcda_equivalence": {
+    "common_science_sha256": "a7767f65b6ff932c40d73125985a556b0b96df82499ed6df4bf0d6cb155ec909",
+    "excluded_field": "release_id",
+    "full_panel_results_and_sensitivity_unchanged": true,
+    "new_release_id": "d67644e6de285a360b0a114169569b0aac573177ba21bd52e951352974f765b5",
+    "old_release_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+    "status": "PASS"
+  },
+  "observation_counts": {
+    "after": {
+      "candidate_count": 84,
+      "selected_count": 61,
+      "validated_count": 67
+    },
+    "before": {
+      "candidate_count": 69,
+      "selected_count": 46,
+      "validated_count": 52
+    }
+  },
+  "phase_timing": {
+    "development": 95.06598458801454,
+    "fetch": 0,
+    "full": 402.1843646069907,
+    "parse": 80.22020905000682,
+    "quick": 0,
+    "reporting": 0.7310166539973579
+  },
+  "schema": "round-summary-v1",
+  "source_acquisition_requests": 0,
+  "subject_policy": "Census formulas v2 and existing resource cutoff/selection policies; versioned source bindings only",
+  "verification": {
+    "browser": {
+      "after": "d67644e6de285a360b0a114169569b0aac573177ba21bd52e951352974f765b5",
+      "before": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+      "browser_errors": [],
+      "column_id": "ceo2_kt",
+      "formal_pointer_published": false,
+      "original_pdf_served_from_local_cas": true,
+      "project_id": "AU-12cc237ae66c7a6508ca",
+      "runtime": "156.0.8078.79",
+      "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+      "status": "PASS",
+      "value": "6.380"
+    },
+    "fixed_suite": {
+      "code_commit": "a465c8e60faab21f1d19220d047cf560a4cdc136",
+      "log_sha256": "bca1112eda12681139d8195740996e1f364458e486778ff1fc2dd601ce19a594",
+      "peak_rss_kib": 316220,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 860,
+      "wall_seconds": 295.765
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "ledger_field_rekeys": {
+      "context_diagnostics": 31,
+      "lineage_id": 340,
+      "metadata_evidence": 309,
+      "release_id": 340,
+      "rules_sha256": 67,
+      "selection_id": 296,
+      "validation_id": 41
+    },
+    "science": {
+      "candidate_manifest_sha256": "d67644e6de285a360b0a114169569b0aac573177ba21bd52e951352974f765b5",
+      "comparability": 9,
+      "compiler_commit": "cf0bcd3355b291be7f73fb98b5eb188917132ec4",
+      "evidence": {
+        "identical_science_cells": 4724,
+        "oracle_changes": 19
+      },
+      "gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS",
+        "F4": "PASS",
+        "F5": "BLOCKED"
+      },
+      "panel_cohorts": {
+        "all_eligible": [
+          [
+            "AU-0098e17a63e7c05c213f",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-4ec1fb08563b42352d29",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-efff91a06cf344122d88"
+          ],
+          [
+            [
+              "issuer_resource_composition",
+              [
+                "AU-0098e17a63e7c05c213f",
+                "AU-9bd8e5ed8408cd84d876"
+              ],
+              "PASS"
+            ],
+            [
+              "issuer_resource_infrastructure",
+              [],
+              "INSUFFICIENT_COHORT"
+            ],
+            [
+              "issuer_resource_study",
+              [],
+              "INSUFFICIENT_COHORT"
+            ],
+            [
+              "resource_infrastructure_pilot",
+              [],
+              "INSUFFICIENT_COHORT"
+            ],
+            [
+              "six_domain",
+              [],
+              "INSUFFICIENT_COHORT"
+            ]
+          ]
+        ],
+        "strict": [
+          [
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-efff91a06cf344122d88"
+          ],
+          [
+            [
+              "issuer_resource_composition",
+              [
+                "AU-9bd8e5ed8408cd84d876"
+              ],
+              "INSUFFICIENT_COHORT"
+            ],
+            [
+              "issuer_resource_infrastructure",
+              [],
+              "INSUFFICIENT_COHORT"
+            ],
+            [
+              "issuer_resource_study",
+              [],
+              "INSUFFICIENT_COHORT"
+            ],
+            [
+              "resource_infrastructure_pilot",
+              [],
+              "INSUFFICIENT_COHORT"
+            ],
+            [
+              "six_domain",
+              [],
+              "INSUFFICIENT_COHORT"
+            ]
+          ]
+        ]
+      },
+      "peak_rss_kib": 306828,
+      "release_id": "d67644e6de285a360b0a114169569b0aac573177ba21bd52e951352974f765b5",
+      "supplement_sha256": "d67e380989f55e0baff5821f141cc72e2266bd70d27ffe138604edecd7d91104",
+      "timing": {
+        "dual_cas": 103.97590568099986,
+        "web_validation": 2.4434589259908535,
+        "write": 94.84027575200889
+      }
+    },
+    "unaffected_science": "2cc599ea69d3fe25af3d40f329a0295c194e88cf94c6e728e990477183162ee0",
+    "unchanged_value_cells": 4724
+  },
+  "worklist_1180": {
+    "BLOCKED": 1026,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 144,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 158,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
