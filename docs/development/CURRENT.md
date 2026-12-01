@@ -20,7 +20,7 @@ R90 候選使用[原件綁定 v16](../../config/research_profiles/resource_bindi
 
 離線重播使用既有來源 CAS、補充 CAS 物件及依候選清冊重建的 Git 程式封存物件。補充包以 SHA 作為檔名。以固定 Git 提交執行 `git archive --format=tar <commit>`，先核對候選清冊的 `code_archive_sha256` 再匯入。候選網站的現行與嚴格面板由 `research export-web --compact-mcda` 產生。
 
-R91 開發候選使用[研究設定 v14](../../config/research_profiles/au_ree_census_evidence_fill_v14.json)與[原件綁定 v17](../../config/research_profiles/resource_bindings_v17.json)。以本輪末次來源請求換算臺北日期為 2026-12-01；候選重播固定該輪證據，下一輪仍可更新開發截日。R90 及更早版本各自保留。[R91 規則稽核](../research/issuer_copies_rule_audit_r91.md)
+R91 開發候選使用[研究設定 v14](../../config/research_profiles/au_ree_census_evidence_fill_v14.json)與[原件綁定 v17](../../config/research_profiles/resource_bindings_v17.json)。以本輪末次來源請求換算臺北日期為 2026-12-01；候選重播固定該輪證據，下一輪仍可更新開發截日。R90 及更早版本各自保留。[R91 報告](../research/issuer_copies_r91.md) · [規則稽核](../research/issuer_copies_rule_audit_r91.md)
 
 ## 公開來源尋回
 

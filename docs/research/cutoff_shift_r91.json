@@ -1,0 +1,272 @@
+{
+  "acquisition_metadata_changes": [
+    {
+      "column_id": "overview_note",
+      "native_projection_result": "BOUNDED_METADATA_SUMMARY",
+      "new": "登錄快照，行政區域為昆士蘭州。核對 4 份來源檔案。",
+      "new_lineage": "2afcef530b2aa549e0d3b707233b7b727296f5b3e9c131144303bd84e6e62a6c",
+      "new_source_sha256": "",
+      "old": "登錄快照，行政區域為昆士蘭州。核對 3 份來源檔案。",
+      "old_lineage": "f69f4c01d86de2059313e1164b0fd9264e0a06be59b44c42a55a9225aeb4edb9",
+      "old_source_sha256": "",
+      "project_id": "AU-cc4e217a90b7123dce0a"
+    },
+    {
+      "column_id": "overview_note",
+      "native_projection_result": "BOUNDED_METADATA_SUMMARY",
+      "new": "登錄快照，行政區域為新南威爾斯州。核對 5 份來源檔案。",
+      "new_lineage": "cae5fc7b8411f343e1e83471e0e6324083605b474fdfb7c76efbae1a4fe00a73",
+      "new_source_sha256": "",
+      "old": "登錄快照，行政區域為新南威爾斯州。核對 4 份來源檔案。",
+      "old_lineage": "0e0890952231cd78a4813475fba2172d8c6e3cee2e21591784aa72718cb6779a",
+      "old_source_sha256": "",
+      "project_id": "AU-d28382dfa82f1664065e"
+    }
+  ],
+  "acquisition_only_metadata": [
+    {
+      "admitted_cells": 0,
+      "candidate_cutoff_status": "ELIGIBLE",
+      "detail": "Directory or layer catalogue contains no authoritative scoped feature/edition selected for Census.",
+      "prior_cutoff_status": "CANDIDATE",
+      "sha256": "16c45b10eef1a1117f910aedeab93011d39aaa945c6d9fd71fc7a0273a0396f2",
+      "trial": "CATALOGUE_ONLY",
+      "url": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001"
+    },
+    {
+      "admitted_cells": 0,
+      "candidate_cutoff_status": "ELIGIBLE",
+      "detail": "Directory or layer catalogue contains no authoritative scoped feature/edition selected for Census.",
+      "prior_cutoff_status": "CANDIDATE",
+      "sha256": "ed19b05558cd1405bc22d588c8223ad2c78c8776368b469cf1b15e6bd00e71ee",
+      "trial": "CATALOGUE_ONLY",
+      "url": "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001"
+    },
+    {
+      "admitted_cells": 0,
+      "candidate_cutoff_status": "ELIGIBLE",
+      "detail": "Directory or layer catalogue contains no authoritative scoped feature/edition selected for Census.",
+      "prior_cutoff_status": "CANDIDATE",
+      "sha256": "ea8061e2c3febe1334aee8b66e8d61da85fc266a37a91720ba6a70837066e090",
+      "trial": "CATALOGUE_ONLY",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson"
+    }
+  ],
+  "added_cells": [],
+  "after_release_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+  "before_release_id": "8dc85586b96d0455736a8db4ccb47c3c4e6cbb20a262fecde096676409320185",
+  "cutoff_acquisition_completed_at": "2026-12-01T10:34:16.961893+00:00",
+  "exact_serialized_cells": 4006,
+  "expired_listing_cells": [
+    {
+      "column_id": "unlisted_company",
+      "native_projection_result": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED",
+      "new": "",
+      "new_lineage": "",
+      "new_source_sha256": "",
+      "old": "否",
+      "old_lineage": "b0f066e2e623e9bdaf481f0bb6e7d076a716275d443fce33a0c89e68814d1aea",
+      "old_source_sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65",
+      "project_id": "AU-2ab3e8eb7b5784e64f9b"
+    },
+    {
+      "column_id": "unlisted_company",
+      "native_projection_result": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED",
+      "new": "",
+      "new_lineage": "",
+      "new_source_sha256": "",
+      "old": "否",
+      "old_lineage": "05985799e6c0f48fa6188d9334ed598f5075dd53605bf973b60bf07bc6216cb4",
+      "old_source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+      "project_id": "AU-3eaa906d8230334ef698"
+    },
+    {
+      "column_id": "unlisted_company",
+      "native_projection_result": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED",
+      "new": "",
+      "new_lineage": "",
+      "new_source_sha256": "",
+      "old": "否",
+      "old_lineage": "debf413f50d27d9eb432ad38aa20c991537ba26d86b27dc59a098ec67dc52659",
+      "old_source_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+      "project_id": "AU-cefbde90dc34312547d3"
+    },
+    {
+      "column_id": "unlisted_company",
+      "native_projection_result": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED",
+      "new": "",
+      "new_lineage": "",
+      "new_source_sha256": "",
+      "old": "否",
+      "old_lineage": "65cc98ed22611b723c4cb2809e181c0bdc70fef02240875976d879c609979797",
+      "old_source_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+      "project_id": "AU-d0827cf51def7e0014fc"
+    },
+    {
+      "column_id": "unlisted_company",
+      "native_projection_result": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED",
+      "new": "",
+      "new_lineage": "",
+      "new_source_sha256": "",
+      "old": "否",
+      "old_lineage": "d20efdb62bee533614548acfedc87f58f4757f67b60c044aa7b36c2c4d248a36",
+      "old_source_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+      "project_id": "AU-d28382dfa82f1664065e"
+    }
+  ],
+  "from": "2026-11-30",
+  "new_issuer_originals": [
+    {
+      "project_ids": [
+        "AU-cc4e217a90b7123dce0a"
+      ],
+      "receipt_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+      "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+      "temporal_decision": {
+        "acquired_at": "2026-12-01T10:34:09.027742+00:00",
+        "availability_role": "UNCLASSIFIED",
+        "available_date": null,
+        "cutoff": "2026-12-01",
+        "decision_id": "8cd3ca9d57648ee3a42fc0e97f2e3c4318ffeb67bddf2fbb7119503b7c588ec5",
+        "earliest_proven_public_date": "2026-12-01",
+        "effective_date": null,
+        "event_date": null,
+        "evidence_ids": [
+          "eb5ea3f534167f58821ccd3f40ccc2330fd45a754d513a3c7cfdf10c5a48c25a"
+        ],
+        "matching_evidence_ids": [
+          "eb5ea3f534167f58821ccd3f40ccc2330fd45a754d513a3c7cfdf10c5a48c25a"
+        ],
+        "observation_role": "DOCUMENT",
+        "policy_version": "temporal-evidence-v1",
+        "publication_date": null,
+        "reacquired_at": null,
+        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+        "reported_publication_date": null,
+        "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+        "status": "ELIGIBLE"
+      },
+      "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf"
+    },
+    {
+      "project_ids": [
+        "AU-d28382dfa82f1664065e"
+      ],
+      "receipt_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+      "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+      "temporal_decision": {
+        "acquired_at": "2026-12-01T10:34:13.179447+00:00",
+        "availability_role": "UNCLASSIFIED",
+        "available_date": null,
+        "cutoff": "2026-12-01",
+        "decision_id": "a8f7cd63c943126c4cb4256758a4a347dd83ad448996addff8ef45c0ea286541",
+        "earliest_proven_public_date": "2026-12-01",
+        "effective_date": null,
+        "event_date": null,
+        "evidence_ids": [
+          "8556b3ba4e849176d0b18f6901d5ab941067324ee5bc377f4654726cdfa906d5"
+        ],
+        "matching_evidence_ids": [
+          "8556b3ba4e849176d0b18f6901d5ab941067324ee5bc377f4654726cdfa906d5"
+        ],
+        "observation_role": "DOCUMENT",
+        "policy_version": "temporal-evidence-v1",
+        "publication_date": null,
+        "reacquired_at": null,
+        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+        "reported_publication_date": null,
+        "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+        "status": "ELIGIBLE"
+      },
+      "url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf"
+    }
+  ],
+  "newly_published_after_previous_cutoff_replacements": [],
+  "retained_value_cells": 4736,
+  "same_value_lineage_changes": [
+    {
+      "column_id": "asx_code",
+      "native_projection_result": "HISTORICAL_LISTING_CODE_ONLY",
+      "new": "HRE",
+      "new_lineage": "4cdf4ace8c866c111d1c06e60ae88365764b14ba6883bceb2570f5d2ec8ad06f",
+      "new_source_sha256": "",
+      "old": "HRE",
+      "old_lineage": "ad98f8724713f7fd9353d37dd171013ee8c93d6b419b14b92f0c6605d53bb865",
+      "old_source_sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65",
+      "project_id": "AU-2ab3e8eb7b5784e64f9b"
+    },
+    {
+      "column_id": "asx_code",
+      "native_projection_result": "HISTORICAL_LISTING_CODE_ONLY",
+      "new": "CRS",
+      "new_lineage": "09ecef731bec3a70735175ed369eda78d121a48fdca4e1c4a754eaf3a0a40d9d",
+      "new_source_sha256": "",
+      "old": "CRS",
+      "old_lineage": "b3733438a8ebddc1cfea50a25463a70fabda99cef6cf1e330e3d74462dd874c8",
+      "old_source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+      "project_id": "AU-3eaa906d8230334ef698"
+    },
+    {
+      "column_id": "asx_code",
+      "native_projection_result": "HISTORICAL_LISTING_CODE_ONLY",
+      "new": "CUF",
+      "new_lineage": "fbae18e1c0af87997f517c12d786940f5200bdff6cd129ebbf7e7443fa9f928c",
+      "new_source_sha256": "",
+      "old": "CUF",
+      "old_lineage": "e9a446685dd096633f2ff07bf55bced09f8ccc2668646188584e7c83896752ff",
+      "old_source_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+      "project_id": "AU-cefbde90dc34312547d3"
+    },
+    {
+      "column_id": "asx_code",
+      "native_projection_result": "HISTORICAL_LISTING_CODE_ONLY",
+      "new": "NYM",
+      "new_lineage": "c084d09a86124c05f7c6ad67230f827d182ade37963d7f2c280dbe0ee200137c",
+      "new_source_sha256": "",
+      "old": "NYM",
+      "old_lineage": "07cbd5849759a659643e779597cd8bb752c5284975ff9e2e5025ae6b21704aaf",
+      "old_source_sha256": "94cdb166ceb78cfb805f191dc595436d9f4ed12a1eb4f9a3ea18a965739c1261",
+      "project_id": "AU-d0827cf51def7e0014fc"
+    },
+    {
+      "column_id": "asx_code",
+      "native_projection_result": "HISTORICAL_LISTING_CODE_ONLY",
+      "new": "OBT",
+      "new_lineage": "a3169ba9645124e4c6b4405f3d7ead55cfb888b4e6eb5bcfd2aa611c11f7703c",
+      "new_source_sha256": "",
+      "old": "OBT",
+      "old_lineage": "1b32b0b28b2b5775a36a1561f52c485132da41ef880d0ab7a7968ec8e3350593",
+      "old_source_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939",
+      "project_id": "AU-d28382dfa82f1664065e"
+    }
+  ],
+  "schema": "census-cutoff-shift-v1",
+  "serialized_field_drift": {
+    "anchor_id": 22,
+    "context_diagnostics": 31,
+    "evidence_state": 10,
+    "lineage_id": 737,
+    "locator": 10,
+    "metadata_evidence": 706,
+    "reason": 10,
+    "registry_sha256": 5,
+    "release_id": 365,
+    "rules_sha256": 101,
+    "scope": 10,
+    "selection_id": 296,
+    "source_key": 10,
+    "source_sha256": 10,
+    "source_url": 10,
+    "temporal_decision_id": 644,
+    "temporal_evidence_ids": 10,
+    "temporal_policy_version": 10,
+    "temporal_status": 10,
+    "validation_id": 296,
+    "value": 7,
+    "value_origin": 10,
+    "value_state": 5
+  },
+  "stable_scientific_projection_cells": 4731,
+  "timezone": "Asia/Taipei",
+  "to": "2026-12-01"
+}
