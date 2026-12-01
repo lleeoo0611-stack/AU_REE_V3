@@ -146,6 +146,7 @@ def geometry_resource_reviews(review, *, editions, registry, manifest_sha, conte
 
         records.extend(positioned_resource_records(positioned, editions=editions, projects=projects,
                                                    content=content, cache=cache))
+    geometry_count = len(records)
     if layout := review.get("layout_cases"):
         from .resource_display_layout import reviewed_layout_records
 
@@ -157,7 +158,14 @@ def geometry_resource_reviews(review, *, editions, registry, manifest_sha, conte
         raise ValueError("Multiple reviewed original values target the same Census quantity")
     if statements is not None:
         records = [statements.enrich_geometry(record) for record in records]
-    return tuple(historical_resource_reviews({"schema": SCHEMA, "observations": records}, editions, archived))
+    archived = tuple(archived)
+    original = {"schema": SCHEMA, "observations": records[:geometry_count]}
+    if geometry_count == len(records):
+        return tuple(historical_resource_reviews(original, editions, archived))
+    reviewed = {"schema": SCHEMA, "observations": records[geometry_count:]}
+    selected = tuple(record for record in archived if record.get("selected_for_census") is True)
+    return (*historical_resource_reviews(original, editions, archived),
+            *historical_resource_reviews(reviewed, editions, selected))
 
 
 def additional_geometry_reviews(incumbents, geometric):
