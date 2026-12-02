@@ -87,6 +87,11 @@ def _row_kind(raw: str, page: int, line: int, *, include_classified=False) -> st
     if len(tokens) < 2:
         return None
     label = normalize_table_label(spans[0].text)
+    if include_classified and label.casefold() == "totals" and tokens[0] == spans[1]:
+        return "TOTAL"
+    if (include_classified and label.casefold() in {"total", "totals"}
+            and len(spans) > 2 and spans[1].text.casefold() == "inferred" and tokens[0] == spans[2]):
+        return "CLASSIFICATION"
     if include_classified and is_measured_indicated_label(label) and tokens[0] == spans[1]:
         return "CLASSIFICATION"
     if _ROW_LABEL.fullmatch(label) and tokens[0] == spans[1]:
