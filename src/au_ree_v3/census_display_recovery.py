@@ -63,6 +63,9 @@ _SPLIT_MASS = {"million": "Mt", "thousand": "kt"}
 _NUMBERED_SCOPE = re.compile(r"(?P<label>\w+)s (?P<one>\d+) and (?P<two>\d+) resource scope", re.I)
 _COMMODITY_SUFFIX = re.compile(r"\s+(?:heavy|light) rare earths? project$", re.I)
 _NO_CUTOFF = re.compile(r"^(?:Notes?:\s*)?No cut[ -]?off grade (?:has been|was) applied to (?:the|this) estimate\.", re.I)
+_NAMED_ESTIMATE = re.compile(
+    r"\bMineral Resource Estimate\s+(?:is reported\b|in accordance with the JORC\s*\(20\d\d\)\s+Code$)", re.I,
+)
 
 
 def _plain(value):
@@ -579,7 +582,7 @@ def native_statement_scope(document, row, caption, project):
             break
         # The printed declaration must identify the estimate itself. A reference
         # to a project in an introductory or navigation line cannot bind a table.
-        if not re.search(r"\bMineral Resource Estimate\s+is reported\b", quote, re.I):
+        if not _NAMED_ESTIMATE.search(quote):
             continue
         if any(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", quote, re.I) for alias in aliases):
             named = original_resource_quote(document, page, quote)

@@ -122,6 +122,7 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         scope = resolve("The Example Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO")
         self.assertEqual(scope.page, 1)
         self.assertEqual(scope.locator, "PDF page 1, line 3")
+        self.assertIsNotNone(resolve("Example Mineral Resource Estimate in accordance with the JORC (2012) Code"))
         self.assertIsNone(resolve("The Other Mineral Resource Estimate is reported for Other Deposit"))
         self.assertIsNone(resolve("Example Mineral Resource Estimate announced previously"))
 
