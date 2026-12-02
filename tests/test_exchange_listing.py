@@ -52,3 +52,41 @@ class ASXDirectoryTests(TestCase):
             previous = load_asx_directory(path, SimpleNamespace(research_cutoff=date(2026, 11, 28), timezone=timezone), store)
             self.assertIsNone(previous.find("TST", "Test Exploration Ltd"))
             self.assertEqual(previous.status("TST"), "EXACT_EXCHANGE_DIRECTORY_AFTER_RESEARCH_CUTOFF")
+
+    def test_approved_content_pin_uses_frozen_ledger_without_forging_capture(self):
+        from hashlib import sha256
+        from au_ree_v3.exchange_listing import APPROVED_CONTENT_PROOF, directory_reference_matches
+        from au_ree_v3.project_holders import project_holder_source_shas
+        from au_ree_v3.study_freeze import seal_acquisition
+
+        raw = (b"ASX listed companies as at Tue Dec 01 00:24:39 AEDT 2026\n\n"
+               b"Company name,ASX code,GICS industry group\n"
+               b'"TEST EXPLORATION LIMITED","TST","Materials"\n')
+        timezone = ZoneInfo("Asia/Taipei")
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            store = ContentStore(root)
+            source = store.put(raw)
+            lost = "a" * 64
+            clock = "2026-11-30T13:49:14+00:00"
+            ledger = root / "ledger.json"
+            record = {"label": "ASX_LISTED_COMPANIES", "sha256": source, "receipt_sha256": lost,
+                      "url": ASX_DIRECTORY, "kind": "csv", "status": "PUBLIC_CAPTURED", "http_status": 200,
+                      "started_at": clock, "completed_at": clock, "bytes": len(raw)}
+            ledger.write_text(canonical_json(seal_acquisition([record], timezone=timezone, sealed_at=clock)))
+            pins = {"edition_date": "2026-11-30", "source_sha256": source, "lost_receipt_sha256": lost,
+                    "evidence_mode": APPROVED_CONTENT_PROOF, "acquisition_ledger_sha256": sha256(ledger.read_bytes()).hexdigest()}
+            path = root / "holders.json"
+            path.write_text(canonical_json({"exchange_directory": pins}))
+            settings = SimpleNamespace(research_cutoff=date(2026, 11, 30), timezone=timezone,
+                                       acquisition_freeze_path=ledger)
+            directory = load_asx_directory(path, settings, store)
+            self.assertTrue(directory_reference_matches(directory.edition))
+            self.assertEqual(project_holder_source_shas(path), {source})
+            self.assertEqual(directory.edition["lost_receipt_sha256"], lost)
+            self.assertIsNone(directory.edition["source_capture_sha256"])
+            self.assertIsNotNone(directory.find("TST", "Test Exploration Limited"))
+            with self.assertRaises(FileNotFoundError) as raised:
+                store.path(source).unlink()
+                load_asx_directory(path, settings, store)
+            self.assertIn(source, str(raised.exception))

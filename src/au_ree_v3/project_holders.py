@@ -119,7 +119,9 @@ def project_holder_source_shas(path):
         if len(digests) != 4 or any(not isinstance(value, str) or not SHA256.fullmatch(value) for value in digests):
             raise ContractViolation("Government holder publication requires four immutable source objects")
     if pin := exchange_listing_pins(path):
-        digests.update((pin["source_sha256"], pin["receipt_sha256"]))
+        digests.add(pin["source_sha256"])
+        if "receipt_sha256" in pin:
+            digests.add(pin["receipt_sha256"])
     for pin in asx_removal_pins(document).values():
         digests.update((pin["archive_sha256"], pin["capture_sha256"]))
     if government_pin := document.get("government_title_editions"):

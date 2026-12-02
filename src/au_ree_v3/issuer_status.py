@@ -11,7 +11,7 @@ from .contracts import EvidenceAnchor, canonical_json
 from .contracts.temporal import TemporalDecision, TemporalEvidence, evaluate_temporal
 from .development import bind_native_quote
 from .documents import DocumentCache, DocumentError
-from .exchange_listing import ASX_DIRECTORY, canonical_issuer_name, load_asx_directory
+from .exchange_listing import ASX_DIRECTORY, canonical_issuer_name, directory_reference_matches, load_asx_directory
 from .issuer_publication import (
     NSW_PUBLIC_ATTACHMENT, completed_months, current_window_start, file_url, index_url, parse_index, select_latest,
 )
@@ -383,7 +383,8 @@ def _announcement_dates_match(metadata, publication_date, cutoff_date):
         return False
 
 
-_ASX_PUBLIC_FIELDS = ("source_sha256", "source_capture_sha256", "source_url", "edition_date", "csv_row", "legal_name")
+_ASX_PUBLIC_FIELDS = ("source_sha256", "source_capture_sha256", "source_url", "edition_date", "csv_row", "legal_name",
+                      "source_evidence_mode", "lost_receipt_sha256", "acquisition_ledger_sha256")
 
 
 def _rolling_reference_matches(index, temporal):
@@ -415,9 +416,8 @@ def public_index_fields(index):
             index["issuer_announcement_window_months"],
         )
         fields.update(dates)
-        fields.update({f"issuer_asx_directory_{key}": index["asx_listing"][key] for key in _ASX_PUBLIC_FIELDS})
+        fields.update({f"issuer_asx_directory_{k}": v for k, v in index["asx_listing"].items() if k in _ASX_PUBLIC_FIELDS})
     return fields
-
 
 def _public_directory_matches(metadata):
     try:
@@ -427,11 +427,11 @@ def _public_directory_matches(metadata):
         return (version <= cutoff and type(row) is int and row > 1
                 and bool(metadata["issuer_asx_directory_legal_name"].strip())
                 and metadata["issuer_asx_directory_source_url"] == ASX_DIRECTORY
-                and all(re.fullmatch(r"[a-f0-9]{64}", metadata[f"issuer_asx_directory_{key}"])
-                        for key in ("source_sha256", "source_capture_sha256")))
+                and directory_reference_matches({
+                    key: metadata.get(f"issuer_asx_directory_{key}") for key in _ASX_PUBLIC_FIELDS
+                }))
     except (KeyError, TypeError, ValueError, AttributeError):
         return False
-
 
 def matches_public_index(metadata, kind, value):
     code = metadata.get("issuer_index_code")

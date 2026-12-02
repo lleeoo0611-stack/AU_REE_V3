@@ -14,8 +14,10 @@ from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .issuer_publication import archive_index_url, parse_archive_index
 from .registry import SHA256
 from .sources import validate_capture_proof
+from .study_freeze import read_acquisition_freeze
 
 
+APPROVED_CONTENT_PROOF = "APPROVED_PUBLISHER_CONTENT_SHA"
 ASX_DIRECTORY = "https://www.asx.com.au/asx/research/ASXListedCompanies.csv"
 _DATE_HEADING = re.compile(
     r"ASX listed companies as at (?P<date>[A-Z][a-z]{2} [A-Z][a-z]{2} +\d{1,2} \d{2}:\d{2}:\d{2}) "
@@ -99,51 +101,96 @@ class ASXDirectory:
 
 
 def exchange_listing_pins(holder_path):
-    """Read the pinned official exchange dependency without trusting its content."""
+    """Read the immutable official exchange dependency for either authorized evidence route."""
     if not holder_path:
         return None
     pin = json.loads(holder_path.read_bytes()).get("exchange_directory")
     if pin is None:
         return None
-    if (set(pin) != {"edition_date", "source_sha256", "receipt_sha256"}
-            or any(not isinstance(pin[key], str) or not SHA256.fullmatch(pin[key])
-                   for key in ("source_sha256", "receipt_sha256"))
-            or pin["source_sha256"] == pin["receipt_sha256"]):
-        raise ContractViolation("Exchange directory requires distinct immutable source and capture pins")
+    if pin.get("evidence_mode") == APPROVED_CONTENT_PROOF:
+        hashes = {"source_sha256", "lost_receipt_sha256", "acquisition_ledger_sha256"}
+        fields = hashes | {"edition_date", "evidence_mode"}
+    else:
+        hashes = {"source_sha256", "receipt_sha256"}
+        fields = hashes | {"edition_date"}
+    if (set(pin) != fields or any(not isinstance(pin[key], str) or not SHA256.fullmatch(pin[key]) for key in hashes)
+            or len({pin[key] for key in hashes}) != len(hashes)):
+        raise ContractViolation("Exchange directory requires a complete exact source and evidence pin")
     return pin
 
 
-def load_asx_directory(holder_path, settings, content):
-    """Check the exact official bytes, native publisher clock and governing research cutoff."""
-    pin = exchange_listing_pins(holder_path)
-    if pin is None:
-        return None
-    source, capture = pin["source_sha256"], pin["receipt_sha256"]
-    capture_proof = validate_capture_proof(content, capture, source, settings.timezone)
+def _content_pin_ledger(pin, settings):
+    freeze = read_acquisition_freeze(settings)
+    if not freeze or freeze["sha256"] != pin["acquisition_ledger_sha256"]:
+        raise ContractViolation("Content-only exchange proof requires the exact acquisition ledger")
+    recorded = [r for r in freeze["requests"] if r.get("label") == "ASX_LISTED_COMPANIES"
+                and r.get("sha256") == pin["source_sha256"] and r.get("receipt_sha256") == pin["lost_receipt_sha256"]
+                and r.get("url") == ASX_DIRECTORY and r.get("kind") == "csv"
+                and r.get("status") == "PUBLIC_CAPTURED" and r.get("http_status") == 200]
+    if len(recorded) != 1:
+        raise ContractViolation("Content-only exchange proof lacks a unique historical source entry")
+    return recorded[0]
+
+
+def _directory_clock(pin, settings, content):
+    sha = pin["source_sha256"]
+    if pin.get("evidence_mode") == APPROVED_CONTENT_PROOF:
+        record = _content_pin_ledger(pin, settings)
+        return record["completed_at"], record["bytes"], (), {
+            "source_capture_sha256": None, "source_evidence_mode": APPROVED_CONTENT_PROOF,
+            "lost_receipt_sha256": pin["lost_receipt_sha256"],
+            "acquisition_ledger_sha256": pin["acquisition_ledger_sha256"],
+        }
+    capture = pin["receipt_sha256"]
+    proof = validate_capture_proof(content, capture, sha, settings.timezone)
     receipt = json.loads(content.read(capture))
     if (receipt["requested_url"] != ASX_DIRECTORY or receipt["final_url"] != ASX_DIRECTORY
             or receipt["kind"] != "csv"):
         raise ContractViolation("ASX directory capture is not the official listed companies CSV")
+    return receipt["acquired_at"], receipt["bytes"], (proof,), {"source_capture_sha256": capture}
+
+
+def directory_reference_matches(reference):
+    """Validate the public evidence fields without conflating a lost receipt with a verified one."""
+    source, capture = reference.get("source_sha256"), reference.get("source_capture_sha256")
+    if not isinstance(source, str) or not SHA256.fullmatch(source):
+        return False
+    if reference.get("source_evidence_mode") != APPROVED_CONTENT_PROOF:
+        return isinstance(capture, str) and bool(SHA256.fullmatch(capture)) and capture != source
+    hashes = [reference.get(key) for key in ("lost_receipt_sha256", "acquisition_ledger_sha256")]
+    return (capture is None and all(isinstance(s, str) and SHA256.fullmatch(s) for s in hashes)
+            and len({source, *hashes}) == 3)
+
+
+def load_asx_directory(holder_path, settings, content):
+    """Check official bytes, native publisher clock and governing research cutoff."""
+    pin = exchange_listing_pins(holder_path)
+    if pin is None:
+        return None
+    source = pin["source_sha256"]
+    clock, byte_count, evidence, reference = _directory_clock(pin, settings, content)
+    raw = content.read(source)
+    if len(raw) != byte_count:
+        raise ContractViolation("Exchange directory length conflicts with its fixed acquisition record")
     try:
-        heading, rows = _company_rows(content.read(source).decode("utf-8-sig"))
+        heading, rows = _company_rows(raw.decode("utf-8-sig"))
     except (UnicodeDecodeError, csv.Error) as error:
         raise ContractViolation("ASX directory could not be read as exact native CSV") from error
     native = asx_directory_date(heading)
     publisher_day = native.astimezone(settings.timezone).date().isoformat()
     cutoff = settings.research_cutoff.isoformat()
-    if publisher_day != pin["edition_date"] or native > datetime.fromisoformat(receipt["acquired_at"]):
+    if publisher_day != pin["edition_date"] or native > datetime.fromisoformat(clock):
         raise ContractViolation("ASX directory date conflicts with the fixed edition or collection freeze")
     publisher_proof = TemporalEvidence(source, "PUBLISHER_EDITION_RECORD", publisher_day,
                                        f"sha256:{source}#row:1", source)
     decision = evaluate_temporal(source_sha256=source, cutoff=cutoff, effective_date=publisher_day,
-                                 acquired_at=receipt["acquired_at"], evidence=(capture_proof, publisher_proof))
+                                 acquired_at=clock, evidence=(*evidence, publisher_proof))
     return ASXDirectory(
         {"exchange": "ASX", "edition_date": publisher_day, "edition_timestamp": native.isoformat(),
          "date_heading": heading, "source_url": ASX_DIRECTORY, "source_sha256": source,
-         "source_capture_sha256": capture, "temporal_decision": json.loads(canonical_json(decision.to_dict()))},
+         **reference, "temporal_decision": json.loads(canonical_json(decision.to_dict()))},
         rows,
     )
-
 
 
 def asx_removal_pins(document):
