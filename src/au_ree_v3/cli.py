@@ -328,7 +328,7 @@ def _run(argv: list[str] | None = None) -> int:
                 receipt = compile_standard(args.repository, args.website, args.sources, args.previous_display,
                                            args.assets, args.out, args.geography)
                 print(json.dumps({"candidate_id": receipt["candidate_id"], "acceptance": receipt["acceptance"]}))
-                return 0 if set(receipt["acceptance"].values()) == {"PASS"} else EXIT_CODES["FAIL"]
+                return max(EXIT_CODES[status] for status in receipt["acceptance"].values())
             else:
                 legacy_export(args.migration, args.repository / "config/research_profiles", args.out)
                 return 0

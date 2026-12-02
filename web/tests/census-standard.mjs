@@ -37,13 +37,15 @@ async function fixture() {
     by_project: Object.fromEntries(projects.map(p => [p.project_id, [3, 44]]))};
   const doc = {candidate_id: "a".repeat(64), schema_version: "census-display-standard-v1", cutoff: "2026-12-01",
     columns, projects, coverage: {exclude_reviewed_no_mre: figures, include_reviewed_no_mre: figures},
-    verified_formal_entries: 91, verified_grid_cells: 66};
-  const files = {"census.json": encode(doc), "census.csv": Buffer.from("project,value"), "census_long.csv": Buffer.from("project,value")};
+    verified_formal_entries: 91, verified_grid_cells: 66, verified_core_cells: 19, verified_expanded_cells: 47,
+    formal_verification_counts: {CORE: 19, EXPANDED_E: 47, REVIEW: 25, MERGED_IN_CELL: 0, NOT_FOUND: 0}};
+  const files = {"census.json": encode(doc), "census.csv": Buffer.from("project,value"),
+    "census_long.csv": Buffer.from("project,value"), "formal_verification.csv": Buffer.from("project_id,legacy_column_id")};
   return {...files, "manifest.json": encode({candidate_id: doc.candidate_id, status: "RESEARCH_CANDIDATE",
     artifacts: Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, pin(bytes)]))})};
 }
 
-const artifactNames = ["manifest.json", "census.json", "census.csv", "census_long.csv"];
+const artifactNames = ["manifest.json", "census.json", "census.csv", "census_long.csv", "formal_verification.csv"];
 const files = candidate ? Object.fromEntries(await Promise.all(artifactNames.map(async file =>
   [file, await readFile(resolve(candidate, file))]))) : await fixture();
 const doc = JSON.parse(files["census.json"]);
@@ -97,6 +99,12 @@ try {
     const download = page.waitForEvent("download");
     await page.getByRole("link", {name: "寬表 CSV"}).click();
     assert.equal((await download).suggestedFilename(), "census.csv");
+    assert.match(await page.locator("#metrics").textContent(), /核心欄 19 格.*展開欄 47 格.*無法對應 0 筆/);
+    const formalDownloaded = page.waitForEvent("download");
+    await page.getByRole("link", {name: "正式值逐筆核對 CSV"}).click();
+    const result = await formalDownloaded;
+    assert.equal(result.suggestedFilename(), "formal_verification.csv");
+    assert.equal(pin(await readFile(await result.path())), pin(files["formal_verification.csv"]));
     assert.deepEqual(problems, []);
     await page.close();
   }

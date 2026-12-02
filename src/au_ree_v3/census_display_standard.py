@@ -417,34 +417,86 @@ def coverage(projects, columns):
     return result
 
 
+FORMAL_VALUE_COUNT = 91
+FORMAL_CATEGORIES = ("CORE", "EXPANDED_E", "REVIEW", "MERGED_IN_CELL", "NOT_FOUND")
+FORMAL_AUDIT_CSV = "formal_verification.csv"
+FORMAL_AUDIT_FIELDS = (
+    "project_id", "project_name", "legacy_column_id", "formal_value", "display_value",
+    "formal_lineage_id", "display_lineage_id", "category", "surface", "display_column_id",
+    "entry_ordinal", "verified_entries_in_cell", "result",
+)
+
+
+def validate_cell(value, registered_reasons):
+    state, reason, stack, reviewed = (value[k] for k in ("status", "status_reason", "entries", "reviewed_sha256"))
+    if state not in STATUS or bool(stack) != (state == "PRESENT"):
+        raise ValueError("Display state and entries are inconsistent")
+    if (not stack and reason not in registered_reasons) or (stack and reason is not None):
+        raise ValueError("Unknown or unexpected display reason")
+    if (state == "NO_MRE_IN_REVIEWED_SOURCES") != bool(reviewed) or any(not SHA256.fullmatch(s) for s in reviewed):
+        raise ValueError("Missing or invalid reviewed original SHA")
+
+
+def verified_locations(project, columns):
+    cells = project["cells"]
+    for column, surface in columns.items():
+        yield from verified_in_stack(cells[column]["entries"], surface, column)
+    yield from verified_in_stack(project["mre_details"], "MRE_DETAILS", "mre_status")
+    yield from verified_in_stack(project["review"], "LEGACY_REVIEW", "notes")
+
+
+def verified_in_stack(entries, surface, column):
+    count = sum("VERIFIED" in entry["badges"] for entry in entries)
+    category = ("MERGED_IN_CELL" if count > 1 else surface) if surface in {"CORE", "EXPANDED_E"} else "REVIEW"
+    for ordinal, item in enumerate(entries, 1):
+        if set(item["badges"]) - BADGES:
+            raise ValueError("Unknown Census display badge")
+        if "VERIFIED" in item["badges"]:
+            yield item, category, surface, column, ordinal, count
+
+
+def audit_formal_values(projects, columns, authoritative):
+    """Classify each formal key once, while keeping the exact display address."""
+    found = {}
+    names = {project["project_id"]: project.get("name", "") for project in projects}
+    for project in projects:
+        pid = project["project_id"]
+        for item, category, surface, column, ordinal, count in verified_locations(project, columns):
+            key = tuple(item["formal_key"])
+            if key[0] != pid or key in found or key not in authoritative:
+                raise ValueError("Duplicate, unexpected, or mismatched formal Census key")
+            found[key] = (item["value"], item["lineage_id"], category, surface, column, ordinal, count)
+    rows = []
+    for (pid, key), (value, lineage) in sorted(authoritative.items()):
+        displayed, display_lineage, category, surface, column, ordinal, count = found.get(
+            (pid, key), ("", "", "NOT_FOUND", "", "", "", 0)
+        )
+        if category == "NOT_FOUND":
+            result = "NOT_FOUND"
+        else:
+            result = "MATCH" if (value, lineage) == (displayed, display_lineage) else "MISMATCH"
+        rows.append(dict(zip(FORMAL_AUDIT_FIELDS, (
+            pid, names.get(pid, ""), key, value, displayed, lineage, display_lineage, category,
+            surface, column, ordinal, count, result,
+        ), strict=True)))
+    return rows
+
+
 def validate(document, spec, authoritative, registered_reasons):
-    ids = {c["id"] for c in spec["columns"]}
+    columns = {c["id"]: "EXPANDED_E" if c["expanded"] else "CORE" for c in spec["columns"]}
     if document["schema_version"] != SCHEMA or document["columns"] != spec["columns"]:
         raise ValueError("Unknown display schema or column")
-    found = {}
     for project in document["projects"]:
-        if set(project["cells"]) != ids:
+        if project["cells"].keys() != columns.keys():
             raise ValueError("Display grid columns do not match the standard")
-        entries = [*project["review"], *project["mre_details"]]
         for value in project["cells"].values():
-            state, reason, stack, reviewed = (value[k] for k in ("status", "status_reason", "entries", "reviewed_sha256"))
-            if state not in STATUS or bool(stack) != (state == "PRESENT"):
-                raise ValueError("Display state and entries are inconsistent")
-            if (not stack and reason not in registered_reasons) or (stack and reason is not None):
-                raise ValueError("Unknown or unexpected display reason")
-            if (state == "NO_MRE_IN_REVIEWED_SOURCES") != bool(reviewed) or any(not SHA256.fullmatch(s) for s in reviewed):
-                raise ValueError("Missing or invalid reviewed original SHA")
-            entries.extend(stack)
-        for item in entries:
-            if set(item["badges"]) - BADGES:
-                raise ValueError("Unknown Census display badge")
-            if "VERIFIED" in item["badges"]:
-                key = tuple(item["formal_key"])
-                if key[0] != project["project_id"] or key in found:
-                    raise ValueError("Duplicate or mismatched formal Census key")
-                found[key] = (item["value"], item["lineage_id"])
-    if len(found) != 91 or found != authoritative:
-        raise ValueError("Exactly 91 values and lineage IDs must match the frozen formal layer")
+            validate_cell(value, registered_reasons)
+    audit = audit_formal_values(document["projects"], columns, authoritative)
+    discrepancies = [(r["project_id"], r["legacy_column_id"], r["result"]) for r in audit if r["result"] != "MATCH"]
+    if len(audit) != FORMAL_VALUE_COUNT or discrepancies:
+        raise ValueError(f"Expected 91 exact formal values and lineage IDs; got {len(audit)} reference keys, "
+                         f"{len(discrepancies)} mismatches or missing entries: {discrepancies[:5]}")
+    return audit
 
 
 def finish_project(project, spec, reviewed, has_sources, routes, legacy_links):
@@ -548,16 +600,21 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     document = {
         "schema_version": SCHEMA, "purpose": spec["purpose"], "columns": spec["columns"], "projects": ordered,
         "cutoff": manifest["cutoff"], "science": science, "coverage": coverage(ordered, spec["columns"]),
-        "verified_formal_entries": len(formal), "verified_grid_cells": sum(
-            any("VERIFIED" in e["badges"] for e in c["entries"]) for p in ordered for c in p["cells"].values()
-        ),
         "total_only_projects": sum(any("TOTAL_ONLY" in e["badges"] for e in p["mre_details"]) for p in ordered),
     }
-    validate(document, spec, formal, reasons)
-    return document, audit
+    formal_audit = validate(document, spec, formal, reasons)
+    counts = Counter(row["category"] for row in formal_audit)
+    cells = {(r["surface"], r["project_id"], r["display_column_id"]) for r in formal_audit
+             if r["surface"] in {"CORE", "EXPANDED_E"}}
+    document["verified_formal_entries"] = len(formal_audit)
+    document["verified_grid_cells"] = len(cells)
+    document["verified_core_cells"] = sum(surface == "CORE" for surface, _, _ in cells)
+    document["verified_expanded_cells"] = sum(surface == "EXPANDED_E" for surface, _, _ in cells)
+    document["formal_verification_counts"] = {category: counts[category] for category in FORMAL_CATEGORIES}
+    return document, audit, formal_audit
 
 
-def write_candidate(out, doc, audit, provenance):
+def write_candidate(out, doc, audit, formal_audit, provenance):
     doc["candidate_id"] = digest(as_json({"inputs": provenance, "display": doc}))
     columns = [col["id"] for col in doc["columns"]]
     wide = [["project_id", *columns]]
@@ -569,7 +626,7 @@ def write_candidate(out, doc, audit, provenance):
             " ".join(filter(None, (e["value"], e["unit"]))) if e else "" for e in defaults
         ]])
         all_entries = [(x, cells[x]) for x in columns] + [
-            ("mre_details", cell(row["mre_details"])), ("review", cell(row["review"])),
+            (key, cell(row[key]) | {"entries": row[key]}) for key in ("mre_details", "review")
         ]
         for column, c in all_entries:
             for index, e in enumerate(c["entries"]):
@@ -579,6 +636,9 @@ def write_candidate(out, doc, audit, provenance):
                              canonical_json(c["reviewed_sha256"])])
     outputs = {
         "census.json": as_json(doc), "census.csv": csv_bytes(wide), "census_long.csv": csv_bytes(long),
+        FORMAL_AUDIT_CSV: csv_bytes([FORMAL_AUDIT_FIELDS, *[
+            [r[field] for field in FORMAL_AUDIT_FIELDS] for r in formal_audit
+        ]]),
         "migration.csv.gz": gzip.compress(csv_bytes([
             ["legacy_view", "project_id", "legacy_column", "legacy_value", "display_column", "outcome", "reason"], *audit,
         ]), mtime=0),
@@ -587,10 +647,11 @@ def write_candidate(out, doc, audit, provenance):
         "schema_version": "census-display-standard-receipt-v1", "candidate_id": doc["candidate_id"],
         "status": "RESEARCH_CANDIDATE", "inputs": provenance, "artifacts": {k: digest(v) for k, v in outputs.items()},
         "migration": dict(Counter((row[0] + ":" + row[5]) for row in audit)), "coverage": doc["coverage"],
-        "verified_formal_entries": doc["verified_formal_entries"], "verified_grid_cells": doc["verified_grid_cells"],
+        **{key: doc[key] for key in ("verified_formal_entries", "verified_grid_cells", "verified_core_cells",
+                                     "verified_expanded_cells", "formal_verification_counts")},
         "acceptance": {
             "verified_reference_values": "PASS",
-            "verified_grid_count": "PASS" if doc["verified_grid_cells"] == 91 else "FAIL",
+            "unmapped_formal_values": "PASS",
             "exact_latest_science": "PASS" if len(doc["science"]["latest_exact_files"]) == 6 else "BLOCKED",
         },
         "total_only_projects": doc["total_only_projects"], "science": doc["science"],
@@ -638,9 +699,9 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         geo_summary = json.loads((docs / "round_summary_r103.json").read_bytes())
         geography_sha = geo_summary["verification"]["output_sha256"]["geo_projection.json"]
         geography = json.loads(checked(geography_path, geography_sha))
-    doc, audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display, assets,
-                                science, reasons, geography)
-    return write_candidate(out, doc, audit, {
+    doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
+                                             assets, science, reasons, geography)
+    return write_candidate(out, doc, audit, formal_audit, {
         "contract_sha256": digest(as_json(spec)), "crosswalk_sha256": digest(as_json(routes)),
         "source_manifest_sha256": source_sha, "parent_research_id": latest["candidate_id"],
         "frozen_reference_id": reference_id, "legacy_website_sha256": web_sha,

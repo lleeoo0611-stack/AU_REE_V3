@@ -148,7 +148,12 @@ function setMetrics(doc) {
   const card = element("article", null, metrics);
   card.className = "metric";
   element("strong", "正式核驗", card);
-  element("div", `新版主表 ${doc.verified_grid_cells} 格`, card);
+  if (Number.isInteger(doc.verified_core_cells)) {
+    element("div", `核心欄 ${doc.verified_core_cells} 格 · 展開欄 ${doc.verified_expanded_cells} 格`, card);
+    element("div", `無法對應 ${doc.formal_verification_counts.NOT_FOUND} 筆`, card);
+  } else {
+    element("div", `核心與展開欄 ${doc.verified_grid_cells} 格`, card);
+  }
   element("div", `含詳情及審查 ${doc.verified_formal_entries} 筆`, card);
 }
 
@@ -175,8 +180,10 @@ async function load() {
     get("expand").textContent = options.expanded ? "收合 15 種氧化物" : "展開 15 種氧化物";
     renderTable(doc, options);
   });
-  for (const [link, path] of [["wide", "census.csv"], ["long", "census_long.csv"]]) {
+  for (const [link, path] of [["wide", "census.csv"], ["long", "census_long.csv"], ["formal", "formal_verification.csv"]]) {
     const control = get(link);
+    if (!manifest.artifacts[path]) continue;
+    control.hidden = false;
     control.href = new URL(path, base);
     control.addEventListener("click", async event => {
       event.preventDefault();

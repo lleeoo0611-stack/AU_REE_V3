@@ -3,7 +3,8 @@ from pathlib import Path
 import unittest
 
 from au_ree_v3.census_display_standard import (
-    RESOURCE, add_formal, cell, coverage, entry, migrate_legacy, read_contract, review_mre_absence, validate,
+    RESOURCE, add_formal, audit_formal_values, cell, coverage, entry, migrate_legacy, read_contract,
+    review_mre_absence, validate,
 )
 
 
@@ -45,7 +46,10 @@ class CensusDisplayStandardTests(unittest.TestCase):
         reference = {(PROJECT, str(i)): (str(i), str(i)) for i in range(91)}
         doc = {"schema_version": self.spec["schema_version"], "columns": self.spec["columns"],
                "projects": [project]}
-        validate(doc, self.spec, reference, {"EVIDENCE_UNBOUND"})
+        audit = validate(doc, self.spec, reference, {"EVIDENCE_UNBOUND"})
+        self.assertEqual(len(audit), 91)
+        self.assertEqual({r["category"] for r in audit}, {"REVIEW"})
+        self.assertEqual({r["surface"] for r in audit}, {"MRE_DETAILS", "LEGACY_REVIEW"})
         outcomes = {
             "value": lambda x: x["review"][0].update(value="bad"),
             "lineage": lambda x: x["review"][0].update(lineage_id="bad"),
@@ -61,6 +65,28 @@ class CensusDisplayStandardTests(unittest.TestCase):
                 mutate(changed["projects"][0])
                 with self.assertRaises(ValueError):
                     validate(changed, self.spec, reference, {"EVIDENCE_UNBOUND"})
+
+    def test_formal_audit_distinguishes_expansion_stacks_and_missing_values(self):
+        def formal(key):
+            return entry(key, "FORMAL_SELECTION", badges=["VERIFIED"], formal_key=[PROJECT, key], lineage_id=key)
+
+        reference = {(PROJECT, key): (key, key) for key in "abcdefg"}
+        levels = {"mi_ore_mt": "CORE", "el_la2o3": "EXPANDED_E", "el_nd2o3": "EXPANDED_E"}
+        project = {
+            "project_id": PROJECT,
+            "cells": {"mi_ore_mt": cell([formal("a")]), "el_la2o3": cell([formal("b")]),
+                      "el_nd2o3": cell([formal("c"), formal("d")])},
+            "mre_details": [formal("e")],
+            "review": [formal("f")],
+        }
+        rows = audit_formal_values([project], levels, reference)
+        self.assertEqual([row["category"] for row in rows], [
+            "CORE", "EXPANDED_E", "MERGED_IN_CELL", "MERGED_IN_CELL", "REVIEW", "REVIEW", "NOT_FOUND",
+        ])
+        self.assertEqual({r["entry_ordinal"] for r in rows[2:4]}, {1, 2})
+        self.assertEqual({r["verified_entries_in_cell"] for r in rows[2:4]}, {2})
+        self.assertEqual([r["surface"] for r in rows[4:6]], ["MRE_DETAILS", "LEGACY_REVIEW"])
+        self.assertEqual(rows[-1]["result"], "NOT_FOUND")
 
     def test_total_only_does_not_become_a_classified_cell(self):
         project = {"entries": {"mi_ore_mt": []}, "mre_details": [], "review": []}
