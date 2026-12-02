@@ -48,6 +48,16 @@ AU_REE_REPLAY_ASSETS="$ASSET_LIBRARY" \
 
 The integration suite uses named Golden cases for independent comparisons and includes two clean replays and source-error isolation. The [temporal evidence audit](docs/migration/temporal/README.md) documents exact-edition cutoff decisions and how to reproduce the frozen row-by-row comparison.
 
+## Compare frozen V2 decision outputs
+
+These checks reuse the fixed 2026-11-05 criteria, matrices and weights. They verify point rankings and deterministic criterion and domain removal. The complete historical source replay has separate acceptance checks.
+
+```sh
+au-ree-v3 migration verify-mcda --v2-root "$V2_ROOT" --out work/migration/point-mcda
+au-ree-v3 migration verify-sensitivity --v2-root "$V2_ROOT" --out work/migration/leave-out
+python tools/recover_archive_configuration.py --v2-root "$V2_ROOT" --out "$ASSET_LIBRARY"
+```
+
 ## Start the independent 2026-11-28 research baseline
 
 The profile uses Asia/Taipei for the research day. Its project IDs and column headings are pinned to the historical identity contract. Public captures produce new source editions and temporal evidence for V3. Use a separate output directory for each acquisition run and keep the content store at a stable location.
