@@ -33,6 +33,8 @@ PYTHONPATH=src python -B -m au_ree_v3 census export-legacy51 \
 
 R106 回補 [Census 展示候選的來源證據](../research/census_display_evidence_r106.md)，重播指令沿用 R105。新版候選全表有值 840 格，舊 51 欄的 1,525 筆都可讀。仍有 21 筆待查證，51 欄取代驗收維持受阻。
 
+R107 以 ASX 公開公告原件補回 12 個開發階段舊欄值。新展示候選保留全部 1,525 個舊網站值的查閱位置，剩餘 9 個缺同版原件的值依核准例外標示。[來源與雙 CAS 重播](../research/census_asx_recovery_r107.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
@@ -142,7 +144,7 @@ au-ree-v3 sources jorc --profile config/research_profiles/au_ree_census_evidence
 
 以 `--source-manifest <已有清冊>` 和同一 CAS 離線擷取，並用 `--as-of YYYY-MM-DD` 固定查詢日。輸出包含 `ree_jorc_manifest.json`、`ree_jorc_tables.csv` 和 `ree_table1_metallurgy.csv`，保留物理頁碼、表格或原文行定位、原印單位和來源 SHA。Table 1 優先擷取發行人 Commentary 欄。重礦物表保存原報資源列、單位位置、表頭及可定位的分母與 cutoff 註腳。欄位或日期未能確認時留空，資源量與儲量依原件標題分類。已取得的 ASX 索引線索會保留原頁與收據 SHA。出版者發生存取限制時清單改列定位用途。Census 和 MCDA 的選值須經現有科學准入。
 
-[排程工作](../../.github/workflows/asx_ree_jorc.yml)設定平日 UTC 09:00 排程，GitHub 目前標記為手動停用。工作流程接受選項 `publisher_http_backend=scrapling`，套用至已宣告的發行人目錄。輸出與請求收據作為候選研究產物保存，原始 PDF 留在工作 CAS。索引含已解析原件 SHA 清單。需要完整重播時須另保存對應的原始物件。[23 份原件的離線驗證與收據](../research/round_summary_r95.json)。
+[排程工作](../../.github/workflows/asx_ree_jorc.yml)設定平日 UTC 09:00 排程，2026-12-02 依研究者指示重新啟用。工作流程接受選項 `publisher_http_backend=scrapling`，套用至已宣告的發行人目錄。輸出與請求收據作為候選研究產物保存，原始 PDF 留在工作 CAS。索引含已解析原件 SHA 清單。需要完整重播時須另保存對應的原始物件。[23 份原件的離線驗證與收據](../research/round_summary_r95.json)。
 
 ## 每輪固定流程
 

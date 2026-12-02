@@ -17,6 +17,7 @@ from .census_display_evidence import (
 )
 from .census_metadata import public_source_url
 from .census_input_diagnosis import CensusSourceSurvey
+from .census_legacy_exceptions import POLICY_FILE, apply_legacy_exceptions
 from .contracts import canonical_json
 from .development import exploration_code
 from .official_geography import validate_government_point_cell
@@ -818,7 +819,7 @@ def write_candidate(out, doc, audit, formal_audit, provenance):
             "exact_latest_science": "PASS" if len(doc["science"]["latest_exact_files"]) == 6 else "BLOCKED",
         },
         "legacy_website_replacement": doc["legacy_website_replacement"],
-        "replacement_status": "BLOCKED" if doc["legacy_website_replacement"]["unresolved"] else "PASS",
+        "replacement_status": doc["legacy_website_replacement"]["status"],
         "total_only_projects": doc["total_only_projects"], "science": doc["science"],
     }
     out.mkdir(parents=True, exist_ok=False)
@@ -828,7 +829,7 @@ def write_candidate(out, doc, audit, formal_audit, provenance):
     return receipt
 
 
-def compile_standard(root, website, sources, previous_display, assets, out, geography_path=None):
+def compile_standard(root, website, sources, previous_display, assets, out, geography_path=None, recovery_intake=None):
     config, docs = root / "config/research_profiles", root / "docs/research"
     spec, routes = read_contract(config)
     latest = json.loads((docs / "round_summary_r101.json").read_bytes())
@@ -867,9 +868,17 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     source_profile = load_profile(config / "au_ree_census_evidence_fill_v16.json")
     registry = load_registry(source_profile.registry_path)
     inputs, evidence_pins = open_inputs(config, docs)
+    if recovery_intake:
+        store.read(recovery_intake)
+        inputs["recovery_intake_sha256"] = recovery_intake
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
+    exception_policy = (config / POLICY_FILE).read_bytes()
+    apply_legacy_exceptions(doc, audit, json.loads(exception_policy), web_sha, store)
     return write_candidate(out, doc, audit, formal_audit, {
+        "legacy_display_exceptions_sha256": digest(exception_policy),
+        "legacy_display_exceptions_implementation_sha256": digest(Path(__file__).with_name("census_legacy_exceptions.py").read_bytes()),
+        "recovery_intake_sha256": recovery_intake,
         "contract_sha256": digest(as_json(spec)), "crosswalk_sha256": digest(as_json(routes)),
         "source_manifest_sha256": source_sha, "parent_research_id": latest["candidate_id"],
         "frozen_reference_id": reference_id, "legacy_website_sha256": web_sha,

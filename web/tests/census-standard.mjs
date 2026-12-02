@@ -32,6 +32,10 @@ async function fixture() {
     return {name, project_id: `AU-${(i + 1).toString(16).padStart(20, "0")}`, cells, legacy_review: [],
       review: [], mre_details: [{...value("Reported Total"), badges: ["TOTAL_ONLY"]}]};
   });
+
+  projects[0].legacy_review.push({view: "WEBSITE", legacy_id: "ore_mt", value: "12.5", target: "mre_status",
+    outcome: "NEEDS_VERIFICATION", reason: "EVIDENCE_UNBOUND",
+    missing_original_exception: {source_sha256: hash, policy: "census-legacy-display-exceptions-v1"}});
   const figures = {core_present: [1, 2], core_determined: [1, 2], expanded_present: [1, 3], full_grid_present: [1, 3],
     by_column: Object.fromEntries(columns.map(c => [c.id, [1, 93]])),
     by_project: Object.fromEntries(projects.map(p => [p.project_id, [3, 44]]))};
@@ -112,6 +116,16 @@ try {
       await page.locator("tbody").getByRole("button", {name: /專案名稱/}).click();
       await page.getByText("舊版逐格遷移").click();
       assert.match(await page.locator("#drawer-content").textContent(), /country/);
+      await page.keyboard.press("Escape");
+    }
+    const exception = doc.projects.find(p => p.legacy_review.some(row => row.missing_original_exception));
+    if (exception) {
+      await page.locator("#search").fill(exception.project_id);
+      await page.locator("tbody").getByRole("button", {name: /專案名稱/}).click();
+      await page.getByText("舊版逐格遷移").click();
+      const witness = exception.legacy_review.find(row => row.missing_original_exception);
+      const message = "已核准展示例外 · 缺原件 SHA-256 " + witness.missing_original_exception.source_sha256;
+      assert(await page.getByText(message, {exact: true}).first().isVisible());
       await page.keyboard.press("Escape");
     }
     const download = page.waitForEvent("download");
