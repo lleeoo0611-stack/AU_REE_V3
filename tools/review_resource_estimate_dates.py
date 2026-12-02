@@ -161,7 +161,8 @@ def _preserved_dates(bundle, release_id, source_sha):
             raise IntegrityError("Preserved census dates differ from their release fingerprint")
     values = {}
     for row in csv.DictReader(StringIO(data.decode())):
-        if row["effective_date"] and row["selection_id"] and row["value"] and row["temporal_status"] == "ELIGIBLE":
+        if (row["evidence_state"] == "FORMAL_DIRECT" and row["statement_id"] and row["selection_id"]
+                and row["effective_date"] and row["value"] and row["temporal_status"] == "ELIGIBLE"):
             key = row["project_id"], row["statement_id"]
             values.setdefault(key, {"status": "PASS", "preserved_release": release_id,
                                     **{k: row[k] for k in ("project_id", "statement_id", "effective_date", "scope",
@@ -226,10 +227,12 @@ def review(profile_path, sources, bindings, geometry, assets, preserved=()):
         if result["status"] == "PASS":
             selected_sources.add((project, edition["sha256"]))
     observed = {(pid, row.get("statement_id")) for pid, rows in dispositions.items() for row in rows
-                if row["status"] == "PASS"}
+                if row["status"] == "PASS" and row.get("effective_date")}
     for row in preserved:
         pid = row["project_id"]
         if (pid, row["statement_id"]) not in observed:
+            dispositions[pid] = [item for item in dispositions[pid] if item.get("statement_id") != row["statement_id"]
+                                 or not item.get("date_upper_bound")]
             dispositions[pid].append(row)
         selected_sources.add((pid, row["source_sha256"]))
     inspected = defaultdict(set)
