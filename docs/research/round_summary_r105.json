@@ -1,6 +1,6 @@
 {
   "base_commit": "964594ec4e8d2f9cf5edfb3ed7c0f10f0b36a851",
-  "candidate_id": "740841e8f4aa7ef0a741f2d7bf39a2b3758fcb12ad21fa91b2a0714ab74a7e48",
+  "candidate_id": "c619611be5b79ab565532c07308710537ebd3e8c3c667ed191624dcad7e78c6c",
   "census_v1_freeze_ready": false,
   "ci": {
     "commit": null,
@@ -39,29 +39,40 @@
     },
     "T4": {
       "achieved": {
-        "unmapped_executed": 0
+        "unmapped_executed": 0,
+        "unmapped_formal": 0
       },
-      "reason": "R99 and R104 round-trip; exact R101 formal CSV and status grid are unavailable.",
+      "reason": "The 91 formal entries and both available legacy views preserve lineage. Exact R101 formal CSV and status grid are unavailable.",
       "status": "BLOCKED"
     },
     "T5": {
       "achieved": {
-        "formal_reference": 91,
+        "core_cells": 19,
+        "exact_archived_formal_values": 91,
+        "expanded_cells": 47,
+        "legacy_review": 4,
+        "merged_in_cell": 0,
         "mre_details": 21,
-        "review": 4,
-        "verified_grid": 66
+        "unmapped": 0
       },
-      "reason": "Exactly matching 91 frozen R99 entries does not satisfy the 91 unique main-grid cells gate. R101 MCDA exact bytes are absent.",
-      "status": "FAIL"
+      "reason": "Revised display gate passes: each archived value and its lineage match at one recorded display address.",
+      "status": "PASS"
+    },
+    "T5_exact_R101_science": {
+      "achieved": {
+        "observations_exact": true
+      },
+      "reason": "The exact R101 Census and decision artifacts and a pinned ASX source proof are unavailable locally.",
+      "status": "BLOCKED"
     },
     "T6": {
       "achieved": true,
-      "reason": "Legacy export works. Candidate view is optional until acceptance passes.",
+      "reason": "Legacy export matches byte for byte. Exact R101 science and formal publication remain blocked.",
       "status": "BLOCKED"
     },
     "T7": {
       "achieved": "156.0.8078.79",
-      "reason": "Desktop and mobile interactions passed against actual candidate; sixth state tested on synthetic data.",
+      "reason": "Desktop and mobile passed against the actual candidate, including the hashed formal audit CSV download. Sixth state tested on synthetic data.",
       "status": "PASS"
     },
     "dual_replay": {
@@ -87,6 +98,13 @@
   "decisions": {},
   "display_standard": {
     "formal_and_mcda_net_gain": 0,
+    "formal_verification_counts": {
+      "CORE": 19,
+      "EXPANDED_E": 47,
+      "MERGED_IN_CELL": 0,
+      "NOT_FOUND": 0,
+      "REVIEW": 25
+    },
     "inherited_counts_are_references": true,
     "metrics": {
       "exclude_reviewed_no_mre": {
@@ -1255,7 +1273,10 @@
       "NOT_REPORTED": 42,
       "PRESENT": 710
     },
-    "total_only_projects": 7
+    "supersedes_display_candidate_id": "740841e8f4aa7ef0a741f2d7bf39a2b3758fcb12ad21fa91b2a0714ab74a7e48",
+    "total_only_projects": 7,
+    "verified_core_cells": 19,
+    "verified_expanded_cells": 47
   },
   "engineering": {
     "cycles": 0,
@@ -1270,27 +1291,28 @@
       156
     ],
     "private_references": 0,
-    "receipt_mb": 0.0439,
-    "src_python_loc": 686,
-    "tests_python_loc": 107,
+    "receipt_mb": 0.0678,
+    "src_python_loc": 747,
+    "tests_python_loc": 133,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "91fdbea076e98a0bb31575907eb47ae836f2bf44",
+  "examined_code_commit": "1aa4e91edf3ce22c9fa15cd2b05b779341b6f267",
   "file_lifecycle": {
     "added": [
       "config/research_profiles/census_51_to_display_v1.json",
       "config/research_profiles/census_display_standard_v1.json",
+      "docs/research/census_display_formal_lineage_v1.csv",
+      "docs/research/census_display_migration_v1.csv.gz",
+      "docs/research/census_display_standard_baseline.md",
+      "docs/research/census_display_standard_v1.md",
+      "docs/research/census_display_standard_v1_delivery.md",
+      "docs/research/round_summary_r105.json",
       "src/au_ree_v3/census_display_standard.py",
       "tests/test_census_display_standard.py",
       "web/assets/census-standard.css",
       "web/assets/census-standard.mjs",
       "web/census-standard.html",
-      "web/tests/census-standard.mjs",
-      "docs/research/census_display_migration_v1.csv.gz",
-      "docs/research/census_display_standard_baseline.md",
-      "docs/research/census_display_standard_v1.md",
-      "docs/research/census_display_standard_v1_delivery.md",
-      "docs/research/round_summary_r105.json"
+      "web/tests/census-standard.mjs"
     ],
     "archived": [],
     "merged": [],
@@ -1329,27 +1351,56 @@
   "phase_timing": {
     "development": 0,
     "fetch": 0,
-    "full": 13.416,
-    "parse": 15.995,
-    "quick": 4.945,
+    "full": 14.372,
+    "parse": 14.531,
+    "quick": 4.793,
     "reporting": 0
   },
   "schema": "round-summary-v1",
   "verification": {
     "candidate_replays": [
       {
-        "exit_code": 1,
-        "peak_rss_kib": 97836,
-        "seconds": 7.908,
+        "exit_code": 2,
+        "peak_rss_kib": 95328,
+        "seconds": 7.298,
         "side": "a"
       },
       {
-        "exit_code": 1,
-        "peak_rss_kib": 98128,
-        "seconds": 8.087,
+        "exit_code": 2,
+        "peak_rss_kib": 97956,
+        "seconds": 7.233,
         "side": "b"
       }
     ],
+    "formal_independent_oracle": {
+      "archive_expected": 91,
+      "artifact_sha256": {
+        "census.csv": "53592da6a72fe3b0190ecd8a615ec6685e96b6e740abf1a414d1a1a51c82c923",
+        "census.json": "496d9e9ec22b82259e06c4e695ae79e516e99fd33a73ab4a4a83c43364ab64c3",
+        "census_long.csv": "9a5725ca75314bbb03c634a1bcc55c6ca587836b0c3f31e7b0355219e19c4727",
+        "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+        "migration.csv.gz": "789885b67112db59d04c5cd4a724622fb323f84c73162ed874a8ae5e39c30863"
+      },
+      "category_counts": {
+        "CORE": 19,
+        "EXPANDED_E": 47,
+        "REVIEW": 25
+      },
+      "exact_matches": 91,
+      "source_cell_status_sha256": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+      "status": "PASS",
+      "surface_counts": {
+        "CORE": 19,
+        "EXPANDED_E": 47,
+        "LEGACY_REVIEW": 4,
+        "MRE_DETAILS": 21
+      },
+      "unique_grid_cells": {
+        "CORE": 19,
+        "EXPANDED_E": 47
+      },
+      "unmapped": 0
+    },
     "frozen_science": {
       "comparable_project_criteria": 9,
       "complete_r1_s1": 2,
@@ -1378,7 +1429,7 @@
       "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
       "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
       "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
-      "implementation_sha256": "c5b3a7ce5104514d7b072ab527dcfa01eb4a4343418bd053f2d672f468a968a8",
+      "implementation_sha256": "54e1fe0d7ad8899c91a4e6156cfcf9b8980289db0d2ddb381bc1e4f5750c703b",
       "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
       "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
       "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
@@ -1392,17 +1443,19 @@
         "status": "PASS"
       },
       "browser_synthetic": "PASS",
+      "formal_audit_focused_passed": 7,
       "quick": "PASS",
       "test_summary": "OK",
       "unittest_passed": 806,
       "unittest_skipped": 129
     },
-    "manifest_sha256": "7abd6c5c1ea514a51eee24e5de0f5296328fbe6d22794bd80ce24a0c4d4092df",
+    "manifest_sha256": "35142d4db5de50b11a1ea302c45363e0c5342581411bc384b9ade6b5cd2184dd",
     "missing_frozen_sha256": "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384",
     "output_sha256": {
       "census.csv": "53592da6a72fe3b0190ecd8a615ec6685e96b6e740abf1a414d1a1a51c82c923",
-      "census.json": "e301ebe37ee9abb0d1439a07fb503b77584ef679ad6a25ad999de1b447b1ab26",
-      "census_long.csv": "8684ce00e8053a1b959d285912c2b732b5ed5d7a235264c17a9334eeb3f7de56",
+      "census.json": "496d9e9ec22b82259e06c4e695ae79e516e99fd33a73ab4a4a83c43364ab64c3",
+      "census_long.csv": "9a5725ca75314bbb03c634a1bcc55c6ca587836b0c3f31e7b0355219e19c4727",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
       "migration.csv.gz": "789885b67112db59d04c5cd4a724622fb323f84c73162ed874a8ae5e39c30863"
     }
   },
