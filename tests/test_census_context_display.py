@@ -10,7 +10,7 @@ import unittest
 from zipfile import ZipFile
 
 from au_ree_v3.census_display import display_csv, display_document, load_display_columns, verify_display_document
-from au_ree_v3.forecast import forecast_display_facts
+from au_ree_v3.forecast import forecast_display_facts, verify_forecast_context
 from au_ree_v3.official_geography import official_geography_evidence
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.sources import HttpResult, IntegrityError, SCHEMA as SOURCE_SCHEMA
@@ -101,6 +101,32 @@ class CensusContextDisplayTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Original forecast project, study, scenario or edition disagrees"):
                 forecast_display_facts(PROFILE, sources, assets, bindings,
                                        oracle_path=FIXTURES / "production_forecast_context_oracle_v2.json")
+
+
+class ForecastAvailabilityTest(unittest.TestCase):
+    def test_pinned_unavailable_originals_remain_blocked_and_digest_conflicts_fail(self):
+        oracle = FIXTURES / "production_forecast_context_oracle_v4.json"
+        spec = json.loads(oracle.read_bytes())
+        inputs = (*spec["cases"], spec["negative"])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = root / "sources.json"
+            manifest.write_text("{}")
+            result = {
+                "source_manifest_sha256": sha256(manifest.read_bytes()).hexdigest(),
+                "cases": [{**row, "status": "SOURCE_UNAVAILABLE", "reason": "SOURCE_OR_PROOF_BYTES_UNAVAILABLE"}
+                          for row in inputs],
+            }
+            with self.assertRaisesRegex(ValueError, "did not qualify"):
+                verify_forecast_context(result, manifest, root, oracle)
+            pins = frozenset(row["source_sha256"] for row in inputs)
+            partial = verify_forecast_context(result, manifest, root, oracle, deferred_originals=pins)
+            self.assertEqual(partial["status"], "BLOCKED")
+            self.assertEqual(partial["cases"], [])
+            self.assertEqual(partial["deferred_cases"], [row["case_id"] for row in inputs])
+            result["cases"][0].update(status="SCIENTIFIC_CONFLICT", reason="SOURCE_OR_PROOF_DIGEST_MISMATCH")
+            with self.assertRaisesRegex(ValueError, "did not qualify"):
+                verify_forecast_context(result, manifest, root, oracle, deferred_originals=pins)
 
 
 class EditionRecoveryTest(unittest.TestCase):

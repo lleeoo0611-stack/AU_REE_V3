@@ -352,7 +352,16 @@ def _literal(view, span):
             "layout_sha256": sha256(actual.encode()).hexdigest()}
 
 
-def verify_forecast_context(production, frozen_sources, assets, oracle_path):
+def _deferred_original(row, expected, approved):
+    return (
+        row["source_sha256"] == expected["source_sha256"]
+        and row["source_sha256"] in approved
+        and row["status"] == "SOURCE_UNAVAILABLE"
+        and row["reason"] == "SOURCE_OR_PROOF_BYTES_UNAVAILABLE"
+    )
+
+
+def verify_forecast_context(production, frozen_sources, assets, oracle_path, *, deferred_originals=()):
     """Corroborate shadow values with independently pinned source rows and notes."""
     manifest = json.loads(frozen_sources.read_bytes())
     oracle = json.loads(oracle_path.read_bytes())
@@ -368,20 +377,24 @@ def verify_forecast_context(production, frozen_sources, assets, oracle_path):
         raise ValueError("Forecast source lineage differs from the independent oracle input")
     cases = {row["case_id"]: row for row in production["cases"]}
     content, cache, views, confirmed = ContentStore(assets), DocumentCache(), {}, []
+    deferred = []
     for expected in oracle["cases"]:
         digest = expected["source_sha256"]
-        if digest not in views:
-            required = max(span["page"] for item in oracle["cases"] if item["source_sha256"] == digest
-                           for span in item["spans"])
-            views[digest] = cache.pdf(content.read(digest), digest, required)
         row = cases[expected["case_id"]]
         if scope == "FIXED_NATIVE_EDITION" and any(row[key] != expected[key] for key in (
             "project_id", "study", "scenario", "receipt_sha256",
         )):
             raise ValueError(f"Original forecast project, study, scenario or edition disagrees: {expected['case_id']}")
+        if _deferred_original(row, expected, deferred_originals):
+            deferred.append(row["case_id"])
+            continue
         raw = row.get("raw_observation")
         if row["status"] != "VERIFIED_SHADOW" or raw is None:
             raise ValueError(f"Expected source forecast did not qualify: {expected['case_id']}")
+        if digest not in views:
+            required = max(span["page"] for item in oracle["cases"] if item["source_sha256"] == digest
+                           for span in item["spans"])
+            views[digest] = cache.pdf(content.read(digest), digest, required)
         pins = ("role", "amount", "native_unit", "material", "chemistry", "date", "source_sha256")
         columns = ("observation_role", "raw_value", "raw_unit", "material_basis", "chemical_basis",
                    "reported_publication_date", "source_sha")
@@ -407,13 +420,19 @@ def verify_forecast_context(production, frozen_sources, assets, oracle_path):
         } | {key: expected[key] for key in ("period_display",) if key in expected})
     negative = oracle["negative"]
     row = cases[negative["case_id"]]
-    if row["status"] != "REJECTED" or row["reason"] != "LIFETIME_PRODUCT_MASS_IS_NOT_ANNUAL_CONTAINED_TREO":
+    if _deferred_original(row, negative, deferred_originals):
+        deferred.append(row["case_id"])
+        negative_result = {"reason": row["reason"], "source_sha256": negative["source_sha256"]}
+    elif row["status"] != "REJECTED" or row["reason"] != "LIFETIME_PRODUCT_MASS_IS_NOT_ANNUAL_CONTAINED_TREO":
         raise ValueError("Life-of-mine product mass is not an annual contained TREO observation")
+    else:
+        negative_result = {"reason": row["reason"], "source_sha256": negative["source_sha256"],
+                           "source_span": _literal(views[negative["source_sha256"]], negative)}
     return {
-        "schema": oracle["schema"], "scope": scope, "status": "PASS",
+        "schema": oracle["schema"], "scope": scope, "status": "BLOCKED" if deferred else "PASS",
         "source_manifest_sha256": _file_sha256(frozen_sources), "oracle_sha256": _file_sha256(oracle_path),
-        "cases": confirmed, "negative": {"reason": row["reason"], "source_sha256": negative["source_sha256"],
-                                       "source_span": _literal(views[negative["source_sha256"]], negative)},
+        "cases": confirmed, "negative": negative_result,
+        **({"deferred_cases": deferred} if deferred else {}),
         "native_pdf_opens": len(views), "native_pages_decoded": sum(len(view.pages) for view in views.values()),
         "new_observations": 0, "formal_census": 0, "formal_mcda": 0,
     }
@@ -498,9 +517,14 @@ def forecast_display_facts(profile: Path, sources: Path, assets: Path, bindings:
     }:
         raise ValueError("Forecast display requires the registered independent native context oracle")
     production = _production_forecast_review(profile, sources, assets, bindings)
-    verified = verify_forecast_context(production, sources, assets, oracle_path)
+    spec = json.loads(bindings.read_bytes())
+    deferred = spec.get("deferred_original_sha256", [])
+    permitted = {row["source_sha256"] for row in production["cases"]}
+    if not isinstance(deferred, list) or any(not isinstance(sha, str) or sha not in permitted for sha in deferred):
+        raise ValueError("Deferred study originals must identify a bound source SHA")
+    verified = verify_forecast_context(production, sources, assets, oracle_path, deferred_originals=frozenset(deferred))
     by_case = {row["case_id"]: row for row in production["cases"]}
-    note_cases = _ndpr_note_cases(json.loads(bindings.read_bytes()), by_case, verified["cases"])
+    note_cases = _ndpr_note_cases(spec, by_case, verified["cases"])
     facts = []
     for case in verified["cases"]:
         row = by_case[case["case_id"]]
