@@ -8,17 +8,19 @@ import re
 
 from .census_display_evidence import restored_display_edition, source_anchor
 from .census_metadata import public_source_url
+from .census_public_disclosures import supplemental_display_editions
 from .contracts import ContractViolation, canonical_json
-from .contracts.temporal import evaluate_temporal
-from .development import STUDY_STAGES
+from .contracts.temporal import TemporalEvidence, evaluate_temporal
+from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, study_results_released
 from .documents import DocumentError
 from .exchange_listing import canonical_issuer_name
 from .issuer_status import discover_named_project_witnesses
 from .native_table_discovery import is_measured_indicated_label
+from .normalization import exact_unit_exponent, reported_interval
 from .project_attributes import validate_attribute_cell
 from .resource_statement_qualifiers import bind_statement_qualifiers
 from .resource_statement_text import registered_resource_scope
-from .resource_table_binding import layout_line_spans
+from .resource_table_binding import candidate_header_role, column_spans_overlap, layout_line_spans
 from .sources import validate_edition_proofs
 
 
@@ -40,7 +42,15 @@ _CLASSES = (
 )
 _OXIDES = frozenset("la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3".split())
 _FIELDS = {"ore_mt": "ore_mt", "grade": "treo_grade", "contained_treo_kt": "treo_kt"}
-_UNITS = {"ore_mt": {"mt"}, "grade": {"ppm", "%"}, "contained_treo_kt": {"kt"}}
+_UNITS = {"ore_mt": {"mt", "kt"}, "grade": {"ppm", "%"}, "contained_treo_kt": {"kt", "t"}}
+_DISPLAY_MASS = {"ore_mt": "Mt", "contained_treo_kt": "kt"}
+_PRINTED_NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
+_PRINTED_CELL = re.compile(_PRINTED_NUMBER)
+_INFERRED_PAIR = re.compile(
+    rf"\bInferred Mineral Resources?\s+of\s+(?P<mass>{_PRINTED_NUMBER})\s*Mt\s*@\s*"
+    rf"(?P<grade>{_PRINTED_NUMBER})\s*(?P<unit>ppm|%)\s*TREO\b(?!\s*[-−–])", re.I,
+)
+_OXIDE_CONTINUED = re.compile(r"(?:summary of )?global mineral resources?\s+continued", re.I)
 
 
 def _plain(value):
@@ -53,6 +63,7 @@ def _key(value):
 
 def _issuer_matches(name, host):
     words = canonical_issuer_name(name).split()
+    words = ["mt" if word == "mount" else word for word in words]
     core = [word for word in words if word not in {"limited", "ltd", "nl", "pty", "plc", "resources", "metals", "mines", "minerals",
                                                  "technology", "corporation", "rare", "earths"}]
     label = host.removeprefix("www.").split(".", 1)[0].lower()
@@ -60,6 +71,18 @@ def _issuer_matches(name, host):
         label == _key("".join(words)) or label.endswith("ltd") and label[:-3] == _key("".join(core))
         or any(len(_key(word)) >= 3 and label.startswith(_key(word)) for word in core)
     ))
+
+
+def _issuer_contact(project, host, lines):
+    domain = host.removeprefix("www.").casefold()
+    mail = re.compile(rf"(?<![\w.])([\w.+-]+)@{re.escape(domain)}(?![\w.-])", re.I)
+    if any(_issuer_matches(project.developer, m[1]) for line in lines for m in mail.finditer(line)):
+        return True
+    if not (ticker := getattr(project, "listing_code", None)):
+        return False
+    stock = re.compile(rf"\bASX\s*[:–-]\s*{re.escape(ticker)}\b", re.I)
+    label = domain.split(".", 1)[0]
+    return label in {ticker.casefold(), f"{ticker.casefold()}-au"} and any(stock.search(line) for line in lines)
 
 
 def exact_display_editions(editions, survey, timezone, cutoff):
@@ -72,7 +95,9 @@ def exact_display_editions(editions, survey, timezone, cutoff):
                 continue
             try:
                 proofs = validate_edition_proofs(survey.cas, edition, timezone)
-                temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff, publication_date=edition["publication_date"],
+                published = {p.public_on for p in proofs if p.kind == "PUBLISHER_EDITION_RECORD"}
+                publication = edition["publication_date"] or (next(iter(published)) if len(published) == 1 else None)
+                temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff, publication_date=publication,
                                              observation_role="DOCUMENT",
                                              acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs)
             except (OSError, ValueError, TypeError):
@@ -105,7 +130,11 @@ def recovered_display_editions(editions, survey, timezone, cutoff, qualified, in
     return checked
 
 
-def display_editions(sources, publications, survey, registry, timezone, cutoff, intakes):
+def display_temporal(eligibility, edition):
+    return eligibility.get(edition.get("display_temporal_key", edition["receipt_sha256"]))
+
+
+def display_editions(sources, publications, survey, registry, timezone, cutoff, intakes, bundle=None):
     """Join per-edition recapture proofs to the display view only."""
     qualified = exact_display_editions(sources, survey, timezone, cutoff)
     recovered = recovered_display_editions(sources, survey, timezone, cutoff, qualified, intakes)
@@ -128,6 +157,20 @@ def display_editions(sources, publications, survey, registry, timezone, cutoff, 
                     edition["display_announcement_scope"] = witness
                     publications.setdefault(key, temporal.publication_date)
             view[pid].append(edition)
+    more, more_temporal, dates = supplemental_display_editions(bundle, survey, registry, timezone, cutoff)
+    qualified.update(more_temporal)
+    for pid, editions in more.items():
+        existing = {e["sha256"] for e in view[pid] if display_temporal(qualified, e)}
+        for edition in editions:
+            sha = edition["sha256"]
+            day = dates[pid, sha]
+            earlier = publications.get((pid, sha))
+            if earlier and earlier != day:
+                continue
+            publications[pid, sha] = day
+            if sha not in existing or not earlier:
+                view[pid].append(edition)
+                existing.add(sha)
     return view, qualified
 
 
@@ -155,6 +198,22 @@ def selected_study(row, survey, cutoff):
     return stage, day, date_basis, assertion["scope"], assertion["publication_date"]
 
 
+def public_studies(project, edition, survey, temporal):
+    """Read an explicitly released study in a scope-bearing original cover statement."""
+    document = survey.document(edition["sha256"])
+    day = temporal.publication_date
+    if not document or not day:
+        return
+    for witness in discover_named_project_witnesses(document, edition["source_key"], project, max_pages=3):
+        quote, page = witness["quote"], witness["page"]
+        stages = [s for s in sorted(STUDY_STAGES) if study_results_released(s, quote, policy=DATED_STUDY_POLICY_V2)]
+        if len(stages) == 1:
+            stage, = stages
+            proof = source_anchor(edition, page=page, quote=quote, locator=f"PDF page {page}",
+                                  published_at=day, temporal_decision_id=temporal.decision_id, rule=_METHOD)
+            yield stage, day, witness["scope"], proof
+
+
 def issuer_websites(project, edition, survey, temporal):
     """Bind a corporate domain printed by a matching legal entity in the issuer document."""
     name = canonical_issuer_name(project.developer)
@@ -174,12 +233,38 @@ def issuer_websites(project, edition, survey, temporal):
             for match in _WEBSITE.finditer(line):
                 url = match[0] if "://" in match[0] else "https://" + match[0]
                 host = urlsplit(url).hostname
-                if not host or not _issuer_matches(project.developer, host) or not public_source_url(url):
+                if not host or not public_source_url(url):
+                    continue
+                if not (_issuer_matches(project.developer, host) or _issuer_contact(project, host, lines)):
                     continue
                 proof = source_anchor(edition, page=page, quote=line, locator=f"PDF page {page}, line {line_no}",
                                       published_at=temporal.publication_date or "", issuer_quote=issuer,
                                       temporal_decision_id=temporal.decision_id, rule=_METHOD)
                 yield url, proof
+
+
+def shared_issuer_websites(projects, registered, registry_sha):
+    """Apply a uniquely witnessed corporate site to projects with the same issuer registration."""
+    groups = defaultdict(list)
+    for pid, project in registered.items():
+        issuer = canonical_issuer_name(project.developer)
+        if issuer and project.listing_code:
+            groups[issuer, project.listing_code].append(pid)
+    for ids in groups.values():
+        witnessed = {}
+        for pid in ids:
+            for item in projects[pid]["cells"]["issuer_website"]["entries"]:
+                if item["origin"] == "ORIGINAL_ISSUER_REFERENCE":
+                    host = urlsplit(item["value"]).hostname.removeprefix("www.")
+                    witnessed[host] = pid, item
+        if len(witnessed) != 1:
+            continue
+        source_id, item = next(iter(witnessed.values()))
+        for pid in ids:
+            if not projects[pid]["cells"]["issuer_website"]["entries"]:
+                proof = item["evidence"]
+                yield pid, {**item, "evidence": {**proof, "metadata": {**proof["metadata"],
+                    "issuer_reference_project_id": source_id, "project_registry_sha256": registry_sha}}}
 
 
 def _project_name(project):
@@ -215,7 +300,7 @@ def planned_production_dates(forecasts, scoped, survey, eligible):
     for context in forecasts:
         sha = context["evidence"]["sha256"]
         source = scoped.get(sha)
-        temporal = eligible.get(source["receipt_sha256"]) if source else None
+        temporal = display_temporal(eligible, source) if source else None
         if not temporal or len(source["project_ids"]) != 1:
             continue
         for page, native in enumerate(survey.pages(sha), 1):
@@ -239,18 +324,155 @@ def _context(roles, key):
     return witness.get("value") if witness.get("status") == "BOUND" else None
 
 
+def _native_context_key(item):
+    meta = item["evidence"]["metadata"]
+    return canonical_json([item["category"], item["basis"], meta["cutoff"], meta["material"]])
+
+
+def select_readback_items(field, candidates):
+    """Keep unique issuer and resource evidence with its original qualifiers."""
+    if field == "tenements":
+        identity = lambda item: item["evidence"]["metadata"]["native_title"]
+    elif field == "issuer_website":
+        identity = lambda item: urlsplit(item["value"]).hostname.removeprefix("www.")
+    elif field.startswith("mre_"):
+        identity = lambda item: item["value"]
+    else:
+        identity = lambda item: canonical_json([item["value"], item["unit"], _native_context_key(item)])
+    if field.startswith("el_"):
+        combined = [item for item in candidates if item["category"] == "TOTAL"
+                    and re.search(r"\b(?:global|total) mineral resource", item["scope"], re.I)]
+        if combined:
+            candidates = combined
+        identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["category"]])
+    distinct = {identity(item): item for item in sorted(candidates, key=canonical_json)}
+    if field.startswith(("inf_", "mi_")) and len(distinct) > 1:
+        return _more_complete_measurement(tuple(distinct.values()))
+    return tuple(distinct.values()) if len(distinct) == 1 or field == "tenements" else ()
+
+
+def _more_complete_measurement(items):
+    # An unqualified repeat of the same printed number does not negate a source
+    # that reports an explicit qualifier. Conflicting explicit qualifiers do.
+    if len({(item["value"], item["unit"], item["basis"], item["category"]) for item in items}) != 1:
+        return ()
+    def context(item):
+        return item["evidence"]["metadata"]
+    witnesses = [{canonical_json(qualifier) for item in items if (qualifier := context(item)[key]) is not None}
+                 for key in ("cutoff", "material")]
+    if any(len(group) > 1 for group in witnesses):
+        return ()
+    return (max(items, key=lambda item: (sum(context(item)[k] is not None for k in ("cutoff", "material")),
+                                        bool(item["statement_date"]), canonical_json(item))),)
+
+
+def inferred_mass_companion(document, row, caption):
+    """Bind an orphan mass only when the neighboring original prose prints the exact inferred pair."""
+    grades = [cell for cell in row.cells
+              if cell.variable == "grade" and cell.chemical_basis == "TREO" and cell.raw_rounding_interval]
+    if len(grades) != 1 or any(cell.variable == "ore_mt" for cell in row.cells):
+        return None
+    anchor = caption[0]
+    if anchor.physical_page != row.physical_page or anchor.line >= row.row_line:
+        return None
+    grade, = grades
+    lines = document.locate(row.physical_page).text.splitlines()
+    candidates = []
+    for n in range(max(1, anchor.line - 10), anchor.line):
+        quote = _plain(lines[n - 1])
+        match = _INFERRED_PAIR.search(quote)
+        if not match or match["unit"].casefold() != grade.unit.casefold():
+            continue
+        if reported_interval(match["grade"])[0] != reported_interval(grade.value.text)[0]:
+            continue
+        mass, lower, upper = reported_interval(match["mass"])
+        orphan = [c for c in row.cells if c.variable is None and c.header is None
+                  and reported_interval(c.value.text)[0] == mass]
+        if len(orphan) == 1:
+            candidates.append((n, quote, match["mass"], (format(lower, "f"), format(upper, "f"))))
+    return candidates[0] if len(candidates) == 1 else None
+
+
+def _continuation_rows(lines, page, start, headers):
+    result = {}
+    for index in range(start, min(start + 8, len(lines) + 1)):
+        label, *cells = layout_line_spans(lines[index - 1], page, index, disjoint=True) or (None,)
+        if label is None or not cells:
+            break
+        if (len(cells) != len(headers) or any(not _PRINTED_CELL.fullmatch(cell.text) for cell in cells)
+                or not all(_continuation_lane(cell, headers) == [pos] for pos, cell in enumerate(cells))):
+            return {}
+        result[label.text.casefold()] = (index, cells)
+    return result
+
+
+def _continuation_lane(cell, headers):
+    return [i for i, heading in enumerate(headers)
+            if max(cell.start_column, heading.start_column) - min(cell.end_column, heading.end_column) <= 2]
+
+
+def continued_oxide_cells(document, row, scope):
+    """Read the explicitly continued panel of the same printed global resource table."""
+    if not re.search(r"\bglobal mineral resource\b", scope, re.I):
+        return
+    page = row.physical_page
+    lines = document.locate(page).text.splitlines()
+    for idx in range(row.row_line + 1, min(row.row_line + 9, len(lines))):
+        text = lines[idx - 1].strip()
+        if not text:
+            continue
+        if not _OXIDE_CONTINUED.fullmatch(text):
+            return
+        heading, unit_line = idx + 1, idx + 3
+        if unit_line >= len(lines):
+            return
+        header = layout_line_spans(lines[heading - 1], page, heading, disjoint=True)
+        units = layout_line_spans(lines[unit_line - 1], page, unit_line, disjoint=True)
+        if (len(header) < 4 or len(header) != len(units)
+                or [header[0].text.casefold(), lines[idx + 1].strip().casefold(), units[0].text.casefold()]
+                != ["mineral", "resource", "category"]):
+            return
+        if any(unit.text.casefold() != "ppm" or not column_spans_overlap(unit, label)
+               for label, unit in zip(header[1:], units[1:])):
+            return
+        rows = _continuation_rows(lines, page, unit_line + 1, header[1:])
+        primary = layout_line_spans(lines[row.row_line - 1], page, row.row_line, disjoint=True)[0].text.casefold()
+        if not {"measured", "indicated", "inferred", primary} <= rows.keys():
+            return
+        index, values = rows[primary]
+        for label, unit, value in zip(header[1:], units[1:], values):
+            role = candidate_header_role(label.text, unit.text)
+            if role and role[0].removesuffix("_ppm") in _OXIDES:
+                yield role, value, label, unit, lines[index - 1].strip(), text
+        return
+
+
 def _measurement_items(row, tag, material):
     for item in row.cells:
         variable, unit = item.variable, (item.unit or "").casefold()
         if not item.header or not item.raw_rounding_interval or not variable:
             continue
         if variable in _FIELDS and tag and unit in _UNITS[variable]:
-            if variable != "grade" or item.chemical_basis == "TREO":
+            compatible_grade = variable != "grade" or item.chemical_basis == "TREO"
+            bound_scale = item.unit == _DISPLAY_MASS.get(variable, item.unit) or item.unit_label is not None
+            if compatible_grade and bound_scale:
                 yield f"{tag}_{_FIELDS[variable]}", item
         species = variable.removesuffix("_ppm")
         if (species in _OXIDES and unit in {"ppm", "%"} and item.chemical_basis
                 and item.chemical_basis.casefold() == species and (material or unit == "ppm")):
             yield f"el_{species}", item
+
+
+def display_measurement(item):
+    """Render the named Census mass unit with an exact decimal shift and raw precision."""
+    target = _DISPLAY_MASS.get(item.variable, item.unit)
+    if target == item.unit:
+        return item.value.text, target, None
+    exponent = exact_unit_exponent(item.unit, target)
+    point, _, _ = reported_interval(item.value.text)
+    return format(point.scaleb(exponent), "f"), target, {
+        "method": "exact-decimal-unit-transforms-v1", "from": item.unit, "to": target, "power_of_ten": exponent,
+    }
 
 
 def classified_native_row(line, page, row):
@@ -311,17 +533,41 @@ def native_resource_facts(project, edition, survey, temporal):
             value = " ".join(x for x in (cutoff["operator"], cutoff["amount"], cutoff["unit"], cutoff["analyte"]) if x)
             yield "mre_cutoff", value, proof, context
         for field, item in measurement:
+            value, unit, conversion = display_measurement(item)
             proof = source_anchor(edition, page=row.physical_page, quote=_plain(line), locator=item.value.locator,
                                   published_at=temporal.publication_date or "", header=item.header.to_dict(),
                                   cutoff=cutoff, material=material, roles=qualifiers, table_scope=scope.text,
                                   earliest_proven_public_date=temporal.earliest_proven_public_date,
                                   temporal_decision_id=temporal.decision_id, rule=_METHOD)
-            extra = {"raw_value": item.value.text, "raw_unit": item.unit, "unit": item.unit,
+            extra = {"raw_value": item.value.text, "raw_unit": item.unit, "unit": unit,
                      "basis": item.chemical_basis or "", "category": category, "scope": scope.text,
                      "statement_date": estimate.get("date", ""), "statement_id": statement,
                      "material": (material or {}).get("basis", "材料未另註 · 資源表原報"),
                      "native_precision": item.raw_rounding_interval}
-            yield field, item.value.text, proof, extra
+            if conversion:
+                proof["metadata"]["unit_conversion"] = conversion
+            yield field, value, proof, extra
+        if tag == "inf" and (companion := inferred_mass_companion(document, row, caption)):
+            n, quote, token, precision = companion
+            proof = source_anchor(edition, page=row.physical_page, quote=quote,
+                locator=f"PDF page {row.physical_page}, line {n}", published_at=temporal.publication_date or "",
+                cutoff=cutoff, material=material, table_scope=scope.text, table_row=line.strip(),
+                temporal_decision_id=temporal.decision_id, rule=_METHOD)
+            yield "inf_ore_mt", token, proof, {**context, "unit": "Mt", "raw_value": token, "raw_unit": "Mt",
+                "statement_id": statement, "native_precision": precision,
+                "material": (material or {}).get("basis", "材料未另註 · 資源表原報")}
+        if category == "TOTAL":
+            for (variable, species), value, header, unit, quote, continuation in continued_oxide_cells(document, row, scope.text):
+                _, low, high = reported_interval(value.text)
+                proof = source_anchor(edition, page=value.physical_page, quote=quote, locator=value.locator,
+                    published_at=temporal.publication_date or "", header=header.to_dict(), unit_anchor=unit.to_dict(),
+                    continuation=continuation, cutoff=cutoff, material=material, table_scope=scope.text,
+                    temporal_decision_id=temporal.decision_id, rule=_METHOD)
+                yield f"el_{variable.removesuffix('_ppm')}", value.text, proof, {
+                    **context, "basis": species, "unit": unit.text, "raw_unit": unit.text, "raw_value": value.text,
+                    "statement_id": statement, "native_precision": (format(low, "f"), format(high, "f")),
+                    "material": (material or {}).get("basis", "材料未另註 · 資源表原報"),
+                }
 
 
 def read_alternative_edition(pin, survey, timezone):
@@ -360,7 +606,7 @@ def read_alternative_edition(pin, survey, timezone):
 def alternative_study_facts(pin, cases, project, survey, timezone, cutoff):
     """Revalidate stage and rate bindings from a separately acquired source edition."""
     from .development import DATED_STUDY_POLICY_V2, bind_native_quote, study_results_released
-    from .forecast import forecast_display_labels, review_bound_production_scenario
+    from .forecast import review_bound_production_scenario
 
     edition, proof = read_alternative_edition(pin, survey, timezone)
     digest, day = edition["sha256"], proof.public_on
@@ -390,21 +636,48 @@ def alternative_study_facts(pin, cases, project, survey, timezone, cutoff):
         "statement_date": day, "scope": case["study"], "date_basis": "RESULTS_RELEASE_DATE",
     }
     for case, verified in checked:
-        raw = verified["raw_observation"]
-        rate = verified["evidence"][0]
-        context = verified["scenario_context"]
-        product, period = forecast_display_labels(case["scenario"])
-        witness = source_anchor(edition, page=rate["page"], quote=rate["quote"], locator=rate["locator"],
-                                published_at=day, former_source_sha256=pin["original_expected_sha256"],
-                                intake_sha256=edition["receipt_sha256"], rule=_METHOD)
-        fields = {"statement_date": day, "scope": case["study"], "basis": context["chemical_basis"],
-                  "statement_id": raw["scope_id"], "context": {**context, "period": period}}
-        yield "product", product, case["role"], witness, fields
-        prefix = context.get("precision_qualifier")
-        amount = " ".join(v for v in (prefix, raw["raw_value"]) if v)
-        yield "forecast_annual_output", amount, case["role"], witness, {
-            **fields, "raw_value": raw["raw_value"], "raw_unit": raw["raw_unit"], "unit": raw["raw_unit"],
-        }
+        yield from _forecast_display_rows(edition, case, verified, day,
+                                          former_source_sha256=pin["original_expected_sha256"],
+                                          intake_sha256=edition["receipt_sha256"])
+
+
+def _forecast_display_rows(edition, case, verified, day, **metadata):
+    from .forecast import forecast_display_labels
+
+    raw = verified["raw_observation"]
+    rate = verified["evidence"][0]
+    context = verified["scenario_context"]
+    product, period = forecast_display_labels(case["scenario"])
+    witness = source_anchor(edition, page=rate["page"], quote=rate["quote"], locator=rate["locator"],
+                            published_at=day, rule=_METHOD, **metadata)
+    fields = {"statement_date": day, "scope": case["study"], "basis": context["chemical_basis"],
+              "statement_id": raw["scope_id"], "context": {**context, "period": period}}
+    yield "product", product, case["role"], witness, fields
+    amount = " ".join(v for v in (context.get("precision_qualifier"), raw["raw_value"]) if v)
+    yield "forecast_annual_output", amount, case["role"], witness, {
+        **fields, "raw_value": raw["raw_value"], "raw_unit": raw["raw_unit"], "unit": raw["raw_unit"],
+    }
+
+
+def supplemental_forecasts(cases, editions, registry, survey, cutoff):
+    """Re-use the exact-source production bindings for newly verified disclosures."""
+    from .forecast import review_bound_production_scenario
+
+    by_case = {(pid, e["sha256"]): e for pid, sources in editions.items() for e in sources
+               if e.get("display_disclosure_capture_sha256")}
+    for case in cases:
+        key = case["project_id"], case["source_sha256"]
+        edition = by_case.get(key)
+        if not edition or not (document := survey.document(edition["sha256"])):
+            continue
+        proofs = tuple(TemporalEvidence(**r) for r in edition["temporal_evidence"])
+        try:
+            result = review_bound_production_scenario(document, edition, case, proofs, cutoff, registry[key[0]].name)
+        except (DocumentError, ValueError):
+            continue
+        if result["status"] == "VERIFIED_SHADOW":
+            for fact in _forecast_display_rows(edition, case, result, proofs[0].public_on):
+                yield key[0], fact
 
 
 def government_title_readback(inputs, projects, editions, survey, cutoff):

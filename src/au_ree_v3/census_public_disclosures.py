@@ -1,0 +1,122 @@
+"""Verify supplemental public editions for the Census display projection."""
+
+from collections import defaultdict
+from dataclasses import asdict
+from functools import lru_cache
+from hashlib import sha256
+import json
+
+from .contracts.temporal import evaluate_temporal
+from .documents import DocumentError
+from .issuer_publication import (
+    PUBLICATION_SCHEMA, file_url, index_url, is_dated_asx_pdf, verify_publisher_edition,
+)
+from .issuer_status import discover_named_project_witnesses
+from .public_intake_schedule import verify_intake_objects
+from .public_source_intake import RECEIPT_SCHEMA
+
+SCHEMA = "census-public-disclosure-intakes-v1"
+
+
+def _exact_response(store, captures, url, mime):
+    matches = [row for row in captures if row["url"] == url and row["status"] == "FETCHED"]
+    if len(matches) != 1:
+        raise ValueError("A public disclosure requires one unambiguous capture")
+    row, = matches
+    response = row["response"]
+    if (response["final_url"], response["http_status"], response["response_mime"]) != (url, 200, mime):
+        raise ValueError("Public disclosure changed its locator or response type")
+    verify_intake_objects(store, row)
+    return response
+
+
+def _publisher_witness(store, captures, pin, url):
+    if is_dated_asx_pdf(url):
+        return {"kind": "ASX_DATED_EDITION_PATH"}, None
+    code, key, index_capture = (pin[k] for k in ("ticker", "document_key", "index_intake_sha256"))
+    index = index_url(code)
+    if file_url(key) != url:
+        raise ValueError("ASX index key does not identify the captured PDF URL")
+    response = _exact_response(store, captures(index_capture), index, "application/json")
+    body = store.read(response["sha256"])
+    return {
+        "kind": "ASX_OFFICIAL_INDEX", "code": code, "document_key": key,
+        "index": {"url": index, "final_url": index, "http_status": 200,
+                  "sha256": response["sha256"], "body": body.decode("utf-8")},
+    }, response["sha256"]
+
+
+def _review_edition(pin, captures, survey, timezone, cutoff, known_sha):
+    intake, digest, url = (pin[k] for k in ("intake_sha256", "source_sha256", "url"))
+    if known_sha.get(url, {digest}) != {digest}:
+        raise ValueError("A changed URL cannot inherit the earlier edition's publication date")
+    response = _exact_response(survey.cas, captures(intake), url, "application/pdf")
+    if response["sha256"] != digest:
+        raise ValueError("Disclosure SHA differs from the verified capture")
+    edition = {"sha256": digest, "source_key": f"display-asx-{digest[:24]}", "receipt_sha256": intake,
+               "edition_id": sha256(f"{url}\n{digest}".encode()).hexdigest(),
+               "url": url, "final_url": url, "kind": "pdf", "acquired_at": response["at"], "reacquired_at": None}
+    witness, index_sha = _publisher_witness(survey.cas, captures, pin, url)
+    record = {**witness, "schema": PUBLICATION_SCHEMA, "source_sha256": digest, "capture_sha256": intake}
+    proof = verify_publisher_edition(record, receipt={"requested_url": url, "final_url": url},
+                                    edition=edition, timezone=timezone, reference_sha=index_sha or intake)
+    temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff, publication_date=proof.public_on,
+                                 acquired_at=response["at"], evidence=(proof,), observation_role="DOCUMENT")
+    if temporal.status != "ELIGIBLE":
+        raise ValueError("Public disclosure has no exact edition proof by the cutoff")
+    edition.update(temporal_evidence=[asdict(proof)], temporal_decision=temporal.to_dict(),
+                   display_temporal_key=sha256(f"{intake}\n{url}\n{digest}".encode()).hexdigest(),
+                   display_disclosure_capture_sha256=intake,
+                   display_disclosure_index_intake_sha256=pin.get("index_intake_sha256"))
+    return edition, temporal
+
+
+def _project_witnesses(pin, edition, registry, survey):
+    document = survey.cache.pdf(survey.cas.read(edition["sha256"]), edition["sha256"])
+    ticker = pin.get("ticker")
+    for pid in pin["project_ids"]:
+        project = registry[pid]
+        if ticker and ticker != project.listing_code:
+            continue
+        witness = next(discover_named_project_witnesses(document, edition["source_key"], project), None)
+        if witness:
+            yield pid, witness
+
+
+def supplemental_display_editions(bundle, survey, registry, timezone, cutoff):
+    """Replay scoped pre-cutoff PDFs while keeping frozen source inputs independent."""
+    if bundle is None:
+        return {}, {}, {}
+    if bundle["schema"] != SCHEMA:
+        raise ValueError("Unsupported supplemental Census disclosure intake")
+    if any(not pin["project_ids"] or not set(pin["project_ids"]) <= registry.keys() for pin in bundle["records"]):
+        raise ValueError("Supplemental Census disclosure references an unknown Project")
+    known_sha = defaultdict(set)
+    for group in survey.editions.values():
+        for edition in group:
+            for url in (edition["url"], edition["final_url"]):
+                known_sha[url].add(edition["sha256"])
+
+    @lru_cache(maxsize=None)
+    def captures(digest):
+        receipt = json.loads(survey.cas.read(digest))
+        if receipt["schema"] != RECEIPT_SCHEMA:
+            raise ValueError("Unknown public disclosure capture receipt")
+        return receipt["entries"]
+
+    editions, eligible, publications = defaultdict(list), {}, {}
+    for pin in bundle["records"]:
+        try:
+            edition, temporal = _review_edition(pin, captures, survey, timezone, cutoff, known_sha)
+            witnesses = dict(_project_witnesses(pin, edition, registry, survey))
+        except (OSError, ValueError, DocumentError):
+            continue
+        if not witnesses:
+            continue
+        edition["project_ids"] = sorted(witnesses)
+        survey.editions[edition["sha256"]].append(edition)
+        eligible[edition["display_temporal_key"]] = temporal
+        for pid, witness in witnesses.items():
+            editions[pid].append({**edition, "display_announcement_scope": witness})
+            publications[pid, edition["sha256"]] = temporal.publication_date
+    return editions, eligible, publications

@@ -9,8 +9,10 @@ import unittest
 
 from au_ree_v3.census_display_evidence import open_inputs
 from au_ree_v3.census_display_recovery import (
-    alternative_study_facts, classified_native_row, government_title_readback, issuer_websites, planned_production_dates,
+    alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites,
+    planned_production_dates, select_readback_items, shared_issuer_websites, supplemental_forecasts,
 )
+from au_ree_v3.census_public_disclosures import SCHEMA, supplemental_display_editions
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
@@ -68,6 +70,17 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual(url, "https://www.examplemetals.com.au")
         self.assertEqual(proof["quote"], "Website: www.examplemetals.com.au")
 
+    def test_corporate_site_reuse_requires_same_registry_issuer_and_ticker(self):
+        native = {"value": "https://www.examplemetals.com.au", "origin": "ORIGINAL_ISSUER_REFERENCE",
+                  "evidence": {"metadata": {}}}
+        projects = {key: {"cells": {"issuer_website": {"entries": [native] if key == "source" else []}}}
+                    for key in ("source", "matched", "unmatched")}
+        registry = {key: SimpleNamespace(developer="Example Metals Limited", listing_code=code)
+                    for key, code in (("source", "EXM"), ("matched", "EXM"), ("unmatched", "OTHER"))}
+        (pid, item), = shared_issuer_websites(projects, registry, SHA)
+        self.assertEqual(pid, "matched")
+        self.assertEqual(item["evidence"]["metadata"]["issuer_reference_project_id"], "source")
+
     def test_only_one_explicit_start_window_within_a_scoped_study(self):
         annual = {"evidence": {"sha256": SHA}, "scope": "Example DFS", "statement_date": "2025-02-01"}
         def facts(text, edition=EDITION):
@@ -79,6 +92,54 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         token, scope, day, proof = facts("First production expected in Q4 2028")[0]
         self.assertEqual((token, scope, day, proof["metadata"]["role"]),
                          ("Q4 2028", "Example DFS", "2025-02-01", "ENGINEERING_PLAN"))
+
+    def test_repeated_numeric_disclosure_can_vary_its_caption_but_not_its_value(self):
+        item = {"value": "21", "unit": "Mt", "basis": "", "category": "INFERRED_ONLY",
+                "scope": "Example Mineral Resource", "evidence": {"metadata": {"cutoff": None, "material": None}}}
+        restatement = {**item, "scope": "Example JORC Mineral Resource"}
+        self.assertEqual(len(select_readback_items("inf_ore_mt", [item, restatement])), 1)
+        self.assertFalse(select_readback_items("inf_ore_mt", [item, {**restatement, "value": "29"}]))
+
+    @unittest.skipUnless(os.environ.get("AU_REE_PUBLIC_DISCLOSURE_FIXTURE"), "Exact public disclosure annex unavailable")
+    def test_actual_public_annex_restores_scoped_forecast_and_rejects_changed_locator(self):
+        fixture = Path(os.environ["AU_REE_PUBLIC_DISCLOSURE_FIXTURE"])
+        raw = json.loads((fixture / "public-disclosures.json").read_bytes())
+        profile = load_profile(CONFIG / "au_ree_census_evidence_fill_v16.json")
+        projects = {p.project_id: p for p in load_registry(profile.registry_path).projects}
+        pid = "AU-216d0983f6892f9b58f9"
+        pin = next(row for row in raw["records"] if row["source_sha256"].startswith("452dabd702e88"))
+        bundle = {"schema": SCHEMA, "records": [pin]}
+        survey = CensusSourceSurvey([], fixture / "cas-a")
+        evidence, _, dates = supplemental_display_editions(bundle, survey, projects, profile.timezone, "2026-12-01")
+        self.assertEqual(dates, {(pid, pin["source_sha256"]): "2026-08-18"})
+        cases = json.loads((CONFIG / "production_forecast_bindings_v12.json").read_bytes())["cases"]
+        forecasts = list(supplemental_forecasts(cases, evidence, projects, survey, "2026-12-01"))
+        self.assertIn("29,000", [row[1][-1].get("raw_value") for row in forecasts])
+        changed = {"url": pin["url"], "final_url": pin["url"], "sha256": SHA, "kind": "pdf"}
+        for original, last_day in (([changed], "2026-12-01"), ([], "2026-08-17")):
+            with self.subTest(original=original, cutoff=last_day):
+                blocked = CensusSourceSurvey(original, fixture / "cas-a")
+                again, _, dates = supplemental_display_editions(bundle, blocked, projects, profile.timezone, last_day)
+                self.assertFalse(again)
+                self.assertFalse(dates)
+
+    @unittest.skipUnless(os.environ.get("AU_REE_PUBLIC_DISCLOSURE_FIXTURE"), "Exact public disclosure annex unavailable")
+    def test_koppamurra_graded_row_and_continued_oxide_table(self):
+        fixture = Path(os.environ["AU_REE_PUBLIC_DISCLOSURE_FIXTURE"])
+        pins = json.loads((fixture / "public-disclosures.json").read_bytes())["records"]
+        digest = next(r["source_sha256"] for r in pins if "070zynmdxyzqzd.pdf" in r["url"])
+        survey = CensusSourceSurvey([{"sha256": digest, "kind": "pdf"}], fixture / "cas-a")
+        document = survey.document(digest)
+        rows = {row.row_line: row for row in survey.native_rows(digest, include_classified=True) if row.physical_page == 28}
+        inferred = rows[39]
+        self.assertEqual(inferred_mass_companion(document, inferred, inferred.cells[0].caption)[2], "130")
+        total = rows[40]
+        found = {role[0]: value.text for role, value, *_ in continued_oxide_cells(
+            document, total, total.cells[0].caption[0].text,
+        )}
+        self.assertEqual(len(found), 9)
+        self.assertEqual(found["dy2o3_ppm"], "19")
+        self.assertEqual(found["y2o3_ppm"], "104")
 
     @unittest.skipUnless(os.environ.get("AU_REE_R109_CAS"), "Exact government recapture CAS unavailable")
     def test_partial_government_recapture_keeps_the_batch_running(self):

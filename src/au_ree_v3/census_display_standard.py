@@ -9,16 +9,16 @@ import json
 from pathlib import Path
 import re
 import tarfile
-from urllib.parse import urlsplit
 
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
-    QUALIFIED_STOCK_CODE, audit_mre_window, configured_websites, evidence_timezone, exploration_facts, open_inputs,
+    QUALIFIED_STOCK_CODE, announcement_display_evidence, audit_mre_window, configured_websites, evidence_timezone, exploration_facts, open_inputs,
     published_dates, resource_facts, study_facts, tenement_facts,
 )
 from .census_display_recovery import (
-    alternative_study_facts, display_editions, government_title_readback, issuer_websites, native_resource_facts,
-    planned_production_dates, selected_study, tenement_references,
+    alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_websites,
+    native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
+    shared_issuer_websites, supplemental_forecasts, tenement_references,
 )
 from .census_metadata import public_source_url
 from .documents import DocumentError
@@ -309,19 +309,8 @@ def add_latest_announcement(project, editions, publications):
              if (pid, row["sha256"]) in publications and row["kind"] == "pdf"]
     if not dated:
         return
-    publication, sha, chosen = max(dated, key=lambda item: item[:2])
-    url = public_source_url(chosen["final_url"]) or public_source_url(chosen["url"]) or ""
-    recapture = chosen.get("display_recapture_sha256") if chosen.get("display_announcement_recapture") else None
-    proof = {"sha256": sha, "url": url, "published_at": publication, "locator": "Frozen source manifest",
-             "publisher_edition_proofs": [recapture] if recapture else [
-                 p["reference_sha256"] for p in chosen["temporal_evidence"] if p["kind"] == "PUBLISHER_EDITION_RECORD"
-             ],
-             "temporal_decision_id": chosen["display_recapture_decision_id"] if recapture else chosen["temporal_decision"]["decision_id"]}
-    if recapture:
-        proof["historical_capture_sha256"] = chosen["receipt_sha256"]
-        proof["locator"] = "Official ASX PDF edition path"
-        if witness := chosen["display_announcement_scope"]:
-            proof.update(page=witness["page"], quote=witness["quote"], scope=witness["scope"])
+    publication, _, chosen = max(dated, key=lambda item: (*item[:2], bool(item[2].get("display_disclosure_capture_sha256"))))
+    proof = announcement_display_evidence(chosen, publication)
     project["entries"]["latest_announcement"].append(entry(publication, "SOURCE_MANIFEST", proof,
                                                            statement_date=publication))
 
@@ -452,7 +441,7 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
             ))
     grouped = defaultdict(list)
     for edition in editions.values():
-        temporal = eligible.get(edition["receipt_sha256"])
+        temporal = display_temporal(eligible, edition)
         if not temporal:
             continue
         for text, proof in issuer_websites(registered, edition, survey, temporal):
@@ -461,27 +450,13 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
             grouped["tenements"].append(entry(text, "ORIGINAL_TENEMENT_REFERENCE", proof))
         for field, text, proof, extra in native_resource_facts(registered, edition, survey, temporal):
             grouped[field].append(entry(text, "AS_REPORTED_RESOURCE", proof, **extra))
+        for stage, day, scope, proof in public_studies(registered, edition, survey, temporal):
+            if not any(item["statement_date"] >= day for item in entries["latest_study"]):
+                entries["latest_study"].append(entry(f"{stage} · {day}", "PUBLISHED_MILESTONE", proof,
+                    statement_date=day, scope=scope, date_basis="PUBLICATION_UPPER_BOUND", context={"stage": stage}))
     for field, candidates in grouped.items():
-        if entries[field]:
-            continue
-        if field == "tenements":
-            identity = lambda item: item["evidence"]["metadata"]["native_title"]
-        elif field == "issuer_website":
-            identity = lambda item: urlsplit(item["value"]).hostname.removeprefix("www.")
-        else:
-            identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["scope"],
-                item["category"], item["evidence"]["metadata"]["cutoff"], item["evidence"]["metadata"]["material"]])
-        if field.startswith("mre_"):
-            identity = lambda item: item["value"]
-        if field.startswith("el_"):
-            combined = [item for item in candidates if item["category"] == "TOTAL"
-                        and re.search(r"\b(?:global|total) mineral resource", item["scope"], re.I)]
-            if combined:
-                candidates = combined
-            identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["category"]])
-        distinct = {identity(item): item for item in sorted(candidates, key=canonical_json)}
-        if len(distinct) == 1 or field == "tenements":
-            entries[field].extend(distinct.values())
+        if not entries[field]:
+            entries[field].extend(select_readback_items(field, candidates))
     for token, scope, day, proof in planned_production_dates(entries["forecast_annual_output"], editions, survey, eligible):
         entries["planned_start"].append(entry(token, "ENGINEERING_PLAN", proof, statement_date=day, scope=scope,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
@@ -785,6 +760,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     registered = {project.project_id: project for project in registry.projects}
     display_sources, qualified = display_editions(
         sources, publications, survey, registered, timezone, manifest["cutoff"], inputs.get("recovery_intake_sha256s", ()),
+        inputs.get("public_disclosure_bundle"),
     )
     add_public_evidence(projects, inputs, registered, sources, survey, manifest)
     statuses = {(r["project_id"], r["column_id"]): r for r in csv.DictReader(
@@ -809,6 +785,13 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     links.update(add_geography(projects, geography, web, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])
     add_alternative_studies(projects, registered, inputs, survey, timezone, manifest["cutoff"])
+    for pid, (field, value, origin, proof, fields) in supplemental_forecasts(
+            inputs["production_forecast_bindings_v12"]["cases"], display_sources, registered, survey, manifest["cutoff"]):
+        items = projects[pid]["entries"][field]
+        if not any(i["scope"] == fields["scope"] and i["origin"] == origin and
+                   (i["value"] == value or (i["raw_value"], i["raw_unit"]) ==
+                    (fields.get("raw_value"), fields.get("raw_unit"))) for i in items):
+            items.append(entry(value, origin, proof, **fields))
     link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links)
     for pid, project in projects.items():
         add_estimate_context(project, by_project[pid], refs)
@@ -837,6 +820,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                           and web[pid][route["legacy_id"]]
                           and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
         finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy)
+    for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
+        projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
     audit = migrate_legacy(projects, {"CENSUS": old, "WEBSITE": web}, routes, links)
     document = {
@@ -915,7 +900,8 @@ def write_candidate(out, doc, audit, formal_audit, provenance):
     return receipt
 
 
-def compile_standard(root, website, sources, previous_display, assets, out, geography_path=None, recovery_intake=None):
+def compile_standard(root, website, sources, previous_display, assets, out, geography_path=None, recovery_intake=None,
+                     disclosure_bundle_sha256=None):
     config, docs = root / "config/research_profiles", root / "docs/research"
     spec, routes = read_contract(config)
     latest = json.loads((docs / "round_summary_r101.json").read_bytes())
@@ -958,6 +944,10 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     for intake in intakes:
         store.read(intake)
     inputs["recovery_intake_sha256s"] = intakes
+    if disclosure_bundle_sha256:
+        inputs["public_disclosure_bundle"] = json.loads(store.read(disclosure_bundle_sha256))
+        evidence_pins["census_public_disclosure_intakes"] = disclosure_bundle_sha256
+        evidence_pins["census_public_disclosure_implementation"] = digest(Path(__file__).with_name("census_public_disclosures.py").read_bytes())
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
     exception_policy = (config / POLICY_FILE).read_bytes()
