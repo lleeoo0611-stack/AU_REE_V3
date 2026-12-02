@@ -1,0 +1,1560 @@
+{
+  "base_commit": "36f9cd975960313be255adfa5307eecf4cb10ebe",
+  "candidate_id": "c762fa182abdc699b0a421f06d47dc5e83eb48674ffadadd3cdd49ec541bb647",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_project_routes": {
+      "achieved": 93,
+      "reason": "The frozen roster was evaluated for milestone, resource, register and production-field display.",
+      "status": "PASS"
+    },
+    "archived_91_formal_entries": {
+      "achieved": 91,
+      "reason": "The formal audit CSV compares byte for byte.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 2,
+      "reason": "Actual R109 candidate at desktop and mobile widths.",
+      "status": "PASS"
+    },
+    "dual_candidate_replay": {
+      "achieved": 2,
+      "reason": "Two independently populated CAS roots produce six identical artifacts.",
+      "status": "PASS"
+    },
+    "official_coordinates": {
+      "achieved": 0,
+      "reason": "52 axes in the 26-case batch lack exact official input or feature; two smaller scoped cases were replayed.",
+      "status": "BLOCKED"
+    },
+    "official_titles_and_issuer_sites": {
+      "achieved": 24,
+      "reason": "18 printed websites and six new title cells, three with replayed Queensland registration.",
+      "status": "PASS"
+    },
+    "production_fields": {
+      "achieved": 5,
+      "reason": "Two distinct annual production scenarios and three scoped, original calendar targets.",
+      "status": "PASS"
+    },
+    "research_release": {
+      "achieved": null,
+      "reason": "F2/F4 historical ASX directory evidence and F5 are unresolved.",
+      "status": "BLOCKED"
+    },
+    "resource_and_oxide_fields": {
+      "achieved": 37,
+      "reason": "Native classified rows, report estimates and oxide columns have exact provenance.",
+      "status": "PASS"
+    },
+    "study_fields": {
+      "achieved": 3,
+      "reason": "Two typed records and one separate exact ASX report replayed.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      849,
+      867
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      158,
+      159
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0562,
+    "src_python_loc": 513,
+    "tests_python_loc": 74,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "95fd2e5f536c3cbbb3edb241f7ff041ff9f9a28e",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r109.json",
+      "config/research_profiles/census_alternative_study_editions_v1.json",
+      "config/research_profiles/census_government_title_readback_v1.json",
+      "docs/research/census_display_readback_r109.md",
+      "src/au_ree_v3/census_display_recovery.py",
+      "tests/test_census_display_recovery.py"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_display_standard.py",
+      "src/au_ree_v3/census_input_diagnosis.py",
+      "src/au_ree_v3/forecast.py",
+      "src/au_ree_v3/government_title_editions.py",
+      "src/au_ree_v3/native_table_discovery.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Zero represents unmeasured phase time. Timings use independent CAS roots with fresh processes. Frozen coverage and the historical 1,180-key cohort reference R107.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 86.006,
+    "quick": 3.233,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "baseline_candidate_id": "a24c22217794daa136b2780e569830527abb9bc5bcbba92451ebf206dfb563c2",
+    "baseline_display_present": 844,
+    "browser": {
+      "chromium": "156.0.8078.79",
+      "real_candidate": true,
+      "status": "PASS",
+      "viewport_widths": [
+        1366,
+        390
+      ]
+    },
+    "candidate_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 392508,
+        "seconds": 43.17,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 395068,
+        "seconds": 42.836,
+        "side": "b"
+      }
+    ],
+    "delta_count_by_column": {
+      "el_ceo2": 2,
+      "el_dy2o3": 1,
+      "el_er2o3": 1,
+      "el_eu2o3": 1,
+      "el_gd2o3": 2,
+      "el_ho2o3": 1,
+      "el_la2o3": 2,
+      "el_lu2o3": 1,
+      "el_nd2o3": 2,
+      "el_pr6o11": 2,
+      "el_sm2o3": 2,
+      "el_tb4o7": 1,
+      "el_tm2o3": 1,
+      "el_y2o3": 2,
+      "el_yb2o3": 1,
+      "elements_reported": 2,
+      "forecast_annual_output": 1,
+      "inf_ore_mt": 3,
+      "inf_treo_grade": 4,
+      "inf_treo_kt": 1,
+      "issuer_website": 18,
+      "latest_study": 3,
+      "mre_cutoff": 1,
+      "mre_date": 1,
+      "mre_scope": 3,
+      "planned_start": 3,
+      "product": 1,
+      "tenements": 6
+    },
+    "geography_receipts_sha256": {
+      "government_point_dataset_bindings_v5.receipt.json": "c76246b39b52267bf0eea3981f27c94aedf98646804b3b23153f17930e6c2eb1",
+      "government_point_scope_v1.receipt.json": "9270fa555f759a714a30387f589b0f437b6c7fb26a9915d9494b5d3035cbcce5"
+    },
+    "input_sha256": {
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "bc62ffb783ee928b763b2c555b1780cc7c506fbfb6620b5a7e166681cf1aa4a1",
+      "display_recovery_sha256": "170b81072625ba8818852534834b077eb8c234b11ee7256e8ccb20556fd18930",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "implementation_sha256": "7155c4c19c02500bdfd4e41f4f1bfbcba11050a60569047cc4018f7fe83d0e69",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "legacy_replacement": {
+      "readable_routes": 1525,
+      "status": "PASS",
+      "unapproved_unresolved": 0,
+      "unresolved": 9
+    },
+    "local_unit": {
+      "collected": 948,
+      "passed": 819,
+      "skipped": 129
+    },
+    "manifest_sha256": "d408d0982c96d460fa23bae5f7a073969b7d93d0e67949fe0e465f3bc97c50c4",
+    "new_display_present": 913,
+    "official_26_project_batch": {
+      "blocked_axes": 52,
+      "fixed_projects": 26,
+      "reason": "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE"
+    },
+    "official_scope_batch": {
+      "existing_point_replayed": 1,
+      "fixed_projects": 2,
+      "reasons": [
+        "DATASET_VERSION_DATE_UNPROVEN",
+        "PROJECT_SCOPE_MULTIPLE_NAMED_DEPOSITS_WITHOUT_REPRESENTATIVE_POINT"
+      ],
+      "rejected_project": "AU-af44c2bd1173b453953f"
+    },
+    "output_sha256": {
+      "census.csv": "4489abc48114441757b136d82b39af999cca56f148b9900a33fe26d3b4f7bb8c",
+      "census.json": "cb66478b82d62abd6255a246c6100705bda8aacdbe0413729167fb40fd6354a3",
+      "census_long.csv": "ca4b66cbf004f5b1a06dc62225e9180f480a254aac9d88068df15ae763da85f7",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
+    },
+    "per_cell_delta": [
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 50",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "unit": "",
+            "value": "https://WWW.MARQUEERESOURCES.COM.AU"
+          }
+        ],
+        "project_id": "AU-12cc237ae66c7a6508ca"
+      },
+      {
+        "column": "tenements",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 25",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "scope": "",
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "unit": "",
+            "value": "E 37/1311"
+          }
+        ],
+        "project_id": "AU-12cc237ae66c7a6508ca"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 29",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+            "unit": "",
+            "value": "https://www.hastingstechmetals.com"
+          }
+        ],
+        "project_id": "AU-2a3a86a4d971e9f9838d"
+      },
+      {
+        "column": "inf_ore_mt",
+        "entries": [
+          {
+            "locator": "PDF page 391, line 30, columns 81-85",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2.2:         Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016",
+            "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+            "unit": "Mt",
+            "value": "32.37"
+          }
+        ],
+        "project_id": "AU-2cfeb25aefee0c4f95fb"
+      },
+      {
+        "column": "inf_treo_grade",
+        "entries": [
+          {
+            "locator": "PDF page 391, line 30, columns 182-185",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2.2:         Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016",
+            "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+            "unit": "%",
+            "value": "0.74"
+          }
+        ],
+        "project_id": "AU-2cfeb25aefee0c4f95fb"
+      },
+      {
+        "column": "latest_study",
+        "entries": [
+          {
+            "locator": "PDF page 23, lines 16–29, column 1 onward, folded characters 775–879",
+            "origin": "PUBLISHED_MILESTONE",
+            "scope": "Dubbo Project",
+            "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "unit": "",
+            "value": "DFS · 2013"
+          }
+        ],
+        "project_id": "AU-2cfeb25aefee0c4f95fb"
+      },
+      {
+        "column": "mre_date",
+        "entries": [
+          {
+            "locator": "PDF page 391, line 19",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2.2:         Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016",
+            "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+            "unit": "",
+            "value": "2016-12-12"
+          }
+        ],
+        "project_id": "AU-2cfeb25aefee0c4f95fb"
+      },
+      {
+        "column": "mre_scope",
+        "entries": [
+          {
+            "locator": "PDF page 391, line 19, columns 55-142",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2.2:         Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016",
+            "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+            "unit": "",
+            "value": "Table 2.2:         Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016"
+          }
+        ],
+        "project_id": "AU-2cfeb25aefee0c4f95fb"
+      },
+      {
+        "column": "planned_start",
+        "entries": [
+          {
+            "locator": "PDF page 243, line 9",
+            "origin": "ENGINEERING_PLAN",
+            "scope": "Donald MIN5532 Phase 1 Technical Report (2026)",
+            "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+            "unit": "",
+            "value": "Q1 2028"
+          }
+        ],
+        "project_id": "AU-2fc429d0556dfa0b95c4"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 64",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+            "unit": "",
+            "value": "https://www.arkmines.com"
+          }
+        ],
+        "project_id": "AU-3eb7131e4daea18a60a0"
+      },
+      {
+        "column": "tenements",
+        "entries": [
+          {
+            "locator": "displayname=EPM 28013",
+            "origin": "ARCHIVED_GOVERNMENT_TENEMENT",
+            "scope": "",
+            "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+            "unit": "",
+            "value": "EPM28013"
+          }
+        ],
+        "project_id": "AU-3eb7131e4daea18a60a0"
+      },
+      {
+        "column": "tenements",
+        "entries": [
+          {
+            "locator": "displayname=EPM 26646",
+            "origin": "ARCHIVED_GOVERNMENT_TENEMENT",
+            "scope": "",
+            "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+            "unit": "",
+            "value": "EPM26646"
+          }
+        ],
+        "project_id": "AU-41ee0148c804293cfc39"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 57",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+            "unit": "",
+            "value": "https://www.acdcmetals.com.au"
+          }
+        ],
+        "project_id": "AU-447261eed0e81eae88bf"
+      },
+      {
+        "column": "el_ceo2",
+        "entries": [
+          {
+            "locator": "PDF page 8, line 9, columns 117-119",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "unit": "ppm",
+            "value": "257"
+          }
+        ],
+        "project_id": "AU-49b538453133bd968e8d"
+      },
+      {
+        "column": "el_gd2o3",
+        "entries": [
+          {
+            "locator": "PDF page 8, line 9, columns 165-166",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "unit": "ppm",
+            "value": "25"
+          }
+        ],
+        "project_id": "AU-49b538453133bd968e8d"
+      },
+      {
+        "column": "el_la2o3",
+        "entries": [
+          {
+            "locator": "PDF page 8, line 9, columns 104-106",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "unit": "ppm",
+            "value": "121"
+          }
+        ],
+        "project_id": "AU-49b538453133bd968e8d"
+      },
+      {
+        "column": "el_nd2o3",
+        "entries": [
+          {
+            "locator": "PDF page 8, line 9, columns 146-148",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "unit": "ppm",
+            "value": "132"
+          }
+        ],
+        "project_id": "AU-49b538453133bd968e8d"
+      },
+      {
+        "column": "el_pr6o11",
+        "entries": [
+          {
+            "locator": "PDF page 8, line 9, columns 132-133",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "unit": "ppm",
+            "value": "35"
+          }
+        ],
+        "project_id": "AU-49b538453133bd968e8d"
+      },
+      {
+        "column": "el_sm2o3",
+        "entries": [
+          {
+            "locator": "PDF page 8, line 9, columns 158-159",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "unit": "ppm",
+            "value": "26"
+          }
+        ],
+        "project_id": "AU-49b538453133bd968e8d"
+      },
+      {
+        "column": "elements_reported",
+        "entries": [
+          {
+            "locator": "PDF page 8, line 9, columns 104-106",
+            "origin": "DISPLAY_DERIVATION",
+            "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "unit": "",
+            "value": "6/15"
+          }
+        ],
+        "project_id": "AU-49b538453133bd968e8d"
+      },
+      {
+        "column": "tenements",
+        "entries": [
+          {
+            "locator": "PDF page 4, line 46",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "scope": "",
+            "source_sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+            "unit": "",
+            "value": "E63/1972"
+          }
+        ],
+        "project_id": "AU-4ec1fb08563b42352d29"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 60",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "761918a78804049b275ecb36f022670a40060c32435bb491aab3e99fd998d8d7",
+            "unit": "",
+            "value": "https://www.iluka.com"
+          }
+        ],
+        "project_id": "AU-524c37fc04cf47bf8dca"
+      },
+      {
+        "column": "planned_start",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 24",
+            "origin": "ENGINEERING_PLAN",
+            "scope": "Balranald DFS Production Target (2023 FID)",
+            "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+            "unit": "",
+            "value": "H1 2025"
+          }
+        ],
+        "project_id": "AU-524c37fc04cf47bf8dca"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 27",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+            "unit": "",
+            "value": "https://www.lithiumuniverse.com"
+          }
+        ],
+        "project_id": "AU-68da41afe874c3bd66d4"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 52",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+            "unit": "",
+            "value": "https://www.vhmltd.com.au"
+          }
+        ],
+        "project_id": "AU-6d807eb7caec9db0f35e"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 43",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+            "unit": "",
+            "value": "https://www.strandline.com.au"
+          }
+        ],
+        "project_id": "AU-73549b8a9b1c6faf55eb"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 19",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5",
+            "unit": "",
+            "value": "https://www.activex.com.au"
+          }
+        ],
+        "project_id": "AU-88dfe58aac214c33e576"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 5",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "3ddbe8126d656a7635e4613935b7ec942eb225e90a4acc77f24a2baf9ca39d83",
+            "unit": "",
+            "value": "https://www.dreadnoughtresources.com.au"
+          }
+        ],
+        "project_id": "AU-8f3fe174a998d20ee4cf"
+      },
+      {
+        "column": "el_dy2o3",
+        "entries": [
+          {
+            "locator": "PDF page 6, line 29, columns 115-117",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 5: Wolverine Total Mineral Resource estimate at 15 January 2025 reported above a 0.15 % TREO cut-off grade – all TREO variables.",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "unit": "ppm",
+            "value": "840"
+          }
+        ],
+        "project_id": "AU-9bd8e5ed8408cd84d876"
+      },
+      {
+        "column": "el_y2o3",
+        "entries": [
+          {
+            "locator": "PDF page 6, line 29, columns 170-174",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 5: Wolverine Total Mineral Resource estimate at 15 January 2025 reported above a 0.15 % TREO cut-off grade – all TREO variables.",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "unit": "ppm",
+            "value": "5,700"
+          }
+        ],
+        "project_id": "AU-9bd8e5ed8408cd84d876"
+      },
+      {
+        "column": "inf_ore_mt",
+        "entries": [
+          {
+            "locator": "PDF page 7, line 10, columns 51-52",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Tower Mineral Resource Summary",
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "unit": "Mt",
+            "value": "61"
+          }
+        ],
+        "project_id": "AU-a8258e4989c7bd95b7af"
+      },
+      {
+        "column": "inf_treo_grade",
+        "entries": [
+          {
+            "locator": "PDF page 7, line 10, columns 68-70",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Tower Mineral Resource Summary",
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "unit": "ppm",
+            "value": "852"
+          }
+        ],
+        "project_id": "AU-a8258e4989c7bd95b7af"
+      },
+      {
+        "column": "mre_scope",
+        "entries": [
+          {
+            "locator": "PDF page 7, line 6, columns 73-102",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Tower Mineral Resource Summary",
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "unit": "",
+            "value": "Tower Mineral Resource Summary"
+          }
+        ],
+        "project_id": "AU-a8258e4989c7bd95b7af"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 45",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+            "unit": "",
+            "value": "https://www.encounterresources.com.au"
+          }
+        ],
+        "project_id": "AU-af44c2bd1173b453953f"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 47",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+            "unit": "",
+            "value": "https://www.westcobarmetals.com.au"
+          }
+        ],
+        "project_id": "AU-bb565f5348679a46d4a0"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 45",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "5e9488b8bfc971f127c7aae87dd4845e666ac155e21036b44821250f434caf4a",
+            "unit": "",
+            "value": "https://WWW.WA1.COM.AU"
+          }
+        ],
+        "project_id": "AU-cae6c11543b0da5f840d"
+      },
+      {
+        "column": "latest_study",
+        "entries": [
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 1689-1893",
+            "origin": "PUBLISHED_MILESTONE",
+            "scope": "Luni Niobium Project",
+            "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+            "unit": "",
+            "value": "PFS · 2026-11-18"
+          }
+        ],
+        "project_id": "AU-cae6c11543b0da5f840d"
+      },
+      {
+        "column": "tenements",
+        "entries": [
+          {
+            "locator": "displayname=EPM 28009",
+            "origin": "ARCHIVED_GOVERNMENT_TENEMENT",
+            "scope": "",
+            "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+            "unit": "",
+            "value": "EPM28009"
+          }
+        ],
+        "project_id": "AU-cc4e217a90b7123dce0a"
+      },
+      {
+        "column": "el_ceo2",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 43-45",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "182"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_er2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 55-56",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "17"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_eu2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 65-67",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "8.3"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_gd2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 77-78",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "31"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_ho2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 87-89",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "6.0"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_la2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 98-100",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "124"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_lu2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 109-111",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "2.2"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_nd2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 46, columns 119-121",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "141"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_pr6o11",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 46, columns 129-130",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "36"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_sm2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 120-121",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "31"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_tb4o7",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 46, columns 139-141",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "5.0"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_tm2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 129-131",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "2.4"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_y2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 149-151",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "180"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "el_yb2o3",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 140-141",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "15"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "elements_reported",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 53, columns 43-45",
+            "origin": "DISPLAY_DERIVATION",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "",
+            "value": "11/15"
+          },
+          {
+            "locator": "PDF page 1, line 46, columns 119-121",
+            "origin": "DISPLAY_DERIVATION",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "",
+            "value": "3/15"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "inf_treo_grade",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 46, columns 73-75",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "ppm",
+            "value": "811"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "mre_cutoff",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 58",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "",
+            "value": "30 USD/t"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "mre_scope",
+        "entries": [
+          {
+            "locator": "PDF page 1, line 38, columns 29-129",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "unit": "",
+            "value": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)"
+          }
+        ],
+        "project_id": "AU-d1aeb21e18e60fe8e32e"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 61",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "85c30991d27ec035d8511b5f93e837280b46a66a8375ed68bccfb0a33b678578",
+            "unit": "",
+            "value": "https://www.orbitresources.au"
+          }
+        ],
+        "project_id": "AU-d28382dfa82f1664065e"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 54",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+            "unit": "",
+            "value": "https://www.nimy.com.au"
+          }
+        ],
+        "project_id": "AU-d2cd77f89298d6dae330"
+      },
+      {
+        "column": "planned_start",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 17",
+            "origin": "ENGINEERING_PLAN",
+            "scope": "Charley Creek Scoping Study (2013)",
+            "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+            "unit": "",
+            "value": "2016"
+          }
+        ],
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851"
+      },
+      {
+        "column": "forecast_annual_output",
+        "entries": [
+          {
+            "locator": "PDF page 8, native whitespace-folded characters 26-165",
+            "origin": "ENGINEERING_PLAN",
+            "scope": "Jupiter Scoping Study",
+            "source_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+            "unit": "tonnes per annum",
+            "value": "approximately 9,300"
+          },
+          {
+            "locator": "PDF page 8, native whitespace-folded characters 176-299",
+            "origin": "FORECAST",
+            "scope": "Jupiter Scoping Study",
+            "source_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+            "unit": "tonnes per annum",
+            "value": "approximately 8,300"
+          }
+        ],
+        "project_id": "AU-dac3c8e40326b8244cdb"
+      },
+      {
+        "column": "latest_study",
+        "entries": [
+          {
+            "locator": "PDF page 1, native whitespace-folded characters 153-264",
+            "origin": "PUBLISHED_MILESTONE",
+            "scope": "Jupiter Scoping Study",
+            "source_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+            "unit": "",
+            "value": "Scoping · 2026-10-20"
+          }
+        ],
+        "project_id": "AU-dac3c8e40326b8244cdb"
+      },
+      {
+        "column": "product",
+        "entries": [
+          {
+            "locator": "PDF page 8, native whitespace-folded characters 26-165",
+            "origin": "ENGINEERING_PLAN",
+            "scope": "Jupiter Scoping Study",
+            "source_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+            "unit": "",
+            "value": "Contained TREO in MREC"
+          },
+          {
+            "locator": "PDF page 8, native whitespace-folded characters 176-299",
+            "origin": "FORECAST",
+            "scope": "Jupiter Scoping Study",
+            "source_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+            "unit": "",
+            "value": "Contained TREO in MREC"
+          }
+        ],
+        "project_id": "AU-dac3c8e40326b8244cdb"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 39",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+            "unit": "",
+            "value": "https://www.tambourahmetals.com.au"
+          }
+        ],
+        "project_id": "AU-e50ba6a268ea89226495"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 32",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+            "unit": "",
+            "value": "https://evergreenlithium.com.au"
+          }
+        ],
+        "project_id": "AU-e6d859a831ed5954b440"
+      },
+      {
+        "column": "inf_ore_mt",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 43, columns 43-46",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mt Weld Rare Earth Deposit Mineral Resource summary June 2024 at 2.5% TREO cut-off grade",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "unit": "Mt",
+            "value": "71.1"
+          }
+        ],
+        "project_id": "AU-efff91a06cf344122d88"
+      },
+      {
+        "column": "inf_treo_grade",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 43, columns 67-69",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mt Weld Rare Earth Deposit Mineral Resource summary June 2024 at 2.5% TREO cut-off grade",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "unit": "%",
+            "value": "3.2"
+          }
+        ],
+        "project_id": "AU-efff91a06cf344122d88"
+      },
+      {
+        "column": "inf_treo_kt",
+        "entries": [
+          {
+            "locator": "PDF page 2, line 43, columns 91-95",
+            "origin": "AS_REPORTED_RESOURCE",
+            "scope": "Table 1: Mt Weld Rare Earth Deposit Mineral Resource summary June 2024 at 2.5% TREO cut-off grade",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "unit": "kt",
+            "value": "2,295"
+          }
+        ],
+        "project_id": "AU-efff91a06cf344122d88"
+      },
+      {
+        "column": "tenements",
+        "entries": [
+          {
+            "locator": "PDF page 38, line 5",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "scope": "",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "unit": "",
+            "value": "M38/59"
+          },
+          {
+            "locator": "PDF page 38, line 5",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "scope": "",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "unit": "",
+            "value": "M38/58"
+          },
+          {
+            "locator": "PDF page 38, line 5",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "scope": "",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "unit": "",
+            "value": "M38/327"
+          },
+          {
+            "locator": "PDF page 38, line 5",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "scope": "",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "unit": "",
+            "value": "M38/326"
+          }
+        ],
+        "project_id": "AU-efff91a06cf344122d88"
+      },
+      {
+        "column": "issuer_website",
+        "entries": [
+          {
+            "locator": "PDF page 3, line 60",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "scope": "",
+            "source_sha256": "761918a78804049b275ecb36f022670a40060c32435bb491aab3e99fd998d8d7",
+            "unit": "",
+            "value": "https://www.iluka.com"
+          }
+        ],
+        "project_id": "AU-ff758cad5beb276d327d"
+      }
+    ],
+    "projects_with_new_fields": 30,
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.007908783001767006
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 2.2720813999985694
+        },
+        {
+          "stage": "test_census_display*.py",
+          "status": "PASS",
+          "wall_seconds": 0.519846006995067
+        },
+        {
+          "stage": "test_native_table_discovery.py",
+          "status": "PASS",
+          "wall_seconds": 0.2188844269985566
+        },
+        {
+          "stage": "test_development.py",
+          "status": "PASS",
+          "wall_seconds": 0.21436300600180402
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 3.2331012389986427
+    },
+    "remaining_reason_counts_by_column": {
+      "coordinates": {
+        "EVIDENCE_UNBOUND": 77
+      },
+      "deposit_type": {
+        "EVIDENCE_UNBOUND": 76
+      },
+      "development_stage": {
+        "EVIDENCE_UNBOUND": 37
+      },
+      "el_ceo2": {
+        "EVIDENCE_UNBOUND": 87,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_dy2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_er2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_eu2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_gd2o3": {
+        "EVIDENCE_UNBOUND": 87,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_ho2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_la2o3": {
+        "EVIDENCE_UNBOUND": 87,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_lu2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_nd2o3": {
+        "EVIDENCE_UNBOUND": 86,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_pr6o11": {
+        "EVIDENCE_UNBOUND": 86,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_sm2o3": {
+        "EVIDENCE_UNBOUND": 87,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_tb4o7": {
+        "EVIDENCE_UNBOUND": 87,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_tm2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_y2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "el_yb2o3": {
+        "EVIDENCE_UNBOUND": 88,
+        "NO_SELECTED_MRE": 1
+      },
+      "elements_reported": {
+        "EVIDENCE_UNBOUND": 86,
+        "NO_SELECTED_MRE": 1
+      },
+      "forecast_annual_output": {
+        "APPLICABILITY_UNPROVEN": 77,
+        "EVIDENCE_UNBOUND": 4
+      },
+      "hree_dytb": {
+        "EVIDENCE_UNBOUND": 92,
+        "NO_SELECTED_MRE": 1
+      },
+      "inf_ore_mt": {
+        "EVIDENCE_UNBOUND": 67,
+        "JORC_CLASSIFICATION_UNBOUND": 18,
+        "NO_SELECTED_MRE": 1
+      },
+      "inf_treo_grade": {
+        "EVIDENCE_UNBOUND": 66,
+        "JORC_CLASSIFICATION_UNBOUND": 18,
+        "NO_SELECTED_MRE": 1
+      },
+      "inf_treo_kt": {
+        "EVIDENCE_UNBOUND": 68,
+        "JORC_CLASSIFICATION_UNBOUND": 19,
+        "NO_SELECTED_MRE": 1
+      },
+      "issuer_website": {
+        "EVIDENCE_UNBOUND": 74
+      },
+      "latest_announcement": {
+        "EVIDENCE_UNBOUND": 64
+      },
+      "latest_study": {
+        "EVIDENCE_UNBOUND": 82
+      },
+      "listing": {
+        "EVIDENCE_UNBOUND": 9
+      },
+      "magnet_reo": {
+        "EVIDENCE_UNBOUND": 91,
+        "NO_SELECTED_MRE": 1
+      },
+      "mi_ore_mt": {
+        "EVIDENCE_UNBOUND": 71,
+        "JORC_CLASSIFICATION_UNBOUND": 20,
+        "NO_SELECTED_MRE": 1
+      },
+      "mi_treo_grade": {
+        "EVIDENCE_UNBOUND": 71,
+        "JORC_CLASSIFICATION_UNBOUND": 20,
+        "NO_SELECTED_MRE": 1
+      },
+      "mi_treo_kt": {
+        "EVIDENCE_UNBOUND": 71,
+        "JORC_CLASSIFICATION_UNBOUND": 20,
+        "NO_SELECTED_MRE": 1
+      },
+      "mre_cutoff": {
+        "EVIDENCE_UNBOUND": 79,
+        "NO_SELECTED_MRE": 1
+      },
+      "mre_date": {
+        "EVIDENCE_UNBOUND": 79,
+        "NO_SELECTED_MRE": 1
+      },
+      "mre_scope": {
+        "EVIDENCE_UNBOUND": 77,
+        "NO_SELECTED_MRE": 1
+      },
+      "mre_status": {
+        "EVIDENCE_UNBOUND": 59
+      },
+      "ndpr": {
+        "EVIDENCE_UNBOUND": 89,
+        "NO_SELECTED_MRE": 1
+      },
+      "planned_start": {
+        "APPLICABILITY_UNPROVEN": 82,
+        "EVIDENCE_UNBOUND": 8
+      },
+      "product": {
+        "APPLICABILITY_UNPROVEN": 77,
+        "EVIDENCE_UNBOUND": 4
+      },
+      "tenements": {
+        "EVIDENCE_UNBOUND": 81
+      }
+    },
+    "sample_93": {
+      "available_source_pdfs_read": 107,
+      "manifest_editions": 291,
+      "projects": 93
+    },
+    "source_attempts": [
+      {
+        "receipt_sha256": "97e05edd5c5a756a14b4276efb37349c66e7aeb41f46b1bccebf1602b412719e",
+        "requests": [
+          {
+            "result_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20261020/pdf/075j4vp119gyhn.pdf"
+          }
+        ]
+      },
+      {
+        "receipt_sha256": "619d3b63cae03571514d1cc19158e600891b63271ad66cc5b1f3a561e458a4b9",
+        "requests": [
+          {
+            "result_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+            "status": "FETCHED",
+            "url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json"
+          },
+          {
+            "result_sha256": null,
+            "status": "TIMEOUT",
+            "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/NT_MineralTitles_kml.zip"
+          },
+          {
+            "result_sha256": "430b9ec325a2d538bc1d419bb118f4ec4a9d5bebe9537ba3b7edbc008bf270ba",
+            "status": "FETCHED",
+            "url": "https://public-gs.geoscience.nsw.gov.au/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=mining-and-exploration%3Atitles_title_granted&outputFormat=application%2Fjson&count=20&propertyName=title%2Cholder%2Cgrant_date%2Cexpiry_date%2Clast_renewed%2Ctitle_code%2Ctitle_no&CQL_FILTER=title_no+IN+%28%271724%27%2C%271736%27%2C%278420%27%2C%275548%27%29"
+          }
+        ]
+      }
+    ]
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
