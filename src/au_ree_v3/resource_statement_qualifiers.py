@@ -275,7 +275,7 @@ def _trailing_layout(document, caption, page, row_line, headers, marker, lines):
             or len(set(headers)) < 2
             or any(anchor.physical_page != page or not _anchor_line(document, anchor) for anchor in headers)
             or any(_TABLE.match(raw) or _DETACHED.match(raw) for raw in lines[start - 1:first.line - 1])):
-        raise DocumentError("EVIDENCE_INSUFFICIENT", "QUALIFIER_ROW_OUTSIDE_CAPTION_TABLE")
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
     return marker, start, header_end, first.line, lines
 
 
