@@ -1,6 +1,6 @@
 {
   "base_commit": "3230d64b33c444d448dca326084a99047bdc0e2c",
-  "candidate_id": "59d79033206f063a0d96139bfe7e2d5ca880a7a3ee598a619721a57ba0832921",
+  "candidate_id": "41620619149b7198a3faa9d75839a5fa12569d3ea80377834c273410f07fce72",
   "ci": {
     "commit": null,
     "jobs": {
@@ -24,8 +24,8 @@
       "status": "PASS"
     },
     "display_gain": {
-      "achieved": 29,
-      "reason": "Five benefited projects and no populated cell was lost.",
+      "achieved": 38,
+      "reason": "Six benefited projects and no populated cell was lost.",
       "status": "PASS"
     },
     "double_display_replay": {
@@ -44,7 +44,7 @@
       "status": "PASS"
     },
     "only_data_gaps_and_access_blocks_remain": {
-      "achieved": 2409,
+      "achieved": 2400,
       "reason": "Document and table evidence still require binding or attribution; counts are not recategorized as missing sources.",
       "status": "BLOCKED"
     },
@@ -77,12 +77,12 @@
       160
     ],
     "private_references": 0,
-    "receipt_mb": 0.078,
-    "src_python_loc": 146,
-    "tests_python_loc": 41,
+    "receipt_mb": 0.0867,
+    "src_python_loc": 149,
+    "tests_python_loc": 42,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "a5776085a67af273fda34b5ec02cddedf45521f7",
+  "examined_code_commit": "84951a1e4cc4be44b68dc4ee43b269d2211c49dd",
   "file_lifecycle": {
     "added": [
       "docs/research/census_public_disclosure_intakes_v2.json",
@@ -129,19 +129,19 @@
     "development": 0,
     "fetch": 0,
     "full": 0,
-    "parse": 144.325,
-    "quick": 4.281308755002101,
+    "parse": 145.997,
+    "quick": 4.094770380994305,
     "reporting": 0
   },
   "schema": "round-summary-v1",
   "verification": {
-    "after": 1041,
+    "after": 1050,
     "all_key_count": 4185,
     "baseline_candidate_id": "71e36d37f268b8f68c4d643f19407a3b0de7940be923122e3fd69dfa1a2b53cf",
     "before": 1012,
     "browser": {
       "browser": "Chromium 156.0.8078.79",
-      "candidate": "59d79033206f063a0d96139bfe7e2d5ca880a7a3ee598a619721a57ba0832921",
+      "candidate": "41620619149b7198a3faa9d75839a5fa12569d3ea80377834c273410f07fce72",
       "columns": [
         "latest_announcement",
         "inf_ore_mt",
@@ -155,12 +155,12 @@
     },
     "by_reason": [
       {
-        "cells": 1810,
+        "cells": 1805,
         "classification": "UNRESOLVED",
         "reason": "EVIDENCE_UNBOUND"
       },
       {
-        "cells": 598,
+        "cells": 594,
         "classification": "UNRESOLVED",
         "reason": "COLUMN_ROLE"
       },
@@ -190,7 +190,7 @@
         "reason": "SOURCE_NOT_ACQUIRED"
       },
       {
-        "cells": 29,
+        "cells": 38,
         "classification": "FILLED",
         "reason": "CENSUS_VALUE_PRESENT"
       },
@@ -213,14 +213,14 @@
     "cold_replays": [
       {
         "exit_code": 2,
-        "peak_rss_kib": 422308,
-        "seconds": 72.41,
+        "peak_rss_kib": 439536,
+        "seconds": 72.857,
         "side": "a"
       },
       {
         "exit_code": 2,
-        "peak_rss_kib": 428580,
-        "seconds": 71.915,
+        "peak_rss_kib": 428136,
+        "seconds": 73.14,
         "side": "b"
       }
     ],
@@ -756,14 +756,104 @@
         [
           "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)"
         ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "el_dy2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "24"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "el_nd2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "64"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "el_pr6o11",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "15"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "el_tb4o7",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "3.7"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "elements_reported",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "4/15"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "inf_ore_mt",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "7.3"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "inf_treo_grade",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "500"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "mre_scope",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code"
+        ]
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "mre_status",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        [],
+        [
+          "有 MRE（展示證據）"
+        ]
       ]
     ],
     "display_output_sha256": {
-      "census.csv": "4ec51ff5d0a62fa184e0af920691794a551934859fb895eb7b77487888e9f1c9",
-      "census.json": "0ac39ee8180e20e99f9741641872ee7507d425437c22d13b2ca9de11e70f90ed",
-      "census_long.csv": "668e1c2477e6d41a39a83463e9e036b4d7408bc399d9f03905a2a38dc7c3ff39",
+      "census.csv": "f4722413614bfadf1fd2655f7d68b64b77fef8d736d2268475a1983f2f4ea8fa",
+      "census.json": "fddbbcbc304df17f39e8c19d387d9f52beaa63946abe7f01815c3d29e69c43d3",
+      "census_long.csv": "6c921cfed215e0009a3fdb057fc2574af514a214ac5e678d44b723c2045d63e4",
       "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
-      "manifest.json": "27f67a9a7f377d439b04cc88edbc0f1c1eb86170732c06a61ed66d10e22f4e53",
+      "manifest.json": "3636e4722c42d7eef4cb22620710d727e5a1d88266b6f3e1e4a05704cd363f1e",
       "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
     },
     "formal_values_exact": 91,
@@ -1231,10 +1321,154 @@
             "value": "2025-03-31"
           }
         ]
+      },
+      {
+        "column": "el_dy2o3",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "TOTAL",
+            "locator": "PDF page 14, line 13, columns 108-109",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "ppm",
+            "value": "24"
+          }
+        ]
+      },
+      {
+        "column": "el_nd2o3",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "TOTAL",
+            "locator": "PDF page 14, line 13, columns 99-100",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "ppm",
+            "value": "64"
+          }
+        ]
+      },
+      {
+        "column": "el_pr6o11",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "TOTAL",
+            "locator": "PDF page 14, line 13, columns 90-91",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "ppm",
+            "value": "15"
+          }
+        ]
+      },
+      {
+        "column": "el_tb4o7",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "TOTAL",
+            "locator": "PDF page 14, line 13, columns 115-117",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "ppm",
+            "value": "3.7"
+          }
+        ]
+      },
+      {
+        "column": "elements_reported",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "",
+            "locator": "PDF page 14, line 13, columns 90-91",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "",
+            "value": "4/15"
+          }
+        ]
+      },
+      {
+        "column": "inf_ore_mt",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "INFERRED_ONLY",
+            "locator": "PDF page 14, line 12, columns 45-47",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "Mt",
+            "value": "7.3"
+          }
+        ]
+      },
+      {
+        "column": "inf_treo_grade",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "INFERRED_ONLY",
+            "locator": "PDF page 14, line 12, columns 53-55",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "ppm",
+            "value": "500"
+          }
+        ]
+      },
+      {
+        "column": "mre_scope",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "TOTAL",
+            "locator": "PDF page 14, line 8",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "",
+            "value": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code"
+          }
+        ]
+      },
+      {
+        "column": "mre_status",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "values": [
+          {
+            "category": "TOTAL",
+            "locator": "PDF page 14, line 8",
+            "page": 14,
+            "published_at": "2025-07-31",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "unit": "",
+            "value": "有 MRE（展示證據）"
+          }
+        ]
       }
     ],
     "independent_oracle": {
-      "independent_native_numeric_token": 22
+      "independent_native_numeric_token": 28
     },
     "inputs": {
       "additional_recovery_intake_sha256s": [
@@ -1244,7 +1478,7 @@
       "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
       "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
       "display_evidence_sha256": "6c251128237e59511e74abd28f7b96e88f748cb167cdd69a6c15575690282af7",
-      "display_recovery_sha256": "785581ae6a3a202c76597b5e3cda97b2e7e98cd1e8c3280829315a206a42f7f0",
+      "display_recovery_sha256": "c0831ef912ed356a556e9629ae96da08a61ae707c844caa625d4b8a864939d38",
       "evidence_input_sha256": {
         "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
         "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
@@ -1274,7 +1508,7 @@
       "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
       "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
     },
-    "ledger_sha256": "f16faa691bad69a96e466356138691c280d57314a7f4d4f5a62c777c0020d9c9",
+    "ledger_sha256": "42843daa6f9e9db21af97ec49c6f59b72ebdc785fc2e68c12a3278a1ef631e53",
     "legacy_website_replacement": {
       "approved_missing_originals": [
         {
@@ -1330,10 +1564,16 @@
       "values": 1525
     },
     "processed_blank_keys": 3173,
-    "remaining_blank": 3144,
+    "remaining_blank": 3135,
     "remaining_ledger": {
-      "gzip_sha256": "a5867d0460525209ed05bd5c0c8423537b2eee402a7bf6105791717773f85792",
+      "gzip_sha256": "00c47504e217a6ac6b9e652dd533a62324c94fbaca55eb2651809b0f75a5fc12",
       "path": "docs/research/census_remaining_cells_r112.json.gz"
+    },
+    "remaining_oxide_geometry": {
+      "initial_role_matches": 4,
+      "project_scope_resolved_after_subheading_rebinding": 4,
+      "reviewed_page_count": 79,
+      "verified_by": "pymupdf"
     },
     "source_intake_request_count": 3,
     "source_intake_sha256": "7c517d459e064321557f45dd3fa9c6fc16c1e087c665b01e464ceb07609584ac",
@@ -1344,13 +1584,36 @@
       "7ac52eea7e17cd0a90226763b0f8653e80f8738f5b36329d5680a516f1f9c797"
     ],
     "supplemental_input_sha256": "66d5ae6f8e4910dab8834737d6ace009e0fd3c84f495c9994014ffde25b37a1e",
-    "unresolved_count": 2409,
+    "unresolved_count": 2400,
     "verification_coverage": {
       "local_full_suite": [
-        "Ran 960 tests in 21.845s",
+        "Ran 960 tests in 22.082s",
         "",
         "OK (skipped=134)"
-      ]
+      ],
+      "local_pinned_fixture_suite": {
+        "baseline_and_candidate_matching_errors": [
+          "ERROR: test_live_issuer_regions_and_report_results (test_census_purpose_attributes.ExactPurposeAttributeTests.test_live_issuer_regions_and_report_results) (case='greater-brothers-issuer-drill-clay-hosted-mineralisation')",
+          "ERROR: test_live_issuer_regions_and_report_results (test_census_purpose_attributes.ExactPurposeAttributeTests.test_live_issuer_regions_and_report_results) (case='yttria-issuer-publishes-maiden-mre')",
+          "ERROR: test_original_mineral_resource_table_replay_with_version_pin (test_resource_printed_precision.PrintedPrecisionTests.test_original_mineral_resource_table_replay_with_version_pin) (case='yin-resource-cutoff-series')",
+          "ERROR: test_original_mineral_resource_table_replay_with_version_pin (test_resource_printed_precision.PrintedPrecisionTests.test_original_mineral_resource_table_replay_with_version_pin) (case='wudinna-maiden-estimate')",
+          "FAIL: test_real_fixed_project_coordinates_and_candidate_isolation (test_native_geography.GovernmentDatasetEditionTest.test_real_fixed_project_coordinates_and_candidate_isolation)",
+          "FAIL: test_representative_points_use_exact_edition_group_and_stay_out_of_mcda (test_native_geography.GovernmentDatasetEditionTest.test_representative_points_use_exact_edition_group_and_stay_out_of_mcda)",
+          "FAIL: test_census_admission_and_conflict_from_exact_originals (test_resource_method_decisions.ResourceMethodDecisions.test_census_admission_and_conflict_from_exact_originals)"
+        ],
+        "baseline_totals": [
+          "Ran 956 tests in 19.759s",
+          "",
+          "FAILED (failures=3, errors=4, skipped=126)"
+        ],
+        "candidate_totals": [
+          "Ran 960 tests in 19.517s",
+          "",
+          "FAILED (failures=3, errors=4, skipped=126)"
+        ],
+        "reason": "The same originals or capture proofs are absent in both worktrees.",
+        "status": "BLOCKED"
+      }
     }
   },
   "worklist_1180": {
