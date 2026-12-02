@@ -59,7 +59,7 @@ def _proofs(content, edition, profile):
 def _temporal_bound(edition, proofs, document, scope, caption, spec, cutoff):
     official_days = {p.public_on for p in proofs if p.kind == "PUBLISHER_EDITION_RECORD"}
     if len(official_days) != 1:
-        return {"status": "BLOCKED", "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION"}
+        return {"status": "BLOCKED", "reason": "ESTIMATE_DATE_UNBOUND", "detail": "Same-edition publisher date not verified."}
     day, = official_days
     if spec is None:
         witness = discover_first_publication_witness(document, scope, day)
@@ -68,7 +68,7 @@ def _temporal_bound(edition, proofs, document, scope, caption, spec, cutoff):
             "first_publication": witness,
         }, caption, effective_date=None)
     if spec is None or spec["date"] != day:
-        return {"status": "BLOCKED", "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND"}
+        return {"status": "BLOCKED", "reason": "ESTIMATE_DATE_UNBOUND"}
     decision = evaluate_temporal(
         source_sha256=edition["sha256"], cutoff=cutoff, publication_date=day,
         acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"],
@@ -93,7 +93,7 @@ def _layout_disposition(case, edition, registry, content, cache, profile, cutoff
     try:
         proofs = _proofs(content, edition, profile)
         if not proofs:
-            return {"status": "BLOCKED", "reason": "PRE_CUTOFF_PUBLIC_EVIDENCE_MISSING"}
+            return {"status": "BLOCKED", "reason": "SOURCE_CUTOFF_UNPROVEN"}
         records = reviewed_layout_records(
             (case,), editions={edition["receipt_sha256"]: edition}, projects=registry, content=content, cache=cache,
         )
@@ -103,7 +103,7 @@ def _layout_disposition(case, edition, registry, content, cache, profile, cutoff
         if printed:
             return _printed_date(edition, proofs, cutoff, printed, first["caption_anchors"])
         if not captions:
-            return {"status": "BLOCKED", "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND"}
+            return {"status": "BLOCKED", "reason": "ESTIMATE_DATE_UNBOUND"}
         document = cache.pdf(content.read(edition["sha256"]), edition["sha256"], case["page"])
         return _temporal_bound(edition, proofs, document, case["scope_name"], captions, None, cutoff)
     except OSError:
@@ -207,9 +207,9 @@ def review(profile_path, sources, bindings, geometry, assets, preserved=()):
                 proofs = _proofs(content, edition, profile)
                 result = _temporal_bound(edition, proofs, reader.documents[src], bound.statement.scope, (), made, cutoff)
             except (ValueError, OSError):
-                result = {"status": "BLOCKED", "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION"}
+                result = {"status": "BLOCKED", "reason": "ESTIMATE_DATE_UNBOUND", "detail": "Same-edition publisher date not verified."}
         else:
-            result = {"status": "BLOCKED", "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND"}
+            result = {"status": "BLOCKED", "reason": "ESTIMATE_DATE_UNBOUND"}
         dispositions[project].append({**result, "scope": bound.statement.scope, "source_sha256": src,
                                       "case_id": bound.case_id, "statement_id": bound.statement_id})
         if result["status"] == "PASS":

@@ -698,7 +698,7 @@ def _dataset_point(case, spec, store, timezone, editions, cache, views):
     }
     commodity = properties.get(layer.commodity_field) or ""
     if case.get("expected_commodity_token") and case["expected_commodity_token"] not in re.split(r"[,\s]+", commodity):
-        checks["SCOPE"] = {"status": "FAIL", "reason": "NATIVE_COMMODITY_SCOPE_MISMATCH"}
+        checks["SCOPE"] = {"status": "FAIL", "reason": "FORMAL_SCOPE_MISMATCH"}
     result = {"dataset": dataset, "native_id": case["native_id"], "native_name": name, "native_role": label,
               "geometry_role": role, "native_crs": layer.crs, "raw_geometry": geometry,
               "source_sha256": source["source_sha256"], "source_capture_sha256": source["receipt_sha256"],
