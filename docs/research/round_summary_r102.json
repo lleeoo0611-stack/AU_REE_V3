@@ -1,0 +1,1081 @@
+{
+  "base_commit": "8fa80fd81c69ce78332ee8c2b2055e0e1e7ec8c2",
+  "candidate_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Research website": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "candidate_census_projection": {
+      "achieved": 14,
+      "reason": "Existing forecast and web projection modules changed fourteen previously empty keys.",
+      "status": "PASS"
+    },
+    "f5": {
+      "achieved": false,
+      "reason": "This workspace has no verified independent failure domain.",
+      "status": "BLOCKED"
+    },
+    "fixed_priority_worklist": {
+      "achieved": 16,
+      "reason": "Every priority key has an exact evidence or missing original disposition.",
+      "status": "PASS"
+    },
+    "forecast_cold_replay": {
+      "achieved": 2,
+      "reason": "Two local CAS directories produced identical proof and 93×51 preview bytes.",
+      "status": "PASS"
+    },
+    "full_website_export": {
+      "achieved": null,
+      "reason": "Verified an independent candidate projection. The full R101 original CAS is absent in this checkout.",
+      "status": "NOT_RUN"
+    },
+    "remaining_original": {
+      "achieved": 2,
+      "reason": "The frozen Jupiter host is unavailable and the official ASX copy has a different SHA.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1523
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "display_projection_sha256": "bcac179e8afb4850e29a395ff4505137c342c70531e6e4bd1a0d1f2eeb5ddecb",
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges": [
+      810,
+      810
+    ],
+    "max_ast_branch_score": 49,
+    "modules": [
+      154,
+      154
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.052,
+    "src_python_loc": 24,
+    "tests_python_loc": 26,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "88e3c49d83718e3a8d347ba75a1afc120632551f",
+  "file_lifecycle": {
+    "added": [
+      "config/research_profiles/production_forecast_bindings_v12.json",
+      "docs/research/round_summary_r102.json",
+      "docs/research/census_priority_forecasts_r102.md"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/forecast.py",
+      "tests/test_census_context_display.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_timing": {
+    "comparison": 5.6035,
+    "parse": 5.5816,
+    "reporting": 0
+  },
+  "priority_projection": {
+    "base_release_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+    "blocked": [
+      {
+        "column_id": "product_output",
+        "project_id": "AU-dac3c8e40326b8244cdb",
+        "reason": "SOURCE_UNAVAILABLE",
+        "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+        "status": "BLOCKED"
+      },
+      {
+        "column_id": "forecast_treo_t_per_year",
+        "project_id": "AU-dac3c8e40326b8244cdb",
+        "reason": "SOURCE_UNAVAILABLE",
+        "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+        "status": "BLOCKED"
+      }
+    ],
+    "by_column": {
+      "forecast_ndpr_t_per_year": 2,
+      "forecast_treo_t_per_year": 1,
+      "product_output": 11
+    },
+    "changed": [
+      {
+        "column_id": "forecast_ndpr_t_per_year",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2026-06-17",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "ANNUAL_AVERAGE_POST_RAMP_UP_EXCLUDING_FINAL_STOCKPILE_YEARS",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "4865a3d86e4601c938499f9c01b09d11696e58454a1e6015a7bfe891ccea790c",
+              "scenario": "PRODUCT_TABLE_POST_RAMP_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Nolans Project Economics Clarification (2026)",
+              "temporal_decision_id": "87071cc057896759b7dcdc5f4171b2230595210eb21b2b11878b280e02cd402d",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 15, native whitespace-folded characters 138-434",
+            "project_id": "AU-1345edd8165c10930e94",
+            "publication_date": "2026-06-17",
+            "raw_token": "4,440",
+            "raw_unit": "tonnes per annum",
+            "scope": "Nolans Project Economics Clarification (2026)",
+            "source_capture_sha256": "10a88d8e6ed39c049c39947c1d4985e444e48bbefdd172babf873a3204523398",
+            "source_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260617/pdf/070qs3fnz62dn7.pdf"
+          },
+          {
+            "context": {
+              "as_reported_at": "2019-02-07",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "ANNUAL_AVERAGE_AFTER_THREE_YEAR_RAMP_UP_EXCLUDING_PARTIAL_FINAL_YEAR",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "f22204069bdd03fdd03a3efc46308191ec850fc0a7462ac8da59ba26a1acb8ba",
+              "scenario": "POST_RAMP_UP_AVERAGE_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Nolans DFS (2019)",
+              "temporal_decision_id": "aff1ed5d0a21466ab8c7811b064743e26afa969569707a3576810734e7bf4fbd",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 1, native whitespace-folded characters 191-253",
+            "project_id": "AU-1345edd8165c10930e94",
+            "publication_date": "2019-02-07",
+            "raw_token": "4,357",
+            "raw_unit": "tonnes per annum",
+            "scope": "Nolans DFS (2019)",
+            "source_capture_sha256": "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91",
+            "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20190207/pdf/442fgrbxqwrxdd.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-1345edd8165c10930e94",
+        "value": "4,440 tonnes per annum (Post-ramp annual average excluding final stockpile years) | 4,357 tonnes per annum (Annual average after three-year ramp-up, excluding the partial final year)"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2026-06-17",
+              "chemical_basis": "REO",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "RARE_EARTH_OXIDE_PRODUCTS",
+              "period": "ANNUAL_AVERAGE_POST_RAMP_UP_EXCLUDING_FINAL_STOCKPILE_YEARS",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "2e60841133d531cef707ee1b45f80903e0ea1454a6e894d06f4021da0c0dc1df",
+              "scenario": "PRODUCT_TABLE_POST_RAMP_AGGREGATE_REO",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Nolans Project Economics Clarification (2026)",
+              "temporal_decision_id": "87071cc057896759b7dcdc5f4171b2230595210eb21b2b11878b280e02cd402d",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 15, native whitespace-folded characters 138-434",
+            "project_id": "AU-1345edd8165c10930e94",
+            "publication_date": "2026-06-17",
+            "raw_token": "Average REO*",
+            "raw_unit": "",
+            "scope": "Nolans Project Economics Clarification (2026)",
+            "source_capture_sha256": "10a88d8e6ed39c049c39947c1d4985e444e48bbefdd172babf873a3204523398",
+            "source_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260617/pdf/070qs3fnz62dn7.pdf"
+          },
+          {
+            "context": {
+              "as_reported_at": "2019-02-07",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "ANNUAL_AVERAGE_AFTER_THREE_YEAR_RAMP_UP_EXCLUDING_PARTIAL_FINAL_YEAR",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "f22204069bdd03fdd03a3efc46308191ec850fc0a7462ac8da59ba26a1acb8ba",
+              "scenario": "POST_RAMP_UP_AVERAGE_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Nolans DFS (2019)",
+              "temporal_decision_id": "aff1ed5d0a21466ab8c7811b064743e26afa969569707a3576810734e7bf4fbd",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 1, native whitespace-folded characters 191-253",
+            "project_id": "AU-1345edd8165c10930e94",
+            "publication_date": "2019-02-07",
+            "raw_token": "NdPr oxide",
+            "raw_unit": "",
+            "scope": "Nolans DFS (2019)",
+            "source_capture_sha256": "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91",
+            "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20190207/pdf/442fgrbxqwrxdd.pdf"
+          },
+          {
+            "context": {
+              "as_reported_at": "2026-06-17",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "ANNUAL_AVERAGE_POST_RAMP_UP_EXCLUDING_FINAL_STOCKPILE_YEARS",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "4865a3d86e4601c938499f9c01b09d11696e58454a1e6015a7bfe891ccea790c",
+              "scenario": "PRODUCT_TABLE_POST_RAMP_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Nolans Project Economics Clarification (2026)",
+              "temporal_decision_id": "87071cc057896759b7dcdc5f4171b2230595210eb21b2b11878b280e02cd402d",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 15, native whitespace-folded characters 138-434",
+            "project_id": "AU-1345edd8165c10930e94",
+            "publication_date": "2026-06-17",
+            "raw_token": "NdPr Oxide",
+            "raw_unit": "",
+            "scope": "Nolans Project Economics Clarification (2026)",
+            "source_capture_sha256": "10a88d8e6ed39c049c39947c1d4985e444e48bbefdd172babf873a3204523398",
+            "source_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260617/pdf/070qs3fnz62dn7.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-1345edd8165c10930e94",
+        "value": "Rare earth oxide products (aggregate) | NdPr oxide"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2026-08-18",
+              "chemical_basis": "UNKNOWN_CONTEXT",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "FLOTATION_CONCENTRATE",
+              "period": "PFS_ANNUAL_BASE_CASE_AVERAGING_WINDOW_UNSPECIFIED",
+              "precision_qualifier": "approximately",
+              "raw_observation_id": "9e1d5e22bdca2c057179c7dd6c6c9f3bac868bff83a1353e1da9314f79ab2ba4",
+              "scenario": "BASE_CASE_WET_FLOTATION_CONCENTRATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_144",
+              "study": "North Stanmore PFS",
+              "temporal_decision_id": "8a92beeb6bf3566ba99d41f3f9946d74a042e79ca73ce7ae577cefa5d49ea9f1",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 62, native whitespace-folded characters 222-373",
+            "project_id": "AU-216d0983f6892f9b58f9",
+            "publication_date": "2026-08-18",
+            "raw_token": "heavy rare earth enriched flotation concentrate",
+            "raw_unit": "",
+            "scope": "North Stanmore PFS",
+            "source_capture_sha256": "dde11af00a8949056b31dce3a44023ed4c887ab20882bf2f9356a216f3568322",
+            "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-216d0983f6892f9b58f9",
+        "value": "Heavy rare earth enriched flotation concentrate (wet)"
+      },
+      {
+        "column_id": "forecast_ndpr_t_per_year",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2025-07-11",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "LIFE_OF_MINE_ANNUAL_TARGET",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "f028588a484f7b3d17e4dd680879c42f846819250cf29c8dae82cde9fd8cdbf6",
+              "scenario": "LIFE_OF_MINE_TARGET_AVERAGE_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Dubbo Project Heap Leach Scoping Study (2025)",
+              "temporal_decision_id": "c24be180a9cbe446ed18ef0795a24dabd053cfa827912f527dfb290639d5fd39",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 52, native whitespace-folded characters 2000-2072",
+            "project_id": "AU-2cfeb25aefee0c4f95fb",
+            "publication_date": "2025-07-11",
+            "raw_token": "1,037",
+            "raw_unit": "tpa",
+            "scope": "Dubbo Project Heap Leach Scoping Study (2025)",
+            "source_capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+            "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf"
+          },
+          {
+            "context": {
+              "as_reported_at": "2025-07-11",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "ANNUAL_TARGET_YEARS_3_15",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "b0690923845e47130677bf8ef9a508041289d2c67f745654a83e1859f8e4648a",
+              "scenario": "TARGET_WINDOW_AVERAGE_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Dubbo Project Heap Leach Scoping Study (2025)",
+              "temporal_decision_id": "c24be180a9cbe446ed18ef0795a24dabd053cfa827912f527dfb290639d5fd39",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 52, native whitespace-folded characters 2000-2051",
+            "project_id": "AU-2cfeb25aefee0c4f95fb",
+            "publication_date": "2025-07-11",
+            "raw_token": "1,157",
+            "raw_unit": "tpa",
+            "scope": "Dubbo Project Heap Leach Scoping Study (2025)",
+            "source_capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+            "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "value": "1,037 tpa (Life-of-mine average annual production target) | 1,157 tpa (Average annual production target, years 3–15)"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2025-07-11",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "ANNUAL_TARGET_YEARS_3_15",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "b0690923845e47130677bf8ef9a508041289d2c67f745654a83e1859f8e4648a",
+              "scenario": "TARGET_WINDOW_AVERAGE_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Dubbo Project Heap Leach Scoping Study (2025)",
+              "temporal_decision_id": "c24be180a9cbe446ed18ef0795a24dabd053cfa827912f527dfb290639d5fd39",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 17, native layout lines 19–20",
+            "project_id": "AU-2cfeb25aefee0c4f95fb",
+            "publication_date": "2025-07-11",
+            "raw_token": "NdPr oxide",
+            "raw_unit": "",
+            "scope": "Dubbo Project Heap Leach Scoping Study (2025)",
+            "source_capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+            "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf"
+          },
+          {
+            "context": {
+              "as_reported_at": "2025-07-11",
+              "chemical_basis": "NDPR_OXIDE",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "NDPR_OXIDE",
+              "period": "LIFE_OF_MINE_ANNUAL_TARGET",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "f028588a484f7b3d17e4dd680879c42f846819250cf29c8dae82cde9fd8cdbf6",
+              "scenario": "LIFE_OF_MINE_TARGET_AVERAGE_NDPR_OXIDE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Dubbo Project Heap Leach Scoping Study (2025)",
+              "temporal_decision_id": "c24be180a9cbe446ed18ef0795a24dabd053cfa827912f527dfb290639d5fd39",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 17, native layout lines 19–20",
+            "project_id": "AU-2cfeb25aefee0c4f95fb",
+            "publication_date": "2025-07-11",
+            "raw_token": "NdPr oxide",
+            "raw_unit": "",
+            "scope": "Dubbo Project Heap Leach Scoping Study (2025)",
+            "source_capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+            "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "value": "NdPr oxide"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2026-02-27",
+              "chemical_basis": "UNKNOWN_CONTEXT",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "RARE_EARTH_ELEMENT_CONCENTRATE",
+              "period": "COMBINED_PHASE_LIFE_OF_MINE_AVERAGE_ANNUAL",
+              "precision_qualifier": "about",
+              "raw_observation_id": "dde78e04a1ef707e3572ae6c4ec9e586d4d04f3c933a21863506612df0a90e29",
+              "scenario": "COMBINED_PHASE_LIFE_OF_MINE_REEC",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Donald MIN5532 Phase 1 Technical Report (2026)",
+              "temporal_decision_id": "707467ca436014637c8c7b640816a521bd3b745c094d3db6d9f599c8acbeb991",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 57, native whitespace-folded characters 832-914",
+            "project_id": "AU-2fc429d0556dfa0b95c4",
+            "publication_date": "2026-02-27",
+            "raw_token": "REEC",
+            "raw_unit": "",
+            "scope": "Donald MIN5532 Phase 1 Technical Report (2026)",
+            "source_capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+            "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260302/pdf/06wyhzw285fn2v.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-2fc429d0556dfa0b95c4",
+        "value": "Rare earth element concentrate (REEC)"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2025-06-12",
+              "chemical_basis": "UNKNOWN_CONTEXT",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "MREO",
+              "period": "SCOPING_PHASE_1_AND_2_AVERAGE_ANNUAL",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "b6e9313dab9c131956dbb877abebff6428f9665a2df733a7929d5da2bc90ece0",
+              "scenario": "COMBINED_PHASES_ANNUAL_MREO_PRODUCT",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Goschen Central Scoping Study (2025)",
+              "temporal_decision_id": "74c5da212a5adefd85d3d607c28cbc46c81e88bbacb284c01a7891b4764f904c",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 21, native whitespace-folded characters 1092-1130",
+            "project_id": "AU-447261eed0e81eae88bf",
+            "publication_date": "2025-06-12",
+            "raw_token": "Mixed rare earth oxide",
+            "raw_unit": "",
+            "scope": "Goschen Central Scoping Study (2025)",
+            "source_capture_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+            "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+            "source_url": "https://wcsecure.weblink.com.au/pdf/ADC/02955863.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-447261eed0e81eae88bf",
+        "value": "Mixed rare earth oxide product"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2026-06-25",
+              "chemical_basis": "TREO",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "MREO",
+              "period": "PFS_AVERAGE_ANNUAL",
+              "precision_qualifier": "approximately",
+              "raw_observation_id": "e6f810b1fc3270d85348907916cce80735c27732784cc035bc920354867facaf",
+              "scenario": "PFS_ANNUAL_CONTAINED_TREO_IN_MREO",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Koppamurra PFS (2026)",
+              "temporal_decision_id": "76c1577711370ff583d445cf44248bd1d279c4c444fe1a7059847bf6ff0be3d1",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 1, native whitespace-folded characters 2360-2492",
+            "project_id": "AU-49b538453133bd968e8d",
+            "publication_date": "2026-06-25",
+            "raw_token": "Mixed Rare Earth Oxide (MREO) feedstock",
+            "raw_unit": "",
+            "scope": "Koppamurra PFS (2026)",
+            "source_capture_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260625/pdf/070zynmdxyzqzd.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-49b538453133bd968e8d",
+        "value": "Contained TREO in mixed rare earth oxide feedstock"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2023-02-21",
+              "chemical_basis": "UNKNOWN_CONTEXT",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "RARE_EARTH_CONCENTRATE",
+              "period": "PRODUCTION_TARGET_AVERAGE_ANNUAL",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "4a7806755422eae1bcd2de5900bd542225172240dbf00b0b7ada43fc730b0c69",
+              "scenario": "PRODUCTION_TARGET_AVERAGE_RARE_EARTH_CONCENTRATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Balranald DFS Production Target (2023 FID)",
+              "temporal_decision_id": "aa8af9a5f1b982f8ad589f2b70283076bc6e9f179df868ab72d01d245d38ae7f",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 2, native whitespace-folded characters 590-619",
+            "project_id": "AU-524c37fc04cf47bf8dca",
+            "publication_date": "2023-02-21",
+            "raw_token": "rare earth concentrate",
+            "raw_unit": "",
+            "scope": "Balranald DFS Production Target (2023 FID)",
+            "source_capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+            "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt9k5xy3ktnj.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-524c37fc04cf47bf8dca",
+        "value": "Rare earth concentrate"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2026-10-19",
+              "chemical_basis": "NDPR_AS_REPORTED",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "RARE_EARTH_CONCENTRATE",
+              "period": "LIFE_OF_MINE_AVERAGE_ANNUAL",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "c47594a92fe09516b47f909630319d432e05458acb4e7c553ce8a30168524bb4",
+              "scenario": "LIFE_OF_MINE_NDPR_IN_CONCENTRATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Goschen Project AGM presentation (2026)",
+              "temporal_decision_id": "992c44eab0e18f54931f0d08ac76d1700802b08b39b2f7565a96c0507fe31c42",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 15, native whitespace-folded characters 710-740",
+            "project_id": "AU-6d807eb7caec9db0f35e",
+            "publication_date": "2026-10-19",
+            "raw_token": "NdPr (in concentrate)",
+            "raw_unit": "",
+            "scope": "Goschen Project AGM presentation (2026)",
+            "source_capture_sha256": "b5879e521dcc8d3b12167164b781d52a215841317bf333a6b21f91f54c3378b5",
+            "source_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20261019/pdf/075h3jfgqhmlkb.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-6d807eb7caec9db0f35e",
+        "value": "NdPr in rare earth mineral concentrate, as reported"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2026-07-13",
+              "chemical_basis": "TREO",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "RARE_EARTH_CONCENTRATE",
+              "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "38612be56454cf648be65d91dfa84585eb3c647eaf0db731a57bc92c9ebf95ad",
+              "scenario": "DFS_AVERAGE_TREO_IN_CONCENTRATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Yangibana Stage 1 DFS Update (2026)",
+              "temporal_decision_id": "50374a393b7d8119a68df50c202ca5c9a3d06a6fd995a2769363a7630d49440c",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 3, native whitespace-folded characters 871-919",
+            "project_id": "AU-908fd6f4461622e89548",
+            "publication_date": "2026-07-13",
+            "raw_token": "TREO production in concentrate",
+            "raw_unit": "",
+            "scope": "Yangibana Stage 1 DFS Update (2026)",
+            "source_capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+            "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260713/pdf/071n8v54p9pdql.pdf"
+          },
+          {
+            "context": {
+              "as_reported_at": "2026-07-13",
+              "chemical_basis": "NDPR_AS_REPORTED",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "RARE_EARTH_CONCENTRATE",
+              "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "7fbc27cf563f4f1f5a13d744d4d7783a17a58b0d77130221ba22fa4ace74e1e7",
+              "scenario": "DFS_AVERAGE_NDPR_IN_CONCENTRATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Yangibana Stage 1 DFS Update (2026)",
+              "temporal_decision_id": "50374a393b7d8119a68df50c202ca5c9a3d06a6fd995a2769363a7630d49440c",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 3, native whitespace-folded characters 920-968",
+            "project_id": "AU-908fd6f4461622e89548",
+            "publication_date": "2026-07-13",
+            "raw_token": "NdPr production in concentrate",
+            "raw_unit": "",
+            "scope": "Yangibana Stage 1 DFS Update (2026)",
+            "source_capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+            "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260713/pdf/071n8v54p9pdql.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-908fd6f4461622e89548",
+        "value": "Contained TREO in rare earth concentrate | NdPr in rare earth concentrate, as reported"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2025-09-15",
+              "chemical_basis": "TREO",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "XENOTIME_CONCENTRATE",
+              "period": "DFS_PRODUCTION_PLAN_AVERAGE_ANNUAL",
+              "precision_qualifier": "~",
+              "raw_observation_id": "c00fad02fded5f87cb89f15baa3ef919a99cf36946bfa57375d4b4a3b8e8f516",
+              "scenario": "DFS_ANNUAL_TREO_IN_XENOTIME_CONCENTRATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Browns Range Wolverine DFS (2025)",
+              "temporal_decision_id": "682871f29a54c5d5ad4b5d09828beed8a197d849ab4c47696590511825dc2754",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 3, native whitespace-folded characters 515-627",
+            "project_id": "AU-9bd8e5ed8408cd84d876",
+            "publication_date": "2025-09-15",
+            "raw_token": "xenotime concentrate",
+            "raw_unit": "",
+            "scope": "Browns Range Wolverine DFS (2025)",
+            "source_capture_sha256": "baa27bfe1381b1dcbe18e40967e0bd2b942b96cda10bd27d5dda38613c2ea5fd",
+            "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250915/pdf/06p6zt0hxtpg01.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-9bd8e5ed8408cd84d876",
+        "value": "Xenotime concentrate"
+      },
+      {
+        "column_id": "forecast_treo_t_per_year",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2013-04-15",
+              "chemical_basis": "TREO",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "MREC",
+              "period": "SCOPING_ANNUAL_PRODUCTION",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "9bdb2bc76fbf0b5ef7e1082ef3f1c792890ff8a35895c9b14af929b286b7af19",
+              "scenario": "SCOPING_ANNUAL_TREO_IN_MIXED_CARBONATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Charley Creek Scoping Study (2013)",
+              "temporal_decision_id": "039643804d2b21d339c6dbf55c2295eaa12f224a505ee3d03ebc443a5348d1d6",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 5, native whitespace-folded characters 1109-1171",
+            "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+            "publication_date": "2013-04-15",
+            "raw_token": "3,645",
+            "raw_unit": "tpa",
+            "scope": "Charley Creek Scoping Study (2013)",
+            "source_capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+            "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+            "source_url": "https://www.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "value": "3,645 tpa"
+      },
+      {
+        "column_id": "product_output",
+        "evidence": [
+          {
+            "context": {
+              "as_reported_at": "2013-04-15",
+              "chemical_basis": "TREO",
+              "forecast_uncertainty": "UNREPORTED",
+              "material_basis": "MREC",
+              "period": "SCOPING_ANNUAL_PRODUCTION",
+              "precision_qualifier": "UNREPORTED",
+              "raw_observation_id": "9bdb2bc76fbf0b5ef7e1082ef3f1c792890ff8a35895c9b14af929b286b7af19",
+              "scenario": "SCOPING_ANNUAL_TREO_IN_MIXED_CARBONATE",
+              "source_kind": "pdf",
+              "source_scope": "FIXED_NATIVE_EDITION",
+              "study": "Charley Creek Scoping Study (2013)",
+              "temporal_decision_id": "039643804d2b21d339c6dbf55c2295eaa12f224a505ee3d03ebc443a5348d1d6",
+              "temporal_status": "ELIGIBLE"
+            },
+            "data_role": "FORECAST",
+            "locator": "PDF page 5, native whitespace-folded characters 1109-1171",
+            "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+            "publication_date": "2013-04-15",
+            "raw_token": "REO Contained in Mixed Carbonate",
+            "raw_unit": "",
+            "scope": "Charley Creek Scoping Study (2013)",
+            "source_capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+            "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+            "source_url": "https://www.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+          }
+        ],
+        "new_state": "PRESENT",
+        "old_state": "UNKNOWN",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "value": "Contained TREO in mixed rare earth carbonate"
+      }
+    ],
+    "present_after": 1523,
+    "present_before": 1509,
+    "target_cells": 16,
+    "total_cells": 4743,
+    "unchanged_formal_selection": true,
+    "unchanged_mcda": true
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "bound_profile_sha256": "5376439687e76aa7a5fbc436cee3f4ef09ee2565e5831b4964e4040ede158aa3",
+    "forecast_bindings_sha256": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+    "forecast_original_page_decodes": 237,
+    "formal_store_writes": 0,
+    "inherited_scientific_release": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+    "jupiter_alternate_official_edition": {
+      "acquired_at": "2026-12-02T03:39:03.170929+00:00",
+      "actual_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+      "bytes": 3967186,
+      "expected_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+      "http": 200,
+      "robots": "HTTP_404",
+      "status": "FETCHED",
+      "url": "https://announcements.asx.com.au/asxpdf/20261020/pdf/075j4vp119gyhn.pdf"
+    },
+    "llm_science_decisions": 0,
+    "local_tests": {
+      "executed": 909,
+      "passed": 780,
+      "seconds": 16.747,
+      "skipped": 129
+    },
+    "oracle_deferred_cases": [
+      "jupiter-base-case-annual-contained-treo",
+      "jupiter-nominal-design-annual-contained-treo",
+      "jupiter-lifetime-mrec-is-not-annual-treo"
+    ],
+    "oracle_original_page_decodes": 320,
+    "oracle_sha256": "44ae15cc401409c1dd3cf0f5d7d3316345e2f19840a11fbe8780270d32a949d1",
+    "oracle_verified_scenarios": 15,
+    "output_sha256": {
+      "census_93x51_preview.csv": "fefa6d3f819ccc7fcdefa8bcc47c0f9a84174b0e40898052a381822279e5c55b",
+      "census_display.json": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "census_display_extended.csv": "9014e91d0299447c7982a496bb6257be22638fb509e067efb3377f6e4bdaf23b",
+      "forecast_review.json": "646bf570799e0b45c7f875f6f7ba577a191c1acf65f14fbee375560f7ec5bb00",
+      "oracle_receipt.json": "42b14f14f1316a77091978e5167a61eef6570fd3c66d0ea6669c13187377443d",
+      "p1_census_diff.json": "bcac179e8afb4850e29a395ff4505137c342c70531e6e4bd1a0d1f2eeb5ddecb"
+    },
+    "projection_replays": [
+      {
+        "elapsed_seconds": 5.5816,
+        "max_rss_kib": 78964
+      },
+      {
+        "elapsed_seconds": 5.6035,
+        "max_rss_kib": 75308
+      }
+    ],
+    "r101_science_gate_receipt_sha256": "d7d691ab4556c017f42deee7177d3495be45ec49061250fd47e5889cedeba37c",
+    "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+    "source_restore_exact_pdfs": 12,
+    "source_restore_records": [
+      {
+        "actual_sha256": null,
+        "at": "2026-12-02T03:35:47.448825+00:00",
+        "bytes": 0,
+        "detail": "robots.txt",
+        "expected_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+        "final_url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7794821.pdf?v=63959663947",
+        "http_status": 403,
+        "response_mime": null,
+        "restored": false,
+        "status": "SOURCE_POLICY_RESTRICTED",
+        "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7794821.pdf?v=63959663947"
+      },
+      {
+        "actual_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "at": "2026-12-02T03:35:49.825032+00:00",
+        "bytes": 18072766,
+        "detail": null,
+        "expected_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf"
+      },
+      {
+        "actual_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "at": "2026-12-02T03:35:50.680002+00:00",
+        "bytes": 6337259,
+        "detail": null,
+        "expected_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20190207/pdf/442fgrbxqwrxdd.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20190207/pdf/442fgrbxqwrxdd.pdf"
+      },
+      {
+        "actual_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+        "at": "2026-12-02T03:35:51.229847+00:00",
+        "bytes": 3978148,
+        "detail": null,
+        "expected_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf"
+      },
+      {
+        "actual_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+        "at": "2026-12-02T03:35:51.597543+00:00",
+        "bytes": 624947,
+        "detail": null,
+        "expected_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20260617/pdf/070qs3fnz62dn7.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20260617/pdf/070qs3fnz62dn7.pdf"
+      },
+      {
+        "actual_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "at": "2026-12-02T03:35:52.184874+00:00",
+        "bytes": 4573860,
+        "detail": null,
+        "expected_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20260625/pdf/070zynmdxyzqzd.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20260625/pdf/070zynmdxyzqzd.pdf"
+      },
+      {
+        "actual_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "at": "2026-12-02T03:35:54.058672+00:00",
+        "bytes": 15544276,
+        "detail": null,
+        "expected_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20250915/pdf/06p6zt0hxtpg01.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20250915/pdf/06p6zt0hxtpg01.pdf"
+      },
+      {
+        "actual_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+        "at": "2026-12-02T03:35:55.267606+00:00",
+        "bytes": 8789535,
+        "detail": null,
+        "expected_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20260713/pdf/071n8v54p9pdql.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20260713/pdf/071n8v54p9pdql.pdf"
+      },
+      {
+        "actual_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+        "at": "2026-12-02T03:35:50.165187+00:00",
+        "bytes": 1725851,
+        "detail": null,
+        "expected_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+        "final_url": "https://wcsecure.weblink.com.au/pdf/ADC/02955863.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://wcsecure.weblink.com.au/pdf/ADC/02955863.pdf"
+      },
+      {
+        "actual_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+        "at": "2026-12-02T03:35:55.663546+00:00",
+        "bytes": 1631648,
+        "detail": null,
+        "expected_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt9k5xy3ktnj.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt9k5xy3ktnj.pdf"
+      },
+      {
+        "actual_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+        "at": "2026-12-02T03:35:56.440827+00:00",
+        "bytes": 3402126,
+        "detail": null,
+        "expected_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20261019/pdf/075h3jfgqhmlkb.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20261019/pdf/075h3jfgqhmlkb.pdf"
+      },
+      {
+        "actual_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "at": "2026-12-02T03:35:56.911953+00:00",
+        "bytes": 3577572,
+        "detail": null,
+        "expected_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://www.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+      },
+      {
+        "actual_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+        "at": "2026-12-02T03:35:57.793561+00:00",
+        "bytes": 9383046,
+        "detail": null,
+        "expected_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20260302/pdf/06wyhzw285fn2v.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20260302/pdf/06wyhzw285fn2v.pdf"
+      }
+    ]
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
