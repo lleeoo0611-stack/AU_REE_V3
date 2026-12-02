@@ -42,6 +42,10 @@ _HEADER_MASS = re.compile(r"\b(?:tonnage|tonnes?|Mt|kt|Bt|t)\b", re.I)
 _HEADER_ANALYTE = re.compile(r"\b(?:TREO|rare earth oxides?|REO)\b", re.I)
 _HEADER_CLASS = re.compile(r"\b(?:classification|category|jorc|(?:resource )?class|deposit|prospect)\b", re.I)
 _CLASS_LABEL = re.compile(r"(?:measured|indicated|inferred|ind\s*[+]\s*inf)", re.I)
+_DISPLAY_AGGREGATE = re.compile(
+    r"(?:total\s+)?(?:measured\s*(?:[+&]|and)\s*indicated|M\s*[+&]\s*I)(?:\s*\(M\s*[+&]\s*I\))?"
+    r"(?:\s+total)?", re.I,
+)
 _AREA_HEADING = re.compile(r"area|block|deposit|domain|prospect", re.I)
 _AREA_NAME = re.compile(r"[A-Za-z][A-Za-z ’'\-]{1,39}")
 _AREA_COMPOUND_ID = re.compile(r"[0-9]{1,3}(?:\s*(?:&|and|/)\s*[0-9]{1,3}){1,3}", re.I)
@@ -70,7 +74,12 @@ def _short_caption(raw: str) -> bool:
                 or _SHORT_TABLE_TITLE.fullmatch(title) and not _PROSE.search(title))
 
 
-def _row_kind(raw: str, page: int, line: int) -> str | None:
+def is_measured_indicated_label(label: str) -> bool:
+    """Recognize a printed M&I row label, without treating individual classes as totals."""
+    return bool(_DISPLAY_AGGREGATE.fullmatch(normalize_table_label(label)))
+
+
+def _row_kind(raw: str, page: int, line: int, *, include_classified=False) -> str | None:
     spans = layout_line_spans(raw, page, line)
     if len(spans) < 3:
         return None
@@ -78,6 +87,8 @@ def _row_kind(raw: str, page: int, line: int) -> str | None:
     if len(tokens) < 2:
         return None
     label = normalize_table_label(spans[0].text)
+    if include_classified and is_measured_indicated_label(label) and tokens[0] == spans[1]:
+        return "CLASSIFICATION"
     if _ROW_LABEL.fullmatch(label) and tokens[0] == spans[1]:
         return "TOTAL"
     if label.casefold() == "all" and _CLASS_LABEL.fullmatch(normalize_table_label(spans[1].text)):
@@ -178,7 +189,8 @@ def _preceding_threshold(local, page, start, header):
 
 
 def _row_candidates(local, page, first_data, end, include_classified=False):
-    kinds = [(line, kind) for line in range(first_data, end) if (kind := _row_kind(local[line - 1], page, line))]
+    kinds = [(line, kind) for line in range(first_data, end)
+             if (kind := _row_kind(local[line - 1], page, line, include_classified=include_classified))]
     if include_classified:
         return tuple(kinds)
     # A single classified inventory may be the only printed row of its table.

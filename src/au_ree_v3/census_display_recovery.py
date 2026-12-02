@@ -6,16 +6,19 @@ from urllib.parse import urlsplit
 import json
 import re
 
-from .census_display_evidence import source_anchor
+from .census_display_evidence import restored_display_edition, source_anchor
 from .census_metadata import public_source_url
 from .contracts import ContractViolation, canonical_json
 from .contracts.temporal import evaluate_temporal
 from .development import STUDY_STAGES
 from .documents import DocumentError
 from .exchange_listing import canonical_issuer_name
+from .issuer_status import discover_named_project_witnesses
+from .native_table_discovery import is_measured_indicated_label
 from .project_attributes import validate_attribute_cell
 from .resource_statement_qualifiers import bind_statement_qualifiers
 from .resource_statement_text import registered_resource_scope
+from .resource_table_binding import layout_line_spans
 from .sources import validate_edition_proofs
 
 
@@ -32,9 +35,8 @@ _START = re.compile(
     re.I,
 )
 _CLASSES = (
-    (re.compile(r"^Measured\s*(?:[&+]|and)\s*Indicated(?=\s|\*|\(|$)", re.I), "MEASURED_INDICATED_TOTAL", "mi"),
-    (re.compile(r"^(?:Inferred|ALL Inferred)(?=\s|\*|\(|$)", re.I), "INFERRED_ONLY", "inf"),
-    (re.compile(r"^(?:(?:Grand|Combined|Global) )?Total(?=\s|\*|\(|$)", re.I), "TOTAL", None),
+    (re.compile(r"(?:(?:ALL|Total) )?Inferred", re.I), "INFERRED_ONLY", "inf"),
+    (re.compile(r"(?:(?:Grand|Combined|Global) )?Total", re.I), "TOTAL", None),
 )
 _OXIDES = frozenset("la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3".split())
 _FIELDS = {"ore_mt": "ore_mt", "grade": "treo_grade", "contained_treo_kt": "treo_kt"}
@@ -78,6 +80,55 @@ def exact_display_editions(editions, survey, timezone, cutoff):
             if temporal.status == "ELIGIBLE":
                 checked[capture] = temporal
     return checked
+
+
+def recovered_display_editions(editions, survey, timezone, cutoff, qualified, intakes):
+    """Apply the Temporal Gate to restored copies without changing frozen editions."""
+    checked = {}
+    if not intakes:
+        return checked
+    for edition in (e for group in editions.values() for e in group):
+        receipt, digest = edition["receipt_sha256"], edition["sha256"]
+        if receipt in qualified or receipt in checked or edition["kind"] != "pdf" or not survey.cas.path(digest).is_file():
+            continue
+        try:
+            restored, proofs = restored_display_edition(edition, intakes, survey.cas, timezone)
+            if not restored:
+                continue
+            temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff,
+                                         publication_date=edition["publication_date"] or proofs[0].public_on,
+                                         observation_role="DOCUMENT", acquired_at=restored["acquired_at"], evidence=proofs)
+        except (OSError, ValueError, TypeError):
+            continue
+        if temporal.status == "ELIGIBLE":
+            checked[receipt] = restored["receipt_sha256"], temporal
+    return checked
+
+
+def display_editions(sources, publications, survey, registry, timezone, cutoff, intakes):
+    """Join per-edition recapture proofs to the display view only."""
+    qualified = exact_display_editions(sources, survey, timezone, cutoff)
+    recovered = recovered_display_editions(sources, survey, timezone, cutoff, qualified, intakes)
+    for receipt, (_, temporal) in recovered.items():
+        qualified[receipt] = temporal
+    view = defaultdict(list)
+    for pid, editions in sources.items():
+        for edition in editions:
+            if restored := recovered.get(edition["receipt_sha256"]):
+                reference, temporal = restored
+                edition = {**edition, "display_recapture_sha256": reference,
+                           "display_recapture_decision_id": temporal.decision_id}
+                witness = None
+                if len(edition["project_ids"]) > 1 and (doc := survey.document(edition["sha256"])):
+                    witness = next(discover_named_project_witnesses(doc, edition["source_key"], registry[pid]), None)
+                key = pid, edition["sha256"]
+                agreed_date = publications.get(key, temporal.publication_date) == temporal.publication_date
+                if agreed_date and (len(edition["project_ids"]) == 1 or witness):
+                    edition["display_announcement_recapture"] = True
+                    edition["display_announcement_scope"] = witness
+                    publications.setdefault(key, temporal.publication_date)
+            view[pid].append(edition)
+    return view, qualified
 
 
 def selected_study(row, survey, cutoff):
@@ -202,6 +253,18 @@ def _measurement_items(row, tag, material):
             yield f"el_{species}", item
 
 
+def classified_native_row(line, page, row):
+    spans = layout_line_spans(line, page, row)
+    if not spans:
+        return None
+    label = re.sub(r"\s*(?:[*†‡]+|\([a-z0-9]+\))$", "", spans[0].text, flags=re.I)
+    if is_measured_indicated_label(label):
+        return "MEASURED_INDICATED_TOTAL", "mi"
+    if label.casefold() == "all" and len(spans) > 1:
+        label += " " + spans[1].text
+    return next(((category, tag) for pattern, category, tag in _CLASSES if pattern.fullmatch(label)), None)
+
+
 def native_resource_facts(project, edition, survey, temporal):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     digest = edition["sha256"]
@@ -212,7 +275,7 @@ def native_resource_facts(project, edition, survey, temporal):
         if not scope:
             continue
         line = document.locate(row.physical_page, line=row.row_line).text
-        classification = next(((category, tag) for pattern, category, tag in _CLASSES if pattern.match(line.strip())), None)
+        classification = classified_native_row(line, row.physical_page, row.row_line)
         if not classification:
             continue
         category, tag = classification
