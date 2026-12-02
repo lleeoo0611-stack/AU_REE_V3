@@ -90,3 +90,19 @@ class ASXDirectoryTests(TestCase):
                 store.path(source).unlink()
                 load_asx_directory(path, settings, store)
             self.assertIn(source, str(raised.exception))
+
+    def test_v17_historical_profile_requires_the_csv_instead_of_the_lost_receipt(self):
+        from au_ree_v3.project_holders import project_holder_source_shas
+        from au_ree_v3.registry import load_profile
+
+        profiles = Path(__file__).resolve().parents[1] / "config" / "research_profiles"
+        profile = load_profile(profiles / "au_ree_census_evidence_fill_v17.json")
+        holders = profiles / "project_holders_v5.json"
+        raw = "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1"
+        lost = "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384"
+        self.assertEqual(profile.project_holders_path, holders)
+        self.assertIn(raw, project_holder_source_shas(holders))
+        self.assertNotIn(lost, project_holder_source_shas(holders))
+        with TemporaryDirectory() as temporary, self.assertRaises(FileNotFoundError) as raised:
+            load_asx_directory(holders, profile, ContentStore(Path(temporary)))
+        self.assertIn(raw, str(raised.exception))
