@@ -113,9 +113,13 @@
     "LISTED": 25,
     "UNKNOWN": 66
   },
+  "phase_measurement_note": "Full is both timed projection replays. Parse is replay A, included in full. Public rehydration, development and reporting were not instrumented.",
   "phase_timing": {
-    "comparison": 5.6035,
+    "development": 0,
+    "fetch": 0,
+    "full": 11.1851,
     "parse": 5.5816,
+    "quick": 16.747,
     "reporting": 0
   },
   "priority_projection": {
