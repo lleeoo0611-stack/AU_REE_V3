@@ -264,7 +264,7 @@
           {
             "capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
             "physical_page": 17,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Nowie",
             "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
             "status": "BLOCKED"
@@ -472,7 +472,7 @@
           {
             "capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
             "physical_page": 26,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Dubbo",
             "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
             "status": "BLOCKED"
@@ -480,7 +480,7 @@
           {
             "capture_sha256": "21ef315ecc3955addd4e0219cccb65da5fd13ce7db4e15fe98effe200d7ee6f5",
             "physical_page": 391,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Table 2.2:         Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016",
             "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
             "status": "BLOCKED"
@@ -498,7 +498,7 @@
           {
             "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
             "physical_page": 6,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Donald",
             "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
             "status": "BLOCKED"
@@ -515,8 +515,9 @@
         "estimates": [
           {
             "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 46,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Avonbank",
             "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
             "status": "BLOCKED"
@@ -535,7 +536,7 @@
         "estimates": [
           {
             "case_id": "mount-ridley-original-ore-precision",
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource, Blocks 1 and 2",
             "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
             "statement_id": "591e22efae270bfce3e4dbcf896b50de7ccf8ad2e5021452e33bbfbfa76345c0",
@@ -544,7 +545,7 @@
           {
             "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
             "physical_page": 6,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Mount Ridley",
             "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
             "status": "BLOCKED"
@@ -552,7 +553,7 @@
           {
             "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
             "physical_page": 6,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Mount Ridley",
             "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
             "status": "BLOCKED"
@@ -588,7 +589,7 @@
           {
             "capture_sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
             "physical_page": 55,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Sandy Mitchell",
             "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
             "status": "BLOCKED"
@@ -606,7 +607,7 @@
           {
             "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3",
             "physical_page": 7,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Cannie",
             "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
             "status": "BLOCKED"
@@ -632,8 +633,9 @@
         "estimates": [
           {
             "capture_sha256": "6d9c1a03fae33a2ab570a91e9f3d556335e24ffabdc7d33a34c7743f5b221ac3",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 1,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Burracoppin",
             "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
             "status": "BLOCKED"
@@ -659,8 +661,9 @@
         "estimates": [
           {
             "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 1,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Goschen Central",
             "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
             "status": "BLOCKED"
@@ -687,7 +690,7 @@
           {
             "capture_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
             "physical_page": 8,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Koppamurra",
             "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
             "status": "BLOCKED"
@@ -749,7 +752,7 @@
           {
             "capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
             "physical_page": 3,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Balranald",
             "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
             "status": "BLOCKED"
@@ -919,7 +922,7 @@
           {
             "capture_sha256": "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b",
             "physical_page": 85,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Coburn",
             "source_sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
             "status": "BLOCKED"
@@ -936,8 +939,9 @@
         "estimates": [
           {
             "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 36,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Fingerboards",
             "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
             "status": "BLOCKED"
@@ -1051,8 +1055,9 @@
         "estimates": [
           {
             "capture_sha256": "8c8decf9f2f10e0d161f76fcbba17db957e900753b5ddaef22d23c67a65fe7f1",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 1,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Lyons",
             "source_sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
             "status": "BLOCKED"
@@ -1146,7 +1151,7 @@
           {
             "capture_sha256": "4cfb9eb5aace38326d4b6bf2017fd09aac25689d818a211e01723f16be1cfd7b",
             "physical_page": 2,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Cummins Range",
             "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
             "status": "BLOCKED"
@@ -1217,7 +1222,7 @@
           {
             "capture_sha256": "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46",
             "physical_page": 7,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Tower",
             "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
             "status": "BLOCKED"
@@ -1225,7 +1230,7 @@
           {
             "capture_sha256": "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46",
             "physical_page": 7,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Tower Mineral Resource Summary",
             "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
             "status": "BLOCKED"
@@ -1355,8 +1360,9 @@
         "estimates": [
           {
             "capture_sha256": "9f70d974225fbc5c3105626b9c3b11bb4605046f903a6aa97e099c9d52189134",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 7,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Salazar",
             "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
             "status": "BLOCKED"
@@ -1392,7 +1398,7 @@
           {
             "capture_sha256": "cb3879f5f27dfc65a88588360729ed3a1434b78e5c27206c19f2e53a990eb531",
             "physical_page": 40,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Luni",
             "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
             "status": "BLOCKED"
@@ -1409,16 +1415,18 @@
         "estimates": [
           {
             "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 2,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Kennedy",
             "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
             "status": "BLOCKED"
           },
           {
             "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 1,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Kennedy",
             "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
             "status": "BLOCKED"
@@ -1472,7 +1480,7 @@
           {
             "capture_sha256": "041e5cebb2257540e78bbae10265f620c14520573017b41cf625a8282de2acdd",
             "physical_page": 6,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Deep Leads",
             "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
             "status": "BLOCKED"
@@ -1498,8 +1506,9 @@
         "estimates": [
           {
             "capture_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 8,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Narraburra",
             "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
             "status": "BLOCKED"
@@ -1516,8 +1525,9 @@
         "estimates": [
           {
             "capture_sha256": "b588445937d879ff5535f3866df95662a53955de5afa1eae64e137d0adbb623c",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 7,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Block 3 East",
             "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
             "status": "BLOCKED"
@@ -1543,8 +1553,9 @@
         "estimates": [
           {
             "capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 7,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Total Indicated Resources",
             "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
             "status": "BLOCKED"
@@ -1713,7 +1724,7 @@
           {
             "capture_sha256": "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e",
             "physical_page": 4,
-            "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "WIM150",
             "source_sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
             "status": "BLOCKED"
@@ -1730,8 +1741,9 @@
         "estimates": [
           {
             "capture_sha256": "19f771b5e4243beae67be019725233b3b800ccb706e11517f165c92fb9983d04",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 13,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "Copi",
             "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
             "status": "BLOCKED"
@@ -1748,8 +1760,9 @@
         "estimates": [
           {
             "capture_sha256": "7678b998dd6882d03df860ef75210f94ca119e1bef05843455cc6b7210e55fc2",
+            "detail": "Same-edition publisher date not verified.",
             "physical_page": 3,
-            "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+            "reason": "ESTIMATE_DATE_UNBOUND",
             "scope": "WIM100",
             "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
             "status": "BLOCKED"
@@ -1796,12 +1809,12 @@
       154
     ],
     "private_references": 0,
-    "receipt_mb": 0.117,
+    "receipt_mb": 0.118,
     "src_python_loc": 26,
     "tests_python_loc": 38,
     "tools_python_loc": 278
   },
-  "examined_code_commit": "3cc5ac02ada9747429ca16614bcc795df3271f87",
+  "examined_code_commit": "8fa51587a00b4627f5f518a59d2db053f0318748",
   "file_lifecycle": {
     "added": [
       "config/research_profiles/government_point_scope_v1.json",
@@ -1847,8 +1860,8 @@
   "phase_timing": {
     "development": 0,
     "fetch": 0,
-    "full": 35.275954999999996,
-    "parse": 17.321,
+    "full": 35.038698,
+    "parse": 17.129,
     "quick": 15.946,
     "reporting": 0
   },
@@ -1988,7 +2001,7 @@
         }
       ],
       "project_id": "AU-3a0020b6daf659f62138",
-      "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+      "reason": "ESTIMATE_DATE_UNBOUND",
       "revalidated_source_records": [],
       "status": "BLOCKED"
     },
@@ -1998,8 +2011,9 @@
       "estimate_date_review": [
         {
           "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+          "detail": "Same-edition publisher date not verified.",
           "physical_page": 46,
-          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reason": "ESTIMATE_DATE_UNBOUND",
           "scope": "Avonbank",
           "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
           "status": "BLOCKED"
@@ -2053,8 +2067,9 @@
       "estimate_date_review": [
         {
           "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+          "detail": "Same-edition publisher date not verified.",
           "physical_page": 36,
-          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reason": "ESTIMATE_DATE_UNBOUND",
           "scope": "Fingerboards",
           "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
           "status": "BLOCKED"
@@ -2108,8 +2123,9 @@
       "estimate_date_review": [
         {
           "capture_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+          "detail": "Same-edition publisher date not verified.",
           "physical_page": 8,
-          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reason": "ESTIMATE_DATE_UNBOUND",
           "scope": "Narraburra",
           "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
           "status": "BLOCKED"
@@ -2163,16 +2179,18 @@
       "estimate_date_review": [
         {
           "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+          "detail": "Same-edition publisher date not verified.",
           "physical_page": 2,
-          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reason": "ESTIMATE_DATE_UNBOUND",
           "scope": "Kennedy",
           "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
           "status": "BLOCKED"
         },
         {
           "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+          "detail": "Same-edition publisher date not verified.",
           "physical_page": 1,
-          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reason": "ESTIMATE_DATE_UNBOUND",
           "scope": "Kennedy",
           "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
           "status": "BLOCKED"
@@ -2263,7 +2281,7 @@
         {
           "capture_sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
           "physical_page": 55,
-          "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+          "reason": "ESTIMATE_DATE_UNBOUND",
           "scope": "Sandy Mitchell",
           "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
           "status": "BLOCKED"
@@ -2574,13 +2592,13 @@
         "BLOCKED": 81,
         "PASS": 12,
         "projects": 93,
-        "wall_seconds": 17.321
+        "wall_seconds": 17.129
       },
       {
         "BLOCKED": 81,
         "PASS": 12,
         "projects": 93,
-        "wall_seconds": 17.381
+        "wall_seconds": 17.278
       }
     ],
     "exact_pdf_editions_restored": 91,
@@ -2595,19 +2613,19 @@
     "official_source_sha256": "708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc",
     "output_sha256": {
       "census_93x51_preview.csv": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
-      "estimate_review.json": "25c2b7c1b2120cbab0ed0e7a668e9c3ec7fffbe111639d3231d3e7c18ba983ae",
+      "estimate_review.json": "45f06e21dced0cfdcae4534af68e8eacf9d565677944890da4ca7d640afb2622",
       "geo_projection.json": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
       "geo_review.json": "f12470e2518b340b05a3360ceae73d42470a099674d85a96c989fff48dc18226",
-      "p2_dispositions.json": "50df0719e2964a37ff6b952644d6b5a86af839aaae392f37dff518a6e9c51b40"
+      "p2_dispositions.json": "9d7e85f25668e542775420f7afa41896d2c4e1899f60fe202fce78797d0ce70a"
     },
     "point_replays": [
       {
-        "rss_kib": 29508,
-        "seconds": 0.322618
+        "rss_kib": 29532,
+        "seconds": 0.312005
       },
       {
-        "rss_kib": 29528,
-        "seconds": 0.251337
+        "rss_kib": 29536,
+        "seconds": 0.319693
       }
     ],
     "policy": "resource-effective-date-publication-bound-v1",
