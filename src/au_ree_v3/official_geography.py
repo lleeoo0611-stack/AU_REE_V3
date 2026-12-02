@@ -30,6 +30,7 @@ from .sources import (
 OFFICIAL_POINTS_SCHEMA = "government-native-point-candidates-v1"
 GOVERNMENT_EDITION_POLICY = "government-point-dataset-edition-v1"
 GOVERNMENT_EDITION_POLICY_V2 = "government-point-dataset-edition-v2"
+GOVERNMENT_POINT_SCOPE = "government-point-dataset-scoped-review-v1"
 GOVERNMENT_POINT_ORIGIN = "GOVERNMENT_SITE_POINT"
 GOVERNMENT_COORDINATE_ORIGINS = frozenset({GOVERNMENT_POINT_ORIGIN, TENEMENT_POINT_ROLE})
 _GA_PRODUCT_URL = "https://pid.geoscience.gov.au/dataset/ga/150802"
@@ -695,6 +696,9 @@ def _dataset_point(case, spec, store, timezone, editions, cache, views):
                           "reason": role if role in SITE_ROLES else "NATIVE_ROLE_OUTSIDE_MINE_OR_DEPOSIT_POINT"},
         "SCOPE": {"status": "PASS" if linkage else "BLOCKED", "reason": scope_reason},
     }
+    commodity = properties.get(layer.commodity_field) or ""
+    if case.get("expected_commodity_token") and case["expected_commodity_token"] not in re.split(r"[,\s]+", commodity):
+        checks["SCOPE"] = {"status": "FAIL", "reason": "NATIVE_COMMODITY_SCOPE_MISMATCH"}
     result = {"dataset": dataset, "native_id": case["native_id"], "native_name": name, "native_role": label,
               "geometry_role": role, "native_crs": layer.crs, "raw_geometry": geometry,
               "source_sha256": source["source_sha256"], "source_capture_sha256": source["receipt_sha256"],
@@ -749,12 +753,17 @@ def review_government_dataset_points(bindings_path, manifest, manifest_sha, asse
     """Reopen an exact fixed cohort, select the unique verified site, and preserve failures."""
     raw = Path(bindings_path).read_bytes()
     spec = json.loads(raw)
-    if (spec["schema"] not in {GOVERNMENT_EDITION_POLICY, GOVERNMENT_EDITION_POLICY_V2} or spec["cutoff"] != manifest["cutoff"]
+    scoped = spec["schema"] == GOVERNMENT_POINT_SCOPE
+    if (spec["schema"] not in {GOVERNMENT_EDITION_POLICY, GOVERNMENT_EDITION_POLICY_V2, GOVERNMENT_POINT_SCOPE}
+            or spec["cutoff"] != manifest["cutoff"]
             or spec["timezone"] != manifest["timezone"]):
         raise IntegrityError("Point bindings do not belong to the pinned research source inputs")
     projects = set(spec["fixed_project_ids"])
+    if scoped and (spec["source_manifest_sha256"] != manifest_sha or not projects
+                   or spec["fixed_cohort_sha256"] != sha256(canonical_json(sorted(projects)).encode()).hexdigest()):
+        raise IntegrityError("Scoped government review does not bind the declared projects and source manifest")
     keys = {(case["project_id"], case["dataset"], case["native_id"]) for case in spec["cases"]}
-    if (len(projects) != 26 or len(projects) != len(spec["fixed_project_ids"]) or len(keys) != len(spec["cases"])
+    if ((not scoped and len(projects) != 26) or len(projects) != len(spec["fixed_project_ids"]) or len(keys) != len(spec["cases"])
             or {project for project, _, _ in keys} != projects
             or not projects.issubset(project.project_id for project in registry.projects)):
         raise IntegrityError("Government point bindings do not cover the exact fixed projects")

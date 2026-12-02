@@ -73,6 +73,24 @@ class GovernmentDatasetEditionTest(unittest.TestCase):
         self.assertEqual(_unique_government_point([first, second]), (None, "MULTIPLE_SITES"))
         self.assertEqual(_unique_government_point([first]), (first, None))
 
+    def test_scoped_government_review_requires_exact_project_and_source_pins(self):
+        config = Path("config/research_profiles/government_point_scope_v1.json")
+        scope = json.loads(config.read_bytes())
+        manifest = {"cutoff": scope["cutoff"], "timezone": scope["timezone"], "editions": []}
+        source_sha = scope["source_manifest_sha256"]
+        registry = load_registry("config/research_profiles/project_registry_2026-11-28.json")
+        with tempfile.TemporaryDirectory() as assets:
+            with self.assertRaisesRegex(IntegrityError, "declared projects and source manifest"):
+                review_government_dataset_points(config, manifest, "0" * 64, assets, registry, "reference-release")
+            report = review_government_dataset_points(config, manifest, source_sha, assets, registry, "reference-release")
+            self.assertEqual(len(report["cells"]), 4)
+            self.assertFalse(report["selected"])
+            self.assertTrue(all(cell["status"] == "BLOCKED" for cell in report["cells"]))
+            altered = Path(assets) / "scope.json"
+            altered.write_text(json.dumps({**scope, "fixed_project_ids": scope["fixed_project_ids"][:1]}))
+            with self.assertRaisesRegex(IntegrityError, "declared projects and source manifest"):
+                review_government_dataset_points(altered, manifest, source_sha, assets, registry, "reference-release")
+
     @unittest.skipUnless(os.getenv("AU_REE_GOVERNMENT_DATASET_ASSETS") and os.getenv("AU_REE_GOVERNMENT_DATASET_MANIFEST"),
                          "requires the frozen government sources, issuer anchors and tenement edition ZIPs")
     def test_representative_points_use_exact_edition_group_and_stay_out_of_mcda(self):
