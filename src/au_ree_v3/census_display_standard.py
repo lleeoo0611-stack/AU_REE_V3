@@ -430,7 +430,7 @@ def add_alternative_studies(projects, registry, inputs, survey, timezone, cutoff
             projects[pid]["entries"][column].append(entry(value, origin, proof, **fields))
 
 
-def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff):
+def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, expanded):
     entries = project["entries"]
     if study := selected_study(status, survey, cutoff):
         stage, day, role, scope, publication = study
@@ -458,7 +458,7 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
     for field, candidates in grouped.items():
         if not entries[field]:
             entries[field].extend(select_readback_items(field, candidates))
-    needed = {field for field, values in entries.items() if field.startswith("el_") and not values}
+    needed = {field for field in expanded if not entries.get(field)}
     missing_oxides = defaultdict(list)
     for edition in editions.values() if needed else ():
         if temporal := display_temporal(eligible, edition):
@@ -811,7 +811,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         scoped = {edition["sha256"]: edition for edition in eligible}
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
-                            manifest["cutoff"])
+                            manifest["cutoff"], (col["id"] for col in spec["columns"] if col["expanded"]))
         add_disclosure_counts(project)
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
         project["mre_window_review"] = window
