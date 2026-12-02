@@ -1,0 +1,499 @@
+{
+  "base_commit": "de20fa70353dc88ddf88dea9d606ea913c024544",
+  "candidate_id": "7ac2a8c5c57ebbe087e1f7ae2abad93678c6dc95d068630c068019ee319b5f0a",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "candidate_dual_cas": {
+      "achieved": 2,
+      "reason": "All six candidate outputs are identical; the application returned 2 for the separately blocked exact scientific replay.",
+      "status": "PASS"
+    },
+    "formal_value_integrity": {
+      "achieved": 91,
+      "reason": "Frozen formal audit is byte-identical to R106.",
+      "status": "PASS"
+    },
+    "formal_website_release": {
+      "achieved": null,
+      "reason": "F5.",
+      "status": "BLOCKED"
+    },
+    "full_science": {
+      "achieved": null,
+      "reason": "Historical directory evidence incomplete.",
+      "status": "BLOCKED"
+    },
+    "legacy_display_replacement_acceptance": {
+      "achieved": 1525,
+      "reason": "12 recovered stage values, 9 approved readable exceptions, zero unapproved unresolved values.",
+      "status": "PASS"
+    },
+    "recovered_exact_sources": {
+      "achieved": 4,
+      "reason": "Exact candidate bytes verified against the legacy SHA and re-read by the existing extraction path.",
+      "status": "PASS"
+    },
+    "website": {
+      "achieved": "Chromium 156.0.8078.79",
+      "reason": "Actual candidate desktop and mobile interactions passed.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges_before_after": [
+      845,
+      849
+    ],
+    "max_ast_branch_score": 49,
+    "modules_before_after": [
+      157,
+      158
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.021,
+    "src_python_loc": 96,
+    "tests_python_loc": 74,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "1b72d14c2254196a3ce8c491faa5cf130eb393dc",
+  "file_lifecycle": {
+    "added": [
+      "config/research_policies/census_legacy_display_exceptions_v1.json",
+      "docs/research/census_asx_recovery_r107.md",
+      "src/au_ree_v3/census_legacy_exceptions.py",
+      "tests/test_census_legacy_exceptions.py",
+      "docs/research/round_summary_r107.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_display_standard.py",
+      "src/au_ree_v3/cli.py",
+      "tests/test_census_display_standard.py",
+      "web/assets/census-standard.mjs"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Zero records an unmeasured wall time. Frozen cohort, listing, and 51-column coverage metrics reference R106.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 5.032,
+    "full": 0,
+    "parse": 54.751,
+    "quick": 2.834,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "baseline_ci_runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46832776014",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46832776027",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46832776042"
+    ],
+    "candidate_counts": {
+      "exclude_reviewed_no_mre": {
+        "core_determined": [
+          837,
+          2697
+        ],
+        "core_present": [
+          704,
+          2684
+        ],
+        "expanded_present": [
+          751,
+          4064
+        ],
+        "full_grid_present": [
+          844,
+          4185
+        ]
+      },
+      "include_reviewed_no_mre": {
+        "core_determined": [
+          824,
+          2697
+        ],
+        "core_present": [
+          704,
+          2697
+        ],
+        "expanded_present": [
+          751,
+          4092
+        ],
+        "full_grid_present": [
+          844,
+          4185
+        ]
+      }
+    },
+    "candidate_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 389156,
+        "seconds": 27.353,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 384436,
+        "seconds": 27.398,
+        "side": "b"
+      }
+    ],
+    "input_sha256": {
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "dbda5b180bbe9e8e034381994551f4f670a2fbcb98c97eee4dea2b9f550cba13",
+      "evidence_input_sha256": {
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "implementation_sha256": "c49e0c3d141d5998b08bf92358ba81130969b748f0673a506d0dd44200010d23",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "intake": {
+      "alternate-intake": {
+        "receipt_sha256": "690088c90fc0d00275e448d6a28cf614772e4297a97f8ced42f71c39e46a2c24",
+        "requests": [
+          {
+            "at": "2026-12-02T07:33:51.545650+00:00",
+            "bytes": null,
+            "detail": "SOURCE_POLICY_RESTRICTED",
+            "expected_sha256": null,
+            "http_status": 301,
+            "sha256": null,
+            "status": "SOURCE_POLICY_RESTRICTED",
+            "url": "https://data-api.marketindex.com.au/api/v1/announcements/XASX%3AGA8%3A6A1202739/pdf/inline/asra-declares-maiden-mre-for-yttria-ree-deposit"
+          },
+          {
+            "at": "2026-12-02T07:33:52.856793+00:00",
+            "bytes": 3323256,
+            "detail": null,
+            "expected_sha256": null,
+            "http_status": 200,
+            "sha256": "133209d621231a51fd48ddeb538e8afbd5cbca71b6732d4102d942f9e47d4e86",
+            "status": "FETCHED",
+            "url": "https://web.archive.org/web/20251008132942id_/https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+          },
+          {
+            "at": "2026-12-02T07:33:54.350149+00:00",
+            "bytes": 3151674,
+            "detail": null,
+            "expected_sha256": null,
+            "http_status": 200,
+            "sha256": "339bb9ebcf737b2c5b30e0970aca49f31bf462a4384353ca1743f1ca85f6b811",
+            "status": "FETCHED",
+            "url": "https://www.aspecthuntley.com.au/asxdata/20240416/pdf/02795766.pdf"
+          }
+        ]
+      },
+      "hastings-asx-intake": {
+        "receipt_sha256": "7b9b642012dd9cc2e8597b3fdbcf26b26903561702361ef85fdac13c99d2c75e",
+        "requests": [
+          {
+            "at": "2026-12-02T07:38:01.940756+00:00",
+            "bytes": 8550214,
+            "detail": null,
+            "expected_sha256": null,
+            "http_status": 200,
+            "sha256": "4b622bb6796fc414c55a0c81f89e4186468a95bca99076969d3989335f2713b2",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06pxy5r49ssw7y.pdf"
+          }
+        ]
+      },
+      "intake": {
+        "receipt_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+        "requests": [
+          {
+            "at": "2026-12-02T07:31:37.253483+00:00",
+            "bytes": 2878856,
+            "detail": null,
+            "expected_sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+            "http_status": 200,
+            "sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20221013/pdf/45g78nglkzk924.pdf"
+          },
+          {
+            "at": "2026-12-02T07:31:39.014743+00:00",
+            "bytes": 2167046,
+            "detail": null,
+            "expected_sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+            "http_status": 200,
+            "sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20230822/pdf/05sw383pbsxv1k.pdf"
+          },
+          {
+            "at": "2026-12-02T07:31:40.493003+00:00",
+            "bytes": 10032686,
+            "detail": null,
+            "expected_sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a",
+            "http_status": 200,
+            "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20230830/pdf/05t8tqxpqh6zr8.pdf"
+          },
+          {
+            "at": "2026-12-02T07:31:42.285478+00:00",
+            "bytes": 2587055,
+            "detail": null,
+            "expected_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c",
+            "http_status": 200,
+            "sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20240321/pdf/061qm87971z2zx.pdf"
+          },
+          {
+            "at": "2026-12-02T07:31:36.205961+00:00",
+            "bytes": 3323289,
+            "detail": null,
+            "expected_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+            "http_status": 200,
+            "sha256": "00424bfbd17e27cebc026b069ce819f58502a46d9011df2ee5b1bc61cf5e7c37",
+            "status": "FETCHED",
+            "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+          },
+          {
+            "at": null,
+            "bytes": null,
+            "detail": null,
+            "expected_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "http_status": null,
+            "sha256": null,
+            "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+            "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/5449464.pdf?v=63941956896"
+          },
+          {
+            "at": null,
+            "bytes": null,
+            "detail": null,
+            "expected_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "http_status": null,
+            "sha256": null,
+            "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+            "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7763164.pdf?v=63957978608"
+          },
+          {
+            "at": "2026-12-02T07:31:36.087953+00:00",
+            "bytes": 106218,
+            "detail": null,
+            "expected_sha256": "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1",
+            "http_status": 200,
+            "sha256": "45a3cd9d443d10853f44263d9608f8bcb7c78bcf35c67e6778ff612ed9d9f187",
+            "status": "FETCHED",
+            "url": "https://www.asx.com.au/asx/research/ASXListedCompanies.csv"
+          }
+        ]
+      },
+      "mirrors-intake": {
+        "receipt_sha256": "04aa1caabf74e7a299edc04a7ee52437c39f7864c146c0963b1c29118dc9c8b8",
+        "requests": [
+          {
+            "at": "2026-12-02T07:37:14.305681+00:00",
+            "bytes": 5164709,
+            "detail": null,
+            "expected_sha256": null,
+            "http_status": 200,
+            "sha256": "89367779e1720918fc6c1669e58b6c85690b38942842934384344825d813d868",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20231130/pdf/05y0dpy5c135l9.pdf"
+          },
+          {
+            "at": null,
+            "bytes": null,
+            "detail": null,
+            "expected_sha256": null,
+            "http_status": null,
+            "sha256": null,
+            "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+            "url": "https://company-announcements.afr.com/asx/dre/4e9c77d3-8f08-11ee-a816-be56c694bf7b.pdf"
+          },
+          {
+            "at": "2026-12-02T07:37:15.327873+00:00",
+            "bytes": 135597,
+            "detail": null,
+            "expected_sha256": null,
+            "http_status": 200,
+            "sha256": "11befdc785ca904594cb53d8609ac46c0700094f62a529a3f72c2c7c9b4ed199",
+            "status": "FETCHED",
+            "url": "https://hastingstechmetals.com/announcements/X2ZdOE-annual-report-to-shareholders"
+          }
+        ]
+      }
+    },
+    "local_tests": {
+      "browser": {
+        "chromium": "156.0.8078.79",
+        "corpus": "ACTUAL_CANDIDATE",
+        "status": "PASS"
+      },
+      "quick": "PASS"
+    },
+    "manifest_sha256": "dfe83ba3cd999f87cc317367d0dac961dc8df69b871610ebb6d7ab16a6ce5252",
+    "manual_dispatch": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46834941536",
+    "output_sha256": {
+      "census.csv": "d2165aedbf2699c71ce0c48f40b08adcf7e732fee4a29df5922c633aa30350d0",
+      "census.json": "5bc44208d7345003cc173d2e2a2a825a781ca28f4ea7ce17f03fe069dc29f9a1",
+      "census_long.csv": "9c722ec71b92370e7a815b6b5afb208ec86a47b4eaa862a3b950a5390b83f2d4",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
+    },
+    "public_asx_scheduled_workflow_state": "active",
+    "readable_legacy_exceptions": {
+      "approved_missing_originals": [
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-8f3fe174a998d20ee4cf",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-8f3fe174a998d20ee4cf",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        },
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-908fd6f4461622e89548",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-908fd6f4461622e89548",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "contained_treo_kt",
+          "project_id": "AU-908fd6f4461622e89548",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+        }
+      ],
+      "readable_routes": 1525,
+      "status": "PASS",
+      "unapproved_unresolved": 0,
+      "unresolved": 9,
+      "values": 1525
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
