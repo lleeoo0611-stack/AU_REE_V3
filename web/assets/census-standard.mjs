@@ -28,6 +28,8 @@ function evidenceItem(parent, item) {
   const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, item.date_basis,
     item.geometry_role, item.context?.period].filter(Boolean).join(" · ");
   if (metadata) element("p", metadata, card);
+  if (item.origin === "ENGINEERING_PLAN") element("p", "工程計畫 · 依來源當時的情境", card);
+  if (item.origin === "FORECAST") element("p", "工程預測 · 依來源當時的情境", card);
   if (item.context?.listing_status === "NOT_ASSERTED") element("p", "登錄代碼 · 現行上市狀態待確認", card);
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);

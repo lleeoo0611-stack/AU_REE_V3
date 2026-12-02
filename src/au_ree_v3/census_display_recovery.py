@@ -371,9 +371,13 @@ def government_title_readback(inputs, projects, editions, survey, cutoff):
                    and row["response"]["sha256"] == source["source_sha256"]]
         if len(matches) != 1:
             continue
-        yield from _registered_title_facts(
-            jurisdiction, source, matches[0], historical["records"], bindings, projects, by_capture, survey, pin,
-        )
+        try:
+            facts = tuple(_registered_title_facts(
+                jurisdiction, source, matches[0], historical["records"], bindings, projects, by_capture, survey, pin,
+            ))
+        except FileNotFoundError:
+            continue
+        yield from facts
 
 
 def _registered_title_facts(jurisdiction, source, capture, records, bindings, projects, editions, survey, pin):
