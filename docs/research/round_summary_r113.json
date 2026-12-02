@@ -1,6 +1,6 @@
 {
   "base_commit": "a210afd0498f9780d86e4bde9b33485bfd284f7d",
-  "candidate_id": "04380ca528513a1421bb895301454acf45a85c96a4984c9cf8326d512cf9f113",
+  "candidate_id": "c7635ae92f456665f53a693491c4c8388c1ade209df64c4f642cff899ea03c32",
   "ci": {
     "commit": null,
     "jobs": {
@@ -71,7 +71,7 @@
       878,
       887
     ],
-    "max_ast_branch_score": 50,
+    "max_ast_branch_score": 49,
     "module_counts": [
       160,
       161
@@ -82,7 +82,7 @@
     "tests_python_loc": 33,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "e4dc94f71752d040ca5309ff3ebcb201a84f6c3a",
+  "examined_code_commit": "74906639f6454af90e9d49d26f3d8e4b44423d93",
   "file_lifecycle": {
     "added": [
       "docs/research/census_remaining_cells_r113.json.gz",
@@ -127,8 +127,8 @@
     "development": 0,
     "fetch": 0,
     "full": 0,
-    "parse": 151.5,
-    "quick": 3.5782344070030376,
+    "parse": 157.855,
+    "quick": 3.1649730339995585,
     "reporting": 0
   },
   "schema": "round-summary-v1",
@@ -139,7 +139,7 @@
     "before": 1050,
     "browser": {
       "browser": "Chromium 156.0.8078.79",
-      "candidate": "04380ca528513a1421bb895301454acf45a85c96a4984c9cf8326d512cf9f113",
+      "candidate": "c7635ae92f456665f53a693491c4c8388c1ade209df64c4f642cff899ea03c32",
       "columns": [
         "el_nd2o3",
         "el_tb4o7",
@@ -215,14 +215,14 @@
     "cold_replays": [
       {
         "exit_code": 2,
-        "peak_rss_kib": 428892,
-        "seconds": 75.991,
+        "peak_rss_kib": 440368,
+        "seconds": 78.815,
         "side": "a"
       },
       {
         "exit_code": 2,
-        "peak_rss_kib": 439900,
-        "seconds": 75.509,
+        "peak_rss_kib": 429228,
+        "seconds": 79.04,
         "side": "b"
       }
     ],
@@ -485,10 +485,10 @@
     ],
     "display_output_sha256": {
       "census.csv": "d512702fa778c411e8217f387c10a80c186e1bfac4ca25592867341ad47112b9",
-      "census.json": "574212b71c27d86371f5acb4bc51e7720379750978002d1fd4b0e00279d9045f",
+      "census.json": "17aa17822daabc4252790a8bccabf8ea5745e23322e60d15958a2b63b62aac95",
       "census_long.csv": "e33a9a62981b05882dfc74e3315723be67b23b2c3548ab9b2473a7e16003b2e8",
       "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
-      "manifest.json": "062ff3a039a477494c9ff2ca9fd3ce85ca28962a98a267a77872a2ae5d9d49e3",
+      "manifest.json": "b669501cfdec065014b0dc5f6abbc4cdc29a68e0ec9dd5ae14f3e56fd30da4d6",
       "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
     },
     "formal_values_exact": 91,
@@ -1238,7 +1238,7 @@
         "engine": "1.26.6",
         "sha256": "74c21d02d1c33ec2de9b245c4683d9fa9741ea26363d1fbb4821ecc29f82fa38"
       },
-      "implementation_sha256": "d82583073ea117c1a71316867f4a30a734a71041885d9db20caa1d8b31fcdc3f",
+      "implementation_sha256": "a8929072a8f76a675b285e7d4c3efa040df56a6d650988763c1644a47e5f5916",
       "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
       "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
       "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
