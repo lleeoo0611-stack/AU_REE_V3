@@ -1,0 +1,314 @@
+"""Read pinned source evidence for the display-only Census projection."""
+
+from collections import defaultdict
+from datetime import date
+from decimal import Decimal, InvalidOperation
+from hashlib import sha256
+import json
+import re
+from zoneinfo import ZoneInfo
+
+from .census_metadata import public_source_url
+from .development import (
+    STUDY_RESULTS_RELEASED, STUDY_STAGES, read_exploration_evidence, read_milestone_evidence,
+    read_publication_milestone,
+)
+from .documents import DocumentError
+from .issuer_publication import current_window_start
+from .project_scope_evidence import read_scope_register, verify_registered_scope
+from .resource_display_layout import reviewed_layout_records
+from .resource_statement_text import registered_resource_scope
+from .sources import validate_edition_proofs
+
+RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
+QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
+RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
+RESOURCE_CELL = re.compile(r"([\d,.]+)\s*(Mt|kt|t|ppm|%|million tonnes)", re.I)
+# These labels identify an actual row. Class names elsewhere on a page are not sufficient.
+ROW_CLASS = re.compile(
+    r"^\s*(?:(?P<mi>measured\s*(?:\+|and|&)\s*indicated)|(?P<inf>inferred)(?!\s*(?:\+|and|&))"
+    r"|(?P<total>(?:(?:global|combined|grand)\s+)?total))(?=\s|$)", re.I,
+)
+
+
+def open_inputs(config, docs):
+    files = tuple(config / name for name in (
+        "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
+        "development_milestone_bindings_v16.json", "resource_table_geometry_review_v13.json",
+    )) + (docs / "round_summary_r100.json",)
+    return {p.stem: json.loads(p.read_bytes()) for p in files}, {p.name: sha256(p.read_bytes()).hexdigest() for p in files}
+
+
+def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):
+    return {"sha256": edition["sha256"], "url": public_source_url(edition["final_url"]) or "",
+            "page": page, "quote": quote, "locator": locator, "published_at": published_at,
+            "metadata": metadata}
+
+
+def published_dates(sources, survey, timezone, cutoff):
+    """Read the dates of approved publisher proofs, keeping acquisition time distinct."""
+    seen = {}
+    for editions in sources.values():
+        for edition in editions:
+            receipt = edition["receipt_sha256"]
+            if receipt in seen or not any(p["kind"] == "PUBLISHER_EDITION_RECORD" for p in edition["temporal_evidence"]):
+                continue
+            try:
+                proofs = validate_edition_proofs(survey.cas, edition, timezone)
+            except (OSError, ValueError):
+                seen[receipt] = None
+                continue
+            days = {p.public_on for p in proofs if p.kind == "PUBLISHER_EDITION_RECORD"}
+            seen[receipt] = next(iter(days)) if len(days) == 1 else None
+    candidates = defaultdict(set)
+    for pid, editions in sources.items():
+        for edition in editions:
+            if (day := seen.get(edition["receipt_sha256"])) and day <= cutoff:
+                candidates[pid, edition["sha256"]].add(day)
+    return {key: next(iter(days)) for key, days in candidates.items() if len(days) == 1}
+
+
+def audit_mre_window(editions, publications, survey, pid, cutoff):
+    """Audit the dated PDF window and keep every excluded raster or undated edition explicit."""
+    since = current_window_start(date.fromisoformat(cutoff), months=36).isoformat()
+    result = {"since": since, "cutoff": cutoff, "reviewed": [], "excluded": [], "resource_mentions": []}
+    pdfs = {e["sha256"]: e for e in editions if e["kind"] == "pdf"}
+    report_dates = {sha: publications.get((pid, sha)) for sha in pdfs}
+    in_window = {sha for sha, day in report_dates.items() if day and since <= day <= cutoff}
+    incomplete = False
+    for sha in sorted(pdfs):
+        if sha not in in_window:
+            result["excluded"].append({"source_sha256": sha, "reason": "PUBLICATION_DATE_UNBOUND" if not report_dates[sha] else None,
+                                       "outside_window": bool(report_dates[sha])})
+            continue
+        pages = survey.pages(sha)
+        if not pages:
+            incomplete = True
+            result["excluded"].append({"source_sha256": sha, "reason": "SOURCE_NOT_ACQUIRED"})
+            continue
+        matches = [number for number, body in enumerate(pages, 1) if RESOURCE_SIGNAL.search(body)]
+        if matches:
+            result["resource_mentions"].append({"source_sha256": sha, "pages": matches})
+        readable = list(survey.readable_pages(sha))
+        excluded = sorted(set(range(1, len(pages) + 1)) - set(readable))
+        if readable:
+            result["reviewed"].append({"source_sha256": sha, "pages": readable, "excluded_pages": excluded})
+        else:
+            result["excluded"].append({"source_sha256": sha, "reason": "SOURCE_TEXT_UNREADABLE",
+                                       "pages": excluded})
+    result["no_mre_in_reviewed_sources"] = bool(result["reviewed"]) and not incomplete and not result["resource_mentions"]
+    return result
+
+
+def _normal_title(text):
+    return re.sub(r"[^A-Z0-9]", "", text.upper())
+
+
+def tenement_facts(inputs, registry, editions, survey):
+    for row in inputs["project_tenement_anchors_v1"]["entries"]:
+        pid, sha = row["project_id"], row["source_sha256"]
+        edition, document = editions.get((pid, sha)), survey.document(sha)
+        if not edition or document is None:
+            continue
+        try:
+            proof = verify_registered_scope(document, edition, registry[pid], row, "tenements")
+        except DocumentError:
+            continue
+        yield pid, row["name"], source_anchor(edition, page=proof.page, quote=proof.quote, locator=proof.locator)
+    for row in inputs["wa_tenement_bindings_v1"]["bindings"]:
+        pid, sha, page = row["project_id"], row["issuer_sha256"], row["issuer_page"]
+        edition, document = editions.get((pid, sha)), survey.document(sha)
+        if not edition or document is None:
+            continue
+        for first, last in row["issuer_lines"]:
+            try:
+                quote = " ".join(" ".join(document.locate(page, line=n).text for n in range(first, last + 1)).split())
+            except DocumentError:
+                continue
+            if row["project_marker"].casefold() not in quote.casefold():
+                continue
+            for title in row["licences"]:
+                candidates = re.findall(r"\b[A-Z]{1,4}\s*\d+\s*/\s*\d+\b", quote)
+                if _normal_title(title) in {_normal_title(token) for token in candidates}:
+                    yield pid, title, source_anchor(edition, page=page, quote=quote,
+                                                    locator=f"PDF page {page}, lines {first}-{last}")
+
+
+def configured_websites(inputs, registry):
+    for row in inputs["issuer_copy_targets_v1"]:
+        project = registry[row["project_id"]]
+        url = public_source_url(row["issuer_locator"])
+        if url and project.developer and _normal_title(project.developer) == _normal_title(row["issuer"]):
+            yield project.project_id, url, {"locator": "issuer_copy_targets_v1.json", "url": url,
+                                           "metadata": {"issuer": row["issuer"], "role": "REGISTERED_ISSUER_REFERENCE"}}
+
+
+def study_facts(inputs, editions, survey, timezone, cutoff):
+    spec = inputs["development_milestone_bindings_v16"]
+    for branch in ("bindings", "publication_milestone_bindings"):
+        for row in spec[branch]:
+            pid, sha, stage = row["project_id"], row["source_sha256"], row["stage"]
+            if stage not in STUDY_STAGES and stage != "MRE":
+                continue
+            edition, document = editions.get((pid, sha)), survey.document(sha)
+            if not edition or document is None or edition["receipt_sha256"] != row["receipt_sha256"]:
+                continue
+            try:
+                proofs = validate_edition_proofs(survey.cas, edition, timezone)
+                if branch == "publication_milestone_bindings":
+                    published, _, anchors, decision = read_publication_milestone(row, edition, document, proofs, cutoff)
+                    event, date_role = published, "PUBLICATION_UPPER_BOUND"
+                else:
+                    state, _, _, event, _, published, anchors, decision = read_milestone_evidence(
+                        row, edition, document, proofs, cutoff,
+                    )
+                    if state not in {"COMPLETED", STUDY_RESULTS_RELEASED}:
+                        continue
+                    date_role = "PUBLICATION_UPPER_BOUND" if state == STUDY_RESULTS_RELEASED else "COMPLETED_EVENT_DATE"
+                    event = event or published if state == STUDY_RESULTS_RELEASED else event
+            except (OSError, ValueError, DocumentError):
+                continue
+            if decision.status == "ELIGIBLE" and event:
+                first = anchors[0]
+                evidence = source_anchor(edition, page=first.page, quote=first.quote, locator=first.locator,
+                                         published_at=published, temporal_decision_id=decision.decision_id)
+                yield pid, stage, event, date_role, row["scope"], evidence
+
+
+def exploration_facts(inputs, editions, survey, timezone, cutoff):
+    for row in inputs["development_milestone_bindings_v16"]["exploration_bindings"]:
+        pid, sha = row["project_id"], row["source_sha256"]
+        edition = editions.get((pid, sha))
+        if not edition or edition["receipt_sha256"] != row["receipt_sha256"]:
+            continue
+        document = survey.document(sha)
+        if not document:
+            continue
+        try:
+            proofs = validate_edition_proofs(survey.cas, edition, timezone)
+            event, token, publication, anchors, decision = read_exploration_evidence(row, edition, document, proofs, cutoff)
+        except (OSError, ValueError):
+            continue
+        if decision.status == "ELIGIBLE":
+            first = anchors[0]
+            proof = source_anchor(edition, page=first.page, quote=first.quote, locator=first.locator,
+                                  published_at=publication, temporal_decision_id=decision.decision_id)
+            yield pid, event, token, row["scope"], proof
+
+
+def _number(s):
+    try:
+        return Decimal(s.replace(",", ""))
+    except InvalidOperation:
+        return None
+
+
+def _same_literal(text, token, unit):
+    return bool(re.search(r"(?<![\d,.])" + re.escape(token) + r"(?![\d,.])", text)) and bool(unit)
+
+
+def _native_category(line):
+    if match := ROW_CLASS.match(line):
+        return {"mi": "MEASURED_INDICATED_TOTAL", "inf": "INFERRED_ONLY", "total": "TOTAL"}[match.lastgroup]
+    return ""
+
+
+def _reviewed_resource_rows(inputs):
+    return {(case["project_id"], row["column_id"], row["value"]): row
+            for case in inputs["round_summary_r100"]["display_coverage"]["target_projects"]
+            for row in case.get("core_display", ()) if row["column_id"] in RESOURCE_FIELDS}
+
+
+def _reviewed_layout_facts(inputs, project, targets, scoped_editions, survey, publications):
+    by_capture = {e["receipt_sha256"]: e for e in scoped_editions.values()}
+    source_spec = inputs["resource_table_geometry_review_v13"]
+    for case in source_spec["layout_cases"]:
+        edition = by_capture.get(case["capture_sha256"])
+        if case["project_id"] != project.project_id or not edition or not survey.cas.path(edition["sha256"]).is_file():
+            continue
+        try:
+            records = reviewed_layout_records([case], editions=by_capture, projects={project.project_id: project},
+                                              content=survey.cas, cache=survey.cache)
+        except (OSError, ValueError):
+            continue
+        for record in records:
+            key = next((k for k in targets if RESOURCE_FIELDS[k] == record["variable"]), None)
+            if key is None:
+                continue
+            value, native, unit = targets[key], record["value_anchor"]["text"], record["native_unit"]
+            printed = RESOURCE_CELL.fullmatch(value)
+            if not printed or printed[2] != unit or native != printed[1]:
+                continue
+            proof = source_anchor(edition, page=record["physical_page"], quote=record["row_anchor"]["text"],
+                                  locator=record["value_anchor"]["locator"],
+                                  published_at=publications.get((project.project_id, edition["sha256"]), ""),
+                                  header=record["header_anchor"], material=record["display_context"]["material_basis"])
+            yield key, value, native, unit, _native_category(record["row_anchor"]["text"]), proof, record["display_scope"]
+
+
+def resource_facts(inputs, pid, pending, scoped_editions, survey, project, publications):
+    """Recover already displayed quantities by anchor, then by a physically bound native table."""
+    claims = _reviewed_resource_rows(inputs)
+    yielded = set()
+    for legacy, value in pending.items():
+        match = RESOURCE_CELL.fullmatch(value)
+        if not match:
+            continue
+        claim = claims.get((pid, legacy, value))
+        if not claim:
+            continue
+        sha, page = claim["sha256"], claim["page"]
+        edition = scoped_editions.get(sha)
+        document = survey.document(sha)
+        linked = re.match(r"PDF page \d+, line (\d+)", claim["locator"])
+        if not edition or not document or not linked:
+            continue
+        try:
+            line = document.locate(page, line=int(linked[1])).text
+        except DocumentError:
+            continue
+        token, unit = match.groups()
+        if _same_literal(line, token, unit):
+            evidence = source_anchor(edition, page=page, quote=" ".join(line.split()), locator=claim["locator"],
+                                     published_at=publications.get((pid, sha), ""), basis=claim.get("material", ""))
+            yielded.add(legacy)
+            yield legacy, value, token, unit, _native_category(line), evidence, ""
+    targets = {key: value for key, value in pending.items() if key not in yielded}
+    for hit in _reviewed_layout_facts(inputs, project, targets, scoped_editions, survey, publications):
+        if hit[0] not in yielded:
+            yielded.add(hit[0])
+            yield hit
+    targets = {key: (value, RESOURCE_CELL.fullmatch(value)) for key, value in targets.items() if key not in yielded}
+    hits = defaultdict(list)
+    for sha, edition in scoped_editions.items():
+        if not targets or edition["kind"] != "pdf" or not survey.cas.path(sha).is_file():
+            continue
+        document = survey.document(sha)
+        if not document:
+            continue
+        for row in survey.native_rows(sha):
+            quote = document.locate(row.physical_page, line=row.row_line).text
+            category = _native_category(quote)
+            for legacy, (value, match) in targets.items():
+                if not match:
+                    continue
+                for item in row.cells:
+                    if (item.variable != RESOURCE_FIELDS[legacy] or not item.unit
+                            or item.unit.casefold() != {"million tonnes": "mt"}.get(match[2].casefold(), match[2].casefold())
+                            or _number(item.value.text) != _number(match[1]) or _number(match[1]) is None):
+                        continue
+                    scope = registered_resource_scope({"caption_anchors": [a.to_dict() for a in item.caption]}, project)
+                    if scope is None:
+                        continue
+                    evidence = source_anchor(edition, page=row.physical_page, quote=" ".join(quote.split()),
+                                             locator=item.value.locator, published_at=publications.get((pid, sha), ""),
+                                             table=" ".join(a.text for a in item.caption), chemistry=item.chemical_basis)
+                    hits[legacy].append((legacy, value, item.value.text, item.unit, category, evidence, scope.text))
+    for candidates in hits.values():
+        # Multiple matching rows with different scopes or JORC classifications stay in legacy review.
+        if len({(row[4], row[6], row[5]["metadata"]["chemistry"]) for row in candidates}) == 1:
+            yield max(candidates, key=lambda row: (row[5]["published_at"], row[5]["sha256"], row[5]["locator"]))
+
+
+def evidence_timezone(manifest):
+    return ZoneInfo(manifest["timezone"])

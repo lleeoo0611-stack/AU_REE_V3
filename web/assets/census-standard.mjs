@@ -8,7 +8,7 @@ const states = {
 };
 const groups = {A: "專案身分", B: "開發與地質", C: "資源估算", D: "組成摘要", F: "生產計畫", G: "說明", E: "氧化物"};
 const badges = {VERIFIED: "正式核驗", CALCULATED: "計算值", MULTI_STATEMENT: "多個聲明",
-  TOTAL_ONLY: "僅合計", LOCATION_METHOD: "位置方法"};
+  TOTAL_ONLY: "僅合計", LOCATION_METHOD: "位置方法", JORC_UNCLASSIFIED: "類別未判定"};
 const hex = /^[a-f0-9]{64}$/;
 const get = id => document.getElementById(id);
 const element = (tag, text, parent) => {
@@ -28,6 +28,8 @@ function evidenceItem(parent, item) {
   const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, item.date_basis,
     item.geometry_role, item.context?.period].filter(Boolean).join(" · ");
   if (metadata) element("p", metadata, card);
+  if (item.context?.listing_status === "NOT_ASSERTED") element("p", "登錄代碼 · 現行上市狀態待確認", card);
+  for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
   if (proof.quote) element("blockquote", proof.quote, card);
@@ -50,6 +52,7 @@ function showEvidence(project, column) {
   const panel = get("drawer-content");
   const cell = project.cells[column.id];
   panel.replaceChildren();
+  element("p", project.project_id, panel);
   element("p", states[cell.status], panel);
   if (cell.status_reason) element("p", reasonLabel(cell.status_reason, "zh-Hant"), panel);
   for (const sha of cell.reviewed_sha256) element("p", sha, panel);
@@ -61,8 +64,23 @@ function showEvidence(project, column) {
     element("summary", column.id === "mre_status" ? "資源估算詳情" : "舊欄位審查", more);
     extra.forEach(item => evidenceItem(more, item));
   }
+  if (column.id === "mre_status" && project.mre_window_review) {
+    const audit = element("details", null, panel);
+    element("summary", "36 個月原件查閱範圍", audit);
+    const result = project.mre_window_review;
+    element("p", `${result.since} 至 ${result.cutoff}`, audit);
+    for (const row of result.reviewed) {
+      const skipped = row.excluded_pages?.length ? `，未讀頁 ${row.excluded_pages.join("、")}` : "";
+      element("p", `${row.source_sha256} · 核對 ${row.pages.length} 頁${skipped}`, audit);
+    }
+    for (const row of result.excluded) {
+      const why = row.outside_window ? "在 36 個月窗口以外" : reasonLabel(row.reason, "zh-Hant");
+      const pages = row.pages?.length ? ` · 未讀頁 ${row.pages.join("、")}` : "";
+      element("p", `${row.source_sha256} · ${why}${pages}`, audit);
+    }
+  }
   const legacy = project.legacy_review.filter(item => item.target === column.id ||
-    (column.id === "notes" && item.outcome === "REVIEW"));
+    (["notes", "project_name"].includes(column.id) && item.view === "WEBSITE" && ["REVIEW", "SOURCE", "RETIRED", "NEEDS_VERIFICATION"].includes(item.outcome)));
   if (legacy.length) {
     const review = element("details", null, panel);
     element("summary", "舊版逐格遷移", review);

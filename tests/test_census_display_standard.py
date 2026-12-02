@@ -1,29 +1,21 @@
 import copy
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_display_standard import (
-    RESOURCE, add_formal, audit_formal_values, cell, coverage, entry, migrate_legacy, read_contract,
-    review_mre_absence, validate,
+    RESOURCE, add_formal, add_registered_identifiers, audit_formal_values, cell, coverage, entry,
+    link_legacy_forecasts, migrate_legacy, read_contract, validate, validate_website_routes,
 )
+
+
+from au_ree_v3.census_display_evidence import audit_mre_window
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config/research_profiles"
 SHA = "b" * 64
 PROJECT = "AU-00000000000000000000"
-
-
-class Survey:
-    def __init__(self, text, readable=(1,)):
-        self.text = text
-        self.readable = readable
-
-    def pages(self, digest):
-        return self.text
-
-    def readable_pages(self, digest):
-        return self.readable
 
 
 class CensusDisplayStandardTests(unittest.TestCase):
@@ -100,15 +92,6 @@ class CensusDisplayStandardTests(unittest.TestCase):
         self.assertEqual(add_formal(project, route["target"], mi, route), f"mi_{RESOURCE['ore_mt']}")
         self.assertEqual(project["entries"]["mi_ore_mt"], [mi])
 
-    def test_absence_requires_complete_readable_originals(self):
-        cutoff = "2026-12-01"
-        source = {"kind": "pdf", "sha256": SHA, "temporal_decision": {"cutoff": cutoff}}
-        self.assertEqual(review_mre_absence([source], Survey(("Exploration drilling programme",)), cutoff), [SHA])
-        for survey in (Survey(()), Survey(("Annex",), ()), Survey(("Indicated Mineral Resource",))):
-            with self.subTest(survey=survey.text):
-                self.assertEqual(review_mre_absence([source], survey, cutoff), [])
-        self.assertEqual(review_mre_absence([source, {**source, "kind": "html"}], Survey(("Annex",)), cutoff), [])
-
     def test_no_mre_counts_as_display_determined_only_under_first_method(self):
         sample = {"project_id": PROJECT, "cells": {c["id"]: cell() for c in self.spec["columns"]}}
         sample["cells"]["mre_date"] = cell(status="NO_MRE_IN_REVIEWED_SOURCES", reason="NO_SELECTED_MRE", reviewed=[SHA])
@@ -130,4 +113,59 @@ class CensusDisplayStandardTests(unittest.TestCase):
         self.assertEqual({r[2]: r[5] for r in rows}, {
             "project_id": "PRESENT", "developer": "NEEDS_VERIFICATION", "country": "RETIRED", "source_name": "SOURCE",
         })
-        self.assertEqual(len(p["legacy_review"]), 2)
+        self.assertEqual(len(p["legacy_review"]), 3)
+
+    def test_window_logs_unreadable_pages_and_excludes_an_unreadable_image_only_file(self):
+        first, second = {"kind": "pdf", "sha256": SHA}, {"kind": "pdf", "sha256": "c" * 64}
+        dates = {(PROJECT, x["sha256"]): "2026-11-02" for x in (first, second)}
+        survey = SimpleNamespace(
+            pages=lambda sha: ("Exploration. JORC appendix.", "Image") if sha == SHA else ("",),
+            readable_pages=lambda sha: (1,) if sha == SHA else (),
+        )
+        result = audit_mre_window([first, second], dates, survey, PROJECT, "2026-12-01")
+        self.assertTrue(result["no_mre_in_reviewed_sources"])
+        self.assertEqual(result["reviewed"][0]["excluded_pages"], [2])
+        self.assertEqual(result["excluded"][0]["pages"], [1])
+
+    def test_window_retains_positive_text_on_image_page_and_blocks_missing_edition(self):
+        one, two = {"kind": "pdf", "sha256": SHA}, {"kind": "pdf", "sha256": "c" * 64}
+        dates = {(PROJECT, x["sha256"]): "2026-11-02" for x in (one, two)}
+        for contents in (("Original contains an Inferred Mineral Resource Estimate",), ()):
+            survey = SimpleNamespace(pages=lambda sha: ("Exploration",) if sha == SHA else contents,
+                                     readable_pages=lambda sha: (1,) if sha == SHA else ())
+            result = audit_mre_window([one, two], dates, survey, PROJECT, "2026-12-01")
+            self.assertFalse(result["no_mre_in_reviewed_sources"])
+
+    def test_legacy_exchange_identifier_does_not_assert_current_listing(self):
+        project = {"project_id": PROJECT, "entries": {"listing": [], "developer": []}}
+        registry = SimpleNamespace(listing_code="OLD", developer=None)
+        links = {}
+        add_registered_identifiers(project, {"asx_code": "OLD"}, registry, SHA, links)
+        item = project["entries"]["listing"][0]
+        self.assertEqual(item["value"], "OLD")
+        self.assertEqual(item["context"]["listing_status"], "NOT_ASSERTED")
+        self.assertNotIn("VERIFIED", item["badges"])
+        self.assertEqual(links[PROJECT, "asx_code", "OLD"], "listing")
+
+    def test_legacy_forecast_requires_exact_scenario_and_product_basis(self):
+        column = "forecast_annual_output"
+        item = entry("3,400 tpa", "FORECAST", basis="NDPR_OXIDE", context={"scenario_label": "Base case"})
+        project = {"project_id": PROJECT, "entries": {column: [item], "product": []}}
+        bad = {"forecast_ndpr_t_per_year": "3,400 tpa (Expansion)", "forecast_treo_t_per_year": "3,400 tpa"}
+        links = {}
+        link_legacy_forecasts(project, bad, links)
+        self.assertFalse(links)
+        value = "3,400 tpa (Base case)"
+        link_legacy_forecasts(project, {"forecast_ndpr_t_per_year": value}, links)
+        self.assertEqual(links[PROJECT, "forecast_ndpr_t_per_year", value], column)
+        self.assertEqual(item["legacy_snapshot_values"], [value])
+
+    def test_legacy_replacement_requires_a_readable_route_for_every_value(self):
+        project = {"cells": {"listing": cell([entry("OLD", "LEGACY_EXCHANGE_IDENTIFIER")])},
+                   "legacy_review": [{"view": "WEBSITE", "legacy_id": "country", "value": "Australia"}]}
+        raw = [["WEBSITE", PROJECT, "asx_code", "OLD", "listing", "PRESENT", ""],
+               ["WEBSITE", PROJECT, "country", "Australia", "", "RETIRED", ""]]
+        validate_website_routes({PROJECT: project}, raw, 2)
+        project["legacy_review"].clear()
+        with self.assertRaises(ValueError):
+            validate_website_routes({PROJECT: project}, raw, 2)

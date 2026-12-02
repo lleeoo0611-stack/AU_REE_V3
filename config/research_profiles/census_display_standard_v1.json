@@ -511,7 +511,8 @@
     "CALCULATED",
     "MULTI_STATEMENT",
     "TOTAL_ONLY",
-    "LOCATION_METHOD"
+    "LOCATION_METHOD",
+    "JORC_UNCLASSIFIED"
   ],
   "admission": {
     "formal": "exact frozen formal cell with stable lineage",

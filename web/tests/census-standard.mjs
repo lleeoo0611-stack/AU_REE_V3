@@ -96,6 +96,24 @@ try {
       assert.match(await page.locator("#drawer-content").textContent(), new RegExp(hash));
       await page.keyboard.press("Escape");
     }
+    if (doc.legacy_website_replacement) {
+      const reviewed = doc.projects.find(p => p.cells.mre_date.status === "NO_MRE_IN_REVIEWED_SOURCES");
+      assert(reviewed);
+      await page.locator("#search").fill(reviewed.project_id);
+      await page.locator("tbody").getByRole("button", {name: /MRE 狀態/}).click();
+      await page.getByText("36 個月原件查閱範圍").click();
+      assert.match(await page.locator("#drawer-content").textContent(), /未讀頁/);
+      await page.keyboard.press("Escape");
+      const historical = doc.projects.find(p => p.cells.listing.entries.some(e => e.context?.listing_status === "NOT_ASSERTED"));
+      await page.locator("#search").fill(historical.project_id);
+      await page.locator("tbody").getByRole("button", {name: /上市/}).click();
+      assert.match(await page.locator("#drawer-content").textContent(), /現行上市狀態待確認/);
+      await page.keyboard.press("Escape");
+      await page.locator("tbody").getByRole("button", {name: /專案名稱/}).click();
+      await page.getByText("舊版逐格遷移").click();
+      assert.match(await page.locator("#drawer-content").textContent(), /country/);
+      await page.keyboard.press("Escape");
+    }
     const download = page.waitForEvent("download");
     await page.getByRole("link", {name: "寬表 CSV"}).click();
     assert.equal((await download).suggestedFilename(), "census.csv");
