@@ -1,6 +1,6 @@
 {
   "base_commit": "36f9cd975960313be255adfa5307eecf4cb10ebe",
-  "candidate_id": "c762fa182abdc699b0a421f06d47dc5e83eb48674ffadadd3cdd49ec541bb647",
+  "candidate_id": "906105ee395a8b01e21239c5e13870b6d6fc79963563c3dc4875b057fb833ef8",
   "ci": {
     "commit": null,
     "jobs": {
@@ -87,12 +87,12 @@
       159
     ],
     "private_references": 0,
-    "receipt_mb": 0.0562,
-    "src_python_loc": 513,
-    "tests_python_loc": 74,
+    "receipt_mb": 0.0564,
+    "src_python_loc": 517,
+    "tests_python_loc": 88,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "95fd2e5f536c3cbbb3edb241f7ff041ff9f9a28e",
+  "examined_code_commit": "96c37b73ca1ae9f89cfc4c2434858237b84df918",
   "file_lifecycle": {
     "added": [
       "docs/research/round_summary_r109.json",
@@ -111,7 +111,8 @@
       "src/au_ree_v3/census_input_diagnosis.py",
       "src/au_ree_v3/forecast.py",
       "src/au_ree_v3/government_title_editions.py",
-      "src/au_ree_v3/native_table_discovery.py"
+      "src/au_ree_v3/native_table_discovery.py",
+      "web/assets/census-standard.mjs"
     ],
     "removed": []
   },
@@ -143,8 +144,8 @@
     "development": 0,
     "fetch": 0,
     "full": 0,
-    "parse": 86.006,
-    "quick": 3.233,
+    "parse": 103.149,
+    "quick": 4.183,
     "reporting": 0
   },
   "schema": "round-summary-v1",
@@ -163,14 +164,14 @@
     "candidate_replays": [
       {
         "exit_code": 2,
-        "peak_rss_kib": 392508,
-        "seconds": 43.17,
+        "peak_rss_kib": 394536,
+        "seconds": 51.574,
         "side": "a"
       },
       {
         "exit_code": 2,
-        "peak_rss_kib": 395068,
-        "seconds": 42.836,
+        "peak_rss_kib": 395788,
+        "seconds": 51.575,
         "side": "b"
       }
     ],
@@ -208,11 +209,15 @@
       "government_point_dataset_bindings_v5.receipt.json": "c76246b39b52267bf0eea3981f27c94aedf98646804b3b23153f17930e6c2eb1",
       "government_point_scope_v1.receipt.json": "9270fa555f759a714a30387f589b0f437b6c7fb26a9915d9494b5d3035cbcce5"
     },
+    "independent_original_audit": {
+      "independent_native_numeric_token": 32,
+      "raw_source_readback": 75
+    },
     "input_sha256": {
       "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
       "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
       "display_evidence_sha256": "bc62ffb783ee928b763b2c555b1780cc7c506fbfb6620b5a7e166681cf1aa4a1",
-      "display_recovery_sha256": "170b81072625ba8818852534834b077eb8c234b11ee7256e8ccb20556fd18930",
+      "display_recovery_sha256": "c926a4378615c676622fbbe5dd3e66585129a8ca61e783e07b67c80f38078fb0",
       "evidence_input_sha256": {
         "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
         "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
@@ -246,11 +251,11 @@
       "unresolved": 9
     },
     "local_unit": {
-      "collected": 948,
-      "passed": 819,
+      "collected": 949,
+      "passed": 820,
       "skipped": 129
     },
-    "manifest_sha256": "d408d0982c96d460fa23bae5f7a073969b7d93d0e67949fe0e465f3bc97c50c4",
+    "manifest_sha256": "a332157a58385617c94810733df148b7c30a12add2b85b5cd04685235692f18b",
     "new_display_present": 913,
     "official_26_project_batch": {
       "blocked_axes": 52,
@@ -268,7 +273,7 @@
     },
     "output_sha256": {
       "census.csv": "4489abc48114441757b136d82b39af999cca56f148b9900a33fe26d3b4f7bb8c",
-      "census.json": "cb66478b82d62abd6255a246c6100705bda8aacdbe0413729167fb40fd6354a3",
+      "census.json": "cd113501d3ae6b6e999b64ec4032430e4dd438f5bd8dbe38b52c26075a257f7e",
       "census_long.csv": "ca4b66cbf004f5b1a06dc62225e9180f480a254aac9d88068df15ae763da85f7",
       "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
       "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
@@ -1297,31 +1302,31 @@
         {
           "stage": "diff",
           "status": "PASS",
-          "wall_seconds": 0.007908783001767006
+          "wall_seconds": 0.008595548999437597
         },
         {
           "stage": "reasons",
           "status": "PASS",
-          "wall_seconds": 2.2720813999985694
+          "wall_seconds": 3.025879368004098
         },
         {
           "stage": "test_census_display*.py",
           "status": "PASS",
-          "wall_seconds": 0.519846006995067
+          "wall_seconds": 0.665544896000938
         },
         {
           "stage": "test_native_table_discovery.py",
           "status": "PASS",
-          "wall_seconds": 0.2188844269985566
+          "wall_seconds": 0.2648742789970129
         },
         {
           "stage": "test_development.py",
           "status": "PASS",
-          "wall_seconds": 0.21436300600180402
+          "wall_seconds": 0.21818599599646404
         }
       ],
       "status": "PASS",
-      "wall_seconds": 3.2331012389986427
+      "wall_seconds": 4.183100016998651
     },
     "remaining_reason_counts_by_column": {
       "coordinates": {
