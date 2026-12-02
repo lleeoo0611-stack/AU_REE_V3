@@ -10,7 +10,7 @@ import unittest
 from au_ree_v3.census_display_evidence import open_inputs
 from au_ree_v3.census_display_recovery import (
     alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites,
-    planned_production_dates, select_readback_items, shared_issuer_websites, supplemental_forecasts,
+    planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, supplemental_forecasts,
 )
 from au_ree_v3.census_public_disclosures import SCHEMA, supplemental_display_editions
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
@@ -100,6 +100,17 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         restatement = {**item, "scope": "Example JORC Mineral Resource"}
         self.assertEqual(len(select_readback_items("inf_ore_mt", [item, restatement])), 1)
         self.assertFalse(select_readback_items("inf_ore_mt", [item, {**restatement, "value": "29"}]))
+
+    def test_named_resource_aggregate_panel_keeps_subareas_out_of_the_whole_scope(self):
+        text = "\n".join(("Table 3 Wolverine Mineral Resource estimate", "Wolverine Open Pit",
+                          "Inferred     0.1     300", "Wolverine Underground", "Inferred     2.3     640",
+                          "Wolverine Total", "Inferred     2.4     630", "Notes: reported in Mt and ppm"))
+        document = PDFDocument(SHA, (text,), "synthetic")
+        project = SimpleNamespace(name="Browns Range Project — Wolverine scope")
+        caption = (SimpleNamespace(physical_page=1, line=1),)
+        for line in (3, 5, 7):
+            self.assertEqual(resource_subpanel(document, SimpleNamespace(physical_page=1, row_line=line),
+                                               project, caption), (6, "Wolverine Total"))
 
     @unittest.skipUnless(os.environ.get("AU_REE_PUBLIC_DISCLOSURE_FIXTURE"), "Exact public disclosure annex unavailable")
     def test_actual_public_annex_restores_scoped_forecast_and_rejects_changed_locator(self):

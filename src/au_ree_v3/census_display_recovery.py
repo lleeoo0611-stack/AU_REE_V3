@@ -475,6 +475,23 @@ def display_measurement(item):
     }
 
 
+def resource_subpanel(document, row, project, caption):
+    """Find the named whole-deposit panel when a scoped table also prints subareas."""
+    _, separator, name = project.name.partition(" — ")
+    if not separator or caption[0].physical_page != row.physical_page or caption[0].line >= row.row_line:
+        return None
+    name = re.sub(r"\s+(?:resource )?scope$", "", name, flags=re.I)
+    aggregate = re.compile(rf"{re.escape(name)}\s+Total", re.I)
+    boundary = re.compile(r"^(?:Table\s+[\d.]+|Notes?:)", re.I)
+    lines = document.locate(row.physical_page).text.splitlines()
+    start = caption[-1].line + 1
+    end = next((n for n in range(start, len(lines) + 1) if boundary.match(lines[n - 1].strip())), len(lines) + 1)
+    matches = [(n, lines[n - 1].strip()) for n in range(start, end) if aggregate.fullmatch(lines[n - 1].strip())]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
 def classified_native_row(line, page, row):
     spans = layout_line_spans(line, page, row)
     if not spans:
@@ -501,6 +518,9 @@ def native_resource_facts(project, edition, survey, temporal):
         if not classification:
             continue
         category, tag = classification
+        panel = resource_subpanel(document, row, project, caption)
+        if panel and row.row_line <= panel[0]:
+            continue
         headers = ()
         if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+Inferred\b", line, re.I):
             headers = tuple(item.header for item in row.cells if item.variable and item.header)
@@ -550,6 +570,8 @@ def native_resource_facts(project, edition, survey, temporal):
                      "native_precision": item.raw_rounding_interval}
             if conversion:
                 proof["metadata"]["unit_conversion"] = conversion
+            if panel:
+                proof["metadata"]["resource_subpanel"] = {"line": panel[0], "quote": panel[1]}
             yield field, value, proof, extra
         if tag == "inf" and (companion := inferred_mass_companion(document, row, caption)):
             n, quote, token, precision = companion
