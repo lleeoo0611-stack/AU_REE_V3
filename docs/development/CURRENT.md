@@ -10,6 +10,14 @@ R102 的候選投影以 [預測綁定 v12](../../config/research_profiles/produc
 
 R103 完成 P2 的 9 案 11 格查核並補入 Mt Weld 的兩軸，候選主表增至 1,525 格。估算日期規則覆核全部 93 案，明列原報日期、同版首次公開日上界與不足證據。點位可用[官方點位核驗範圍 v1](../../config/research_profiles/government_point_scope_v1.json)重播。[查核與驗證](../research/census_resource_dates_r103.md)
 
+R104 對 R101 固定的 641 個資料缺口提供離線查核入口。以 R103 候選 CSV、R101 固定來源清冊及本機 CAS 執行下方命令。逐格處置及候選投影經兩次離線核對，新增正式格與展示格皆為零。完整研究建置尚缺 CAS 原件與版次收據。[結果與缺件](../research/data_gap_binding_r104.md)
+
+```bash
+PYTHONPATH=src python -B tools/replay_census_data_gaps.py \
+  --sources <R101來源清冊> --assets <CAS路徑> \
+  --baseline-csv <R103候選CSV> --out <重播輸出目錄>
+```
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
