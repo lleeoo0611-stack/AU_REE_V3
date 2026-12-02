@@ -2,10 +2,13 @@
 
 import argparse
 from collections import Counter, defaultdict
+import csv
 from hashlib import sha256
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
 import re
+import tarfile
 from time import perf_counter
 
 from au_ree_v3.contracts.temporal import evaluate_temporal
@@ -145,7 +148,28 @@ def _native_dispositions(edition, project, content, cache, profile):
     return tuple(found.values())
 
 
-def review(profile_path, sources, bindings, geometry, assets):
+def _preserved_dates(bundle, release_id, source_sha):
+    with tarfile.open(bundle) as package:
+        raw = package.extractfile("candidate_release_manifest.json").read()
+        manifest = json.loads(raw)
+        if sha256(raw).hexdigest() != release_id or manifest["source_manifest_hash"] != source_sha:
+            raise IntegrityError("Preserved Census dates require the named release and source manifest")
+        with tarfile.open(fileobj=BytesIO(package.extractfile("candidate_supplement.tar.gz").read())) as archive:
+            pin = manifest["output_hashes"]["census/cell_status.csv"]
+            data = archive.extractfile(pin).read()
+        if sha256(data).hexdigest() != pin:
+            raise IntegrityError("Preserved census dates differ from their release fingerprint")
+    values = {}
+    for row in csv.DictReader(StringIO(data.decode())):
+        if row["effective_date"] and row["selection_id"] and row["value"] and row["temporal_status"] == "ELIGIBLE":
+            key = row["project_id"], row["statement_id"]
+            values.setdefault(key, {"status": "PASS", "preserved_release": release_id,
+                                    **{k: row[k] for k in ("project_id", "statement_id", "effective_date", "scope",
+                                                          "source_sha256", "temporal_decision_id", "locator")}})
+    return tuple(values.values())
+
+
+def review(profile_path, sources, bindings, geometry, assets, preserved=()):
     profile = load_profile(profile_path)
     raw = sources.read_bytes()
     manifest, source_sha = json.loads(raw), sha256(raw).hexdigest()
@@ -201,6 +225,13 @@ def review(profile_path, sources, bindings, geometry, assets):
                                       "physical_page": case["page"], "capture_sha256": edition["receipt_sha256"]})
         if result["status"] == "PASS":
             selected_sources.add((project, edition["sha256"]))
+    observed = {(pid, row.get("statement_id")) for pid, rows in dispositions.items() for row in rows
+                if row["status"] == "PASS"}
+    for row in preserved:
+        pid = row["project_id"]
+        if (pid, row["statement_id"]) not in observed:
+            dispositions[pid].append(row)
+        selected_sources.add((pid, row["source_sha256"]))
     inspected = defaultdict(set)
     for edition in manifest["editions"]:
         digest = edition["sha256"]
@@ -230,9 +261,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("profile", "sources", "bindings", "geometry", "assets", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
+    parser.add_argument("--preserve", nargs=2, metavar=("RELEASE_BUNDLE", "RELEASE_ID"))
     args = parser.parse_args()
     start = perf_counter()
-    result = review(args.profile, args.sources, args.bindings, args.geometry, args.assets)
+    preserved = _preserved_dates(*args.preserve, sha256(args.sources.read_bytes()).hexdigest()) if args.preserve else ()
+    result = review(args.profile, args.sources, args.bindings, args.geometry, args.assets, preserved)
     args.out.write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"projects": len(result["cases"]), "wall_seconds": round(perf_counter()-start, 3),
                       **result["project_statuses"]}))
