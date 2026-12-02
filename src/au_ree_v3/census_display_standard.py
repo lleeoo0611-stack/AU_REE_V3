@@ -873,7 +873,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         inputs["recovery_intake_sha256"] = recovery_intake
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
-    exception_policy = (root / "config/research_policies" / POLICY_FILE).read_bytes()
+    exception_policy = (config / POLICY_FILE).read_bytes()
     apply_legacy_exceptions(doc, audit, json.loads(exception_policy), web_sha, store)
     return write_candidate(out, doc, audit, formal_audit, {
         "legacy_display_exceptions_sha256": digest(exception_policy),
