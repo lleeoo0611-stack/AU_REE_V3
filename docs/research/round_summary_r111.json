@@ -1,6 +1,6 @@
 {
   "base_commit": "7043415b5593835ff0308a021c97772ffc534c53",
-  "candidate_id": "ee5286e5ed60984ea9e9aff78562a68a7f6cb554c6ba8ad913d7cdabe2d99291",
+  "candidate_id": "71e36d37f268b8f68c4d643f19407a3b0de7940be923122e3fd69dfa1a2b53cf",
   "ci": {
     "commit": null,
     "jobs": {
@@ -24,7 +24,7 @@
       "status": "PASS"
     },
     "display_gain": {
-      "achieved": 30,
+      "achieved": 32,
       "reason": "Additional verified public display cells without reductions.",
       "status": "PASS"
     },
@@ -77,12 +77,12 @@
       160
     ],
     "private_references": 0,
-    "receipt_mb": 1.3049,
-    "src_python_loc": 429,
-    "tests_python_loc": 77,
+    "receipt_mb": 1.3092,
+    "src_python_loc": 451,
+    "tests_python_loc": 88,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "2077cea0a4c454ecc35e825bc2bcb356f9b069a3",
+  "examined_code_commit": "a0b802dbc9c109471c4b369a98876336a2821a20",
   "file_lifecycle": {
     "added": [
       "docs/research/census_public_disclosure_intakes_v1.json",
@@ -133,8 +133,8 @@
     "development": 0,
     "fetch": 0,
     "full": 0,
-    "parse": 135.488,
-    "quick": 3.809926240995992,
+    "parse": 130.654,
+    "quick": 4.846411400998477,
     "reporting": 0
   },
   "schema": "round-summary-v1",
@@ -16097,9 +16097,9 @@
           "AU-9bd8e5ed8408cd84d876",
           "inf_ore_mt",
           "JORC_CLASSIFICATION_UNBOUND",
-          "NOT_REPORTED",
-          "JORC_CLASSIFICATION_UNBOUND",
-          "JORC_CLASSIFICATION_UNBOUND"
+          "PRESENT",
+          null,
+          "FILLED"
         ],
         [
           "AU-9bd8e5ed8408cd84d876",
@@ -16113,9 +16113,9 @@
           "AU-9bd8e5ed8408cd84d876",
           "inf_treo_kt",
           "JORC_CLASSIFICATION_UNBOUND",
-          "NOT_REPORTED",
-          "JORC_CLASSIFICATION_UNBOUND",
-          "JORC_CLASSIFICATION_UNBOUND"
+          "PRESENT",
+          null,
+          "FILLED"
         ],
         [
           "AU-9bd8e5ed8408cd84d876",
@@ -29700,8 +29700,8 @@
         "APPLICABILITY_UNPROVEN": 203,
         "DATASET_VERSION_DATE_UNPROVEN": 11,
         "EVIDENCE_UNBOUND": 2434,
-        "FILLED": 30,
-        "JORC_CLASSIFICATION_UNBOUND": 104,
+        "FILLED": 32,
+        "JORC_CLASSIFICATION_UNBOUND": 102,
         "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE": 6,
         "PUBLICATION_DATE_UNBOUND": 195,
         "SOURCE_NOT_ACQUIRED": 222
@@ -30126,6 +30126,22 @@
       ],
       [
         "AU-9bd8e5ed8408cd84d876",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "PRESENT",
+        "JORC_CLASSIFICATION_UNBOUND",
+        null
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "PRESENT",
+        "JORC_CLASSIFICATION_UNBOUND",
+        null
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
         "latest_announcement",
         "NEEDS_VERIFICATION",
         "PRESENT",
@@ -30288,11 +30304,12 @@
     "baseline_candidate_id": "86ddf50e924deaaa9d0960bd1cb9764d6d2bb6a1d76debb7cfde416b987d2081",
     "browser": {
       "browser": "Chromium 156.0.8078.79",
-      "candidate": "ee5286e5ed60984ea9e9aff78562a68a7f6cb554c6ba8ad913d7cdabe2d99291",
+      "candidate": "71e36d37f268b8f68c4d643f19407a3b0de7940be923122e3fd69dfa1a2b53cf",
       "columns": [
         "latest_announcement",
         "issuer_website",
-        "inf_ore_mt"
+        "inf_ore_mt",
+        "el_dy2o3"
       ],
       "status": "PASS",
       "widths": [
@@ -30310,9 +30327,9 @@
       "el_tm2o3": 1,
       "el_y2o3": 1,
       "el_yb2o3": 1,
-      "inf_ore_mt": 3,
+      "inf_ore_mt": 4,
       "inf_treo_grade": 3,
-      "inf_treo_kt": 1,
+      "inf_treo_kt": 2,
       "issuer_website": 8,
       "latest_announcement": 5,
       "mre_scope": 1
@@ -30320,18 +30337,18 @@
     "cold_replays": [
       {
         "exit_code": 2,
-        "peak_rss_kib": 427316,
-        "seconds": 67.607,
+        "peak_rss_kib": 427120,
+        "seconds": 65.247,
         "side": "a"
       },
       {
         "exit_code": 2,
-        "peak_rss_kib": 426892,
-        "seconds": 67.881,
+        "peak_rss_kib": 439276,
+        "seconds": 65.407,
         "side": "b"
       }
     ],
-    "display_after": 1010,
+    "display_after": 1012,
     "display_before": 980,
     "formal_values_exact": 91,
     "gained_cells": [
@@ -30837,6 +30854,46 @@
       },
       {
         "after": "PRESENT",
+        "before": "NOT_REPORTED",
+        "column": "inf_ore_mt",
+        "project": "Browns Range Project — Wolverine scope",
+        "project_id": "AU-9bd8e5ed8408cd84d876",
+        "proofs": [
+          {
+            "capture_sha256": null,
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 5,
+            "quote": "Inferred 2.4 0.63 0.54 3.6 0.08 87 15,100",
+            "scope": "Table 1: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported above a 0.15 % TREO cut-off grade. HREO /",
+            "sha256": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250912/pdf/06p4dp6m39xfp5.pdf",
+            "unit": "Mt",
+            "value": "2.4"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NOT_REPORTED",
+        "column": "inf_treo_kt",
+        "project": "Browns Range Project — Wolverine scope",
+        "project_id": "AU-9bd8e5ed8408cd84d876",
+        "proofs": [
+          {
+            "capture_sha256": null,
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 54,
+            "quote": "Inferred 2.4 0.63 0.54 3.6 0.08 87 15,100",
+            "scope": "Table 3 Wolverine Mineral Resource estimate as at 15 January 2025",
+            "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250915/pdf/06p6zt0hxtpg01.pdf",
+            "unit": "kt",
+            "value": "15.100"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
         "before": "NEEDS_VERIFICATION",
         "column": "latest_announcement",
         "project": "Browns Range Project — Wolverine scope",
@@ -30939,10 +30996,34 @@
     "input_sources": {
       "decoded_qualified_pdf_sha256_count": 162,
       "different_sha_from_missing_locator_retry": 13,
+      "exact_after_transient_retry_held_without_time_proof": [
+        {
+          "exact": true,
+          "new_to_cas": true,
+          "sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+          "status": "FETCHED",
+          "url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/8d21ecb5-d25c-47ed-ad23-f612ec6564c9/content"
+        },
+        {
+          "exact": true,
+          "new_to_cas": true,
+          "sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+          "status": "FETCHED",
+          "url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/9850665d-8b10-4b1d-8568-212867bd6782/content"
+        },
+        {
+          "exact": true,
+          "new_to_cas": true,
+          "sha256": "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840",
+          "status": "FETCHED",
+          "url": "https://www.igo.com.au/site/pdf/dc6e3c38-112d-405b-9d81-99087ec25b1e/FY25-Mineral-Resources-and-Ore-Reserves.pdf?Platform=ListPage"
+        }
+      ],
       "fixed_pdf_sha256_count": 246,
-      "readable_fixed_pdf_sha256_after": 194,
+      "readable_fixed_pdf_sha256_across_all_intakes": 197,
       "readable_fixed_pdf_sha256_before": 168,
-      "receipt_archive_sha256": "7c7fa231ebc423ce1d60eb6cacb1eff2acd549c3d8983ef8d6ba997c7c3de8ab",
+      "readable_fixed_pdf_sha256_in_candidate_cas": 194,
+      "receipt_archive_sha256": "e3f9cfde3e84a889aa8cf035e894dbe72814319ee6e0864d7c451f430bda63aa",
       "request_profiles": {
         "geometry": {
           "plan_sha256": "73039b39ebe45fb41cc141601eaf807590428811831f77de77d5f90a723bbd70",
@@ -30983,9 +31064,18 @@
           "statuses": {
             "FETCHED": 11
           }
+        },
+        "transient-retry": {
+          "plan_sha256": "31b7f535c2e2da2f1a04994facf37dbdbefeb104a319b2e87366519253b7ebef",
+          "requests": 3,
+          "sha256": "e40aa612eb13b1f9fea35cc5003974c96d50286639326e16157d3f6fbc7f653f",
+          "statuses": {
+            "FETCHED": 3
+          }
         }
       },
       "restored_exact_from_missing_locator_retry": 25,
+      "restored_exact_sha256_across_all_intakes": 29,
       "scoped_qualified_supplemental_pdf_sha256": 10,
       "scoped_qualified_supplemental_projects": 9
     },
@@ -30997,7 +31087,7 @@
       "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
       "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
       "display_evidence_sha256": "6c251128237e59511e74abd28f7b96e88f748cb167cdd69a6c15575690282af7",
-      "display_recovery_sha256": "9885b0f1a54d90e6cb21a0d41a409b615f75981448431e57f7e741c24108f22b",
+      "display_recovery_sha256": "93e932e0681517b347fb3398fb047e936fea2310af09487e26aa5f7a01bce836",
       "evidence_input_sha256": {
         "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
         "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
@@ -31009,7 +31099,7 @@
         "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
         "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
         "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
-        "resource_statement_qualifiers": "224a0117394e8f234cbfc7f8cca0556cb8b2fc55aa07b667bb79d18b83e260d7",
+        "resource_statement_qualifiers": "421a212b3c203fafb98f5a564bf1d0fd38d11bf8d25b2f30f7703cfbda5da002",
         "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
         "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
         "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
@@ -31082,15 +31172,15 @@
       "values": 1525
     },
     "local_unit": {
-      "collected": 955,
-      "passed": 826,
+      "collected": 956,
+      "passed": 827,
       "skipped": 129
     },
     "native_and_timestamp_oracle": {
       "official_index_date_and_original_scope": 5,
       "official_path_date_and_original_scope": 2,
-      "original_objects": 30,
-      "printed_numeric_tokens": 16
+      "original_objects": 32,
+      "printed_numeric_tokens": 18
     },
     "official_point_review": {
       "cases": 26,
@@ -31102,11 +31192,11 @@
       "selected": 0
     },
     "output_sha256": {
-      "census.csv": "eec0e1d8d3e706e07d6b3a0cba048e4600dd7cbd9c1a08cda399ce7f3f555106",
-      "census.json": "d28e174d6c0f88374a87c06fa68fbc053ad5ed9c0338a17dd6b456d9f34c2c07",
-      "census_long.csv": "16c2c41a4aef7fa4b50e594f402049c6b1a6dfde608a509023e74864366c615a",
+      "census.csv": "248ef99a7ca12c474f012e7d48a366c3e23777202c757efa09af8f01464d85f6",
+      "census.json": "1ad14c9f928ea25e7045b4026d2bcb1da3f2101f123767e39cebbb43da65d611",
+      "census_long.csv": "05cf73ba2dab00c8c858c41117e1bf2fa0713f51601118dc80492982e01d2db7",
       "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
-      "manifest.json": "e55bed258ddb641fa1ab4068a8086e638605f8d30b628b4d2d3396b97307bc3a",
+      "manifest.json": "e38e4d480349f2bd2cac1a3f5430da905cf647fff926d44203229031a0d55612",
       "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
     },
     "oxide_source_screen": {
@@ -42743,27 +42833,39 @@
         {
           "stage": "diff",
           "status": "PASS",
-          "wall_seconds": 0.007730957004241645
+          "wall_seconds": 0.01617966900812462
         },
         {
           "stage": "reasons",
           "status": "PASS",
-          "wall_seconds": 2.0695994309935486
+          "wall_seconds": 2.237978278004448
         },
         {
           "stage": "test_census_display*.py",
           "status": "PASS",
-          "wall_seconds": 1.5178602630039677
+          "wall_seconds": 2.37790274299914
         },
         {
           "stage": "test_development.py",
           "status": "PASS",
-          "wall_seconds": 0.21462350299407262
+          "wall_seconds": 0.21433463599532843
         }
       ],
       "status": "PASS",
-      "wall_seconds": 3.809926240995992
-    }
+      "wall_seconds": 4.846411400998477
+    },
+    "targeted_remaining_native_review": [
+      {
+        "matches": [],
+        "project_id": "AU-d1aeb21e18e60fe8e32e",
+        "scanned": 1
+      },
+      {
+        "matches": [],
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "scanned": 4
+      }
+    ]
   },
   "worklist_1180": {
     "BLOCKED": 997,
