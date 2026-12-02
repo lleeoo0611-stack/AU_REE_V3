@@ -9,6 +9,10 @@ from .documents import DocumentError
 
 _KIND_SCHEMAS = {"aliases": "project-scope-aliases-v1", "tenements": "project-tenement-anchors-v1"}
 _ALIAS_ROLES = {"FORMER_PROJECT_NAME", "REGISTERED_PROJECT_NAME", "DEPOSIT_WITHIN_PROJECT"}
+_FORMER_NAME = re.compile(
+    r"(?P<current>[^.;()]{3,100}?\s+Project)\s*\(formerly\s+(?:known\s+as|called)\s+"
+    r"(?P<former>[^()\n.;]{3,70})\)", re.I,
+)
 
 
 def _words(text):
@@ -55,6 +59,29 @@ def verify_registered_scope(document, edition, project, entry, kind):
     return bind_native_quote(document, edition["source_key"], entry["physical_page"], quote, "PROJECT_SCOPE_WITNESS")
 
 
+def discover_original_scope_aliases(document, edition, project, current_names):
+    """Find only express renamings of an exact registered name in the same edition."""
+    known = {_words(name).casefold() for name in current_names}
+    for page, text in enumerate(document.pages, 1):
+        for match in _FORMER_NAME.finditer(_words(text)):
+            printed = _words(match["current"]).casefold()
+            current = next((name for name in sorted(known) if printed in {name, "the " + name}), None)
+            former = _words(match["former"])
+            if current is None or former.casefold() in known:
+                continue
+            # Retain the exact terminal project name, excluding surrounding narrative.
+            start = match.end("current") - len(current)
+            quote = _words(text)[start:match.end()]
+            entry = {"project_id": project.project_id, "source_sha256": document.source_sha256,
+                     "physical_page": page, "name": former, "original_project_name": quote[:len(current)],
+                     "role": "FORMER_PROJECT_NAME", "quote": quote, "rule": "F-19"}
+            try:
+                verify_registered_scope(document, edition, project, entry, "aliases")
+            except DocumentError:
+                continue
+            yield entry
+
+
 def bind_project_section(document, source_key, page, *, start, end, subject, quote, neighboring_subjects=()):
     """Pin a claim to a bounded original section with an exclusive subject anchor."""
     if not _literal_in(subject, start):
@@ -69,3 +96,23 @@ def bind_project_section(document, source_key, page, *, start, end, subject, quo
     if any(other.casefold() != subject.casefold() and _literal_in(other, window) for other in neighboring_subjects):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
     return open_anchor, claim, close_anchor
+
+
+def discover_project_sections(document, source_key, names, neighboring_names):
+    """Replay sections with literal project headings and an in-page boundary."""
+    names = {_words(name).casefold() for name in names if len(name) >= 4}
+    neighbors = {_words(name).casefold() for name in neighboring_names if len(name) >= 4} - names
+    for page, text in enumerate(document.pages, 1):
+        lines = [_words(line) for line in text.splitlines() if line.strip()]
+        headings = [(position, line) for position, line in enumerate(lines)
+                    if line.casefold() in names | neighbors]
+        for (start, heading), (end, boundary) in zip(headings, headings[1:]):
+            if heading.casefold() not in names or not 1 < end - start <= 12:
+                continue
+            claim = " ".join(lines[start + 1:end])
+            try:
+                witnesses = bind_project_section(document, source_key, page, start=heading, end=boundary,
+                                                 subject=heading, quote=claim, neighboring_subjects=neighbors)
+            except DocumentError:
+                continue
+            yield tuple(item.to_dict() for item in witnesses)

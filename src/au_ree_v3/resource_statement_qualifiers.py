@@ -363,6 +363,18 @@ def _reviewed_witnesses(document, reviewed, local, marker, target, table_region)
                 yield role, linked
 
 
+def discover_cited_estimate_dates(document):
+    """Locate date clauses that explicitly name a resource table for replay by the normal binder."""
+    for number, page in enumerate(document.pages, 1):
+        if not (_RESOURCE_STATEMENT.search(page) and _EFFECTIVE.search(page)):
+            continue
+        for block in document.blocks(number):
+            for clause in _SENTENCE_BREAK.split(_flat(block.text)):
+                if (len(clause) <= 480 and _RESOURCE_STATEMENT.search(clause) and not _OTHER_ESTIMATE.search(clause)
+                        and _EFFECTIVE.search(clause) and re.search(r"\bTables?\s+\d", clause, re.I)):
+                    yield {"role": "ESTIMATE_EFFECTIVE_DATE", "physical_page": number, "quote": clause}
+
+
 def _result(document, role, witnesses):
     distinct = {}
     for witness in witnesses:
