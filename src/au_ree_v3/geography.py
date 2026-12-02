@@ -470,6 +470,51 @@ def review_tenement_representatives(spec, manifest, editions, content, registry,
                       "display_cells_added": 2 * len(selected), "formal_mcda_added": 0}
 
 
+def verified_title_containment(spec, project_id, coordinates, manifest, editions, content):
+    """Test a WGS84 site against the same independently verified title group as G-15."""
+    binding = next((row for row in spec["bindings"] if row["project_id"] == project_id), None)
+    if binding is None:
+        return {"within": False, "detail": "No governed Project title geometry binding."}
+    digest = binding["layer_sha256"]
+    cache = DocumentCache()
+    try:
+        payload = content.read(digest)
+        native = _read_layer(payload, binding["licences"], spec["layers"][digest])
+        layer = native, _tenement_version_dictionary(payload, cache)
+        verified, reason, _ = _verified_tenement_group(
+            binding, manifest, editions, content, cache, ZoneInfo(manifest["timezone"]), layer,
+        )
+        if not verified:
+            return {"within": False, "detail": reason}
+        _, titles, version_date, version_id, _, decision = verified
+        matches = contained_by_title(coordinates, titles)
+    except (OSError, ValueError, KeyError, BadZipFile, subprocess.SubprocessError) as error:
+        return {"within": False, "source_sha256": digest, "detail": type(error).__name__}
+    return {"within": bool(matches), "source_sha256": digest, "matched_licences": matches,
+            "dataset_version_date": version_date, "dataset_version_id": version_id,
+            "temporal_decision_id": decision.decision_id, "method": "GDAL_WGS84_ST_CONTAINS"}
+
+
+def contained_by_title(coordinates, titles):
+    """Return exact native title IDs whose transformed polygons contain the point."""
+    lon, lat = map(Decimal, coordinates)
+    if not (110 <= lon <= 156 and -45 <= lat <= -10):
+        return ()
+    crs, = {row["crs"] for row in titles}
+    collection = {"type": "FeatureCollection", "crs": {"type": "name", "properties": {"name": crs}},
+                  "features": [{"type": "Feature", "properties": {"licence": row["licence"]},
+                                "geometry": row["geometry"]} for row in titles]}
+    point = f"ST_GeomFromText('POINT({lon:f} {lat:f})', 4326)"
+    query = (f"SELECT licence FROM verified_tenements WHERE "
+             f"ST_Contains(ST_Transform(geometry, 4326), {point})")
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "verified_tenements.geojson"
+        path.write_text(canonical_json(collection), encoding="utf-8")
+        result = subprocess.run(["ogrinfo", "-ro", "-json", "-features", "-dialect", "SQLite", "-sql",
+                                 query, str(path)], check=True, capture_output=True, timeout=30)
+    return tuple(sorted(row["properties"]["licence"] for row in json.loads(result.stdout)["layers"][0]["features"]))
+
+
 def _date_upper_bound(value):
     """Preserve a feature's original date precision at the cutoff."""
     try:
