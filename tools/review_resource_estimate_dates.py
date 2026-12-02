@@ -252,7 +252,7 @@ def review(profile_path, sources, bindings, geometry, assets, preserved=()):
         {"project_id": pid, "project": p.name, "estimates": dispositions[pid],
          "binding_attempts": attempted[pid], "distinct_native_edition_inputs": len(inspected[pid]),
          "status": "PASS" if any(e["status"] == "PASS" for e in dispositions[pid]) else "BLOCKED",
-         "reason": None if dispositions[pid] else "ESTIMATE_DATE_EVIDENCE_UNBOUND"}
+         "reason": None if dispositions[pid] else "ESTIMATE_DATE_UNBOUND"}
         for pid, p in registry.items()
     ]
     return {"cutoff": cutoff, "source_manifest_sha256": source_sha, "policy": EFFECTIVE_DATE_PUBLICATION_RULE,
