@@ -39,6 +39,8 @@ R109 批次回讀同一 93 案的發行人網址、礦權、里程碑、JORC 資
 
 R110 使用兩份公開取件收據重播 61 份已凍結的 ASX 同版原件。展示候選有值由 913 增至 980 格。重播可重複傳入 `--recovery-intake-sha256`，以 CAS 讀回數個已固定的取件批次。[結果、重播輸入與限制](../research/census_display_exact_recapture_r110.md)
 
+R111 逐格核對 R110 的 3,205 個空格。官方索引、可重播公告和原表續欄將有值增至 1,012 格。使用 `--disclosure-bundle-sha256` 讀回版本化的公開補充來源。[增量與剩餘阻礙](../research/census_public_source_recovery_r111.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |

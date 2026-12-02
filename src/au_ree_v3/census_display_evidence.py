@@ -55,9 +55,30 @@ def open_inputs(config, docs):
 def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):
     if recapture := edition.get("display_recapture_sha256"):
         metadata.update(recovered_source_intake_sha256=recapture, historical_capture_sha256=edition["receipt_sha256"])
+    if intake := edition.get("display_disclosure_capture_sha256"):
+        metadata.update(intake_sha256=intake, index_intake_sha256=edition["display_disclosure_index_intake_sha256"])
     return {"sha256": edition["sha256"], "url": public_source_url(edition["final_url"]) or "",
             "page": page, "quote": quote, "locator": locator, "published_at": published_at,
             "metadata": metadata}
+
+
+def announcement_display_evidence(edition, day):
+    recapture = edition.get("display_recapture_sha256") if edition.get("display_announcement_recapture") else None
+    url = public_source_url(edition["final_url"]) or public_source_url(edition["url"]) or ""
+    proof = {"sha256": edition["sha256"], "url": url, "published_at": day, "locator": "Frozen source manifest",
+             "publisher_edition_proofs": [recapture] if recapture else [
+                 p["reference_sha256"] for p in edition["temporal_evidence"] if p["kind"] == "PUBLISHER_EDITION_RECORD"
+             ],
+             "temporal_decision_id": edition["display_recapture_decision_id"] if recapture else edition["temporal_decision"]["decision_id"]}
+    if recapture:
+        proof["historical_capture_sha256"] = edition["receipt_sha256"]
+        proof["locator"] = "Official ASX PDF edition path"
+    if capture := edition.get("display_disclosure_capture_sha256"):
+        proof.update(intake_sha256=capture, index_intake_sha256=edition["display_disclosure_index_intake_sha256"],
+                     locator="Verified public ASX disclosure")
+    if witness := edition.get("display_announcement_scope"):
+        proof.update(page=witness["page"], quote=witness["quote"], scope=witness["scope"])
+    return proof
 
 
 def published_dates(sources, survey, timezone, cutoff):

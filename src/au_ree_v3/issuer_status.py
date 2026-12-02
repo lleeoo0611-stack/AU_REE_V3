@@ -544,13 +544,13 @@ def bind_index_scope(document, source_key, project, witness):
                              context=witness.get("context_quote"))
 
 
-def discover_named_project_witnesses(document, source_key, project):
+def discover_named_project_witnesses(document, source_key, project, *, max_pages=None):
     """Locate reviewable native Project mentions in one already scoped issuer edition."""
     aliases = tuple((alias, re.compile(_phrase(alias), re.I))
                     for alias in sorted(index_scope_aliases(project), key=lambda item: (-len(item), item))
                     if len(alias) >= 4)
     discovered = set()
-    for page, native in enumerate(document.pages, 1):
+    for page, native in enumerate(document.pages[:max_pages], 1):
         if not any(pattern.search(_plain(native)) for _, pattern in aliases):
             continue
         for block in document.blocks(page):

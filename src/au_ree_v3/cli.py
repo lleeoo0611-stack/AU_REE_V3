@@ -280,6 +280,7 @@ def _run(argv: list[str] | None = None) -> int:
         display_standard.add_argument(f"--{name}", type=Path, required=True)
     display_standard.add_argument("--geography", type=Path, help="Pinned R103 candidate coordinate proof")
     display_standard.add_argument("--recovery-intake-sha256", action="append", help="Exact public intake receipt for restored PDFs (repeatable)")
+    display_standard.add_argument("--disclosure-bundle-sha256", help="CAS-pinned supplemental public disclosure manifest")
     legacy = census_commands.add_parser("export-legacy51")
     legacy.add_argument("--migration", type=Path, required=True)
     legacy.add_argument("--out", type=Path, required=True)
@@ -327,7 +328,8 @@ def _run(argv: list[str] | None = None) -> int:
             from .census_display_standard import compile_standard, legacy_export
             if operation == "build-display-standard":
                 receipt = compile_standard(args.repository, args.website, args.sources, args.previous_display,
-                                           args.assets, args.out, args.geography, args.recovery_intake_sha256)
+                                           args.assets, args.out, args.geography, args.recovery_intake_sha256,
+                                           args.disclosure_bundle_sha256)
                 print(json.dumps({"candidate_id": receipt["candidate_id"], "acceptance": receipt["acceptance"]}))
                 return max(EXIT_CODES[status] for status in receipt["acceptance"].values())
             else:
