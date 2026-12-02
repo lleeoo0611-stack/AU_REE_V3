@@ -174,6 +174,7 @@ class CensusDisplayStandardTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
         from zoneinfo import ZoneInfo
         from au_ree_v3.census_display_evidence import recovered_exploration_edition
+        from au_ree_v3.census_display_recovery import recovered_display_editions
         from au_ree_v3.contracts import canonical_json
         from au_ree_v3.public_source_intake import RECEIPT_SCHEMA
         from au_ree_v3.sources import ContentStore
@@ -184,6 +185,7 @@ class CensusDisplayStandardTests(unittest.TestCase):
             payload = b"%PDF exact retained bytes"
             sha = store.put(payload)
             edition = {"url": url, "final_url": url, "sha256": sha, "receipt_sha256": SHA,
+                       "kind": "pdf", "publication_date": None,
                        "acquired_at": "2026-11-30T15:00:00+00:00"}
             at = "2026-12-02T07:31:42+00:00"
             row = {"url": url, "status": "FETCHED", "resources": {}, "browser": None, "response": {
@@ -197,3 +199,14 @@ class CensusDisplayStandardTests(unittest.TestCase):
             self.assertEqual(proof.public_on, "2024-03-21")
             wrong = {**edition, "sha256": "a" * 64}
             self.assertEqual(recovered_exploration_edition(wrong, receipt, store, timezone), (None, ()))
+            redirected = {**edition, "url": url.replace("announcements.", "www.")}
+            self.assertEqual(recovered_exploration_edition(redirected, receipt, store, timezone)[0], rebound)
+            mutated = {**edition, "same_url_predecessor_sha256": "c" * 64}
+            with self.assertRaises(ValueError):
+                recovered_exploration_edition(mutated, receipt, store, timezone)
+            sources = {PROJECT: [edition, wrong, mutated]}
+            survey = type("Survey", (), {"cas": store})()
+            self.assertEqual(recovered_display_editions(sources, survey, timezone, "2024-03-20", {}, (receipt,)), {})
+            recovered = recovered_display_editions(sources, survey, timezone, "2024-03-21", {}, (receipt,))
+            self.assertEqual(set(recovered), {SHA})
+            self.assertEqual(recovered[SHA][1].publication_date, "2024-03-21")

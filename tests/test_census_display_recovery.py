@@ -9,7 +9,7 @@ import unittest
 
 from au_ree_v3.census_display_evidence import open_inputs
 from au_ree_v3.census_display_recovery import (
-    alternative_study_facts, government_title_readback, issuer_websites, planned_production_dates,
+    alternative_study_facts, classified_native_row, government_title_readback, issuer_websites, planned_production_dates,
 )
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import PDFDocument
@@ -40,6 +40,23 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual([row.row_line for row in narrow], [5])
         self.assertEqual([row.row_line for row in expanded], [4, 5])
         self.assertEqual([cell.value.text for cell in expanded[0].cells], ["10", "900"])
+
+    def test_explicit_m_and_i_is_a_classified_display_row(self):
+        text = "\n".join((
+            "Table 1 Example Mineral Resource Estimate", "",
+            "Classification        Tonnage (Mt)       TREO (ppm)",
+            "Measured & Indicated  18                 1000",
+            "Indicated & Inferred  22                 925",
+            "Total                 28                 975",
+        ))
+        doc = PDFDocument(SHA, (text,), "synthetic")
+        narrow = discover_page_rows(doc, page=1)
+        classified = discover_page_rows(doc, page=1, include_classified=True)
+        self.assertEqual([row.row_line for row in narrow], [6])
+        self.assertEqual([row.row_line for row in classified], [4, 6])
+        self.assertEqual(classified_native_row(text.splitlines()[3], 1, 4), ("MEASURED_INDICATED_TOTAL", "mi"))
+        self.assertIsNone(classified_native_row(text.splitlines()[4], 1, 5))
+        self.assertEqual(classified_native_row("Total Inferred   28   975", 1, 6), ("INFERRED_ONLY", "inf"))
 
     def test_issuer_site_requires_the_named_issuer_on_the_same_page(self):
         entity = SimpleNamespace(developer="Example Metals Limited")

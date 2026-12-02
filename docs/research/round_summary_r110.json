@@ -1,0 +1,3623 @@
+{
+  "base_commit": "6a3dc5daa1229a0a4cbd17e7ae8fb71718a1f7fd",
+  "candidate_id": "86ddf50e924deaaa9d0960bd1cb9764d6d2bb6a1d76debb7cfde416b987d2081",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Whole-cohort cell comparison against R109.",
+      "status": "PASS"
+    },
+    "archived_91_formal_entries": {
+      "achieved": 91,
+      "reason": "Formal audit CSV is identical to R109 bytes.",
+      "status": "PASS"
+    },
+    "blocked_publisher_requests": {
+      "achieved": 0,
+      "reason": "Four additional InvestorHub objects remain unavailable after the source access check.",
+      "status": "BLOCKED"
+    },
+    "browser": {
+      "achieved": 2,
+      "reason": "Live candidate evidence drawers passed at desktop and mobile widths.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": 67,
+      "reason": "68 new cells across 41 projects and one evidence-driven removal of a limited negative assertion.",
+      "status": "PASS"
+    },
+    "dual_candidate_replay": {
+      "achieved": 2,
+      "reason": "Six matching outputs from two separate offline CAS roots.",
+      "status": "PASS"
+    },
+    "exact_asx_recovery": {
+      "achieved": 61,
+      "reason": "Every missing PDF with a frozen dated ASX final URL reproduced the expected SHA-256.",
+      "status": "PASS"
+    },
+    "research_release": {
+      "achieved": null,
+      "reason": "F2/F4 historical ASX directory evidence and F5 are unresolved.",
+      "status": "BLOCKED"
+    },
+    "resource_classification_baseline": {
+      "achieved": 0,
+      "reason": "All 115 frozen class-specific absent cells remain unreported. The new Inferred row reads nine oxide cells.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      867,
+      870
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      159,
+      159
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.1814,
+    "src_python_loc": 102,
+    "tests_python_loc": 30,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "512e15a1d43f277747793a70c537ddec3df0467d",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_exact_asx_intake_v1.json",
+      "docs/research/census_exact_asx_intake_v2.json",
+      "docs/research/census_display_exact_recapture_r110.md",
+      "docs/research/round_summary_r110.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_display_recovery.py",
+      "src/au_ree_v3/census_display_standard.py",
+      "src/au_ree_v3/cli.py",
+      "src/au_ree_v3/native_table_discovery.py",
+      "tests/test_census_display_recovery.py",
+      "tests/test_census_display_standard.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Two offline display builds ran concurrently. Parse is the sum of their process wall times. The full scientific gate was not rerun as upstream exact R101 inputs remain incomplete. Legacy coverage and the frozen worklist 1180 are inherited R109 references; all 4185 display keys were compared independently.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 129.864,
+    "quick": 3.1780734620115254,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "all_cell_changes": [
+      [
+        "AU-02d486d425ca0792bdc5",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-02d486d425ca0792bdc5",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-0832169526bb5ec07626",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-0832169526bb5ec07626",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-0832169526bb5ec07626",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-1103c5aa8bb63077ac61",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-1103c5aa8bb63077ac61",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-12cc237ae66c7a6508ca",
+        "latest_announcement",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-12cc237ae66c7a6508ca",
+        "tenements",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-14f7cb8ca1fcd58f536c",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-14f7cb8ca1fcd58f536c",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-14f7cb8ca1fcd58f536c",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-1c907e00c797bf8b3ce1",
+        "deposit_type",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-1c907e00c797bf8b3ce1",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-1c907e00c797bf8b3ce1",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-203b4d90e5c23a323610",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-203b4d90e5c23a323610",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-203b4d90e5c23a323610",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-2ab3e8eb7b5784e64f9b",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-2ab3e8eb7b5784e64f9b",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-2fc429d0556dfa0b95c4",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-41ee0148c804293cfc39",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-47d12ebe6b66df8e5936",
+        "deposit_type",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-47d12ebe6b66df8e5936",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-47d12ebe6b66df8e5936",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-4ec1fb08563b42352d29",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-4ec1fb08563b42352d29",
+        "tenements",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_ceo2",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_dy2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_er2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_eu2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_gd2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_ho2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_la2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_lu2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_nd2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_pr6o11",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_sm2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_tb4o7",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_tm2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_y2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "el_yb2o3",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "elements_reported",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "hree_dytb",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "inf_ore_mt",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "inf_treo_grade",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "inf_treo_kt",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "magnet_reo",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "mi_ore_mt",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "mi_treo_grade",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "mi_treo_kt",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "mre_cutoff",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "mre_date",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "mre_scope",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "mre_status",
+        "PRESENT",
+        "NEEDS_VERIFICATION",
+        null,
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-524c37fc04cf47bf8dca",
+        "ndpr",
+        "NO_MRE_IN_REVIEWED_SOURCES",
+        "NEEDS_VERIFICATION",
+        "NO_SELECTED_MRE",
+        "EVIDENCE_UNBOUND"
+      ],
+      [
+        "AU-557f0c9ad81bf84bbb6d",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-557f0c9ad81bf84bbb6d",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-68da41afe874c3bd66d4",
+        "issuer_website",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-6a5615e0ed95d955c2dd",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-70cc41e3a7106f983f73",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-70cc41e3a7106f983f73",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-7135b2eb1d3f193da9a6",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-7135b2eb1d3f193da9a6",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-7135b2eb1d3f193da9a6",
+        "tenements",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-75fe0f1a81005bd19586",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-794821a2df9b7a244f96",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-794821a2df9b7a244f96",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-794821a2df9b7a244f96",
+        "tenements",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-81b21bdd06796fa2217d",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-81b21bdd06796fa2217d",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-81b21bdd06796fa2217d",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-81b21bdd06796fa2217d",
+        "tenements",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-88dfe58aac214c33e576",
+        "issuer_website",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-88dfe58aac214c33e576",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-88dfe58aac214c33e576",
+        "tenements",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-8c5887498873bf838e09",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-8c5887498873bf838e09",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-8c5887498873bf838e09",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-8c5887498873bf838e09",
+        "tenements",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-9b667066e6eb66753005",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-9b667066e6eb66753005",
+        "latest_study",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-9b667066e6eb66753005",
+        "mre_status",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-9d967ecaac6e02fc76a5",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-9d967ecaac6e02fc76a5",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_ceo2",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_dy2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_eu2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_la2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_lu2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_nd2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_pr6o11",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_sm2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "el_y2o3",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "elements_reported",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ad64122c217f0dbfabc8",
+        "tenements",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-b2dadf9c8046c3c68a02",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-b31d00e2272ffa6ccbd3",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-b31d00e2272ffa6ccbd3",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-b31d00e2272ffa6ccbd3",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-b31d00e2272ffa6ccbd3",
+        "tenements",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-b3ae34ac85d16018bd4b",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-b50a5b57669586191c33",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-c5e94422a89a23f82408",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-c5e94422a89a23f82408",
+        "latest_announcement",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-cae6c11543b0da5f840d",
+        "deposit_type",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-cae6c11543b0da5f840d",
+        "issuer_website",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-cefbde90dc34312547d3",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-d0827cf51def7e0014fc",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-d0827cf51def7e0014fc",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-d0827cf51def7e0014fc",
+        "tenements",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-d1394abdef4c8d971c78",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-d1394abdef4c8d971c78",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-d1394abdef4c8d971c78",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-d2cd77f89298d6dae330",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-d99cf357d160df73387c",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-d9fb1b1e3e2ec9fa0851",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-e50ba6a268ea89226495",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-e6d859a831ed5954b440",
+        "development_stage",
+        "PRESENT",
+        "PRESENT",
+        null,
+        null
+      ],
+      [
+        "AU-ee34781b030807146e64",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-ee5ca893d12883df35f1",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-f46f6d53e7196650495d",
+        "issuer_website",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-f81823bd8ba271840345",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ],
+      [
+        "AU-fb4e914f86102baa414a",
+        "latest_announcement",
+        "NEEDS_VERIFICATION",
+        "PRESENT",
+        "EVIDENCE_UNBOUND",
+        null
+      ]
+    ],
+    "baseline_candidate_id": "906105ee395a8b01e21239c5e13870b6d6fc79963563c3dc4875b057fb833ef8",
+    "blocking_reason_counts": {
+      "APPLICABILITY_UNPROVEN": 236,
+      "EVIDENCE_UNBOUND": 2854,
+      "JORC_CLASSIFICATION_UNBOUND": 115
+    },
+    "browser": {
+      "browser": "Chromium 156.0.8078.79",
+      "candidate": "86ddf50e924deaaa9d0960bd1cb9764d6d2bb6a1d76debb7cfde416b987d2081",
+      "columns": [
+        "latest_announcement",
+        "issuer_website",
+        "el_ceo2"
+      ],
+      "status": "PASS",
+      "widths": [
+        1366,
+        390
+      ]
+    },
+    "by_column": {
+      "el_ceo2": 1,
+      "el_dy2o3": 1,
+      "el_eu2o3": 1,
+      "el_la2o3": 1,
+      "el_lu2o3": 1,
+      "el_nd2o3": 1,
+      "el_pr6o11": 1,
+      "el_sm2o3": 1,
+      "el_y2o3": 1,
+      "elements_reported": 1,
+      "issuer_website": 13,
+      "latest_announcement": 38,
+      "mre_status": 1,
+      "tenements": 6
+    },
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 422624,
+        "seconds": 65.261,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 423392,
+        "seconds": 64.603,
+        "side": "b"
+      }
+    ],
+    "display_after": 980,
+    "display_before": 913,
+    "downgrade_count": 1,
+    "downgraded_cells": [
+      {
+        "after": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "before": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "",
+              "evidence": {
+                "reviewed_sha256": [
+                  "761918a78804049b275ecb36f022670a40060c32435bb491aab3e99fd998d8d7"
+                ]
+              },
+              "origin": "REVIEWED_ORIGINALS",
+              "raw_unit": "",
+              "raw_value": "已查原件未見 MRE",
+              "scope": "",
+              "statement_date": "",
+              "statement_id": "",
+              "unit": "",
+              "value": "已查原件未見 MRE"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "column": "mre_status",
+        "original_review": [
+          {
+            "pages": [
+              32,
+              38,
+              109,
+              119,
+              121,
+              162,
+              165,
+              167,
+              169,
+              170,
+              171,
+              175
+            ],
+            "source_sha256": "9db2f5de7122f05ebb0e9870e2d77bfd2d0da0af05fbd877c6b65c17160b2df3"
+          }
+        ],
+        "project": "Balranald Mineral Sands Project",
+        "project_id": "AU-524c37fc04cf47bf8dca"
+      }
+    ],
+    "formal_values_exact": 91,
+    "frozen_jorc_classification_keys": [
+      [
+        "AU-0098e17a63e7c05c213f",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-0098e17a63e7c05c213f",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-0098e17a63e7c05c213f",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-0098e17a63e7c05c213f",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-0098e17a63e7c05c213f",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-0098e17a63e7c05c213f",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-1345edd8165c10930e94",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-176852ef1348ac10d154",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-216d0983f6892f9b58f9",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2262a37ca19531f08da3",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2cfeb25aefee0c4f95fb",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2fc429d0556dfa0b95c4",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2fc429d0556dfa0b95c4",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2fc429d0556dfa0b95c4",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2fc429d0556dfa0b95c4",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2fc429d0556dfa0b95c4",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-2fc429d0556dfa0b95c4",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3651cf8448b9227adcf5",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3651cf8448b9227adcf5",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3651cf8448b9227adcf5",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3651cf8448b9227adcf5",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3651cf8448b9227adcf5",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3651cf8448b9227adcf5",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3eb7131e4daea18a60a0",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3eb7131e4daea18a60a0",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3eb7131e4daea18a60a0",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3eb7131e4daea18a60a0",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3eb7131e4daea18a60a0",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-3eb7131e4daea18a60a0",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-447261eed0e81eae88bf",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-447261eed0e81eae88bf",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-447261eed0e81eae88bf",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-447261eed0e81eae88bf",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-447261eed0e81eae88bf",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-447261eed0e81eae88bf",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-49b538453133bd968e8d",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-49b538453133bd968e8d",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-49b538453133bd968e8d",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-49b538453133bd968e8d",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-49b538453133bd968e8d",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-49b538453133bd968e8d",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-73549b8a9b1c6faf55eb",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-73549b8a9b1c6faf55eb",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-73549b8a9b1c6faf55eb",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-73549b8a9b1c6faf55eb",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-73549b8a9b1c6faf55eb",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-73549b8a9b1c6faf55eb",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-9bd8e5ed8408cd84d876",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-af44c2bd1173b453953f",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-af44c2bd1173b453953f",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-af44c2bd1173b453953f",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-af44c2bd1173b453953f",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-af44c2bd1173b453953f",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-af44c2bd1173b453953f",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-bb565f5348679a46d4a0",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-bb565f5348679a46d4a0",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-bb565f5348679a46d4a0",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-bb565f5348679a46d4a0",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-bb565f5348679a46d4a0",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-bb565f5348679a46d4a0",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-dac3c8e40326b8244cdb",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-efff91a06cf344122d88",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-efff91a06cf344122d88",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-efff91a06cf344122d88",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fb4e914f86102baa414a",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fb4e914f86102baa414a",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fb4e914f86102baa414a",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fb4e914f86102baa414a",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fb4e914f86102baa414a",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fb4e914f86102baa414a",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fe65cb1bd28eacb7a67f",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fe65cb1bd28eacb7a67f",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fe65cb1bd28eacb7a67f",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fe65cb1bd28eacb7a67f",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fe65cb1bd28eacb7a67f",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-fe65cb1bd28eacb7a67f",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-ff758cad5beb276d327d",
+        "inf_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-ff758cad5beb276d327d",
+        "inf_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-ff758cad5beb276d327d",
+        "inf_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-ff758cad5beb276d327d",
+        "mi_ore_mt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-ff758cad5beb276d327d",
+        "mi_treo_grade",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      [
+        "AU-ff758cad5beb276d327d",
+        "mi_treo_kt",
+        "NOT_REPORTED",
+        "JORC_CLASSIFICATION_UNBOUND"
+      ]
+    ],
+    "gain_count": 68,
+    "gained_cells": [
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Comet REE Project",
+        "project_id": "AU-02d486d425ca0792bdc5",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20240930/pdf/068k8vfssxqkl8.pdf",
+            "unit": "",
+            "value": "2024-09-30"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Franklyn Kaolin–REE Project — Nackara Arc",
+        "project_id": "AU-0832169526bb5ec07626",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 2,
+            "quote": "www.itechminerals.com.au",
+            "scope": "",
+            "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20220729/pdf/45c9m44hzcdy91.pdf",
+            "unit": "",
+            "value": "https://www.itechminerals.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Franklyn Kaolin–REE Project — Nackara Arc",
+        "project_id": "AU-0832169526bb5ec07626",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20220729/pdf/45c9m44hzcdy91.pdf",
+            "unit": "",
+            "value": "2022-07-29"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Hines Hill REE Project",
+        "project_id": "AU-1103c5aa8bb63077ac61",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 6,
+            "quote": "Hines Hill - REE Project (100%)",
+            "scope": "",
+            "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+            "unit": "",
+            "value": "2023-09-29"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Central Gawler REE Exploration Project — Indiana",
+        "project_id": "AU-14f7cb8ca1fcd58f536c",
+        "proofs": [
+          {
+            "capture_sha256": "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "ASX code: IDA | +61 (8) 6241 1870 | info@indianaresources.com.au | www.indianaresources.com.au 3",
+            "scope": "",
+            "sha256": "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20220614/pdf/459whszj3hf2sp.pdf",
+            "unit": "",
+            "value": "https://www.indianaresources.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Central Gawler REE Exploration Project — Indiana",
+        "project_id": "AU-14f7cb8ca1fcd58f536c",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250314/pdf/06gn8yfc0vl2jk.pdf",
+            "unit": "",
+            "value": "2025-03-14"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Nowie Rare Earths and Mineral Sands Project — VHM",
+        "project_id": "AU-176852ef1348ac10d154",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "www.vhmltd.com.au",
+            "scope": "",
+            "sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260909/pdf/073x504zmc19t4.pdf",
+            "unit": "",
+            "value": "https://www.vhmltd.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Nowie Rare Earths and Mineral Sands Project — VHM",
+        "project_id": "AU-176852ef1348ac10d154",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260909/pdf/073x504zmc19t4.pdf",
+            "unit": "",
+            "value": "2026-09-09"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Grass Patch REE Project — OD6 tenements",
+        "project_id": "AU-1c907e00c797bf8b3ce1",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230427/pdf/45p123qfz1mgyn.pdf",
+            "unit": "",
+            "value": "2023-04-27"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Harts Range REE–Nb Exploration Project — New Frontier",
+        "project_id": "AU-203b4d90e5c23a323610",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "45 Ventnor Avenue, West Perth, Western Australia 6000 www.newfrontierminerals.com",
+            "scope": "",
+            "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250724/pdf/06m2pqx9qtdgvb.pdf",
+            "unit": "",
+            "value": "https://www.newfrontierminerals.com"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Harts Range REE–Nb Exploration Project — New Frontier",
+        "project_id": "AU-203b4d90e5c23a323610",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf",
+            "unit": "",
+            "value": "2026-09-29"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Splinter Rock Rare Earth Project",
+        "project_id": "AU-2262a37ca19531f08da3",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 2,
+            "quote": "available for viewing at https://www.od6metals.com.au/investors/asx-announcements/. OD6 confirms that it is not No representation is made that, in relation to the tenements the subject of this",
+            "scope": "",
+            "sha256": "7e80a7f29787898f9c422bde35d14337651c5975c3e7e6cda06968721bff2a79",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260420/pdf/06yn1rhry98mw3.pdf",
+            "unit": "",
+            "value": "https://www.od6metals.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Duke Rare Earth Project",
+        "project_id": "AU-2ab3e8eb7b5784e64f9b",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06py49c2g3fm9t.pdf",
+            "unit": "",
+            "value": "2025-09-30"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Donald Rare Earth and Mineral Sands Project — MIN5532 resource scope",
+        "project_id": "AU-2fc429d0556dfa0b95c4",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06xzkcvwt5lhtb.pdf",
+            "unit": "",
+            "value": "2026-03-31"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "New Goldfield Li–REE Exploration Project — Cape",
+        "project_id": "AU-41ee0148c804293cfc39",
+        "proofs": [
+          {
+            "capture_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20240321/pdf/061qm87971z2zx.pdf",
+            "unit": "",
+            "value": "2024-03-21"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Greater Brothers",
+        "project_id": "AU-47d12ebe6b66df8e5936",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230801/pdf/05s6qkfvq8mc11.pdf",
+            "unit": "",
+            "value": "2023-08-01"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Cowalinya Rare Earth Project",
+        "project_id": "AU-4ec1fb08563b42352d29",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "7019288dc068631c80101e6e89c15249f271fbfb5a946eb294bcfb94c7fe1513",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20240930/pdf/068jx9r9284599.pdf",
+            "unit": "",
+            "value": "2024-09-30"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "East Laverton REE Exploration Project — Pt Kidman area",
+        "project_id": "AU-557f0c9ad81bf84bbb6d",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 2,
+            "quote": "An active work program was also undertaken at the East Laverton project in Western Australia, where an extensive aircore drilling program was completed to evaluate clay-hosted REE mineralisation at the Pt Kidman prospect; and to provide a first-pass test of nickel and gold targets at the Seahorse prospect area.",
+            "scope": "",
+            "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230428/pdf/45p5s75djkxgp7.pdf",
+            "unit": "",
+            "value": "2023-04-28"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "iTech Eyre Peninsula REE–Kaolin Project",
+        "project_id": "AU-6a5615e0ed95d955c2dd",
+        "proofs": [
+          {
+            "capture_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230830/pdf/05t8tqxpqh6zr8.pdf",
+            "unit": "",
+            "value": "2023-08-30"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Lake Tay REE Project",
+        "project_id": "AU-70cc41e3a7106f983f73",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 43,
+            "quote": "Note 9: Exploration project acquisition costs (cont) (i) On 24 October 2022 the Company completed the acquisition of the Lake Tay REE project for a combination of cash consideration of $30,000, the issue of 5,681,818 White Cliff Minerals Limited shares valued at $125,000 and a 1% NSR.",
+            "scope": "",
+            "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+            "unit": "",
+            "value": "2023-09-29"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Gilberton REE Exploration Project — ActivEX",
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "ActivEX Limited Annual Report 2024 l www.activex.com.au 2",
+            "scope": "",
+            "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+            "unit": "",
+            "value": "https://www.activex.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Gilberton REE Exploration Project — ActivEX",
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 4,
+            "quote": "These licence areas cover highly prospective terrain for copper, gold and critical mineralisation in north Queensland at the Gilberton Project (Etheridge Province), Pentland Project (Macrossan and Cape River Provinces), and southeast Queensland at the Esk, Barambah and Coalstoun Projects (Tasman Fold Belt).",
+            "scope": "",
+            "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+            "unit": "",
+            "value": "2024-10-25"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "tenements",
+        "project": "Gilberton REE Exploration Project — ActivEX",
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "proofs": [
+          {
+            "capture_sha256": null,
+            "origin": "ARCHIVED_GOVERNMENT_TENEMENT",
+            "page": null,
+            "quote": "GILBERTON GOLD PTY LTD",
+            "scope": "",
+            "sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+            "source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+            "unit": "",
+            "value": "EPM18623"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Durack REE–Ti–Zr Exploration Project — historical BPM option",
+        "project_id": "AU-75fe0f1a81005bd19586",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "5ebb04f84564bebc1f8e96073fe45b1e3792b6b6115414c28be94d4886bcea28",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260716/pdf/071rjtd3nc71gb.pdf",
+            "unit": "",
+            "value": "2026-07-16"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Perenjori Uranium–REE Exploration Project — HRE",
+        "project_id": "AU-794821a2df9b7a244f96",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250613/pdf/06kpv73yk1418b.pdf",
+            "unit": "",
+            "value": "2025-06-13"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Merredin REE Project",
+        "project_id": "AU-81b21bdd06796fa2217d",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 1,
+            "quote": "Perth, WA, 6872 E: info@emunl.com.au | www.emunl.com.au | ASX Code: EMU",
+            "scope": "",
+            "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qmnpsk6wkrpg.pdf",
+            "unit": "",
+            "value": "https://www.emunl.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Merredin REE Project",
+        "project_id": "AU-81b21bdd06796fa2217d",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qmnpsk6wkrpg.pdf",
+            "unit": "",
+            "value": "2023-06-14"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "tenements",
+        "project": "Merredin REE Project",
+        "project_id": "AU-81b21bdd06796fa2217d",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 2,
+            "quote": "applica ons for explora on licences north of Merredin (E70/6300) over vacant explora on",
+            "scope": "",
+            "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qmnpsk6wkrpg.pdf",
+            "unit": "",
+            "value": "E70/6300"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Aramac Rare Earth Element Project — ActivEX",
+        "project_id": "AU-88dfe58aac214c33e576",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 4,
+            "quote": "The Aramac Rare Earth Element (REE) Project focuses on exploring kaolinitic fine-grained sediments of the Wallumbilla Formation for REE and the underlying Ronlow Beds for base metals.",
+            "scope": "",
+            "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+            "unit": "",
+            "value": "2024-10-25"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "tenements",
+        "project": "Aramac Rare Earth Element Project — ActivEX",
+        "project_id": "AU-88dfe58aac214c33e576",
+        "proofs": [
+          {
+            "capture_sha256": null,
+            "origin": "ARCHIVED_GOVERNMENT_TENEMENT",
+            "page": null,
+            "quote": "ACTIVEX LIMITED",
+            "scope": "",
+            "sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3",
+            "source_url": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer/3/query?where=permitnumber+IN+%2828000%2C28009%2C28013%2C28644%2C18623%2C26646%29&outFields=displayname%2Cpermitstatus%2Capprovedate%2Cexpirydate%2Cauthorisedholdername%2Cpermitname&returnGeometry=false&f=json",
+            "unit": "",
+            "value": "EPM28644"
+          },
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 6,
+            "quote": "At the Aramac REE Project, the granting of EPM 28644 has allowed us to advance exploration activities,",
+            "scope": "",
+            "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf",
+            "unit": "",
+            "value": "EPM 28644"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Coondina REE Project — historical MinRex drilling",
+        "project_id": "AU-8c5887498873bf838e09",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "www.minrex.com.au",
+            "scope": "",
+            "sha256": "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230214/pdf/45llvn7wbyt6zt.pdf",
+            "unit": "",
+            "value": "https://www.minrex.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Coondina REE Project — historical MinRex drilling",
+        "project_id": "AU-8c5887498873bf838e09",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230214/pdf/45llvn7wbyt6zt.pdf",
+            "unit": "",
+            "value": "2023-02-14"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "tenements",
+        "project": "Coondina REE Project — historical MinRex drilling",
+        "project_id": "AU-8c5887498873bf838e09",
+        "proofs": [
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 1,
+            "quote": "targeting the rare earth elements over the Coondina Li-Sn-Ta-REE Project (E45/4266).",
+            "scope": "",
+            "sha256": "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230214/pdf/45llvn7wbyt6zt.pdf",
+            "unit": "",
+            "value": "E45/4266"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 5,
+            "quote": "4 Land tender process underway. 5 Term sheet under negotiation for KMG to provide stockpile reclaim and barge loading services to RareX. 6 ASX Announcement 13 April 2013: Cummins Range Rare Earths-Phosphate Project - Development and Strategy Update. 7 Term sheet under negotiation with incumbent transhipping service provider. 8 ASX Announcement 7 November 2022: RareX signs MOU for Supply of Phosphate Products Locally. 9 Argus monthly phosphorous outlook, July 2023 Average. 10 https://www.miningreview.com/energy/pensana-looks-to-achieve-first-production-at-longonjo-in-2025/.",
+            "scope": "",
+            "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230822/pdf/05swq0gwm2w86n.pdf",
+            "unit": "",
+            "value": "2023-08-22"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "mre_status",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 40,
+            "quote": "Table 7-3: Cummins Range Mineral Resource Estimate – Phos Dyke (P2O5 ≥ 2.5%)",
+            "scope": "Table 7-3: Cummins Range Mineral Resource Estimate – Phos Dyke (P2O5 ≥ 2.5%)",
+            "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230822/pdf/05swq0gwm2w86n.pdf",
+            "unit": "",
+            "value": "有 MRE（展示證據）"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Rankin Dome Rare Earth Project",
+        "project_id": "AU-9d967ecaac6e02fc76a5",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20231204/pdf/05y4qg16rdt76g.pdf",
+            "unit": "",
+            "value": "2023-12-04"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_ceo2",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "900"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_dy2o3",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "20"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_eu2o3",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "20"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_la2o3",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "200"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_lu2o3",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "0.3"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_nd2o3",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "560"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_pr6o11",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "130"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_sm2o3",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "110"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "el_y2o3",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "AS_REPORTED_RESOURCE",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "ppm",
+            "value": "40"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "elements_reported",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": null,
+            "origin": "DISPLAY_DERIVATION",
+            "page": 189,
+            "quote": "Total Inferred 40 560 130 20 6 60 2 3 2 0.4 0.3 40 110 20 900 200",
+            "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "",
+            "value": "9/15"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "",
+            "value": "2026-01-28"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "tenements",
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 217,
+            "quote": "Mineral tenement and land  Type, reference name/number, location and  The Barkly Mineral Resource is located within Exploration Licence (EL32473/4), granted pursuant",
+            "scope": "",
+            "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf",
+            "unit": "",
+            "value": "EL32473/4"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Cascade Rare Earth Project — Meeka",
+        "project_id": "AU-b2dadf9c8046c3c68a02",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20220530/pdf/459fh2vp93xq9l.pdf",
+            "unit": "",
+            "value": "2022-05-30"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Peak Charles REE Project",
+        "project_id": "AU-b31d00e2272ffa6ccbd3",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 2,
+            "quote": "Website www.mohoresources.com.au",
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "https://www.mohoresources.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Peak Charles REE Project",
+        "project_id": "AU-b31d00e2272ffa6ccbd3",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "2023-09-28"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "tenements",
+        "project": "Peak Charles REE Project",
+        "project_id": "AU-b31d00e2272ffa6ccbd3",
+        "proofs": [
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 8,
+            "quote": "Moho’s 100% owned Peak Charles Project (Figure 1) is an 874km 2 contiguous tenement package located approximately 88 km northwest of Esperance, Western Australia. The project comprises three granted exploration licenses (E74/695, E63/2162, E63/2163) and pending exploration license applications (E74/694, E74/766 and E63/2344). The Peak Charles Project was acquired through a deal",
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "E 74/766"
+          },
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 8,
+            "quote": "Moho’s 100% owned Peak Charles Project (Figure 1) is an 874km 2 contiguous tenement package located approximately 88 km northwest of Esperance, Western Australia. The project comprises three granted exploration licenses (E74/695, E63/2162, E63/2163) and pending exploration license applications (E74/694, E74/766 and E63/2344). The Peak Charles Project was acquired through a deal",
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "E 74/695"
+          },
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 8,
+            "quote": "Moho’s 100% owned Peak Charles Project (Figure 1) is an 874km 2 contiguous tenement package located approximately 88 km northwest of Esperance, Western Australia. The project comprises three granted exploration licenses (E74/695, E63/2162, E63/2163) and pending exploration license applications (E74/694, E74/766 and E63/2344). The Peak Charles Project was acquired through a deal",
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "E 74/694"
+          },
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 8,
+            "quote": "Moho’s 100% owned Peak Charles Project (Figure 1) is an 874km 2 contiguous tenement package located approximately 88 km northwest of Esperance, Western Australia. The project comprises three granted exploration licenses (E74/695, E63/2162, E63/2163) and pending exploration license applications (E74/694, E74/766 and E63/2344). The Peak Charles Project was acquired through a deal",
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "E 63/2344"
+          },
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 8,
+            "quote": "Moho’s 100% owned Peak Charles Project (Figure 1) is an 874km 2 contiguous tenement package located approximately 88 km northwest of Esperance, Western Australia. The project comprises three granted exploration licenses (E74/695, E63/2162, E63/2163) and pending exploration license applications (E74/694, E74/766 and E63/2344). The Peak Charles Project was acquired through a deal",
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "E 63/2163"
+          },
+          {
+            "capture_sha256": null,
+            "origin": "ORIGINAL_TENEMENT_REFERENCE",
+            "page": 8,
+            "quote": "Moho’s 100% owned Peak Charles Project (Figure 1) is an 874km 2 contiguous tenement package located approximately 88 km northwest of Esperance, Western Australia. The project comprises three granted exploration licenses (E74/695, E63/2162, E63/2163) and pending exploration license applications (E74/694, E74/766 and E63/2344). The Peak Charles Project was acquired through a deal",
+            "scope": "",
+            "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230928/pdf/05vfsc0gqnp1zf.pdf",
+            "unit": "",
+            "value": "E 63/2162"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Barballin REE Project",
+        "project_id": "AU-b3ae34ac85d16018bd4b",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 4,
+            "quote": "o Barballin REE Project o Munbinia REE Project o Ashton Hills Project",
+            "scope": "",
+            "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+            "unit": "",
+            "value": "2023-09-29"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Wandagee REE Exploration Project — Consolidated Zinc",
+        "project_id": "AU-b50a5b57669586191c33",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230913/pdf/05tvfphyv421qp.pdf",
+            "unit": "",
+            "value": "2023-09-13"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Mt Craig Copper–REE Exploration Project — Taruga",
+        "project_id": "AU-c5e94422a89a23f82408",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "Website www.tarugaminerals.com.au",
+            "scope": "",
+            "sha256": "b0faf81a98d605436700670fbaff7e6b3d10f733c5af9a5311fbe9ddf08bb246",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20240930/pdf/068jy1z4w261mt.pdf",
+            "unit": "",
+            "value": "https://www.tarugaminerals.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "North Dam Li–Nb–REE Exploration Project — CuFe",
+        "project_id": "AU-cefbde90dc34312547d3",
+        "proofs": [
+          {
+            "capture_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230822/pdf/05sw383pbsxv1k.pdf",
+            "unit": "",
+            "value": "2023-08-22"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Rocky Gully Scandium–REE–Gallium Project",
+        "project_id": "AU-d0827cf51def7e0014fc",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "Website: www.Narryer.com.au",
+            "scope": "",
+            "sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260924/pdf/074h3x3v7sc2z8.pdf",
+            "unit": "",
+            "value": "https://www.Narryer.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Rocky Gully Scandium–REE–Gallium Project",
+        "project_id": "AU-d0827cf51def7e0014fc",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260924/pdf/074h3x3v7sc2z8.pdf",
+            "unit": "",
+            "value": "2026-09-24"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Condingup REE Project",
+        "project_id": "AU-d1394abdef4c8d971c78",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 1,
+            "quote": "ABN 50 127 291 927 PO Box 112, West Perth, WA, 6872 ASX Code: EMU www.emunl.com.au",
+            "scope": "",
+            "sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230314/pdf/45mmp2sy28f0ds.pdf",
+            "unit": "",
+            "value": "https://www.emunl.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Condingup REE Project",
+        "project_id": "AU-d1394abdef4c8d971c78",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230504/pdf/05pcd3mhsr7f4f.pdf",
+            "unit": "",
+            "value": "2023-05-04"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Mons Project — Block3 East resource scope",
+        "project_id": "AU-d2cd77f89298d6dae330",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "d9211f418e3de534d69f8f7d599b434a8353d2293a53a0c63cf7f85d150d2828",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260312/pdf/06xcdmcg44zmqd.pdf",
+            "unit": "",
+            "value": "2026-03-12"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Southern Cross Li-REE Project — GCX",
+        "project_id": "AU-d99cf357d160df73387c",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "dd29b311224f3e25692592f23d7efedec24b356fccc8513a7022f9534dfad1b1",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250730/pdf/06m9c8rkytc9sm.pdf",
+            "unit": "",
+            "value": "2025-07-30"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Charley Creek REE Project — TOTAL INDICATED RESOURCES resource scope",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20260331/pdf/06y0hcbbtb35mm.pdf",
+            "unit": "",
+            "value": "2026-03-31"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Ravensthorpe REE Exploration Project — Young River, Dalyup and Bremer",
+        "project_id": "AU-ee34781b030807146e64",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 2,
+            "quote": "Ravensthorpe NA REE, Li, Ni, Gr No fieldwork completed.",
+            "scope": "",
+            "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230428/pdf/45p5s75djkxgp7.pdf",
+            "unit": "",
+            "value": "2023-04-28"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20250731/pdf/06mdccyq4dppkh.pdf",
+            "unit": "",
+            "value": "2025-07-31"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "issuer_website",
+        "project": "Kalkaroo",
+        "project_id": "AU-f46f6d53e7196650495d",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "ORIGINAL_ISSUER_REFERENCE",
+            "page": 3,
+            "quote": "For further information visit www.havilah-resources.com.au",
+            "scope": "",
+            "sha256": "bdcab78f450659e5ca81305004f18be9c64b497472d8c462c27d3ae0078377e5",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20200219/pdf/44f780ww5n6tbj.pdf",
+            "unit": "",
+            "value": "https://www.havilah-resources.com.au"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "Munbinia REE Project",
+        "project_id": "AU-f81823bd8ba271840345",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": 4,
+            "quote": "o Barballin REE Project o Munbinia REE Project o Ashton Hills Project",
+            "scope": "",
+            "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20230929/pdf/05vhvny9k7ghx0.pdf",
+            "unit": "",
+            "value": "2023-09-29"
+          }
+        ]
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "column": "latest_announcement",
+        "project": "WIM150 Rare-Earth-Bearing Mineral Sands Project — Australian Zircon 2015",
+        "project_id": "AU-fb4e914f86102baa414a",
+        "proofs": [
+          {
+            "capture_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+            "origin": "SOURCE_MANIFEST",
+            "page": null,
+            "quote": null,
+            "scope": "",
+            "sha256": "c9381dbbb4d0e5907e43a8c1827f85ca33629a8f7f2c9c3160ec0677491c0e10",
+            "source_url": "https://announcements.asx.com.au/asxpdf/20150325/pdf/42xhpt2gpbfsfs.pdf",
+            "unit": "",
+            "value": "2015-03-25"
+          }
+        ]
+      }
+    ],
+    "independent_original_audit": {
+      "date_url_and_exact_receipt": 38,
+      "original_objects": 74,
+      "printed_numeric_tokens": 9,
+      "printed_tenement_tokens": 10
+    },
+    "independent_shared_project_witnesses": 9,
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "89f76f87ffffff4e8b99298ee82a932ce0863f93d23f0d43982a77c94c7cde31",
+      "display_recovery_sha256": "ef2677aedb4a250057ff78975907a92cce077e9b715252dd1e171ed7da36ca2d",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "implementation_sha256": "df60aa1d98c5dc6c0047c63d1641146b9a23afca74c3da6f2ed5a3bfe2e070f1",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "legacy_website_replacement": {
+      "approved_missing_originals": [
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-8f3fe174a998d20ee4cf",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-8f3fe174a998d20ee4cf",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        },
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-908fd6f4461622e89548",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-908fd6f4461622e89548",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "contained_treo_kt",
+          "project_id": "AU-908fd6f4461622e89548",
+          "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "legacy_column": "ore_mt",
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+        },
+        {
+          "legacy_column": "treo_grade_pct",
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+        }
+      ],
+      "readable_routes": 1525,
+      "status": "PASS",
+      "unapproved_unresolved": 0,
+      "unresolved": 9,
+      "values": 1525
+    },
+    "local_unit": {
+      "collected": 950,
+      "elapsed_seconds": 18.081,
+      "passed": 821,
+      "skipped": 129
+    },
+    "output_sha256": {
+      "census.csv": "68f331638b00e98efa18a973ea3fc2832b7e97f877bdf3be3ea3405d3680e27c",
+      "census.json": "8d6f034a3e7220e331d3d14917bbfe1a41520191908ce9257d4a074e4f4e2ebf",
+      "census_long.csv": "d3a97ef87ce0040414837f6ae18a4b81895cbbe9cca9ade6eb87384b5c4cef5d",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "2802e8f3ce08ccb87e8f9090770088b10b1510457628372a39fc023640c21022",
+      "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
+    },
+    "projects_with_gains": 41,
+    "quick": {
+      "mode": "quick",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "stage": "diff",
+          "status": "PASS",
+          "wall_seconds": 0.007831372990040109
+        },
+        {
+          "stage": "reasons",
+          "status": "PASS",
+          "wall_seconds": 2.1237416450021556
+        },
+        {
+          "stage": "test_census_display*.py",
+          "status": "PASS",
+          "wall_seconds": 0.5671068689989625
+        },
+        {
+          "stage": "test_native_table_discovery.py",
+          "status": "PASS",
+          "wall_seconds": 0.26476533999084495
+        },
+        {
+          "stage": "test_development.py",
+          "status": "PASS",
+          "wall_seconds": 0.21460653199756052
+        }
+      ],
+      "status": "PASS",
+      "wall_seconds": 3.1780734620115254
+    },
+    "remaining_status": {
+      "NEEDS_VERIFICATION": 3090,
+      "NOT_REPORTED": 115,
+      "PRESENT": 980
+    },
+    "source_acquisition": {
+      "affected_projects": 54,
+      "attempts": 65,
+      "captured_intakes": {
+        "census_exact_asx_intake_v1.json": {
+          "plan_sha256": "91b04afa916ab1bddde491c7bb07522a8457a5ea4ea10f0f9f770b3038d7f4af",
+          "receipt_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d"
+        },
+        "census_exact_asx_intake_v2.json": {
+          "plan_sha256": "d2f68d88e7e7ffa6ef3500b3aae30a43c2b0fd00c20e13e4ab87cce00f96911e",
+          "receipt_sha256": "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649"
+        }
+      },
+      "missing_pdf_shas": 78,
+      "no_historical_bytes_overwritten": true,
+      "pdf_shas_in_frozen_manifest": 246,
+      "readable_pdf_shas": 168,
+      "source_shas_recovered": 61,
+      "status_counts": {
+        "FETCHED": 61,
+        "HOST_RESTRICTED_AFTER_RESPONSE": 3,
+        "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 1
+      }
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

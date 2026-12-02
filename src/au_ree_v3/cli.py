@@ -279,7 +279,7 @@ def _run(argv: list[str] | None = None) -> int:
     for name in ("website", "sources", "previous-display", "assets", "out"):
         display_standard.add_argument(f"--{name}", type=Path, required=True)
     display_standard.add_argument("--geography", type=Path, help="Pinned R103 candidate coordinate proof")
-    display_standard.add_argument("--recovery-intake-sha256", help="Exact public intake receipt for restored PDF copies")
+    display_standard.add_argument("--recovery-intake-sha256", action="append", help="Exact public intake receipt for restored PDFs (repeatable)")
     legacy = census_commands.add_parser("export-legacy51")
     legacy.add_argument("--migration", type=Path, required=True)
     legacy.add_argument("--out", type=Path, required=True)

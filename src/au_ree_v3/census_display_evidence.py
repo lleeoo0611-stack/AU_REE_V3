@@ -53,6 +53,8 @@ def open_inputs(config, docs):
 
 
 def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):
+    if recapture := edition.get("display_recapture_sha256"):
+        metadata.update(recovered_source_intake_sha256=recapture, historical_capture_sha256=edition["receipt_sha256"])
     return {"sha256": edition["sha256"], "url": public_source_url(edition["final_url"]) or "",
             "page": page, "quote": quote, "locator": locator, "published_at": published_at,
             "metadata": metadata}
@@ -167,13 +169,15 @@ def study_facts(inputs, editions, survey, timezone, cutoff):
             if not edition or document is None or edition["receipt_sha256"] != row["receipt_sha256"]:
                 continue
             try:
-                proofs = validate_edition_proofs(survey.cas, edition, timezone)
+                restored, proofs = display_edition_proofs(edition, inputs, survey, timezone)
+                if not restored:
+                    continue
                 if branch == "publication_milestone_bindings":
-                    published, _, anchors, decision = read_publication_milestone(row, edition, document, proofs, cutoff)
+                    published, _, anchors, decision = read_publication_milestone(row, restored, document, proofs, cutoff)
                     event, date_role = published, "PUBLICATION_UPPER_BOUND"
                 else:
                     state, _, _, event, _, published, anchors, decision = read_milestone_evidence(
-                        row, edition, document, proofs, cutoff,
+                        row, restored, document, proofs, cutoff,
                     )
                     if state not in {"COMPLETED", STUDY_RESULTS_RELEASED}:
                         continue
@@ -183,15 +187,18 @@ def study_facts(inputs, editions, survey, timezone, cutoff):
                 continue
             if decision.status == "ELIGIBLE" and event:
                 first = anchors[0]
+                if restored["receipt_sha256"] != edition["receipt_sha256"]:
+                    edition = {**edition, "display_recapture_sha256": restored["receipt_sha256"]}
                 evidence = source_anchor(edition, page=first.page, quote=first.quote, locator=first.locator,
-                                         published_at=published, temporal_decision_id=decision.decision_id)
+                                         published_at=published or decision.publication_date or "",
+                                         temporal_decision_id=decision.decision_id)
                 yield pid, stage, event, date_role, row["scope"], evidence
 
 
 def recovered_exploration_edition(edition, intake_sha, store, timezone):
     """Rebind an exact restored copy through the same dated official announcement URL."""
     locator = edition["final_url"]
-    if not intake_sha or edition["url"] != locator or not is_dated_asx_pdf(locator):
+    if not intake_sha or not is_dated_asx_pdf(locator):
         return None, ()
     intake = json.loads(store.read(intake_sha))
     if intake["schema"] != RECEIPT_SCHEMA:
@@ -206,7 +213,7 @@ def recovered_exploration_edition(edition, intake_sha, store, timezone):
         return None, ()
     verify_intake_objects(store, row)
     # The recapture has its own receipt and clock. The immutable ASX date supplies publisher time.
-    rebound = {**edition, "receipt_sha256": intake_sha, "acquired_at": capture["at"], "reacquired_at": None}
+    rebound = {**edition, "url": locator, "receipt_sha256": intake_sha, "acquired_at": capture["at"], "reacquired_at": None}
     witness = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
                "source_sha256": edition["sha256"], "capture_sha256": intake_sha}
     proof = verify_publisher_edition(witness, receipt={"requested_url": row["url"], "final_url": capture["final_url"]},
@@ -214,11 +221,20 @@ def recovered_exploration_edition(edition, intake_sha, store, timezone):
     return rebound, (proof,)
 
 
-def _exploration_proofs(edition, inputs, survey, timezone):
+def restored_display_edition(edition, intakes, store, timezone):
+    """Try each independently pinned receipt for this exact frozen PDF."""
+    for intake_sha in intakes:
+        rebound, proofs = recovered_exploration_edition(edition, intake_sha, store, timezone)
+        if rebound:
+            return rebound, proofs
+    return None, ()
+
+
+def display_edition_proofs(edition, inputs, survey, timezone):
     try:
         return edition, validate_edition_proofs(survey.cas, edition, timezone)
     except FileNotFoundError:
-        return recovered_exploration_edition(edition, inputs.get("recovery_intake_sha256"), survey.cas, timezone)
+        return restored_display_edition(edition, inputs.get("recovery_intake_sha256s", ()), survey.cas, timezone)
 
 
 def exploration_facts(inputs, editions, survey, timezone, cutoff):
@@ -231,7 +247,7 @@ def exploration_facts(inputs, editions, survey, timezone, cutoff):
         if not document:
             continue
         try:
-            recovered, proofs = _exploration_proofs(edition, inputs, survey, timezone)
+            recovered, proofs = display_edition_proofs(edition, inputs, survey, timezone)
             if not recovered:
                 continue
             event, token, publication, anchors, decision = read_exploration_evidence(row, recovered, document, proofs, cutoff)

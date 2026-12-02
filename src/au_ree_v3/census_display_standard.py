@@ -17,8 +17,8 @@ from .census_display_evidence import (
     published_dates, resource_facts, study_facts, tenement_facts,
 )
 from .census_display_recovery import (
-    alternative_study_facts, exact_display_editions, government_title_readback, issuer_websites, native_resource_facts, planned_production_dates, selected_study,
-    tenement_references,
+    alternative_study_facts, display_editions, government_title_readback, issuer_websites, native_resource_facts,
+    planned_production_dates, selected_study, tenement_references,
 )
 from .census_metadata import public_source_url
 from .documents import DocumentError
@@ -311,10 +311,17 @@ def add_latest_announcement(project, editions, publications):
         return
     publication, sha, chosen = max(dated, key=lambda item: item[:2])
     url = public_source_url(chosen["final_url"]) or public_source_url(chosen["url"]) or ""
+    recapture = chosen.get("display_recapture_sha256") if chosen.get("display_announcement_recapture") else None
     proof = {"sha256": sha, "url": url, "published_at": publication, "locator": "Frozen source manifest",
-             "publisher_edition_proofs": [p["reference_sha256"] for p in chosen["temporal_evidence"]
-                                          if p["kind"] == "PUBLISHER_EDITION_RECORD"],
-             "temporal_decision_id": chosen["temporal_decision"]["decision_id"]}
+             "publisher_edition_proofs": [recapture] if recapture else [
+                 p["reference_sha256"] for p in chosen["temporal_evidence"] if p["kind"] == "PUBLISHER_EDITION_RECORD"
+             ],
+             "temporal_decision_id": chosen["display_recapture_decision_id"] if recapture else chosen["temporal_decision"]["decision_id"]}
+    if recapture:
+        proof["historical_capture_sha256"] = chosen["receipt_sha256"]
+        proof["locator"] = "Official ASX PDF edition path"
+        if witness := chosen["display_announcement_scope"]:
+            proof.update(page=witness["page"], quote=witness["quote"], scope=witness["scope"])
     project["entries"]["latest_announcement"].append(entry(publication, "SOURCE_MANIFEST", proof,
                                                            statement_date=publication))
 
@@ -775,8 +782,10 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     survey = CensusSourceSurvey(manifest["editions"], assets)
     timezone = evidence_timezone(manifest)
     publications.update(published_dates(sources, survey, timezone, manifest["cutoff"]))
-    qualified = exact_display_editions(sources, survey, timezone, manifest["cutoff"])
     registered = {project.project_id: project for project in registry.projects}
+    display_sources, qualified = display_editions(
+        sources, publications, survey, registered, timezone, manifest["cutoff"], inputs.get("recovery_intake_sha256s", ()),
+    )
     add_public_evidence(projects, inputs, registered, sources, survey, manifest)
     statuses = {(r["project_id"], r["column_id"]): r for r in csv.DictReader(
         StringIO(files["census/cell_status.csv"].decode("utf-8-sig"))
@@ -803,7 +812,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links)
     for pid, project in projects.items():
         add_estimate_context(project, by_project[pid], refs)
-        eligible = sources[pid]
+        eligible = display_sources[pid]
         add_registered_identifiers(project, web[pid], registered[pid], registry.sha256, links)
         link_legacy_forecasts(project, web[pid], links)
         add_latest_announcement(project, eligible, publications)
@@ -945,9 +954,10 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     source_profile = load_profile(config / "au_ree_census_evidence_fill_v16.json")
     registry = load_registry(source_profile.registry_path)
     inputs, evidence_pins = open_inputs(config, docs)
-    if recovery_intake:
-        store.read(recovery_intake)
-        inputs["recovery_intake_sha256"] = recovery_intake
+    intakes = tuple(dict.fromkeys([recovery_intake] if isinstance(recovery_intake, str) else recovery_intake or ()))
+    for intake in intakes:
+        store.read(intake)
+    inputs["recovery_intake_sha256s"] = intakes
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
     exception_policy = (config / POLICY_FILE).read_bytes()
@@ -955,7 +965,8 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     return write_candidate(out, doc, audit, formal_audit, {
         "legacy_display_exceptions_sha256": digest(exception_policy),
         "legacy_display_exceptions_implementation_sha256": digest(Path(__file__).with_name("census_legacy_exceptions.py").read_bytes()),
-        "recovery_intake_sha256": recovery_intake,
+        "recovery_intake_sha256": intakes[0] if intakes else None,
+        **({"additional_recovery_intake_sha256s": intakes[1:]} if len(intakes) > 1 else {}),
         "contract_sha256": digest(as_json(spec)), "crosswalk_sha256": digest(as_json(routes)),
         "source_manifest_sha256": source_sha, "parent_research_id": latest["candidate_id"],
         "frozen_reference_id": reference_id, "legacy_website_sha256": web_sha,
