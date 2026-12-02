@@ -43,6 +43,8 @@ R111 逐格核對 R110 的 3,205 個空格。官方索引、可重播公告和�
 
 R112 使用原表拆列單位、同頁資源聲明及合計成員核對，將 45 欄展示候選增至 1,050 格。[剩餘缺口、逐格處置與重播](../research/census_remaining_evidence_r112.md)
 
+R113 以既有原件及座標表格讀取器恢復 Cowalinya 與 Barkly 的 Inferred 組成，展示候選累計 1,072 格。[原件核對與逐格處置](../research/census_coordinate_oxide_recovery_r113.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |

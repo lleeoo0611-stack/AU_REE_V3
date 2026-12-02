@@ -6,8 +6,10 @@ from types import SimpleNamespace
 import json
 import os
 import unittest
+from unittest.mock import patch
 
 from au_ree_v3.census_display_evidence import open_inputs
+from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
     alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites, native_statement_scope,
     planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, supplemental_forecasts,
@@ -18,6 +20,7 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers
+from au_ree_v3.table_geometry import GeometryCell, GeometryRow
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,6 +145,36 @@ class CensusDisplayReadbackTests(unittest.TestCase):
     def test_inferred_subtotal_preserves_classification(self):
         label = "Total       Inferred      122,546,251     889"
         self.assertEqual(classified_native_row(label, 6, 9), ("INFERRED_ONLY", "inf"))
+
+    def test_coordinate_oxide_readback_requires_exact_scope_row_and_printed_units(self):
+        caption = "Table 4 Example Inferred Mineral Resources"
+        row = "All Inferred    400.0     145.8     238.5     43.4     170.5"
+        doc = PDFDocument(SHA, ("\n".join((
+            caption, "Classification   Cut-off TREO1-CeO2   La2O3    CeO2    Pr6O11    Nd2O3",
+            "                    ppm                   ppm      ppm      ppm       ppm", row,
+        )),), "synthetic")
+        box = (1., 1., 2., 2.)
+        grade = GeometryCell(1, "170.5", box, "170.5", "nd2o3_ppm", "ppm", "Nd2O3", box, "ppm", box, "Nd2O3")
+        cutoff = GeometryCell(1, "400.0", box, "400.0", unit="ppm", header="Cut-off TREO1-CeO2",
+                              header_bbox=box, unit_text="ppm", unit_bbox=box)
+        original = GeometryRow(1, box, row, (grade, cutoff), "INFERRED_ONLY", "All Inferred", caption, box,
+                               "MINERAL_RESOURCE")
+        project = SimpleNamespace(name="Example Rare Earth Project")
+        survey = SimpleNamespace(document=lambda _: doc, cas=SimpleNamespace(read=lambda _: b"example"),
+                                 date_candidates=lambda _: ())
+        with (patch("au_ree_v3.census_display_oxide_geometry.oxide_geometry_runtime", return_value="test"),
+              patch("au_ree_v3.census_display_oxide_geometry.open_table_geometry") as open_geometry):
+            reader = open_geometry.return_value.__enter__.return_value
+            reader.page.return_value = (original,)
+            (field, value, proof, details), = coordinate_oxide_facts(project, EDITION, survey, TEMPORAL, {"el_nd2o3"})
+            self.assertEqual((field, value, details["category"], details["basis"]),
+                             ("el_nd2o3", "170.5", "INFERRED_ONLY", "Nd2O3"))
+            self.assertEqual(proof["metadata"]["cutoff"]["amount"], "400.0")
+            self.assertEqual(proof["metadata"]["cutoff"]["analyte"], "TREO-CeO2")
+            other = SimpleNamespace(name="Other Rare Earth Project")
+            self.assertFalse(tuple(coordinate_oxide_facts(other, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
+            reader.page.return_value = (original, original)
+            self.assertFalse(tuple(coordinate_oxide_facts(project, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
 
     def test_named_resource_aggregate_panel_keeps_subareas_out_of_the_whole_scope(self):
         text = "\n".join(("Table 3 Wolverine Mineral Resource estimate", "Wolverine Open Pit",

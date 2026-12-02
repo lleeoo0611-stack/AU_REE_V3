@@ -15,6 +15,7 @@ from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, announcement_display_evidence, audit_mre_window, configured_websites, evidence_timezone, exploration_facts, open_inputs,
     published_dates, resource_facts, study_facts, tenement_facts,
 )
+from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_display_recovery import (
     alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
@@ -429,7 +430,7 @@ def add_alternative_studies(projects, registry, inputs, survey, timezone, cutoff
             projects[pid]["entries"][column].append(entry(value, origin, proof, **fields))
 
 
-def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff):
+def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns):
     entries = project["entries"]
     if study := selected_study(status, survey, cutoff):
         stage, day, role, scope, publication = study
@@ -457,6 +458,14 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
     for field, candidates in grouped.items():
         if not entries[field]:
             entries[field].extend(select_readback_items(field, candidates))
+    needed = {col["id"] for col in columns if col["expanded"] and not entries.get(col["id"])}
+    missing_oxides = defaultdict(list)
+    for edition in editions.values() if needed else ():
+        if temporal := display_temporal(eligible, edition):
+            for field, text, proof, extra in coordinate_oxide_facts(registered, edition, survey, temporal, needed):
+                missing_oxides[field].append(entry(text, "AS_REPORTED_RESOURCE", proof, **extra))
+    for field, candidates in missing_oxides.items():
+        entries[field].extend(select_readback_items(field, candidates))
     for token, scope, day, proof in planned_production_dates(entries["forecast_annual_output"], editions, survey, eligible):
         entries["planned_start"].append(entry(token, "ENGINEERING_PLAN", proof, statement_date=day, scope=scope,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
@@ -802,7 +811,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         scoped = {edition["sha256"]: edition for edition in eligible}
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
-                            manifest["cutoff"])
+                            manifest["cutoff"], spec["columns"])
         add_disclosure_counts(project)
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
         project["mre_window_review"] = window
@@ -966,6 +975,8 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "implementation_sha256": digest(Path(__file__).read_bytes()),
         "display_evidence_sha256": digest(Path(__file__).with_name("census_display_evidence.py").read_bytes()),
         "display_recovery_sha256": digest(Path(__file__).with_name("census_display_recovery.py").read_bytes()),
+        "geometry_oxides": {"engine": oxide_geometry_runtime(),
+                            "sha256": digest(Path(__file__).with_name("census_display_oxide_geometry.py").read_bytes())},
         "evidence_input_sha256": evidence_pins, "registry_sha256": registry.sha256,
     })
 
