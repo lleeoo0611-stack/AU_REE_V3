@@ -1,0 +1,175 @@
+{
+  "base_commit": "de20fa70353dc88ddf88dea9d606ea913c024544",
+  "candidate_id": "76f3a5e67b2d7399d9dd31b384dd6d51a666851afb12fed61c8eb64ca1760beb",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "content_proof_test": {
+      "achieved": 4,
+      "reason": "Includes the real profile and a synthetic recovered exact edition.",
+      "status": "PASS"
+    },
+    "exact_research_build": {
+      "achieved": null,
+      "reason": "Frozen ASX CSV original is absent; current public download is another SHA.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges_before_after": [
+      845,
+      846
+    ],
+    "max_ast_branch_score": 49,
+    "modules_before_after": [
+      157,
+      157
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0069,
+    "src_python_loc": 49,
+    "tests_python_loc": 54,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "d249a94b81547ddee916f264f8353037f0b26c75",
+  "file_lifecycle": {
+    "added": [
+      "config/research_profiles/au_ree_census_evidence_fill_v17.json",
+      "config/research_profiles/project_holders_v5.json",
+      "docs/research/asx_directory_content_pin_r107.md",
+      "docs/research/round_summary_r107b.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/research_method_policies_v2.md",
+      "src/au_ree_v3/exchange_listing.py",
+      "src/au_ree_v3/issuer_status.py",
+      "src/au_ree_v3/project_holders.py",
+      "tests/test_exchange_listing.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Zero records an unmeasured wall time. Frozen cohort, listing, and 51-column coverage metrics reference R106.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 12.34,
+    "parse": 0,
+    "quick": 0.128,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "acquisition_ledger_sha256": "e3d99d92310548d92b19b873b0135c9193a06e373640e8faff58bcd93f6f5473",
+    "approved_historical_content_sha256": "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1",
+    "candidate_id_scope": "Frozen R106 display reference. No v17 research candidate was generated.",
+    "current_public_download": {
+      "at": "2026-12-02T07:31:36.087953+00:00",
+      "bytes": 106218,
+      "detail": null,
+      "expected_sha256": "6ccc704a4923a69e3791c6c55ce34ca023d383ce309bd01ff77248fd942e9be1",
+      "http_status": 200,
+      "sha256": "45a3cd9d443d10853f44263d9608f8bcb7c78bcf35c67e6778ff612ed9d9f187",
+      "status": "FETCHED",
+      "url": "https://www.asx.com.au/asx/research/ASXListedCompanies.csv"
+    },
+    "full_execution_receipt": {
+      "mode": "full",
+      "plan_sha256": "6f120e5621917e211d36409f875bc53696c2e7d742290501d209142c491848c2",
+      "schema": "research-verification-execution-v1",
+      "stages": [
+        {
+          "detail": "Command '('python', '-B', '-m', 'au_ree_v3', 'research', 'build', '--profile', 'config/research_profiles/au_ree_census_evidence_fill_v17.json', '--bindings', 'config/research_profiles/resource_bindings_v17.json', '--sources', '/workspace/au-ree-r102/sources.json', '--assets', '/workspace/au-ree-r107/cas-a', '--out', '/workspace/au-ree-r107/full-build', '--code-commit', '2e6620573b5bbe1845d5298dc27dad105e6e38b9')' returned non-zero exit status 1.",
+          "stage": "build",
+          "status": "FAIL",
+          "wall_seconds": 12.34020274199429
+        }
+      ],
+      "status": "FAIL",
+      "wall_seconds": 12.340240939003706
+    },
+    "lost_capture_receipt_sha256": "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384"
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
