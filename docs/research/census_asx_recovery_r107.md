@@ -15,3 +15,5 @@
 使用現有 `sources intake-public` 取得公開位元組，再由 Census 現有原件擷取重讀。離線建置沿用 R106 指令，加入 `--recovery-intake-sha256 024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e`；兩個 CAS 各保存四份同版原件與該收據。兩次建置的六個檔案逐位元一致。Chromium 實際候選頁通過。輪次收據保存各次請求、比較結果與重播指紋。[輪次收據](round_summary_r107.json)
 
 展示取代的舊值查閱驗收通過。1,525 個舊值均可查閱，9 格例外保留原值、待查證狀態和所缺 SHA，未核准例外為零。新版有值 844／4,185，核心有值 704／2,684。與 R106 相比，增加 4 個核心開發階段格，91 筆正式值的核對 CSV 逐位元相同。正式發布仍依 F5；目前候選路徑為 `census-standard.html`。
+
+三份替代 PDF 另用現有 `sources jorc --source-manifest` 離線擷取。Hastings 年報抽出 40 列資源表候選，Yttria 與 Mangaroon 各辨識 6 個 Table 1 段落、0 列資源表。這些結果保留各自的 SHA，等同範圍、欄義與科學准入核驗後才可用於新版研究。
