@@ -14,7 +14,11 @@ from .development import (
     read_publication_milestone,
 )
 from .documents import DocumentError
-from .issuer_publication import current_window_start
+from .issuer_publication import (
+    PUBLICATION_SCHEMA, current_window_start, is_dated_asx_pdf, verify_publisher_edition,
+)
+from .public_intake_schedule import verify_intake_objects
+from .public_source_intake import RECEIPT_SCHEMA
 from .project_scope_evidence import read_scope_register, verify_registered_scope
 from .resource_display_layout import reviewed_layout_records
 from .resource_statement_text import registered_resource_scope
@@ -175,6 +179,39 @@ def study_facts(inputs, editions, survey, timezone, cutoff):
                 yield pid, stage, event, date_role, row["scope"], evidence
 
 
+def recovered_exploration_edition(edition, intake_sha, store, timezone):
+    """Rebind an exact restored copy through the same dated official announcement URL."""
+    locator = edition["final_url"]
+    if not intake_sha or edition["url"] != locator or not is_dated_asx_pdf(locator):
+        return None, ()
+    intake = json.loads(store.read(intake_sha))
+    if intake["schema"] != RECEIPT_SCHEMA:
+        raise ValueError("Recovery requires a pinned public source intake receipt")
+    rows = [row for row in intake["entries"] if row["url"] == locator and row["status"] == "FETCHED"]
+    if len(rows) != 1:
+        return None, ()
+    row = rows[0]
+    capture = row["response"]
+    if (capture["sha256"] != edition["sha256"] or capture["final_url"] != locator
+            or capture["http_status"] != 200 or capture["response_mime"] != "application/pdf"):
+        return None, ()
+    verify_intake_objects(store, row)
+    # The recapture has its own receipt and clock. The immutable ASX date supplies publisher time.
+    rebound = {**edition, "receipt_sha256": intake_sha, "acquired_at": capture["at"], "reacquired_at": None}
+    witness = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
+               "source_sha256": edition["sha256"], "capture_sha256": intake_sha}
+    proof = verify_publisher_edition(witness, receipt={"requested_url": row["url"], "final_url": capture["final_url"]},
+                                    edition=rebound, timezone=timezone, reference_sha=intake_sha)
+    return rebound, (proof,)
+
+
+def _exploration_proofs(edition, inputs, survey, timezone):
+    try:
+        return edition, validate_edition_proofs(survey.cas, edition, timezone)
+    except FileNotFoundError:
+        return recovered_exploration_edition(edition, inputs.get("recovery_intake_sha256"), survey.cas, timezone)
+
+
 def exploration_facts(inputs, editions, survey, timezone, cutoff):
     for row in inputs["development_milestone_bindings_v16"]["exploration_bindings"]:
         pid, sha = row["project_id"], row["source_sha256"]
@@ -185,14 +222,19 @@ def exploration_facts(inputs, editions, survey, timezone, cutoff):
         if not document:
             continue
         try:
-            proofs = validate_edition_proofs(survey.cas, edition, timezone)
-            event, token, publication, anchors, decision = read_exploration_evidence(row, edition, document, proofs, cutoff)
+            recovered, proofs = _exploration_proofs(edition, inputs, survey, timezone)
+            if not recovered:
+                continue
+            event, token, publication, anchors, decision = read_exploration_evidence(row, recovered, document, proofs, cutoff)
         except (OSError, ValueError):
             continue
         if decision.status == "ELIGIBLE":
             first = anchors[0]
             proof = source_anchor(edition, page=first.page, quote=first.quote, locator=first.locator,
                                   published_at=publication, temporal_decision_id=decision.decision_id)
+            if recovered["receipt_sha256"] != edition["receipt_sha256"]:
+                proof["metadata"].update(recovered_source_intake_sha256=recovered["receipt_sha256"],
+                                         historical_capture_sha256=edition["receipt_sha256"])
             yield pid, event, token, row["scope"], proof
 
 

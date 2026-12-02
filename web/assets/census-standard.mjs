@@ -86,6 +86,9 @@ function showEvidence(project, column) {
     element("summary", "舊版逐格遷移", review);
     for (const item of legacy) {
       element("p", [item.view, item.legacy_id, item.value, reasonLabel(item.reason, "zh-Hant")].filter(Boolean).join(" · "), review);
+      if (item.missing_original_exception) {
+        element("p", `已核准展示例外 · 缺原件 SHA-256 ${item.missing_original_exception.source_sha256}`, review);
+      }
     }
   }
   get("drawer").showModal();

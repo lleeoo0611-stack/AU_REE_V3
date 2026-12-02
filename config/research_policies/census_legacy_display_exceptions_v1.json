@@ -1,0 +1,160 @@
+{
+  "approval": {
+    "choice": "a",
+    "date": "2026-12-02",
+    "reference_candidate_id": "76f3a5e67b2d7399d9dd31b384dd6d51a666851afb12fed61c8eb64ca1760beb",
+    "scope": "LEGACY_WEBSITE_REPLACEMENT_ONLY"
+  },
+  "cutoff": "2026-12-01",
+  "entries": [
+    {
+      "legacy_column": "ore_mt",
+      "legacy_value": "41.6 Mt",
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+    },
+    {
+      "legacy_column": "treo_grade_pct",
+      "legacy_value": "0.20 %",
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+    },
+    {
+      "legacy_column": "development_stage_code",
+      "legacy_value": "A1",
+      "project_id": "AU-41ee0148c804293cfc39",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+    },
+    {
+      "legacy_column": "development_stage_category",
+      "legacy_value": "探勘",
+      "project_id": "AU-41ee0148c804293cfc39",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+    },
+    {
+      "legacy_column": "development_stage",
+      "legacy_value": "探勘（late 2023 · Cape Project）",
+      "project_id": "AU-41ee0148c804293cfc39",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+    },
+    {
+      "legacy_column": "development_stage_code",
+      "legacy_value": "A1",
+      "project_id": "AU-6a5615e0ed95d955c2dd",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+    },
+    {
+      "legacy_column": "development_stage_category",
+      "legacy_value": "探勘",
+      "project_id": "AU-6a5615e0ed95d955c2dd",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+    },
+    {
+      "legacy_column": "development_stage",
+      "legacy_value": "探勘（11 August 2022 · Caralue Bluff）",
+      "project_id": "AU-6a5615e0ed95d955c2dd",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+    },
+    {
+      "legacy_column": "ore_mt",
+      "legacy_value": "29.98 Mt",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+    },
+    {
+      "legacy_column": "treo_grade_pct",
+      "legacy_value": "1.04 %",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+    },
+    {
+      "legacy_column": "ore_mt",
+      "legacy_value": "29.93 Mt",
+      "project_id": "AU-908fd6f4461622e89548",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+    },
+    {
+      "legacy_column": "treo_grade_pct",
+      "legacy_value": "0.93 %",
+      "project_id": "AU-908fd6f4461622e89548",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+    },
+    {
+      "legacy_column": "contained_treo_kt",
+      "legacy_value": "276,955 t",
+      "project_id": "AU-908fd6f4461622e89548",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+    },
+    {
+      "legacy_column": "development_stage_code",
+      "legacy_value": "A1",
+      "project_id": "AU-c5e94422a89a23f82408",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac"
+    },
+    {
+      "legacy_column": "development_stage_category",
+      "legacy_value": "探勘",
+      "project_id": "AU-c5e94422a89a23f82408",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac"
+    },
+    {
+      "legacy_column": "development_stage",
+      "legacy_value": "探勘（2021 · Morgans Creek）",
+      "project_id": "AU-c5e94422a89a23f82408",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac"
+    },
+    {
+      "legacy_column": "development_stage_code",
+      "legacy_value": "A1",
+      "project_id": "AU-cefbde90dc34312547d3",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0"
+    },
+    {
+      "legacy_column": "development_stage_category",
+      "legacy_value": "探勘",
+      "project_id": "AU-cefbde90dc34312547d3",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0"
+    },
+    {
+      "legacy_column": "development_stage",
+      "legacy_value": "探勘（22 August 2023 · North Dam）",
+      "project_id": "AU-cefbde90dc34312547d3",
+      "reason": "EVENT_DATE_UNBOUND",
+      "source_sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0"
+    },
+    {
+      "legacy_column": "ore_mt",
+      "legacy_value": "15.0 Mt",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+    },
+    {
+      "legacy_column": "treo_grade_pct",
+      "legacy_value": "490 ppm",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "RESOURCE_STATEMENT_UNBOUND",
+      "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+    }
+  ],
+  "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+  "schema": "census-legacy-display-exceptions-v1"
+}

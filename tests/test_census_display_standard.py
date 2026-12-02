@@ -169,3 +169,31 @@ class CensusDisplayStandardTests(unittest.TestCase):
         project["legacy_review"].clear()
         with self.assertRaises(ValueError):
             validate_website_routes({PROJECT: project}, raw, 2)
+
+    def test_recovery_binds_only_the_exact_pdf_and_the_original_official_locator(self):
+        from tempfile import TemporaryDirectory
+        from zoneinfo import ZoneInfo
+        from au_ree_v3.census_display_evidence import recovered_exploration_edition
+        from au_ree_v3.contracts import canonical_json
+        from au_ree_v3.public_source_intake import RECEIPT_SCHEMA
+        from au_ree_v3.sources import ContentStore
+
+        url = "https://announcements.asx.com.au/asxpdf/20240321/pdf/061qm87971z2zx.pdf"
+        with TemporaryDirectory() as tmp:
+            store = ContentStore(Path(tmp))
+            payload = b"%PDF exact retained bytes"
+            sha = store.put(payload)
+            edition = {"url": url, "final_url": url, "sha256": sha, "receipt_sha256": SHA,
+                       "acquired_at": "2026-11-30T15:00:00+00:00"}
+            at = "2026-12-02T07:31:42+00:00"
+            row = {"url": url, "status": "FETCHED", "resources": {}, "browser": None, "response": {
+                "sha256": sha, "bytes": len(payload), "final_url": url, "http_status": 200,
+                "response_mime": "application/pdf", "at": at,
+            }}
+            receipt = store.put(canonical_json({"schema": RECEIPT_SCHEMA, "entries": [row]}).encode())
+            timezone = ZoneInfo("Asia/Taipei")
+            rebound, (proof,) = recovered_exploration_edition(edition, receipt, store, timezone)
+            self.assertEqual((rebound["acquired_at"], rebound["receipt_sha256"]), (at, receipt))
+            self.assertEqual(proof.public_on, "2024-03-21")
+            wrong = {**edition, "sha256": "a" * 64}
+            self.assertEqual(recovered_exploration_edition(wrong, receipt, store, timezone), (None, ()))
