@@ -9,7 +9,10 @@ from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
-from typing import ClassVar, Self
+from typing import TYPE_CHECKING, ClassVar, Self
+
+if TYPE_CHECKING:
+    from .temporal import TemporalEvidence
 
 
 class ContractViolation(ValueError):
@@ -20,6 +23,9 @@ class EntityKind(StrEnum):
     COMPANY = "COMPANY"
     PROJECT = "PROJECT"
     DEPOSIT = "DEPOSIT"
+    MINE = "MINE"
+    PROCESSING_FACILITY = "PROCESSING_FACILITY"
+    TENEMENT = "TENEMENT"
 
 
 class ValidationOutcome(StrEnum):
@@ -35,7 +41,8 @@ def canonical_json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"))
 
 
-def _required_text(**fields: str) -> None:
+def require_text(**fields: object) -> None:
+    """Require a nonblank string for each named contract field."""
     for field, value in fields.items():
         if not isinstance(value, str) or not value.strip():
             raise ContractViolation(f"{field} must be nonempty text")
@@ -69,6 +76,17 @@ def _decimal(field: str, value: str) -> None:
     except InvalidOperation:
         pass
     raise ContractViolation(f"{field} must be a finite decimal string")
+
+
+def _timestamp(field: str, value: str | None) -> None:
+    if value is None:
+        return
+    try:
+        timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, ValueError) as error:
+        raise ContractViolation(f"{field} must be an ISO timezone-aware timestamp") from error
+    if timestamp.utcoffset() is None:
+        raise ContractViolation(f"{field} must be an ISO timezone-aware timestamp")
 
 
 def _reject_json_constant(value: str) -> None:
@@ -105,19 +123,17 @@ class Source(Record):
     acquired_at: str | None = None
     original_path: str | None = None
     source_locator: str | None = None
+    reacquired_at: str | None = None
+    availability_role: str = "UNCLASSIFIED"
 
     def __post_init__(self) -> None:
-        _required_text(source_key=self.source_key, url=self.url, kind=self.kind, source_version=self.source_version)
+        require_text(source_key=self.source_key, url=self.url, kind=self.kind, source_version=self.source_version)
         _digest("sha256", self.sha256)
-        _day("publication_date", self.publication_date)
-        _day("available_date", self.available_date)
-        if self.acquired_at is not None:
-            try:
-                acquired = datetime.fromisoformat(self.acquired_at.replace("Z", "+00:00"))
-            except (AttributeError, ValueError) as error:
-                raise ContractViolation("acquired_at must be an ISO timezone-aware timestamp") from error
-            if acquired.utcoffset() is None:
-                raise ContractViolation("acquired_at must be an ISO timezone-aware timestamp")
+        _day("publication_date", self.publication_date, partial=True)
+        _day("available_date", self.available_date, partial=True)
+        require_text(availability_role=self.availability_role)
+        _timestamp("acquired_at", self.acquired_at)
+        _timestamp("reacquired_at", self.reacquired_at)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -132,7 +148,7 @@ class Entity(Record):
     parent_id: str | None = None
 
     def __post_init__(self) -> None:
-        _required_text(entity_id=self.entity_id, native_namespace=self.native_namespace, native_id=self.native_id, name=self.name)
+        require_text(entity_id=self.entity_id, native_namespace=self.native_namespace, native_id=self.native_id, name=self.name)
         object.__setattr__(self, "kind", EntityKind(self.kind))
 
 
@@ -147,7 +163,7 @@ class ResourceScope(Record):
     parent_scope_id: str | None = None
 
     def __post_init__(self) -> None:
-        _required_text(scope_id=self.scope_id, project_id=self.project_id, name=self.name)
+        require_text(scope_id=self.scope_id, project_id=self.project_id, name=self.name)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -161,7 +177,7 @@ class EntityRelationship(Record):
     anchor_id: str
 
     def __post_init__(self) -> None:
-        _required_text(
+        require_text(
             relationship_id=self.relationship_id, subject_id=self.subject_id,
             object_id=self.object_id, relation=self.relation, anchor_id=self.anchor_id,
         )
@@ -188,7 +204,7 @@ class EvidenceAnchor(Record):
     role: str | None = None
 
     def __post_init__(self) -> None:
-        _required_text(anchor_id=self.anchor_id, source_key=self.source_key)
+        require_text(anchor_id=self.anchor_id, source_key=self.source_key)
         _digest("source_sha", self.source_sha)
         if self.page is not None and (type(self.page) is not int or self.page < 1):
             raise ContractViolation("page must be a positive one-based integer")
@@ -199,11 +215,11 @@ class EvidenceAnchor(Record):
         for field in ("locator", "quote", "role"):
             value = getattr(self, field)
             if value is not None:
-                _required_text(**{field: value})
+                require_text(**{field: value})
         for field in ("table", "row", "column"):
             value = getattr(self, field)
             if value is not None and not (type(value) is int and value >= 0):
-                _required_text(**{field: value})
+                require_text(**{field: value})
         if self.bbox is not None and (
             not isinstance(self.bbox, tuple) or len(self.bbox) != 4
             or any(type(value) not in (int, float) or not math.isfinite(value) for value in self.bbox)
@@ -242,14 +258,17 @@ class RawObservation(Record):
     native_raw_id: str | None = None
     null_reason: str | None = None
     id_version: str = "observation-v1"
+    observation_role: str = "HISTORICAL_MEASUREMENT"
 
     def __post_init__(self) -> None:
-        _required_text(
+        require_text(
             observation_id=self.observation_id, project_id=self.project_id, scope_id=self.scope_id,
             source_key=self.source_key, variable=self.variable, status=self.status,
             transform_version=self.transform_version, id_version=self.id_version,
         )
         _digest("source_sha", self.source_sha)
+        if self.observation_role not in {"HISTORICAL_MEASUREMENT", "HISTORICAL_EVENT", "FORECAST", "ENGINEERING_PLAN"}:
+            raise ContractViolation("unknown temporal observation role")
         for field in ("effective_date", "event_date", "reported_publication_date", "acquisition_date"):
             _day(field, getattr(self, field), partial=True, timestamp=True)
         if self.raw_value is not None and not isinstance(self.raw_value, str):
@@ -265,7 +284,7 @@ class RawObservation(Record):
         if not isinstance(decoded, dict):
             raise ContractViolation("original_payload must be an original JSON object")
         if self.native_raw_id is not None:
-            _required_text(native_raw_id=self.native_raw_id)
+            require_text(native_raw_id=self.native_raw_id)
 
     @property
     def raw_record_id(self) -> str:
@@ -288,12 +307,12 @@ class NormalizedObservation(Record):
     raw_record_id: str | None = None
 
     def __post_init__(self) -> None:
-        _required_text(candidate_id=self.candidate_id, observation_id=self.observation_id, transform_version=self.transform_version)
+        require_text(candidate_id=self.candidate_id, observation_id=self.observation_id, transform_version=self.transform_version)
         if self.value is not None:
             _decimal("value", self.value)
-            _required_text(unit=self.unit)
+            require_text(unit=self.unit)
         if self.raw_record_id is not None:
-            _required_text(raw_record_id=self.raw_record_id)
+            require_text(raw_record_id=self.raw_record_id)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -308,9 +327,12 @@ class ValidatedObservation(Record):
     reason: str
     evidence_anchor_ids: tuple[str, ...] = ()
     comparable: bool = False
+    temporal_decision_id: str | None = None
+    temporal_evidence: tuple[TemporalEvidence, ...] = ()
+    reacquired_at: str | None = None
 
     def __post_init__(self) -> None:
-        _required_text(validation_id=self.validation_id, candidate_id=self.candidate_id, cutoff=self.cutoff, reason=self.reason)
+        require_text(validation_id=self.validation_id, candidate_id=self.candidate_id, cutoff=self.cutoff, reason=self.reason)
         _day("cutoff", self.cutoff)
         _digest("rules_sha", self.rules_sha)
         object.__setattr__(self, "outcome", ValidationOutcome(self.outcome))
@@ -318,13 +340,32 @@ class ValidatedObservation(Record):
             raise ContractViolation("evidence_anchor_ids must be an ordered sequence")
         object.__setattr__(self, "evidence_anchor_ids", tuple(self.evidence_anchor_ids))
         for anchor_id in self.evidence_anchor_ids:
-            _required_text(anchor_id=anchor_id)
+            require_text(anchor_id=anchor_id)
         if len(set(self.evidence_anchor_ids)) != len(self.evidence_anchor_ids):
             raise ContractViolation("evidence_anchor_ids must be unique")
         if type(self.comparable) is not bool:
             raise ContractViolation("comparable must be boolean")
         if self.outcome != ValidationOutcome.VALIDATED and self.comparable:
             raise ContractViolation("a rejected candidate cannot be comparable")
+        if self.temporal_decision_id is not None:
+            _digest("temporal_decision_id", self.temporal_decision_id)
+        _timestamp("reacquired_at", self.reacquired_at)
+        if not isinstance(self.temporal_evidence, (tuple, list)):
+            raise ContractViolation("temporal_evidence must be an ordered sequence")
+        if self.temporal_evidence:
+            from .temporal import TemporalEvidence
+
+            try:
+                evidence = tuple(
+                    item if isinstance(item, TemporalEvidence) else TemporalEvidence(**item)
+                    for item in self.temporal_evidence
+                )
+            except (TypeError, ValueError) as error:
+                raise ContractViolation("invalid temporal evidence") from error
+            by_id = {item.evidence_id: item for item in evidence}
+            object.__setattr__(self, "temporal_evidence", tuple(by_id[key] for key in sorted(by_id)))
+        else:
+            object.__setattr__(self, "temporal_evidence", ())
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -338,7 +379,7 @@ class AcceptedResearchValue(Record):
     reason: str
 
     def __post_init__(self) -> None:
-        _required_text(
+        require_text(
             acceptance_id=self.acceptance_id, validation_id=self.validation_id, release_id=self.release_id,
             selection_key=self.selection_key, reason=self.reason,
         )
@@ -362,9 +403,10 @@ class DerivedValue(Record):
     denominator_basis: str
     material_basis: str | None = None
     chemical_basis: str | None = None
+    assessment: dict | None = None
 
     def __post_init__(self) -> None:
-        _required_text(
+        require_text(
             derived_id=self.derived_id, release_id=self.release_id, project_id=self.project_id,
             scope_id=self.scope_id, variable=self.variable, unit=self.unit,
             formula=self.formula, transform_version=self.transform_version,
@@ -373,10 +415,18 @@ class DerivedValue(Record):
         if not isinstance(self.input_observation_ids, (tuple, list)) or not self.input_observation_ids:
             raise ContractViolation("derived values require observation inputs")
         for observation_id in self.input_observation_ids:
-            _required_text(observation_id=observation_id)
+            require_text(observation_id=observation_id)
         object.__setattr__(self, "input_observation_ids", tuple(self.input_observation_ids))
         _decimal("value", self.value)
         _decimal("factor", self.factor)
+        if self.assessment is not None and not isinstance(self.assessment, dict):
+            raise ContractViolation("derivation assessment must be a structured receipt")
+
+    def to_dict(self) -> dict:
+        payload = super().to_dict()
+        if self.assessment is None:
+            del payload["assessment"]
+        return payload
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -396,9 +446,12 @@ class ResearchRelease(Record):
     weights: dict[str, str] | None = None
     seed: int | None = None
     result_fingerprints: dict[str, str] | None = None
+    temporal_policy_version: str | None = None
+    temporal_decision_ids: tuple[str, ...] = ()
+    temporal_evidence_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        _required_text(release_id=self.release_id, schema_version=self.schema_version, cutoff=self.cutoff)
+        require_text(release_id=self.release_id, schema_version=self.schema_version, cutoff=self.cutoff)
         _digest("input_sha", self.input_sha)
         _digest("code_commit", self.code_commit, length=40)
         _digest("rules_sha", self.rules_sha)
@@ -407,7 +460,7 @@ class ResearchRelease(Record):
             raise ContractViolation("release cohort must be a nonempty ordered sequence")
         object.__setattr__(self, "cohort", tuple(self.cohort))
         for project_id in self.cohort:
-            _required_text(project_id=project_id)
+            require_text(project_id=project_id)
         if len(set(self.cohort)) != len(self.cohort):
             raise ContractViolation("release cohort must contain unique project IDs")
         if self.validation_status not in {"PASS", "FAIL", "BLOCKED", "NOT_RUN", "UNMEASURED"}:
@@ -419,8 +472,22 @@ class ResearchRelease(Record):
         if self.seed is not None and type(self.seed) is not int:
             raise ContractViolation("seed must be an integer")
         for name, value in (self.weights or {}).items():
-            _required_text(weight_name=name)
+            require_text(weight_name=name)
             _decimal(f"weight {name}", value)
         for name, digest in (self.result_fingerprints or {}).items():
-            _required_text(fingerprint_name=name)
+            require_text(fingerprint_name=name)
             _digest(name, digest)
+        if self.temporal_policy_version is not None:
+            require_text(temporal_policy_version=self.temporal_policy_version)
+        for field in ("temporal_decision_ids", "temporal_evidence_ids"):
+            values = getattr(self, field)
+            if not isinstance(values, (tuple, list)):
+                raise ContractViolation(f"{field} must be an ordered sequence")
+            for value in values:
+                _digest(field, value)
+            values = tuple(values)
+            if values != tuple(sorted(set(values))):
+                raise ContractViolation(f"{field} must be sorted and unique")
+            if values and self.temporal_policy_version is None:
+                raise ContractViolation(f"{field} requires a pinned temporal policy")
+            object.__setattr__(self, field, values)

@@ -1,0 +1,34 @@
+{
+  "releases": [
+    {
+      "code_commit": "122f5770a5663f892c11b5fe21eec853c5a0998f",
+      "display_receipt_sha256": "60a21086a34e2dc74fc55c117424e473bb8d97a1088e9bb487e9460e1dbe87c3",
+      "input_tree_commit": "122f5770a5663f892c11b5fe21eec853c5a0998f",
+      "profile_inputs": {
+        "forecast_rules": {
+          "path": "config/research_profiles/production_forecast_bindings_v11.json",
+          "sha256": "4ef2105a63b69a92c058352b247b6c56ae916fccdbf63f8aad0d7640ed020084"
+        },
+        "profile": {
+          "path": "config/research_profiles/au_ree_census_evidence_fill_v12.json",
+          "sha256": "c47afe49adbe3376fc08bd4067b85a951e6c757605333194697e95d956c08544"
+        },
+        "resource_bindings": {
+          "path": "config/research_profiles/resource_bindings_v13.json",
+          "sha256": "00e9966b88be17d2399c0107f824b6e98bc271915db505b4b277b3c85eee91da"
+        },
+        "statement_review": {
+          "path": "config/research_profiles/resource_statement_review_v10.json",
+          "sha256": "6d311f89ad165be57c51aaddd667e90eb661aed116736e6f265e6ff43027b666"
+        },
+        "table_geometry_review": {
+          "path": "config/research_profiles/resource_table_geometry_review_v11.json",
+          "sha256": "ee315e35831be3640192a67b8aeb420c1de19080db56da2704e61f701bee8d97"
+        }
+      },
+      "release_id": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+      "scope": "R82_SCIENCE_AND_VERIFIED_DISPLAY"
+    }
+  ],
+  "schema": "research-version-input-manifest-v1"
+}

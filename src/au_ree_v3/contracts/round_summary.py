@@ -1,0 +1,206 @@
+"""Structural and accounting checks for versioned research-round receipts."""
+
+from datetime import date
+import json
+import math
+import re
+
+from au_ree_v3.blocker_forecast import census_v1_freeze_ready
+
+SCHEMA = "round-summary-v1"
+SUMMARY_PATH = re.compile(r"docs/research/round_summary_r([1-9][0-9]*[a-z]?)\.json")
+FORECAST_PATH = re.compile(r"docs/research/blocker_forecast_r([1-9][0-9]*[a-z]?)\.json")
+R83_SUMMARY = "docs/research/round_summary_r83.json"
+R84A_SUMMARY = "docs/research/round_summary_r84a.json"
+_GOVERNANCE_R33 = "docs/development/au_ree_development_governance_v3.3.txt"
+_GOVERNANCE_R34 = "docs/development/au_ree_development_governance_v3.4.txt"
+GOVERNANCE_ADOPTION_SUMMARIES = {_GOVERNANCE_R33: R83_SUMMARY, _GOVERNANCE_R34: R84A_SUMMARY}
+_PHASES = frozenset({"fetch", "parse", "development", "quick", "full", "reporting"})
+_DIAGNOSTIC_PHASES = frozenset({"parse", "comparison", "reporting"})
+_MODEL_EXPERIMENT_PHASES = _PHASES | {"training", "evaluation"}
+_PHASE_FIELDS = {"84b": _DIAGNOSTIC_PHASES, "86": _MODEL_EXPERIMENT_PHASES}
+_COMMIT = re.compile(r"[0-9a-f]{40}")
+_DIGEST = re.compile(r"[0-9a-f]{64}")
+_DECISION_ID = re.compile(r"(?:[A-H]-)?[1-9][0-9]*")
+_ACTIONS_RUN = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[0-9]+(?:/job/[0-9]+)?")
+_COVERAGE = {"census_present", "website_present", "validated_descriptive", "formal_scientific",
+             "comparable_project_criteria", "complete_r1_s1"}
+_WORK_STATES = {"PASS", "BLOCKED", "FAIL", "NOT_RUN"}
+_LISTING = {"LISTED", "DELISTED", "UNKNOWN"}
+_OTHER_LISTING = {"UNLISTED_PRIVATE", "UNLISTED_GOVERNMENT"}
+_GAPS = set("ABCDEF") | {"RESOLVED", "UNRESOLVED"}
+_ENGINEERING = {"cycles", "private_references", "max_ast_branch_score", "duplicate_function_groups",
+                "src_python_loc", "tools_python_loc", "tests_python_loc"}
+_GATES = {f"F{index}" for index in range(6)}
+_STATUSES = _WORK_STATES | {"UNMEASURED"}
+_CI_CONCLUSIONS = {"success", "failure", "skipped", "cancelled", "neutral", "timed_out",
+                   "action_required", "stale", "startup_failure"}
+_UNEXECUTED = {"NOT_RUN", "UNMEASURED"}
+
+
+def _matches(pattern, value):
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def _calendar_date(value):
+    try:
+        return isinstance(value, str) and date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
+def _integer_counts(values, required=frozenset(), optional=frozenset()):
+    return (isinstance(values, dict) and required <= values.keys() <= required | optional
+            and all(type(count) is int and count >= 0 for count in values.values()))
+
+
+def _count_mapping(values):
+    return (isinstance(values, dict) and all(isinstance(key, str) and key.strip() for key in values)
+            and _integer_counts(values, set(values)))
+
+
+def _cohort_counts(document):
+    work = document.get("worklist_1180")
+    if (not isinstance(work, dict) or not _integer_counts({k: v for k, v in work.items() if k != "blocking_reason_counts"}, _WORK_STATES)
+            or sum(work[key] for key in _WORK_STATES) != 1180 or not _count_mapping(work.get("blocking_reason_counts"))):
+        yield "worklist_1180 requires four counts totaling 1,180 and blocking_reason_counts."
+    listing = document.get("listing_status")
+    if not _integer_counts(listing, _LISTING, _OTHER_LISTING) or sum(listing.values()) != 93:
+        yield "listing_status requires the governed listing counts totaling 93."
+    gaps = document.get("gaps_67")
+    if not _integer_counts(gaps, _GAPS) or sum(gaps.values()) != 67:
+        yield "gaps_67 requires classifications A–F, RESOLVED and UNRESOLVED totaling 67."
+
+
+def _decision_counts(decisions):
+    return isinstance(decisions, dict) and all(
+        _matches(_DECISION_ID, decision) and _integer_counts(row, {"in_scope", "passed"})
+        and row["passed"] <= row["in_scope"] for decision, row in decisions.items()
+    )
+
+
+def _engineering_counts(engineering):
+    if not isinstance(engineering, dict) or not _integer_counts({key: engineering.get(key) for key in _ENGINEERING}, _ENGINEERING):
+        return False
+    return _nonnegative_number(engineering.get("receipt_mb"))
+
+
+def _nonnegative_number(value):
+    return type(value) in {int, float} and value >= 0 and (type(value) is int or math.isfinite(value))
+
+
+def _phase_timing(timing, required):
+    if not isinstance(timing, dict):
+        return False
+    allowed = (required,) if required is not None else (_PHASES, _DIAGNOSTIC_PHASES, _MODEL_EXPERIMENT_PHASES)
+    return timing.keys() in allowed and all(_nonnegative_number(seconds) for seconds in timing.values())
+
+
+def _is_status(value, permitted):
+    return isinstance(value, str) and value in permitted
+
+
+def _ci_evidence(ci):
+    if not isinstance(ci, dict) or not isinstance(ci.get("jobs"), dict) or not ci["jobs"]:
+        return False
+    jobs, commit, runs = ci["jobs"], ci.get("commit"), ci.get("runs")
+    if not all(isinstance(name, str) and name.strip() and _is_status(status, _STATUSES | _CI_CONCLUSIONS)
+               for name, status in jobs.items()):
+        return False
+    if not isinstance(runs, list) or not all(_matches(_ACTIONS_RUN, run) for run in runs):
+        return False
+    if commit is None:
+        return not runs and set(jobs.values()) <= _UNEXECUTED
+    return _matches(_COMMIT, commit) and bool(runs)
+
+
+def _completion(criteria):
+    return isinstance(criteria, dict) and bool(criteria) and all(
+        isinstance(key, str) and key.strip() and isinstance(result, dict)
+        and _is_status(result.get("status"), _STATUSES) and "achieved" in result
+        and (result["status"] != "PASS" or result["achieved"] is not None)
+        and isinstance(result.get("reason"), str) and result["reason"].strip()
+        for key, result in criteria.items()
+    )
+
+
+def validate_round_summary(document, *, phase_fields=None):
+    """Return field diagnostics, without inferring results from execution or source availability."""
+    if not isinstance(document, dict):
+        return ["The round summary must be a JSON object."]
+    errors = list(_cohort_counts(document))
+    gates = document.get("gates")
+    checks = (
+        (document.get("schema") == SCHEMA, "schema must be round-summary-v1."),
+        (_calendar_date(document.get("cutoff")), "cutoff must be an ISO calendar date."),
+        (_matches(_COMMIT, document.get("base_commit")), "base_commit must be a full Git SHA."),
+        (_matches(_DIGEST, document.get("candidate_id")), "candidate_id must be a candidate SHA-256."),
+        (_integer_counts(document.get("coverage"), _COVERAGE), "coverage requires the six requested counts."),
+        (_decision_counts(document.get("decisions")), "decisions require historical IDs or policy subrule IDs and in-scope/pass counts."),
+        (_engineering_counts(document.get("engineering")), "engineering requires the measured counts and receipt_mb."),
+        (isinstance(gates, dict) and gates.keys() == _GATES and all(_is_status(value, _STATUSES) for value in gates.values()),
+         "gates requires explicit F0–F5 outcomes."),
+        (_ci_evidence(document.get("ci")), "ci requires job conclusions and run links for observed outcomes."),
+        (_completion(document.get("completion")), "completion requires each criterion's status, achieved result and reason."),
+    )
+    errors.extend(message for passed, message in checks if not passed)
+    if (phase_fields is not None or "phase_timing" in document) and not _phase_timing(document.get("phase_timing"), phase_fields):
+        errors.append("phase_timing requires finite, nonnegative wall-clock seconds for each required phase.")
+    return errors
+
+
+def _unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Research receipt JSON contains duplicate keys.")
+    return obj
+
+
+def round_summary_violations(base, candidate):
+    """Validate changed Git blobs and require the governance-adoption round's receipt."""
+    errors = {}
+    timelines = {}
+    governed_timing = _GOVERNANCE_R34 in candidate
+    paths = {path for path in candidate if SUMMARY_PATH.fullmatch(path) and candidate[path] != base.get(path)}
+    for forecast in sorted(candidate):
+        if match := FORECAST_PATH.fullmatch(forecast):
+            summary = f"docs/research/round_summary_r{match[1]}.json"
+            if summary not in candidate:
+                errors[summary] = [f"{forecast} requires a round summary with the same round number."]
+            elif candidate[forecast] != base.get(forecast) or summary in paths:
+                paths.add(summary)
+                if governed_timing and summary != R83_SUMMARY:
+                    timelines[summary] = candidate[forecast]
+    for governance, summary in GOVERNANCE_ADOPTION_SUMMARIES.items():
+        if governance in candidate and governance not in base:
+            if summary in candidate:
+                paths.add(summary)
+            else:
+                errors[summary] = ["Governance adoption requires its research-round summary."]
+    for path in sorted(paths):
+        try:
+            document = json.loads(candidate[path], object_pairs_hook=_unique_object)
+        except ValueError as error:
+            errors[path] = [str(error)]
+            continue
+        round_id = SUMMARY_PATH.fullmatch(path)[1]
+        phase_fields = _PHASE_FIELDS.get(round_id, _PHASES) if governed_timing and path != R83_SUMMARY else None
+        violations = validate_round_summary(document, phase_fields=phase_fields)
+        if path in timelines and isinstance(document, dict):
+            violations.extend(_freeze_violations(document, timelines[path]))
+        if violations:
+            errors[path] = violations
+    return errors
+
+
+def _freeze_violations(document, payload):
+    try:
+        forecast = json.loads(payload, object_pairs_hook=_unique_object)
+        expected = census_v1_freeze_ready(forecast)
+    except ValueError as error:
+        return [str(error)]
+    if forecast.get("release_id") != document.get("candidate_id"):
+        return ["The blocker forecast must describe the candidate recorded in its round summary."]
+    if document.get("census_v1_freeze_ready") is not expected:
+        return ["census_v1_freeze_ready must match the categories of the remaining blocked cells."]
+    return []

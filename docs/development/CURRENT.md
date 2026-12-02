@@ -1,0 +1,138 @@
+# AU_REE_V3 現行研究入口
+
+R99 開發候選為 `f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522`，研究截日為 **2026-12-01（Asia/Taipei）**。Census 1,452 格有值。候選與正式研究發布依 F5 管理。[逐格增量與重播](../research/census_original_attribute_coverage_r99.md)
+
+R100 在 R99 封存科學結果上提供獨立 Census 展示預覽。51 欄網站有值由 1,452 增至 1,496 格，包含 44 格可點回原件的直報數字。候選展示另用 [原件欄位定位 v12](../../config/research_profiles/resource_table_geometry_review_v12.json)。[實測、限制與重播](../research/census_resource_display_r100.md)
+
+R101 完成 R100 尚待處理的 9 案與其餘 45 案資源缺口的逐案核對。封存候選為 `b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a`。網站 51 欄有值增至 1,509 格，封存 Census 有值增至 1,464 格。建置採用[研究設定 v16](../../config/research_profiles/au_ree_census_evidence_fill_v16.json)、[里程碑綁定 v16](../../config/research_profiles/development_milestone_bindings_v16.json)與[原件欄位定位 v13](../../config/research_profiles/resource_table_geometry_review_v13.json)。[逐案診斷與驗證](../research/census_blocker_recovery_r101.md)
+
+R102 的候選投影以 [預測綁定 v12](../../config/research_profiles/production_forecast_bindings_v12.json) 與固定 Oracle 對 R101 核驗 P1。16 格中 14 格通過，網站投影及候選 CSV 的有值格增至 1,523。Jupiter 兩格待同 SHA 原件。[逐格結果](../research/census_priority_forecasts_r102.md)
+
+R103 完成 P2 的 9 案 11 格查核並補入 Mt Weld 的兩軸，候選主表增至 1,525 格。估算日期規則覆核全部 93 案，明列原報日期、同版首次公開日上界與不足證據。點位可用[官方點位核驗範圍 v1](../../config/research_profiles/government_point_scope_v1.json)重播。[查核與驗證](../research/census_resource_dates_r103.md)
+
+R104 對 R101 固定的 641 個資料缺口提供離線查核入口。以 R103 候選 CSV、R101 固定來源清冊及本機 CAS 執行下方命令。逐格處置及候選投影經兩次離線核對，新增正式格與展示格皆為零。完整研究建置尚缺 CAS 原件與版次收據。[結果與缺件](../research/data_gap_binding_r104.md)
+
+```bash
+PYTHONPATH=src python -B tools/replay_census_data_gaps.py \
+  --sources <R101來源清冊> --assets <CAS路徑> \
+  --baseline-csv <R103候選CSV> --out <重播輸出目錄>
+```
+
+R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
+
+| 執行角色 | 固定版本 |
+|---|---|
+| 研究設定與來源 | [研究設定 v13](../../config/research_profiles/au_ree_census_evidence_fill_v13.json) · [取得清冊](../../config/research_profiles/acquisition_freeze_capture_edition_v1.json) |
+| 資源與公式 | [原件綁定 v14](../../config/research_profiles/resource_bindings_v14.json) · [組成公式 v2](../../config/research_profiles/census_composition_formulas_v2.json) · [圖片 OCR](../../config/research_profiles/region_ocr_v1.json) |
+| 逐格結果 | [重分類](../research/v2_replay_r85_reclassified_v1.csv.gz) · [聯合試算](../research/v2_replay_joint_r85_v1.json.gz) · [科學差異](../research/census_ocr_formulas_delta_v1.csv.gz) · [阻礙預報](../research/blocker_forecast_r85.json) |
+| 候選與重播 | [輪次報告](../research/census_ocr_formulas_r85.md) · [輪次摘要](../research/round_summary_r85.json) · [候選清冊](../research/census_ocr_formulas_release_manifest_v1.json) · [補充 CAS 物件](../research/census_ocr_formulas_replay_v1.tar.gz) |
+| 治理 | [規範 v3.4](au_ree_development_governance_v3.4.txt) · [方法決定索引](research_method_policies_v2.md) · [雙語原因碼](reason_codes_v2.md) |
+
+Census 有值 1,416 格，正式科學值 67 格。現行 MCDA 有 9 個可比較鍵及 2 案完整 R1＋S1。15 格增益全為同一發行人原件的合格衍生值。R77–R84 沿用各自原有的版本及收據，R83 的候選網站照原清冊保留。[R83 報告](../research/census_mre_diagnosis_r83_20261130.md)
+
+R86 的擷取層實驗沿用封存候選。OCR 微調受離線模型缺件阻礙，列欄分類仍供研究診斷。 [實測報告](../research/extraction_ml_r86.md) · [輪次收據](../research/round_summary_r86.json)
+
+R89 的候選研究使用 [原件綁定 v15](../../config/research_profiles/resource_bindings_v15.json)，依既有主題 D 公式增加 Redlings 組成資料。歷史 R85 候選保留，R89 的研究候選、逐格 Oracle 及雙冷重播另列於 [R89 收據](../research/round_summary_r89.json)。
+
+R90 候選使用[原件綁定 v16](../../config/research_profiles/resource_bindings_v16.json)，從 Splinter Rock 原件第 2 頁增加六格 Census 衍生科學值。公開目錄尋回結果與封存科學清冊分開核對。[R90 報告](../research/census_source_coverage_r90.md) · [輪次收據](../research/round_summary_r90.json)
+
+離線重播使用既有來源 CAS、補充 CAS 物件及依候選清冊重建的 Git 程式封存物件。補充包以 SHA 作為檔名。以固定 Git 提交執行 `git archive --format=tar <commit>`，先核對候選清冊的 `code_archive_sha256` 再匯入。候選網站的現行與嚴格面板由 `research export-web --compact-mcda` 產生。
+
+R91 開發候選使用[研究設定 v14](../../config/research_profiles/au_ree_census_evidence_fill_v14.json)與[原件綁定 v17](../../config/research_profiles/resource_bindings_v17.json)。以本輪末次來源請求換算臺北日期為 2026-12-01；候選重播固定該輪證據，下一輪仍可更新開發截日。R90 及更早版本各自保留。[R91 報告](../research/issuer_copies_r91.md) · [規則稽核](../research/issuer_copies_rule_audit_r91.md)
+
+R99 的 Census 候選建置使用[研究設定 v15](../../config/research_profiles/au_ree_census_evidence_fill_v15.json)、[里程碑綁定 v15](../../config/research_profiles/development_milestone_bindings_v15.json)與[礦床描述 v11](../../config/research_profiles/deposit_classification_v11.json)，沿用 R91 的來源清冊及截日。新增綁定逐筆回讀發行人原件，依 E-5、E-20 與 F-19 產生具日期、範圍及原文定位的 Census 屬性。
+
+## 公開來源尋回
+
+[來源入口設定 v1](../../config/research_profiles/public_source_intake_v1.json) 固定西澳 MINEDEX 的目錄、CKAN API 與 Geoscience Australia 的公開圖層目錄。API 使用匿名 HTTPS。需要執行頁面 JavaScript 的入口使用 Playwright，主頁及明列的同站資源均經同一 HTTPS 取得器讀取。回應原始 bytes 及瀏覽器 DOM 各有獨立 SHA。可用以下命令執行和離線核對。
+
+```bash
+python -m pip install '.[public-browser]'
+python -m playwright install chromium
+au-ree-v3 sources intake-public --plan config/research_profiles/public_source_intake_v1.json \
+  --store work/public-intake/cas --out work/public-intake/online
+au-ree-v3 sources intake-public --plan config/research_profiles/public_source_intake_v1.json \
+  --store work/public-intake/cas --out work/public-intake/offline --replay-sha256 <receipt_sha256>
+```
+
+HTTP 401、403、407、429、451、驗證頁及使用條款確認頁會停止該主機的批次請求。暫時性傳輸失敗重試一次。官網另行列出的公開 API 或鏡像可按其來源獨立登錄。使用授權匯入的原件前核對原始位元組 SHA、出版者版次、Project 與用途。收據只提供來源定位，研究資格與封存檢查沿用現有 Source Manifest 和 Temporal Gate。
+
+### Scrapling 公開 PDF 線索
+
+[發行人來源設定 v1](../../config/research_profiles/issuer_link_discovery_v1.json) 為 DevEx、Orbit 與 Arafura 設定 Project、CSS selector、出口主機及路徑。先以現行 intake 取得原始 HTML，再由 Scrapling Selector 離線解析。每筆線索保留 Project、頁面 URL、文字、selector 和 HTML SHA，供審查後交回既有 PDF 取得與證據驗證流程。
+
+```bash
+python -m pip install '.[source-discovery]'
+plan=config/research_profiles/issuer_link_discovery_v1.json
+au-ree-v3 sources intake-public --plan "$plan" --store work/issuer-links/cas --out work/issuer-links/intake
+receipt_sha256=$(sha256sum work/issuer-links/intake/public_source_intake.json | cut -d ' ' -f 1)
+au-ree-v3 sources discover-links --plan "$plan" --store work/issuer-links/cas \
+  --out work/issuer-links/discovery --intake-sha256 "$receipt_sha256"
+```
+
+`discover-links` 重讀 CAS 中已核對的原始 HTML 或隔離渲染結果。使用相同的 plan、取得收據及套件版本可重新產生相同 SHA 的線索收據。 [實測收據](../research/scrapling_source_discovery_receipt.json)附三個公開入口、18 筆連結及四份可核對原件。
+
+### 共用公開目錄與取件
+
+[共用公開來源設定 v1](../../config/research_profiles/public_catalogue_intake_v1.json) 包含發行人公告、WA MINEDEX 與 Geoscience Australia。所有入口先保存原始回應，接著由適用的解析器離線產生候選定位。Scrapling Selector 處理 HTML 與隔離渲染的 DOM。CKAN 資源、ArcGIS 圖層及已錄得的發行人 JSON 索引使用原生欄位與文件鍵。
+
+| 外部資料入口 | 共用方式 |
+| --- | --- |
+| 公開發行人索引、政府目錄 | `intake-public` 保存 HTML／DOM，`discover-catalogue` 離線查找指定範圍內的標籤及連結 |
+| 原始 PDF、CSV、地理資料檔及服務 | 以候選清單的確切 URL 產生審查後的取得計畫，使用原件擷取、robots 查核及 CAS 讀回 |
+| 專案來源取得、發行人公告批次、官方 GIS | 可用 `--capture-sha256` 重用既有來源或 GIS 取得收據，或用 `--issuer-pack` 重用既有公告批次的 CAS 回應 |
+| 研究備份 | 依既有 S3 物件版本與獨立故障域契約驗證 |
+
+```bash
+python -m pip install '.[source-discovery,public-browser]'
+python -m playwright install chromium
+plan=config/research_profiles/public_catalogue_intake_v1.json
+store=work/public-catalogue/cas
+au-ree-v3 sources intake-public --plan "$plan" --store "$store" --out work/public-catalogue/intake
+receipt=$(sha256sum work/public-catalogue/intake/public_source_intake.json | cut -d ' ' -f 1)
+au-ree-v3 sources discover-catalogue --plan "$plan" --store "$store" \
+  --out work/public-catalogue/discovery --intake-sha256 "$receipt"
+```
+
+挑選候選後，以相同指令加上 `--select <確切 URL>`（可重複）產生 `reviewed_public_intake_plan.json`，再交給 `sources intake-public`。每個續取項目都連回原目錄、解析物件 SHA、資料類型與已宣告的 Project。取得前驗證這些見證，遵守 robots 並保存失敗原因。 [試跑收據](../research/public_catalogue_integration_receipt.json)記錄四個即時入口、後續取件和封存輸入的讀回。Census 與 MCDA 的時間資格和科學准入仍由各自契約判定。
+
+### Scrapling 取件、目錄續跑與選取器回讀
+
+`source-discovery` 提供 Scrapling 0.5.2 的 HTML、CSS 與 XPath 解析。`scrapling-http` 提供個別選用的匿名 HTTP GET。它保留原始 bytes，限制回應大小，並保存 HTTP 狀態及可供診斷的標頭。原始文件與已擴展的 DOM 各自寫入 CAS。已宣告的公開頁面可借助本地 Chromium 擷取 JavaScript 產生的索引。若原始 HTML 已包含 `ready_selector`，`render_if_missing` 會直接使用 HTTP 回應。`load_more` 可指定同頁的 `button[type="button"]`，最多點擊三次。
+
+```bash
+python -m pip install '.[scrapling-http,public-browser]'
+plan=config/research_profiles/public_catalogue_intake_v1.json
+store=work/public-catalogue/cas
+au-ree-v3 sources intake-public --plan "$plan" --store "$store" --out work/public-catalogue/batch \
+  --http-backend scrapling --workers 4 --min-interval 1 --retry-attempts 3 --checkpoint
+```
+
+中斷時，以相同的設定加上 `--resume-sha256`，指向 `public_source_intake_checkpoint.json` 記載的 SHA。完整離線重播使用 `--replay-sha256`。批次依已宣告優先序處理，同一主機每次只處理一個請求，並保存限流、失效及其它失敗狀態。
+
+`sources crawl-public` 以明列的種子計畫遍歷範圍內的同主機目錄，可設定頁數及深度；PDF 及外部主機網址作為候選保留。使用同一輸出目錄和 `--resume` 恢復各批次；完整收據可用 `--replay-sha256` 離線重播。目錄可使用 `html`、`xml-feed` 或 `csv-feed`，另有既有的 ASX JSON、CKAN 與 ArcGIS 原生解析。開啟 `adaptive_witness` 須提供同一頁面的舊取件收據 SHA 及標題規則。Scrapling 重新定位唯一錨點後，仍驗證目的地主機、路徑與標題；匹配過程與新舊頁面 SHA 一併保存。
+
+[本輪能力清冊、實測與已知限制](../research/round_summary_r96.json)。
+
+### JORC 候選取件與 Table 1
+
+執行即時採集需安裝 `.[scrapling-http,asx-download]` 與 Poppler 的 pdftotext。ASX 代碼預設從 [13 家清單](../../config/ree_tickers.txt)讀取。ASX 公告索引由 Scrapling AsyncFetcher 匿名讀取近期公開 JSON，PDF 由 httpx AsyncClient 讀取。索引保留公告標題、公開日期與原頁 SHA。PDF 入口回傳 HTML 時記錄原因並跳過。索引實際回傳的筆數由 ASX 決定。Scrapling 解析 [明列的發行人官網](../../config/research_profiles/jorc_publisher_catalogues_v1.json)以找出公告 PDF，現有取件流程核查 robots、內容與 SHA。
+
+```bash
+python -m pip install -r requirements.txt
+au-ree-v3 sources jorc --profile config/research_profiles/au_ree_census_evidence_fill_v14.json \
+  --publisher-plan config/research_profiles/jorc_publisher_catalogues_v1.json \
+  --tickers ARU,ILU --limit 2 --store work/jorc/cas --out work/jorc/candidates
+```
+
+以 `--source-manifest <已有清冊>` 和同一 CAS 離線擷取，並用 `--as-of YYYY-MM-DD` 固定查詢日。輸出包含 `ree_jorc_manifest.json`、`ree_jorc_tables.csv` 和 `ree_table1_metallurgy.csv`，保留物理頁碼、表格或原文行定位、原印單位和來源 SHA。Table 1 優先擷取發行人 Commentary 欄。重礦物表保存原報資源列、單位位置、表頭及可定位的分母與 cutoff 註腳。欄位或日期未能確認時留空，資源量與儲量依原件標題分類。已取得的 ASX 索引線索會保留原頁與收據 SHA。出版者發生存取限制時清單改列定位用途。Census 和 MCDA 的選值須經現有科學准入。
+
+[排程工作](../../.github/workflows/asx_ree_jorc.yml)設定平日 UTC 09:00 排程，GitHub 目前標記為手動停用。工作流程接受選項 `publisher_http_backend=scrapling`，套用至已宣告的發行人目錄。輸出與請求收據作為候選研究產物保存，原始 PDF 留在工作 CAS。索引含已解析原件 SHA 清單。需要完整重播時須另保存對應的原始物件。[23 份原件的離線驗證與收據](../research/round_summary_r95.json)。
+
+## 每輪固定流程
+
+1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
+2. 收尾時依每個 `blocking_reason` 統計仍有阻礙的格，保存 `docs/research/blocker_forecast_rNN.json`。需要研究者決定的類別列出受影響格數、兩至三個可回讀的 SHA／頁碼／引文、維持與調整方案，以及各方案的條件式格數估算。缺件與取得路徑另記，預報估算與實際增量分開。
+3. 開發中執行受影響的單元及原件測試。重用已驗證的中間產物時記錄其輸入與輸出指紋。準備合併時集中執行一次 F0–F4、雙 CAS 冷重播、完整測試、獨立 Oracle 和 Chromium 版本回歸。記錄執行次數、經過時間、驗證結果及提交；後續變更按影響範圍補驗。
+4. 保存 `docs/research/round_summary_rNN.json`。平行工作單元以小寫字母標識，例如 `round_summary_r84a.json`。CI 檢查固定欄位及狀態；已執行的 CI 結論附受驗提交和實際 Actions 連結。主線合併後的 CI 以 GitHub 紀錄核對實際合併提交。
+5. 依 v3.4 檢查完整阻礙清冊。剩餘阻礙全部屬於資料缺口（`DATA_GAP`）或主機阻擋（`ACCESS_BLOCK`）時才結束本輪的持續解鎖流程。用途相符且已有可採納證據的項目繼續處理，規則限制與工程阻礙繼續列入待處理清單。

@@ -1,0 +1,8 @@
+{
+  "schema": "census-resource-applicability-v1",
+  "decision": 16,
+  "window": "TRAILING_12_CALENDAR_MONTHS_IN_PROFILE_TIMEZONE",
+  "purposes": ["resource", "oxide", "aggregate"],
+  "roles": ["FORMAL_OBSERVATION", "FORMAL_DERIVED"],
+  "routes": ["ISSUER_STATES_NO_RESOURCE", "VERIFIED_A1_AND_COMPLETE_ISSUER_INDEX"]
+}

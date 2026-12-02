@@ -1,0 +1,646 @@
+{
+  "schema": "census-deposit-classification-v1",
+  "source_manifest_sha256": "05985012ab987ca45e67ec63e4872fc83d28280a8a272aa904e0cedcc74d3950",
+  "v2_ref": "2af6f611e51eb4ac9dda73419d1afeba70d1307e",
+  "v2_blob_sha256": {
+    "src/au_ree_v2/census.py": "b6c21b9ff644d57724c90646cc677d22e0bcacd97c709db8a6c8b562d94cf97b",
+    "src/au_ree_v2/census_policy.py": "e4a5f817411ca1753a4b596c5a38c5507a3d6d1835542d8b5270434b7ead4941",
+    "config/summary_rules.json": "1d8d7a4a83657eaf81550886423f997313fcf5fb2139608d7607d4b02d9cf753",
+    "config/researcher_rule_decisions.json": "fd0811034a5bfaeb5ea0a4a4a442a0e0dd14b166e343b2134f7227030ace6802"
+  },
+  "baseline_funnel_sha256": "e42f2466941846a6d5512143199cc543fe59f0b8dc30d339e90b55b310fb4c4d",
+  "v2_parameters": {
+    "deposit_exact": {
+      "value": {
+        "consistent with a highly evolved pegmatite system": [
+          "hard",
+          "hard"
+        ],
+        "potential for REE, Niobium–yttrium–fluorine Pegmatites to exist": [
+          "hard",
+          "hard"
+        ],
+        "alluvial sand": [
+          "placer",
+          "placer"
+        ],
+        "assemblage rich in natural rutile and premium zircon": [
+          "placer",
+          "placer"
+        ],
+        "heavily weathered pegmatites and saprolitic outcrops": [
+          "hard",
+          "g4"
+        ],
+        "heavy mineral bearing sandstone unit": [
+          "hard",
+          "g4"
+        ],
+        "continuous, strandline-type mineral sands placer deposit": [
+          "placer",
+          "placer"
+        ],
+        "Mapped zoned pegmatites on E70/5939, explored as possible REE hosts": [
+          "hard",
+          "hard"
+        ],
+        "Pegmatites under investigation for possible lithium and REE mineralisation": [
+          "hard",
+          "hard"
+        ]
+      },
+      "source_file": "src/au_ree_v2/round2_deposit.py",
+      "source_key": "EXACT"
+    },
+    "deposit_clays": {
+      "value": [
+        "clay hosted",
+        "clay saprolite/granitoid",
+        "clay/regolith",
+        "regolith/clay",
+        "regolith / granite",
+        "regolith/granite",
+        "regolith/oxide-transition",
+        "treo enrichment in regolith",
+        "rare earth elements (ree) hosted in clays",
+        "clay horizon",
+        "clay-hosted",
+        "weathered clay horizon",
+        "saprolitic clays",
+        "deeply weathered granites",
+        "halloysite-kaolinite",
+        "kaolinitic fine-grained sediments",
+        "potential for large scale, clay-hosted ree mineralisation",
+        "prospective for halloysite-kaolinite and rare earth elements (ree)",
+        "the data suggests a clay hosted ionic ree type mineralisation style on the project. this interpretation is subject to amendment with additional data from follow up drilling and metallurgical test work."
+      ],
+      "source_file": "src/au_ree_v2/round2_deposit.py",
+      "source_key": "CLAYS"
+    },
+    "deposit_speculative": {
+      "value": [
+        "AU-6a5615e0ed95d955c2dd",
+        "AU-81b21bdd06796fa2217d",
+        "AU-b31d00e2272ffa6ccbd3"
+      ],
+      "source_file": "src/au_ree_v2/round2_deposit.py",
+      "source_key": "SPECULATIVE"
+    },
+    "deposit_rules": {
+      "value": {
+        "clay": "RESEARCHER_RULE_CLAY_REGOLITH_TO_IAC",
+        "potential": "SPECULATIVE_DEPOSIT_STYLE_ALLOWED",
+        "hard": "RESEARCHER_RULE_PEGMATITE_TO_HARD",
+        "placer": "RESEARCHER_RULE_SANDS_TO_PLACER",
+        "g4": "RESEARCHER_RULE_CASE_SPECIFIC_ARCHIVED_HOST"
+      },
+      "source_file": "src/au_ree_v2/round2_deposit.py",
+      "source_key": "RULE_NAMES"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "deposit-method-au-0098e17a63e7c05c213f",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+      "receipt_sha256": "feaf8bc0011eee1ee3c41b32b7d61feb9ffa817f5fbcd4ab73b1864630ebf839",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 7,
+      "statement": {
+        "page": 7,
+        "quote": "cal interpretation Rare earth element mineralisation at the Wudinna Project is associated with Tertiary palaeochannel systems developed over REE-enriched Hiltaba Suite granitic basement. At the Boland"
+      },
+      "review_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "scope": {
+        "page": 7,
+        "quote": "Wudinna Project"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-176852ef1348ac10d154",
+      "project_id": "AU-176852ef1348ac10d154",
+      "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+      "receipt_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 19,
+      "statement": {
+        "page": 19,
+        "region": {
+          "start_line": 12,
+          "end_line": 13
+        },
+        "quote": "The heavy mineral sands at the Nowie deposit are hosted within the offshore and near shore/marginal marine depositional paleo-environment of the Loxton Sands."
+      },
+      "scope": {
+        "page": 19,
+        "region": {
+          "start_line": 12,
+          "end_line": 13
+        },
+        "quote": "Nowie deposit"
+      },
+      "publication": {
+        "page": 1,
+        "quote": "24 January 2024",
+        "date_token": "24 January 2024"
+      },
+      "explicit_type": "HEAVY_MINERAL_SANDS"
+    },
+    {
+      "case_id": "deposit-method-au-1c907e00c797bf8b3ce1",
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "source_sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb",
+      "receipt_sha256": "cd95b475b90c316d2388ecfca6896103b9fd3dcdd25237a1d4953b60d28d7f25",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 1,
+      "statement": {
+        "page": 1,
+        "region": {
+          "start_line": 17,
+          "end_line": 18
+        },
+        "quote": "• The Maiden Aircore regional reconnaissance drilling program at Grass Patch identified high Grade Clay hosted rare earths in multiple locations"
+      },
+      "scope": {
+        "page": 1,
+        "region": {
+          "start_line": 17,
+          "end_line": 18
+        },
+        "quote": "Grass Patch"
+      },
+      "legacy_term": {
+        "page": 1,
+        "region": {
+          "start_line": 17,
+          "end_line": 18
+        },
+        "quote": "Clay hosted"
+      },
+      "publication": {
+        "page": 1,
+        "quote": "ASX Announcement 27 April 2023",
+        "date_token": "27 April 2023"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-2ab3e8eb7b5784e64f9b",
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "source_sha256": "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+      "receipt_sha256": "68d03e2f3184985699db284c34282ffcfc0accb11ce55c2c8d7cf089a52ec437",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 13,
+      "statement": {
+        "page": 13,
+        "quote": "The REE deposit type originally postulated for the Duke project is the unconformity-type exemplified by the Browns Range deposits. Recent results demonstrate potential for an ion adsorption clay type deposit."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 13,
+        "quote": "for the Duke project"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-2af694147ae21c393820",
+      "project_id": "AU-2af694147ae21c393820",
+      "source_sha256": "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23",
+      "receipt_sha256": "5a0615b7e815aa8ef817f71c2d2e333109612ba8e5b08463d8d6e28ab5c3b201",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 50,
+      "statement": {
+        "page": 50,
+        "quote": "Lake Campion is focused on exploring hypersaline groundwaters, regolith and freshwater. These a conceptual paleochannel-related regolith-hosted REE"
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 50,
+        "quote": "Lake Campion is focused"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-3651cf8448b9227adcf5",
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "receipt_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 7,
+      "statement": {
+        "page": 7,
+        "quote": "d gallium mineralisation are similarly developed within the same weathered clay-hosted profile, reinforcing the consistent polymetallic nature of mineralisation across both blocks. Block 2 Defined Inf"
+      },
+      "review_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "scope": {
+        "page": 7,
+        "quote": "across both blocks"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-3eaa906d8230334ef698",
+      "project_id": "AU-3eaa906d8230334ef698",
+      "source_sha256": "60013b7e72a45b1d0ae746e3424784e5aa3c01f677fb65fe4d73edf550969f7c",
+      "receipt_sha256": "30ca7df82ff779b87b61f84864745300d9d174c634edd1985962a808c80c8d43",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 3,
+      "statement": {
+        "page": 3,
+        "quote": "Whilst there were at least three pegmatites already known within the Project, mapping and sampling from this program, as well as during the due diligence period, has identified at least another five pegmatites."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 1,
+        "quote": "Mukinbudin REE Project acquired"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-41ee0148c804293cfc39",
+      "project_id": "AU-41ee0148c804293cfc39",
+      "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c",
+      "receipt_sha256": "cac7b485ef78c45bd44236b9fc7b84162fe50d729058e163ffa070b9b21f533e",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 2,
+      "statement": {
+        "page": 2,
+        "quote": "sampling and other exploration activities, to identify the true extent of the pegmatites and any associated Lithium/REE mineralisation."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 1,
+        "quote": "GDM adds potential for Lithium, REE at its Cape Project"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-430f216ca620b69af5f9",
+      "project_id": "AU-430f216ca620b69af5f9",
+      "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757",
+      "receipt_sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "page": 3,
+      "statement": {
+        "page": 3,
+        "quote": "The relinquished portion of EL33006 is prospective for base metals, rare earth elements (REEs), uranium, and polymetallic deposits. Multiple deposit styles were considered, including sediment-hosted uranium, palaeochannel-related uranium, felsic intrusion-related REEs"
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 3,
+        "quote": "The relinquished portion of EL33006"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-447261eed0e81eae88bf",
+      "project_id": "AU-447261eed0e81eae88bf",
+      "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "receipt_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 4,
+      "statement": {
+        "page": 4,
+        "region": {
+          "start_line": 37,
+          "end_line": 38
+        },
+        "quote": "Goschen Central is a heavy mineral sand and rare earth element project located in the Murray Basin of northwestern Victoria."
+      },
+      "scope": {
+        "page": 4,
+        "region": {
+          "start_line": 37,
+          "end_line": 37
+        },
+        "quote": "Goschen Central"
+      },
+      "publication": {
+        "page": 1,
+        "quote": "ASX Announcement: 12 June 2025",
+        "date_token": "12 June 2025"
+      },
+      "explicit_type": "HEAVY_MINERAL_SANDS",
+      "context": [
+        {
+          "page": 4,
+          "quote": "The Goschen Central Project includes fine-grained sheet-style HMS mineralisation, interpreted to have been deposited in an off-shore environment."
+        }
+      ]
+    },
+    {
+      "case_id": "deposit-method-au-5ea2535a2de9a1a3327e",
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "source_sha256": "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604",
+      "receipt_sha256": "268d054e030795cbdd96c565d0bba66a79b991218a045386af2a769368f41969",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 1,
+      "statement": {
+        "page": 1,
+        "quote": "Zones of REE mineralisation, hosted in basement Gneiss/Granite rocks and adjacent weathered clays, were encountered from shallow depths in RC drilling varying from 20m to 52m in thickness."
+      },
+      "review_reason": "MULTIPLE_STYLES",
+      "scope": {
+        "page": 1,
+        "quote": "maiden RC drilling program at its Viper Project"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-68da41afe874c3bd66d4",
+      "project_id": "AU-68da41afe874c3bd66d4",
+      "source_sha256": "d89d425f252770e5d8fa332f11331b93b21e03aea466545a45397351c91ec402",
+      "receipt_sha256": "95c2e9b9adf2303905ce35bcbd266e39b44df6e3e1829f49acccc1fb486ef3de",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "page": 3,
+      "statement": {
+        "page": 3,
+        "quote": "Geological mapping of Voyager's tenures indicates the presence of various areas of clay and bauxite, which is the ideal geological environment for the occurrence of rare earth elements1."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 3,
+        "quote": "Voyager's tenures"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-70cc41e3a7106f983f73",
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "source_sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d",
+      "receipt_sha256": "a54298ab80f31fefc584a3bb1edd0d1ee0f677f4ba7e5838db8d53c8ade8c6ba",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 6,
+      "statement": {
+        "page": 6,
+        "quote": "ake Tay Project area overlaid on Regional aeromagnetic data Historical exploration at Lake Tay Whilst numerous old cleared grid exploration tracks exist in the project area, the only reported explorat"
+      },
+      "review_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "scope": {
+        "page": 6,
+        "quote": "Historical exploration at Lake Tay"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-70fc8a7de18ad8209c32",
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "source_sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a",
+      "receipt_sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 3,
+      "statement": {
+        "page": 3,
+        "quote": "The area is considered prospective for a range of commodities, including rare earth elements (REEs), uranium, base metals, and precious metals. Specific targets include palaeochannel-related calcrete and redox-style uranium, alluvial REEs"
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 3,
+        "quote": "Exploration License (EL) 33000"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-908fd6f4461622e89548",
+      "project_id": "AU-908fd6f4461622e89548",
+      "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+      "receipt_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "page": 29,
+      "statement": {
+        "page": 29,
+        "quote": "1.4 Geology The Yangibana deposit is part of the Gifford Creek Ferrocarbonatite Complex (GFC), dated at 1300- 1280 million years old, within the Gascoyne Province of the Capricorn Orogen. The area features Archaean to Proterozoic rocks, with local granitic formations like Pimbyana and Yangibana Granites hosting REO mineralisation in sills, dykes, veins of ferrocarbonatite, ironstone, and zones of fenitic alteration. Figure 1.3 shows a map of the regional"
+      },
+      "review_reason": "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT",
+      "scope": {
+        "page": 29,
+        "quote": "The Yangibana deposit"
+      },
+      "context": [
+        {
+          "page": 5,
+          "quote": "The project consists of 6 deposits (Bald Hill, Simon’s Find, Fraser’s, Auer, Yangibana and Yangibana North)"
+        }
+      ]
+    },
+    {
+      "case_id": "deposit-method-au-97137ef07af49e3607b2",
+      "project_id": "AU-97137ef07af49e3607b2",
+      "source_sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+      "receipt_sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 8,
+      "statement": {
+        "page": 8,
+        "quote": "The tenements are characterized by large flat areas believed to consist of quaternary alluvium, consisting of aeolian, colluvial and floodplain sands and clays, which conceal a thick layer of Tertiary cover sediments. Within this area, multiple channel belts have formed, gradually transitioning into ephemeral streams characterised by sandy compositions. The Mount Chapple metamorphics, described as Mafic to intermediate granulite with accessory mudstone, dominate the massif, with small low outliers also identified in the alluvium, similarly mapped as the Mount Chapple metamorphics. The alluvial fans, draining from the MacDonnell Ranges and the Strangways Metamorphic Complex, are highly prospective for alluvial rare earth elements, uranium, and possibly sedimentary hosted metals."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 1,
+        "quote": "Charley Creek North Project Partial Relinquishment Report EL33004"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-9d967ecaac6e02fc76a5",
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "source_sha256": "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3",
+      "receipt_sha256": "c3c0a32da2b0d68fb5b8b29a8c438e9a9d56d22532ac2e24cea132572034b568",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "page": 5,
+      "statement": {
+        "page": 5,
+        "quote": "ws enhanced rare earth results were often associated with a rock of granodioritic composition. This was not ubiquitous as RDRC001 encountered significant mineralisation in the lower 50m of the drillho"
+      },
+      "review_reason": "MULTIPLE_STYLES",
+      "scope": {
+        "page": 1,
+        "quote": "Rankin Dome maiden drilling program"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-ad64122c217f0dbfabc8",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+      "receipt_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "page": 32,
+      "statement": {
+        "page": 32,
+        "quote": "5.2.1 Rare Earth Element Mineral Resource The Company has disclosed an initial Inferred Mineral Resource Estimate at the Barkly Project of ~40 Mt at 2,100 ppm TREO (JORC, 2012) for 82,000 tonnes of contained TREO with a MREO/TREO ratio of 34%, within a REE-bearing quartz sandstone, using a cut-off of 430 ppm NdPr (Table 1). Refer to the Independent Technical Assessment Report for full disclosure. Table 1: Barkly REE Inferred Mineral Resource E"
+      },
+      "review_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "scope": {
+        "page": 32,
+        "quote": "at the Barkly Project"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-b3ae34ac85d16018bd4b",
+      "project_id": "AU-b3ae34ac85d16018bd4b",
+      "source_sha256": "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8",
+      "receipt_sha256": "d800033512035c096e4053afbc003bc233d8fae5c59d4f9b6a48b51fdb9afffa",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 5,
+      "statement": {
+        "page": 5,
+        "quote": "The project area is to be targeted for ionic-adsorption deposit (IAD)– type REE mineralisation associated with widespread weathering of the underlying granitoids."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 5,
+        "quote": "Barballin REE (Live) E70/6146"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-b50a5b57669586191c33",
+      "project_id": "AU-b50a5b57669586191c33",
+      "source_sha256": "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6",
+      "receipt_sha256": "e613802336e275aa1965d8a70bc150d34168a82042571a5db31e0774a94b2d07",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 6,
+      "statement": {
+        "page": 6,
+        "quote": "contains kimberlites, which can be a possible host for REE mineralisation. Modern methods can better delineate the kimberlite REE potential targets."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 6,
+        "quote": "Wandagee Rare Earth Elements Project"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-c5e94422a89a23f82408",
+      "project_id": "AU-c5e94422a89a23f82408",
+      "source_sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+      "receipt_sha256": "9b87c4efe60a70557fae8766fbcac642a1c44172dc4563b96c63cc64bc97de28",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 1,
+      "statement": {
+        "page": 1,
+        "quote": "CLAY HOSTED RARE EARTHS DISCOVERED AT SURFACE HIGHLIGHTS • Clay hosted REEs have been discovered from surface at Morgans Creek For personal use only • Mineralisation has a maximum grade of 6,068ppm T"
+      },
+      "review_reason": "NARROWER_REPORT_SCOPE_THAN_CENSUS_PROJECT",
+      "scope": {
+        "page": 1,
+        "quote": "discovered from surface at Morgans Creek"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-cae6c11543b0da5f840d",
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "source_sha256": "1106052fbb1564fdb0788a727239f4f5987f18dcbc6cab61789ef070148ed221",
+      "receipt_sha256": "aab16af5e4c41e660f9137fa9dcf8bfed9c001255cebc2055dc0c0efe957ba5b",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 1,
+      "statement": {
+        "page": 1,
+        "region": {
+          "start_line": 13,
+          "end_line": 14
+        },
+        "quote": "- First drilling of the Luni target has confirmed the discovery of a new Niobium- REE mineralised carbonatite system"
+      },
+      "scope": {
+        "page": 1,
+        "region": {
+          "start_line": 13,
+          "end_line": 14
+        },
+        "quote": "Luni target"
+      },
+      "explicit_type": "CARBONATITE_HOSTED_REO",
+      "publication": {
+        "page": 1,
+        "quote": "ASX RELEASE 16 NOVEMBER 2022",
+        "date_token": "16 NOVEMBER 2022"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-cc4e217a90b7123dce0a",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "source_sha256": "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376",
+      "receipt_sha256": "7da79e097963162a36cbc6d7da4c1a6a2e90cabbb3680dded5dc5be5f81a3f5f",
+      "baseline_reason": "HOST_DESCRIPTION_REQUIRES_APPROVED_NAMED_DEPOSIT_CLASSIFICATION",
+      "page": 9,
+      "statement": {
+        "page": 9,
+        "region": {
+          "start_line": 7,
+          "end_line": 7
+        },
+        "quote": "The Kennedy Project in North Queensland is an ionic adsorption clay-hosted rare earth deposit with an Inferred"
+      },
+      "scope": {
+        "page": 9,
+        "region": {
+          "start_line": 7,
+          "end_line": 7
+        },
+        "quote": "Kennedy Project"
+      },
+      "explicit_type": "IONIC_ADSORPTION_CLAY_HOSTED_REE",
+      "publication": {
+        "page": 10,
+        "quote": "Dated at Perth 13 March 2026.",
+        "date_token": "13 March 2026"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-d1394abdef4c8d971c78",
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "source_sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+      "receipt_sha256": "0e50fc47a6b7be827d1bd89aa14b5b77f7178f45f0718198123d1eaafcc87ae8",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "page": 1,
+      "statement": {
+        "page": 1,
+        "quote": "EMU NL Assays Confirm Magnetic and Heavy Rare Earth Fertility at Condingup, Esperance WA 14 March 2023 For personal use only EMU NL (“EMU” or “the Company”) is pleased to advise that results from multi-element assays have confirmed the Company’s holdings over Booanya suite granites at its 100% owned Condingup Project, near Esperance WA, to be highly fertile for rare earth elements, with outcropping rock samples reporting up to 2,124 ppm TREO ("
+      },
+      "review_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "scope": {
+        "page": 1,
+        "quote": "Assays Confirm Magnetic and Heavy Rare Earth Fertility at Condingup"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-d1e3e2803f3c4287f6db",
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+      "receipt_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 3,
+      "statement": {
+        "page": 3,
+        "quote": "three separate geological domains were sampled highlighting the potential for rare earth elements in alluvial deposits, the radioactive nature of Teapot Granite"
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 3,
+        "quote": "“Charley Creek South”"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-ee34781b030807146e64",
+      "project_id": "AU-ee34781b030807146e64",
+      "source_sha256": "6c05b1a7e173975bd520ec05efd6c3ba9f97157064cf779a7202441db564484b",
+      "receipt_sha256": "8c76ff7e4d8fa1861c2b35479b092743e0d08017bed71d090103832003ce314b",
+      "baseline_reason": "EXPLORATION_MODEL_OR_TARGET_NOT_CONFIRMED_DEPOSIT_TYPE",
+      "page": 14,
+      "statement": {
+        "page": 14,
+        "quote": "over and adjacent to its tenements that indicate prospectivity for ionic REE mineralisation. Recent aircore drilling by other explorers in areas immediately adjacent to the Mt Monger tenements has further highlighted this potential."
+      },
+      "review_reason": "SPECULATIVE_DEPOSIT_STYLE",
+      "scope": {
+        "page": 14,
+        "quote": "the Ravensthorpe project"
+      }
+    },
+    {
+      "case_id": "deposit-method-au-f46f6d53e7196650495d",
+      "project_id": "AU-f46f6d53e7196650495d",
+      "source_sha256": "b8e5372b6a4356ee9af94f05cf34708a04df54143b4b0c8b8b3886f7c8d3ea82",
+      "receipt_sha256": "c45831dde2f2393053be0b5e3ffed53864221645ab638c9c5389777cf43db296",
+      "baseline_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "page": 6,
+      "statement": {
+        "page": 6,
+        "quote": "Industries Institute at the University of South Australia. Bastnasite, a REE carbonate-fluoride mineral, has been identified as the primary REE host in West Kalkaroo oxidised copper-gold ore samples"
+      },
+      "review_reason": "ORIGINAL_WORDING_DOES_NOT_ASSERT_APPROVED_DEPOSIT_TYPE",
+      "scope": {
+        "page": 6,
+        "quote": "West Kalkaroo saprolite gold ore"
+      }
+    }
+  ]
+}

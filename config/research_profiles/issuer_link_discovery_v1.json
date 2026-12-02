@@ -1,0 +1,39 @@
+{
+  "schema": "public-source-intake-plan-v1",
+  "entries": [
+    {
+      "url": "https://www.devexresources.com.au/investors/asx-announcements/",
+      "publisher_reference": "https://www.devexresources.com.au/investors/asx-announcements/",
+      "transport": "http",
+      "link_discovery": {
+        "project_id": "AU-cc4e217a90b7123dce0a",
+        "selector": "a[href*='/wp-content/uploads/']",
+        "destinations": {"www.devexresources.com.au": ["/wp-content/uploads/"]},
+        "anchor_pattern": "Kennedy",
+        "limit": 25
+      }
+    },
+    {
+      "url": "https://orbitresources.au/narraburra",
+      "publisher_reference": "https://orbitresources.au/narraburra",
+      "transport": "http",
+      "link_discovery": {
+        "project_id": "AU-d28382dfa82f1664065e",
+        "selector": "a[href*='downloads/announcements/']",
+        "destinations": {"orbitresources.au": ["/downloads/announcements/"]},
+        "limit": 25
+      }
+    },
+    {
+      "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+      "publisher_reference": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+      "transport": "http",
+      "link_discovery": {
+        "project_id": "AU-1345edd8165c10930e94",
+        "selector": "a[href*='Nolans_DFS_Summary_Report']",
+        "destinations": {"www.arultd.com": ["/wp-content/uploads/"]},
+        "limit": 5
+      }
+    }
+  ]
+}

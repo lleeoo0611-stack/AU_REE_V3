@@ -1,0 +1,2020 @@
+{
+  "baseline_release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+  "baseline_source_manifest_sha256": "f2026e2fca68695309b0fb3473e7320a625d0b13abeb574a4a7c1eb43d10ac2f",
+  "cases": [
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "latitude",
+      "evidence": {
+        "accuracy_m": 50,
+        "crs": "EPSG:7844",
+        "issuer_licence": "EL 6160",
+        "issuer_page": 2,
+        "issuer_source_sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+        "native_id": "MINERAL_DEPOSIT_NO=10098",
+        "native_role": "Prospect",
+        "source_sha256": "5b604c62d614a5c5a3937d99d06fd59b4260489af5d1900b60b23cc7739940d7"
+      },
+      "first_open_gate": "GEOMETRY_ROLE",
+      "project_id": "AU-0832169526bb5ec07626",
+      "reason": "NAMED_SARIG_RECORD_IS_A_PROSPECT",
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "longitude",
+      "evidence": {
+        "accuracy_m": 50,
+        "crs": "EPSG:7844",
+        "issuer_licence": "EL 6160",
+        "issuer_page": 2,
+        "issuer_source_sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+        "native_id": "MINERAL_DEPOSIT_NO=10098",
+        "native_role": "Prospect",
+        "source_sha256": "5b604c62d614a5c5a3937d99d06fd59b4260489af5d1900b60b23cc7739940d7"
+      },
+      "first_open_gate": "GEOMETRY_ROLE",
+      "project_id": "AU-0832169526bb5ec07626",
+      "reason": "NAMED_SARIG_RECORD_IS_A_PROSPECT",
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "4,357 tonnes per annum",
+          "capture_sha256": "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91",
+          "chemical_basis": "NDPR_OXIDE",
+          "locator": "PDF page 1, native whitespace-folded characters 191-253",
+          "material_basis": "NDPR_OXIDE",
+          "period": "ANNUAL_AVERAGE_AFTER_THREE_YEAR_RAMP_UP_EXCLUDING_PARTIAL_FINAL_YEAR",
+          "quote": "Average annual production 4,357 tonnes per annum of NdPr oxide",
+          "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+          "study": "Nolans DFS (2019)"
+        },
+        {
+          "amount": "4,440 tonnes per annum",
+          "capture_sha256": "10a88d8e6ed39c049c39947c1d4985e444e48bbefdd172babf873a3204523398",
+          "chemical_basis": "NDPR_OXIDE",
+          "locator": "PDF page 15, native whitespace-folded characters 138-434",
+          "material_basis": "NDPR_OXIDE",
+          "period": "ANNUAL_AVERAGE_POST_RAMP_UP_EXCLUDING_FINAL_STOCKPILE_YEARS",
+          "quote": "Average REO* Product (%) (%) (t) NdPr Oxide >99.5% >99.9% 4,440 SEG/HRE Oxide >99.5% >99.5% 573 Total 5,013 * Average production is calculated as the arithmetic annual average following the anticipated two year ramp up period and excluding the final years of production from low grade stockpiles.",
+          "source_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+          "study": "Nolans Project Economics Clarification (2026)"
+        },
+        {
+          "amount": "5,013 tonnes per annum",
+          "capture_sha256": "10a88d8e6ed39c049c39947c1d4985e444e48bbefdd172babf873a3204523398",
+          "chemical_basis": "REO",
+          "locator": "PDF page 15, native whitespace-folded characters 138-434",
+          "material_basis": "RARE_EARTH_OXIDE_PRODUCTS",
+          "period": "ANNUAL_AVERAGE_POST_RAMP_UP_EXCLUDING_FINAL_STOCKPILE_YEARS",
+          "quote": "Average REO* Product (%) (%) (t) NdPr Oxide >99.5% >99.9% 4,440 SEG/HRE Oxide >99.5% >99.5% 573 Total 5,013 * Average production is calculated as the arithmetic annual average following the anticipated two year ramp up period and excluding the final years of production from low grade stockpiles.",
+          "source_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+          "study": "Nolans Project Economics Clarification (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-1345edd8165c10930e94",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "approximately 29,000 wet tonnes per annum",
+          "capture_sha256": "dde11af00a8949056b31dce3a44023ed4c887ab20882bf2f9356a216f3568322",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 62, native whitespace-folded characters 222-373",
+          "material_basis": "FLOTATION_CONCENTRATE",
+          "period": "PFS_ANNUAL_BASE_CASE_AVERAGING_WINDOW_UNSPECIFIED",
+          "quote": "selected base case treats 2.4 Mtpa of ROM ore and produces approximately 29,000 wet tonnes per annum of heavy rare earth enriched flotation concentrate",
+          "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+          "study": "North Stanmore PFS"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "approximately 29,000 wet tonnes per annum",
+          "capture_sha256": "dde11af00a8949056b31dce3a44023ed4c887ab20882bf2f9356a216f3568322",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 62, native whitespace-folded characters 222-373",
+          "material_basis": "FLOTATION_CONCENTRATE",
+          "period": "PFS_ANNUAL_BASE_CASE_AVERAGING_WINDOW_UNSPECIFIED",
+          "quote": "selected base case treats 2.4 Mtpa of ROM ore and produces approximately 29,000 wet tonnes per annum of heavy rare earth enriched flotation concentrate",
+          "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+          "study": "North Stanmore PFS"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "COLUMN_ROLE",
+        "source_sha256": "5fd9b7d443bb498f9d171bc5173d522f2038cbb0b686e9ff7020e87cc30a9c9e"
+      },
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "5fd9b7d443bb498f9d171bc5173d522f2038cbb0b686e9ff7020e87cc30a9c9e",
+        "83d558a6e132c3b280fa45449f07b5ac8ee1d27b5da603b7c0bf9876925adce5",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "1,157 tpa",
+          "capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+          "chemical_basis": "NDPR_OXIDE",
+          "locator": "PDF page 52, native whitespace-folded characters 2000-2051",
+          "material_basis": "NDPR_OXIDE",
+          "period": "ANNUAL_TARGET_YEARS_3_15",
+          "quote": "Average 1,157 tpa NdPr production during years 3-15",
+          "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+          "study": "Dubbo Project Heap Leach Scoping Study (2025)"
+        },
+        {
+          "amount": "1,037 tpa",
+          "capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+          "chemical_basis": "NDPR_OXIDE",
+          "locator": "PDF page 52, native whitespace-folded characters 2000-2072",
+          "material_basis": "NDPR_OXIDE",
+          "period": "LIFE_OF_MINE_ANNUAL_TARGET",
+          "quote": "Average 1,157 tpa NdPr production during years 3-15 (1,037 tpa over LOM)",
+          "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+          "study": "Dubbo Project Heap Leach Scoping Study (2025)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "about 7,100 tonnes per annum",
+          "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 57, native whitespace-folded characters 832-914",
+          "material_basis": "RARE_EARTH_ELEMENT_CONCENTRATE",
+          "period": "COMBINED_PHASE_LIFE_OF_MINE_AVERAGE_ANNUAL",
+          "quote": "of HMC and about 7,100 tonnes per annum (t/a) of REEC for the 40-year project life",
+          "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+          "study": "Donald MIN5532 Phase 1 Technical Report (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "about 7,100 tonnes per annum",
+          "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 57, native whitespace-folded characters 832-914",
+          "material_basis": "RARE_EARTH_ELEMENT_CONCENTRATE",
+          "period": "COMBINED_PHASE_LIFE_OF_MINE_AVERAGE_ANNUAL",
+          "quote": "of HMC and about 7,100 tonnes per annum (t/a) of REEC for the 40-year project life",
+          "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+          "study": "Donald MIN5532 Phase 1 Technical Report (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "display_values": [
+        "Rare earth element concentrate (REEC)"
+      ],
+      "evidence": [
+        {
+          "amount": "Rare earth element concentrate (REEC)",
+          "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 57, native whitespace-folded characters 832-914",
+          "material_basis": "RARE_EARTH_ELEMENT_CONCENTRATE",
+          "period": "COMBINED_PHASE_LIFE_OF_MINE_AVERAGE_ANNUAL",
+          "quote": "of HMC and about 7,100 tonnes per annum (t/a) of REEC for the 40-year project life",
+          "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+          "study": "Donald MIN5532 Phase 1 Technical Report (2026)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "COLUMN_ROLE",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+      },
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "22d74ea208230418251742a44273fb1b816a0d6a200c6c8f57fbf78edffd8e2c",
+        "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+        "locator": "PDF page 3, native whitespace-folded characters 1747-1831",
+        "physical_page": 3,
+        "quote": "Australian Trade and Investment Commission Australian Critical Minerals Prospectus 1",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "temporal_decision_id": "02263865f8173a6d5baa4dc82d382c7c6eaa631c678aeaddc2403bd60b6ae995"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "projected_value": "Australian Trade and Investment Commission",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "COLUMN_ROLE",
+        "source_sha256": "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70"
+      },
+      "project_id": "AU-3a0020b6daf659f62138",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70",
+        "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "latitude",
+      "evidence": {
+        "crs": "EPSG:4326",
+        "dataset_version_date": "2026-09-10",
+        "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+        "locator": "CurrentTenements.shp, FMT_TENID=E 70/5939",
+        "native_crs": "EPSG:7844",
+        "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "tenements": [
+          {
+            "geometry_sha256": "7bf0aecf13efa0c8db65f73144e15528428fc2166388d4c98a38c4055c643c64",
+            "licence": "E 70/5939",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 8866,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  7005939",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 12, lines 5-5",
+              "quote": "Mukinbudin E70/5939 Western Australia 100%",
+              "source_sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.450671+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "23a5f6fe6592121c37c54e3386c9463e517e3192a2981a425cdab7f7aca88b1e",
+                "earliest_proven_public_date": "2025-07-31",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "19f6360a7d17b3c6d60c5e31bbc21497f862fd90dc4e8da0931d859fb59992fe",
+                  "9264a688317edd9d6596dd333a7c8cb9725bf123f1fd86022fbdf60ba1529dd4"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "19f6360a7d17b3c6d60c5e31bbc21497f862fd90dc4e8da0931d859fb59992fe",
+                  "9264a688317edd9d6596dd333a7c8cb9725bf123f1fd86022fbdf60ba1529dd4"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20250731/pdf/06mcsftr0z4yhv.pdf"
+            }
+          }
+        ]
+      },
+      "first_open_gate": null,
+      "project_id": "AU-3eaa906d8230334ef698",
+      "projected_value": "-30.720061",
+      "reason": "VERIFIED_REPRESENTATIVE_POINT_TENEMENT",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "longitude",
+      "evidence": {
+        "crs": "EPSG:4326",
+        "dataset_version_date": "2026-09-10",
+        "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+        "locator": "CurrentTenements.shp, FMT_TENID=E 70/5939",
+        "native_crs": "EPSG:7844",
+        "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "tenements": [
+          {
+            "geometry_sha256": "7bf0aecf13efa0c8db65f73144e15528428fc2166388d4c98a38c4055c643c64",
+            "licence": "E 70/5939",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 8866,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  7005939",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 12, lines 5-5",
+              "quote": "Mukinbudin E70/5939 Western Australia 100%",
+              "source_sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.450671+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "23a5f6fe6592121c37c54e3386c9463e517e3192a2981a425cdab7f7aca88b1e",
+                "earliest_proven_public_date": "2025-07-31",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "19f6360a7d17b3c6d60c5e31bbc21497f862fd90dc4e8da0931d859fb59992fe",
+                  "9264a688317edd9d6596dd333a7c8cb9725bf123f1fd86022fbdf60ba1529dd4"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "19f6360a7d17b3c6d60c5e31bbc21497f862fd90dc4e8da0931d859fb59992fe",
+                  "9264a688317edd9d6596dd333a7c8cb9725bf123f1fd86022fbdf60ba1529dd4"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20250731/pdf/06mcsftr0z4yhv.pdf"
+            }
+          }
+        ]
+      },
+      "first_open_gate": null,
+      "project_id": "AU-3eaa906d8230334ef698",
+      "projected_value": "118.055329",
+      "reason": "VERIFIED_REPRESENTATIVE_POINT_TENEMENT",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "CUTOFF",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "CUTOFF",
+        "source_sha256": "36348003c5a713e0735e5ca8e526f54e1e5e1a3440038086ef0627b09746d089"
+      },
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "97b15568b2a7b93be2ef354bb15f109edde7c873ec51fd680103e3fa600d0f16",
+        "9976b3edf18cfcca78d849be1ec54d3d1b164a25a680a9b448f5acc7d773ea76",
+        "a3cbfc5610b14dcef8838cbaa6f0bc11ffcfb69b50942e29988e7e0c970d9d1d"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "601ede3a2d2e6ab2967e8d67edad226886a1b4455abf2868de09496b4be5b273",
+        "capture_sha256": "6d9c1a03fae33a2ab570a91e9f3d556335e24ffabdc7d33a34c7743f5b221ac3",
+        "locator": "PDF page 1, native whitespace-folded characters 1277-1311",
+        "physical_page": 1,
+        "quote": "Ragusa Minerals Limited (ASX: RAS)",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+        "temporal_decision_id": "a53d3e19a2668af7bed769376835608ce89b3062bc9346964859e3910f4795ac"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-4286ab9c245effb445ff",
+      "projected_value": "Ragusa Minerals Limited",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "latitude",
+      "evidence": {
+        "hold": "Decision 15 authorized WA representative title polygons only",
+        "issuer_page": 4,
+        "native_location_role": "EL 33006 partial relinquishment; report map",
+        "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757"
+      },
+      "first_open_gate": "OFFICIAL_SCOPE_POINT",
+      "project_id": "AU-430f216ca620b69af5f9",
+      "reason": "NT_REPORT_MAP_AND_PARTIAL_RELINQUISHMENT_WITHOUT_GOVERNED_MINE_OR_DEPOSIT_POINT",
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "longitude",
+      "evidence": {
+        "hold": "Decision 15 authorized WA representative title polygons only",
+        "issuer_page": 4,
+        "native_location_role": "EL 33006 partial relinquishment; report map",
+        "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757"
+      },
+      "first_open_gate": "OFFICIAL_SCOPE_POINT",
+      "project_id": "AU-430f216ca620b69af5f9",
+      "reason": "NT_REPORT_MAP_AND_PARTIAL_RELINQUISHMENT_WITHOUT_GOVERNED_MINE_OR_DEPOSIT_POINT",
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "0c4596629f5a22cf3d4b57a0f030b45fae4f89303267649d2ea26d8f305f7530",
+        "capture_sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0",
+        "locator": "PDF page 1, native whitespace-folded characters 179-246",
+        "physical_page": 1,
+        "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: November 2024",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757",
+        "temporal_decision_id": "85dd820462a7022240653b86bd5d6344af8b1c912a8fd0b700748b571de5a438"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-430f216ca620b69af5f9",
+      "projected_value": "URO Corporation Pty Ltd",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "3,041 tpa",
+          "capture_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 21, native whitespace-folded characters 1092-1130",
+          "material_basis": "MREO",
+          "period": "SCOPING_PHASE_1_AND_2_AVERAGE_ANNUAL",
+          "quote": "Mixed rare earth oxide Ave tpa - 3,041",
+          "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+          "study": "Goschen Central Scoping Study (2025)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-447261eed0e81eae88bf",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "display_values": [
+        "Mixed rare earth oxide product"
+      ],
+      "evidence": [
+        {
+          "amount": "Mixed rare earth oxide product",
+          "capture_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 21, native whitespace-folded characters 1092-1130",
+          "material_basis": "MREO",
+          "period": "SCOPING_PHASE_1_AND_2_AVERAGE_ANNUAL",
+          "quote": "Mixed rare earth oxide Ave tpa - 3,041",
+          "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+          "study": "Goschen Central Scoping Study (2025)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-447261eed0e81eae88bf",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "177d545bb1c574c3147224851092fe827dfff19d895535fc054e001411215329",
+        "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+        "locator": "PDF page 1, native whitespace-folded characters 43-159",
+        "physical_page": 1,
+        "quote": "ACDC Metals Delivers Significant Resource Upgrade for Heavy Mineral Sands and Rare Earth Elements at Goschen Central",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+        "temporal_decision_id": "3708a930cd1280003d142394ed6e2586779a40bbf8b22d7a431ff9aa0c555516"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-447261eed0e81eae88bf",
+      "projected_value": "ACDC Metals",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "approximately 1,860 tonnes per annum",
+          "capture_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 1, native whitespace-folded characters 2360-2492",
+          "material_basis": "MREO",
+          "period": "PFS_AVERAGE_ANNUAL",
+          "quote": "annual production of Mixed Rare Earth Oxide (MREO) feedstock containing approximately 1,860 tonnes of Total Rare Earth Oxides (TREO)",
+          "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+          "study": "Koppamurra PFS (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-49b538453133bd968e8d",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "approximately 1,860 tonnes per annum",
+          "capture_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 1, native whitespace-folded characters 2360-2492",
+          "material_basis": "MREO",
+          "period": "PFS_AVERAGE_ANNUAL",
+          "quote": "annual production of Mixed Rare Earth Oxide (MREO) feedstock containing approximately 1,860 tonnes of Total Rare Earth Oxides (TREO)",
+          "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+          "study": "Koppamurra PFS (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-49b538453133bd968e8d",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "display_values": [
+        "Contained TREO in mixed rare earth oxide feedstock"
+      ],
+      "evidence": [
+        {
+          "amount": "Contained TREO in mixed rare earth oxide feedstock",
+          "capture_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 1, native whitespace-folded characters 2360-2492",
+          "material_basis": "MREO",
+          "period": "PFS_AVERAGE_ANNUAL",
+          "quote": "annual production of Mixed Rare Earth Oxide (MREO) feedstock containing approximately 1,860 tonnes of Total Rare Earth Oxides (TREO)",
+          "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+          "study": "Koppamurra PFS (2026)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-49b538453133bd968e8d",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "product_output",
+      "display_values": [
+        "Rare earth concentrate"
+      ],
+      "evidence": [
+        {
+          "amount": "Rare earth concentrate",
+          "capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 2, native whitespace-folded characters 590-619",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "PRODUCTION_TARGET_AVERAGE_ANNUAL",
+          "quote": "rare earth concentrate2 4ktpa",
+          "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+          "study": "Balranald DFS Production Target (2023 FID)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "243cfe2ce5f6ca5783923648d60f6303d7962955599a921f15525d24733bc2de",
+        "capture_sha256": "d5cb354c90866dcdd973f12bf66217d2e03393adced0e0b872ab8a64bec058ce",
+        "locator": "PDF page 2, native whitespace-folded characters 3130-3208",
+        "physical_page": 2,
+        "quote": "Mineral Investment Specialist Geological Survey and Resource Strategy Division",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+        "temporal_decision_id": "1f67650539e326faf3fe22589e8e1fcc3491cadd1f44200b2ca093e26de98c30"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-574465211976ec57b1ef",
+      "projected_value": "Geological Survey and Resource Strategy Division",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "50a56180670f3e70958006c425b184e1bff9f143c6c01eb2805dda219a2d388c",
+        "capture_sha256": "268d054e030795cbdd96c565d0bba66a79b991218a045386af2a769368f41969",
+        "locator": "PDF page 1, native whitespace-folded characters 55-136",
+        "physical_page": 1,
+        "quote": "EMU NL (ASX: EMU) (“EMU” or “the Company”) is pleased to announce an exciting REE",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604",
+        "temporal_decision_id": "2660c22778c7db7f28e5de65db1ff7b7bafc274ec2d9c2c9b00606493877156e"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "projected_value": "EMU NL",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "362f148c89904e47cd8a2d768a422395673e807341c494093c9932210147270a",
+        "capture_sha256": "2a6486bf08707eee75b6c9005db3937a11398036ef3d96ce11185757483056ce",
+        "locator": "PDF page 9, native whitespace-folded characters 1438-1520",
+        "physical_page": 9,
+        "quote": "The Board of Directors of Zinc of Ireland NL have authorised this announcement for",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "9e3227e2cfbc2c75259b78b5c8096d7fe02cc18629cf47d9ef1f2af49e0843eb",
+        "temporal_decision_id": "2a0845a6fd72c6f75f785f97127815ad24be63903497634974f9a1324da8656a"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-645024d708baf5b52bc2",
+      "projected_value": "Zinc of Ireland NL",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "CUTOFF",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "990 t pa",
+          "capture_sha256": "b5879e521dcc8d3b12167164b781d52a215841317bf333a6b21f91f54c3378b5",
+          "chemical_basis": "NDPR_AS_REPORTED",
+          "locator": "PDF page 15, native whitespace-folded characters 710-740",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "LIFE_OF_MINE_AVERAGE_ANNUAL",
+          "quote": "NdPr (in concentrate) 990 t pa",
+          "source_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+          "study": "Goschen Project AGM presentation (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "990 t pa",
+          "capture_sha256": "b5879e521dcc8d3b12167164b781d52a215841317bf333a6b21f91f54c3378b5",
+          "chemical_basis": "NDPR_AS_REPORTED",
+          "locator": "PDF page 15, native whitespace-folded characters 710-740",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "LIFE_OF_MINE_AVERAGE_ANNUAL",
+          "quote": "NdPr (in concentrate) 990 t pa",
+          "source_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+          "study": "Goschen Project AGM presentation (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "display_values": [
+        "NdPr in rare earth mineral concentrate, as reported"
+      ],
+      "evidence": [
+        {
+          "amount": "NdPr in rare earth mineral concentrate, as reported",
+          "capture_sha256": "b5879e521dcc8d3b12167164b781d52a215841317bf333a6b21f91f54c3378b5",
+          "chemical_basis": "NDPR_AS_REPORTED",
+          "locator": "PDF page 15, native whitespace-folded characters 710-740",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "LIFE_OF_MINE_AVERAGE_ANNUAL",
+          "quote": "NdPr (in concentrate) 990 t pa",
+          "source_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+          "study": "Goschen Project AGM presentation (2026)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "8bb9efd6255dba5545d0a3db59f3a3f8f76bc39ff5bcfaabf75ded5c03077284",
+        "capture_sha256": "53f3032abdf55fb8c507cadf01bd2dc8ab6ea990e3bf2328480dc94468a4486f",
+        "locator": "PDF page 1, native whitespace-folded characters 52-134",
+        "physical_page": 1,
+        "quote": "GREEN & GOLD MINERALS LTD Magmatic Hosted Heavy Rare Earths Discovered at Nutgrove",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "b015e3fa347138082ed14171e4921d32dde1377e6fe62317a0b0f8420131ef21",
+        "temporal_decision_id": "6be492b902712b555fa33be4c4269ae29eab1f09f292d9124709bdfb8ca88871"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-6f0ecda27d291720036d",
+      "projected_value": "GREEN & GOLD MINERALS LTD",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "bbb0d35ec73fae6e5ca41556b022d1ff181485df7a024fcbfa6a4b06ec19eaa1",
+        "capture_sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb",
+        "locator": "PDF page 1, native whitespace-folded characters 179-246",
+        "physical_page": 1,
+        "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: November 2024",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a",
+        "temporal_decision_id": "0639c70cca209414f644bb4826eb0698179a105928b382bed834a75f152c7871"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "projected_value": "URO Corporation Pty Ltd",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "049af7457aedf78213942afb7357652a286afcecd1a75e840b988fb837d38b9e",
+        "capture_sha256": "f542ee3e7402cbb76ae083a13d0502f81a9e1565edf95c5cee61cdafb600b80b",
+        "locator": "PDF page 1, native whitespace-folded characters 79-156",
+        "physical_page": 1,
+        "quote": "EMU NL (ASX: EMU) (“EMU” or “the Company”) is pleased to announce yet another",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+        "temporal_decision_id": "4701e667cb989c8720837908a0ad31aaaa66e3a6de535c9d7443a1dcc50893a2"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "projected_value": "EMU NL",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "ORIGINAL",
+        "source_sha256": "222d4f576f1240665a857e5bae8ede427939f82d6628cb54e337f5cf4f0ae89f"
+      },
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "9095c436562189988a1ce90fb65e858e0c360dce180559fdf2cc4c8a440b0649",
+        "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd",
+        "dd2479fb850750d3cf0ddd3b6aef5608ada1f68f663ac6dbf13bae565e553e0a"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_ndpr_t_per_year",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "COLUMN_ROLE",
+        "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+      },
+      "project_id": "AU-7537d9555628040fab40",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "forecast_treo_t_per_year",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "ORIGINAL",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+      },
+      "project_id": "AU-7537d9555628040fab40",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "COLUMN_ROLE",
+        "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+      },
+      "project_id": "AU-7537d9555628040fab40",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "22d74ea208230418251742a44273fb1b816a0d6a200c6c8f57fbf78edffd8e2c",
+        "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+        "locator": "PDF page 3, native whitespace-folded characters 1747-1831",
+        "physical_page": 3,
+        "quote": "Australian Trade and Investment Commission Australian Critical Minerals Prospectus 1",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "temporal_decision_id": "02263865f8173a6d5baa4dc82d382c7c6eaa631c678aeaddc2403bd60b6ae995"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-7537d9555628040fab40",
+      "projected_value": "Australian Trade and Investment Commission",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "CUTOFF",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "8,524 tpa",
+          "capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 3, native whitespace-folded characters 871-919",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+          "quote": "Average TREO production in concentrate tpa 8,524",
+          "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+          "study": "Yangibana Stage 1 DFS Update (2026)"
+        },
+        {
+          "amount": "3,090 tpa",
+          "capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+          "chemical_basis": "NDPR_AS_REPORTED",
+          "locator": "PDF page 3, native whitespace-folded characters 920-968",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+          "quote": "Average NdPr production in concentrate tpa 3,090",
+          "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+          "study": "Yangibana Stage 1 DFS Update (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-908fd6f4461622e89548",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "8,524 tpa",
+          "capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 3, native whitespace-folded characters 871-919",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+          "quote": "Average TREO production in concentrate tpa 8,524",
+          "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+          "study": "Yangibana Stage 1 DFS Update (2026)"
+        },
+        {
+          "amount": "3,090 tpa",
+          "capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+          "chemical_basis": "NDPR_AS_REPORTED",
+          "locator": "PDF page 3, native whitespace-folded characters 920-968",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+          "quote": "Average NdPr production in concentrate tpa 3,090",
+          "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+          "study": "Yangibana Stage 1 DFS Update (2026)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-908fd6f4461622e89548",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "CUTOFF",
+      "column_id": "product_output",
+      "display_values": [
+        "Contained TREO in rare earth concentrate",
+        "NdPr in rare earth concentrate, as reported"
+      ],
+      "evidence": [
+        {
+          "amount": "Contained TREO in rare earth concentrate",
+          "capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 3, native whitespace-folded characters 871-919",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+          "quote": "Average TREO production in concentrate tpa 8,524",
+          "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+          "study": "Yangibana Stage 1 DFS Update (2026)"
+        },
+        {
+          "amount": "NdPr in rare earth concentrate, as reported",
+          "capture_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+          "chemical_basis": "NDPR_AS_REPORTED",
+          "locator": "PDF page 3, native whitespace-folded characters 920-968",
+          "material_basis": "RARE_EARTH_CONCENTRATE",
+          "period": "DFS_UPDATED_AVERAGE_ANNUAL",
+          "quote": "Average NdPr production in concentrate tpa 3,090",
+          "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+          "study": "Yangibana Stage 1 DFS Update (2026)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-908fd6f4461622e89548",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "f6003f603458ec4dcebb9464d61fc20392d84defb85934f3a5dffd8b3bdce7b7",
+        "capture_sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166",
+        "locator": "PDF page 1, native whitespace-folded characters 174-241",
+        "physical_page": 1,
+        "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: November 2024",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+        "temporal_decision_id": "6d9e408d46054342c516447c9986e21dbed9cf631ac401b5095ccbd760a039a9"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-97137ef07af49e3607b2",
+      "projected_value": "URO Corporation Pty Ltd",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "forecast_treo_t_per_year",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "ORIGINAL",
+        "source_sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07"
+      },
+      "project_id": "AU-9b667066e6eb66753005",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+        "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "COLUMN_ROLE",
+        "source_sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07"
+      },
+      "project_id": "AU-9b667066e6eb66753005",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+        "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "~ 4,350 tpa",
+          "capture_sha256": "baa27bfe1381b1dcbe18e40967e0bd2b942b96cda10bd27d5dda38613c2ea5fd",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 3, native whitespace-folded characters 515-627",
+          "material_basis": "XENOTIME_CONCENTRATE",
+          "period": "DFS_PRODUCTION_PLAN_AVERAGE_ANNUAL",
+          "quote": "production plan forecast to produce ~17,500 tpa of xenotime concentrate at ~25% TREO, containing ~4,350 tpa TREO",
+          "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+          "study": "Browns Range Wolverine DFS (2025)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "forecast_treo_t_per_year",
+      "evidence": [
+        {
+          "amount": "~ 4,350 tpa",
+          "capture_sha256": "baa27bfe1381b1dcbe18e40967e0bd2b942b96cda10bd27d5dda38613c2ea5fd",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 3, native whitespace-folded characters 515-627",
+          "material_basis": "XENOTIME_CONCENTRATE",
+          "period": "DFS_PRODUCTION_PLAN_AVERAGE_ANNUAL",
+          "quote": "production plan forecast to produce ~17,500 tpa of xenotime concentrate at ~25% TREO, containing ~4,350 tpa TREO",
+          "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+          "study": "Browns Range Wolverine DFS (2025)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "product_output",
+      "display_values": [
+        "Xenotime concentrate"
+      ],
+      "evidence": [
+        {
+          "amount": "Xenotime concentrate",
+          "capture_sha256": "baa27bfe1381b1dcbe18e40967e0bd2b942b96cda10bd27d5dda38613c2ea5fd",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 3, native whitespace-folded characters 515-627",
+          "material_basis": "XENOTIME_CONCENTRATE",
+          "period": "DFS_PRODUCTION_PLAN_AVERAGE_ANNUAL",
+          "quote": "production plan forecast to produce ~17,500 tpa of xenotime concentrate at ~25% TREO, containing ~4,350 tpa TREO",
+          "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+          "study": "Browns Range Wolverine DFS (2025)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "latitude",
+      "evidence": {
+        "found_licence": "E 63/2163",
+        "issuer_page": 8,
+        "issuer_source_sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+        "native_crs": "EPSG:4283",
+        "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "title_checks": [
+          {
+            "licence": "E 74/695",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 63/2162",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 63/2163",
+            "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+            "state": "VERIFIED_BOUNDARY"
+          },
+          {
+            "licence": "E 74/694",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 74/766",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 63/2344",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          }
+        ]
+      },
+      "first_open_gate": "COMPLETE_TITLE_GEOMETRY_SET",
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "reason": "ONLY_ONE_OF_SIX_ISSUER_DISCLOSED_TITLES_PRESENT_IN_EXACT_2025_LAYER",
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "longitude",
+      "evidence": {
+        "found_licence": "E 63/2163",
+        "issuer_page": 8,
+        "issuer_source_sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+        "native_crs": "EPSG:4283",
+        "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "title_checks": [
+          {
+            "licence": "E 74/695",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 63/2162",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 63/2163",
+            "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+            "state": "VERIFIED_BOUNDARY"
+          },
+          {
+            "licence": "E 74/694",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 74/766",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          },
+          {
+            "licence": "E 63/2344",
+            "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+            "state": "CANDIDATE"
+          }
+        ]
+      },
+      "first_open_gate": "COMPLETE_TITLE_GEOMETRY_SET",
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "reason": "ONLY_ONE_OF_SIX_ISSUER_DISCLOSED_TITLES_PRESENT_IN_EXACT_2025_LAYER",
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "db0ba6ba14e36b0baee3857b166516947c8095713839f0c33484ad8a5df3a6ce",
+        "capture_sha256": "87f3e9d08871b83fbd7233d3674572e0cf41887acf54479a1990b070f1b3e808",
+        "locator": "PDF page 1, native whitespace-folded characters 0-27",
+        "physical_page": 1,
+        "quote": "Asra Minerals Limited Phone",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "temporal_decision_id": "6fbc44d7cd7c5bfc039a2b79754b4a87980fd8169d4db39cecd04b7b0d371f1a"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "projected_value": "Asra Minerals Limited",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "1fa349ad357fa7474636d13e93f3e10ef020f928879d280beb0548f553f42f33",
+        "capture_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+        "locator": "PDF page 1, native whitespace-folded characters 186-252",
+        "physical_page": 1,
+        "quote": "Title Holder: URO Corporation Pty Ltd Date of Report: October 2023",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+        "temporal_decision_id": "46d991089703d1d66c00cea2e8a4a7f605912cca9fdf75babb70c69501a8ce65"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "projected_value": "URO Corporation Pty Ltd",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "7ac399d88a540427e2bb0b69d328b483993cfa9c376beb22d97a7193be92c176",
+        "capture_sha256": "480626a0c8037acba94658bf821a6b4d8aeb3ad4be3b9e7f34aee66f746d3280",
+        "locator": "PDF page 3, native whitespace-folded characters 1813-1904",
+        "physical_page": 3,
+        "quote": "Orbit Resources Limited (formerly Godolphin Resources Limited) is an ASX-listed exploration",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "ea8af91a78b952f02c8d4d0a313d93e200792183dd4b5cfeea6038b2ed1abf28",
+        "temporal_decision_id": "121a6a9ea3efef20afa7547d78e6e6363d279690f59ac094f5d27a8289c0011e"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-d28382dfa82f1664065e",
+      "projected_value": "Orbit Resources Limited",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "3,645 tpa",
+          "capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 5, native whitespace-folded characters 1109-1171",
+          "material_basis": "MREC",
+          "period": "SCOPING_ANNUAL_PRODUCTION",
+          "quote": "Annual Production – REO Contained in Mixed Carbonate 3,645 tpa",
+          "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+          "study": "Charley Creek Scoping Study (2013)"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "forecast_treo_t_per_year",
+      "display_values": [
+        "3,645 tpa"
+      ],
+      "evidence": [
+        {
+          "amount": "3,645 tpa",
+          "capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 5, native whitespace-folded characters 1109-1171",
+          "material_basis": "MREC",
+          "period": "SCOPING_ANNUAL_PRODUCTION",
+          "quote": "Annual Production – REO Contained in Mixed Carbonate 3,645 tpa",
+          "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+          "study": "Charley Creek Scoping Study (2013)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "reason": "ORIGINAL_ANNUAL_RATE_MATCHES_CENSUS_DISPLAY_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "product_output",
+      "display_values": [
+        "Contained TREO in mixed rare earth carbonate"
+      ],
+      "evidence": [
+        {
+          "amount": "Contained TREO in mixed rare earth carbonate",
+          "capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 5, native whitespace-folded characters 1109-1171",
+          "material_basis": "MREC",
+          "period": "SCOPING_ANNUAL_PRODUCTION",
+          "quote": "Annual Production – REO Contained in Mixed Carbonate 3,645 tpa",
+          "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+          "study": "Charley Creek Scoping Study (2013)"
+        }
+      ],
+      "first_open_gate": null,
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "reason": "ORIGINAL_STUDY_PRODUCT_ROLE",
+      "status": "PASS",
+      "tier": "WEBSITE_SHADOW"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "forecast_ndpr_t_per_year",
+      "evidence": [
+        {
+          "amount": "approximately 8,300 tonnes per annum",
+          "capture_sha256": "5363742c7a5ac1d294a6320b42b9318cdf98d521b3b6198598fafe66dfeffcce",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 8, native whitespace-folded characters 176-299",
+          "material_basis": "MREC",
+          "period": "LIFE_OF_MINE_ANNUAL_AVERAGE_INCLUDING_RAMP_UP_AND_SCHEDULING",
+          "quote": "Base Case financial model assuming a life-of-mine average of approximately 8,300 tonnes per annum of contained TREO in MREC",
+          "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+          "study": "Jupiter Scoping Study"
+        },
+        {
+          "amount": "approximately 9,300 tonnes per annum",
+          "capture_sha256": "5363742c7a5ac1d294a6320b42b9318cdf98d521b3b6198598fafe66dfeffcce",
+          "chemical_basis": "TREO",
+          "locator": "PDF page 8, native whitespace-folded characters 26-165",
+          "material_basis": "MREC",
+          "period": "NOMINAL_RATE_AT_8_0_MTPA_FEED_NOT_LIFE_OF_MINE_AVERAGE",
+          "quote": "process design basis provides for production of MREC containing approximately 9,300 tonnes per annum of TREO at nominal processing capacity",
+          "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+          "study": "Jupiter Scoping Study"
+        }
+      ],
+      "first_open_gate": "PURPOSE_SPECIFIC_MATERIAL_OR_CHEMISTRY",
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "reason": "ORIGINAL_ANNUAL_RATE_HAS_DIFFERENT_MATERIAL_OR_CHEMISTRY",
+      "status": "FAIL",
+      "tier": "SHADOW_CONTEXT_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "latitude",
+      "evidence": {
+        "crs": "EPSG:4326",
+        "dataset_version_date": "2025-07-25",
+        "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+        "locator": "CurrentTenements.shp, FMT_TENID=E 38/3153, E 38/3741",
+        "native_crs": "EPSG:4283",
+        "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "tenements": [
+          {
+            "geometry_sha256": "1a4a8c1a45a455af30cc7cb092c32f03ac4c9e2d90d5649d06416a1a71c1f5d0",
+            "licence": "E 38/3153",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 3183,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  3803153",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 73, lines 26-27",
+              "quote": "Achilles E 38/3153 WA Granted Tambourah Metals Ltd 100% Achilles E 38/3741 WA Granted Tambourah Metals Ltd 100%",
+              "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.870174+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "d3a269a92bd9a1ce5d5258a002a53e9c0fbe13a807fe13328e9f0d71cd7d2533",
+                "earliest_proven_public_date": "2025-09-30",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06pvz3v8t3jjkx.pdf"
+            }
+          },
+          {
+            "geometry_sha256": "0e828148a236bbffb09dcd53e2665f8e42a751f345cbc899532cc9b23abee14d",
+            "licence": "E 38/3741",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 3319,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  3803741",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 73, lines 26-27",
+              "quote": "Achilles E 38/3153 WA Granted Tambourah Metals Ltd 100% Achilles E 38/3741 WA Granted Tambourah Metals Ltd 100%",
+              "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.870174+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "d3a269a92bd9a1ce5d5258a002a53e9c0fbe13a807fe13328e9f0d71cd7d2533",
+                "earliest_proven_public_date": "2025-09-30",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06pvz3v8t3jjkx.pdf"
+            }
+          }
+        ]
+      },
+      "first_open_gate": null,
+      "project_id": "AU-e50ba6a268ea89226495",
+      "projected_value": "-26.780201",
+      "reason": "VERIFIED_REPRESENTATIVE_POINT_TENEMENT",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "longitude",
+      "evidence": {
+        "crs": "EPSG:4326",
+        "dataset_version_date": "2025-07-25",
+        "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+        "locator": "CurrentTenements.shp, FMT_TENID=E 38/3153, E 38/3741",
+        "native_crs": "EPSG:4283",
+        "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "tenements": [
+          {
+            "geometry_sha256": "1a4a8c1a45a455af30cc7cb092c32f03ac4c9e2d90d5649d06416a1a71c1f5d0",
+            "licence": "E 38/3153",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 3183,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  3803153",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 73, lines 26-27",
+              "quote": "Achilles E 38/3153 WA Granted Tambourah Metals Ltd 100% Achilles E 38/3741 WA Granted Tambourah Metals Ltd 100%",
+              "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.870174+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "d3a269a92bd9a1ce5d5258a002a53e9c0fbe13a807fe13328e9f0d71cd7d2533",
+                "earliest_proven_public_date": "2025-09-30",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06pvz3v8t3jjkx.pdf"
+            }
+          },
+          {
+            "geometry_sha256": "0e828148a236bbffb09dcd53e2665f8e42a751f345cbc899532cc9b23abee14d",
+            "licence": "E 38/3741",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 3319,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  3803741",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 73, lines 26-27",
+              "quote": "Achilles E 38/3153 WA Granted Tambourah Metals Ltd 100% Achilles E 38/3741 WA Granted Tambourah Metals Ltd 100%",
+              "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.870174+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "d3a269a92bd9a1ce5d5258a002a53e9c0fbe13a807fe13328e9f0d71cd7d2533",
+                "earliest_proven_public_date": "2025-09-30",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "51bb85397b232727f0ebb6b1169d35fb3cf36c2890bd961b460c23643eb3665f",
+                  "d1dbcd224cffea757ec449b450ef0b1d8be4b5eb3f8962db80bc6cfb5c9b3754"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06pvz3v8t3jjkx.pdf"
+            }
+          }
+        ]
+      },
+      "first_open_gate": null,
+      "project_id": "AU-e50ba6a268ea89226495",
+      "projected_value": "122.179158",
+      "reason": "VERIFIED_REPRESENTATIVE_POINT_TENEMENT",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "latitude",
+      "evidence": {
+        "crs": "EPSG:4326",
+        "dataset_version_date": "2025-07-25",
+        "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+        "locator": "CurrentTenements.shp, FMT_TENID=E 63/1888",
+        "native_crs": "EPSG:4283",
+        "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "tenements": [
+          {
+            "geometry_sha256": "832b121f2824477dafa8b93e1bcfba74054d8f3288db64c94f19e62d3fe5a4a5",
+            "licence": "E 63/1888",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 7811,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  6301888",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 43, lines 41-41",
+              "quote": "- the Kenny Lithium Project (E63/1888), located in the Dundas Mineral Field of Western Australia.",
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.320641+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "6e23bfab1e4088d5651258cbf2592e11cb968884536b0d00f15c77ebd82f37b3",
+                "earliest_proven_public_date": "2024-09-26",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "5f3315ec10d92d507d1407b5afa41c6d310ada28271f5b0987ffe52904044e7e",
+                  "7e048e5b98db2f0a3907bde2a83ecab7921c75085c6904dafb47ce44b62baef5"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "5f3315ec10d92d507d1407b5afa41c6d310ada28271f5b0987ffe52904044e7e",
+                  "7e048e5b98db2f0a3907bde2a83ecab7921c75085c6904dafb47ce44b62baef5"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20240926/pdf/068cj8z5932hwx.pdf"
+            }
+          }
+        ]
+      },
+      "first_open_gate": null,
+      "project_id": "AU-e6d859a831ed5954b440",
+      "projected_value": "-31.952753",
+      "reason": "VERIFIED_REPRESENTATIVE_POINT_TENEMENT",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "longitude",
+      "evidence": {
+        "crs": "EPSG:4326",
+        "dataset_version_date": "2025-07-25",
+        "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+        "locator": "CurrentTenements.shp, FMT_TENID=E 63/1888",
+        "native_crs": "EPSG:4283",
+        "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "tenements": [
+          {
+            "geometry_sha256": "832b121f2824477dafa8b93e1bcfba74054d8f3288db64c94f19e62d3fe5a4a5",
+            "licence": "E 63/1888",
+            "licence_status": "LIVE",
+            "locator": {
+              "feature_id": 7811,
+              "member": "CurrentTenements.shp",
+              "native_id": "E  6301888",
+              "native_id_field": "TENID"
+            },
+            "precision": {
+              "positional_accuracy_m": null,
+              "survey_status": "UNSURVEYED"
+            },
+            "project_link": {
+              "locator": "PDF page 43, lines 41-41",
+              "quote": "- the Kenny Lithium Project (E63/1888), located in the Dundas Mineral Field of Western Australia.",
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "temporal_decision": {
+                "acquired_at": "2026-11-30T09:10:02.320641+00:00",
+                "availability_role": "UNCLASSIFIED",
+                "available_date": null,
+                "cutoff": "2026-11-28",
+                "decision_id": "6e23bfab1e4088d5651258cbf2592e11cb968884536b0d00f15c77ebd82f37b3",
+                "earliest_proven_public_date": "2024-09-26",
+                "effective_date": null,
+                "event_date": null,
+                "evidence_ids": [
+                  "5f3315ec10d92d507d1407b5afa41c6d310ada28271f5b0987ffe52904044e7e",
+                  "7e048e5b98db2f0a3907bde2a83ecab7921c75085c6904dafb47ce44b62baef5"
+                ],
+                "historical_date_upper_bound": null,
+                "matching_evidence_ids": [
+                  "5f3315ec10d92d507d1407b5afa41c6d310ada28271f5b0987ffe52904044e7e",
+                  "7e048e5b98db2f0a3907bde2a83ecab7921c75085c6904dafb47ce44b62baef5"
+                ],
+                "observation_role": "DOCUMENT",
+                "policy_version": "temporal-evidence-v1",
+                "publication_date": null,
+                "reacquired_at": null,
+                "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                "reported_publication_date": null,
+                "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+                "status": "ELIGIBLE"
+              },
+              "url": "https://announcements.asx.com.au/asxpdf/20240926/pdf/068cj8z5932hwx.pdf"
+            }
+          }
+        ]
+      },
+      "first_open_gate": null,
+      "project_id": "AU-e6d859a831ed5954b440",
+      "projected_value": "122.277355",
+      "reason": "VERIFIED_REPRESENTATIVE_POINT_TENEMENT",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "COLUMN_ROLE",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "COLUMN_ROLE",
+        "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      },
+      "project_id": "AU-efff91a06cf344122d88",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "ORIGINAL",
+        "source_sha256": "c9381dbbb4d0e5907e43a8c1827f85ca33629a8f7f2c9c3160ec0677491c0e10"
+      },
+      "project_id": "AU-fb4e914f86102baa414a",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+        "c9381dbbb4d0e5907e43a8c1827f85ca33629a8f7f2c9c3160ec0677491c0e10"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "ORIGINAL",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+      },
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "baseline_execution_status": "NOT_RUN",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "source_name",
+      "evidence": {
+        "anchor_id": "22d74ea208230418251742a44273fb1b816a0d6a200c6c8f57fbf78edffd8e2c",
+        "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+        "locator": "PDF page 3, native whitespace-folded characters 1747-1831",
+        "physical_page": 3,
+        "quote": "Australian Trade and Investment Commission Australian Critical Minerals Prospectus 1",
+        "role": "DOCUMENT_SOURCE_ATTRIBUTION",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "temporal_decision_id": "02263865f8173a6d5baa4dc82d382c7c6eaa631c678aeaddc2403bd60b6ae995"
+      },
+      "first_open_gate": null,
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "projected_value": "Australian Trade and Investment Commission",
+      "reason": "IMMUTABLE_SOURCE_ATTRIBUTION_AND_ELIGIBLE_CAPTURE",
+      "status": "PASS",
+      "tier": "DESCRIPTIVE_ONLY"
+    },
+    {
+      "baseline_execution_status": "BLOCKED",
+      "baseline_first_open_gate": "ORIGINAL",
+      "column_id": "product_output",
+      "first_open_gate": "NATIVE_STUDY_PRODUCT_SCENARIO",
+      "historical_source_witness": {
+        "original_first_gate": "ORIGINAL",
+        "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77"
+      },
+      "project_id": "AU-ff758cad5beb276d327d",
+      "reason": "NO_EXACT_NATIVE_ANNUAL_RATE_OR_PRODUCT_ROLE_SURVIVED_BINDING",
+      "reviewed_source_sha256": [
+        "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+        "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+        "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77"
+      ],
+      "status": "BLOCKED"
+    }
+  ],
+  "counts_by_column_and_status": {
+    "forecast_ndpr_t_per_year": {
+      "BLOCKED": 1,
+      "FAIL": 8
+    },
+    "forecast_treo_t_per_year": {
+      "BLOCKED": 2,
+      "FAIL": 9,
+      "PASS": 1
+    },
+    "latitude": {
+      "BLOCKED": 3,
+      "PASS": 3
+    },
+    "longitude": {
+      "BLOCKED": 3,
+      "PASS": 3
+    },
+    "product_output": {
+      "BLOCKED": 11,
+      "PASS": 8
+    },
+    "source_name": {
+      "PASS": 16
+    }
+  },
+  "counts_by_status": {
+    "BLOCKED": 20,
+    "FAIL": 17,
+    "PASS": 31
+  },
+  "fixed_ledger_sha256": "38766e62ef12be527343b627ab40f12bdc01500cd06a39948fad1e87284bc8db",
+  "forecast": {
+    "formal_new_observations": 0,
+    "formal_new_project_criteria": 0,
+    "independent_originals_verified": 17,
+    "native_documents_opened": 13,
+    "native_pages_decoded": 258,
+    "oracle_sha256": "44ae15cc401409c1dd3cf0f5d7d3316345e2f19840a11fbe8780270d32a949d1",
+    "projection_fact_count": 51,
+    "statuses": {
+      "REJECTED": 1,
+      "VERIFIED_SHADOW": 17
+    }
+  },
+  "independent_exact_geography_replay": {
+    "formal_infrastructure_keys": 0,
+    "formerly_unrun_gis_project_pairs": 6,
+    "new_cells": 30,
+    "new_project_pairs": 3,
+    "preserved_old_cells": 24,
+    "prior_cells": 24
+  },
+  "preflight_document_pages": 5008,
+  "preflight_document_pdfs": 93,
+  "schema": "census-original-context-receipt-v1",
+  "scope": "Native report product context, scoped source attribution and the twelve previously unrun geographic keys"
+}

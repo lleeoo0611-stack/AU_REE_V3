@@ -1,0 +1,75 @@
+{
+  "active_missing_cells": 1080,
+  "blocking_reason_counts": {
+    "CHEMICAL_BASIS_MISMATCH": 27,
+    "CHEMICAL_BASIS_UNBOUND": 50,
+    "CUTOFF_CONFLICT": 9,
+    "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+    "ESTIMATE_DATE_UNBOUND": 71,
+    "EVENT_DATE_UNBOUND": 10,
+    "EVIDENCE_UNBOUND": 33,
+    "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+    "FORECAST_PRODUCT_MISMATCH": 10,
+    "FORMAL_SCOPE_MISMATCH": 16,
+    "JORC_CLASSIFICATION_UNBOUND": 4,
+    "MATERIAL_BASIS_UNBOUND": 16,
+    "MISSING_REQUIRED_INPUT": 192,
+    "NO_APPROVED_SELECTION": 10,
+    "NO_ISSUER_ANNOUNCEMENT": 13,
+    "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+    "PROJECT_SCOPE_UNBOUND": 163,
+    "RESOURCE_SCOPE_CONFLICT": 16,
+    "RESOURCE_STATEMENT_CONFLICT": 16,
+    "ROUNDING_CONFLICT": 6,
+    "RULE_USE_UNSUPPORTED": 3,
+    "SOURCE_INDEX_UNBOUND": 13,
+    "SOURCE_NOT_ACQUIRED": 32,
+    "SOURCE_RESTATES_ESTIMATE": 107,
+    "SOURCE_SERVICE_ERROR": 9,
+    "SOURCE_UNAVAILABLE": 35,
+    "UNSUPPORTED_CUTOFF_BASIS": 56,
+    "VALUE_NOT_REPORTED": 27
+  },
+  "cutoff": "2026-11-30",
+  "diagnosis_projects": 27,
+  "display_sha256": "fd48b09e162639c929f71c62dcee77b64cc152603f77eb575e6d5c1f402d51e6",
+  "execution": {
+    "BLOCKED": 1060,
+    "FAIL": 10,
+    "PASS": 110
+  },
+  "files": {
+    "census_rolling_cutoff_ledger_v3.json.gz": {
+      "bytes": 190533,
+      "sha256": "33f580ab36cacbe890bc6a9c98a1e8176f7c689042ac1abc8dc039a88f0af3aa"
+    }
+  },
+  "fixed_holdout_display_order_changes": 0,
+  "fixed_holdout_keys": 475,
+  "fixed_holdout_reasons": {
+    "NEW_OR_UPDATED_VERIFIED_EVIDENCE": 4
+  },
+  "fixed_holdout_value_changes": 4,
+  "fixed_work_keys": 1180,
+  "generic_purpose_blockers": 0,
+  "historical_scope_temporal_outcomes": {
+    "EXACT_EDITION_TIME_ELIGIBLE_SUBJECT_TO_TYPED_PURPOSE": 996,
+    "HISTORICAL_EXACT_EDITION_NOT_LINKED_AT_NEW_CUTOFF": 184
+  },
+  "holder_or_issuer_comparison_keys": 372,
+  "holder_or_issuer_value_changes": 1,
+  "not_run": 0,
+  "prior_cutoff": "2026-11-30",
+  "prior_display_sha256": "60a21086a34e2dc74fc55c117424e473bb8d97a1088e9bb487e9460e1dbe87c3",
+  "prior_release": "b61ca9bb9ff4bcb521976f5df311270b341faf9a5b61d3ff228a013bd0764b3c",
+  "project_scoped_editions": 289,
+  "release_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "schema": "rolling-census-audit-v1",
+  "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+  "source_verification": "PASS",
+  "status": "PASS",
+  "temporal_typed_evaluations": {
+    "EXECUTED_BY_TYPED_VALIDATOR_IN_VERIFIED_BUILD": 22,
+    "RECOMPUTED_FROM_EXACT_CAPTURE": 139
+  }
+}

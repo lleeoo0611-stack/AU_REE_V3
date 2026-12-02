@@ -1,0 +1,1214 @@
+{
+  "census_columns": [
+    "latitude",
+    "longitude"
+  ],
+  "disposition": {
+    "cases_by_reason": {
+      "ISSUER_LICENCE_LINK_NOT_YET_VERIFIED": 2,
+      "NO_VERIFIED_PROJECT_TENEMENT_LIST": 78,
+      "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION": 1,
+      "REPRESENTATIVE_POINT_TENEMENT": 3,
+      "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE": 9
+    },
+    "checked_coordinate_cells": 186,
+    "display_cells_added": 6,
+    "display_points_added": 3,
+    "formal_mcda_inputs_added": 0,
+    "formal_scientific_cells_added": 0,
+    "previous_government_site_points_preserved": 9,
+    "project_count": 93
+  },
+  "focused_tests": {
+    "passing": 15,
+    "skipped": 2,
+    "skipped_reason": "Separate native state authority original test inputs were unavailable.",
+    "status": "PASS",
+    "wall_seconds": 12.844
+  },
+  "inputs": {
+    "baseline_candidate_release": "c8f9dd81440239c86a695c37af577be2b1d40877d9f7c968a39653fe19f5eb1c",
+    "baseline_commit": "ebc7bd94513e07e53d9fc5acea81bb49689a9272",
+    "configuration_sha256": "9e5ec1fb5c3b171b6daabffded9f514d93caf7538be21d93161acf5d8b17917f",
+    "government_boundary_archive_count": 2,
+    "requested_title_feature_count": 12,
+    "restored_cas_objects": 405,
+    "runtime": {
+      "ogrinfo_sha256": "8d6190a8ac360e4f2ffafd49a5ae3437f275c247e5379bcfa00e3dfe33c24cc7",
+      "ogrinfo_version": "GDAL 3.10.3, released 2025/04/01"
+    },
+    "sources_sha256": "d375f45336c3ca5345cdb6cabdd8b816fb2d53b91c812f1df20e2ee484a59a30"
+  },
+  "oracle": {
+    "max_tolerance_degrees_per_axis": "0.0000005",
+    "method": "Independent Decimal shoelace moments after projecting original vertices to EPSG:3577, then inverse transformation to EPSG:4326.",
+    "overlap_control": "Adding a duplicate polygon did not change the calculated union centroid.",
+    "project_count": 3,
+    "status": "PASS"
+  },
+  "policy": "wa-tenement-representative-point-v1",
+  "projects": [
+    {
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-02d486d425ca0792bdc5",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-0832169526bb5ec07626",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-12cc237ae66c7a6508ca",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-1345edd8165c10930e94",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-14f7cb8ca1fcd58f536c",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-176852ef1348ac10d154",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-203b4d90e5c23a323610",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-2af694147ae21c393820",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-3a0020b6daf659f62138",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-3eaa906d8230334ef698",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-410159af7b79ea498ec2",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-41ee0148c804293cfc39",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-4286ab9c245effb445ff",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-430f216ca620b69af5f9",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-447261eed0e81eae88bf",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-49b538453133bd968e8d",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-4ec1fb08563b42352d29",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-574465211976ec57b1ef",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-630885ed0d74d8641d6c",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-645024d708baf5b52bc2",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-68da41afe874c3bd66d4",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-6a5615e0ed95d955c2dd",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-6f0ecda27d291720036d",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-7135b2eb1d3f193da9a6",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-7537d9555628040fab40",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-75fe0f1a81005bd19586",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-785536db5ff12c25350d",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-794821a2df9b7a244f96",
+      "reason": "REPRESENTATIVE_POINT_TENEMENT",
+      "state": "PASS",
+      "titles": [
+        {
+          "licence": "E 70/6397",
+          "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+          "state": "VERIFIED_BOUNDARY"
+        },
+        {
+          "licence": "E 70/6398",
+          "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+          "state": "VERIFIED_BOUNDARY"
+        },
+        {
+          "licence": "E 59/2905",
+          "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+          "state": "VERIFIED_BOUNDARY"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-81b21bdd06796fa2217d",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-88dfe58aac214c33e576",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-8c5887498873bf838e09",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-908fd6f4461622e89548",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-97137ef07af49e3607b2",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-a9b72e86940271be45a3",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-b2dadf9c8046c3c68a02",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "reason": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
+      "state": "BLOCKED",
+      "titles": [
+        {
+          "licence": "E 74/695",
+          "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+          "state": "CANDIDATE"
+        },
+        {
+          "licence": "E 63/2162",
+          "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+          "state": "CANDIDATE"
+        },
+        {
+          "licence": "E 63/2163",
+          "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+          "state": "VERIFIED_BOUNDARY"
+        },
+        {
+          "licence": "E 74/694",
+          "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+          "state": "CANDIDATE"
+        },
+        {
+          "licence": "E 74/766",
+          "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+          "state": "CANDIDATE"
+        },
+        {
+          "licence": "E 63/2344",
+          "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+          "state": "CANDIDATE"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-b3ae34ac85d16018bd4b",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-b50a5b57669586191c33",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-c4391f8d2a6690076436",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-c5e94422a89a23f82408",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-cefbde90dc34312547d3",
+      "reason": "REPRESENTATIVE_POINT_TENEMENT",
+      "state": "PASS",
+      "titles": [
+        {
+          "licence": "E 15/1495",
+          "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+          "state": "VERIFIED_BOUNDARY"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "reason": "REPRESENTATIVE_POINT_TENEMENT",
+      "state": "PASS",
+      "titles": [
+        {
+          "licence": "E 70/5037",
+          "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+          "state": "VERIFIED_BOUNDARY"
+        },
+        {
+          "licence": "E 70/6140",
+          "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+          "state": "VERIFIED_BOUNDARY"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-d28382dfa82f1664065e",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-d99cf357d160df73387c",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-e50ba6a268ea89226495",
+      "reason": "ISSUER_LICENCE_LINK_NOT_YET_VERIFIED",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-e6d859a831ed5954b440",
+      "reason": "ISSUER_LICENCE_LINK_NOT_YET_VERIFIED",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-ee34781b030807146e64",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-efff91a06cf344122d88",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-f46f6d53e7196650495d",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-f81823bd8ba271840345",
+      "reason": "NO_VERIFIED_PROJECT_TENEMENT_LIST",
+      "state": "BLOCKED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-fb4e914f86102baa414a",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "reason": "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE",
+      "state": "NOT_NEEDED",
+      "titles": []
+    }
+  ],
+  "replay": {
+    "baseline": {
+      "government_cells": 18,
+      "sha256": "1e4d9379e748394680b788d5e5ce988b25ec9969233e4d4a31501a550d8b4e10",
+      "wall_seconds": 3.105
+    },
+    "child_peak_rss_kib": 64512,
+    "frozen_observation_release_label": "d15-frozen-control",
+    "match": "BYTE_IDENTICAL",
+    "parent_peak_rss_kib": 46580,
+    "representative_policy": {
+      "government_cells": 24,
+      "sha256": "5a79dcb0e06e472ef13a65a74d2afcc29236534ef7f93977f2409441fad65c62",
+      "wall_seconds": [
+        4.916,
+        4.892
+      ]
+    },
+    "scope": "OFFLINE_GEOGRAPHY_RECEIPT",
+    "status": "PASS"
+  },
+  "research_cutoff": "2026-11-28",
+  "schema": "census-tenement-representative-verification-v1",
+  "status": "PASS",
+  "timezone": "Asia/Taipei",
+  "verified_representatives": {
+    "AU-794821a2df9b7a244f96": {
+      "anchor_id": "5ced7928fcb2c965a2a9df9c1a6bc185a187f4fed04817c86366bfe260377028",
+      "calculation_coordinates": [
+        "-1486681.843089",
+        "-3280498.709898"
+      ],
+      "calculation_crs": "EPSG:3577",
+      "coordinate_method": "UNION_AREA_CENTROID_AUSTRALIAN_ALBERS_TO_WGS84",
+      "coordinates": [
+        "116.472454",
+        "-29.346466"
+      ],
+      "crs": "EPSG:4326",
+      "dataset": "WA_CURRENT_MINING_TENEMENTS",
+      "dataset_version_date": "2025-07-25",
+      "dataset_version_id": "WA_CURRENT_MINING_TENEMENTS_2025-07-25",
+      "display_only": true,
+      "evidence_type": "REPRESENTATIVE_POINT_TENEMENT",
+      "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+      "locator": "CurrentTenements.shp, FMT_TENID=E 59/2905, E 70/6397, E 70/6398",
+      "native_crs": "EPSG:4283",
+      "native_id": "E 59/2905, E 70/6397, E 70/6398",
+      "native_name": "Perenjori project",
+      "oracle": {
+        "area_m2_truncated": 420177689,
+        "maximum_absolute_difference_degrees": "4.312621E-7",
+        "wgs84_longitude_latitude": [
+          "116.472454129627",
+          "-29.3464655687379"
+        ]
+      },
+      "policy": "wa-tenement-representative-point-v1",
+      "project_id": "AU-794821a2df9b7a244f96",
+      "project_name": "Perenjori",
+      "publisher_evidence_id": "3c12fa9711b8674e5fb171dbbd6f02867a6d9eaeadb718041586f5b500b84553",
+      "release_id": "d15-frozen-control",
+      "scope_id": "afa7a3a09b1f274610cff1aeb868c713daf534d247806ecd6d8618a4ad79ed67",
+      "selection_id": "d8d9c71becdd77ed323e1a5950590de334f34ae72e5e5963b60585297905ce21",
+      "source_capture_sha256": "6f67d3bc8fa87a1a1be79a71f4a52e6cecbfad17df88095565531ac1c3e1b8ea",
+      "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+      "source_url": "https://web.archive.org/web/20250727065548id_/https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_shp.zip",
+      "temporal_decision": {
+        "acquired_at": "2026-11-27T21:28:51.801469+00:00",
+        "availability_role": "UNCLASSIFIED",
+        "available_date": null,
+        "cutoff": "2026-11-28",
+        "decision_id": "f448cf3253fd0883b42ef4c7e8d16f5c52dc296e24847f5416a9a998564204e7",
+        "earliest_proven_public_date": "2025-07-27",
+        "effective_date": "2025-07-25",
+        "event_date": null,
+        "evidence_ids": [
+          "3c12fa9711b8674e5fb171dbbd6f02867a6d9eaeadb718041586f5b500b84553",
+          "55111c5392dffb832738606973e4fc46769b1d63222070a5cca1cc46ff7c5ee7"
+        ],
+        "historical_date_upper_bound": null,
+        "matching_evidence_ids": [
+          "3c12fa9711b8674e5fb171dbbd6f02867a6d9eaeadb718041586f5b500b84553",
+          "55111c5392dffb832738606973e4fc46769b1d63222070a5cca1cc46ff7c5ee7"
+        ],
+        "observation_role": "HISTORICAL_MEASUREMENT",
+        "policy_version": "temporal-evidence-v1",
+        "publication_date": null,
+        "reacquired_at": null,
+        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+        "reported_publication_date": null,
+        "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+        "status": "ELIGIBLE"
+      },
+      "tenements": [
+        {
+          "geometry_sha256": "50c4bdc17623b0e5a2c022795181419d636b1f1a78a9ec3cd4c8826b217bfdb8",
+          "licence": "E 59/2905",
+          "licence_status": "LIVE",
+          "locator": {
+            "feature_id": 7667,
+            "member": "CurrentTenements.shp",
+            "native_id": "E  5902905",
+            "native_id_field": "TENID"
+          },
+          "precision": {
+            "positional_accuracy_m": null,
+            "survey_status": "UNSURVEYED"
+          },
+          "project_link": {
+            "locator": "PDF page 12, lines 5-6",
+            "quote": "Mineral Type, reference name/number, location and ownership • Exploration licences E70/6397, E70/6398 and E59/2905 that tenement and including agreements or material issues with third parties such comprise the Perenjori project are located 185 kilometres ESE of",
+            "source_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:28:48.430202+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-11-28",
+              "decision_id": "93131fcf5a10f29f5bea03b6748dad32c2c553058b63e9e1444efa145fd1974d",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "adbe448a833c23ae883a15c20ff3b495468750ed7b40b9ae0812848bed9a3618"
+              ],
+              "historical_date_upper_bound": null,
+              "matching_evidence_ids": [
+                "adbe448a833c23ae883a15c20ff3b495468750ed7b40b9ae0812848bed9a3618"
+              ],
+              "observation_role": "DOCUMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": null,
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+              "status": "ELIGIBLE"
+            },
+            "url": "https://announcements.asx.com.au/asxpdf/20250613/pdf/06kpv73yk1418b.pdf"
+          }
+        },
+        {
+          "geometry_sha256": "8fbb7e3f2e55dc014722836b4fa68f6d69578823813a77e472ef8effc3b76f31",
+          "licence": "E 70/6397",
+          "licence_status": "LIVE",
+          "locator": {
+            "feature_id": 8885,
+            "member": "CurrentTenements.shp",
+            "native_id": "E  7006397",
+            "native_id_field": "TENID"
+          },
+          "precision": {
+            "positional_accuracy_m": null,
+            "survey_status": "UNSURVEYED"
+          },
+          "project_link": {
+            "locator": "PDF page 12, lines 5-6",
+            "quote": "Mineral Type, reference name/number, location and ownership • Exploration licences E70/6397, E70/6398 and E59/2905 that tenement and including agreements or material issues with third parties such comprise the Perenjori project are located 185 kilometres ESE of",
+            "source_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:28:48.430202+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-11-28",
+              "decision_id": "93131fcf5a10f29f5bea03b6748dad32c2c553058b63e9e1444efa145fd1974d",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "adbe448a833c23ae883a15c20ff3b495468750ed7b40b9ae0812848bed9a3618"
+              ],
+              "historical_date_upper_bound": null,
+              "matching_evidence_ids": [
+                "adbe448a833c23ae883a15c20ff3b495468750ed7b40b9ae0812848bed9a3618"
+              ],
+              "observation_role": "DOCUMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": null,
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+              "status": "ELIGIBLE"
+            },
+            "url": "https://announcements.asx.com.au/asxpdf/20250613/pdf/06kpv73yk1418b.pdf"
+          }
+        },
+        {
+          "geometry_sha256": "e8b57cdd387e2010ba5b15f4a00e9c205340a24b3381a7c93e6e17034702f7b1",
+          "licence": "E 70/6398",
+          "licence_status": "LIVE",
+          "locator": {
+            "feature_id": 8886,
+            "member": "CurrentTenements.shp",
+            "native_id": "E  7006398",
+            "native_id_field": "TENID"
+          },
+          "precision": {
+            "positional_accuracy_m": null,
+            "survey_status": "UNSURVEYED"
+          },
+          "project_link": {
+            "locator": "PDF page 12, lines 5-6",
+            "quote": "Mineral Type, reference name/number, location and ownership • Exploration licences E70/6397, E70/6398 and E59/2905 that tenement and including agreements or material issues with third parties such comprise the Perenjori project are located 185 kilometres ESE of",
+            "source_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:28:48.430202+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-11-28",
+              "decision_id": "93131fcf5a10f29f5bea03b6748dad32c2c553058b63e9e1444efa145fd1974d",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "adbe448a833c23ae883a15c20ff3b495468750ed7b40b9ae0812848bed9a3618"
+              ],
+              "historical_date_upper_bound": null,
+              "matching_evidence_ids": [
+                "adbe448a833c23ae883a15c20ff3b495468750ed7b40b9ae0812848bed9a3618"
+              ],
+              "observation_role": "DOCUMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": null,
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+              "status": "ELIGIBLE"
+            },
+            "url": "https://announcements.asx.com.au/asxpdf/20250613/pdf/06kpv73yk1418b.pdf"
+          }
+        }
+      ],
+      "validation_id": "72beacda60f83882199a19792a5129ae24edc4c4493b565004be5de2254a22f8",
+      "version_reference_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+      "version_witness": {
+        "field": "EXTRACT_DA",
+        "member": "CurrentTenements_DataDictionary.pdf",
+        "page": 3,
+        "sha256": "bea220fb11a9aebce1344febf6fa0e1f9075b7f8e969da96c048454520cde7d2"
+      }
+    },
+    "AU-cefbde90dc34312547d3": {
+      "anchor_id": "66a0504675b66c842b672ba1717c3b99d4fd79a0abf071947a91388abbe608a8",
+      "calculation_coordinates": [
+        "-996558.589742",
+        "-3448207.559363"
+      ],
+      "calculation_crs": "EPSG:3577",
+      "coordinate_method": "UNION_AREA_CENTROID_AUSTRALIAN_ALBERS_TO_WGS84",
+      "coordinates": [
+        "121.418084",
+        "-31.281521"
+      ],
+      "crs": "EPSG:4326",
+      "dataset": "WA_CURRENT_MINING_TENEMENTS",
+      "dataset_version_date": "2026-09-10",
+      "dataset_version_id": "WA_CURRENT_MINING_TENEMENTS_2026-09-10",
+      "display_only": true,
+      "evidence_type": "REPRESENTATIVE_POINT_TENEMENT",
+      "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+      "locator": "CurrentTenements.shp, FMT_TENID=E 15/1495",
+      "native_crs": "EPSG:7844",
+      "native_id": "E 15/1495",
+      "native_name": "North Dam Project",
+      "oracle": {
+        "area_m2_truncated": 14337370,
+        "maximum_absolute_difference_degrees": "4.34531E-7",
+        "wgs84_longitude_latitude": [
+          "121.418083565469",
+          "-31.2815209107527"
+        ]
+      },
+      "policy": "wa-tenement-representative-point-v1",
+      "project_id": "AU-cefbde90dc34312547d3",
+      "project_name": "North Dam",
+      "publisher_evidence_id": "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5",
+      "release_id": "d15-frozen-control",
+      "scope_id": "414b2038eb40852b622150cffcbfb35dc3465138d76398ebb857790cc1ddb21b",
+      "selection_id": "b4df372a8873eb21cda19e4f48192c3a918fbe5cac140fbab058b6609a73e7fc",
+      "source_capture_sha256": "54a30ff0c97991d34dc34e2d903021d1181f34db90c271407ef5b7633f4c07a1",
+      "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+      "source_url": "https://web.archive.org/web/20260911005540id_/https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_GDA2020_shp.zip?ts=20260911085537",
+      "temporal_decision": {
+        "acquired_at": "2026-11-27T21:28:59.224696+00:00",
+        "availability_role": "UNCLASSIFIED",
+        "available_date": null,
+        "cutoff": "2026-11-28",
+        "decision_id": "ddf34e97fe609318a7571c6a4159d9d23d347913cf0fee2496ffb4a49679fa2f",
+        "earliest_proven_public_date": "2026-09-11",
+        "effective_date": "2026-09-10",
+        "event_date": null,
+        "evidence_ids": [
+          "4875270feb835faa08dc0297c23d4e0a44632b89f8270438befccf89d9d23322",
+          "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5"
+        ],
+        "historical_date_upper_bound": null,
+        "matching_evidence_ids": [
+          "4875270feb835faa08dc0297c23d4e0a44632b89f8270438befccf89d9d23322",
+          "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5"
+        ],
+        "observation_role": "HISTORICAL_MEASUREMENT",
+        "policy_version": "temporal-evidence-v1",
+        "publication_date": null,
+        "reacquired_at": null,
+        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+        "reported_publication_date": null,
+        "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "status": "ELIGIBLE"
+      },
+      "tenements": [
+        {
+          "geometry_sha256": "5ec0b5d380f908ab98c1c96912da7c782043fa31701704738f074cbe6e1be1eb",
+          "licence": "E 15/1495",
+          "licence_status": "LIVE",
+          "locator": {
+            "feature_id": 1022,
+            "member": "CurrentTenements.shp",
+            "native_id": "E  1501495",
+            "native_id_field": "TENID"
+          },
+          "precision": {
+            "positional_accuracy_m": null,
+            "survey_status": "UNSURVEYED"
+          },
+          "project_link": {
+            "locator": "PDF page 1, lines 33-35",
+            "quote": "CuFe Ltd (ASX: CUF) (CuFe or the Company) is pleased to advise it has commenced exploration within E15/1495, North Dam Project, over several field and reconnaissance trips, located 29kms south of Mineral Resources Mt Marion Mine, and 50km south, south east of the township of Coolgardie (see Figure 1).",
+            "source_sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T22:00:44.607800+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-11-28",
+              "decision_id": "200df58b72381927001c25a8ffc3c0c6b30c92a75ff0bfc8b9fb3a45bbac0901",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "4dda12d9770614bb99c3ba8c3a99add07fcf2ff626427b134791fbb243f0c32b"
+              ],
+              "historical_date_upper_bound": null,
+              "matching_evidence_ids": [
+                "4dda12d9770614bb99c3ba8c3a99add07fcf2ff626427b134791fbb243f0c32b"
+              ],
+              "observation_role": "DOCUMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": null,
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+              "status": "ELIGIBLE"
+            },
+            "url": "https://announcements.asx.com.au/asxpdf/20230822/pdf/05sw383pbsxv1k.pdf"
+          }
+        }
+      ],
+      "validation_id": "771ccf791acffa5c9aba494d099eece16563b1696b266148402644a50fe42411",
+      "version_reference_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+      "version_witness": {
+        "field": "EXTRACT_DA",
+        "member": "CurrentTenements_DataDictionary.pdf",
+        "page": 3,
+        "sha256": "266ed2974b2d85de9999cfd0a272b2215c2a3be2ea4a4f0f58dd6aac357b58f8"
+      }
+    },
+    "AU-d0827cf51def7e0014fc": {
+      "anchor_id": "97258df179311a807b364904477ee50a648be5c510f5b224b1969ad1147fa3c5",
+      "calculation_coordinates": [
+        "-1353856.094192",
+        "-3850758.60001"
+      ],
+      "calculation_crs": "EPSG:3577",
+      "coordinate_method": "UNION_AREA_CENTROID_AUSTRALIAN_ALBERS_TO_WGS84",
+      "coordinates": [
+        "117.158333",
+        "-34.549999"
+      ],
+      "crs": "EPSG:4326",
+      "dataset": "WA_CURRENT_MINING_TENEMENTS",
+      "dataset_version_date": "2026-09-10",
+      "dataset_version_id": "WA_CURRENT_MINING_TENEMENTS_2026-09-10",
+      "display_only": true,
+      "evidence_type": "REPRESENTATIVE_POINT_TENEMENT",
+      "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+      "locator": "CurrentTenements.shp, FMT_TENID=E 70/5037, E 70/6140",
+      "native_crs": "EPSG:7844",
+      "native_id": "E 70/5037, E 70/6140",
+      "native_name": "Rocky Gully",
+      "oracle": {
+        "area_m2_truncated": 79192762,
+        "maximum_absolute_difference_degrees": "4.90516E-7",
+        "wgs84_longitude_latitude": [
+          "117.158333490516",
+          "-34.5499990419389"
+        ]
+      },
+      "policy": "wa-tenement-representative-point-v1",
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "project_name": "Rocky Gully",
+      "publisher_evidence_id": "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5",
+      "release_id": "d15-frozen-control",
+      "scope_id": "47d9ae07f2392817a505feeaadde3d8f2675d63f916d3187137805759bc9c20d",
+      "selection_id": "7a08825c222eea60578ef18d1df22d2767bdd1fb00c29fee72a909ab60f343d0",
+      "source_capture_sha256": "54a30ff0c97991d34dc34e2d903021d1181f34db90c271407ef5b7633f4c07a1",
+      "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+      "source_url": "https://web.archive.org/web/20260911005540id_/https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_GDA2020_shp.zip?ts=20260911085537",
+      "temporal_decision": {
+        "acquired_at": "2026-11-27T21:28:59.224696+00:00",
+        "availability_role": "UNCLASSIFIED",
+        "available_date": null,
+        "cutoff": "2026-11-28",
+        "decision_id": "ddf34e97fe609318a7571c6a4159d9d23d347913cf0fee2496ffb4a49679fa2f",
+        "earliest_proven_public_date": "2026-09-11",
+        "effective_date": "2026-09-10",
+        "event_date": null,
+        "evidence_ids": [
+          "4875270feb835faa08dc0297c23d4e0a44632b89f8270438befccf89d9d23322",
+          "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5"
+        ],
+        "historical_date_upper_bound": null,
+        "matching_evidence_ids": [
+          "4875270feb835faa08dc0297c23d4e0a44632b89f8270438befccf89d9d23322",
+          "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5"
+        ],
+        "observation_role": "HISTORICAL_MEASUREMENT",
+        "policy_version": "temporal-evidence-v1",
+        "publication_date": null,
+        "reacquired_at": null,
+        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+        "reported_publication_date": null,
+        "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "status": "ELIGIBLE"
+      },
+      "tenements": [
+        {
+          "geometry_sha256": "3de86ea162ecfb9296e5e616609eea95f6a392db4fd647f265b83b4fbeaf921c",
+          "licence": "E 70/5037",
+          "licence_status": "LIVE",
+          "locator": {
+            "feature_id": 8689,
+            "member": "CurrentTenements.shp",
+            "native_id": "E  7005037",
+            "native_id_field": "TENID"
+          },
+          "precision": {
+            "positional_accuracy_m": null,
+            "survey_status": "UNSURVEYED"
+          },
+          "project_link": {
+            "locator": "PDF page 70, lines 8-12",
+            "quote": "E70/5037 Rocky Gully Exploration Pty Ltd 100% Western Rocky Gully Australia E70/6140 Rocky Gully Exploration Pty Ltd 100%",
+            "source_sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:28:55.219522+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-11-28",
+              "decision_id": "e9875e5e39c2c8f575395269676533bbcbb780b064334058de7b20e5cf31145e",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "4385cd293f2821256246bb4fee29f35d309399a5ed5357f201d624a49feeb6dc"
+              ],
+              "historical_date_upper_bound": null,
+              "matching_evidence_ids": [
+                "4385cd293f2821256246bb4fee29f35d309399a5ed5357f201d624a49feeb6dc"
+              ],
+              "observation_role": "DOCUMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": null,
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+              "status": "ELIGIBLE"
+            },
+            "url": "https://announcements.asx.com.au/asxpdf/20260924/pdf/074h3x3v7sc2z8.pdf"
+          }
+        },
+        {
+          "geometry_sha256": "b4840f34156832baf213018b21226a701328058e29b77488584395ecfceb2cc0",
+          "licence": "E 70/6140",
+          "licence_status": "LIVE",
+          "locator": {
+            "feature_id": 8908,
+            "member": "CurrentTenements.shp",
+            "native_id": "E  7006140",
+            "native_id_field": "TENID"
+          },
+          "precision": {
+            "positional_accuracy_m": null,
+            "survey_status": "UNSURVEYED"
+          },
+          "project_link": {
+            "locator": "PDF page 70, lines 8-12",
+            "quote": "E70/5037 Rocky Gully Exploration Pty Ltd 100% Western Rocky Gully Australia E70/6140 Rocky Gully Exploration Pty Ltd 100%",
+            "source_sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:28:55.219522+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-11-28",
+              "decision_id": "e9875e5e39c2c8f575395269676533bbcbb780b064334058de7b20e5cf31145e",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "4385cd293f2821256246bb4fee29f35d309399a5ed5357f201d624a49feeb6dc"
+              ],
+              "historical_date_upper_bound": null,
+              "matching_evidence_ids": [
+                "4385cd293f2821256246bb4fee29f35d309399a5ed5357f201d624a49feeb6dc"
+              ],
+              "observation_role": "DOCUMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": null,
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+              "status": "ELIGIBLE"
+            },
+            "url": "https://announcements.asx.com.au/asxpdf/20260924/pdf/074h3x3v7sc2z8.pdf"
+          }
+        }
+      ],
+      "validation_id": "0cb555e4cbee150b7d79c2a5582c757e82626ce0581906a7b5523e907b20c733",
+      "version_reference_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+      "version_witness": {
+        "field": "EXTRACT_DA",
+        "member": "CurrentTenements_DataDictionary.pdf",
+        "page": 3,
+        "sha256": "266ed2974b2d85de9999cfd0a272b2215c2a3be2ea4a4f0f58dd6aac357b58f8"
+      }
+    }
+  }
+}

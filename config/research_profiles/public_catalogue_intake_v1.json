@@ -1,0 +1,50 @@
+{
+  "schema": "public-source-intake-plan-v1",
+  "entries": [
+    {
+      "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+      "publisher_reference": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+      "transport": "http",
+      "catalogue": {
+        "adapter": "html",
+        "selector": "a[href*='Nolans_DFS_Summary_Report']",
+        "project_ids": ["AU-1345edd8165c10930e94"],
+        "destinations": {"www.arultd.com": ["/wp-content/uploads/"]}
+      }
+    },
+    {
+      "url": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+      "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+      "transport": "playwright",
+      "ready_selector": "a[href^='https://data-downloads.slip.wa.gov.au/DMIRS-001/']",
+      "catalogue": {
+        "adapter": "html",
+        "selector": "a[href^='https://data-downloads.slip.wa.gov.au/DMIRS-001/']",
+        "destinations": {"data-downloads.slip.wa.gov.au": ["/DMIRS-001/"]}
+      }
+    },
+    {
+      "url": "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001",
+      "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+      "transport": "http",
+      "catalogue": {
+        "adapter": "ckan",
+        "destinations": {
+          "data-downloads.slip.wa.gov.au": ["/DMIRS-001/"],
+          "public-services.slip.wa.gov.au": ["/public/services/SLIP_Public_Services/", "/public/rest/services/SLIP_Public_Services/"]
+        }
+      }
+    },
+    {
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson",
+      "publisher_reference": "https://ecat.ga.gov.au/geonetwork/srv/eng/catalog.search#/metadata/150802",
+      "transport": "http",
+      "catalogue": {
+        "adapter": "arcgis",
+        "destinations": {
+          "services.ga.gov.au": ["/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,430 @@
+{
+  "alternative_evaluation": {
+    "both_local_cas_readbacks": true,
+    "group_counts": [
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 0,
+        "judgment_id": "assume_same_cerium_species",
+        "option": 1,
+        "requirements_unresolved": 3,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 0,
+        "judgment_id": "assume_same_cerium_species",
+        "option": 2,
+        "requirements_unresolved": 3,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 2,
+        "judgment_id": "choose_ambiguous_cutoff",
+        "option": 1,
+        "requirements_unresolved": 2,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 4,
+        "judgment_id": "choose_ambiguous_cutoff",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 8,
+        "conclusive_no_additional": 3,
+        "judgment_id": "different_product_output",
+        "option": 1,
+        "requirements_unresolved": 5,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 8,
+        "conclusive_no_additional": 3,
+        "judgment_id": "different_product_output",
+        "option": 2,
+        "requirements_unresolved": 5,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 3,
+        "judgment_id": "historic_issuer_attribution",
+        "option": 1,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 3,
+        "conclusive_no_additional": 3,
+        "judgment_id": "historic_issuer_attribution",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 37,
+        "conclusive_no_additional": 0,
+        "judgment_id": "historical_geology_mapping",
+        "option": 1,
+        "requirements_unresolved": 37,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 37,
+        "conclusive_no_additional": 24,
+        "judgment_id": "historical_geology_mapping",
+        "option": 2,
+        "requirements_unresolved": 13,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 27,
+        "conclusive_no_additional": 6,
+        "judgment_id": "historical_stage_label",
+        "option": 1,
+        "requirements_unresolved": 21,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 27,
+        "conclusive_no_additional": 27,
+        "judgment_id": "historical_stage_label",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 11,
+        "conclusive_no_additional": 11,
+        "judgment_id": "inherit_related_scope",
+        "option": 1,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 11,
+        "conclusive_no_additional": 5,
+        "judgment_id": "inherit_related_scope",
+        "option": 2,
+        "requirements_unresolved": 6,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 12,
+        "conclusive_no_additional": 1,
+        "judgment_id": "restatement_date_as_estimate",
+        "option": 1,
+        "requirements_unresolved": 11,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 12,
+        "conclusive_no_additional": 0,
+        "judgment_id": "restatement_date_as_estimate",
+        "option": 2,
+        "requirements_unresolved": 12,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 2,
+        "judgment_id": "unsupported_native_threshold",
+        "option": 1,
+        "requirements_unresolved": 2,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      {
+        "attempted": 4,
+        "conclusive_no_additional": 4,
+        "judgment_id": "unsupported_native_threshold",
+        "option": 2,
+        "requirements_unresolved": 0,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      }
+    ],
+    "judgment": "A conclusive zero applies to this option on these frozen inputs. Unresolved cases include a recorded prerequisite check and describe the additional proof required for a complete counterfactual decision.",
+    "parent_diagnostic_commit": "429fecc",
+    "same_frozen_inputs": true,
+    "scenario_gate_checks": {
+      "attempted": 218,
+      "conclusive_no_additional": 98,
+      "requirements_unresolved": 120,
+      "technical_not_attempted": 0,
+      "verified_unlocked_cells": 0
+    },
+    "verification_receipts": {
+      "attribute": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 152,
+        "sha256": "471bfd5096a1744bbaf28c61640b4e44e5fa5164215e2f610bbe2ab26f5e51e6"
+      },
+      "focal": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 3,
+        "sha256": "65a2468b3778ab7a300ed8bcaa8242ebd3fd5a7bcd02db7ee6cc6d4a20ebb43c"
+      },
+      "forecast": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 16,
+        "sha256": "e8ccde280969ef56eade749bdbcdb80c3d39734515da7c4667c806c6322c3e34"
+      },
+      "resource": {
+        "both_cas_evidence_identical": true,
+        "option_key_checks": 44,
+        "sha256": "b41709f43b99a1bf6982ed0f8339c143bcdc3ed4736342c17b9101cdff289855"
+      }
+    }
+  },
+  "base_commit": "6877c57213619bf15831689bba76d9ed12354c4c",
+  "candidate_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "ci": {
+    "commit": "429fecc22dff1ddea0d6a060f1909dcd65d1de73",
+    "elapsed_bounds": {
+      "elapsed_s": 96.0,
+      "first_job_started_at": "2026-11-30T17:33:01Z",
+      "last_job_completed_at": "2026-11-30T17:34:37Z"
+    },
+    "jobs": {
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success"
+    },
+    "runner_seconds": 152.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46474540416",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46474540375"
+    ],
+    "scope": "Observed GitHub PR check results for the cited exact code revision."
+  },
+  "completion": {
+    "all_fixed_keys": {
+      "achieved": 1058,
+      "reason": "662 個固定鍵及 396 個擴大鍵均有逐格處置，NOT_RUN 為 0。",
+      "status": "PASS"
+    },
+    "decision_list": {
+      "achieved": {
+        "attempted": 218,
+        "conclusive_no_additional": 98,
+        "groups": 9,
+        "requirements_unresolved": 120,
+        "technical_not_attempted": 0,
+        "verified_unlocked_cells": 0
+      },
+      "reason": "所有 218 個選項與逐格組合都有原件或必要前提檢查。98 個可定案為零，120 個仍缺必要前提，總解鎖量未推估。",
+      "status": "BLOCKED"
+    },
+    "formal_outputs": {
+      "achieved": true,
+      "reason": "正式候選以 R83 manifest 與 Census 指紋核對，儲存庫變更只含本輪新增檔案。",
+      "status": "PASS"
+    },
+    "github_ci": {
+      "achieved": true,
+      "reason": "初版診斷提交 429fecc 的三個適用 GitHub job 均執行並通過。補充收據提交的結果以 PR 紀錄為準。",
+      "status": "PASS"
+    },
+    "originals_and_replay": {
+      "achieved": true,
+      "reason": "134 個現行原件 SHA 以兩套 CAS 辨讀，產出相同逐格 CSV 指紋。",
+      "status": "PASS"
+    },
+    "phase_timing": {
+      "achieved": {
+        "comparison": 2.1055006140013575,
+        "parse": 28.576940418999584,
+        "reporting": 0.08707059399603168
+      },
+      "reason": "CAS B 實測解析、比對及報告寫出時間和進程峰值記憶體。",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1401,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 52,
+    "validated_descriptive": 265,
+    "website_present": 1435
+  },
+  "coverage_provenance": "R83_PRESERVED_REFERENCE",
+  "cutoff": "2026-11-30",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 0.938389,
+    "src_python_loc": 0,
+    "tests_python_loc": 0,
+    "tools_python_loc": 300
+  },
+  "engineering_provenance": "src AST retained from R83, tools delta and receipt bytes counted in this run",
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "inputs": {
+    "V2_archive_commit": "2af6f611e51eb4ac9dda73419d1afeba70d1307e",
+    "V2_scientific_commit": "0dff6beb5aca52e565c37289e3ab295737e76942",
+    "r83_census_cell_status_sha256": "3778f0e179a778f7ed5405276d95b0d66a208e52ecfad2565fa40c2152996157",
+    "r83_diagnosis_sha256": "1f04ddf3355c047e8a88f4b0aed93019fadc75a2db74a075dc26c44a2488e3d2",
+    "r83_release_manifest_sha256": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+    "source_manifest_sha256": "c2cdd903a8959adb2eacf628292ea9748b2b4b06ea3ab55640c97b14ad8c677e",
+    "v2_baseline_csv_sha256": "639c97630bf48c08392173c04b9642b6b3afe965ba92395f1492a56596d65ee8"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "measurement": {
+    "cas": "B",
+    "conditions": "fresh child process; Linux filesystem page cache uncontrolled",
+    "paired_csv_byte_identical": true,
+    "parse_compare_report_a": {
+      "compare_seconds": 2.6470507070043823,
+      "parse_seconds": 24.78317820999655,
+      "report_seconds": 0.08379999099997804
+    },
+    "peak_rss_kib": 117448,
+    "status": "PASS",
+    "system_seconds": 5.301436,
+    "tool_measured_sha256": "92b3b90e7afd17805753db08a74cd54a804f6b2a4d40d513839c7ab0333ad0b3",
+    "user_seconds": 26.597774,
+    "wall_seconds": 31.11174305700115
+  },
+  "outputs_sha256": {
+    "v2_replay.py": "92b3b90e7afd17805753db08a74cd54a804f6b2a4d40d513839c7ab0333ad0b3",
+    "v2_replay_decision_list_r84_v1.json": "5fbbb2aae5f98b0a0b0b5d8ccd56a65a7d0cc47fe990ef1b08fa2753726d9ff8",
+    "v2_replay_r84_v1.csv.gz": "ea002efe179662784e432c3c157d4c2778c646f5135ff6bbd4f29ef31a576534",
+    "v2_replay_r84_v1.md": "a001591491be20beb8e51e24c08eb8ab71e2aff931cc13800653ec065c7ab748"
+  },
+  "phase_timing": {
+    "comparison": 2.1055006140013575,
+    "parse": 28.576940418999584,
+    "reporting": 0.08707059399603168
+  },
+  "phase_timing_unit": "seconds",
+  "r83_gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "replay": {
+    "alternate_keys_full_remaining_checks": 3,
+    "alternative_options_blocked": 18,
+    "baseline_projects_with_resource_edition": 24,
+    "decision_groups": 9,
+    "direct_rule_rejections": 109,
+    "distinct_linked_derivatives": 173,
+    "engineering_queue_keys": 0,
+    "expanded_excluded_already_present": 79,
+    "expanded_projects": 64,
+    "fixed_primary_projects": 27,
+    "formal_cells_added": 0,
+    "independently_verified_raw_sha256_per_cas": 140,
+    "not_run": 0,
+    "populations": {
+      "EXPANDED": {
+        "ACCEPT_UNDER_CURRENT_RULES": 0,
+        "REJECTED_BY_RULE": 41,
+        "SOURCE_MISSING": 0,
+        "V2_DERIVED_FROM_REJECTED_INPUT": 29,
+        "V2_VALUE_NOT_SUPPORTED": 326
+      },
+      "PRIMARY": {
+        "ACCEPT_UNDER_CURRENT_RULES": 0,
+        "REJECTED_BY_RULE": 68,
+        "SOURCE_MISSING": 84,
+        "V2_DERIVED_FROM_REJECTED_INPUT": 348,
+        "V2_VALUE_NOT_SUPPORTED": 162
+      }
+    },
+    "r83_projects_with_resource_edition": 25,
+    "unique_v2_referenced_sha256": 145,
+    "verified_active_raw_sha256": 134,
+    "verified_unlocks": 0
+  },
+  "round": "84B",
+  "round_type": "DIAGNOSTIC_ONLY",
+  "schema": "round-summary-v1",
+  "timezone": "Asia/Taipei",
+  "worklist_1180": {
+    "BLOCKED": 1060,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 110,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 192,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "architecture": {
+    "base": {
+      "branch_score_max": 49,
+      "cross_module_duplicate_groups": 4,
+      "internal_static_edges": 775,
+      "modules": 146,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    },
+    "candidate": {
+      "branch_score_max": 49,
+      "cross_module_duplicate_groups": 4,
+      "internal_static_edges": 777,
+      "modules": 146,
+      "private_reference_sites": 0,
+      "static_cycles": 0
+    }
+  },
+  "baseline_commit": "a1ead7018c510c0499f63ab1a599edd419c8eef0",
+  "code_commit": "817ddf12ab833f4e07dd058d261404ec0a5a85e9",
+  "discovery": {
+    "entries": [
+      {
+        "adapter": "html",
+        "leads": [
+          {
+            "kind": "pdf",
+            "label": "",
+            "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+          }
+        ],
+        "parsed_sha256": "6b00c587260246e9b2276abb71891f6e9599919f93397717460a67aecfe30b8a",
+        "project_ids": [
+          "AU-1345edd8165c10930e94"
+        ],
+        "publisher_reference": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+        "raw_response_sha256": "6b00c587260246e9b2276abb71891f6e9599919f93397717460a67aecfe30b8a",
+        "status": "PARSED",
+        "truncated": false,
+        "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/"
+      },
+      {
+        "adapter": "html",
+        "leads": [
+          {
+            "kind": "web-resource",
+            "label": "Download",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/Geopackage"
+          },
+          {
+            "kind": "web-resource",
+            "label": "Download",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/File%20Geodatabase"
+          },
+          {
+            "kind": "web-resource",
+            "label": "Download",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/Shapefile"
+          },
+          {
+            "kind": "web-resource",
+            "label": "Download",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/GeoJSON"
+          }
+        ],
+        "parsed_sha256": "4a337dd5869c65ffeeff7d71b389bed1cfd01985a717a5b80a23a1630ab400fa",
+        "project_ids": [],
+        "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+        "raw_response_sha256": "0b53fb037a96644911dc1e53f16c9dcc7236cb877f03b520c06e0983ec2c25f6",
+        "status": "PARSED",
+        "truncated": false,
+        "url": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001"
+      },
+      {
+        "adapter": "ckan",
+        "leads": [
+          {
+            "catalogue_id": "a46420da-580d-4597-82f2-622a81013190",
+            "kind": "geopackage",
+            "label": "Geopackage",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/Geopackage"
+          },
+          {
+            "catalogue_id": "6fb2ba56-e3b3-4ea8-8efc-49ff57e384be",
+            "kind": "geodatabase",
+            "label": "File Geodatabase",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/File%20Geodatabase"
+          },
+          {
+            "catalogue_id": "a834189a-d49a-487a-965b-1c096a7a0704",
+            "kind": "shapefile",
+            "label": "Shapefile",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/Shapefile"
+          },
+          {
+            "catalogue_id": "cfc1baad-fd88-44a2-b3a2-2f8d274be100",
+            "kind": "geojson",
+            "label": "GeoJSON",
+            "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/GeoJSON"
+          },
+          {
+            "catalogue_id": "979f5acb-1986-4d32-8b47-20ffeb31a5cc",
+            "kind": "wfs",
+            "label": "Web Feature Service",
+            "url": "https://public-services.slip.wa.gov.au/public/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/WFSServer"
+          },
+          {
+            "catalogue_id": "dd41d509-998f-4880-99d8-d303383c9040",
+            "kind": "wms",
+            "label": "Web Mapping Service",
+            "url": "https://public-services.slip.wa.gov.au/public/services/SLIP_Public_Services/Industry_and_Mining/MapServer/WMSServer"
+          },
+          {
+            "catalogue_id": "ce45d095-1cff-4c44-abdc-7e4e85d1fb45",
+            "kind": "arcgis-layer",
+            "label": "ArcGIS Server Map Service",
+            "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0"
+          }
+        ],
+        "parsed_sha256": "ed19b05558cd1405bc22d588c8223ad2c78c8776368b469cf1b15e6bd00e71ee",
+        "project_ids": [],
+        "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+        "raw_response_sha256": "ed19b05558cd1405bc22d588c8223ad2c78c8776368b469cf1b15e6bd00e71ee",
+        "status": "PARSED",
+        "truncated": false,
+        "url": "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001"
+      },
+      {
+        "adapter": "arcgis",
+        "leads": [
+          {
+            "catalogue_id": 4,
+            "kind": "arcgis-layer",
+            "label": "OperatingMines",
+            "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/4?f=pjson"
+          },
+          {
+            "catalogue_id": 5,
+            "kind": "arcgis-layer",
+            "label": "DevelopingMines",
+            "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5?f=pjson"
+          },
+          {
+            "catalogue_id": 6,
+            "kind": "arcgis-layer",
+            "label": "CareMaintenanceMines",
+            "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/6?f=pjson"
+          },
+          {
+            "catalogue_id": 7,
+            "kind": "arcgis-layer",
+            "label": "MineralDeposit",
+            "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7?f=pjson"
+          }
+        ],
+        "parsed_sha256": "ea8061e2c3febe1334aee8b66e8d61da85fc266a37a91720ba6a70837066e090",
+        "project_ids": [],
+        "publisher_reference": "https://ecat.ga.gov.au/geonetwork/srv/eng/catalog.search#/metadata/150802",
+        "raw_response_sha256": "ea8061e2c3febe1334aee8b66e8d61da85fc266a37a91720ba6a70837066e090",
+        "status": "PARSED",
+        "truncated": false,
+        "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson"
+      }
+    ],
+    "html_parser": {
+      "name": "Scrapling",
+      "version": "0.5.2"
+    },
+    "intake_sha256": "f41beb4a055c577583691fb2569af209d5e98e43b68d4beb357b90814fd5a2cd",
+    "plan_sha256": "7e19d0ee345e6c6ffdc026efc703aff8d4546831645626c731e3d58517a62dc1",
+    "schema": "public-catalogue-discovery-v1",
+    "use": "SOURCE_DISCOVERY_ONLY"
+  },
+  "formal_admissions_delta": 0,
+  "intake": {
+    "entries": [
+      {
+        "browser": null,
+        "publisher_reference": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+        "resources": {},
+        "response": {
+          "at": "2026-12-01T14:07:48.445607+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T14:07:48.445607+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 98621,
+          "detail": null,
+          "final_url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+          "http_status": 200,
+          "response_mime": "text/html",
+          "sha256": "6b00c587260246e9b2276abb71891f6e9599919f93397717460a67aecfe30b8a",
+          "status": "FETCHED"
+        },
+        "status": "FETCHED",
+        "transport": "http",
+        "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/"
+      },
+      {
+        "browser": {
+          "bytes": 62739,
+          "chromium": "156.0.8078.79",
+          "dom_sha256": "4a337dd5869c65ffeeff7d71b389bed1cfd01985a717a5b80a23a1630ab400fa",
+          "playwright": "1.62.0",
+          "status": "RENDERED"
+        },
+        "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+        "resources": {},
+        "response": {
+          "at": "2026-12-01T14:07:51.403260+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T14:07:51.403260+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 65009,
+          "detail": null,
+          "final_url": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+          "http_status": 200,
+          "response_mime": "text/html",
+          "sha256": "0b53fb037a96644911dc1e53f16c9dcc7236cb877f03b520c06e0983ec2c25f6",
+          "status": "FETCHED"
+        },
+        "status": "RENDERED",
+        "transport": "playwright",
+        "url": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001"
+      },
+      {
+        "browser": null,
+        "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+        "resources": {},
+        "response": {
+          "at": "2026-12-01T14:07:54.950920+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T14:07:54.950920+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 15890,
+          "detail": null,
+          "final_url": "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001",
+          "http_status": 200,
+          "response_mime": "application/json",
+          "sha256": "ed19b05558cd1405bc22d588c8223ad2c78c8776368b469cf1b15e6bd00e71ee",
+          "status": "FETCHED"
+        },
+        "status": "FETCHED",
+        "transport": "http",
+        "url": "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001"
+      },
+      {
+        "browser": null,
+        "publisher_reference": "https://ecat.ga.gov.au/geonetwork/srv/eng/catalog.search#/metadata/150802",
+        "resources": {},
+        "response": {
+          "at": "2026-12-01T14:07:57.866310+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T14:07:57.866310+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 99807,
+          "detail": null,
+          "final_url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson",
+          "http_status": 200,
+          "response_mime": "text/plain",
+          "sha256": "ea8061e2c3febe1334aee8b66e8d61da85fc266a37a91720ba6a70837066e090",
+          "status": "FETCHED"
+        },
+        "status": "FETCHED",
+        "transport": "http",
+        "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson"
+      }
+    ],
+    "plan_sha256": "7e19d0ee345e6c6ffdc026efc703aff8d4546831645626c731e3d58517a62dc1",
+    "schema": "public-source-intake-receipt-v1",
+    "use": "SOURCE_DISCOVERY_ONLY"
+  },
+  "native_geography_readback": {
+    "archive_intake": {
+      "captured_entries": 1,
+      "receipt_sha256": "63f656d3ee4c99f5b6a8bb089be8a6db81c73825cb09b980c7132830a23a97a5",
+      "status": "PASS",
+      "total_entries": 1
+    },
+    "baseline_manifest_sha256": "ad1dc3e382fa22f106910f2caa365c91c4d96f8346d00de0251d967df13ebaf8",
+    "native_capture_sha256": "457bc910e27b6692bbb12720c8cb47c82dab1d7c318802b0c5688b786a854664",
+    "native_features": 421,
+    "native_payload_sha256": "521f635719be168642c115c14451aabf1f2e803cfef71cb72704c5d62d7e8d2b"
+  },
+  "reviewed_intake": {
+    "entries": [
+      {
+        "browser": null,
+        "publisher_reference": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+        "resources": {
+          "https://www.arultd.com/robots.txt": {
+            "at": "2026-12-01T14:08:53.640658+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-01T14:08:53.640658+00:00",
+                "http_status": 200,
+                "status": "FETCHED"
+              }
+            ],
+            "bytes": 172,
+            "detail": null,
+            "final_url": "https://www.arultd.com/robots.txt",
+            "http_status": 200,
+            "response_mime": "text/plain",
+            "sha256": "be98be82d294ae29bee473b296ed9bf271d152a6a64edec7b3b96220fb633bfc",
+            "status": "FETCHED"
+          }
+        },
+        "response": {
+          "at": "2026-12-01T14:08:55.672634+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T14:08:55.672634+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 6838265,
+          "detail": null,
+          "final_url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": "3dc4c5467268965fb01bbd3a07ea251ee08970d56c3bff4acbcaea247d74210c",
+          "status": "FETCHED"
+        },
+        "status": "FETCHED",
+        "transport": "http",
+        "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+      },
+      {
+        "browser": null,
+        "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+        "resources": {
+          "https://data-downloads.slip.wa.gov.au/robots.txt": {
+            "at": "2026-12-01T14:08:57.095105+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-01T14:08:57.095105+00:00",
+                "http_status": 404,
+                "status": "HTTP_404"
+              }
+            ],
+            "bytes": null,
+            "detail": "Not Found",
+            "final_url": "https://data-downloads.slip.wa.gov.au/robots.txt",
+            "http_status": 404,
+            "response_mime": null,
+            "sha256": null,
+            "status": "HTTP_404"
+          }
+        },
+        "response": {
+          "at": "2026-12-01T14:08:57.723876+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T14:08:57.723876+00:00",
+              "http_status": 302,
+              "status": "SOURCE_POLICY_RESTRICTED"
+            }
+          ],
+          "bytes": null,
+          "detail": "SOURCE_POLICY_RESTRICTED",
+          "final_url": "https://data-downloads.slip.wa.gov.au/Account/Login?returnUrl=%2FDMIRS-001%2FGeoJSON",
+          "http_status": 302,
+          "response_mime": null,
+          "sha256": null,
+          "status": "SOURCE_POLICY_RESTRICTED"
+        },
+        "status": "SOURCE_POLICY_RESTRICTED",
+        "transport": "http",
+        "url": "https://data-downloads.slip.wa.gov.au/DMIRS-001/GeoJSON"
+      },
+      {
+        "browser": null,
+        "publisher_reference": "https://ecat.ga.gov.au/geonetwork/srv/eng/catalog.search#/metadata/150802",
+        "resources": {
+          "https://services.ga.gov.au/robots.txt": {
+            "at": "2026-12-01T14:09:00.309000+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-01T14:09:00.309000+00:00",
+                "http_status": 403,
+                "status": "HTTP_403"
+              }
+            ],
+            "bytes": null,
+            "detail": "Forbidden",
+            "final_url": "https://services.ga.gov.au/robots.txt",
+            "http_status": 403,
+            "response_mime": null,
+            "sha256": null,
+            "status": "HTTP_403"
+          }
+        },
+        "response": null,
+        "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+        "transport": "http",
+        "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/4?f=pjson"
+      }
+    ],
+    "plan_sha256": "8b865a50374ea84d5a3d131cb79484ee0ea9c22b9466d8210bdb6efed1b8a96b",
+    "schema": "public-source-intake-receipt-v1",
+    "use": "SOURCE_DISCOVERY_ONLY"
+  },
+  "schema": "public-catalogue-integration-receipt-v1",
+  "scope": "PUBLIC_SOURCE_ADAPTERS_ONLY",
+  "tests": {
+    "discovered_suite_cases": 882,
+    "discovered_suite_elapsed_seconds": 22.066,
+    "discovered_suite_passed": 766,
+    "discovered_suite_skipped": 116,
+    "source_and_issuer_cases": 34,
+    "source_and_issuer_skips": 0
+  },
+  "tools_python_lines_net": 0,
+  "verification": {
+    "archive": {
+      "catalogue_leads": 5,
+      "parsed_pages": 1,
+      "receipt_sha256": "d24abd2569bdb10cf06e03e7a09eb09728c42f993565feb6bddcbe652714dbed",
+      "status": "PASS"
+    },
+    "archive_input_sha256": "0910ff4d8643e48a7bbcee80a245bd96ae5e3a8e5a506f5f6f97be527f839872",
+    "archive_pack_sha256": "b258dde8dab540a427ccdb431123414bf4a150a96e009f9c9adc922975baa922",
+    "cold_discovery_elapsed_seconds": 0.071,
+    "cold_discovery_result": {
+      "catalogue_leads": 12,
+      "parsed_pages": 4,
+      "receipt_sha256": "6d0c7aa94653b9582ea970ad5e734d9046897fa7ef08375145791a35aab9d91f",
+      "status": "PASS"
+    },
+    "legacy_receipt_sha256": "d50ba94aee1b4b9df29500740660d451aae72be467c81a1c12b3a377ee8b6735",
+    "peak_process_rss_kib": 40736,
+    "reviewed_download_replay": {
+      "captured_entries": 1,
+      "receipt_sha256": "5f891af5854f3d2133ce8eeb65db350ca3da81a87b24194badc7d9f1f5d9033e",
+      "status": "PASS",
+      "total_entries": 3
+    },
+    "two_cold_cas_replays": 2
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "case_id": "mt-weld-cld-mine",
+      "dataset": "WA_MINEDEX",
+      "expected_commodity_token": "REE",
+      "issuer_point_link": {
+        "distinctive_subsite_quote": "Central Lanthanide Deposit (CLD)",
+        "page": 3,
+        "project_quote": "Mt Weld open pit",
+        "same_site_marker": "CLD",
+        "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      },
+      "native_id": "S0001709",
+      "native_project_id": "J00772",
+      "project_id": "AU-efff91a06cf344122d88",
+      "receipt_sha256": "f59a2e45a8d2f6a6b57ef8f0c9a80400751a1465fe1a539142671772198097cd"
+    },
+    {
+      "case_id": "aileron-deposit-ga",
+      "dataset": "GA_CRITICAL_DEPOSITS",
+      "native_id": 2419,
+      "project_id": "AU-af44c2bd1173b453953f",
+      "receipt_sha256": "cd9dcd8629ff783dd9094f8d8d73d39084a2d8a1b651ba0ec98f632fef7dd438",
+      "scope_hold": "PROJECT_SCOPE_MULTIPLE_NAMED_DEPOSITS_WITHOUT_REPRESENTATIVE_POINT"
+    }
+  ],
+  "cutoff": "2026-12-01",
+  "fixed_cohort_sha256": "c294f826240f841d66b6d85ce3220c46205a8a63c0237804ca71987f9c4c45ed",
+  "fixed_project_ids": [
+    "AU-af44c2bd1173b453953f",
+    "AU-efff91a06cf344122d88"
+  ],
+  "point_responses": {
+    "GA_CRITICAL_DEPOSITS": {
+      "receipt_sha256": "cd9dcd8629ff783dd9094f8d8d73d39084a2d8a1b651ba0ec98f632fef7dd438",
+      "source_sha256": "3c04e7efda3a648e2a5235e4b0b104b57e96195f1cde35b92ce9145b1a230a8c"
+    },
+    "WA_MINEDEX": {
+      "receipt_sha256": "f59a2e45a8d2f6a6b57ef8f0c9a80400751a1465fe1a539142671772198097cd",
+      "source_sha256": "708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc"
+    }
+  },
+  "publisher_metadata": {
+    "GA_CRITICAL_DEPOSITS": {
+      "receipt_sha256": "8df47a82683c9a5a4841043092be8592265c6a12d1e66872f5d7087abf172632",
+      "source_sha256": "ab93bcdf011f41431a167f898d8bf43db1c74d1b363c95debfecdde6f9e34af8"
+    },
+    "WA_MINEDEX": {
+      "receipt_sha256": "d2ef4bdb75c988631111b87fc174418c0a1a5d21209ae00a42aec759c3e17e64",
+      "source_sha256": "8028cf64ebf22118a6a17d9b84ad10da1f9951d1e3aec62f7a1c3d0d7eb165d7"
+    }
+  },
+  "publisher_release_reference": {
+    "GA_CITATION": {
+      "receipt_sha256": "0db06e8bf599f06018bb7bdcd2a99b54f3d3f9dee5771031dd5c2e9c1b345027",
+      "source_sha256": "82668f7aec81c25bcb50ce1a5cee7331dc17d5386fbeea892e23555e2c7ee1ed"
+    }
+  },
+  "schema": "government-point-dataset-scoped-review-v1",
+  "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+  "timezone": "Asia/Taipei"
+}

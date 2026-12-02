@@ -1,0 +1,44 @@
+{
+  "schema": "ocr-extraction-experiment-v1",
+  "dpi": 200,
+  "page_segmentation_mode": 6,
+  "models": {
+    "stock_fast": {
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "provenance": "R85 model pin; matches installed tesseract-ocr-eng 1:4.1.0-2 and the locally preserved upstream tessdata_fast file"
+    },
+    "stock_best": {
+      "sha256": "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba",
+      "provenance": "tesseract-ocr/tessdata_best @ e12c65a915945e4c28e237a9b52bc4a8f39a0cec, eng.traineddata"
+    },
+    "tuned": {
+      "sha256": null,
+      "provenance": "Fine-tuned artifact unavailable until its training inputs are pinned and reproduced"
+    }
+  },
+  "training": {
+    "sample_order_seed": 20261128,
+    "iterations": 1000,
+    "learning_rate": "0.0001",
+    "tesstrain_revision": "405346a3a67d8e4e049341d1da6a4b752e0b8351",
+    "tesstrain_line_box_sha256": "05095500cc08daf07783d6a79fbd7c76659c251dcd4142f3296b883bd97e01bd",
+    "lstm_training_config_sha256": "3d1f8e5ab4e41467fdd938dc4d266eea081b477f8d74ab6b198dd1d854b5301c",
+    "tool_binary_sha256": {
+      "tesseract": "74b76a5b994adcc18be362bf64ed5118082b2401d5d9a35242e92fc4c62e2b4b",
+      "lstmtraining": "031b8815a599e208117cc3be53abf6c54423746dfdc2d4631eb9ebd791dc614f",
+      "combine_tessdata": "6b5b5b204c18dd1c97f903dd03950a01b5eea4534ef32b073351fc5881182c68"
+    }
+  },
+  "evaluation": {
+    "resampling_seed": 20261128,
+    "resamples": 1999,
+    "error_class_family_alpha": 0.05,
+    "paired_difference_gate": {
+      "grouped_holdout_lines": 542,
+      "strict_upper_bound": 0,
+      "confidence_level": 0.95,
+      "decision_date": "2026-12-01",
+      "decision_context": "Researcher changed this gate after reviewing the frozen R87 result"
+    }
+  }
+}

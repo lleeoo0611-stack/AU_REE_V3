@@ -1,0 +1,384 @@
+{
+  "baseline_git_commit": "f036b951fc70385e611b47cb3eca8a144d3152bb",
+  "baseline_residual_csv_sha256": "c1b995a7af7264857224b6bb099afaa50c214b4bcd0bc6d3a84610b359f30737",
+  "baseline_source_manifest_sha256": "f2026e2fca68695309b0fb3473e7320a625d0b13abeb574a4a7c1eb43d10ac2f",
+  "formal_resource_policy_sha256": "b6c88100bce30504a670550eac18d2d9f19fee78dca23cd376d4c42c74e69da9",
+  "original_scan": {
+    "decode_errors": 0,
+    "method": "DocumentCache native layout and discover_page_rows on SHA-256 checked bytes",
+    "pdfs": 186,
+    "physical_pages": 8978,
+    "prerequisite_cells": 121,
+    "prerequisite_distinct_pdfs": 17,
+    "prerequisite_physical_pages": 901,
+    "prerequisite_projects": 6,
+    "recognized_rows": 89
+  },
+  "projects": [
+    {
+      "historical_prerequisite_gap_cells": 25,
+      "key_outcomes": {
+        "ceo2_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "dy2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "er2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "eu2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "gd2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "has_four_magnet_oxides": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "has_treo_resource": "MRE_PREREQUISITE_RECOVERED",
+        "ho2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "hree8_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "la2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "lu2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "magnet_oxide_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "magnet_pct_of_treo": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "nd2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "ndpr_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "oxide_sum_over_treo": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "pr6o11_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "recalculated_magnet_oxide_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "reported_oxide_count": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "reported_oxide_sum_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "sm2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "tb4o7_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "tm2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "y2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND",
+        "yb2o3_kt": "SELECTED_FORMULA_INPUT_NOT_BOUND"
+      },
+      "mre_resolution": "SELECTED_EXACT_MRE",
+      "original_witnesses": [
+        {
+          "finding": "Cover reports the maiden Inferred Mineral Resource at 800 ppm TREO and cites both table numbers.",
+          "locator": "PDF page 1, lines 38–40",
+          "physical_page": 1,
+          "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+        },
+        {
+          "finding": "Table 1 has 11 Mt and 1,130 ppm TREO at 800 ppm plus 15 individually headed component grades. Two 1000 rows exist and were excluded.",
+          "locator": "PDF page 2, lines 27–37",
+          "physical_page": 2,
+          "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+        },
+        {
+          "finding": "Table 2 reports 12,430 tonnes directly on the corresponding 800 ppm row.",
+          "locator": "PDF page 3, lines 1–10",
+          "physical_page": 3,
+          "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+        },
+        {
+          "finding": "The original JORC appendix supplies the dry tonnage basis.",
+          "locator": "PDF page 18, line 54",
+          "physical_page": 18,
+          "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+        }
+      ],
+      "project_id": "AU-12cc237ae66c7a6508ca",
+      "project_name": "Redlings",
+      "source_review_counts": {
+        "pdfs": 3,
+        "physical_pages": 56
+      }
+    },
+    {
+      "historical_prerequisite_gap_cells": 23,
+      "key_outcomes": {
+        "ceo2_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "dy2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "er2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "eu2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "gd2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "has_four_magnet_oxides": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "ho2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "hree8_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "la2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "lu2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "magnet_oxide_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "nd2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "ndpr_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "oxide_sum_over_treo": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "pr6o11_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "recalculated_magnet_oxide_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "reported_oxide_count": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "reported_oxide_sum_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "sm2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "tb4o7_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "tm2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "y2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+        "yb2o3_kt": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER"
+      },
+      "mre_resolution": "PROJECT_MRE_AND_TEST_COMPOSITES_DIFFER",
+      "original_witnesses": [
+        {
+          "finding": "Phase B composite assay rows HLC-West, HLC-Central and HLC-East report test head grades; this TREO definition omits Yb2O3.",
+          "locator": "PDF page 28, lines 12–29",
+          "physical_page": 28,
+          "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab"
+        },
+        {
+          "finding": "Older mineral resource edition excludes Y2O3 from TREO and does not supply the anchors for a matched fifteen-species whole-ore statement.",
+          "locator": "PDF page 8, lines 1–39",
+          "physical_page": 8,
+          "source_sha256": "2ffb042eac40c2cc0c56f5948dd2d06788b88f4a16fe15eb73d01acdc970972a"
+        },
+        {
+          "finding": "Alternative technical document has composite leach-test material. It does not match the project resource statement.",
+          "locator": "PDF page 5, lines 12–36",
+          "physical_page": 5,
+          "source_sha256": "4aeb63ac0341402bfc14f7b8021533a293790088865324cdc4e513f8f1554ee9"
+        }
+      ],
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "project_name": "Dubbo",
+      "source_review_counts": {
+        "pdfs": 3,
+        "physical_pages": 181
+      }
+    },
+    {
+      "historical_prerequisite_gap_cells": 21,
+      "key_outcomes": {
+        "ceo2_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "dy2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "er2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "eu2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "gd2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "has_four_magnet_oxides": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "ho2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "hree8_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "la2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "lu2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "nd2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "ndpr_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "pr6o11_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "recalculated_magnet_oxide_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "reported_oxide_count": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "reported_oxide_sum_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "sm2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "tb4o7_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "tm2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "y2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+        "yb2o3_kt": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES"
+      },
+      "mre_resolution": "MZEQ_SCOPE_AND_NONCANONICAL_OXIDE_MEASURES",
+      "original_witnesses": [
+        {
+          "finding": "Table 1 at 1,957 ppm MzEq reports total 379.4 Mt; Table 2 explicitly derives its contained quantities from rounded totals and treats TREO and TREO + Y as distinct.",
+          "locator": "PDF page 6, lines 30–42",
+          "physical_page": 6,
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79"
+        },
+        {
+          "finding": "Native layer renders encoded control characters and substituted glyphs in the original release. Alternate annual report confirms the primary scope; the original appendix lacks a bound native component extraction here.",
+          "locator": "PDF page 1, lines 1–17",
+          "physical_page": 1,
+          "source_sha256": "a3cbfc5610b14dcef8838cbaa6f0bc11ffcfb69b50942e29988e7e0c970d9d1d"
+        }
+      ],
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "project_name": "Sandy Mitchell",
+      "source_review_counts": {
+        "pdfs": 4,
+        "physical_pages": 469
+      }
+    },
+    {
+      "historical_prerequisite_gap_cells": 28,
+      "key_outcomes": {
+        "ceo2_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "contained_treo_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "dy2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "er2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "eu2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "gd2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "has_four_magnet_oxides": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "has_treo_resource": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "ho2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "hree8_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "la2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "lu2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "magnet_oxide_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "magnet_pct_of_treo": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "nd2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "ndpr_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "ore_mt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "oxide_sum_over_treo": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "pr6o11_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "recalculated_magnet_oxide_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "reported_oxide_count": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "reported_oxide_sum_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "sm2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "tb4o7_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "tm2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "treo_grade_pct": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "y2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+        "yb2o3_kt": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT"
+      },
+      "mre_resolution": "THM_DENOMINATOR_AND_OXIDE_SPECIES_CONFLICT",
+      "original_witnesses": [
+        {
+          "finding": "Local Table 1 identifies mineral resource at a heavy-mineral cutoff. The whole-resource tonnage is reported.",
+          "locator": "PDF page 1, lines 35–57",
+          "physical_page": 1,
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "finding": "Table 2 reports total 620 Mt and a displayed 584 ppm TREO across the same 1% heavy-mineral cutoff.",
+          "locator": "PDF page 3, lines 37–48",
+          "physical_page": 3,
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "finding": "Appendix components are on the total heavy-mineral denominator and include literal Pr2O3 and Tb2O3 headings.",
+          "locator": "PDF page 12, lines 20–38",
+          "physical_page": 12,
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "finding": "The report definition instead uses Pr6O11 and Tb4O7. The conflicting component chemistry was not assumed equivalent.",
+          "locator": "PDF page 16, lines 19–20",
+          "physical_page": 16,
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "finding": "Scoping study repeats 620 Mt at 2.2% THM and uses the same heavy-mineral resource basis.",
+          "locator": "PDF page 5, lines 6–10",
+          "physical_page": 5,
+          "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5"
+        }
+      ],
+      "project_id": "AU-447261eed0e81eae88bf",
+      "project_name": "Goschen Central",
+      "source_review_counts": {
+        "pdfs": 2,
+        "physical_pages": 54
+      }
+    },
+    {
+      "historical_prerequisite_gap_cells": 1,
+      "key_outcomes": {
+        "ndpr_kt": "INCOMPATIBLE_SAME_CUTOFF_NDPR_MASS"
+      },
+      "mre_resolution": "INCOMPATIBLE_SAME_CUTOFF_NDPR_MASS",
+      "original_witnesses": [
+        {
+          "finding": "Cover summary reports 89,900 t NdPr at 0.20% TREO cutoff.",
+          "locator": "PDF page 1, lines 18–25",
+          "physical_page": 1,
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        },
+        {
+          "finding": "Detailed Table 4 names Nd2O3+Pr6O11 and reports 89,300 t on the same 0.20% total row. No choice was made for this discordant Census derivation.",
+          "locator": "PDF page 11, lines 15–30",
+          "physical_page": 11,
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        }
+      ],
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "project_name": "Yin",
+      "source_review_counts": {
+        "pdfs": 2,
+        "physical_pages": 53
+      }
+    },
+    {
+      "historical_prerequisite_gap_cells": 23,
+      "key_outcomes": {
+        "ceo2_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "dy2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "er2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "eu2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "gd2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "has_four_magnet_oxides": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "ho2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "hree8_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "la2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "lu2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "magnet_oxide_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "nd2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "ndpr_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "ore_mt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "pr6o11_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "recalculated_magnet_oxide_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "reported_oxide_count": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "reported_oxide_sum_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "sm2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "tb4o7_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "tm2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "y2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+        "yb2o3_kt": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION"
+      },
+      "mre_resolution": "OXIDE_ASSAYS_USE_HEAVY_MINERAL_FRACTION",
+      "original_witnesses": [
+        {
+          "finding": "2026 JORC cover distinguishes 540 Mt material, 25 Mt heavy minerals and a 1% HM cutoff.",
+          "locator": "PDF page 1, lines 15–44",
+          "physical_page": 1,
+          "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732"
+        },
+        {
+          "finding": "Table 2 explicitly labels REO content in the HM. These percentages cannot be multiplied by 540 Mt of total material.",
+          "locator": "PDF page 4, lines 9–22",
+          "physical_page": 4,
+          "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732"
+        },
+        {
+          "finding": "Alternate observed issuer bytes give the same separate HM-denominator statement. The public Project registry scope remains distinct.",
+          "locator": "PDF page 4, lines 14–26",
+          "physical_page": 4,
+          "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77"
+        }
+      ],
+      "project_id": "AU-ff758cad5beb276d327d",
+      "project_name": "Wimmera WIM100",
+      "source_review_counts": {
+        "pdfs": 3,
+        "physical_pages": 88
+      }
+    }
+  ],
+  "redlings_formal_selection": {
+    "arithmetic_check": {
+      "grade_ppm_treo": "1130",
+      "independent_ore_grade_product_t": "12430",
+      "ore_mt": "11",
+      "reported_treo_t": "12430"
+    },
+    "capture_sha256": "a0f7b87245c7eb0168158cd37e07a770bbec99fb1c314de1c8d4a5b0c6986db0",
+    "first_publication_upper_bound": "2025-01-22",
+    "observations": [
+      {
+        "observation_id": "12f8cf356cebb2915e6350f0c20309b14de3fe057be410d14eb585f8e753017d",
+        "page": 2,
+        "raw_unit": "Mt",
+        "raw_value": "11",
+        "variable": "ore_mt"
+      },
+      {
+        "observation_id": "6976be140b21302de1e2449bda80b4502baef33016304066304af80f7fb9a23a",
+        "page": 2,
+        "raw_unit": "ppm",
+        "raw_value": "1130",
+        "variable": "grade"
+      },
+      {
+        "observation_id": "002709d18b68adf615a1c2f3579f9fd5334f9c30f4b1266b3cadb555761ebe93",
+        "page": 3,
+        "raw_unit": "t",
+        "raw_value": "12,430",
+        "variable": "contained_treo_kt"
+      }
+    ],
+    "scope_id": "454649d8ae54cf65865d30968689f1ee0c25571a6a8bbf3958197bb532213f5c",
+    "statement_id": "5acaf9bf8980c29379957fed0d681061772bdef359d28173d0556f7af42f8733",
+    "temporal_decision_id": "a335eaf90a74ca1c757bc2f692efd84888e2660ec41cb49402450d78096467b0"
+  },
+  "sandy_mitchell_display": {
+    "formal_input": false,
+    "physical_page": 6,
+    "reported_cutoff": "1,957ppm MzEq",
+    "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+    "state": "CANDIDATE",
+    "value_as_reported": "379.4 Mt"
+  },
+  "schema": "resource-original-reread-receipt-v1",
+  "verified_resource_extraction_source_manifest_sha256": "90d1ba9fcb238758c19c456736278dda80af0f77572833c21f517bfda865906c"
+}

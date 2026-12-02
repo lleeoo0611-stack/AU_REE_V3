@@ -1,0 +1,69 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "170ed85ec272539a40a5ac191e486e10556a14caf3ea6676891fe4d83d243d94",
+      "path": "config/research_profiles/census_composition_formulas_v1.json",
+      "sha256": "442dc8b94664293081c3ebf86c47ab18816a2a7ca0d74d8b36c760650f7cec98"
+    },
+    {
+      "normalized_json_sha256": "c512473a708dbe07b26d73ef34ac9b340da8c74ede819ab4f7d562bcda55d3c8",
+      "path": "config/research_profiles/census_oxide_derivations_v2.json",
+      "sha256": "e8d36d6854189bcfbc249a62e0c5e23c685bc712d4df8db24997283198542781"
+    },
+    {
+      "normalized_json_sha256": "7b4dcfef73193d51a8b0770a9f7a9e306e0ff4b473b190ab98d43bc91e048ca6",
+      "path": "config/research_profiles/census_composition_formulas_v2.json",
+      "sha256": "4cdfe4ff9ab61e854029b79ae32ce5893fb4b7b964c6a179b9162d27513a7889"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "tests/test_scientific_formula_oracle.py"
+      ],
+      "id": "D-7",
+      "implementation": [
+        "src/au_ree_v3/derivations.py",
+        "src/au_ree_v3/census_composition_formulas.py",
+        "src/au_ree_v3/census_science.py",
+        "src/au_ree_v3/classified_oxide_mass.py"
+      ],
+      "legacy_decisions": [
+        7
+      ],
+      "name": "已核准衍生及組成揭露公式",
+      "parameters": {
+        "classified_oxide_mass": "same_estimate_same_cutoff_disjoint_categories",
+        "compatible_inputs_required": true
+      },
+      "rule": "先核驗使用的正式選值、同一原聲明、材料和化學基準，再由公式登錄指定適用欄位及必要的組成輸入。 經核驗為同一資源估算及 cutoff 的互斥類別，可合計原報全礦石各類別的同物種氧化物質量。"
+    },
+    {
+      "evidence": [
+        "tests/test_resource_publication_bound.py"
+      ],
+      "id": "D-26",
+      "implementation": [
+        "src/au_ree_v3/derivations.py",
+        "src/au_ree_v3/census_science.py"
+      ],
+      "legacy_decisions": [
+        26
+      ],
+      "name": "同列礦量與品位含量",
+      "parameters": {
+        "flag": "DERIVED_CONTAINED",
+        "formal_r1_uses_existing_requirements": true,
+        "same_native_row": true
+      },
+      "rule": "同列礦石量及 TREO 品位具備同聲明正式 Census 血緣時，以 D-7 核准的公式和印刷精度計算含量。此衍生用途保留自已選直報量值的血緣。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "D",
+  "title": "衍生與含量"
+}

@@ -1,0 +1,285 @@
+{
+  "calculation": "Independent rational arithmetic with whole-ore tonne to kilotonne conversion",
+  "effective_date": "2025-01-15",
+  "evidence": [
+    {
+      "lines": [
+        1,
+        2
+      ],
+      "page": 5,
+      "quote": "Table 2: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported above a 0.15 % TREO cut-off grade."
+    },
+    {
+      "lines": [
+        42
+      ],
+      "page": 5,
+      "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500"
+    },
+    {
+      "lines": [
+        45
+      ],
+      "page": 5,
+      "quote": "Rounding may have caused computational discrepancies."
+    },
+    {
+      "lines": [
+        46
+      ],
+      "page": 5,
+      "quote": "TREO = Total Rare Earth Oxides – La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3, Y2O3."
+    },
+    {
+      "lines": [
+        16,
+        17
+      ],
+      "page": 6,
+      "quote": "Table 5: Wolverine Total Mineral Resource estimate at 15 January 2025 reported above a 0.15 % TREO cut-off grade – all TREO variables."
+    },
+    {
+      "lines": [
+        18
+      ],
+      "page": 6,
+      "quote": "Tonnes La2O3 CeO2 Pr6O11 Nd2O3 SM2O3 Eu2O3 Gd2O3 TB4O7 Dy2O3 Ho2O3 Er2O3 Tm2O3 Yb2O3 Lu2O3 Y2O3"
+    },
+    {
+      "lines": [
+        29
+      ],
+      "page": 6,
+      "quote": "Total 7,300 170 420 60 280 200 40 560 120 840 170 490 70 380 50 5,700"
+    },
+    {
+      "lines": [
+        31
+      ],
+      "page": 6,
+      "quote": "Rounding may have caused computational discrepancies."
+    },
+    {
+      "lines": [
+        55
+      ],
+      "page": 39,
+      "quote": "Tonnage was estimated on a dry basis."
+    }
+  ],
+  "expected": {
+    "CeO2_kt": {
+      "reported_components_ppm": {
+        "CeO2": "420"
+      },
+      "rounding_interval": [
+        "3.041375",
+        "3.090675"
+      ],
+      "unit": "kt",
+      "value": "3.066"
+    },
+    "Er2O3_kt": {
+      "reported_components_ppm": {
+        "Er2O3": "490"
+      },
+      "rounding_interval": [
+        "3.548875",
+        "3.605175"
+      ],
+      "unit": "kt",
+      "value": "3.577"
+    },
+    "Eu2O3_kt": {
+      "reported_components_ppm": {
+        "Eu2O3": "40"
+      },
+      "rounding_interval": [
+        "0.286375",
+        "0.297675"
+      ],
+      "unit": "kt",
+      "value": "0.292"
+    },
+    "Gd2O3_kt": {
+      "reported_components_ppm": {
+        "Gd2O3": "560"
+      },
+      "rounding_interval": [
+        "4.056375",
+        "4.119675"
+      ],
+      "unit": "kt",
+      "value": "4.088"
+    },
+    "Ho2O3_kt": {
+      "reported_components_ppm": {
+        "Ho2O3": "170"
+      },
+      "rounding_interval": [
+        "1.228875",
+        "1.253175"
+      ],
+      "unit": "kt",
+      "value": "1.241"
+    },
+    "La2O3_kt": {
+      "reported_components_ppm": {
+        "La2O3": "170"
+      },
+      "rounding_interval": [
+        "1.228875",
+        "1.253175"
+      ],
+      "unit": "kt",
+      "value": "1.241"
+    },
+    "Lu2O3_kt": {
+      "reported_components_ppm": {
+        "Lu2O3": "50"
+      },
+      "rounding_interval": [
+        "0.358875",
+        "0.371175"
+      ],
+      "unit": "kt",
+      "value": "0.365"
+    },
+    "Nd2O3_kt": {
+      "reported_components_ppm": {
+        "Nd2O3": "280"
+      },
+      "rounding_interval": [
+        "2.026375",
+        "2.061675"
+      ],
+      "unit": "kt",
+      "value": "2.044"
+    },
+    "Pr6O11_kt": {
+      "reported_components_ppm": {
+        "Pr6O11": "60"
+      },
+      "rounding_interval": [
+        "0.431375",
+        "0.444675"
+      ],
+      "unit": "kt",
+      "value": "0.438"
+    },
+    "Sm2O3_kt": {
+      "reported_components_ppm": {
+        "Sm2O3": "200"
+      },
+      "rounding_interval": [
+        "1.446375",
+        "1.473675"
+      ],
+      "unit": "kt",
+      "value": "1.46"
+    },
+    "Tb4O7_kt": {
+      "reported_components_ppm": {
+        "Tb4O7": "120"
+      },
+      "rounding_interval": [
+        "0.866375",
+        "0.885675"
+      ],
+      "unit": "kt",
+      "value": "0.876"
+    },
+    "Tm2O3_kt": {
+      "reported_components_ppm": {
+        "Tm2O3": "70"
+      },
+      "rounding_interval": [
+        "0.503875",
+        "0.518175"
+      ],
+      "unit": "kt",
+      "value": "0.511"
+    },
+    "Yb2O3_kt": {
+      "reported_components_ppm": {
+        "Yb2O3": "380"
+      },
+      "rounding_interval": [
+        "2.751375",
+        "2.796675"
+      ],
+      "unit": "kt",
+      "value": "2.774"
+    },
+    "ndpr_kt": {
+      "reported_components_ppm": {
+        "Nd2O3": "280",
+        "Pr6O11": "60"
+      },
+      "rounding_interval": [
+        "2.45775",
+        "2.50635"
+      ],
+      "unit": "kt",
+      "value": "2.482"
+    }
+  },
+  "held_components": {
+    "Dy2O3": {
+      "table_2_ppm_interval": [
+        "845",
+        "855"
+      ],
+      "table_2_raw": [
+        "0.85",
+        "kg/t"
+      ],
+      "table_5_ppm_interval": [
+        "839.5",
+        "840.5"
+      ],
+      "table_5_raw": [
+        "840",
+        "ppm"
+      ]
+    },
+    "Y2O3": {
+      "table_2_ppm_interval": [
+        "5675",
+        "5685"
+      ],
+      "table_2_raw": [
+        "5.68",
+        "kg/t"
+      ],
+      "table_5_ppm_interval": [
+        "5699.5",
+        "5700.5"
+      ],
+      "table_5_raw": [
+        "5,700",
+        "ppm"
+      ]
+    }
+  },
+  "ore_mass": {
+    "companion_table_reading": {
+      "token": "7,300",
+      "unit": "kt"
+    },
+    "rounding_interval": [
+      "7.25",
+      "7.35"
+    ],
+    "token": "7.3",
+    "unit": "Mt"
+  },
+  "precision_note": "Source gives generic rounding cautions. Intervals are nominal V3 last-printed-digit bounds; Table 5 prints whole ppm tokens in multiples of ten, without declaring a rounding increment or measurement uncertainty.",
+  "project_id": "AU-9bd8e5ed8408cd84d876",
+  "research_cutoff": "2026-11-28",
+  "schema": "census-component-derivation-original-oracle-v1",
+  "scope_id": "83f8b8b64b1d647712d4ca3ace94c02f1140cc59de988c8945cccf79d616f564",
+  "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+  "statement_id": "81f27299da02fbba3ba82660d49437021544e8bad8b182685173dbdf68347fa0"
+}

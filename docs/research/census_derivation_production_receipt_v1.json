@@ -1,0 +1,4345 @@
+{
+  "baseline": {
+    "code_commit": "3984bf5f96f2d29e2b638584d3d1efe0c03650e7",
+    "release_id": "e39745143da27f534c38cba8092dfa9511ba9b620fca852374a16e231fd07e2d"
+  },
+  "candidate": {
+    "build_receipt_sha256": "7537416d0b5fcd8d610a721a27c6fd6597027de3fc2ef88fb5797fbf9643a318",
+    "oxide_policy_sha256": "e8d36d6854189bcfbc249a62e0c5e23c685bc712d4df8db24997283198542781",
+    "profile_sha256": "29ff386de488a9b2a8d0d91d9072adedd9d1f301edb819ac78c910cc515c76e4",
+    "release_id": "30c4143937493d18896c592c7e9e3a38857d92ed158bc9aaa8e4efa4dbcf9f7c",
+    "research_cutoff": "2026-11-28",
+    "retained_cas": {
+      "base_cas_release_id": "e39745143da27f534c38cba8092dfa9511ba9b620fca852374a16e231fd07e2d",
+      "new_objects": 12,
+      "release_id": "30c4143937493d18896c592c7e9e3a38857d92ed158bc9aaa8e4efa4dbcf9f7c",
+      "required_objects": 321,
+      "restored_closure_status": "PASS",
+      "retained_archive_bytes": 2598637,
+      "retained_archive_sha256": "9a484497d508e336298d5693041145b69e3d09536d01c1e8c473380099287f09"
+    },
+    "science_commit": "8e04eae08ec0265e82ac9ef8743d4777546d47c2",
+    "source_manifest_sha256": "4ed939586a90708da79e95072eef363905e568e1463cb79a1c546ac379feff6a",
+    "status": "CANDIDATE",
+    "timezone": "Asia/Taipei"
+  },
+  "performance": {
+    "cold_replays": [
+      [
+        {
+          "peak_rss_kib": 93248,
+          "seconds": 17.0
+        },
+        {
+          "peak_rss_kib": 93208,
+          "seconds": 22.263
+        }
+      ],
+      [
+        {
+          "peak_rss_kib": 93792,
+          "seconds": 15.616
+        },
+        {
+          "peak_rss_kib": 93660,
+          "seconds": 15.508
+        }
+      ]
+    ],
+    "science_build": [
+      {
+        "peak_rss_kib": 94632,
+        "seconds": 14.445
+      },
+      {
+        "peak_rss_kib": 94440,
+        "seconds": 13.907
+      }
+    ],
+    "static_before_after": [
+      {
+        "branch_score_max": 82,
+        "branch_score_p90": 19,
+        "cross_module_duplicate_groups": 3,
+        "cycle_members": 5,
+        "functions": 1270,
+        "internal_static_edges": 411,
+        "modules": 84,
+        "static_cycles": 1
+      },
+      {
+        "branch_score_max": 86,
+        "branch_score_p90": 19,
+        "cross_module_duplicate_groups": 4,
+        "cycle_members": 6,
+        "functions": 1292,
+        "internal_static_edges": 436,
+        "modules": 86,
+        "static_cycles": 1
+      }
+    ],
+    "website_display_before_after": [
+      {
+        "peak_rss_kib": 137248,
+        "seconds": 46.83
+      },
+      {
+        "peak_rss_kib": 136400,
+        "seconds": 39.56
+      }
+    ],
+    "website_measurement_context": "Prior live build vs current CAS-A restored display and web-data export; current CAS-B ran concurrently."
+  },
+  "schema": "census-derivation-production-receipt-v1",
+  "scientific": {
+    "census": {
+      "after_evidence_states": {
+        "DESCRIPTIVE_ONLY": 1093,
+        "EVIDENCE_INSUFFICIENT": 3572,
+        "FORMAL_DERIVED": 18,
+        "FORMAL_DIRECT": 18,
+        "VALIDATED_DESCRIPTIVE": 42
+      },
+      "before_evidence_states": {
+        "DESCRIPTIVE_ONLY": 1093,
+        "EVIDENCE_INSUFFICIENT": 3586,
+        "FORMAL_DERIVED": 4,
+        "FORMAL_DIRECT": 18,
+        "VALIDATED_DESCRIPTIVE": 42
+      },
+      "changed_axes": {
+        "any_cell_change": 83,
+        "native_evidence": 14,
+        "release_lineage": 83,
+        "status": 14,
+        "value_or_unit": 14
+      },
+      "keys": 4743
+    },
+    "comparable_criterion_keys": [
+      6,
+      6
+    ],
+    "complete_r1_s1": [
+      2,
+      2
+    ],
+    "complete_six_domain": [
+      0,
+      0
+    ],
+    "formal_derived_counts": [
+      4,
+      18
+    ],
+    "formal_observation_counts": [
+      33,
+      33
+    ],
+    "formal_scientific_cells": [
+      22,
+      36
+    ],
+    "independent_oracle_sha256": "5e16413768f62946a96b0c2876d4f90bec0f8bc6f227c0823912bf257a23fe09",
+    "new_formula_proofs": [
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "7af079a2db204a59ad5b4b4c577b71b4d50858e81462ada4efeec8ef38ddb99d"
+        ],
+        "rounding_interval": [
+          "1.228875",
+          "1.253175"
+        ],
+        "value": "1.2410"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "32c60cbc8fef068ed5b31ecfe153fdf3593b6b36f1293eaf99f0531bb9b1a218"
+        ],
+        "rounding_interval": [
+          "3.041375",
+          "3.090675"
+        ],
+        "value": "3.0660"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "402291de4008ecde83408051d799555b497b842e132d0366fdcf27de812a2071"
+        ],
+        "rounding_interval": [
+          "0.431375",
+          "0.444675"
+        ],
+        "value": "0.4380"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "200d4ed6b7b6579ec9cffe1683f240438ed3b48108b4ac68ad20c6f623c8a6c5"
+        ],
+        "rounding_interval": [
+          "2.026375",
+          "2.061675"
+        ],
+        "value": "2.0440"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "53d339907d55c2843fcd897fe880f93647db87f5202575a2b4ea9b07962b64b9"
+        ],
+        "rounding_interval": [
+          "1.446375",
+          "1.473675"
+        ],
+        "value": "1.4600"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "663c3f242895e6d48b5f76a1f28578de24a4194ea2429201cf529efe4215edaf"
+        ],
+        "rounding_interval": [
+          "0.286375",
+          "0.297675"
+        ],
+        "value": "0.2920"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "692a6f30cef2c3076748049f1d972bea56925429dd01dd7ff03e2004fa7784f5"
+        ],
+        "rounding_interval": [
+          "4.056375",
+          "4.119675"
+        ],
+        "value": "4.0880"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "9bada3ed0f7d76e2771660ff2705230666ca3647e03ef73c6f1c84617e64f354"
+        ],
+        "rounding_interval": [
+          "0.866375",
+          "0.885675"
+        ],
+        "value": "0.8760"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "3fde0558fe85176b08af510de53daa0e58359abb469e119b3b272c3286c1bdcc"
+        ],
+        "rounding_interval": [
+          "1.228875",
+          "1.253175"
+        ],
+        "value": "1.2410"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "3fe084cd5ae64cd9431d18fa51e7aff6b7acb7600d1dcf413429fcb0db5e7282"
+        ],
+        "rounding_interval": [
+          "3.548875",
+          "3.605175"
+        ],
+        "value": "3.5770"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "7b010f674d88048d4bef785ad77e43d781010793f5127c41756bf67aa2fecede"
+        ],
+        "rounding_interval": [
+          "0.503875",
+          "0.518175"
+        ],
+        "value": "0.5110"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "4afb91c05bf63b894ebc3810d70f0167593fd3882c79e3e37fc916273e15cdbc"
+        ],
+        "rounding_interval": [
+          "2.751375",
+          "2.796675"
+        ],
+        "value": "2.7740"
+      },
+      {
+        "formula_id": "contained-native-oxide-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "7545305b9565222b451c355bcb4ea936f363e4825d01d9ba1c4ec905939f4a9a"
+        ],
+        "rounding_interval": [
+          "0.358875",
+          "0.371175"
+        ],
+        "value": "0.3650"
+      },
+      {
+        "formula_id": "contained-native-ndpr-mt-ppm-v1",
+        "input_observation_ids": [
+          "489a3558f37b28105abcd6abb383ba670f50542dcf297a2a4537ddfd6ca621bd",
+          "9fdb34620f5d55562fda408d5b03f8289519d0760ae5b96650f0ea346cedbbb7",
+          "200d4ed6b7b6579ec9cffe1683f240438ed3b48108b4ac68ad20c6f623c8a6c5",
+          "402291de4008ecde83408051d799555b497b842e132d0366fdcf27de812a2071"
+        ],
+        "rounding_interval": [
+          "2.45775",
+          "2.50635"
+        ],
+        "value": "2.4820"
+      }
+    ]
+  },
+  "status": "COMPLETE",
+  "verification": {
+    "cold_replay": [
+      {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "differences": [],
+        "offline": true,
+        "scientific_output_count": 36,
+        "sha256": "f91c594a168f402d22167bf7ebc079b247a8a768bc303cda4063084fe2d1f6f9",
+        "status": "PASS"
+      },
+      {
+        "F4": "PASS",
+        "compared_artifacts": 8,
+        "differences": [],
+        "offline": true,
+        "scientific_output_count": 36,
+        "sha256": "d5bbe465583896d9b9015288959adfd1dda28549b37d2e517d745fb40df9635e",
+        "status": "PASS"
+      }
+    ],
+    "f5_replica": {
+      "distinct_failure_domain": false,
+      "objects": [
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "01e90a903b191e2d19135cc56ddd74c499ebc105ff0bea40f710b753d48936d4"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "03b8d41f4fd50db2e5b28c89c2c67f84f1dffb728d7713292c651ed3f10d1a79"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "041e5cebb2257540e78bbae10265f620c14520573017b41cf625a8282de2acdd"
+        },
+        {
+          "primary": {
+            "byte_count": 986,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "0516adc6184bdc5775288801ff6f2607d41e4baea0110a1c67eb1b2eed8146f5"
+        },
+        {
+          "primary": {
+            "byte_count": 857,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "057968255afd854a0d34ba6c9bed5a8a806335a47dec5a4b9d4eae721c8854f3"
+        },
+        {
+          "primary": {
+            "byte_count": 1036641,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a"
+        },
+        {
+          "primary": {
+            "byte_count": 2167046,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0"
+        },
+        {
+          "primary": {
+            "byte_count": 977,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "07f46decdff67d447ca58ee63b85f5833d6853306afc66eb04e22c30a1d76340"
+        },
+        {
+          "primary": {
+            "byte_count": 856,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "08c74bef2b415d072ec0f3a1c3c1be616885092e3c30f8d7b5a81a946c41c458"
+        },
+        {
+          "primary": {
+            "byte_count": 872,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "094d3a5ab80a4b55e1b3df00cafb3407dfeb0b8d1340afb49b7fddc3d01c4538"
+        },
+        {
+          "primary": {
+            "byte_count": 12778560,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70"
+        },
+        {
+          "primary": {
+            "byte_count": 82713,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "0ae8ebd09fe199a907376625dd9c8c66a2868e15c7ae3ac7d13d546bcb35089a"
+        },
+        {
+          "primary": {
+            "byte_count": 2369523,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+        },
+        {
+          "primary": {
+            "byte_count": 1348676,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126"
+        },
+        {
+          "primary": {
+            "byte_count": 9277003,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "0e50fc47a6b7be827d1bd89aa14b5b77f7178f45f0718198123d1eaafcc87ae8"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "0fef7b7bcddd1a5ce1c6d030e11d4feb1faaaa2d486b8133865af774101e6662"
+        },
+        {
+          "primary": {
+            "byte_count": 710119,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1015a12c4459f8a43c0dd735ddd1603971b6785997a9c7955dfcbf9ce1e84fc2"
+        },
+        {
+          "primary": {
+            "byte_count": 1671741,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1106052fbb1564fdb0788a727239f4f5987f18dcbc6cab61789ef070148ed221"
+        },
+        {
+          "primary": {
+            "byte_count": 1168875,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "152b577a65287fe9d630861bdbbdaf240e5c5393a5bfbb68533a38e66fb1d62a"
+        },
+        {
+          "primary": {
+            "byte_count": 866,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "156bdde2c10ca87410ab31bcde3694f0dd9d6556b9d629c8a30c6265399b0f6a"
+        },
+        {
+          "primary": {
+            "byte_count": 5442756,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3"
+        },
+        {
+          "primary": {
+            "byte_count": 35174,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "16e3994e2e0d3048281c98b8f66d5124759a9ff45be19d1a5f968be554ebd6ec"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "170be0ec6c5ee4415d07a81aedfd001668f7ddf57d26830858080614676a7c8c"
+        },
+        {
+          "primary": {
+            "byte_count": 977,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "179a045f7fdfee1a5d2631757083d0d20b29a6e7b92351a169627e57b3d2421d"
+        },
+        {
+          "primary": {
+            "byte_count": 1195146,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "188f2437560f2ec98af07e444782bd40a7612450b51c988bbe97c3e412dccd70"
+        },
+        {
+          "primary": {
+            "byte_count": 951,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889"
+        },
+        {
+          "primary": {
+            "byte_count": 19289724,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8"
+        },
+        {
+          "primary": {
+            "byte_count": 1005,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "19f771b5e4243beae67be019725233b3b800ccb706e11517f165c92fb9983d04"
+        },
+        {
+          "primary": {
+            "byte_count": 5334695,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1c9cd6413be5a38cc24d72467db8269d586d1bca794e4f635e62978c022af028"
+        },
+        {
+          "primary": {
+            "byte_count": 903,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1d14996bedcfcc0b9a9a9637b257e265ef9348621ab7761c0adf06e8a1915b61"
+        },
+        {
+          "primary": {
+            "byte_count": 1581170,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1f5e83ea28b7b59ef46355ecb6d3f7d47d4eb88adcc7c0e4502f60362cab5b74"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "21ff9fd7c56a34a9dc5a381d55489e7b315d113cc771e2afdf5b4ea02f2a0c05"
+        },
+        {
+          "primary": {
+            "byte_count": 2138928,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "primary": {
+            "byte_count": 7388029,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23"
+        },
+        {
+          "primary": {
+            "byte_count": 31299,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c"
+        },
+        {
+          "primary": {
+            "byte_count": 10032686,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+        },
+        {
+          "primary": {
+            "byte_count": 5217643,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+        },
+        {
+          "primary": {
+            "byte_count": 6820748,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "246dea894d0044a3ca5a35ff838389a463409dd9131ffbace4753b1e0b67240e"
+        },
+        {
+          "primary": {
+            "byte_count": 4979428,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "primary": {
+            "byte_count": 910,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "268d054e030795cbdd96c565d0bba66a79b991218a045386af2a769368f41969"
+        },
+        {
+          "primary": {
+            "byte_count": 951,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0"
+        },
+        {
+          "primary": {
+            "byte_count": 850,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "29b68c0bab8fb6e8054c35407658960fcef73802cf1739d88d3ba27dc5dbf7f4"
+        },
+        {
+          "primary": {
+            "byte_count": 1475,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "29ff386de488a9b2a8d0d91d9072adedd9d1f301edb819ac78c910cc515c76e4"
+        },
+        {
+          "primary": {
+            "byte_count": 911,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2a6486bf08707eee75b6c9005db3937a11398036ef3d96ce11185757483056ce"
+        },
+        {
+          "primary": {
+            "byte_count": 4864,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2b83eeace8f864ee8c81e81301a5b5b833d315590db014bf8aa1395300be88ac"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2cb0c64fa3a99b9bb52074742d1b7d83867fe46a4beb62dcfc2c4a87ea16845a"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae"
+        },
+        {
+          "primary": {
+            "byte_count": 2538783,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "2ffb042eac40c2cc0c56f5948dd2d06788b88f4a16fe15eb73d01acdc970972a"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "30ca7df82ff779b87b61f84864745300d9d174c634edd1985962a808c80c8d43"
+        },
+        {
+          "primary": {
+            "byte_count": 2350341,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "320b84fab17e787ddab430eb4e82d6c5d97ac48d62e34871172118f7b0fb3784"
+        },
+        {
+          "primary": {
+            "byte_count": 872,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5"
+        },
+        {
+          "primary": {
+            "byte_count": 1493717,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d"
+        },
+        {
+          "primary": {
+            "byte_count": 1344378,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720"
+        },
+        {
+          "primary": {
+            "byte_count": 2671655,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "38df62723a26b2d94bacfe0f0673b3e6ece3dc09465e36620a57c11bab461000"
+        },
+        {
+          "primary": {
+            "byte_count": 843,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3907e6a5a17ff84b2d630601b535c04bf671a0f3b5b1253d7c1d513fb76c07c0"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "394f49f7165e7bd41e7a342cc63d4d7660fca12de7e59990bdc6cac799f4cf55"
+        },
+        {
+          "primary": {
+            "byte_count": 3308668,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91"
+        },
+        {
+          "primary": {
+            "byte_count": 4764897,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa"
+        },
+        {
+          "primary": {
+            "byte_count": 610305,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4"
+        },
+        {
+          "primary": {
+            "byte_count": 929,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3a7098f1ed36ca2debf8a3bffa18d11a8eb4f09450a827946bf413ce3bf8e754"
+        },
+        {
+          "primary": {
+            "byte_count": 857,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3a72537e7dbd5c5ce65d1b9218c82c91880f55c436313b9cd35b0002503e3da5"
+        },
+        {
+          "primary": {
+            "byte_count": 910,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3bba027e86b4d930cf903aee0dc6560453cdfbfe6ecf70ddb30a4e5421afe2e7"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3db536f5248c0f99a90e8cd887e40c49f4c5787f2afc146831b8912645b5a6a5"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2"
+        },
+        {
+          "primary": {
+            "byte_count": 1484147,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226"
+        },
+        {
+          "primary": {
+            "byte_count": 951,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166"
+        },
+        {
+          "primary": {
+            "byte_count": 3577572,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "40b8f873db749f4a73eabdc488cd27454136949861ee4e19ef24cc71fcb52f7e"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4116ce12df3b5b97239a9fc832bc8f76c46c28dd5bd3aa286d43bcdf441bef3a"
+        },
+        {
+          "primary": {
+            "byte_count": 871,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "41b5c935957e78ae52c7b1f87c26f883e7d656b21889feb14ba62ed947ab1841"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "42e16c8b0a21ba51de9bc556e1a19272213b73403a9cac1da01c19a9fd01c27f"
+        },
+        {
+          "primary": {
+            "byte_count": 1334,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4352e97a6fde6030faf70112a03549570bd2dc8a11efab54daa62abe4be4cda4"
+        },
+        {
+          "primary": {
+            "byte_count": 17181943,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8"
+        },
+        {
+          "primary": {
+            "byte_count": 18072766,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
+        },
+        {
+          "primary": {
+            "byte_count": 1606390,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6"
+        },
+        {
+          "primary": {
+            "byte_count": 3685759,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "463c341f20d41c5a3596163ca0c80889fe147acc949e74a4ed1a64f589918097"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "47bf0f7b653d5ced5b8ccd62e33ab164a647a54e4b25961c62435511e31996c7"
+        },
+        {
+          "primary": {
+            "byte_count": 874,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "480626a0c8037acba94658bf821a6b4d8aeb3ad4be3b9e7f34aee66f746d3280"
+        },
+        {
+          "primary": {
+            "byte_count": 878,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "49b20d62c6d83b8f98955b3e4901d51940bd2398d68f517a08a51621c77ad159"
+        },
+        {
+          "primary": {
+            "byte_count": 1843040,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4aeb63ac0341402bfc14f7b8021533a293790088865324cdc4e513f8f1554ee9"
+        },
+        {
+          "primary": {
+            "byte_count": 9582256,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4cfb9eb5aace38326d4b6bf2017fd09aac25689d818a211e01723f16be1cfd7b"
+        },
+        {
+          "primary": {
+            "byte_count": 892246,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4cfc91f490efb587a449bbc14ecb5045abbc0be99cd8bb2a8b5940228d5315b6"
+        },
+        {
+          "primary": {
+            "byte_count": 4483527,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79"
+        },
+        {
+          "primary": {
+            "byte_count": 719847,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "4ed939586a90708da79e95072eef363905e568e1463cb79a1c546ac379feff6a"
+        },
+        {
+          "primary": {
+            "byte_count": 4389986,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9"
+        },
+        {
+          "primary": {
+            "byte_count": 929,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5363742c7a5ac1d294a6320b42b9318cdf98d521b3b6198598fafe66dfeffcce"
+        },
+        {
+          "primary": {
+            "byte_count": 903,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "53f3032abdf55fb8c507cadf01bd2dc8ab6ea990e3bf2328480dc94468a4486f"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "549296b9e223df6fbd4503355b6e9883bc3f5788555d884a4de791b0c18ece11"
+        },
+        {
+          "primary": {
+            "byte_count": 1126,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "54a30ff0c97991d34dc34e2d903021d1181f34db90c271407ef5b7633f4c07a1"
+        },
+        {
+          "primary": {
+            "byte_count": 1539991,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "551c2ef64719d1f44773a90b76f0cfe08cbe21e8d8d89e11487a4461bda631b7"
+        },
+        {
+          "primary": {
+            "byte_count": 843,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2"
+        },
+        {
+          "primary": {
+            "byte_count": 4612088,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+        },
+        {
+          "primary": {
+            "byte_count": 6082546,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "58a5c32d857f3b21ea990ff8c6e637507f58682f9fa3ec077013cbfc539cc90c"
+        },
+        {
+          "primary": {
+            "byte_count": 983,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5a0615b7e815aa8ef817f71c2d2e333109612ba8e5b08463d8d6e28ab5c3b201"
+        },
+        {
+          "primary": {
+            "byte_count": 15544276,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075"
+        },
+        {
+          "primary": {
+            "byte_count": 2736397,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+        },
+        {
+          "primary": {
+            "byte_count": 1835145,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5d4d954c63513e05659c8545630ec2a6b1d0aafeb599c8552d38892a13b2ee59"
+        },
+        {
+          "primary": {
+            "byte_count": 869,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5d5b84b2215fb5b32df8660dd276d3eb0b9807b89448b88fbfd2ec0ea6fe04b1"
+        },
+        {
+          "primary": {
+            "byte_count": 1284470,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5ebb04f84564bebc1f8e96073fe45b1e3792b6b6115414c28be94d4886bcea28"
+        },
+        {
+          "primary": {
+            "byte_count": 1580723,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5ec06f3844f9d51d5515b47d06f15212ef6f4c2577556482a665e9916facbeb7"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5ef61f2aebfd75c0e74deb6b549026b68f9d5e8945e56c8c17ed0f3c14802e5a"
+        },
+        {
+          "primary": {
+            "byte_count": 1145856,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f"
+        },
+        {
+          "primary": {
+            "byte_count": 8714952,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0"
+        },
+        {
+          "primary": {
+            "byte_count": 2096713,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5fd9b7d443bb498f9d171bc5173d522f2038cbb0b686e9ff7020e87cc30a9c9e"
+        },
+        {
+          "primary": {
+            "byte_count": 917,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "5feab31d41e963d36b10dfb7ca6348cc8278b4bcff139e14f35c8e81f85bd98b"
+        },
+        {
+          "primary": {
+            "byte_count": 2075826,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "60013b7e72a45b1d0ae746e3424784e5aa3c01f677fb65fe4d73edf550969f7c"
+        },
+        {
+          "primary": {
+            "byte_count": 4688,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "60651ee04a60004243820d9784d60fa52d1c60ba3f7b98c89fe71ff6ae1e8629"
+        },
+        {
+          "primary": {
+            "byte_count": 883922,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e"
+        },
+        {
+          "primary": {
+            "byte_count": 7355363,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd"
+        },
+        {
+          "primary": {
+            "byte_count": 883,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "634a533d30ee0c0af4f81cb1d1fb3d6ef866a47e1af67e7187230ea08ba8c55e"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "63bbf65b1516c0dfa4d2cc9a7838757eca997d8968df0aa62113db94cca12436"
+        },
+        {
+          "primary": {
+            "byte_count": 6337259,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb"
+        },
+        {
+          "primary": {
+            "byte_count": 924,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "64c3ad75bc9aa1f122c258c0e21a5efb43bfa9a4e29e8f05a2fac722a8fe8463"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "659660f3742686e7ab16577b38a082aa87001011ef28f690a1399aa327c6e3d7"
+        },
+        {
+          "primary": {
+            "byte_count": 11829420,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "68d03e2f3184985699db284c34282ffcfc0accb11ce55c2c8d7cf089a52ec437"
+        },
+        {
+          "primary": {
+            "byte_count": 4188690,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6c05b1a7e173975bd520ec05efd6c3ba9f97157064cf779a7202441db564484b"
+        },
+        {
+          "primary": {
+            "byte_count": 985,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6d9c1a03fae33a2ab570a91e9f3d556335e24ffabdc7d33a34c7743f5b221ac3"
+        },
+        {
+          "primary": {
+            "byte_count": 3323364,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615"
+        },
+        {
+          "primary": {
+            "byte_count": 870,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6f61e0f9a34a634b1cbbec88e5c0f68018726d231b5971bdb2227515ee0bb5b9"
+        },
+        {
+          "primary": {
+            "byte_count": 1130,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6f67d3bc8fa87a1a1be79a71f4a52e6cecbfad17df88095565531ac1c3e1b8ea"
+        },
+        {
+          "primary": {
+            "byte_count": 1190106,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64"
+        },
+        {
+          "primary": {
+            "byte_count": 1529951,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+        },
+        {
+          "primary": {
+            "byte_count": 2803500,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7019288dc068631c80101e6e89c15249f271fbfb5a946eb294bcfb94c7fe1513"
+        },
+        {
+          "primary": {
+            "byte_count": 15330442,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+        },
+        {
+          "primary": {
+            "byte_count": 913,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7272371a6d1582888dfcb2bb6af055da97b2756c1527ce26f0eeabe7fe721524"
+        },
+        {
+          "primary": {
+            "byte_count": 923222,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7"
+        },
+        {
+          "primary": {
+            "byte_count": 3978148,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "73a7a1a3e76759faafe6e34fc0652018a8eb0cd0bf661c4f884a5c378ca47b93"
+        },
+        {
+          "primary": {
+            "byte_count": 3516478,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "749bb4f962c58520f83a2f85a753e82e80b21bb13821c3605f79592882eba43f"
+        },
+        {
+          "primary": {
+            "byte_count": 865,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "74ed5233ac0c4419b733201f4abfcd9dd03ed2609088d7611df84d8a004f07e8"
+        },
+        {
+          "primary": {
+            "byte_count": 3492,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7537416d0b5fcd8d610a721a27c6fd6597027de3fc2ef88fb5797fbf9643a318"
+        },
+        {
+          "primary": {
+            "byte_count": 977,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "753ba118588741a7848b68bb1d869979b98f59ab8daf2604aad35fb5eeca4061"
+        },
+        {
+          "primary": {
+            "byte_count": 4573860,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+        },
+        {
+          "primary": {
+            "byte_count": 1069,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "762a1f7eb2aadf3bb3f167d35ed4ef3230004d270c93701de065641812e098a1"
+        },
+        {
+          "primary": {
+            "byte_count": 173994,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7663487064e05992519298df832018b83b2cd6fe3baf70cda060530c9cc964ed"
+        },
+        {
+          "primary": {
+            "byte_count": 1011,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7678b998dd6882d03df860ef75210f94ca119e1bef05843455cc6b7210e55fc2"
+        },
+        {
+          "primary": {
+            "byte_count": 1924480,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+        },
+        {
+          "primary": {
+            "byte_count": 367478,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "773be501babb87dc78ba444e8fc0d914d7b0fb0df4333679e3ef016c4a7a5b49"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "78ae6fd6deb05caedb9e45a2aff323d3d7c60fa2621a229764d7a5eabc8c5f02"
+        },
+        {
+          "primary": {
+            "byte_count": 977,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072"
+        },
+        {
+          "primary": {
+            "byte_count": 500,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7a675c8a81f9cc196f022be319d073864b2e4e7597861672b2316328b2db7a89"
+        },
+        {
+          "primary": {
+            "byte_count": 3786514,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7da79e097963162a36cbc6d7da4c1a6a2e90cabbb3680dded5dc5be5f81a3f5f"
+        },
+        {
+          "primary": {
+            "byte_count": 2026366,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7e5daacb73fcc2de91d06647376b8190415531e3dc89258fac60ab9369664433"
+        },
+        {
+          "primary": {
+            "byte_count": 6396720,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7e80a7f29787898f9c422bde35d14337651c5975c3e7e6cda06968721bff2a79"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7eda9f170de582afca2ee3216998058ba2170ef52221f9d2384bdfd0f3270f92"
+        },
+        {
+          "primary": {
+            "byte_count": 5895124,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a"
+        },
+        {
+          "primary": {
+            "byte_count": 25698,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8194d0bfe95041e0ef1f4c90810b74361d0eccd8bf0bef045f381a89d267b0be"
+        },
+        {
+          "primary": {
+            "byte_count": 9383046,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097"
+        },
+        {
+          "primary": {
+            "byte_count": 951,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "82a61fd103be9286d1150e78c16815ad2deb80105850f0ec3fc0ffe5479c07fa"
+        },
+        {
+          "primary": {
+            "byte_count": 17418240,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "875103c5a3c30ff08dae77768fee2e4617d246cf794cd0cf29ee353f1c4fe207"
+        },
+        {
+          "primary": {
+            "byte_count": 961,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "87f3e9d08871b83fbd7233d3674572e0cf41887acf54479a1990b070f1b3e808"
+        },
+        {
+          "primary": {
+            "byte_count": 15913305,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a"
+        },
+        {
+          "primary": {
+            "byte_count": 1658279,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864"
+        },
+        {
+          "primary": {
+            "byte_count": 3402126,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c"
+        },
+        {
+          "primary": {
+            "byte_count": 337904,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8b7fc66683ca8e5866c19dad106068df930bcd87b75753c8d74557d8ed1089e8"
+        },
+        {
+          "primary": {
+            "byte_count": 1016,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8c69cbd544f088833f749bf204f04050aa963f75b3b4c3eb4023b89e62cfbde8"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8c76ff7e4d8fa1861c2b35479b092743e0d08017bed71d090103832003ce314b"
+        },
+        {
+          "primary": {
+            "byte_count": 842,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8c8decf9f2f10e0d161f76fcbba17db957e900753b5ddaef22d23c67a65fe7f1"
+        },
+        {
+          "primary": {
+            "byte_count": 1266987,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "8f349a5205b2c3d9a787665921f930100f85f1206d9d6fc77a37dc66a68604bf"
+        },
+        {
+          "primary": {
+            "byte_count": 894382,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b"
+        },
+        {
+          "primary": {
+            "byte_count": 3052910,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631"
+        },
+        {
+          "primary": {
+            "byte_count": 1631648,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "95c2e9b9adf2303905ce35bcbd266e39b44df6e3e1829f49acccc1fb486ef3de"
+        },
+        {
+          "primary": {
+            "byte_count": 2878856,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac"
+        },
+        {
+          "primary": {
+            "byte_count": 864,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "97dc16705b9887874d9833069676b4488193bc28ebad6fe09928959f849be6aa"
+        },
+        {
+          "primary": {
+            "byte_count": 873,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "98be1c3e1c0970473b29f43b60d5b82e4d86959594fee7fd8fcd0c0aa10f47eb"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "99d77ac141994da0b0504670dcbca249356defe3d0ec6d2b73ff9e1f870ee339"
+        },
+        {
+          "primary": {
+            "byte_count": 908,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9a4d66beecbc3b94fe2482e77d626a8355e298a89005509b1e5f32fcb3b4ffd1"
+        },
+        {
+          "primary": {
+            "byte_count": 15811,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9ad5cd2908fc93423b28644eabaef490cc19bc9f5382b232a40bb061c208802c"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9b87c4efe60a70557fae8766fbcac642a1c44172dc4563b96c63cc64bc97de28"
+        },
+        {
+          "primary": {
+            "byte_count": 4268439,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471"
+        },
+        {
+          "primary": {
+            "byte_count": 981115,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481"
+        },
+        {
+          "primary": {
+            "byte_count": 7878096,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415"
+        },
+        {
+          "primary": {
+            "byte_count": 7383917,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f"
+        },
+        {
+          "primary": {
+            "byte_count": 9555654,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9db2f5de7122f05ebb0e9870e2d77bfd2d0da0af05fbd877c6b65c17160b2df3"
+        },
+        {
+          "primary": {
+            "byte_count": 935,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9e06da41e0d21fe19cea5c0b81e5d6a46cef5e6d09e0b3ff7972000ff40d1259"
+        },
+        {
+          "primary": {
+            "byte_count": 2824069,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+        },
+        {
+          "primary": {
+            "byte_count": 1549397,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9e3227e2cfbc2c75259b78b5c8096d7fe02cc18629cf47d9ef1f2af49e0843eb"
+        },
+        {
+          "primary": {
+            "byte_count": 3854632,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d"
+        },
+        {
+          "primary": {
+            "byte_count": 869,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9f70d974225fbc5c3105626b9c3b11bb4605046f903a6aa97e099c9d52189134"
+        },
+        {
+          "primary": {
+            "byte_count": 902,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "9fd623ec7f91689b7c670688805863aec8be7f36637a16ebac0c9d5bbab86070"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a188e09f06cb7db7e9fda2deaed49aeb7c49b0b98e1f92d1921e3d6b2ae49dd3"
+        },
+        {
+          "primary": {
+            "byte_count": 908,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a2faad78d23d107b598c09f682ceb9a4d6775a8a1d621c3cc3ee2c3d65716bd4"
+        },
+        {
+          "primary": {
+            "byte_count": 18930772,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a3cbfc5610b14dcef8838cbaa6f0bc11ffcfb69b50942e29988e7e0c970d9d1d"
+        },
+        {
+          "primary": {
+            "byte_count": 5373280,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376"
+        },
+        {
+          "primary": {
+            "byte_count": 22611552,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a54298ab80f31fefc584a3bb1edd0d1ee0f677f4ba7e5838db8d53c8ade8c6ba"
+        },
+        {
+          "primary": {
+            "byte_count": 7015727,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a"
+        },
+        {
+          "primary": {
+            "byte_count": 872,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a7b388113b75ea54193b52136694f48343e46f85d95182e8e2d018f662e3bb79"
+        },
+        {
+          "primary": {
+            "byte_count": 2482767,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a834e525ecccbd7a66f321dec257734f021cb41d2b80d55e0e1493d4bc358b91"
+        },
+        {
+          "primary": {
+            "byte_count": 1792199,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "primary": {
+            "byte_count": 695230,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "a8d5bb873fb84f0884b3960b0eb48692843e3dbba55eb1eaaf8314924f635c4c"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c"
+        },
+        {
+          "primary": {
+            "byte_count": 671934,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "aab16af5e4c41e660f9137fa9dcf8bfed9c001255cebc2055dc0c0efe957ba5b"
+        },
+        {
+          "primary": {
+            "byte_count": 1261684,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1"
+        },
+        {
+          "primary": {
+            "byte_count": 3906084,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ae8825f63b7ce1ac8bb26e0406fb9c75adf12fe31b8a86658a33fff4715f1766"
+        },
+        {
+          "primary": {
+            "byte_count": 5415542,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5"
+        },
+        {
+          "primary": {
+            "byte_count": 7328587,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+        },
+        {
+          "primary": {
+            "byte_count": 874,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1"
+        },
+        {
+          "primary": {
+            "byte_count": 2246364,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b015e3fa347138082ed14171e4921d32dde1377e6fe62317a0b0f8420131ef21"
+        },
+        {
+          "primary": {
+            "byte_count": 2156202,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b0faf81a98d605436700670fbaff7e6b3d10f733c5af9a5311fbe9ddf08bb246"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b2515ca20c3453937ddff00a52f99f99318aa2ae5133b83745ad030de2279174"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b5879e521dcc8d3b12167164b781d52a215841317bf333a6b21f91f54c3378b5"
+        },
+        {
+          "primary": {
+            "byte_count": 1029,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b588445937d879ff5535f3866df95662a53955de5afa1eae64e137d0adbb623c"
+        },
+        {
+          "primary": {
+            "byte_count": 3213047,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b65a525000fb8d74d87024056f7c001df5ee466eb4cf4a8ccf9d6fd5ae08ce19"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2"
+        },
+        {
+          "primary": {
+            "byte_count": 883,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b6cf0dac942b0837f09eaa6088d3890ca2da7b9a946e141f094e8645079c00bf"
+        },
+        {
+          "primary": {
+            "byte_count": 306823,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b73f2936679f4fcad477cf8ff591c1b19700abe89c0e186e5651b7076c589b3d"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b7d678b0f4006f9f895f03d70fffcd7de02b8d8b5caa131403f66a8708916d48"
+        },
+        {
+          "primary": {
+            "byte_count": 5560011,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b8e498a0f905e8f7470ead8cd4b3961008a46740595e39087898dddc4683ea8c"
+        },
+        {
+          "primary": {
+            "byte_count": 644474,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b8e5372b6a4356ee9af94f05cf34708a04df54143b4b0c8b8b3886f7c8d3ea82"
+        },
+        {
+          "primary": {
+            "byte_count": 723717,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "b8fa9ae2d9a218bd3f178671301b07dabb0ccb817aec99c20f4d85a936320eb7"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ba2b87d2614143c66836ea909ecdb31d839165dba92bfc1e7fbe6e82c054cf71"
+        },
+        {
+          "primary": {
+            "byte_count": 903,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "baa27bfe1381b1dcbe18e40967e0bd2b942b96cda10bd27d5dda38613c2ea5fd"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "bc2112c5df39e07161b8df0a8c7d0c6e6afe8983d6f6b1256669feb532700e2f"
+        },
+        {
+          "primary": {
+            "byte_count": 2806260,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e"
+        },
+        {
+          "primary": {
+            "byte_count": 71135,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "bc9dde6a7b73fbc25653cd14412c9e21fd9742c200033276e721a52c36997d13"
+        },
+        {
+          "primary": {
+            "byte_count": 3064866,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "bdcab78f450659e5ca81305004f18be9c64b497472d8c462c27d3ae0078377e5"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "bf28b5a944d490d198416daaa3324d901dc77036f1b3578983bc32a871f64631"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "bf5d2f161374f649ce457941e3b0566b5f92211357f0bad0263b061ab1cad85d"
+        },
+        {
+          "primary": {
+            "byte_count": 8111705,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77"
+        },
+        {
+          "primary": {
+            "byte_count": 1888363,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "primary": {
+            "byte_count": 4195641,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979"
+        },
+        {
+          "primary": {
+            "byte_count": 1134037,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9"
+        },
+        {
+          "primary": {
+            "byte_count": 903,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c2829ba8c609d8190bb580926f25e072c82fae06e1b450a962d02d4cd43b62d1"
+        },
+        {
+          "primary": {
+            "byte_count": 1694449,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c3c0a32da2b0d68fb5b8b29a8c438e9a9d56d22532ac2e24cea132572034b568"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c45831dde2f2393053be0b5e3ffed53864221645ab638c9c5389777cf43db296"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c555ab2e3cf5d8055ee7ccec9f68a774bf88c92ad31a9b8f273e0c739078aed9"
+        },
+        {
+          "primary": {
+            "byte_count": 2114776,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84"
+        },
+        {
+          "primary": {
+            "byte_count": 1656790,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+        },
+        {
+          "primary": {
+            "byte_count": 1131,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179"
+        },
+        {
+          "primary": {
+            "byte_count": 3128,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c7f4ea7bbb49191559b611f1afc88ebbac2f262680f1cfa48d3d014b4f183058"
+        },
+        {
+          "primary": {
+            "byte_count": 5889056,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "c9381dbbb4d0e5907e43a8c1827f85ca33629a8f7f2c9c3160ec0677491c0e10"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "cac7b485ef78c45bd44236b9fc7b84162fe50d729058e163ffa070b9b21f533e"
+        },
+        {
+          "primary": {
+            "byte_count": 8321887,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702"
+        },
+        {
+          "primary": {
+            "byte_count": 1039857,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd"
+        },
+        {
+          "primary": {
+            "byte_count": 1653356,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb"
+        },
+        {
+          "primary": {
+            "byte_count": 908,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ccdcc6e78859e34ef362a8c41dea7e81d6e32060cf8039a959baed69642a6a47"
+        },
+        {
+          "primary": {
+            "byte_count": 812986,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "cd95b475b90c316d2388ecfca6896103b9fd3dcdd25237a1d4953b60d28d7f25"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ceed394e809f64ca05a030369cf751c9ac9949d03f11a0234bec154977120ccd"
+        },
+        {
+          "primary": {
+            "byte_count": 1091484,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f"
+        },
+        {
+          "primary": {
+            "byte_count": 2578099,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d"
+        },
+        {
+          "primary": {
+            "byte_count": 883,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d4dfe4a3e128d7b0ab41cad1ecd2fb7a2c53af9ed09dc5ef6a66e6ecd066664b"
+        },
+        {
+          "primary": {
+            "byte_count": 572490,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d57420d91248ff0e819829853709dccd6245433f975f5bfded92659f8b30fd78"
+        },
+        {
+          "primary": {
+            "byte_count": 972,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d5cb354c90866dcdd973f12bf66217d2e03393adced0e0b872ab8a64bec058ce"
+        },
+        {
+          "primary": {
+            "byte_count": 16268959,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+        },
+        {
+          "primary": {
+            "byte_count": 14383276,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        },
+        {
+          "primary": {
+            "byte_count": 870,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d800033512035c096e4053afbc003bc233d8fae5c59d4f9b6a48b51fdb9afffa"
+        },
+        {
+          "primary": {
+            "byte_count": 333419,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d89d425f252770e5d8fa332f11331b93b21e03aea466545a45397351c91ec402"
+        },
+        {
+          "primary": {
+            "byte_count": 2741134,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "d9211f418e3de534d69f8f7d599b434a8353d2293a53a0c63cf7f85d150d2828"
+        },
+        {
+          "primary": {
+            "byte_count": 898,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "db78bc2def2fa1772f9972c16413f58a996f8a05402a277d3f44621c027db8fd"
+        },
+        {
+          "primary": {
+            "byte_count": 1006,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "dbd4aaec6111aa82ee29d79e69b02ab60f991d0f514100e284765ff5c599d93c"
+        },
+        {
+          "primary": {
+            "byte_count": 908,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae"
+        },
+        {
+          "primary": {
+            "byte_count": 902076,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "dd29b311224f3e25692592f23d7efedec24b356fccc8513a7022f9534dfad1b1"
+        },
+        {
+          "primary": {
+            "byte_count": 881,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "dd661a3f3faf009ae66b7f519a248d9a854512da27ed88f02ef3076e7c492f5e"
+        },
+        {
+          "primary": {
+            "byte_count": 977,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "dde11af00a8949056b31dce3a44023ed4c887ab20882bf2f9356a216f3568322"
+        },
+        {
+          "primary": {
+            "byte_count": 974428,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "de421bf6ed28b266d03a31300e52763ce1c2d7dcbfe4f441472c5cfbf128a687"
+        },
+        {
+          "primary": {
+            "byte_count": 2264254,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512"
+        },
+        {
+          "primary": {
+            "byte_count": 1036,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e224fb1fde4c5d002c0bbfd63d07dc1274ee83bb044ccf52d5704a27ef751264"
+        },
+        {
+          "primary": {
+            "byte_count": 951,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb"
+        },
+        {
+          "primary": {
+            "byte_count": 2640515,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+        },
+        {
+          "primary": {
+            "byte_count": 1106950,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757"
+        },
+        {
+          "primary": {
+            "byte_count": 790736,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e3ece5b0173dae538cf610486f76b2815d1830abd1dfbf7f29039955a4db224c"
+        },
+        {
+          "primary": {
+            "byte_count": 3547,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e497f241b8ac7f39ed41f7344b3f9971c69ecc50b61bac5cb0f33c4bfdd902a7"
+        },
+        {
+          "primary": {
+            "byte_count": 1197401,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e613802336e275aa1965d8a70bc150d34168a82042571a5db31e0774a94b2d07"
+        },
+        {
+          "primary": {
+            "byte_count": 1305101,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e7621a50b7ca38baf2af688cfdedc0c0137ae2c7e6067ef008042a769e35c490"
+        },
+        {
+          "primary": {
+            "byte_count": 2311572,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053"
+        },
+        {
+          "primary": {
+            "byte_count": 510,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "e8d36d6854189bcfbc249a62e0c5e23c685bc712d4df8db24997283198542781"
+        },
+        {
+          "primary": {
+            "byte_count": 3742979,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+        },
+        {
+          "primary": {
+            "byte_count": 179638,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ea8af91a78b952f02c8d4d0a313d93e200792183dd4b5cfeea6038b2ed1abf28"
+        },
+        {
+          "primary": {
+            "byte_count": 3278874,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        },
+        {
+          "primary": {
+            "byte_count": 1467876,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668"
+        },
+        {
+          "primary": {
+            "byte_count": 2587055,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ec3e3667c3a9a2d34b6196b884c816c285fd7713637c69d9515cab3c041c7ffd"
+        },
+        {
+          "primary": {
+            "byte_count": 951,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ed8a30b1838ebc18442553a8755e84aa37928eb9c6499ae18dfd3e3d57199eea"
+        },
+        {
+          "primary": {
+            "byte_count": 2923158,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75"
+        },
+        {
+          "primary": {
+            "byte_count": 1131807,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "efaafa511113d00eda8fbccd8e407a364ddad320df36452091277a0f63052fb4"
+        },
+        {
+          "primary": {
+            "byte_count": 1725851,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5"
+        },
+        {
+          "primary": {
+            "byte_count": 882,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f2e15f1d546e44e65039306a1022f3e42d25c92ef9108b95467301ea1d373097"
+        },
+        {
+          "primary": {
+            "byte_count": 1003,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f310eb5571e98095477d546992ab6e6b09b465719b73cb972f43c2de712ba254"
+        },
+        {
+          "primary": {
+            "byte_count": 7379234,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278"
+        },
+        {
+          "primary": {
+            "byte_count": 911,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f542ee3e7402cbb76ae083a13d0502f81a9e1565edf95c5cee61cdafb600b80b"
+        },
+        {
+          "primary": {
+            "byte_count": 976,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f59abe60bc755f7503e4f9b11e54847aa7c6994bddd590cab16452c228c32b32"
+        },
+        {
+          "primary": {
+            "byte_count": 975,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f65c4070b36f21072fda4cdc3d32cab1fe2302f194038975f62016516adc5642"
+        },
+        {
+          "primary": {
+            "byte_count": 1364933,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3"
+        },
+        {
+          "primary": {
+            "byte_count": 883,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f8075722a2b4bfca380083f59d83e46f638bdcad17dc749a89838bdbc412cac6"
+        },
+        {
+          "primary": {
+            "byte_count": 1001,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "f8ae54eadebcc1ebd18f07e4b5d1c925e078394c409dcde6820b1682b3dc7f18"
+        },
+        {
+          "primary": {
+            "byte_count": 6647836,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c"
+        },
+        {
+          "primary": {
+            "byte_count": 3021533,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+        },
+        {
+          "primary": {
+            "byte_count": 903,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "feaf8bc0011eee1ee3c41b32b7d61feb9ffa817f5fbcd4ab73b1864630ebf839"
+        },
+        {
+          "primary": {
+            "byte_count": 903,
+            "status": "EXACT_SHA"
+          },
+          "replica": {
+            "status": "REPLICA_UNAVAILABLE"
+          },
+          "sha256": "ffdbcc6780f35cbd3f95161b97d1e2ef9e73c47ac484e3428729d2a47dc34511"
+        }
+      ],
+      "primary_verified": 320,
+      "reason": "REPLICA_UNAVAILABLE",
+      "replica_attestation": {
+        "status": "NOT_CONFIGURED"
+      },
+      "replica_failure_domain": null,
+      "replica_verified": 0,
+      "required_objects": 320,
+      "status": "BLOCKED"
+    },
+    "gates": {
+      "F0": "PASS",
+      "F1": "PASS",
+      "F2": "PASS",
+      "F3": "PASS",
+      "F4": "PASS",
+      "F5": "BLOCKED"
+    },
+    "historical_recovery_sha256": [
+      "6271a35cb57fc13bb358689bf79c59be9dbcc71a9b73037d86a073cb2bebcb77",
+      "812169bde2b625ae51e8af7a34fd431a38e8d487d37fd309644ead174a2aad84"
+    ],
+    "local_exact_suite": {
+      "elapsed_s": 228.1405094579968,
+      "exit_status": 0,
+      "passed": 537,
+      "peak_rss_kib": 181680,
+      "sha256": "0a94029214c255ab0507a24228a9e758f43c7b06781e40fbf8c6099505d2dc27",
+      "skipped": 0,
+      "sys_cpu_s": 35.819084,
+      "user_cpu_s": 194.432923
+    },
+    "site": {
+      "added_cells": 15,
+      "browser_version": "156.0.8078.79",
+      "chromium_sha256": "e31f7a824002c7c6a83c33f3e89f2e332431a5c49173c2cb43599992c1431882",
+      "core_filled": [
+        1190,
+        1205
+      ],
+      "delta_sha256": "93297eaea7a7cfbd7ca1a9f820b758a9e5d416f6a731aa719ec47d3b67851db5",
+      "removed_cells": 0,
+      "status": "PASS"
+    }
+  },
+  "work_units": {
+    "formula_cohort": {
+      "additional_formal_same_statement_cells": 8,
+      "dispositions": [
+        {
+          "column_id": "ceo2_kt",
+          "formula_group": "AGGREGATE_OXIDE_MASS_RECONCILIATION",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "yb2o3_kt",
+          "formula_group": "AGGREGATE_OXIDE_MASS_RECONCILIATION",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ceo2_kt",
+          "formula_group": "CERIUM_MASS_FROM_PAIRED_TREO_GRADES",
+          "project_id": "AU-785536db5ff12c25350d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "hree8_kt",
+          "formula_group": "COMPLETE_HREE8_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "hree8_kt",
+          "formula_group": "COMPLETE_HREE8_MASS",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "hree8_kt",
+          "formula_group": "COMPLETE_HREE8_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "hree8_kt",
+          "formula_group": "COMPLETE_HREE8_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "hree8_kt",
+          "formula_group": "COMPLETE_HREE8_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "recalculated_magnet_oxide_kt",
+          "formula_group": "COMPLETE_MAGNET4_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "recalculated_magnet_oxide_kt",
+          "formula_group": "COMPLETE_MAGNET4_MASS",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "recalculated_magnet_oxide_kt",
+          "formula_group": "COMPLETE_MAGNET4_MASS",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "recalculated_magnet_oxide_kt",
+          "formula_group": "COMPLETE_MAGNET4_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "recalculated_magnet_oxide_kt",
+          "formula_group": "COMPLETE_MAGNET4_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "recalculated_magnet_oxide_kt",
+          "formula_group": "COMPLETE_MAGNET4_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "recalculated_magnet_oxide_kt",
+          "formula_group": "COMPLETE_MAGNET4_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-9b667066e6eb66753005",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "COMPLETE_NdPr_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-785536db5ff12c25350d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-9b667066e6eb66753005",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_count",
+          "formula_group": "DISCLOSED_CANONICAL_MEMBER_COUNT",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "y2o3_kt",
+          "formula_group": "DISJOINT_BLOCK_OXIDE_MASS_SUM",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "has_four_magnet_oxides",
+          "formula_group": "FOUR_MAGNET_OXIDE_DISCLOSURE",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "has_four_magnet_oxides",
+          "formula_group": "FOUR_MAGNET_OXIDE_DISCLOSURE",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "has_four_magnet_oxides",
+          "formula_group": "FOUR_MAGNET_OXIDE_DISCLOSURE",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "has_four_magnet_oxides",
+          "formula_group": "FOUR_MAGNET_OXIDE_DISCLOSURE",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "has_four_magnet_oxides",
+          "formula_group": "FOUR_MAGNET_OXIDE_DISCLOSURE",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "has_four_magnet_oxides",
+          "formula_group": "FOUR_MAGNET_OXIDE_DISCLOSURE",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "has_four_magnet_oxides",
+          "formula_group": "FOUR_MAGNET_OXIDE_DISCLOSURE",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "ceo2_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "dy2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "er2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "eu2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "gd2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ho2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "la2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "lu2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "nd2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "pr6o11_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "sm2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tb4o7_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tm2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "y2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "yb2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "dy2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "tb4o7_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "dy2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "er2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "eu2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ho2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "lu2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tb4o7_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tm2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "y2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "yb2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ceo2_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "dy2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "er2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "eu2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "gd2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "la2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "nd2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "pr6o11_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "sm2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tb4o7_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tm2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "y2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "yb2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "nd2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-9b667066e6eb66753005",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "la2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION"
+        },
+        {
+          "column_id": "lu2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION"
+        },
+        {
+          "column_id": "nd2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION"
+        },
+        {
+          "column_id": "pr6o11_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION"
+        },
+        {
+          "column_id": "tm2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION"
+        },
+        {
+          "column_id": "er2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "gd2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "ho2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tb4o7_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "tm2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "yb2o3_kt",
+          "formula_group": "INDIVIDUAL_OXIDE_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        },
+        {
+          "column_id": "magnet_pct_of_treo",
+          "formula_group": "MAGNET_SHARE_MATCHED_TREO",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "magnet_pct_of_treo",
+          "formula_group": "MAGNET_SHARE_MATCHED_TREO",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "magnet_pct_of_treo",
+          "formula_group": "MAGNET_SHARE_MATCHED_TREO",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "magnet_pct_of_treo",
+          "formula_group": "MAGNET_SHARE_MATCHED_TREO",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "magnet_pct_of_treo",
+          "formula_group": "MAGNET_SHARE_MATCHED_TREO",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "magnet_pct_of_treo",
+          "formula_group": "MAGNET_SHARE_MATCHED_TREO",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "magnet_pct_of_treo",
+          "formula_group": "MAGNET_SHARE_MATCHED_TREO",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-785536db5ff12c25350d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-9b667066e6eb66753005",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "reported_oxide_sum_kt",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_MASS",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-1345edd8165c10930e94",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-2262a37ca19531f08da3",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-49b538453133bd968e8d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-785536db5ff12c25350d",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-9b667066e6eb66753005",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-9bd8e5ed8408cd84d876",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "oxide_sum_over_treo",
+          "formula_group": "PARTIAL_DISCLOSED_OXIDE_SHARE",
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "status": "NO_REGISTERED_FORMULA_FOR_FIELD"
+        },
+        {
+          "column_id": "ndpr_kt",
+          "formula_group": "REPORTED_NDPR_AGGREGATE_MASS",
+          "project_id": "AU-785536db5ff12c25350d",
+          "status": "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE"
+        }
+      ],
+      "final_route_audit_sha256": "71be7a9e298ff9d830f61496cba16afde7028382b8bb50ab7a7ea0bb10ef8ce0",
+      "inventory_sha256": "8c2482eb412b2118d69c994cb06430c6a7696c77fb670f41368baeeecc9bd38e",
+      "reported": 120,
+      "totals": {
+        "EXISTING_REVIEWED_STATEMENT_FORMAL_DERIVATION": 6,
+        "NO_REGISTERED_FORMULA_FOR_FIELD": 64,
+        "REGISTERED_FORMULA_FOR_OTHER_ORIGINAL_SCOPE": 50
+      }
+    },
+    "governance_sha256": "60221e9b1591f2e2cb32451ba7b96d8b809e1a03e9968e3b5b2e9c9778096f8b",
+    "raw_pair_cohort": {
+      "coexistence_receipt_sha256": "5687d1734f7b9bf2acab22677fbf883716555e3d60ba21e359b88b5e30b91fb3",
+      "dispositions_sha256": "bed4d8fd3a9271291f75ba8757268af255a1ae62bc6d78be0d95402e691bf49a",
+      "exact_pdf_count": 12,
+      "examined": 4,
+      "new_formal_cells": 0,
+      "new_preview_cells": 1
+    }
+  }
+}

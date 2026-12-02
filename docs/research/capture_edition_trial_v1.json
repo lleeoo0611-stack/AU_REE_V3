@@ -1,0 +1,161 @@
+{
+  "additional_resource_screening_ceiling": {
+    "case": "splinter-rock-reported-base-cutoff-resource",
+    "derived": [
+      0,
+      1
+    ],
+    "direct": [
+      0,
+      3
+    ],
+    "time_evidence": "EXACT_PUBLISHER_EDITION_NEEDS_REATTESTATION"
+  },
+  "baseline_release_id": "c345711259d025dd9b86c0f0ff1f5bf0cf2730852c82586aeac99bff1df95a75",
+  "cutoff": "2026-11-30",
+  "direct_existing_current_wa_links_previously_unknown": {
+    "AU-cefbde90dc34312547d3": [
+      "CUF"
+    ]
+  },
+  "direct_issuer_cell_fill_ceiling_by_column": {
+    "asx_code": 0,
+    "unlisted_company": 2
+  },
+  "direct_legal_name_links_before_scope_conflict_resolution": {
+    "AU-2ab3e8eb7b5784e64f9b": [
+      "HRE"
+    ],
+    "AU-3eb7131e4daea18a60a0": [
+      "AHK"
+    ],
+    "AU-524c37fc04cf47bf8dca": [
+      "ILU"
+    ],
+    "AU-88dfe58aac214c33e576": [
+      "AIV"
+    ],
+    "AU-ad64122c217f0dbfabc8": [
+      "BAK"
+    ]
+  },
+  "direct_links_previously_unknown": {
+    "AU-2ab3e8eb7b5784e64f9b": [
+      "HRE"
+    ]
+  },
+  "estimate_date_upper_bound_possible_cells": {
+    "contained_treo_kt": 2,
+    "has_treo_resource": 2,
+    "ore_mt": 1,
+    "treo_grade_pct": 1
+  },
+  "full_bound_resource_admission_date_scan": {
+    "cases_checked": 15,
+    "issues": [
+      {
+        "case_id": "yin-resource-cutoff-series",
+        "observation_date_holds": 3,
+        "project_id": "AU-8f3fe174a998d20ee4cf",
+        "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+      },
+      {
+        "case_id": "mount-ridley-original-ore-precision",
+        "observation_date_holds": 1,
+        "project_id": "AU-3651cf8448b9227adcf5",
+        "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+      },
+      {
+        "case_id": "splinter-rock-reported-base-cutoff-resource",
+        "observation_date_holds": 1,
+        "project_id": "AU-2262a37ca19531f08da3",
+        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+      }
+    ]
+  },
+  "government": {
+    "NSW": {
+      "current_native_holder_rows": 4,
+      "scope_candidate_holder_rows": 4,
+      "scope_candidate_projects": [
+        "AU-2cfeb25aefee0c4f95fb",
+        "AU-524c37fc04cf47bf8dca",
+        "AU-d28382dfa82f1664065e"
+      ],
+      "scoped_title_candidate_rows": 4,
+      "title_records": 4
+    },
+    "NT": {
+      "current_native_holder_rows": 30,
+      "scope_candidate_holder_rows": 28,
+      "scope_candidate_projects": [
+        "AU-1345edd8165c10930e94",
+        "AU-203b4d90e5c23a323610",
+        "AU-2ab3e8eb7b5784e64f9b",
+        "AU-70fc8a7de18ad8209c32",
+        "AU-ad64122c217f0dbfabc8",
+        "AU-d9fb1b1e3e2ec9fa0851"
+      ],
+      "scoped_title_candidate_rows": 25,
+      "title_records": 35
+    },
+    "QLD": {
+      "current_native_holder_rows": 6,
+      "scope_candidate_holder_rows": 6,
+      "scope_candidate_projects": [
+        "AU-3eb7131e4daea18a60a0",
+        "AU-41ee0148c804293cfc39",
+        "AU-6f0ecda27d291720036d",
+        "AU-7135b2eb1d3f193da9a6",
+        "AU-88dfe58aac214c33e576",
+        "AU-cc4e217a90b7123dce0a"
+      ],
+      "scoped_title_candidate_rows": 6,
+      "title_records": 6
+    },
+    "VIC": {
+      "current_native_holder_rows": 0,
+      "scope_candidate_holder_rows": 0,
+      "scope_candidate_projects": [],
+      "scoped_title_candidate_rows": 0,
+      "title_records": 5
+    }
+  },
+  "government_linked_candidate_projects": 15,
+  "historical_exact_name_leads_current_status_needs_check": {
+    "AU-3eaa906d8230334ef698": [
+      "CRS"
+    ],
+    "AU-794821a2df9b7a244f96": [
+      "HRE"
+    ],
+    "AU-e50ba6a268ea89226495": [
+      "TMB"
+    ]
+  },
+  "input_sha256": {
+    "census_reaffirmed_estimate_r81_v1.json": "796b95d4b7466551efce3415f2c378b28a800432deef8267d2a0ae16f320c59b",
+    "government_title_source_review_r81_v1.json": "b8a11cbae7421d2d255e874804652ce6956ea72ae1f62b16c6ca71cd121be8a4",
+    "project_holders_receipt_v2.json": "e16f9168acc0ba4246436c6617b4692e45cb0f8f874335a67a2ba91d369f9132",
+    "r81_freeze": "45d527e24a232464c6c39f94fdd75683013f8cd29eed9b7a454a30c160388419"
+  },
+  "land_registry_admission_ceiling_existing_captures": 38,
+  "limitation": "A ceiling is a source review candidate count. Capture cannot prove issuer parentage, exact project scope or an issuer-selected cutoff. New government requests were excluded from this pre-implementation estimate.",
+  "resource_potential": {
+    "conditions": [
+      "MATTER_AND_DRY_BASIS_SCOPE_REMAINS",
+      "PRIMARY_REPORTED_CUTOFF_EXISTS",
+      "SINGLE_EXACT_ORIGINAL_ESTIMATE"
+    ],
+    "derived": [
+      0,
+      1
+    ],
+    "direct": [
+      0,
+      3
+    ]
+  },
+  "schema": "capture-edition-trial-v1",
+  "status": "PRE_IMPLEMENTATION_ESTIMATE"
+}

@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "name": "Jungle Well",
+      "original_project_name": "Redlings Project",
+      "physical_page": 6,
+      "project_id": "AU-12cc237ae66c7a6508ca",
+      "quote": "The Redlings Project (formerly called Jungle Well) is 100% owned by Marquee",
+      "role": "FORMER_PROJECT_NAME",
+      "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+    },
+    {
+      "name": "Tower deposit",
+      "original_project_name": "Mt Clere project",
+      "physical_page": 2,
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "quote": "The Mt Clere project covers an area of more than 2,400km2 and contains one of the largest clay-hosted REE resource in Western Australia with a Mineral Resource Estimate of 101MT @ 840ppm TREO (Tower deposit).",
+      "role": "DEPOSIT_WITHIN_PROJECT",
+      "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+    }
+  ],
+  "research_cutoff": "2026-11-30",
+  "schema": "project-scope-aliases-v1"
+}

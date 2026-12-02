@@ -1,0 +1,52 @@
+path,disposition,reason,baseline_commit,baseline_sha256
+config/research_profiles/au_ree_census_evidence_fill_v9.json,ADD,固定 R79 含決定 18 的來源清冊、選值輸入及型別化驗證規則。,,
+config/research_profiles/census_attribute_batches_v8.json,ADD,以同版來源清冊重播經核驗的 Census 屬性批次。,,
+config/research_profiles/census_attribute_bindings_v10.json,ADD,保留既有屬性定位，固定本輪同版來源與用途證據。,,
+config/research_profiles/deposit_classification_v6.json,ADD,將礦床語義與原件綁定到本輪清冊，保留既有礦床准入規則。,,
+config/research_profiles/development_milestone_bindings_v10.json,ADD,加入 4 案探勘活動的原件逐字引文、日期和專案範圍，保留舊里程碑版本。,,
+config/research_profiles/production_forecast_bindings_v8.json,ADD,依本輪同版來源清冊重播既有預測情境及產品適用規則。,,
+config/research_profiles/resource_statement_review_v8.json,ADD,固定經原件查證的資源聲明及其基準。,,
+config/research_profiles/resource_table_geometry_review_v9.json,ADD,固定經核對的原生資源表格位置與版本。,,
+docs/development/CURRENT.md,REFACTOR,指向經驗證的 R79 候選、政策對照與重播入口。,e7f3823c2158256d8202b40bbe398a28279069b7,f6fe6b868be7b3609679794c7bcf19694caa31e09de305bccb5ed1bb5c038466
+docs/development/file_lifecycle_r79.csv,ADD,列出本輪 Git 檔案處置、理由與被修改基準內容的 SHA-256。,,
+docs/development/research_method_decisions_v1.md,REFACTOR,記錄決定 18 原文、執行授權、同版證據規格及與正式發布的區別。,e7f3823c2158256d8202b40bbe398a28279069b7,36a6b38c0b8f5b8293bc494cba5f58f8aa9516d12e81a4f04ad3793ada2d8853
+docs/research/census_archived_publication_20261130.md,ADD,記錄 R79 研究結果、實際驗證、限制與可重跑入口。,,
+docs/research/census_archived_publication_census_delta_v1.tar.gz,ADD,封存逐格輸出差異及對應證據。,,
+docs/research/census_archived_publication_exclusion_delta_v1.tar.gz,ADD,封存逐格輸出差異及對應證據。,,
+docs/research/census_archived_publication_exclusion_manifest_v1.json,ADD,保存 R79 的版本化研究證據及回讀輸出。,,
+docs/research/census_archived_publication_originals_v1.json,ADD,保存 V2 固定 Git 快照、完整 SHA、原取得 URL 及配對判定。,,
+docs/research/census_archived_publication_release_manifest_v1.json,ADD,保存不可變候選的程式、來源、規則及必需物件指紋。,,
+docs/research/census_archived_publication_release_receipt_v1.json,ADD,保存建置、冷重播、發布閘門、科學差異與測試結果。,,
+docs/research/census_archived_publication_replay_v1.tar.gz,ADD,保存 R79 的版本化研究證據及回讀輸出。,,
+docs/research/census_archived_publication_sources_off_v1.json.gz,ADD,封存決定 18 排除場景的來源清冊，移除該項時間證據後重算選值。,,
+docs/research/census_archived_publication_sources_on_v1.json.gz,ADD,封存決定 18 納入場景的來源清冊與同版時間證據。,,
+docs/research/census_archived_publication_temporal_cells_v1.json,ADD,保存固定 30 格的來源完整性、公開證據與決定 18 依賴狀態。,,
+docs/research/census_r79_purpose_dispositions_v1.csv.gz,ADD,保存固定 175 格、決定 18 關聯格及用途驗證聯集的證據與處置。,,
+docs/research/census_r79_purpose_evidence_v1.json.gz,ADD,保存固定 175 格、決定 18 關聯格及用途驗證聯集的證據與處置。,,
+docs/research/census_r79_purpose_receipt_v1.json,ADD,保存固定 175 格、決定 18 關聯格及用途驗證聯集的證據與處置。,,
+docs/research/census_r79_resource_original_reread_v1.json.gz,ADD,保存 R79 的版本化研究證據及回讀輸出。,,
+docs/research/census_r79_text_original_reread_v1.json.gz,ADD,保存 R79 的版本化研究證據及回讀輸出。,,
+docs/research/issuer_gap_classification_receipt_v1.json,ADD,固定 67 案的母體、原件與索引檢查、缺口及處置指紋。,,
+docs/research/issuer_gap_classification_v1.csv,ADD,逐案記錄 67 案的發行人、期間、查核範圍、缺失與可核對來源。,,
+src/au_ree_v3/archived_publication.py,ADD,驗證公開 V2 封存 Git 快照與 CAS 原件為同 SHA，建立用途受限的截日前公開證據。,,
+src/au_ree_v3/census_metadata.py,REFACTOR,將實際依賴決定 18 的公開日期上界與來源定位接入 Census。,e7f3823c2158256d8202b40bbe398a28279069b7,f06d94b97d92c8e5e17091d363d161f0c0579a3a3fb0016e4cb41aeee1038abb
+src/au_ree_v3/cohort_reread.py,REFACTOR,精確核對舊版原件與現有原生讀值，保留時間、語義與用途的個別阻礙。,e7f3823c2158256d8202b40bbe398a28279069b7,bb8ace9973767802af653239fffe2109dd558ccd70515cec7ff9cc1c0abb97ea
+src/au_ree_v3/comparability.py,REFACTOR,在科學比較輸出保留決定 18 的公開日期上界及來源追溯。,e7f3823c2158256d8202b40bbe398a28279069b7,fc1c44a2243f6f55e637c26f93b497f3ed0e24efb427a4b81044c07148f55695
+src/au_ree_v3/contracts/temporal.py,REFACTOR,在共用 Temporal Gate 增加決定 18 同版歷史公開證據類型。,e7f3823c2158256d8202b40bbe398a28279069b7,4ef01f463e37f85274eb7e1ed69a23db462cb8bd8ddcb1d3face8817c4f433df
+src/au_ree_v3/documents.py,REFACTOR,將發行人網站正文與 HTML 裝置內容分離，保留可驗證的原始定位。,e7f3823c2158256d8202b40bbe398a28279069b7,8ee349a7d0c15db9eaec03af59b10455abc8d34f85e5f6327644e165e0127679
+src/au_ree_v3/fresh_census.py,REFACTOR,將決定 18 的同版時間證據保存於已採納 Census 格的欄級證據。,e7f3823c2158256d8202b40bbe398a28279069b7,b067dcd7e614659e38908c3a70d88281d0516e56e8662105f3a29552b547b218
+src/au_ree_v3/fresh_research.py,REFACTOR,讓研究建置核驗封存來源事件與清冊綁定，並檢查原件時間證據。,e7f3823c2158256d8202b40bbe398a28279069b7,54b18be0502fde589308d7bddd63b2912bfea3e1a9996d0789028e3096520ea2
+src/au_ree_v3/issuer_gap_classification.py,ADD,重用發行人原件與索引證據，判定近期具名公告缺口和決定 16 前提。,,
+src/au_ree_v3/project_attributes.py,REFACTOR,在已驗證型別屬性的原件欄級證據保留決定 18 公開日期上界。,e7f3823c2158256d8202b40bbe398a28279069b7,46ecdeff95be4dbf65b8ae1622f2b32e6d6a7b24dc1e6a842d5aebdda523de86
+src/au_ree_v3/publication.py,REFACTOR,將決定 18 的封存證據加入不可變發布保全與重播的必要物件。,e7f3823c2158256d8202b40bbe398a28279069b7,902d1abb8a8a47a1b8384da1ffee55bf52b5799cca0607ad8f3fc5f1e83466c0
+src/au_ree_v3/sources.py,REFACTOR,讓來源合併與完整性檢查核驗同版封存證據並交由共用時間契約判定。,e7f3823c2158256d8202b40bbe398a28279069b7,79a50ba5455a0b3dcfa4d78a865ef878b8f45470b4a790b9f2a0d9173d934b89
+src/au_ree_v3/web_publication.py,REFACTOR,在候選網站投影原件引文及同版公開上界，驗證引用來源確實適用。,e7f3823c2158256d8202b40bbe398a28279069b7,cfa2c01a0d1f44d34a69a30b9a217ec7e9dc73b49b7bd7d7623198308b83bf2c
+tests/test_archived_publication.py,ADD,覆核同版證據、異版、截止日、來源衝突以及排除政策的重播行為。,,
+tests/test_cohort_admission.py,REFACTOR,覆核新來源證據、原件讀值、用途執行狀態與固定歷史格。,e7f3823c2158256d8202b40bbe398a28279069b7,5541eadf8f0930a0e708cc2927e0d9490caa8d6ffbf84b4e12155304abbab677
+tests/test_issuer_gap_classification.py,ADD,覆核近期時窗、發行人缺口、網路錯誤分類與適用性證據。,,
+tests/test_publisher_document_body.py,ADD,驗證發行人頁面的正文定位與周邊內容的反例。,,
+tests/test_web_publication.py,REFACTOR,驗證候選網站的封存證據角色、引文及歷史相容性。,e7f3823c2158256d8202b40bbe398a28279069b7,4363b6afe6862942a13eb1e419f7bccd0c996842a42599e6fea122954f4e1b29
+tools/audit_archival_metadata.py,ADD,從固定 Git、來源清冊與 CAS 建立同版封存證據的可重跑稽核。,,
+tools/census_v2_coverage_diagnostic.py,REFACTOR,接入用途驗證收據，比對 198 格聯集、完整 1180 格清冊與實際投影。,e7f3823c2158256d8202b40bbe398a28279069b7,2b7950d7ca47acd9afb2289de4977901e335bc1daeb9429b3a646e05b33dbfae
+web/assets/labels.mjs,REFACTOR,新增中英文同版封存證據與公開時間上界標籤。,e7f3823c2158256d8202b40bbe398a28279069b7,9f5a6e96cbc44a00c7c03e4d905cd9f14f9718d919a664de80757ba8a8fb952c
+web/assets/views.mjs,REFACTOR,顯示可查核決定 18 來源證據、物理定位與原文。,e7f3823c2158256d8202b40bbe398a28279069b7,3c78b6eeb80d416498332d2ef38c5126f2e6f572e1f058c28f76458f34402ef2

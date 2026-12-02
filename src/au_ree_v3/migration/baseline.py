@@ -14,6 +14,8 @@ import re
 import subprocess
 from time import perf_counter
 
+from .source_temporal import source_temporal_inventory
+
 
 ARCHIVED_CENSUS = "archived-census-2026-11-13"
 PHASE22_SUBSET = "phase22-2026-11-05"
@@ -55,18 +57,21 @@ def checked_csv(data: bytes) -> list[dict[str, str]]:
     return rows
 
 
-def _coordinates(rows: list[dict[str, str]]) -> dict[tuple[str, str], dict[str, str]]:
+def index_census_coordinates(rows: list[dict[str, str]]) -> dict[tuple[str, str], dict[str, str]]:
+    """Index historical Census rows by project and column with unique coordinates."""
     indexed = {(row["project_id"], row["column"]): row for row in rows}
     if len(indexed) != len(rows):
         raise ValueError("Duplicate Census coordinates")
     return indexed
 
 
-def _write_json(path: Path, value: object) -> None:
+def write_audit_json(path: Path, value: object) -> None:
+    """Write a deterministic migration receipt in the existing archive format."""
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def _ensure_output_outside_reference(reference: Path, out: Path) -> None:
+def require_separate_output(reference: Path, out: Path) -> None:
+    """Create the output directory outside the read-only reference checkout."""
     if out.resolve().is_relative_to(reference.resolve()):
         raise ValueError("Write migration reports outside the V2 reference checkout")
     out.mkdir(parents=True, exist_ok=True)
@@ -82,7 +87,8 @@ def _check(name: str, expected: object, actual: object, *, path: str | None = No
     }
 
 
-def _status(checks: list[dict]) -> str:
+def audit_check_status(checks: list[dict]) -> str:
+    """Return the aggregate disposition, prioritizing failures over blockers."""
     statuses = {check["status"] for check in checks}
     if "FAIL" in statuses:
         return "FAIL"
@@ -175,10 +181,10 @@ def census_counts(
     if len(set(ids)) != len(ids) or sorted(ids) != sorted(selected_ids):
         raise ValueError("Census cohort disagrees with release or contains duplicate IDs")
     values = {(row["專案ID"], column): row[column] for row in census for column in columns}
-    status = _coordinates(checked_csv(status_data))
-    provenance = _coordinates(checked_csv(provenance_data))
-    previous = _coordinates(checked_csv(previous_status_data))
-    gaps = _coordinates(checked_csv(gaps_data))
+    status = index_census_coordinates(checked_csv(status_data))
+    provenance = index_census_coordinates(checked_csv(provenance_data))
+    previous = index_census_coordinates(checked_csv(previous_status_data))
+    gaps = index_census_coordinates(checked_csv(gaps_data))
     if values.keys() != status.keys() or values.keys() != provenance.keys() or values.keys() != previous.keys():
         raise ValueError("Census, status, provenance and prior denominator coordinates disagree")
     states = Counter()
@@ -315,7 +321,7 @@ def _verify_archive(repo: PinnedRepository, inputs: dict, audit: dict, recovery:
     checks.append(_check("archived_panel_count", verification["mcda"]["panels"], len(products)))
     return checks, {
         "census": counts, "configuration": config, "panel_artifacts": products,
-        "archived_output_status": "ARCHIVED_OUTPUT_VERIFIED" if _status(checks) == "PASS" else _status(checks),
+        "archived_output_status": "ARCHIVED_OUTPUT_VERIFIED" if audit_check_status(checks) == "PASS" else audit_check_status(checks),
     }
 
 
@@ -349,8 +355,6 @@ def _verify_subset(inputs: dict, subset: dict, recovery: dict) -> tuple[list[dic
     }
     return checks, {"panel_artifacts": products, "historical_subset_replay": subset}
 
-
-
 def _verify_configuration_assets(configuration: dict, assets: Path | None) -> None:
     """Recognize separately recovered, exact frozen configuration bytes."""
     if assets is None:
@@ -367,16 +371,18 @@ def _verify_configuration_assets(configuration: dict, assets: Path | None) -> No
             item["status"] = "PASS"
             item["reason"] = None
 
+
 def verify_baseline(v2_root: Path, profile: str, out: Path, assets: Path | None = None) -> dict:
     """Verify one profile's reference data independently of a source replay."""
     start = perf_counter()
     specification = BASELINES["profiles"][profile]
-    _ensure_output_outside_reference(v2_root, out)
+    require_separate_output(v2_root, out)
     repo = PinnedRepository(v2_root)
     inputs, checks = pinned_inputs(repo, profile)
     detail: dict = {}
+    temporal_inventory = None
     inventory: list[dict] = []
-    baseline_status = _status(checks)
+    baseline_status = audit_check_status(checks)
     replay = {"status": "BLOCKED", "reason": "REFERENCE_UNVERIFIED"}
     if baseline_status == "PASS":
         try:
@@ -392,6 +398,12 @@ def verify_baseline(v2_root: Path, profile: str, out: Path, assets: Path | None 
                 required = set(recovery["verified_subset_source_inputs"]["required_sha256"])
             checks.extend(profile_checks)
             inventory = asset_inventory(repo, required, recovery, assets)
+            snapshot_path = BASELINES["snapshot_lock"]
+            temporal_inventory = source_temporal_inventory(
+                inventory, specification["cutoff"], inputs["subset", snapshot_path],
+                BASELINES["refs"]["subset"], snapshot_path,
+                frozenset(recovery["verified_subset_source_inputs"]["required_sha256"]),
+            )
             checks.append(_check("required_assets_covered_by_inventory", sorted(required), sorted(
                 row["expected_sha256"] for row in inventory if row["status"] != "NOT_REQUIRED_FOR_SCOPE")))
             configuration = detail.get("configuration", {})
@@ -413,7 +425,7 @@ def verify_baseline(v2_root: Path, profile: str, out: Path, assets: Path | None 
         except (KeyError, ValueError, OSError) as error:
             checks.append({"name": "profile_inputs", "status": "FAIL", "reason": str(error)})
 
-    status = _status(checks)
+    status = audit_check_status(checks)
     receipt = {
         "schema": "migration-baseline-verification-v1",
         "profile": profile,
@@ -424,14 +436,21 @@ def verify_baseline(v2_root: Path, profile: str, out: Path, assets: Path | None 
         "detail": detail,
         "asset_inventory_counts": dict(Counter(row["status"] for row in inventory)),
         "asset_inventory_path": "source_availability.json",
+        "source_temporal_inventory": ({
+            "path": "source_temporal.json",
+            "decisions_by_status": temporal_inventory["decisions_by_status"],
+            "proof_scope": temporal_inventory["proof_scope"],
+        } if temporal_inventory is not None else {"status": "NOT_RUN"}),
         "source_to_output_replay": replay if status == "PASS" else {"status": "BLOCKED", "reason": "REFERENCE_UNVERIFIED"},
         "environment": {"platform": platform.platform(), "python": platform.python_version()},
         "elapsed_seconds": perf_counter() - start,
     }
-    _write_json(out / "source_availability.json", {
+    write_audit_json(out / "source_availability.json", {
         "schema": "migration-source-availability-v1",
         "profile": profile, "cutoff": specification["cutoff"], "assets": inventory,
         "status": "PASS" if inventory else "NOT_RUN",
     })
-    _write_json(out / "baseline_verification.json", receipt)
+    if temporal_inventory is not None:
+        write_audit_json(out / "source_temporal.json", temporal_inventory)
+    write_audit_json(out / "baseline_verification.json", receipt)
     return receipt

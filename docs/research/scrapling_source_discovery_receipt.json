@@ -1,0 +1,583 @@
+{
+  "baseline_commit": "7ebc47e9347231966c13d9c978cb9bfd7b6ae4c9",
+  "discovery": {
+    "intake_sha256": "4111785236ac2d978f1d5d5c6afec5f9a7db681545e526902f79ac942bb981b5",
+    "pages": [
+      {
+        "html_sha256": "c79792860faf4c0f791cf316752d8c77cc9ec9a6903988b1cf63d53dcb2b2a88",
+        "leads": [
+          {
+            "anchor_text": "24/11/2025 Major metallurgical advancement – Kennedy Rare Earth Deposit",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2025/11/61298546.pdf"
+          },
+          {
+            "anchor_text": "21/08/2024 Leach Testwork Indicates Strong Recoveries at Kennedy",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2024/08/61221279.pdf"
+          },
+          {
+            "anchor_text": "04/07/2024 Maiden Mineral Resource Estimate for the Kennedy REE Project",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf"
+          },
+          {
+            "anchor_text": "14/02/2024 Drilling Expands Rare Earths at Kennedy Project, QLD",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2024/06/61193805.pdf"
+          },
+          {
+            "anchor_text": "18/09/2023 Drilling Continues to Expand Rare Earths at Kennedy Project",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2024/06/61168788.pdf"
+          },
+          {
+            "anchor_text": "22/08/2023 Drilling demonstrates REE continuity at Kennedy Project, QLD",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2024/06/61163994.pdf"
+          },
+          {
+            "anchor_text": "10/07/2023 Kennedy – Confirmed Ionic Adsorption Clay REE Mineralisation",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2024/06/61157632.pdf"
+          },
+          {
+            "anchor_text": "16/05/2023 Extensive Rare Earths in Surface Clays at Kennedy Project",
+            "project_id": "AU-cc4e217a90b7123dce0a",
+            "url": "https://www.devexresources.com.au/wp-content/uploads/2024/06/61150280.pdf"
+          }
+        ],
+        "page_url": "https://www.devexresources.com.au/investors/asx-announcements/",
+        "project_id": "AU-cc4e217a90b7123dce0a",
+        "raw_response_sha256": "c79792860faf4c0f791cf316752d8c77cc9ec9a6903988b1cf63d53dcb2b2a88",
+        "selector": "a[href*='/wp-content/uploads/']",
+        "status": "PARSED",
+        "truncated": false
+      },
+      {
+        "html_sha256": "5e48f2b44d333a80359818ccfe4ddd8e11094214e14b4bfd45f6096ba91937bd",
+        "leads": [
+          {
+            "anchor_text": "ASX 23 July 2024",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2024072301.pdf"
+          },
+          {
+            "anchor_text": "ASX 10 Dec 2024",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2024121001.pdf"
+          },
+          {
+            "anchor_text": "19 April 2023",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf"
+          },
+          {
+            "anchor_text": "11 November 2022",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2022111101.pdf"
+          },
+          {
+            "anchor_text": "13 December 2022",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2022121301.pdf"
+          },
+          {
+            "anchor_text": "18 January 2023",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2023011801.pdf"
+          },
+          {
+            "anchor_text": "Matrix Critical Minerals: IPO update and Cancellation of General Meeting",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/obt_2026103001.pdf"
+          },
+          {
+            "anchor_text": "$498,000 R&D Tax Incentive Refund to be deployed to accelerate exploration programs",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2026052601.pdf"
+          },
+          {
+            "anchor_text": "Narraburra Strategy Update and Acceptance into U.S. Defense Industrial Base Consortium (DIBC) - Update",
+            "project_id": "AU-d28382dfa82f1664065e",
+            "url": "https://orbitresources.au/downloads/announcements/grl_2026052001.pdf"
+          }
+        ],
+        "page_url": "https://orbitresources.au/narraburra",
+        "project_id": "AU-d28382dfa82f1664065e",
+        "raw_response_sha256": "5e48f2b44d333a80359818ccfe4ddd8e11094214e14b4bfd45f6096ba91937bd",
+        "selector": "a[href*='downloads/announcements/']",
+        "status": "PARSED",
+        "truncated": false
+      },
+      {
+        "html_sha256": "4e573e8a88d20cd68546275663b87bf58364f21b11d29ee04d89fb6d10689446",
+        "leads": [
+          {
+            "anchor_text": "",
+            "project_id": "AU-1345edd8165c10930e94",
+            "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+          }
+        ],
+        "page_url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+        "project_id": "AU-1345edd8165c10930e94",
+        "raw_response_sha256": "4e573e8a88d20cd68546275663b87bf58364f21b11d29ee04d89fb6d10689446",
+        "selector": "a[href*='Nolans_DFS_Summary_Report']",
+        "status": "PARSED",
+        "truncated": false
+      }
+    ],
+    "parser": {
+      "name": "Scrapling",
+      "version": "0.5.2"
+    },
+    "plan_sha256": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+    "schema": "source-link-discovery-v1",
+    "use": "SOURCE_DISCOVERY_ONLY"
+  },
+  "executed_code_commit": "ecb0cbd14ed23ff2776142892ce982099d9506a1",
+  "intake": {
+    "entries": [
+      {
+        "browser": null,
+        "publisher_reference": "https://www.devexresources.com.au/investors/asx-announcements/",
+        "resources": {},
+        "response": {
+          "at": "2026-12-01T13:06:55.100971+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T13:06:55.100971+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 268105,
+          "detail": null,
+          "final_url": "https://www.devexresources.com.au/investors/asx-announcements/",
+          "http_status": 200,
+          "response_mime": "text/html",
+          "sha256": "c79792860faf4c0f791cf316752d8c77cc9ec9a6903988b1cf63d53dcb2b2a88",
+          "status": "FETCHED"
+        },
+        "status": "FETCHED",
+        "transport": "http",
+        "url": "https://www.devexresources.com.au/investors/asx-announcements/"
+      },
+      {
+        "browser": null,
+        "publisher_reference": "https://orbitresources.au/narraburra",
+        "resources": {},
+        "response": {
+          "at": "2026-12-01T13:06:57.060054+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T13:06:57.060054+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 30984,
+          "detail": null,
+          "final_url": "https://orbitresources.au/narraburra",
+          "http_status": 200,
+          "response_mime": "text/html",
+          "sha256": "5e48f2b44d333a80359818ccfe4ddd8e11094214e14b4bfd45f6096ba91937bd",
+          "status": "FETCHED"
+        },
+        "status": "FETCHED",
+        "transport": "http",
+        "url": "https://orbitresources.au/narraburra"
+      },
+      {
+        "browser": null,
+        "publisher_reference": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+        "resources": {},
+        "response": {
+          "at": "2026-12-01T13:06:58.455187+00:00",
+          "attempts": [
+            {
+              "at": "2026-12-01T13:06:58.455187+00:00",
+              "http_status": 200,
+              "status": "FETCHED"
+            }
+          ],
+          "bytes": 98621,
+          "detail": null,
+          "final_url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+          "http_status": 200,
+          "response_mime": "text/html",
+          "sha256": "4e573e8a88d20cd68546275663b87bf58364f21b11d29ee04d89fb6d10689446",
+          "status": "FETCHED"
+        },
+        "status": "FETCHED",
+        "transport": "http",
+        "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/"
+      }
+    ],
+    "plan_sha256": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+    "schema": "public-source-intake-receipt-v1",
+    "use": "SOURCE_DISCOVERY_ONLY"
+  },
+  "maintenance": {
+    "architecture": {
+      "after": {
+        "branch_score_max": 49,
+        "branch_score_p90": 18,
+        "cross_module_duplicate_groups": 4,
+        "internal_static_edges": 775,
+        "modules": 146,
+        "private_reference_sites": 0,
+        "static_cycles": 0
+      },
+      "before": {
+        "branch_score_max": 49,
+        "branch_score_p90": 18,
+        "cross_module_duplicate_groups": 4,
+        "internal_static_edges": 771,
+        "modules": 145,
+        "private_reference_sites": 0,
+        "static_cycles": 0
+      }
+    },
+    "python_lines": {
+      "candidate": 69523,
+      "merge_base": 69406,
+      "net": 117
+    },
+    "status": "PASS",
+    "tools_python_lines": {
+      "candidate": 19935,
+      "limit": 300,
+      "merge_base": 19935,
+      "net": 0
+    }
+  },
+  "pdf_pilot": {
+    "acquisition_statuses": {
+      "FETCHED": 4,
+      "RESPONSE_TOO_LARGE": 1
+    },
+    "formal_research_cells_written": 0,
+    "not_in_r91_source_url_count": 15,
+    "official_index_pages": 3,
+    "prior_source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+    "requests": [
+      {
+        "bytes": 0,
+        "completed_at": "2026-12-01T13:07:52.350135+00:00",
+        "http_status": 200,
+        "response_mime": "text/plain",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "started_at": "2026-12-01T13:07:51.920125+00:00",
+        "status": "FETCHED",
+        "url": "https://www.devexresources.com.au/robots.txt"
+      },
+      {
+        "bytes": 1648236,
+        "completed_at": "2026-12-01T13:07:54.514182+00:00",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": "11002abfb04713d5c685eae071ad5b1e7ea60b8581ccd29460c289f18965d095",
+        "started_at": "2026-12-01T13:07:52.350772+00:00",
+        "status": "FETCHED",
+        "url": "https://www.devexresources.com.au/wp-content/uploads/2025/11/61298546.pdf"
+      },
+      {
+        "bytes": null,
+        "completed_at": "2026-12-01T13:07:55.681451+00:00",
+        "http_status": 404,
+        "response_mime": null,
+        "sha256": null,
+        "started_at": "2026-12-01T13:07:54.524982+00:00",
+        "status": "HTTP_404",
+        "url": "https://orbitresources.au/robots.txt"
+      },
+      {
+        "bytes": 1293954,
+        "completed_at": "2026-12-01T13:07:57.405311+00:00",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": "cce3d26de232a06ce51272cb0f365ec65fcc21b85e7827d52c00b7569a84b344",
+        "started_at": "2026-12-01T13:07:55.681782+00:00",
+        "status": "FETCHED",
+        "url": "https://orbitresources.au/downloads/announcements/grl_2026052001.pdf"
+      },
+      {
+        "bytes": 850771,
+        "completed_at": "2026-12-01T13:07:58.173648+00:00",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": "8fbc4b80a80bc8343168be176b3e3775e4effdb4f8375729a992f141925dcb70",
+        "started_at": "2026-12-01T13:07:57.415335+00:00",
+        "status": "FETCHED",
+        "url": "https://orbitresources.au/downloads/announcements/grl_2024121001.pdf"
+      },
+      {
+        "bytes": null,
+        "completed_at": "2026-12-01T13:07:58.890267+00:00",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": null,
+        "started_at": "2026-12-01T13:07:58.184218+00:00",
+        "status": "RESPONSE_TOO_LARGE",
+        "url": "https://www.devexresources.com.au/wp-content/uploads/2024/08/61221279.pdf"
+      },
+      {
+        "bytes": 172,
+        "completed_at": "2026-12-01T13:07:59.746084+00:00",
+        "http_status": 200,
+        "response_mime": "text/plain",
+        "sha256": "be98be82d294ae29bee473b296ed9bf271d152a6a64edec7b3b96220fb633bfc",
+        "started_at": "2026-12-01T13:07:58.890561+00:00",
+        "status": "FETCHED",
+        "url": "https://www.arultd.com/robots.txt"
+      },
+      {
+        "bytes": null,
+        "completed_at": "2026-12-01T13:08:00.083580+00:00",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": null,
+        "started_at": "2026-12-01T13:07:59.746701+00:00",
+        "status": "RESPONSE_TOO_LARGE",
+        "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+      },
+      {
+        "bytes": 0,
+        "completed_at": "2026-12-01T13:09:38.703664+00:00",
+        "http_status": 200,
+        "response_mime": "text/plain",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "started_at": "2026-12-01T13:09:37.609162+00:00",
+        "status": "FETCHED",
+        "url": "https://www.devexresources.com.au/robots.txt"
+      },
+      {
+        "bytes": 1505764,
+        "completed_at": "2026-12-01T13:09:40.668021+00:00",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": "d6b17eba358012b4c5e2c4aaa8614ecf76efdd50f38a912cdecf3c103a5be5b6",
+        "started_at": "2026-12-01T13:09:38.704526+00:00",
+        "status": "FETCHED",
+        "url": "https://www.devexresources.com.au/wp-content/uploads/2024/08/61221279.pdf"
+      }
+    ],
+    "retry": {
+      "after_status": "FETCHED",
+      "elapsed_seconds": 3.0709261750016594,
+      "initial_status": "RESPONSE_TOO_LARGE",
+      "requested_budget_bytes": 2867200,
+      "target_id": "61221279.pdf"
+    },
+    "schema": "public-pdf-link-pilot-v1",
+    "source_discovery_sha256": "d50ba94aee1b4b9df29500740660d451aae72be467c81a1c12b3a377ee8b6735",
+    "targeted_issuer_pdfs": 5,
+    "targets": [
+      {
+        "anchor_text": "24/11/2025 Major metallurgical advancement – Kennedy Rare Earth Deposit",
+        "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+        "bytes": 1648236,
+        "capture": {
+          "bytes": 1648236,
+          "completed_at": "2026-12-01T13:07:54.514182+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": "11002abfb04713d5c685eae071ad5b1e7ea60b8581ccd29460c289f18965d095",
+          "started_at": "2026-12-01T13:07:52.350772+00:00",
+          "status": "FETCHED",
+          "url": "https://www.devexresources.com.au/wp-content/uploads/2025/11/61298546.pdf"
+        },
+        "cover_extract": "ASX Announcement 24 November 2025 ASX:DEV Major metallurgical advancement enhances potential of the Kennedy Rare Earths Deposit, Queensland Column test work improves previously reported recoveries of valuable magnet rare earths, outlining a simple heap leach processing option Highlights • Excellent Critical Rare Earth Recovery Characteristics: Heap leach column tests conducted on a representative composite sample collected from within the Kennedy Inferred Mineral Resource Estimate (MRE) delivered:  Strong total Magnet Rare Earths recoveries of 67% and 68%.  Very low acid consumption of 6 to ",
+        "issuer": "DevEx Resources Limited",
+        "issuer_locator": "https://www.devexresources.com.au/investors/asx-announcements/",
+        "new_sha_for_r91": true,
+        "pages": 23,
+        "project_id": "AU-cc4e217a90b7123dce0a",
+        "purpose_hint": "Kennedy metallurgy update",
+        "robots": {
+          "bytes": 0,
+          "completed_at": "2026-12-01T13:07:52.350135+00:00",
+          "http_status": 200,
+          "response_mime": "text/plain",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "started_at": "2026-12-01T13:07:51.920125+00:00",
+          "status": "FETCHED",
+          "url": "https://www.devexresources.com.au/robots.txt"
+        },
+        "sha256": "11002abfb04713d5c685eae071ad5b1e7ea60b8581ccd29460c289f18965d095",
+        "status": "FETCHED",
+        "target_id": "61298546.pdf",
+        "url": "https://www.devexresources.com.au/wp-content/uploads/2025/11/61298546.pdf",
+        "verified_pdf": true
+      },
+      {
+        "anchor_text": "Narraburra Strategy Update and Acceptance into U.S. Defense Industrial Base Consortium (DIBC) - Update",
+        "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+        "bytes": 1293954,
+        "capture": {
+          "bytes": 1293954,
+          "completed_at": "2026-12-01T13:07:57.405311+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": "cce3d26de232a06ce51272cb0f365ec65fcc21b85e7827d52c00b7569a84b344",
+          "started_at": "2026-12-01T13:07:55.681782+00:00",
+          "status": "FETCHED",
+          "url": "https://orbitresources.au/downloads/announcements/grl_2026052001.pdf"
+        },
+        "cover_extract": "ASX:GRL 20 May 2026 Update – Narraburra Strategy Update and Acceptance into U.S. Defense Industrial Base Consortium (DIBC) Announcement (18/05/2026) Godolphin Resources Limited ASX: GRL) (\"Godolphin\" or the \"Company\") refers to its ASX Announcement titled “Narraburra Strategy Update and Acceptance into U.S. Defense Industrial Base Consortium (DIBC)” on 18 May 2026 (Prior Announcement). Table 2 of the Prior Announcement included a comparison of Mixed Rare Earth Carbonate (MREC) product compositions between several ASX listed clay hosted REE projects. That table included MREC composition for Vic",
+        "issuer": "Orbit Resources Limited",
+        "issuer_locator": "https://orbitresources.au/narraburra",
+        "new_sha_for_r91": true,
+        "pages": 13,
+        "project_id": "AU-d28382dfa82f1664065e",
+        "purpose_hint": "Narraburra project and study status",
+        "robots": {
+          "bytes": null,
+          "completed_at": "2026-12-01T13:07:55.681451+00:00",
+          "http_status": 404,
+          "response_mime": null,
+          "sha256": null,
+          "started_at": "2026-12-01T13:07:54.524982+00:00",
+          "status": "HTTP_404",
+          "url": "https://orbitresources.au/robots.txt"
+        },
+        "sha256": "cce3d26de232a06ce51272cb0f365ec65fcc21b85e7827d52c00b7569a84b344",
+        "status": "FETCHED",
+        "target_id": "grl_2026052001.pdf",
+        "url": "https://orbitresources.au/downloads/announcements/grl_2026052001.pdf",
+        "verified_pdf": true
+      },
+      {
+        "anchor_text": "ASX 10 Dec 2024",
+        "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+        "bytes": 850771,
+        "capture": {
+          "bytes": 850771,
+          "completed_at": "2026-12-01T13:07:58.173648+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": "8fbc4b80a80bc8343168be176b3e3775e4effdb4f8375729a992f141925dcb70",
+          "started_at": "2026-12-01T13:07:57.415335+00:00",
+          "status": "FETCHED",
+          "url": "https://orbitresources.au/downloads/announcements/grl_2024121001.pdf"
+        },
+        "cover_extract": "ASX:GRL Announcement 10 December 2024 Significant progress on Narraburra REE Project with production of second, cleaner Mixed Rare Earth Carbonate (MREC) • Second Mixed Rare Earth Carbonate (MREC-2) successfully produced from Narraburra Rare Earth Element Project (REE) • MREC-2 has similar Magnet Rare Earth Oxides (MREO) contents and considerably less impurities than previous sample (MREC-1) (refer to ASX: GRL announcement 25 Oct 2024) • MREC-2 produced using additional Ion Exchange (IX) step in process flow sheet yielding better results • IX process removed 98% of uranium from the purified le",
+        "issuer": "Godolphin Resources Limited",
+        "issuer_locator": "https://orbitresources.au/narraburra",
+        "new_sha_for_r91": true,
+        "pages": 16,
+        "project_id": "AU-d28382dfa82f1664065e",
+        "purpose_hint": "Narraburra metallurgical update",
+        "robots": {
+          "bytes": null,
+          "completed_at": "2026-12-01T13:07:55.681451+00:00",
+          "http_status": 404,
+          "response_mime": null,
+          "sha256": null,
+          "started_at": "2026-12-01T13:07:54.524982+00:00",
+          "status": "HTTP_404",
+          "url": "https://orbitresources.au/robots.txt"
+        },
+        "sha256": "8fbc4b80a80bc8343168be176b3e3775e4effdb4f8375729a992f141925dcb70",
+        "status": "FETCHED",
+        "target_id": "grl_2024121001.pdf",
+        "url": "https://orbitresources.au/downloads/announcements/grl_2024121001.pdf",
+        "verified_pdf": true
+      },
+      {
+        "anchor_text": "21/08/2024 Leach Testwork Indicates Strong Recoveries at Kennedy",
+        "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+        "bytes": 1505764,
+        "capture": {
+          "bytes": 1505764,
+          "completed_at": "2026-12-01T13:09:40.668021+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": "d6b17eba358012b4c5e2c4aaa8614ecf76efdd50f38a912cdecf3c103a5be5b6",
+          "started_at": "2026-12-01T13:09:38.704526+00:00",
+          "status": "FETCHED",
+          "url": "https://www.devexresources.com.au/wp-content/uploads/2024/08/61221279.pdf"
+        },
+        "cover_extract": "ASX Announcement 21 August 2024 ASX:DEV Extensive Leach Testwork Indicates Strong Recoveries throughout the Kennedy Ionic Clay- Hosted Rare Earths Deposit, Queensland Testwork enhances previously reported recoveries of valuable magnet rare earths, supporting the future commercial potential of the Project Highlights • Extensive leach testwork conducted on drill samples taken from within the Kennedy Inferred Mineral Resource Estimate (150Mt @ 1,000ppm TREO 1) (Inferred MRE) demonstrates rapid recoveries by desorption of the rare earth elements in the first 30 minutes using an ammonium sulfate (A",
+        "issuer": "DevEx Resources Limited",
+        "issuer_locator": "https://www.devexresources.com.au/investors/asx-announcements/",
+        "new_sha_for_r91": true,
+        "pages": 16,
+        "project_id": "AU-cc4e217a90b7123dce0a",
+        "purpose_hint": "Kennedy leach testwork",
+        "robots": {
+          "bytes": 0,
+          "completed_at": "2026-12-01T13:09:38.703664+00:00",
+          "http_status": 200,
+          "response_mime": "text/plain",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "started_at": "2026-12-01T13:09:37.609162+00:00",
+          "status": "FETCHED",
+          "url": "https://www.devexresources.com.au/robots.txt"
+        },
+        "sha256": "d6b17eba358012b4c5e2c4aaa8614ecf76efdd50f38a912cdecf3c103a5be5b6",
+        "status": "FETCHED",
+        "target_id": "61221279.pdf",
+        "url": "https://www.devexresources.com.au/wp-content/uploads/2024/08/61221279.pdf",
+        "verified_pdf": true
+      },
+      {
+        "anchor_text": "",
+        "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+        "capture": {
+          "bytes": null,
+          "completed_at": "2026-12-01T13:08:00.083580+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": null,
+          "started_at": "2026-12-01T13:07:59.746701+00:00",
+          "status": "RESPONSE_TOO_LARGE",
+          "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+        },
+        "issuer": "Arafura Rare Earths Limited",
+        "issuer_locator": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+        "project_id": "AU-1345edd8165c10930e94",
+        "purpose_hint": "Nolans feasibility report",
+        "robots": {
+          "bytes": 172,
+          "completed_at": "2026-12-01T13:07:59.746084+00:00",
+          "http_status": 200,
+          "response_mime": "text/plain",
+          "sha256": "be98be82d294ae29bee473b296ed9bf271d152a6a64edec7b3b96220fb633bfc",
+          "started_at": "2026-12-01T13:07:58.890561+00:00",
+          "status": "FETCHED",
+          "url": "https://www.arultd.com/robots.txt"
+        },
+        "status": "RESPONSE_TOO_LARGE",
+        "target_id": "Nolans_DFS_Summary_Report_-_Final_for_website.pdf",
+        "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_DFS_Summary_Report_-_Final_for_website.pdf"
+      }
+    ],
+    "total_payload_bytes": 5298897,
+    "unique_locator_count": 18,
+    "use": "SOURCE_DISCOVERY_ONLY",
+    "verified_new_pdf_pages": 68,
+    "verified_new_pdf_shas": 4
+  },
+  "reference_research_candidate": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+  "schema": "scrapling-source-discovery-pilot-receipt-v1",
+  "scope": {
+    "f5_reference_status": "BLOCKED",
+    "formal_source_admission": "NOT_RUN",
+    "new_source_bytes": "WORKING_CAS",
+    "research_source_manifest": "UNCHANGED",
+    "science_replay": "NOT_RUN"
+  },
+  "verification": {
+    "focused_child_peak_rss_kib": 135024,
+    "focused_source_tests_count": 27,
+    "focused_source_tests_elapsed_seconds": 2.578,
+    "focused_source_tests_skipped": 0,
+    "measurement_python_process_peak_rss_kib": 29080,
+    "offline_discovery_elapsed_seconds": 0.129,
+    "offline_discovery_identical": true,
+    "offline_discovery_output_sha256": "d50ba94aee1b4b9df29500740660d451aae72be467c81a1c12b3a377ee8b6735",
+    "offline_discovery_runs": 2
+  }
+}

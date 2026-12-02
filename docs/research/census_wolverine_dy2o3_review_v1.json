@@ -1,0 +1,247 @@
+{
+  "column_id": "dy2o3_kt",
+  "cutoff": "2026-11-28",
+  "original_effective_date": "2025-01-15",
+  "original_locators": [
+    "PDF page 5, line 42",
+    "PDF page 6, line 29"
+  ],
+  "project_id": "AU-9bd8e5ed8408cd84d876",
+  "readings": [
+    {
+      "locator": "PDF page 5, line 42",
+      "precision_interval_ppm": [
+        "845",
+        "855"
+      ],
+      "table": 2,
+      "token": "0.85",
+      "unit": "kg/t"
+    },
+    {
+      "locator": "PDF page 6, line 29",
+      "precision_interval_ppm": [
+        "839.5",
+        "840.5"
+      ],
+      "table": 5,
+      "token": "840",
+      "unit": "ppm"
+    }
+  ],
+  "reason": "CONFLICTING_ORIGINAL_OXIDE_PRECISION",
+  "result_explanation": "The official 2025 accounts and annual report repeat the Table 2 number at the same effective date and cutoff. Neither identifies a corrected Table 5 value or designates precedence. The reviewed 2026 annual report and bounded recent official index offer no same-scope correction. The unequal original precision intervals remain established.",
+  "review_execution": "PASS",
+  "same_scope": "Wolverine Total Mineral Resource at 0.15% TREO cutoff",
+  "schema": "wolverine-dy2o3-same-scope-correction-review-v1",
+  "scope_limitation": "The ASX index returned five rows spanning 2026-10-30 through 2026-11-27 Asia/Taipei. Supplementary official documents are identified individually. The search result is confined to the captured material.",
+  "search": {
+    "2025-annual": {
+      "http_status": 200,
+      "matching_lines": [
+        {
+          "line": 33,
+          "normalized": "Table 1: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported above a",
+          "page": 66
+        },
+        {
+          "line": 42,
+          "normalized": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+          "page": 66
+        }
+      ],
+      "official_dated_edition_path": "2025-10-27",
+      "official_url": "https://announcements.asx.com.au/asxpdf/20251027/pdf/06r30c2jtp4jl7.pdf",
+      "review_outcome": "SAME_ESTIMATE_REPRINT_TABLE_2",
+      "sha256": "e8fbd0397130f1a609a8b744857aa38672eb9b3e5f95696ad56fc17813fecc8a"
+    },
+    "2025-financial": {
+      "http_status": 200,
+      "matching_lines": [
+        {
+          "line": 30,
+          "normalized": "Table 1: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported",
+          "page": 5
+        },
+        {
+          "line": 40,
+          "normalized": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+          "page": 5
+        }
+      ],
+      "official_dated_edition_path": "2025-09-12",
+      "official_url": "https://announcements.asx.com.au/asxpdf/20250912/pdf/06p4dp6m39xfp5.pdf",
+      "review_outcome": "SAME_ESTIMATE_REPRINT_TABLE_2",
+      "sha256": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a"
+    },
+    "2025-half-year": {
+      "http_status": 200,
+      "matching_lines": [],
+      "official_dated_edition_path": "2025-03-14",
+      "official_url": "https://announcements.asx.com.au/asxpdf/20250314/pdf/06glxxdtlt16c0.pdf",
+      "review_outcome": "MRE_CONTEXT_NO_CORRECTION",
+      "sha256": "c5432126f7ef9e0265704f35a29f874b457b09f71f39737aa3884b5243cfbb5b"
+    },
+    "issuer_2026_link": {
+      "html_sha256": "f5b322b1b1127c41cf2f7dbc8207431f51cf33209a7536620d6ccc604d18719f",
+      "matching_lines": [],
+      "metadata_pdf_links": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7813724.pdf?v=63960527585"
+      ],
+      "official_asx_document_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155600-6A1352615",
+      "official_asx_http_status": 200,
+      "official_asx_matches_issuer_pdf_bytes": false,
+      "official_asx_pdf_sha256": "6356f99697d150e2a0cb6592cdf98366cb2011fb542a356a880a5fdbf906b496",
+      "official_asx_publisher_date_taipei": "2026-10-30",
+      "pdf_sha256": "77d5617d94ed0142fa35032306add4285f993b6d9f202990086aefedbca104e3",
+      "publisher_page": "https://invest.northernminerals.com.au/announcements/vvn2oN-annual-report-to-shareholders",
+      "review_outcome": "NO_MATCHING_CORRECTION_OR_SCOPE_TABLE"
+    },
+    "official_index": {
+      "first_date": "2026-11-26T22:24:01.000Z",
+      "http_status": 200,
+      "index_recheck_same_bytes": true,
+      "last_date": "2026-10-29T21:11:15.000Z",
+      "listed_rows": 5,
+      "matches": [],
+      "official_url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/NTU/announcements?count=200",
+      "reviewed_all_index_rows": [
+        {
+          "announcementType": "ASX ANNOUNCEMENT",
+          "date": "2026-11-26T22:24:01.000Z",
+          "documentKey": "2924-03167644-6A1357493",
+          "fileSize": "289KB",
+          "headline": "Trading Halt",
+          "isPriceSensitive": true,
+          "public_date_taipei": "2026-11-27",
+          "url": ""
+        },
+        {
+          "announcementType": "QUARTERLY ACTIVITIES REPORT",
+          "date": "2026-10-30T04:55:51.000Z",
+          "documentKey": "2924-03156323-6A1352914",
+          "fileSize": "2839KB",
+          "headline": "September 2026 Quarterly Activities Report",
+          "isPriceSensitive": true,
+          "public_date_taipei": "2026-10-30",
+          "url": ""
+        },
+        {
+          "announcementType": "QUARTERLY CASH FLOW REPORT",
+          "date": "2026-10-30T04:38:11.000Z",
+          "documentKey": "2924-03156303-6A1352907",
+          "fileSize": "209KB",
+          "headline": "Quarterly Appendix 5B Cash Flow Report",
+          "isPriceSensitive": true,
+          "public_date_taipei": "2026-10-30",
+          "url": ""
+        },
+        {
+          "announcementType": "PERIODIC REPORTS",
+          "date": "2026-10-29T21:11:29.000Z",
+          "documentKey": "2924-03155602-6A1352617",
+          "fileSize": "625KB",
+          "headline": "Appendix 4G and Corporate Governance Statement",
+          "isPriceSensitive": false,
+          "public_date_taipei": "2026-10-30",
+          "url": ""
+        },
+        {
+          "announcementType": "PERIODIC REPORTS",
+          "date": "2026-10-29T21:11:15.000Z",
+          "documentKey": "2924-03155600-6A1352615",
+          "fileSize": "12533KB",
+          "headline": "Annual Report to shareholders",
+          "isPriceSensitive": false,
+          "public_date_taipei": "2026-10-30",
+          "url": ""
+        }
+      ],
+      "sha256": "f5a65900ef312f72744681da099aaa6f4ee4b0b0c8c5389ec2f88f8ee34fff4c"
+    },
+    "receipt_generated_at": "2026-11-29T18:02:55+00:00",
+    "reviewed_official_index_files": {
+      "annual": {
+        "official_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155600-6A1352615",
+        "pages_read": 160,
+        "potentially_relevant_locators": [
+          {
+            "line": 26,
+            "page": 17,
+            "phrase": "Dazzler Mineral Resource estimate increased their commitment to advancing Browns Range"
+          },
+          {
+            "line": 9,
+            "page": 26,
+            "phrase": "Information in this section relating to Exploration As an input into the Wolverine-Dazzler Blending"
+          },
+          {
+            "line": 25,
+            "page": 26,
+            "phrase": "Wolverine – Dazzler Blending Study"
+          },
+          {
+            "line": 29,
+            "page": 26,
+            "phrase": "on its Wolverine – Dazzler Blending Study. This program. Settling and flocculation tests were"
+          },
+          {
+            "line": 38,
+            "page": 26,
+            "phrase": "processing infrastructure at Wolverine, Dazzler is of technical, economic and approvals studies."
+          },
+          {
+            "line": 3,
+            "page": 27,
+            "phrase": "Table 1: Dazzler Mineral Resource estimate reported above a 0.15% TREO cut-off grade,"
+          },
+          {
+            "line": 15,
+            "page": 28,
+            "phrase": "The Dazzler MRE update reported inside RPEEE Wolverine – Dazzler metallurgical blend test"
+          },
+          {
+            "line": 37,
+            "page": 52,
+            "phrase": "• Wolverine Open Pit MRE constrained within open pit design, and above 0.15% TREO COG"
+          }
+        ],
+        "prior_same_url_sha256": "6356f99697d150e2a0cb6592cdf98366cb2011fb542a356a880a5fdbf906b496",
+        "public_date_taipei": "2026-10-30",
+        "relevant_line_count": 25,
+        "same_url_bytes_changed": true,
+        "sha256": "a34a512dd584a3470ac3186b30a911a556056b82e76383cacade4eb79223d089",
+        "status": "NO_EXPLICIT_SAME_SCOPE_CORRECTION"
+      },
+      "quarterly": {
+        "official_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156323-6A1352914",
+        "pages_read": 46,
+        "potentially_relevant_locators": [
+          {
+            "line": 14,
+            "page": 8,
+            "phrase": "WOLVERINE-DAZZLER EVALUATION"
+          },
+          {
+            "line": 24,
+            "page": 8,
+            "phrase": "Metallurgical testing also progressed to evaluate variability across nine Wolverine-Dazzler blends"
+          },
+          {
+            "line": 26,
+            "page": 8,
+            "phrase": "products selected for Wolverine were also suitable for Wolverine-Dazzler blends, although higher"
+          }
+        ],
+        "public_date_taipei": "2026-10-30",
+        "relevant_line_count": 3,
+        "sha256": "58502752ab2952683de5345b17f90ef9b26624b76bc867f05a97824d6f2567d0",
+        "status": "NO_EXPLICIT_SAME_SCOPE_CORRECTION"
+      }
+    }
+  },
+  "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+  "source_url": "https://announcements.asx.com.au/asxpdf/20250116/pdf/06dl60mwyl4f8n.pdf",
+  "status": "BLOCKED",
+  "timezone": "Asia/Taipei"
+}

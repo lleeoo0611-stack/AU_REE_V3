@@ -1,0 +1,1008 @@
+{
+  "blocked_cells": 1065,
+  "blocking_reasons": [
+    {
+      "blocking_reason": "MISSING_REQUIRED_INPUT",
+      "category": "DATA_GAP",
+      "cells": 177,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-0098e17a63e7c05c213f",
+        "AU-12cc237ae66c7a6508ca",
+        "AU-1345edd8165c10930e94",
+        "AU-216d0983f6892f9b58f9",
+        "AU-2262a37ca19531f08da3",
+        "AU-4ec1fb08563b42352d29",
+        "AU-6d807eb7caec9db0f35e",
+        "AU-785536db5ff12c25350d",
+        "AU-9bd8e5ed8408cd84d876",
+        "AU-ad64122c217f0dbfabc8",
+        "AU-dac3c8e40326b8244cdb"
+      ],
+      "projects": 11
+    },
+    {
+      "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 163,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-0098e17a63e7c05c213f",
+        "AU-0832169526bb5ec07626",
+        "AU-1103c5aa8bb63077ac61",
+        "AU-14f7cb8ca1fcd58f536c",
+        "AU-176852ef1348ac10d154",
+        "AU-203b4d90e5c23a323610",
+        "AU-2a3a86a4d971e9f9838d",
+        "AU-2fc429d0556dfa0b95c4",
+        "AU-3651cf8448b9227adcf5",
+        "AU-3a0020b6daf659f62138",
+        "AU-3eaa906d8230334ef698",
+        "AU-3eb7131e4daea18a60a0",
+        "AU-41ee0148c804293cfc39",
+        "AU-4286ab9c245effb445ff",
+        "AU-430f216ca620b69af5f9",
+        "AU-447261eed0e81eae88bf",
+        "AU-47d12ebe6b66df8e5936",
+        "AU-574465211976ec57b1ef",
+        "AU-5ea2535a2de9a1a3327e",
+        "AU-645024d708baf5b52bc2",
+        "AU-68da41afe874c3bd66d4",
+        "AU-6a5615e0ed95d955c2dd",
+        "AU-70fc8a7de18ad8209c32",
+        "AU-7135b2eb1d3f193da9a6",
+        "AU-7157ac0201b7d1e93ff7",
+        "AU-73549b8a9b1c6faf55eb",
+        "AU-7537d9555628040fab40",
+        "AU-75fe0f1a81005bd19586",
+        "AU-794821a2df9b7a244f96",
+        "AU-7c198d219aa1db3e291f",
+        "AU-81b21bdd06796fa2217d",
+        "AU-88dfe58aac214c33e576",
+        "AU-8c5887498873bf838e09",
+        "AU-97137ef07af49e3607b2",
+        "AU-9b667066e6eb66753005",
+        "AU-9d967ecaac6e02fc76a5",
+        "AU-a8258e4989c7bd95b7af",
+        "AU-a9b72e86940271be45a3",
+        "AU-b31d00e2272ffa6ccbd3",
+        "AU-b3ae34ac85d16018bd4b",
+        "AU-b50a5b57669586191c33",
+        "AU-bb565f5348679a46d4a0",
+        "AU-c5e94422a89a23f82408",
+        "AU-cefbde90dc34312547d3",
+        "AU-d0827cf51def7e0014fc",
+        "AU-d1394abdef4c8d971c78",
+        "AU-d1aeb21e18e60fe8e32e",
+        "AU-d28382dfa82f1664065e",
+        "AU-d2cd77f89298d6dae330",
+        "AU-d99cf357d160df73387c",
+        "AU-dac3c8e40326b8244cdb",
+        "AU-e50ba6a268ea89226495",
+        "AU-e6d859a831ed5954b440",
+        "AU-ee34781b030807146e64",
+        "AU-f81823bd8ba271840345",
+        "AU-fb4e914f86102baa414a",
+        "AU-fe65cb1bd28eacb7a67f"
+      ],
+      "projects": 57
+    },
+    {
+      "blocking_reason": "SOURCE_RESTATES_ESTIMATE",
+      "category": "RULE_LIMIT",
+      "cells": 107,
+      "decision_questions": [
+        {
+          "cells": 28,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 65,
+              "quote": "On 4 July 2024, the Company reported its maiden Inferred Mineral Resource estimate for the Kennedy Project in",
+              "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+            },
+            {
+              "physical_page": 65,
+              "quote": "Queensland. No new Mineral Resource estimates have been reported during the year, and the Company confirms that there",
+              "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+            },
+            {
+              "physical_page": 65,
+              "quote": "have been no changes to the previously reported Mineral Resource estimate.",
+              "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "明定原件同時有多個 reported 基準時的用途、排序與單獨敏感度。兩版保留獨立資源聲明。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                3
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 3
+            }
+          ],
+          "policy_topic": "多個有證據的主截距"
+        }
+      ],
+      "project_ids": [
+        "AU-2a3a86a4d971e9f9838d",
+        "AU-2cfeb25aefee0c4f95fb",
+        "AU-49b538453133bd968e8d",
+        "AU-908fd6f4461622e89548",
+        "AU-a8258e4989c7bd95b7af",
+        "AU-af44c2bd1173b453953f",
+        "AU-cc4e217a90b7123dce0a",
+        "AU-d28382dfa82f1664065e"
+      ],
+      "projects": 8
+    },
+    {
+      "blocking_reason": "ESTIMATE_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 71,
+      "decision_questions": [
+        {
+          "cells": 28,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 1,
+              "quote": "3 December 2024",
+              "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+            },
+            {
+              "physical_page": 1,
+              "quote": "Non-Execu ve Director in accordance with the JORC Code 2012 an updated Mineral Resource Estimate at the",
+              "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+            },
+            {
+              "physical_page": 1,
+              "quote": "Ivan Fairhall Goschen Central Project in western Victoria. The update incorporates the results of aircore",
+              "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "為 Pr、Tb 的原報物種另核准同聲明化學對照。可核驗分母與物種後才試算，保留原件各表。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                3
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 3
+            }
+          ],
+          "policy_topic": "不同原報氧化物物種"
+        }
+      ],
+      "project_ids": [
+        "AU-410159af7b79ea498ec2",
+        "AU-447261eed0e81eae88bf",
+        "AU-6d807eb7caec9db0f35e",
+        "AU-7135b2eb1d3f193da9a6",
+        "AU-73549b8a9b1c6faf55eb",
+        "AU-af44c2bd1173b453953f",
+        "AU-cc4e217a90b7123dce0a"
+      ],
+      "projects": 7
+    },
+    {
+      "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
+      "category": "DATA_GAP",
+      "cells": 64,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-0098e17a63e7c05c213f",
+        "AU-0832169526bb5ec07626",
+        "AU-12cc237ae66c7a6508ca",
+        "AU-1345edd8165c10930e94",
+        "AU-176852ef1348ac10d154",
+        "AU-216d0983f6892f9b58f9",
+        "AU-2262a37ca19531f08da3",
+        "AU-2cfeb25aefee0c4f95fb",
+        "AU-2fc429d0556dfa0b95c4",
+        "AU-329908ab8d4c1d1d3e03",
+        "AU-41ee0148c804293cfc39",
+        "AU-430f216ca620b69af5f9",
+        "AU-49b538453133bd968e8d",
+        "AU-4ec1fb08563b42352d29",
+        "AU-524c37fc04cf47bf8dca",
+        "AU-6d807eb7caec9db0f35e",
+        "AU-6f0ecda27d291720036d",
+        "AU-73549b8a9b1c6faf55eb",
+        "AU-785536db5ff12c25350d",
+        "AU-7c198d219aa1db3e291f",
+        "AU-8f3fe174a998d20ee4cf",
+        "AU-908fd6f4461622e89548",
+        "AU-9b667066e6eb66753005",
+        "AU-9bd8e5ed8408cd84d876",
+        "AU-a8258e4989c7bd95b7af",
+        "AU-bb565f5348679a46d4a0",
+        "AU-d28382dfa82f1664065e",
+        "AU-d2cd77f89298d6dae330",
+        "AU-dac3c8e40326b8244cdb",
+        "AU-ee5ca893d12883df35f1",
+        "AU-efff91a06cf344122d88",
+        "AU-f46f6d53e7196650495d"
+      ],
+      "projects": 32
+    },
+    {
+      "blocking_reason": "DEPOSIT_CLASSIFICATION_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 57,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-0098e17a63e7c05c213f",
+        "AU-1345edd8165c10930e94",
+        "AU-14f7cb8ca1fcd58f536c",
+        "AU-2ab3e8eb7b5784e64f9b",
+        "AU-2af694147ae21c393820",
+        "AU-2cfeb25aefee0c4f95fb",
+        "AU-3651cf8448b9227adcf5",
+        "AU-3eaa906d8230334ef698",
+        "AU-410159af7b79ea498ec2",
+        "AU-41ee0148c804293cfc39",
+        "AU-430f216ca620b69af5f9",
+        "AU-4ec1fb08563b42352d29",
+        "AU-557f0c9ad81bf84bbb6d",
+        "AU-5ea2535a2de9a1a3327e",
+        "AU-630885ed0d74d8641d6c",
+        "AU-68da41afe874c3bd66d4",
+        "AU-70cc41e3a7106f983f73",
+        "AU-70fc8a7de18ad8209c32",
+        "AU-97137ef07af49e3607b2",
+        "AU-9bd8e5ed8408cd84d876",
+        "AU-9d967ecaac6e02fc76a5",
+        "AU-a8258e4989c7bd95b7af",
+        "AU-ad64122c217f0dbfabc8",
+        "AU-af44c2bd1173b453953f",
+        "AU-b2dadf9c8046c3c68a02",
+        "AU-b31d00e2272ffa6ccbd3",
+        "AU-b3ae34ac85d16018bd4b",
+        "AU-b50a5b57669586191c33",
+        "AU-d0ce731e1d8198ffaf58",
+        "AU-d1394abdef4c8d971c78",
+        "AU-d1e3e2803f3c4287f6db",
+        "AU-ee34781b030807146e64",
+        "AU-ee5ca893d12883df35f1",
+        "AU-f46f6d53e7196650495d",
+        "AU-ff758cad5beb276d327d"
+      ],
+      "projects": 35
+    },
+    {
+      "blocking_reason": "UNSUPPORTED_CUTOFF_BASIS",
+      "category": "RULE_LIMIT",
+      "cells": 56,
+      "decision_questions": [
+        {
+          "cells": 28,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 1,
+              "quote": "higher grade than the previous estimate1. The cut-off grade used is US$30/t contained rare",
+              "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+            },
+            {
+              "physical_page": 1,
+              "quote": "earth oxide value, which similar to the previous cut-off grade of 350 ppm TREO-CeO2. The",
+              "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+            },
+            {
+              "physical_page": 1,
+              "quote": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+              "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "若授權，獨立展示以貨幣門檻定義的資源及其物料範圍。原印刷貨幣門檻與近似品位各自保留。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                3
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 3
+            }
+          ],
+          "policy_topic": "貨幣經濟截距的資源用途"
+        },
+        {
+          "cells": 28,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 1,
+              "quote": "• A new Inferred Mineral Resource estimate (MRE) of",
+              "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+            },
+            {
+              "physical_page": 1,
+              "quote": "16.4Mt @ 3.8% THM grade at Nowie.",
+              "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+            },
+            {
+              "physical_page": 17,
+              "quote": "Appendix 2: JORC (2012) Nowie Mineral Resource Estimate (Inferred)",
+              "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "新增清楚標示 TVHM 分母的 Census 資源用途。全礦與含量仍各自驗證，同時保留原報截距。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                3
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 3
+            }
+          ],
+          "policy_topic": "重礦物截距的資源用途"
+        }
+      ],
+      "project_ids": [
+        "AU-176852ef1348ac10d154",
+        "AU-d1aeb21e18e60fe8e32e"
+      ],
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 50,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-2fc429d0556dfa0b95c4",
+        "AU-3eb7131e4daea18a60a0",
+        "AU-7c198d219aa1db3e291f"
+      ],
+      "projects": 3
+    },
+    {
+      "blocking_reason": "SOURCE_UNAVAILABLE",
+      "category": "ENGINEERING",
+      "cells": 35,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-1103c5aa8bb63077ac61",
+        "AU-1c907e00c797bf8b3ce1",
+        "AU-2ab3e8eb7b5784e64f9b",
+        "AU-557f0c9ad81bf84bbb6d",
+        "AU-574465211976ec57b1ef",
+        "AU-5ea2535a2de9a1a3327e",
+        "AU-630885ed0d74d8641d6c",
+        "AU-645024d708baf5b52bc2",
+        "AU-68da41afe874c3bd66d4",
+        "AU-7157ac0201b7d1e93ff7",
+        "AU-73549b8a9b1c6faf55eb",
+        "AU-8c5887498873bf838e09",
+        "AU-9d967ecaac6e02fc76a5",
+        "AU-b3ae34ac85d16018bd4b",
+        "AU-c4391f8d2a6690076436",
+        "AU-cae6c11543b0da5f840d",
+        "AU-d0ce731e1d8198ffaf58",
+        "AU-d9fb1b1e3e2ec9fa0851",
+        "AU-e6d859a831ed5954b440"
+      ],
+      "projects": 19
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 33,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-02d486d425ca0792bdc5",
+        "AU-216d0983f6892f9b58f9",
+        "AU-2a3a86a4d971e9f9838d",
+        "AU-329908ab8d4c1d1d3e03",
+        "AU-3a0020b6daf659f62138",
+        "AU-3eb7131e4daea18a60a0",
+        "AU-447261eed0e81eae88bf",
+        "AU-6d807eb7caec9db0f35e",
+        "AU-6f0ecda27d291720036d",
+        "AU-7537d9555628040fab40",
+        "AU-785536db5ff12c25350d",
+        "AU-8f3fe174a998d20ee4cf",
+        "AU-9b667066e6eb66753005",
+        "AU-d9fb1b1e3e2ec9fa0851",
+        "AU-dac3c8e40326b8244cdb",
+        "AU-efff91a06cf344122d88",
+        "AU-f46f6d53e7196650495d",
+        "AU-fb4e914f86102baa414a",
+        "AU-fe65cb1bd28eacb7a67f",
+        "AU-ff758cad5beb276d327d"
+      ],
+      "projects": 20
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_ACQUIRED",
+      "category": "DATA_GAP",
+      "cells": 32,
+      "decision_questions": [
+        {
+          "cells": 4,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 36,
+              "quote": "The Fingerboards Project located in East Gippsland has a very large resource with exceptionally high REE (in particular heavy rare earths DyTb) and zircon grade. The rescoped project DFS underway is based on 7.2 Mtpa shallow open pit mining via dozer operation with 2 on-site mining units. There will be no surface tailings, and mine rehabilitation will be progressive with extraction. Ore will be slurry pumped to an on-site wet concentration plant using ground water to produce ~280ktpa HMC via traditional gravity separation. Ore will be railed to Geelong or Melbourne ports via an existing line. HMC will be shipped onshore for downstream processing. Completion of the rescoped project DFS is targeted for mid-2026. Mineral Resources as at Aug-22 (economic cut-off of A$5/t mine gate value): Resource Category Tonnes Zircon TiO2 TREO + Y2O3 (Mt) (%) (%) (%) Measured 98.6 0.95 1.52 0.084 Indicated 387.2 0.66 1.15 0.061 Inferred 690 0.4 0.8 0.04 Total 1,170 0.5 1.0 0.05 Contained (kt) 6,269 11,572 580",
+              "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+            },
+            {
+              "physical_page": 36,
+              "quote": "Ore Reserves as at Aug-18: Reserve Category Tonnes Zircon TiO2 TREO + Y2O3 (Mt) (%) (%) (%) Proved 73 1.2 1.8 0.11 Probable 100 1.2 1.9 0.11 Total 173 1.2 1.9 0.11 Contained (kt) 2,110 3,230 191",
+              "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+            },
+            {
+              "physical_page": 6,
+              "quote": "The 2025 Fingerboards Project is smaller Road relocations have been reduced from in scope, size, scale and environmental 7.6 kilometres to just 1.5 kilometres, impact than the 2021 proposed project. protecting more established vegetation It has been comprehensively redesigned in and preserving the Fingerboards direct response to feedback from the East intersection, an important local landmark",
+              "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "若授權，獨立展示以貨幣門檻定義的資源及其物料範圍。原印刷貨幣門檻與近似品位各自保留。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                0
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 0
+            }
+          ],
+          "policy_topic": "貨幣經濟截距的資源用途"
+        }
+      ],
+      "project_ids": [
+        "AU-574465211976ec57b1ef",
+        "AU-7537d9555628040fab40"
+      ],
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 27,
+      "decision_questions": [
+        {
+          "cells": 27,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 1,
+              "quote": "ASX Release / 24 March 2026",
+              "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+            },
+            {
+              "physical_page": 1,
+              "quote": "• Inferred Mineral Resource of 122.56Mt @ 889 ppm TREO for 108,954 tonnes of contained TREO metal",
+              "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+            },
+            {
+              "physical_page": 1,
+              "quote": "with 44,610t contained HREO reported at a 300 ppm TREO cut-off.",
+              "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "研究者可核准先取得發行人更正文本，或建立同版明確優先順序後另做敏感度。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                2
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 2
+            }
+          ],
+          "policy_topic": "來源同一總量的物種衝突"
+        }
+      ],
+      "project_ids": [
+        "AU-3651cf8448b9227adcf5"
+      ],
+      "projects": 1
+    },
+    {
+      "blocking_reason": "VALUE_NOT_REPORTED",
+      "category": "DATA_GAP",
+      "cells": 27,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-216d0983f6892f9b58f9",
+        "AU-2262a37ca19531f08da3",
+        "AU-785536db5ff12c25350d",
+        "AU-dac3c8e40326b8244cdb",
+        "AU-ff758cad5beb276d327d"
+      ],
+      "projects": 5
+    },
+    {
+      "blocking_reason": "FORMAL_SCOPE_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "decision_questions": [
+        {
+          "cells": 5,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 1,
+              "quote": "◼ Maiden JORC gallium Inferred Resource of 7.23Mt at 102g/t Ga₂O₃ using 70g/t Ga₂O₃ cut-off (740t contained Gallium Trioxide) and 538ppm Total Rare Earth Oxides (TREOs) (3,890t of contained TREOs). The Resource estimate is based only on material located within the oxide and transition zones down to a maximum ~100m",
+              "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91"
+            },
+            {
+              "physical_page": 7,
+              "quote": "SRK Consulting (Australasia) Pty Ltd (SRK) has prepared a maiden Mineral Resource model and Exploration Target estimates for Nimy Resources Limited’s (Nimy’s) Mons Block 3 project for gallium and rare earth element (REE) deposits The Mineral Resource estimates were derived from a resource model, which was prepared by SRK using data provided by Nimy in October 2025. The estimates are based on a Ga2O3 cut-off grade of 70g/t, which was applied to individual cells in the resource model. The Mineral Resource is limited to material located within oxide and transition zone material. Elevated concentrations of rare earth oxide (REO) mineralisation have been identified both coincident with and surrounding the gallium mineralisation. The REO mineralisation contained within the gallium resource model cells has been reported as a potential by-product. The Mineral Resource estimates for the Block 3 deposit are present in Table 1 below and all resource estimates have been assigned a classification of Inferred. Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025 Tonnage (Mt) Ga2O3 (ppm) TREO (ppm) NdPr (ppm) 7.23 102 538 104",
+              "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91"
+            },
+            {
+              "physical_page": 14,
+              "quote": "The Mineral Resource estimates derived from the Block 3 East resource model are presented in Table 1. These estimates have been derived by applying a 70g/t Ga2O3 grade threshold to individual model cells. An assessment of the geological data shows the mineralisation to be reasonably well defined at this grade threshold. A grade-tonnage tabulation and a grade-tonnage curve showing the grade and tonnage characteristics of the material contained within the resource volume (oxide and transition) are presented in Table 2 and Figure 1 respectively. The Inferred Mineral Resource quantities are presented in bold and highlighted text. The reported Mineral Resource is limited to material located within model cells flagged as oxide or transition zone, most of which is within 100m of the surface. The TREO grades for material included in the Ga2O3 Mineral Resource are also reported for consideration as a by-product. The combined NdPr oxide grades are also reported.",
+              "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "以鎵主礦副產 REE 的獨立 Census 類型呈現原報量，不進既有 REE 比較，另行驗證該材料分母。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                3
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 3
+            }
+          ],
+          "policy_topic": "副產品資源的獨立用途"
+        }
+      ],
+      "project_ids": [
+        "AU-2fc429d0556dfa0b95c4",
+        "AU-908fd6f4461622e89548",
+        "AU-af44c2bd1173b453953f",
+        "AU-c5e94422a89a23f82408",
+        "AU-d1aeb21e18e60fe8e32e",
+        "AU-d2cd77f89298d6dae330"
+      ],
+      "projects": 6
+    },
+    {
+      "blocking_reason": "MATERIAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 16,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-ee5ca893d12883df35f1"
+      ],
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_SCOPE_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-d0ce731e1d8198ffaf58"
+      ],
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_STATEMENT_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-bb565f5348679a46d4a0"
+      ],
+      "projects": 1
+    },
+    {
+      "blocking_reason": "EXPLORATION_CLAIM_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 15,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-3eb7131e4daea18a60a0",
+        "AU-7c198d219aa1db3e291f",
+        "AU-8f3fe174a998d20ee4cf",
+        "AU-d0ce731e1d8198ffaf58",
+        "AU-efff91a06cf344122d88"
+      ],
+      "projects": 5
+    },
+    {
+      "blocking_reason": "NO_ISSUER_ANNOUNCEMENT",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-1103c5aa8bb63077ac61",
+        "AU-2af694147ae21c393820",
+        "AU-557f0c9ad81bf84bbb6d",
+        "AU-645024d708baf5b52bc2",
+        "AU-6a5615e0ed95d955c2dd",
+        "AU-70cc41e3a7106f983f73",
+        "AU-785536db5ff12c25350d",
+        "AU-a9b72e86940271be45a3",
+        "AU-b2dadf9c8046c3c68a02",
+        "AU-b3ae34ac85d16018bd4b",
+        "AU-d0ce731e1d8198ffaf58",
+        "AU-ee34781b030807146e64",
+        "AU-f81823bd8ba271840345"
+      ],
+      "projects": 13
+    },
+    {
+      "blocking_reason": "SOURCE_INDEX_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-0098e17a63e7c05c213f",
+        "AU-2262a37ca19531f08da3",
+        "AU-2a3a86a4d971e9f9838d",
+        "AU-2cfeb25aefee0c4f95fb",
+        "AU-329908ab8d4c1d1d3e03",
+        "AU-430f216ca620b69af5f9",
+        "AU-70fc8a7de18ad8209c32",
+        "AU-7537d9555628040fab40",
+        "AU-8f3fe174a998d20ee4cf",
+        "AU-97137ef07af49e3607b2",
+        "AU-d1e3e2803f3c4287f6db",
+        "AU-e50ba6a268ea89226495",
+        "AU-fe65cb1bd28eacb7a67f"
+      ],
+      "projects": 13
+    },
+    {
+      "blocking_reason": "EVENT_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 10,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-2af694147ae21c393820",
+        "AU-645024d708baf5b52bc2",
+        "AU-908fd6f4461622e89548",
+        "AU-ff758cad5beb276d327d"
+      ],
+      "projects": 4
+    },
+    {
+      "blocking_reason": "FORECAST_PRODUCT_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 10,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-1345edd8165c10930e94",
+        "AU-2cfeb25aefee0c4f95fb",
+        "AU-2fc429d0556dfa0b95c4",
+        "AU-49b538453133bd968e8d",
+        "AU-908fd6f4461622e89548",
+        "AU-9bd8e5ed8408cd84d876"
+      ],
+      "projects": 6
+    },
+    {
+      "blocking_reason": "NO_APPROVED_SELECTION",
+      "category": "DATA_GAP",
+      "cells": 10,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-1345edd8165c10930e94",
+        "AU-2fc429d0556dfa0b95c4",
+        "AU-447261eed0e81eae88bf",
+        "AU-49b538453133bd968e8d",
+        "AU-524c37fc04cf47bf8dca",
+        "AU-6d807eb7caec9db0f35e",
+        "AU-908fd6f4461622e89548",
+        "AU-9bd8e5ed8408cd84d876",
+        "AU-d9fb1b1e3e2ec9fa0851"
+      ],
+      "projects": 9
+    },
+    {
+      "blocking_reason": "CUTOFF_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 9,
+      "decision_questions": [
+        {
+          "cells": 9,
+          "example_count": 3,
+          "examples": [
+            {
+              "physical_page": 1,
+              "quote": "report an update to the Mineral Resource Estimate (MRE) for its 100%-owned Cummins Range Rare Earths- Phosphate Project in the Kimberley region of Western Australia. The 2023 drill program was focused on gaining further understanding of the metallurgical domains and continuity of high grade phosphate in the regolith. Drilling was also completed on the eastern edge of the Resource where pit designs required definition. This drilling has underpinned an updated Resource estimate totalling 524Mt at 0.31% TREO and 4.6% P2O5, including a higher-grade TREO Resource of 44Mt at 1.02% TREO and 5.8% P2O5 based on a 6,500ppm TREO cut. The updated Resource confirms Cummins Range’s status as Australia’s largest undeveloped rare earths deposit",
+              "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+            },
+            {
+              "physical_page": 2,
+              "quote": "COMBINED Tonnes P2O5 TREO + HREO Nd2O3 Pr6O11 Nb2O5 Sc2O3 ThU Classification (Mt) (%) Y2O3 (ppm) (ppm) (ppm) (ppm) (ppm) (ppm) (ppm) Indicated 77.4 6.7 4,650 280 790 230 780 90 90 Inferred 446.9 4.2 2,860 170 480 140 550 70 40 Total 524.3 4.6 3,120 190 520 150 580 70 50 Notes: 1. Due to effects of rounding, the total may not represent the sum of all components 2. TREO (ppm) includes: Light Rare Earth Oxides (LREO): La2O3, CeO2, Pr6O11, Nd2O3; and Heavy Rare Oxides (HREO): Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3; + Y2O3 3. ThU comprises ThO2 + U3O8 (ppm) 4. Mineral Resource is reported from all blocks, classified as either Indicated or Inferred, where interpolated block grade is >2.5%P2O5 A phosphate cut-off was chosen for the MRE as it better represents the geology and economic potential of the deposit in that it captures the phosphate and almost all of the rare earths.",
+              "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+            },
+            {
+              "physical_page": 38,
+              "quote": "Moisture • Whether the tonnages are estimated on • Tonnages are reported on a dry basis. For personal use only a dry basis or with natural moisture, and",
+              "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9"
+            }
+          ],
+          "options": [
+            {
+              "description": "維持現行已核准的證據與用途規則。",
+              "estimated_additional_cells": 0,
+              "option": "MAINTAIN"
+            },
+            {
+              "description": "依發行人更正或可獨立重現的原估算格網界線建立同聲明優先規則，並保留兩個原印門檻。",
+              "estimate_basis": "現行逐案診斷的受影響格上限。其他關卡須另行驗證。",
+              "estimated_additional_cells": [
+                0,
+                2
+              ],
+              "option": "RELAX",
+              "potential_cell_ceiling": 2
+            }
+          ],
+          "policy_topic": "同一估算門檻比較符號衝突"
+        }
+      ],
+      "project_ids": [
+        "AU-9b667066e6eb66753005"
+      ],
+      "projects": 1
+    },
+    {
+      "blocking_reason": "SOURCE_SERVICE_ERROR",
+      "category": "ENGINEERING",
+      "cells": 9,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-1c907e00c797bf8b3ce1",
+        "AU-630885ed0d74d8641d6c",
+        "AU-73549b8a9b1c6faf55eb",
+        "AU-8c5887498873bf838e09",
+        "AU-b50a5b57669586191c33",
+        "AU-d99cf357d160df73387c",
+        "AU-d9fb1b1e3e2ec9fa0851",
+        "AU-ee5ca893d12883df35f1",
+        "AU-fb4e914f86102baa414a"
+      ],
+      "projects": 9
+    },
+    {
+      "blocking_reason": "ROUNDING_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 6,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-8f3fe174a998d20ee4cf",
+        "AU-9bd8e5ed8408cd84d876"
+      ],
+      "projects": 2
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 4,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-d9fb1b1e3e2ec9fa0851"
+      ],
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RULE_USE_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 3,
+      "decision_questions": [],
+      "project_ids": [
+        "AU-2262a37ca19531f08da3"
+      ],
+      "projects": 1
+    }
+  ],
+  "fixed_worklist_removed_cells": 15,
+  "method_decision_questions": [
+    {
+      "category": "RULE_LIMIT",
+      "cells": 37,
+      "evidence_limitation": "尚未具備必要的原件、同版選值、用途或方法證據的工作列維持受阻。",
+      "examples": [
+        {
+          "physical_page": 6,
+          "quote": "Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+          "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+        },
+        {
+          "physical_page": 12,
+          "quote": "TOTAL(1) 0.48 1.00 0.12 0.43 0.08 0.004 0.06 0.01 0.07 0.05 0.007 0.04 0.46 2.8",
+          "source_sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0"
+        },
+        {
+          "physical_page": 36,
+          "quote": "Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3 and Y2O3.",
+          "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb"
+        }
+      ],
+      "independent_blocking_gates": {
+        "CHEMICAL_BASIS": 2,
+        "EFFECTIVE_DATE": 3,
+        "FORMULA_INPUTS": 23,
+        "MATERIAL_BASIS": 1,
+        "ORIGINAL": 5,
+        "RESOURCE_CUTOFF": 2,
+        "RESOURCE_STATEMENT": 1
+      },
+      "methods": [
+        "SOURCE_TREO_PLUS_Y_MINUS_CE2O3_PLUS_CEO2",
+        "ORE_MT_X_STOICHIOMETRIC_OXIDE_FROM_REVIEWED_ELEMENTAL_PPM",
+        "DERIVED_STOICHIOMETRIC_CE2O3_TO_CEO2"
+      ],
+      "options": [
+        {
+          "description": "維持現行已核准的材料、物種與用途。",
+          "option": "MAINTAIN",
+          "verified_additional_cells": 0
+        },
+        {
+          "estimated_total_additional_cells": null,
+          "method_conditions": {
+            "DERIVED_STOICHIOMETRIC_CE2O3_TO_CEO2": "Keep scoped C-12 only. Option requires explicit extension to the disputed estimate/table and chemically correct Ce2O3 evidence without incompatible companion evidence",
+            "ORE_MT_X_STOICHIOMETRIC_OXIDE_FROM_REVIEWED_ELEMENTAL_PPM": "Keep native elemental measurements. Option may require a source-declared species mapping and separately authorized, Decimal, mass-preserving conversion, with MzEq cutoff authorization considered independently",
+            "SOURCE_TREO_PLUS_Y_MINUS_CE2O3_PLUS_CEO2": "Existing selected native TREO denominator stays. Option may use transformed membership with exact native Y2O3, Ce2O3 and atomically converted CeO2 as explicit alternate definition; never silent species/denominator substitution"
+          },
+          "option": "RELAX",
+          "verified_additional_cells": 0
+        }
+      ],
+      "policy_topic": "D_CHEMICAL_SPECIES_AND_MEMBERSHIP"
+    },
+    {
+      "category": "RULE_LIMIT",
+      "cells": 5,
+      "evidence_limitation": "尚未具備必要的原件、同版選值、用途或方法證據的工作列維持受阻。",
+      "examples": [
+        {
+          "physical_page": 12,
+          "quote": "Total 0.45 0.44 0.9 0.11 0.38 0.071 0.0036 0.070 0.011 0.066 0.014 0.045 0.007 0.048 0.008 2.7 1.7",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+        },
+        {
+          "physical_page": 4,
+          "quote": "Category1 CeO2 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sc2O3 Sm2O3 Tb4O7 TM2O3 Y2O3 Yb2O3",
+          "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732"
+        },
+        {
+          "physical_page": 55,
+          "quote": "Total 379,421 5,430 250 100 240 270 150 90 1,340 80 340 370 50 670 2.7 1.1 12.0 16.2 3.0",
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79"
+        }
+      ],
+      "independent_blocking_gates": {
+        "FORMULA_INPUTS": 4,
+        "ORIGINAL": 1
+      },
+      "methods": [
+        "MATCHED_HM_HOSTED_OXIDES_DIVIDED_BY_VERIFIED_IN_SITU_TREO",
+        "SUM_MATCHED_HM_HOSTED_MAGNET_OXIDES",
+        "REPORTED_MAGNET_GROUP_PPM_DIV_MATCHED_TREO_PPM_X_100"
+      ],
+      "options": [
+        {
+          "description": "維持現行已核准的材料、物種與用途。",
+          "option": "MAINTAIN",
+          "verified_additional_cells": 0
+        },
+        {
+          "estimated_total_additional_cells": null,
+          "method_conditions": {
+            "MATCHED_HM_HOSTED_OXIDES_DIVIDED_BY_VERIFIED_IN_SITU_TREO": "Native HM and whole-ore separate. Option may require explicitly same-scope approved HM mass fraction and named oxide chemistry, with valid in situ denominator separately demonstrated",
+            "REPORTED_MAGNET_GROUP_PPM_DIV_MATCHED_TREO_PPM_X_100": "Keep scoped whole-ore TREO group policy. Option additionally requires exact source-declared four-member oxide group and source-eligible MzEq cutoff; alternative cutoff science separate",
+            "SUM_MATCHED_HM_HOSTED_MAGNET_OXIDES": "Native HM and whole-ore separate. Option may require same-scope approved HM fraction and four exact printed species, excluding unapproved Pr/Tb species conversions"
+          },
+          "option": "RELAX",
+          "verified_additional_cells": 0
+        }
+      ],
+      "policy_topic": "D_MATERIAL_AND_DENOMINATOR"
+    },
+    {
+      "category": "RULE_LIMIT",
+      "cells": 3,
+      "evidence_limitation": "尚未具備必要的原件、同版選值、用途或方法證據的工作列維持受阻。",
+      "examples": [
+        {
+          "physical_page": 36,
+          "quote": "Gippsland Critical Minerals Pty Ltd",
+          "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+        },
+        {
+          "physical_page": 116,
+          "quote": "Average TREO production tpa 4,350",
+          "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075"
+        },
+        {
+          "physical_page": 2,
+          "quote": "15 April 2013",
+          "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70"
+        }
+      ],
+      "independent_blocking_gates": {
+        "ORIGINAL": 2,
+        "VALIDATION": 1
+      },
+      "methods": [
+        "ANNUAL_HMC_KTPA_X_PRODUCT_TREO_PERCENT",
+        "FORECAST_CONTAINED_TREO_X_CONCENTRATE_NDPR_OXIDE_SHARE",
+        "MODEL_ASSUMPTION_DERIVED_NAMEPLATE_NDPR_NOT_OPERATING_OUTPUT"
+      ],
+      "options": [
+        {
+          "description": "維持現行已核准的材料、物種與用途。",
+          "option": "MAINTAIN",
+          "verified_additional_cells": 0
+        },
+        {
+          "estimated_total_additional_cells": null,
+          "method_conditions": {
+            "ANNUAL_HMC_KTPA_X_PRODUCT_TREO_PERCENT": "Retain native forecast product and grade. Option not enacted would register derived engineering TREO-in-HMC with same scenario and time, separate from realized output or whole-ore resource",
+            "FORECAST_CONTAINED_TREO_X_CONCENTRATE_NDPR_OXIDE_SHARE": "Retain two original forecast statements. Proposed alternate requires original matched product denominator, time window and material equivalence, distinct from actual annual output",
+            "MODEL_ASSUMPTION_DERIVED_NAMEPLATE_NDPR_NOT_OPERATING_OUTPUT": "Keep nameplate/product assumptions separate as modeled future forecast. Proposed route would remain purpose-specific engineering projection only"
+          },
+          "option": "RELAX",
+          "verified_additional_cells": 0
+        }
+      ],
+      "policy_topic": "H_FORECAST_PRODUCT_BASIS"
+    }
+  ],
+  "release_id": "3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2",
+  "schema": "census-blocker-forecast-v1"
+}

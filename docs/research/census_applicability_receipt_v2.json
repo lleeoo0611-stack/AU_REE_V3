@@ -1,0 +1,1171 @@
+{
+  "a1_index_reasons": {
+    "ISSUER_INDEX_WINDOW_INCOMPLETE": 6,
+    "NO_EXACT_OFFICIAL_ISSUER_INDEX": 12,
+    "NO_VALIDATED_A1_ATTRIBUTE": 66
+  },
+  "applicability_policy_schema": "census-resource-applicability-v1",
+  "baseline_audit_sha256": "0b680c247fef7de23e561635786ffd09495f186832f9155f2f0fbddada116350",
+  "baseline_release_id": "c8f9dd81440239c86a695c37af577be2b1d40877d9f7c968a39653fe19f5eb1c",
+  "candidate_census_receipt_sha256": "91c3327720a6c7be5ee18abde0b498d3be2bf3b422b99e9ad029caa0044db9ee",
+  "candidate_code_commit": "b59bcdaf76ea5d5792bce55ef1943faa54b238fd",
+  "candidate_eligible_sources": 173,
+  "candidate_observation_release_id": "6325e422a0bfd814b09062f98dc4af5695fe66cc42ee0ac25bc0ad764285a08c",
+  "candidate_profile_sha256": "7735f868f4afedb1359909b22a4f9308d3f1e558ebc473f3fc6b9ee75d7c5fed",
+  "candidate_research_release_id": "76019e1f3d269aa3d90ece61f488b5de8badad00cfbe27fec6244876b8950f81",
+  "cutoff": "2026-11-28",
+  "issuer_assertion_reasons": {
+    "EXACT_RESOURCE_SCOPE_ALIAS_UNAVAILABLE": 3,
+    "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS": 12,
+    "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT": 69
+  },
+  "not_applicable_cells": 0,
+  "policy_sha256": "3b68ce9ed608ea5888241ac34d8f209dd265fa783f10a9a120fdcc71f78bff60",
+  "project_status_deltas_vs_baseline": [],
+  "projects": 93,
+  "purposes_covered": 26,
+  "rows": [
+    {
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "indexes": [
+          {
+            "count_in_window": 5,
+            "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE",
+            "sha256": "0b4a436b8ffd5a6c363b5e398a3931c41156f99d0983d93adde40b183a562e97",
+            "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/PTR/announcements?count=200"
+          }
+        ],
+        "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-02d486d425ca0792bdc5",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "indexes": [
+          {
+            "count_in_window": 5,
+            "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE",
+            "sha256": "99095a6f5dad2ea5163fb11b07f518c7d4e6addac2d241d8ba990c0469edabeb",
+            "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/ITM/announcements?count=200"
+          }
+        ],
+        "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-0832169526bb5ec07626",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "3e44a4f822d9e89feea391d0384a3d04734b16f021175ba0c8d430f538cfcab8"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-12cc237ae66c7a6508ca",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-1345edd8165c10930e94",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-14f7cb8ca1fcd58f536c",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "indexes": [
+          {
+            "count_in_window": 5,
+            "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE",
+            "sha256": "f66e65acc5cb04f6f7b0e9d33734cdccbe25807e71e7b3ada8083cb19d90a8ed",
+            "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/VHM/announcements?count=200"
+          }
+        ],
+        "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-176852ef1348ac10d154",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-203b4d90e5c23a323610",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-2262a37ca19531f08da3",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "indexes": [
+          {
+            "count_in_window": 5,
+            "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE",
+            "sha256": "150125ca650388ae63085b429717ac76d3d83930c14aa51025513fcfa4821494",
+            "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/HRE/announcements?count=200"
+          }
+        ],
+        "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-2af694147ae21c393820",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "reason": "EXACT_RESOURCE_SCOPE_ALIAS_UNAVAILABLE"
+      },
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-3a0020b6daf659f62138",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-3eaa906d8230334ef698",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "reason": "EXACT_RESOURCE_SCOPE_ALIAS_UNAVAILABLE"
+      },
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-410159af7b79ea498ec2",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-41ee0148c804293cfc39",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-4286ab9c245effb445ff",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-430f216ca620b69af5f9",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-447261eed0e81eae88bf",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "1da77016b884a6e0de8671c132a7285a1bff8159a0db5f4f3dd59c587540c908"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-49b538453133bd968e8d",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-4ec1fb08563b42352d29",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [
+          "ISSUER_IDENTITY_UNBOUND"
+        ],
+        "read_source_sha256": [
+          "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+          "739fb4afb677bc1b05a8e510ab5d8c7a1c2ea30cd1b36df73472789cc4d8b4f9"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-574465211976ec57b1ef",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-630885ed0d74d8641d6c",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-645024d708baf5b52bc2",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-68da41afe874c3bd66d4",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-6a5615e0ed95d955c2dd",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-6f0ecda27d291720036d",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-7135b2eb1d3f193da9a6",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-7537d9555628040fab40",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-75fe0f1a81005bd19586",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-785536db5ff12c25350d",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "indexes": [
+          {
+            "count_in_window": 5,
+            "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE",
+            "sha256": "150125ca650388ae63085b429717ac76d3d83930c14aa51025513fcfa4821494",
+            "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/HRE/announcements?count=200"
+          }
+        ],
+        "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-794821a2df9b7a244f96",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-81b21bdd06796fa2217d",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "indexes": [
+          {
+            "count_in_window": 5,
+            "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE",
+            "sha256": "4a1a3be54c4f9b2a61753794245e0f1ddf89732e886358b2adf602a6380b2191",
+            "url": "https://asx.api.markitdigital.com/asx-research/1.0/companies/AIV/announcements?count=200"
+          }
+        ],
+        "reason": "ISSUER_INDEX_WINDOW_INCOMPLETE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-88dfe58aac214c33e576",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-8c5887498873bf838e09",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-908fd6f4461622e89548",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-97137ef07af49e3607b2",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-9b667066e6eb66753005",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-a9b72e86940271be45a3",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-af44c2bd1173b453953f",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-b2dadf9c8046c3c68a02",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-b3ae34ac85d16018bd4b",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-b50a5b57669586191c33",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "4a06e3fb5b9c56055cd8ad7720b1ee12a419e83dad48f9538704d9b2aeeb0cf2"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-c4391f8d2a6690076436",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-c5e94422a89a23f82408",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [
+          "REVIEW_QUOTE_NOT_UNIQUE_ON_PAGE"
+        ],
+        "read_source_sha256": [
+          "22cb49faacd466f0dd19d17d87164e5af2e4260c9003d497e252408db17b0229",
+          "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-cefbde90dc34312547d3",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d28382dfa82f1664065e",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-d99cf357d160df73387c",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "reason": "EXACT_RESOURCE_SCOPE_ALIAS_UNAVAILABLE"
+      },
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-e50ba6a268ea89226495",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_EXACT_OFFICIAL_ISSUER_INDEX"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-e6d859a831ed5954b440",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-ee34781b030807146e64",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "status": "UNKNOWN"
+    },
+    {
+      "project_id": "AU-efff91a06cf344122d88",
+      "reason": "GOVERNED_RESOURCE_EXISTS",
+      "status": "RETAINED_RESOURCE"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "2e37946540201bf4a1a05d29736191f384af6616403b56c4c6fe2e1d7d6cf296"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-f46f6d53e7196650495d",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-f81823bd8ba271840345",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-fb4e914f86102baa414a",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [],
+        "reason": "NO_EXACT_RECENT_PROJECT_ISSUER_ANNOUNCEMENT"
+      },
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "status": "UNKNOWN"
+    },
+    {
+      "a1_issuer_index": {
+        "reason": "NO_VALIDATED_A1_ATTRIBUTE"
+      },
+      "issuer_assertion": {
+        "read_failures": [],
+        "read_source_sha256": [
+          "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c"
+        ],
+        "reason": "NO_AFFIRMATIVE_PROJECT_STATEMENT_IN_READ_ISSUER_ORIGINALS"
+      },
+      "project_id": "AU-ff758cad5beb276d327d",
+      "status": "UNKNOWN"
+    }
+  ],
+  "schema": "census-applicability-expanded-audit-v2",
+  "scientific_applicability_coverage": {
+    "evidenced_not_applicable": 0,
+    "governed_present": 43,
+    "scientific_grid_denominator": 2418,
+    "unexcluded_grid_denominator": 2418
+  },
+  "source_manifest_sha256": "f2026e2fca68695309b0fb3473e7320a625d0b13abeb574a4a7c1eb43d10ac2f",
+  "status_counts": {
+    "RETAINED_RESOURCE": 9,
+    "UNKNOWN": 84
+  },
+  "timezone": "Asia/Taipei",
+  "validated_a1_projects": 18,
+  "verified_capture_count": 201,
+  "verified_unique_source_sha256": 194,
+  "window_start": "2025-11-29"
+}

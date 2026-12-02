@@ -1,0 +1,389 @@
+{
+  "affected_frozen_key_counts_by_decision": {
+    "22": 4,
+    "23": 9
+  },
+  "base_release_id": "6ae789d2afb781bfb8f4f5f1558f242e2fe02ddbfe70ba49b79cf9f9b8905b07",
+  "frozen_ledger_gzip_sha256": "9222ae12ea1309f86614d2f609c97b20fb603dff4a92d5cf0c34d6c749f7ea6f",
+  "method_policy": "approved-r1-resource-selection-v4",
+  "native_scan": {
+    "fixed_source_pdf_sha_count": 231,
+    "lexical_lead_document_counts": {
+      "D22": 1,
+      "D23": 25,
+      "D23_LEAD": 8
+    },
+    "method": "SHA-256 original readback and Poppler native text search, followed by manual scope and exact position validation",
+    "physical_pages_scanned": 10992,
+    "scan_scope": "Exact R79 PDF originals, lexical discovery only. Scoped judgments below are individually witnessed."
+  },
+  "per_source_purpose": [
+    {
+      "affected_frozen_keys": [
+        "contained_treo_kt",
+        "has_treo_resource",
+        "ore_mt",
+        "treo_grade_pct"
+      ],
+      "capture_sha256": "21ef315ecc3955addd4e0219cccb65da5fd13ce7db4e15fe98effe200d7ee6f5",
+      "decision": 22,
+      "document_gate": "ELIGIBLE",
+      "evaluated_physical_pages": [
+        65,
+        373,
+        391
+      ],
+      "first_independent_holding_gate": "NO_CUTOFF_APPLIED_TO_THE_RESTATED_TOONGI_MINERAL_RESOURCE",
+      "formal_census_added": 0,
+      "formal_mcda_keys_added": 0,
+      "native_quantity_basis": {
+        "ore_mt": "75.18",
+        "original_estimate_date": "2016-12-12",
+        "reported_basis": "TREO_EXCLUDES_Y2O3",
+        "reported_grade_token": "7,400",
+        "reported_grade_unit": "ppm"
+      },
+      "original_witnesses": [
+        {
+          "locator": "PDF page 65, line 29",
+          "physical_page": 65,
+          "quote": "Total 75.18 1.89 0.04 0.44 0.03 1,400 7,400"
+        },
+        {
+          "locator": "PDF page 65, line 32",
+          "physical_page": 65,
+          "quote": "TREO is the sum off all rare earth oxides excluding ZrO2, HfO2, Ta2O5 and Y2O3"
+        },
+        {
+          "locator": "PDF page 373, line 41",
+          "physical_page": 373,
+          "quote": "The Toongi Mineral Resource estimate, which is the foundation of the Dubbo Project, has been"
+        },
+        {
+          "locator": "PDF page 373, line 42",
+          "physical_page": 373,
+          "quote": "prepared appropriately and reported using the principles of the JORC Code (2012). It is suitable to"
+        },
+        {
+          "locator": "PDF page 373, line 45",
+          "physical_page": 373,
+          "quote": "The total Mineral Resource is 75.18 Mt at average grades of 1.89% ZrO2, 0.04% HfO2, 0.44%"
+        },
+        {
+          "locator": "PDF page 373, line 46",
+          "physical_page": 373,
+          "quote": "Nb2O5, 0.03% Ta2O5, 0.14% Y2O3 and 0.74% total rare earth oxide (TREO) grades excluding"
+        },
+        {
+          "locator": "PDF page 373, line 47",
+          "physical_page": 373,
+          "quote": "yttrium. Most important from an economic standpoint are the neodymium (Nd), praseodymium (Pr),"
+        },
+        {
+          "locator": "PDF page 391, line 19",
+          "physical_page": 391,
+          "quote": "Table 2.2: Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016"
+        },
+        {
+          "locator": "PDF page 391, line 31",
+          "physical_page": 391,
+          "quote": "Total 75.18 1.89 0.04 0.44 0.03 0.14 0.74"
+        },
+        {
+          "locator": "PDF page 391, line 35",
+          "physical_page": 391,
+          "quote": "Notes: No cut-off grade has been applied to the estimate. The entire Toongi trachyte body is considered to be above the"
+        },
+        {
+          "locator": "PDF page 391, line 36",
+          "physical_page": 391,
+          "quote": "required minimum grade. The required minimum cut-off grade has been determined by previous economic studies in 2021"
+        }
+      ],
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "scope": "Dubbo Project — Toongi Mineral Resource",
+      "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+      "source_url": "https://announcements.asx.com.au/asxpdf/20260518/pdf/06zplyjb1dl7hh.pdf",
+      "status": "BLOCKED"
+    },
+    {
+      "affected_frozen_keys": [
+        "contained_treo_kt",
+        "has_treo_resource",
+        "ore_mt",
+        "treo_grade_pct"
+      ],
+      "capture_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+      "decision": 23,
+      "document_gate": "ELIGIBLE",
+      "evaluated_physical_pages": [
+        9
+      ],
+      "first_independent_holding_gate": "TABLE_CUTOFF_OR_VINTAGE_CONFLICT",
+      "formal_census_added": 0,
+      "formal_mcda_keys_added": 0,
+      "native_quantity_basis": {
+        "arithmetic_whole_ore_grade_pct": "0.0594",
+        "heavy_mineral_percent": "2.2",
+        "ore_mt": "620",
+        "reported_case_conflict": [
+          "2023 / 2% HM",
+          "2024 / 1% HM"
+        ],
+        "reported_grade_token": "2.7",
+        "reported_grade_unit": "%"
+      },
+      "original_witnesses": [
+        {
+          "locator": "PDF page 9, line 12",
+          "physical_page": 9,
+          "quote": "The 2024 Mineral Resource has been reported above a 1% total HM cut-off grade in Table 22. This cut-off"
+        },
+        {
+          "locator": "PDF page 9, line 23",
+          "physical_page": 9,
+          "quote": "Table 2 Goschen Central deposit – 2023 Mineral Resource reported above a cut-off grade of 2% total HM"
+        },
+        {
+          "locator": "PDF page 9, line 24",
+          "physical_page": 9,
+          "quote": "% of total HM -"
+        },
+        {
+          "locator": "PDF page 9, line 27",
+          "physical_page": 9,
+          "quote": "(Mt) HM % % % Rutile Leucoxene Ilmenite Zircon Monazite Xenotime TREO"
+        },
+        {
+          "locator": "PDF page 9, line 31",
+          "physical_page": 9,
+          "quote": "Total 620 2.2 21 4.2 8.4 11 21 22 3.0 0.45 2.7 1.7"
+        },
+        {
+          "locator": "PDF page 9, line 36",
+          "physical_page": 9,
+          "quote": "Y2O3 La2O3 CeO2 Pr2O3 Nd2O3 Sm2O3 Eu2O3 Gd2O3 Tb2O3 Dy2O3 Ho2O3 Er2O3 Tm2O3 Yb2O3 Lu2O3"
+        },
+        {
+          "locator": "PDF page 9, line 45",
+          "physical_page": 9,
+          "quote": "• Mineralisation reported above a cut-off grade of 1.0% total HM."
+        },
+        {
+          "locator": "PDF page 9, line 48",
+          "physical_page": 9,
+          "quote": "• Total HM is from within the +38 µm to 1 mm size fraction and is reported as a percentage of the total material. Slimes is the -"
+        },
+        {
+          "locator": "PDF page 9, line 54",
+          "physical_page": 9,
+          "quote": "• Rare earth oxides are from XRF data and are presented as percentages of the total HM component."
+        }
+      ],
+      "project_id": "AU-447261eed0e81eae88bf",
+      "scope": "Goschen Central ACDC — Table 2",
+      "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "source_url": "https://wcsecure.weblink.com.au/pdf/ADC/02955863.pdf",
+      "status": "BLOCKED"
+    },
+    {
+      "affected_frozen_keys": [
+        "contained_treo_kt",
+        "has_treo_resource",
+        "ore_mt",
+        "treo_grade_pct"
+      ],
+      "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+      "decision": 23,
+      "document_gate": "ELIGIBLE",
+      "evaluated_physical_pages": [
+        6,
+        33
+      ],
+      "first_independent_holding_gate": "EXACT_TREO_MEMBER_SET_UNBOUND_FOR_WHOLE_MIN5532_ESTIMATE",
+      "formal_census_added": 0,
+      "formal_mcda_keys_added": 0,
+      "native_quantity_basis": {
+        "arithmetic_whole_ore_grade_pct": "0.056",
+        "cutoff_reported": "1.0% total HM",
+        "heavy_mineral_percent": "4.0",
+        "ore_mt": "530",
+        "original_estimate_date": "2025-12-31",
+        "reported_grade_token": "1.4",
+        "reported_grade_unit": "%"
+      },
+      "original_witnesses": [
+        {
+          "locator": "PDF page 6, line 7",
+          "physical_page": 6,
+          "quote": "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)"
+        },
+        {
+          "locator": "PDF page 6, line 9",
+          "physical_page": 6,
+          "quote": "Tonnes Slimes Oversize % of Total HM"
+        },
+        {
+          "locator": "PDF page 6, line 11",
+          "physical_page": 6,
+          "quote": "Mt % % % Zircon Rutile Leucoxene Ilmenite Monazite Xenotime TiO2 ZrO2+HfO2 CeO2 Y2 O 3 Pr6O11 Nd2O3 Dy2O3 Tb4O7 TREO"
+        },
+        {
+          "locator": "PDF page 6, line 20",
+          "physical_page": 6,
+          "quote": "Total 530 4.0 18 10 16 7.1 22 21 1.6 0.64 33 11 0.45 0.27 0.055 0.20 0.040 0.0062 1.4"
+        },
+        {
+          "locator": "PDF page 6, line 24",
+          "physical_page": 6,
+          "quote": "• Mineral Resource reported above a cut-off grade of 1.0% total HM."
+        },
+        {
+          "locator": "PDF page 6, line 26",
+          "physical_page": 6,
+          "quote": "• Total HM is from within the +20 micron to -250 micron size fraction and is reported as a percentage of the total material. Slimes is the -20 micron fraction and oversize is the +1 mm fraction."
+        },
+        {
+          "locator": "PDF page 6, line 31",
+          "physical_page": 6,
+          "quote": "• Estimates of the oxide components (presented as percentages of the total HM component) are contained within the minerals and are not in addition to the minerals. The REOs (Pr6O11, Nd2O3, Dy2O3,"
+        },
+        {
+          "locator": "PDF page 6, line 32",
+          "physical_page": 6,
+          "quote": "Tb4O7) are a subset of the TREO."
+        },
+        {
+          "locator": "PDF page 6, line 33",
+          "physical_page": 6,
+          "quote": "• All tonnages and grades have been rounded to two significant figures, thus sum of columns may not equal."
+        },
+        {
+          "locator": "PDF page 33, line 37",
+          "physical_page": 33,
+          "quote": "All variables used for the 2025 GC model were"
+        },
+        {
+          "locator": "PDF page 33, line 39",
+          "physical_page": 33,
+          "quote": "determined for Ce were applied to all the light REEs (La,"
+        },
+        {
+          "locator": "PDF page 33, line 40",
+          "physical_page": 33,
+          "quote": "Nd, Pr, Sm, Eu and Gd) and the parameters determined"
+        },
+        {
+          "locator": "PDF page 33, line 41",
+          "physical_page": 33,
+          "quote": "for Dy were applied to all the heavy REEs (Er, Ho, Lu, Tb,"
+        },
+        {
+          "locator": "PDF page 33, line 42",
+          "physical_page": 33,
+          "quote": "Tm, T and Yb). TREO is the sum of the heavy and light"
+        },
+        {
+          "locator": "PDF page 33, line 43",
+          "physical_page": 33,
+          "quote": "REOs."
+        }
+      ],
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "scope": "Donald MIN5532 — 2025 Mineral Resource Estimate Table 6",
+      "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+      "source_url": "https://announcements.asx.com.au/asxpdf/20260302/pdf/06wyhzw285fn2v.pdf",
+      "status": "BLOCKED"
+    },
+    {
+      "affected_frozen_keys": [
+        "ore_mt"
+      ],
+      "capture_sha256": "e224fb1fde4c5d002c0bbfd63d07dc1274ee83bb044ccf52d5704a27ef751264",
+      "decision": 23,
+      "document_gate": "ELIGIBLE",
+      "evaluated_physical_pages": [
+        3,
+        4
+      ],
+      "first_independent_holding_gate": "NO_SCOPED_SAME_ROW_TOTAL_TREO_AND_HM_FRACTION",
+      "formal_census_added": 0,
+      "formal_mcda_keys_added": 0,
+      "native_quantity_basis": {
+        "heavy_mineral_percent": "4.6",
+        "ore_mt": "540",
+        "separate_assay_disclosure": "Individual REOs as percentages of HM"
+      },
+      "original_witnesses": [
+        {
+          "locator": "PDF page 3, line 1",
+          "physical_page": 3,
+          "quote": "Table 1: Previous (2024) and updated (2026) Mineral Resource estimates for WIM100"
+        },
+        {
+          "locator": "PDF page 3, line 26",
+          "physical_page": 3,
+          "quote": "Indicated 240 10 4.1 13 34 19 7 6 2.5 0.5"
+        },
+        {
+          "locator": "PDF page 3, line 31",
+          "physical_page": 3,
+          "quote": "1. Mineral Resources are reported at a cut-off grade of 1.0% HM."
+        },
+        {
+          "locator": "PDF page 3, line 32",
+          "physical_page": 3,
+          "quote": "2. The mineral assemblage is reported as a percentage of the HM content."
+        },
+        {
+          "locator": "PDF page 4, line 13",
+          "physical_page": 4,
+          "quote": "Category1 CeO2 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sc2O3 Sm2O3 Tb4O7 TM2O3 Y2O3 Yb2O3"
+        },
+        {
+          "locator": "PDF page 4, line 17",
+          "physical_page": 4,
+          "quote": "TOTAL3 0.67 0.051 0.036 0.003 0.048 0.012 0.32 0.006 0.28 0.079 0.021 0.055 0.008 0.006 0.29 0.041"
+        },
+        {
+          "locator": "PDF page 4, line 18",
+          "physical_page": 4,
+          "quote": "Notes:"
+        },
+        {
+          "locator": "PDF page 4, line 19",
+          "physical_page": 4,
+          "quote": "1. Mineral Resources are reported at a cut-off grade of 1.0% HM."
+        }
+      ],
+      "project_id": "AU-ff758cad5beb276d327d",
+      "scope": "WIM100 Mineral Resource",
+      "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+      "source_url": "https://www.marketindex.com.au/data-api/api/v1/announcements/XASX%3AILU%3A6A1308937/pdf/inline/wim100-mineral-resource-estimate-increase",
+      "status": "BLOCKED"
+    }
+  ],
+  "rules": {
+    "22": {
+      "definition": "A specifically witnessed exclusion may be admitted for the stated TREO quantity. An unreported constituent set is not imputed.",
+      "flag": "TREO_EXCLUDES_Y2O3",
+      "rule": "treo-excludes-yttria-v1"
+    },
+    "23": {
+      "definition": "Both positive quantities share the same original native row and comparable material identifiers. This transforms the denominator and does not change the oxide constituents.",
+      "flag": "CONVERTED_FROM_HM_BASIS",
+      "formula": "reported_grade * HM_percent / 100",
+      "rule": "heavy-mineral-grade-to-whole-ore-v1"
+    }
+  },
+  "schema": "resource-reported-quantity-basis-oracle-v1",
+  "scientific_admission": {
+    "census_added": 0,
+    "formal_mcda_added": 0
+  },
+  "source_manifest_sha256": "880df84b0cfc1adbf589841c61b0f0c8d3277b8087dffa3bb01006fedb9f488f",
+  "study": {
+    "cutoff": "2026-11-28",
+    "timezone": "Asia/Taipei"
+  }
+}

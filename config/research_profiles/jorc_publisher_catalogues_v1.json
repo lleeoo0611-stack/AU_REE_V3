@@ -1,0 +1,28 @@
+{
+  "schema": "public-source-intake-plan-v1",
+  "entries": [
+    {
+      "url": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+      "publisher_reference": "https://www.arultd.com/projects/nolans/definitive-feasibility-study/",
+      "transport": "http",
+      "catalogue": {
+        "adapter": "html",
+        "project_ids": ["AU-1345edd8165c10930e94"],
+        "selector": "a[href*='Nolans_DFS_Summary_Report']",
+        "destinations": {"www.arultd.com": ["/wp-content/uploads/"]}
+      }
+    },
+    {
+      "url": "https://www.iluka.com/operations-resource-development/ore-reserves-mineral-resources/",
+      "publisher_reference": "https://www.iluka.com/operations-resource-development/ore-reserves-mineral-resources/",
+      "transport": "http",
+      "catalogue": {
+        "adapter": "html",
+        "project_ids": ["AU-3a0020b6daf659f62138", "AU-524c37fc04cf47bf8dca", "AU-ff758cad5beb276d327d"],
+        "selector": "a[href*='/media/'][href$='.pdf']",
+        "destinations": {"www.iluka.com": ["/media/"]},
+        "limit": 12
+      }
+    }
+  ]
+}

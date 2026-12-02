@@ -1,0 +1,806 @@
+{
+  "base_code_commit": "3b41da8c333033f76cc2bcff35421f8e11e4d6b0",
+  "cases": [
+    {
+      "additional_independent_checks": {
+        "CUTOFF": {
+          "locators": [
+            "PDF page 36, lines 37-39"
+          ],
+          "reason": "REPORTED_PRIMARY_TREO_CUTOFF",
+          "status": "PASS"
+        },
+        "ESTIMATE_DATE": {
+          "locators": [
+            "PDF page 36, lines 37-39"
+          ],
+          "reason": "REPUBLISHED_PRIOR_STATEMENT_NOT_A_NEW_EFFECTIVE_DATE",
+          "status": "BLOCKED"
+        },
+        "JORC_CATEGORY": {
+          "locators": [
+            "PDF page 36, line 43",
+            "PDF page 36, line 45",
+            "PDF page 36, line 47",
+            "PDF page 36, line 48"
+          ],
+          "reason": "PRINTED_ADMISSIBLE_RESOURCE_TOTAL_CATEGORY",
+          "status": "PASS"
+        },
+        "SCOPE": {
+          "locators": [
+            "PDF page 36, lines 37-39",
+            "PDF page 36, line 48"
+          ],
+          "reason": "REPORT_CAPTION_AND_CAPTURE_PROJECT_BIND_SAME_RESOURCE_SCOPE",
+          "status": "PASS"
+        }
+      },
+      "case_id": "nolans-bore-2019-dfs-repeated-2017-resource",
+      "document_temporal_decision_status": "ELIGIBLE",
+      "exact_project_pdf_reviews": [
+        {
+          "decision_id": "aba5993a115e5b5ccfd0b7ed744e3388b5a10694b0022c6ee029b7a4dc02cea8",
+          "disposition": "NOLANS_DFS_REPRINT_OF_2017_ESTIMATE",
+          "locator": "PDF page 36, line 39",
+          "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+          "source_witness": "Announced 7 June 2017 – 1% TREO lower cut-off grade",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "2476880c74fb18ea3e34b1d1c04bf4b50d440a46761a352c7870879cc1a54949",
+          "disposition": "PRODUCTION_UPDATE_REFERENCES_RESOURCE",
+          "locator": "PDF page 7, line 39",
+          "sha256": "1015a12c4459f8a43c0dd735ddd1603971b6785997a9c7955dfcbf9ce1e84fc2",
+          "source_witness": "Company’s mineral resource includes 9% Measured Resources, 54% Indicated Resources and 37% Inferred",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "146455856ad0b32473861c70c1bb04324d11c104c945439ed3cae971b255ba37",
+          "disposition": "PRIOR_2015_ESTIMATE_DISTINCT_FROM_SELECTED_2017",
+          "locator": "PDF page 1, line 22",
+          "sha256": "4cfc91f490efb587a449bbc14ecb5045abbc0be99cd8bb2a8b5940228d5315b6",
+          "source_witness": "Table 1: Statement of Nolans Bore Mineral Resources at 30 October 2015 using a 1% TREO COG",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "018292f6565ad53d1e64dc6cfbc54332f4c3024f63e0f15f5f410a6ff0743206",
+          "disposition": "GOVERNED_ORIGINAL_2017_NOLANS",
+          "locator": "PDF page 2, line 15",
+          "sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+          "source_witness": "Figure 1: Mineral Resources for the Nolans Bore deposit as at 07 June 2017 using a 1% TREO Cut-Off Grade.",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "first_formal_trial_verdict": [
+        [
+          "CANDIDATE",
+          "HISTORICAL_OBSERVATION_DATE_MISSING"
+        ]
+      ],
+      "formal_census_scope": "b3fd10018414cecaa026c3a2c6004a8dd33629a4465e06269f265aa5fa991c97",
+      "formal_census_source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+      "formal_census_value_kt": "1456",
+      "formal_resource_incumbents": [
+        {
+          "observation_id": "7267e332fc2bfcd18ac65f0a507a79a109d4b7b568226d43a7efd4d990ee9297",
+          "raw_unit": "Mt",
+          "raw_value": "56",
+          "scope_id": "b3fd10018414cecaa026c3a2c6004a8dd33629a4465e06269f265aa5fa991c97",
+          "source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+          "statement_id": "7edd7c1ddb1f592ec792ec95e29f9dd8820f011fc3929e1102d750087282d166",
+          "variable": "ore_mt"
+        },
+        {
+          "observation_id": "74d21372741d6a1480e7053a243c73a902fe67fb040455f4669f927ddd5ccbad",
+          "raw_unit": "%",
+          "raw_value": "2.6",
+          "scope_id": "b3fd10018414cecaa026c3a2c6004a8dd33629a4465e06269f265aa5fa991c97",
+          "source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+          "statement_id": "7edd7c1ddb1f592ec792ec95e29f9dd8820f011fc3929e1102d750087282d166",
+          "variable": "grade"
+        }
+      ],
+      "formal_trial_unintended_invalidation": true,
+      "governed_exact_rows_selected_from_recovery": 0,
+      "mcda": {
+        "R1": "UNKNOWN",
+        "S1": "UNKNOWN"
+      },
+      "nominal_arithmetic_kt_diagnostic": "1456.0",
+      "project_id": "AU-1345edd8165c10930e94",
+      "raw_position_inputs": {
+        "grade": {
+          "candidate_id": "6b2eaf3324fc1a4f1e16e8782d3bb190c36d9ef359ae8354e043a4999b849cea",
+          "chemical_basis": "TREO",
+          "evidence_origin": "CANDIDATE_SQLITE",
+          "header": "TREO",
+          "locator": "PDF page 36, line 48, columns 83-85",
+          "native_unit": "%",
+          "raw_token": "2.6",
+          "variable": "grade"
+        },
+        "ore_mt": {
+          "candidate_id": "c010f2cca42208d88cbd82f83be27bb95ec6c0c44b46b64ed0a5694f4fe8945c",
+          "chemical_basis": null,
+          "evidence_origin": "CANDIDATE_SQLITE",
+          "header": "Tonnes",
+          "locator": "PDF page 36, line 48, columns 63-64",
+          "native_unit": "Mt",
+          "raw_token": "56",
+          "variable": "ore_mt"
+        }
+      },
+      "raw_position_source_row": {
+        "physical_page": 36,
+        "qualifiers": {
+          "CHEMICAL_SPECIES": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "CUTOFF": {
+            "locators": [
+              "PDF page 36, lines 37-39"
+            ],
+            "reason": "LINKED_NATIVE_QUALIFIER",
+            "status": "BOUND",
+            "value": {
+              "amount": "1",
+              "analyte": "TREO",
+              "kind": "GRADE",
+              "operator": "",
+              "unit": "%"
+            }
+          },
+          "ESTIMATE_EFFECTIVE_DATE": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "GRADE_DENOMINATOR": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "MATERIAL_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "REPORTING_STANDARD": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "TONNAGE_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          }
+        },
+        "row_label": "Total",
+        "row_locator": "PDF page 36, line 48",
+        "scope": "Table 11 Statement of Mineral Resources for the Nolans Bore Rare Earth Deposit Announced 7 June 2017 – 1% TREO lower cut-off grade",
+        "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "table": "Table 11 Statement of Mineral Resources for the Nolans Bore Rare Earth Deposit Announced 7 June 2017 – 1% TREO lower cut-off grade"
+      },
+      "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+      "strict_native_diagnostics": [
+        {
+          "native_context_holds": [
+            "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "WHOLE_ORE_MATERIAL_BASIS_UNBOUND",
+            "TREO_CHEMICAL_DEFINITION_UNBOUND"
+          ],
+          "native_unit": "Mt",
+          "raw_token": "56",
+          "variable": "ore_mt"
+        },
+        {
+          "native_context_holds": [
+            "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "WHOLE_ORE_MATERIAL_BASIS_UNBOUND",
+            "TREO_CHEMICAL_DEFINITION_UNBOUND"
+          ],
+          "native_unit": "%",
+          "raw_token": "2.6",
+          "variable": "grade"
+        }
+      ]
+    },
+    {
+      "additional_independent_checks": {
+        "CHEMICAL_BASIS": {
+          "locators": [
+            "PDF page 2, lines 32-33"
+          ],
+          "reason": "EXACT_FIFTEEN_TREO_MEMBER_DEFINITION",
+          "status": "PASS"
+        },
+        "CONFLICT": {
+          "locators": [
+            "PDF page 1, line 24",
+            "PDF page 20, line 20"
+          ],
+          "reason": "SAME_DOCUMENT_PROSPECT_CLASSIFICATION_CONFLICT",
+          "status": "FAIL"
+        },
+        "CUTOFF": {
+          "locators": [
+            "PDF page 2, line 44"
+          ],
+          "reason": "REPORTED_PRIMARY_TREO_CUTOFF",
+          "status": "PASS"
+        },
+        "ESTIMATE_DATE": {
+          "locators": [
+            "PDF page 1, line 2",
+            "PDF page 2, line 44"
+          ],
+          "reason": "PUBLICATION_DATE_NOT_PROOF_OF_ESTIMATE_EFFECTIVE_DATE",
+          "status": "BLOCKED"
+        },
+        "JORC_CATEGORY": {
+          "locators": [
+            "PDF page 2, line 44",
+            "PDF page 1, line 24",
+            "PDF page 20, line 20"
+          ],
+          "reason": "SAME_DOCUMENT_PROSPECT_CLASSIFICATION_CONFLICT",
+          "status": "FAIL"
+        },
+        "MATERIAL_BASIS": {
+          "locators": [
+            "PDF page 30, line 47",
+            "PDF page 2, line 44"
+          ],
+          "reason": "JORC_RESOURCE_TONNAGES_REPORTED_DRY",
+          "status": "PASS"
+        },
+        "SCOPE": {
+          "locators": [
+            "PDF page 2, line 44",
+            "PDF page 2, line 56"
+          ],
+          "reason": "REPORT_CAPTION_AND_CAPTURE_PROJECT_BIND_SAME_RESOURCE_SCOPE",
+          "status": "PASS"
+        }
+      },
+      "case_id": "splinter-rock-2024-table-one-total",
+      "document_temporal_decision_status": "ELIGIBLE",
+      "exact_project_pdf_reviews": [
+        {
+          "decision_id": "69c776effd1e4752d7305aa161aac1d50a4316936b15aaaf433b94e9363cfc2a",
+          "disposition": "2026_PRESENTATION_DEFERS_TO_CONFLICTING_2024_SPLINTER_REPORT",
+          "locator": "PDF page 44, line 32",
+          "sha256": "7e80a7f29787898f9c422bde35d14337651c5975c3e7e6cda06968721bff2a79",
+          "source_witness": "For full Mineral Resource estimate details refer to OD6 ASX announcement 29 May 2024, “Mineral Resource Estimate Doubles”. OD6 is not aware of any new information or data that materially affects the Mineral Resource estimate",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "8ee5972a0dd583e266c43787bc5e41bd3ea1b4fdc03d72093863aa63b393f3f7",
+          "disposition": "RECOVERED_SPLINTER_ESTIMATE_CONFLICT",
+          "locator": "PDF page 20, line 20",
+          "sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+          "source_witness": "All the individual prospect Mineral Resources for Splinter Rock have been classified as Inferred and grades were",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "first_formal_trial_verdict": [
+        [
+          "CANDIDATE",
+          "HISTORICAL_OBSERVATION_DATE_MISSING"
+        ]
+      ],
+      "formal_census_scope": null,
+      "formal_census_source_sha256": null,
+      "formal_census_value_kt": null,
+      "formal_resource_incumbents": [],
+      "formal_trial_unintended_invalidation": false,
+      "governed_exact_rows_selected_from_recovery": 0,
+      "mcda": {
+        "R1": "UNKNOWN",
+        "S1": "UNKNOWN"
+      },
+      "nominal_arithmetic_kt_diagnostic": "912.516",
+      "project_id": "AU-2262a37ca19531f08da3",
+      "raw_position_inputs": {
+        "grade": {
+          "candidate_id": "837d4c0558c712de82ba664a872dde62b5b37bd6904dd9afde0d92d1f8e4c7cc",
+          "chemical_basis": "TREO",
+          "evidence_origin": "CANDIDATE_SQLITE",
+          "header": "TREO",
+          "locator": "PDF page 2, line 56, columns 72-76",
+          "native_unit": "ppm",
+          "raw_token": "1,338",
+          "variable": "grade"
+        },
+        "ore_mt": {
+          "candidate_id": "4cc404c07b24c7cde9e7153ef7a49a725c5a6eafe3e9682a229e18a9a3161672",
+          "chemical_basis": null,
+          "evidence_origin": "CANDIDATE_SQLITE",
+          "header": "Tonnes",
+          "locator": "PDF page 2, line 56, columns 61-63",
+          "native_unit": "Mt",
+          "raw_token": "682",
+          "variable": "ore_mt"
+        }
+      },
+      "raw_position_source_row": {
+        "physical_page": 2,
+        "qualifiers": {
+          "CHEMICAL_SPECIES": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "CUTOFF": {
+            "locators": [
+              "PDF page 2, line 44"
+            ],
+            "reason": "LINKED_NATIVE_QUALIFIER",
+            "status": "BOUND",
+            "value": {
+              "amount": "1,000",
+              "analyte": "TREO",
+              "kind": "GRADE",
+              "operator": "",
+              "unit": "ppm"
+            }
+          },
+          "ESTIMATE_EFFECTIVE_DATE": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "GRADE_DENOMINATOR": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "MATERIAL_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "REPORTING_STANDARD": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "TONNAGE_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          }
+        },
+        "row_label": "Total",
+        "row_locator": "PDF page 2, line 56",
+        "scope": "Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade",
+        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "table": "Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade"
+      },
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "strict_native_diagnostics": [
+        {
+          "native_context_holds": [
+            "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "WHOLE_ORE_MATERIAL_BASIS_UNBOUND",
+            "JORC_CLASSIFICATION_EVIDENCE_UNBOUND"
+          ],
+          "native_unit": "Mt",
+          "raw_token": "682",
+          "variable": "ore_mt"
+        },
+        {
+          "native_context_holds": [
+            "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "WHOLE_ORE_MATERIAL_BASIS_UNBOUND",
+            "JORC_CLASSIFICATION_EVIDENCE_UNBOUND"
+          ],
+          "native_unit": "ppm",
+          "raw_token": "1,338",
+          "variable": "grade"
+        }
+      ]
+    },
+    {
+      "additional_independent_checks": {
+        "CUTOFF": {
+          "locators": [
+            "PDF page 28, lines 24-25"
+          ],
+          "reason": "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED",
+          "status": "FAIL"
+        },
+        "ESTIMATE_DATE": {
+          "locators": [],
+          "reason": "NO_LINKED_ESTIMATE_EFFECTIVE_DATE",
+          "status": "BLOCKED"
+        },
+        "JORC_CATEGORY": {
+          "locators": [
+            "PDF page 8, line 6",
+            "PDF page 8, line 7",
+            "PDF page 8, line 8",
+            "PDF page 8, line 9"
+          ],
+          "reason": "PRINTED_ADMISSIBLE_RESOURCE_TOTAL_CATEGORY",
+          "status": "PASS"
+        },
+        "SCOPE": {
+          "locators": [
+            "PDF page 8, line 1",
+            "PDF page 8, line 9"
+          ],
+          "reason": "REPORT_CAPTION_AND_CAPTURE_PROJECT_BIND_SAME_RESOURCE_SCOPE",
+          "status": "PASS"
+        }
+      },
+      "case_id": "koppamurra-2026-pfs-global-resource-total",
+      "document_temporal_decision_status": "ELIGIBLE",
+      "exact_project_pdf_reviews": [
+        {
+          "decision_id": "adaf1a3cdefba34279bdabfe214211e0eb29d4d6250a451e1ad602967159d91f",
+          "disposition": "ALTERNATE_PFS_CAPTURE_REPEATS_NON_TREO_CUTOFF",
+          "locator": "PDF page 28, line 19",
+          "sha256": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979",
+          "source_witness": "The Global Mineral Resource reported above a 325 ppm TREO-CeO2 (TREO minus cerium oxide) cut-off grade for the",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "2c879e09c8c10dc0cc93e340eabea788edc9288c189c7433b6de9f9da46b9a5d",
+          "disposition": "RECOVERED_KOPPAMURRA_PFS_NON_TREO_CUTOFF",
+          "locator": "PDF page 28, line 24",
+          "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+          "source_witness": "The Global Mineral Resource reported above a 325 ppm TREO-CeO2 (TREO minus cerium oxide) cut-off grade for the",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "736c05ebc815f3ab4f2a70169f38ac1e000cd0c13b942e4438726683102d1aef",
+          "disposition": "CUMMINS_RANGE_ONLY_SCOPE",
+          "locator": "PDF page 1, line 4",
+          "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+          "source_witness": "Enhanced Scoping Study for Cummins Range as a DSO start-up,",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "first_formal_trial_verdict": [
+        [
+          "SCIENTIFIC_CONFLICT",
+          "REVIEWED_COLUMN_QUANTITY_OR_CHEMISTRY_MISMATCH"
+        ]
+      ],
+      "formal_census_scope": null,
+      "formal_census_source_sha256": null,
+      "formal_census_value_kt": null,
+      "formal_resource_incumbents": [],
+      "formal_trial_unintended_invalidation": false,
+      "governed_exact_rows_selected_from_recovery": 0,
+      "mcda": {
+        "R1": "UNKNOWN",
+        "S1": "UNKNOWN"
+      },
+      "nominal_arithmetic_kt_diagnostic": "182.493",
+      "project_id": "AU-49b538453133bd968e8d",
+      "raw_position_inputs": {
+        "grade": {
+          "candidate_id": "3fd3ddb55141b45cf7994cc5b3676636c411df2531e4f638d2547399c727ecba",
+          "chemical_basis": "TREO",
+          "evidence_origin": "CANDIDATE_SQLITE",
+          "header": "TREO",
+          "locator": "PDF page 8, line 9, columns 69-71",
+          "native_unit": "ppm",
+          "raw_token": "751",
+          "variable": "grade"
+        },
+        "ore_mt": {
+          "candidate_id": "97a6744fc2d850196d8aebf434addb023ed6c4556dc175254ba4fe84dac8df0a",
+          "chemical_basis": "UNKNOWN_CONTEXT",
+          "evidence_origin": "POSITIONED_DISPLAY",
+          "header": "Material",
+          "locator": "PDF page 8, bbox (112.39, 204.41, 151.05, 217.38) pt",
+          "native_unit": "Mt",
+          "raw_token": "243",
+          "variable": "ore_mt"
+        }
+      },
+      "raw_position_source_row": {
+        "physical_page": 8,
+        "qualifiers": {
+          "CHEMICAL_SPECIES": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "CUTOFF": {
+            "locators": [
+              "PDF page 28, lines 24-25"
+            ],
+            "reason": "LINKED_NATIVE_QUALIFIER",
+            "status": "BOUND",
+            "value": {
+              "amount": "325",
+              "analyte": "TREO-CeO2",
+              "kind": "GRADE",
+              "operator": ">",
+              "unit": "ppm"
+            }
+          },
+          "ESTIMATE_EFFECTIVE_DATE": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "GRADE_DENOMINATOR": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "MATERIAL_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "REPORTING_STANDARD": {
+            "locators": [
+              "PDF page 8, line 1"
+            ],
+            "reason": "LINKED_NATIVE_QUALIFIER",
+            "status": "BOUND",
+            "value": {
+              "standard": "JORC_2012"
+            }
+          },
+          "TONNAGE_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          }
+        },
+        "row_label": "Total",
+        "row_locator": "PDF page 8, line 9",
+        "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+        "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "table": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)"
+      },
+      "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "strict_native_diagnostics": []
+    },
+    {
+      "additional_independent_checks": {
+        "CHEMICAL_BASIS": {
+          "locators": [
+            "PDF page 2, lines 27-28"
+          ],
+          "reason": "EXACT_FIFTEEN_TREO_MEMBER_DEFINITION",
+          "status": "PASS"
+        },
+        "CUTOFF": {
+          "locators": [
+            "PDF page 2, lines 38-39"
+          ],
+          "reason": "EXACT_PRIMARY_TREO_CUTOFF_REQUIRED",
+          "status": "FAIL"
+        },
+        "ESTIMATE_DATE": {
+          "locators": [],
+          "reason": "NO_LINKED_ESTIMATE_EFFECTIVE_DATE",
+          "status": "BLOCKED"
+        },
+        "JORC_CATEGORY": {
+          "locators": [
+            "PDF page 2, line 24",
+            "PDF page 2, line 25"
+          ],
+          "reason": "INFERRED_ONLY_NOT_APPROVED_FOR_FORMAL_RESOURCE",
+          "status": "FAIL"
+        },
+        "MATERIAL_BASIS": {
+          "locators": [
+            "PDF page 30, line 13",
+            "PDF page 2, line 21"
+          ],
+          "reason": "JORC_RESOURCE_TONNAGES_REPORTED_DRY",
+          "status": "PASS"
+        },
+        "SCOPE": {
+          "locators": [
+            "PDF page 2, line 21",
+            "PDF page 2, line 25"
+          ],
+          "reason": "REPORT_CAPTION_AND_CAPTURE_PROJECT_BIND_SAME_RESOURCE_SCOPE",
+          "status": "PASS"
+        }
+      },
+      "case_id": "circle-valley-primary-inferred-resource",
+      "document_temporal_decision_status": "ELIGIBLE",
+      "exact_project_pdf_reviews": [
+        {
+          "decision_id": "8c186577fb708f939454ae24d83c219bed0af319657074328522aca63087d55c",
+          "disposition": "PRE_ESTIMATE_METALLURGICAL_TESTWORK",
+          "locator": "PDF page 1, line 3",
+          "sha256": "b65a525000fb8d74d87024056f7c001df5ee466eb4cf4a8ccf9d6fd5ae08ce19",
+          "source_witness": "25 July 2022",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "bcbc38943ae98504ccf24673a6d77abe86e2c7259d7307a907791ff331f1d0e8",
+          "disposition": "RECOVERED_INITIAL_CIRCLE_VALLEY_ESTIMATE",
+          "locator": "PDF page 2, line 39",
+          "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+          "source_witness": "shell and above a 430ppm TREO-CeO2 cut-off.",
+          "status": "ELIGIBLE"
+        },
+        {
+          "decision_id": "44bf7d9bd07658cc42821cf0049f2fe9dac6f00ea8b7933b6d192f7e44cee299",
+          "disposition": "PRE_ESTIMATE_LANDHOLDING_ANNOUNCEMENT",
+          "locator": "PDF page 1, line 2",
+          "sha256": "38df62723a26b2d94bacfe0f0673b3e6ece3dc09465e36620a57c11bab461000",
+          "source_witness": "2 June 2022",
+          "status": "ELIGIBLE"
+        }
+      ],
+      "first_formal_trial_verdict": [
+        [
+          "CANDIDATE",
+          "HISTORICAL_OBSERVATION_DATE_MISSING"
+        ]
+      ],
+      "formal_census_scope": null,
+      "formal_census_source_sha256": null,
+      "formal_census_value_kt": null,
+      "formal_resource_incumbents": [],
+      "formal_trial_unintended_invalidation": false,
+      "governed_exact_rows_selected_from_recovery": 0,
+      "mcda": {
+        "R1": "UNKNOWN",
+        "S1": "UNKNOWN"
+      },
+      "nominal_arithmetic_kt_diagnostic": "87.220",
+      "project_id": "AU-785536db5ff12c25350d",
+      "raw_position_inputs": {
+        "grade": {
+          "candidate_id": "ab71136dba64daf1e29973d8172a5290daae4e5c6e0c4c10f3966b00e29e5301",
+          "chemical_basis": "TREO",
+          "evidence_origin": "CANDIDATE_SQLITE",
+          "header": "TREO",
+          "locator": "PDF page 2, line 25, columns 61-63",
+          "native_unit": "ppm",
+          "raw_token": "890",
+          "variable": "grade"
+        },
+        "ore_mt": {
+          "candidate_id": "16fbefaa8653b53538a4c876c99935c16de5862d3330e744d43a97daf033e38e",
+          "chemical_basis": null,
+          "evidence_origin": "CANDIDATE_SQLITE",
+          "header": "Tonnes",
+          "locator": "PDF page 2, line 25, columns 49-50",
+          "native_unit": "Mt",
+          "raw_token": "98",
+          "variable": "ore_mt"
+        }
+      },
+      "raw_position_source_row": {
+        "physical_page": 2,
+        "qualifiers": {
+          "CHEMICAL_SPECIES": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "CUTOFF": {
+            "locators": [
+              "PDF page 2, lines 38-39"
+            ],
+            "reason": "LINKED_NATIVE_QUALIFIER",
+            "status": "BOUND",
+            "value": {
+              "amount": "430",
+              "analyte": "TREO-CeO2",
+              "kind": "GRADE",
+              "operator": ">",
+              "unit": "ppm"
+            }
+          },
+          "ESTIMATE_EFFECTIVE_DATE": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "GRADE_DENOMINATOR": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "MATERIAL_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          },
+          "REPORTING_STANDARD": {
+            "locators": [
+              "PDF page 2, line 37"
+            ],
+            "reason": "LINKED_NATIVE_QUALIFIER",
+            "status": "BOUND",
+            "value": {
+              "standard": "JORC_2012"
+            }
+          },
+          "TONNAGE_BASIS": {
+            "locators": [],
+            "reason": "NO_LINKED_NATIVE_QUALIFIER",
+            "status": "UNBOUND",
+            "value": null
+          }
+        },
+        "row_label": "Total",
+        "row_locator": "PDF page 2, line 25",
+        "scope": "Table 1 – Circle Valley Rare Earth Mineral Resource",
+        "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "table": "Table 1 – Circle Valley Rare Earth Mineral Resource"
+      },
+      "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+      "strict_native_diagnostics": [
+        {
+          "native_context_holds": [
+            "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "WHOLE_ORE_MATERIAL_BASIS_UNBOUND"
+          ],
+          "native_unit": "ppm",
+          "raw_token": "890",
+          "variable": "grade"
+        },
+        {
+          "native_context_holds": [
+            "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+            "WHOLE_ORE_MATERIAL_BASIS_UNBOUND"
+          ],
+          "native_unit": "Mt",
+          "raw_token": "98",
+          "variable": "ore_mt"
+        }
+      ]
+    }
+  ],
+  "coexistence_census_comparison": {
+    "CENSUS_CELLS": 4743,
+    "CURRENT_FORMAL_NUMERIC": 22,
+    "PRIOR_FORMAL_NUMERIC": 22
+  },
+  "coexistence_mcda_comparable": {
+    "after": 6,
+    "before": 6
+  },
+  "coexistence_receipt_sha256": "5687d1734f7b9bf2acab22677fbf883716555e3d60ba21e359b88b5e30b91fb3",
+  "exact_pdf_count": 12,
+  "manifest_sha256": "4ed939586a90708da79e95072eef363905e568e1463cb79a1c546ac379feff6a",
+  "pr71_numeric_review_sha256": "9870df882ce4223242807983b3a061986eaf89ecc3c0df03928a2c2f60ed3fec",
+  "pr71_source_statement_review_sha256": "8fbbcff37dce6cb0bbba0cc7175ec36a0ec8c9ca69ac37d40275610bb8a42e49",
+  "schema": "census-governed-raw-pair-dispositions-v1",
+  "selected_observation_identities": 33,
+  "trial_receipt_sha256": "6decbfa3ce88d26c40dd36eb72ae45bbd7c6d0864198942eae7a8d3fc8daaba1"
+}

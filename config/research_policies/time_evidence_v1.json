@@ -1,0 +1,104 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "1657ef29685063a10bcadd7a621e785218c1e724d167ff9df60b1a7b274309be",
+      "path": "config/research_profiles/acquisition_freeze_capture_edition_v1.json",
+      "sha256": "67d16762abef63bb5191d6d6ed61644ee87a1f083880807a31098c5daeadc184"
+    },
+    {
+      "normalized_json_sha256": "95c9864ba245603f178013f7072e2c21dfc35c67c9c1329f8c7879298773bce8",
+      "path": "config/research_profiles/government_title_editions_v1.json",
+      "sha256": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd"
+    },
+    {
+      "normalized_json_sha256": "745317cf0b27e0d463bc0b0c512a69eccb7661560a65dac7b223aa5bf42ee261",
+      "path": "config/research_profiles/government_point_dataset_bindings_v4.json",
+      "sha256": "33f1835803a042bbea932fc3daaf03a755b65134a930ac59d34c065b2980c4b9"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "docs/research/census_rolling_cutoff_release_receipt_v1.json"
+      ],
+      "id": "A-27",
+      "implementation": [
+        "src/au_ree_v3/study_freeze.py",
+        "src/au_ree_v3/contracts/temporal.py"
+      ],
+      "legacy_decisions": [
+        27
+      ],
+      "name": "抓取凍結日",
+      "parameters": {
+        "cutoff": "acquisition_freeze_day",
+        "time_zone": "Asia/Taipei"
+      },
+      "rule": "以凍結清冊記錄的末次抓取時間換算臺北日期，作為候選版截日。舊候選沿用各自清冊及時間。"
+    },
+    {
+      "evidence": [
+        "docs/research/government_point_dataset_receipt_v1.json"
+      ],
+      "id": "A-4",
+      "implementation": [
+        "src/au_ree_v3/official_geography.py",
+        "src/au_ree_v3/contracts/temporal.py"
+      ],
+      "legacy_decisions": [
+        4
+      ],
+      "name": "出版者同版日期",
+      "parameters": {
+        "date_role": "publisher_edition_date"
+      },
+      "rule": "優先使用政府資料集原報版次。結合同版完整位元組、Project、位置角色及範圍驗證截日資格。"
+    },
+    {
+      "evidence": [
+        "docs/research/government_title_edition_receipt_v1.json"
+      ],
+      "id": "A-29",
+      "implementation": [
+        "src/au_ree_v3/government_title_editions.py",
+        "src/au_ree_v3/official_geography.py"
+      ],
+      "legacy_decisions": [
+        29
+      ],
+      "name": "官方登記即時抓取版次",
+      "parameters": {
+        "flag": "CAPTURE_AS_EDITION",
+        "preferred_edition": "publisher_else_eligible_capture"
+      },
+      "rule": "凍結期內官方即時服務的完整登記回應可用臺北抓取時間與 SHA 登錄版次。請求 URL、HTTP 狀態、回應標頭及實際回應均須保存。出版者有版次日期時保留兩者並按 A-4 採出版者日期。用途限礦權、持有人、礦權狀態及座標登記。"
+    },
+    {
+      "evidence": [
+        "docs/research/census_archived_publication_originals_v1.json"
+      ],
+      "id": "A-18",
+      "implementation": [
+        "src/au_ree_v3/archived_publication.py",
+        "src/au_ree_v3/contracts/temporal.py"
+      ],
+      "legacy_decisions": [
+        18
+      ],
+      "name": "V2 封存早於截日的同版證據",
+      "parameters": {
+        "flag": "V2_ARCHIVED_PRECUTOFF_CAPTURE",
+        "strict_precutoff": true,
+        "time_role": "public_availability_upper_bound"
+      },
+      "rule": "在現行候選以封存提交、快照路徑、原公開 URL 及一致的原件 SHA 證明時間上界。封存提交須早於該候選截日。只有實際依賴封存證據取得資格時才在展示標記，保留獨立時間證據與原件的實際公開日期。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "A",
+  "title": "時間證據"
+}

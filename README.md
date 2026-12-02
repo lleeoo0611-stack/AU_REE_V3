@@ -2,6 +2,10 @@
 
 AU_REE_V3 is rebuilding the Australian rare-earth research pipeline against three fixed AU_REE_V2 commits. The [implementation report](docs/migration/implementation_report.md) records the current acceptance status. The [scientific contract](docs/migration/scientific_contract.md) defines evidence, identity, dates, precision and release semantics.
 
+## Development governance
+
+All human and automated contributions must follow the [AU_REE Development Governance v3.4](docs/development/au_ree_development_governance_v3.4.txt). The [repository instructions for Codex](AGENTS.md) apply across the repository. Use the [pull request template](.github/pull_request_template.md) to record the change's risk and actual verification results. Section 6 defines verification by risk. Section 8.2 defines cohort coverage, evidence outcomes, and yield reporting for production tasks. Section 10 defines the required `Maintenance:` entry and the CI checks for architecture, research profiles, receipts, and reason codes. Section 11 caps the net Python growth under `tools/` at 300 lines per PR. CI validates machine-readable research round summaries in `docs/research/`.
+
 ## Run migration checks
 
 Use Python 3.11 or later and Git. From the repository root:
@@ -42,14 +46,73 @@ AU_REE_REPLAY_ASSETS="$ASSET_LIBRARY" \
   python -m unittest discover -s tests -p 'test_pipeline.py' -v
 ```
 
-The integration suite uses named Golden cases for independent comparisons and includes two clean replays and source-error isolation.
+The integration suite uses named Golden cases for independent comparisons and includes two clean replays and source-error isolation. The [temporal evidence audit](docs/migration/temporal/README.md) documents exact-edition cutoff decisions and how to reproduce the frozen row-by-row comparison.
 
-## Compare frozen decision outputs
+## Compare frozen V2 decision outputs
 
-These checks recompute V3 decision scores and ranks using the fixed V2 criteria, matrices and weights at the 2026-11-05 cutoff. They verify point rankings and deterministic criterion/domain removal. The full subset gate also requires generating matrices, weights and draws from the original sources.
+These checks reuse the fixed 2026-11-05 criteria, matrices and weights. They verify point rankings and deterministic criterion and domain removal. The complete historical source replay has separate acceptance checks.
 
 ```sh
 au-ree-v3 migration verify-mcda --v2-root "$V2_ROOT" --out work/migration/point-mcda
 au-ree-v3 migration verify-sensitivity --v2-root "$V2_ROOT" --out work/migration/leave-out
 python tools/recover_archive_configuration.py --v2-root "$V2_ROOT" --out "$ASSET_LIBRARY"
 ```
+
+## Start the independent 2026-11-28 research baseline
+
+The profile uses Asia/Taipei for the research day. Its project IDs and column headings are pinned to the historical identity contract. Public captures produce new source editions and temporal evidence for V3. Use a separate output directory for each acquisition run and keep the content store at a stable location.
+
+```sh
+PROFILE=config/research_profiles/au_ree_2026-11-28.json
+au-ree-v3 registry import-projects --v2-root "$V2_ROOT" --profile "$PROFILE" --out work/fresh/registry
+au-ree-v3 sources discover --profile "$PROFILE" --out work/fresh/discovery
+au-ree-v3 sources acquire --profile "$PROFILE" --store work/fresh/source-store --out work/fresh/acquisition
+```
+
+The [fresh baseline report](docs/research/fresh_baseline.md) records the F0–F5 gates and versioned outputs. Historical G0–G5 remain in the migration reports.
+
+The [data yield and comparability report](docs/research/data_yield_comparability.md) records the next immutable candidate, exact-source deltas, the first complete composition panel, and replay commands.
+
+The [ontology, normalization and technical processing report](docs/research/ontology_normalization.md) records the evidence-bound shadow study, same-input ablations, and offline replay from the sealed study archive.
+
+The [Census and website publication report](docs/research/census_web_publication.md) documents the projected 93×51 study, the controlled bilingual website, and the formally authorized release channel.
+
+The `sources combine` command verifies and merges recorded capture runs without another network request. Pass `--manifest` once per capture manifest, the same `--store`, and a new `--out` directory. It preserves original attempts and verifies the linked objects and temporal evidence.
+
+The exact-resource admission command uses the combined source inventory and the reviewed structure bindings. It rechecks capture proofs and serves only the eligible statements within those bindings.
+
+```sh
+au-ree-v3 research extract --bindings config/research_profiles/resource_bindings_v1.json \
+  --sources work/fresh/acquisition-final/source_manifest.json --assets work/fresh/source-store \
+  --database work/fresh/observations/research.sqlite --out work/fresh/observations \
+  --code-commit "$(git rev-parse HEAD)"
+```
+
+Build the 93×51 Census and the contemporaneous MCDA input assessment in a clean directory:
+
+```sh
+au-ree-v3 research build --profile "$PROFILE" \
+  --bindings config/research_profiles/resource_bindings_v1.json \
+  --sources work/fresh/acquisition-final/source_manifest.json --assets work/fresh/source-store \
+  --out work/fresh/build --code-commit "$(git rev-parse HEAD)"
+```
+
+Census records the reason for each missing field. Decision panels report insufficient cohorts when governed inputs do not satisfy the locked criteria.
+
+Archive the build candidate and verify it offline. Supply a configured independent replica when performing eventual publication validation.
+
+```sh
+au-ree-v3 research archive --profile "$PROFILE" \
+  --bindings config/research_profiles/resource_bindings_v1.json \
+  --sources work/fresh/acquisition-final/source_manifest.json --build work/fresh/build \
+  --store work/fresh/source-store --out work/fresh/releases
+
+au-ree-v3 research replay --offline --release-id "$RELEASE_ID" \
+  --release-root work/fresh/releases --store work/fresh/source-store --out work/fresh/replay
+
+au-ree-v3 research rehearse-rollback --release-id "$RELEASE_ID" \
+  --previous-release-id "$PREVIOUS_RELEASE_ID" --release-root work/fresh/releases \
+  --store work/fresh/source-store --out work/fresh/rollback
+```
+
+`research verify` performs the same network-disabled rebuild as `research replay --offline`. Archive candidates and readback results are described in the [D report](docs/research/replay_publication.md).

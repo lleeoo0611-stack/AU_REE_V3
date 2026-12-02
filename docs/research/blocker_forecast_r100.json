@@ -1,0 +1,257 @@
+{
+  "baseline": {
+    "sha256": "49a84b4a3fb1c48a99d1fe9cf0af2b601a7dcd63e51df9d0a8609628b7cd8b33",
+    "source": "docs/research/blocker_forecast_r99.json"
+  },
+  "blocked_cells": 1029,
+  "blocking_reasons": [
+    {
+      "blocking_reason": "MISSING_REQUIRED_INPUT",
+      "category": "DATA_GAP",
+      "cells": 152,
+      "projects": 11
+    },
+    {
+      "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 156,
+      "projects": 55
+    },
+    {
+      "blocking_reason": "SOURCE_RESTATES_ESTIMATE",
+      "category": "RULE_LIMIT",
+      "cells": 107,
+      "projects": 8
+    },
+    {
+      "blocking_reason": "ESTIMATE_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 68,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
+      "category": "DATA_GAP",
+      "cells": 64,
+      "projects": 32
+    },
+    {
+      "blocking_reason": "DEPOSIT_CLASSIFICATION_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 57,
+      "projects": 35
+    },
+    {
+      "blocking_reason": "UNSUPPORTED_CUTOFF_BASIS",
+      "category": "RULE_LIMIT",
+      "cells": 56,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 50,
+      "projects": 3
+    },
+    {
+      "blocking_reason": "SOURCE_UNAVAILABLE",
+      "category": "ENGINEERING",
+      "cells": 35,
+      "projects": 19
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 33,
+      "projects": 20
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_ACQUIRED",
+      "category": "DATA_GAP",
+      "cells": 32,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 27,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "VALUE_NOT_REPORTED",
+      "category": "DATA_GAP",
+      "cells": 27,
+      "projects": 5
+    },
+    {
+      "blocking_reason": "FORMAL_SCOPE_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "MATERIAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_SCOPE_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_STATEMENT_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "EXPLORATION_CLAIM_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 9,
+      "projects": 3
+    },
+    {
+      "blocking_reason": "NO_ISSUER_ANNOUNCEMENT",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "projects": 13
+    },
+    {
+      "blocking_reason": "SOURCE_INDEX_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "projects": 13
+    },
+    {
+      "blocking_reason": "EVENT_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 10,
+      "projects": 4
+    },
+    {
+      "blocking_reason": "FORECAST_PRODUCT_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 10,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "NO_APPROVED_SELECTION",
+      "category": "DATA_GAP",
+      "cells": 10,
+      "projects": 9
+    },
+    {
+      "blocking_reason": "CUTOFF_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 9,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "SOURCE_SERVICE_ERROR",
+      "category": "ENGINEERING",
+      "cells": 9,
+      "projects": 9
+    },
+    {
+      "blocking_reason": "ROUNDING_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 6,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 4,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RULE_USE_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 3,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED",
+      "category": "DATA_GAP",
+      "cells": 5,
+      "projects": 5
+    }
+  ],
+  "display_worklist": {
+    "annex_only_projects": 4,
+    "blocked_projects": [
+      {
+        "name": "Avonbank Mineral Sands Project",
+        "prior_source_sha256": null,
+        "project_id": "AU-329908ab8d4c1d1d3e03",
+        "reason": "政府投資摘要列重礦砂資源及儲量資訊。尚缺同範圍的發行人原始報表供本輪量值定位。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Coburn Mineral Sands Project",
+        "prior_source_sha256": null,
+        "project_id": "AU-73549b8a9b1c6faf55eb",
+        "reason": "年報定位到 THM 品位與含獨居石產品。所核對的露天礦量屬營運敘述，仍缺對應的原報資源列。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Euston Mineral Sands Project",
+        "prior_source_sha256": null,
+        "project_id": "AU-3a0020b6daf659f62138",
+        "reason": "額外核對的 Iluka 資源表在 R99 固定來源清冊外，該檔需進另一個具截日資格的來源版本。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Fingerboards",
+        "prior_source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "project_id": "AU-7537d9555628040fab40",
+        "reason": "政府摘要轉述歷史數字。發行人初報及更新後的礦床範圍還缺同版證明。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Gilberton REE Exploration Project — ActivEX",
+        "prior_source_sha256": null,
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "reason": "已定位 Gilberton Gold 的估算。該表的量值缺稀土材料口徑。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Kalkaroo",
+        "prior_source_sha256": null,
+        "project_id": "AU-f46f6d53e7196650495d",
+        "reason": "文件報的是銅金資源及儲量。稀土資源量與品位尚未定位。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Mt Stirling — Yttria resource scope",
+        "prior_source_sha256": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+        "project_id": "AU-d0ce731e1d8198ffaf58",
+        "reason": "同一份 Yttria 礦床估算的數字已由獨立 Project ID 展示。缺 Mt Stirling 母案的獨立聲明。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Splinter",
+        "prior_source_sha256": null,
+        "project_id": "AU-574465211976ec57b1ef",
+        "reason": "未取得 Splinter 的固定原報。Splinter Rock 屬不同 Project ID。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "West Arunta Project — Luni Niobium–REE scope",
+        "prior_source_sha256": null,
+        "project_id": "AU-cae6c11543b0da5f840d",
+        "reason": "發行人 Luni 表以鈮和磷的估算為主，未定位同一資源聲明的稀土品位。",
+        "status": "BLOCKED"
+      }
+    ],
+    "core_projects": 23,
+    "reviewed_projects": 36
+  },
+  "method_decision_questions": [],
+  "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+  "resolved_cells_this_round": [],
+  "schema": "census-blocker-forecast-v1"
+}

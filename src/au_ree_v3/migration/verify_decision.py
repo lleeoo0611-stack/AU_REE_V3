@@ -146,7 +146,7 @@ def _leave_out_rows(name, tables, provenance, configuration):
     metadata["leave_out_variants"] = sum(len(removals) for removals in results.values())
     metadata["ineligible_removals"] = [
         {"scenario": scenario, "type": kind, "removed": removed,
-         "reason": "NO_POSITIVE_WEIGHT_REMAINS"}
+         "reason": "RULE_USE_UNSUPPORTED", "detail": "The remaining criteria have no positive weight."}
         for scenario, removals in results.items()
         for kind, removed in sorted(candidates - removals.keys())
     ]

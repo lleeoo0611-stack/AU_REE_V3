@@ -1,0 +1,198 @@
+{
+  "base_commit": "ccfe68b71d551efb71567f05bcc50a086f579a00",
+  "candidate_id": "3976ea48c524944df07bcce77a456ad02b926249d7a01c62a2a751779af6d1a9",
+  "ci": {
+    "commit": "458d478aeba25b888746d6b88fa48a9d282a1130",
+    "elapsed_seconds": 99.0,
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "prior_attempt": {
+      "commit": "543389a9842c698f454f5e09c8a1fada84231004",
+      "detail": "10 historical annotations lacked their exact archival mapping. Fixed before this verified run.",
+      "governance_run": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46466464391",
+      "outcome": "FAIL"
+    },
+    "runner_seconds": 208.0,
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467616172",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467615857",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467616005",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46467615868"
+    ],
+    "scope": "Exact verified PR head before summary-only recording"
+  },
+  "completion": {
+    "current": {
+      "achieved": true,
+      "reason": "CURRENT 連結候選、證據及每輪固定流程。",
+      "status": "PASS"
+    },
+    "diagnosis": {
+      "achieved": true,
+      "reason": "27 案、444 個固定格逐案檢查，首道與下一道關卡都有證據或缺件說明。",
+      "status": "PASS"
+    },
+    "governance": {
+      "achieved": true,
+      "reason": "v3.3 生效，工具淨增在 300 行門檻內。",
+      "status": "PASS"
+    },
+    "main_ci": {
+      "achieved": false,
+      "reason": "合併提交尚未執行，以該提交的 Actions 紀錄核對。",
+      "status": "NOT_RUN"
+    },
+    "not_run_and_retention": {
+      "achieved": true,
+      "reason": "NOT_RUN 為 0，原 49 格無降級。",
+      "status": "PASS"
+    },
+    "publication": {
+      "achieved": true,
+      "reason": "依決定 13 維持 F5 BLOCKED，候選預覽無正式指標。",
+      "status": "PASS"
+    },
+    "reason_catalog": {
+      "achieved": true,
+      "reason": "100 個通用雙語碼，保留舊版映射。新版逐格清冊保存兩層原因。",
+      "status": "PASS"
+    },
+    "report": {
+      "achieved": true,
+      "reason": "第一段包含阻礙預報、診斷工程增益與 R80–R83 實測。",
+      "status": "PASS"
+    },
+    "science_and_history": {
+      "achieved": true,
+      "reason": "F0–F4、雙 CAS、獨立 Oracle、六個歷史研究重播及七版瀏覽器通過。",
+      "status": "PASS"
+    },
+    "summary": {
+      "achieved": true,
+      "reason": "輪次摘要具備 CI 驗證的欄位及交叉加總。",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1401,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 52,
+    "validated_descriptive": 265,
+    "website_present": 1435
+  },
+  "cutoff": "2026-11-30",
+  "decisions": {
+    "12": {
+      "in_scope": 55,
+      "passed": 0
+    },
+    "14": {
+      "in_scope": 36,
+      "passed": 3
+    },
+    "23": {
+      "in_scope": 84,
+      "passed": 0
+    },
+    "24": {
+      "in_scope": 77,
+      "passed": 0
+    },
+    "25": {
+      "in_scope": 72,
+      "passed": 0
+    },
+    "26": {
+      "in_scope": 2,
+      "passed": 0
+    },
+    "30": {
+      "in_scope": 66,
+      "passed": 3
+    },
+    "7": {
+      "in_scope": 25,
+      "passed": 0
+    },
+    "9": {
+      "in_scope": 75,
+      "passed": 3
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "max_ast_branch_score": 49,
+    "private_references": 0,
+    "receipt_mb": 3.488,
+    "src_python_loc": 887,
+    "tests_python_loc": 487,
+    "tools_python_loc": 103
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 30,
+    "UNKNOWN": 61
+  },
+  "schema": "round-summary-v1",
+  "worklist_1180": {
+    "BLOCKED": 1060,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 110,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 71,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 15,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 192,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 163,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

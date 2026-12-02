@@ -1,0 +1,1385 @@
+{
+  "acquisition_source_requests_to_exchange_hosts": 0,
+  "aggregator_policy_inventory": [
+    {
+      "access": "MANUAL_AUTHORIZATION_REQUIRED",
+      "publisher": "Market Index",
+      "summary": "Terms prohibit automated retrieval and restrict reuse without written permission.",
+      "terms": "https://www.marketindex.com.au/terms-of-use/"
+    },
+    {
+      "access": "SITE_TERMS_UNVERIFIED",
+      "publisher": "Listcorp",
+      "summary": "Official terms page could not be verified; no data request made.",
+      "terms": "https://www.listcorp.com/terms-of-use"
+    }
+  ],
+  "cohort_projects": 93,
+  "cutoff": "2026-12-01",
+  "groups": [
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-d1aeb21e18e60fe8e32e"
+      ],
+      "registry_developer": "ABx Group Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://wcsecure.weblink.com.au/clients/acdcmetals/headline.aspx?headlineid=3657278",
+        "https://wcsecure.weblink.com.au/pdf/ADC/02955863.pdf"
+      ],
+      "project_ids": [
+        "AU-447261eed0e81eae88bf"
+      ],
+      "registry_developer": "ACDC Metals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-7135b2eb1d3f193da9a6",
+        "AU-88dfe58aac214c33e576"
+      ],
+      "registry_developer": "ActivEX Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [
+        "AU-1345edd8165c10930e94"
+      ],
+      "issuer_reviewed_locators": [
+        "https://www.arultd.com/projects/nolans/"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-1345edd8165c10930e94"
+      ],
+      "registry_developer": "Arafura Rare Earths Ltd",
+      "terms_and_robots": "ISSUER_LOCATED_ACCESS_INPUT_INCOMPLETE"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-3eb7131e4daea18a60a0"
+      ],
+      "registry_developer": "Ark Mines Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-ee5ca893d12883df35f1"
+      ],
+      "registry_developer": "Asra Minerals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [
+        "donald-original"
+      ],
+      "issuer_projects_reviewed": [
+        "AU-2fc429d0556dfa0b95c4"
+      ],
+      "issuer_reviewed_locators": [
+        "https://www.astronlimited.com.au/"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-2fc429d0556dfa0b95c4"
+      ],
+      "registry_developer": "Astron Corporation Ltd",
+      "terms_and_robots": "TARGET_REVIEW_RECORDED"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-9d967ecaac6e02fc76a5"
+      ],
+      "registry_developer": "Australian Critical Minerals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [
+        "AU-49b538453133bd968e8d"
+      ],
+      "issuer_reviewed_locators": [
+        "https://ar3.com.au/announcements"
+      ],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7600073.pdf?v=63949564086"
+      ],
+      "project_ids": [
+        "AU-49b538453133bd968e8d"
+      ],
+      "registry_developer": "Australian Rare Earths Limited",
+      "terms_and_robots": "ISSUER_LOCATED_ACCESS_INPUT_INCOMPLETE"
+    },
+    {
+      "acquisition_targets": [
+        "dubbo-original"
+      ],
+      "issuer_projects_reviewed": [
+        "AU-2cfeb25aefee0c4f95fb"
+      ],
+      "issuer_reviewed_locators": [
+        "https://asm-au.com/mines/the-dubbo-project/resources-reserves/"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-2cfeb25aefee0c4f95fb"
+      ],
+      "registry_developer": "Australian Strategic Materials Ltd",
+      "terms_and_robots": "TARGET_REVIEW_RECORDED"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-fb4e914f86102baa414a"
+      ],
+      "registry_developer": "Australian Zircon NL",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-75fe0f1a81005bd19586"
+      ],
+      "registry_developer": "BPM Minerals Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-ad64122c217f0dbfabc8"
+      ],
+      "registry_developer": "Barkly Rare Earths Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-3eaa906d8230334ef698"
+      ],
+      "registry_developer": "Caprice Resources Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/lse/7804646.pdf?v=63960217384"
+      ],
+      "project_ids": [
+        "AU-0098e17a63e7c05c213f"
+      ],
+      "registry_developer": "Cobra Resources plc",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-b50a5b57669586191c33"
+      ],
+      "registry_developer": "Consolidated Zinc Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7794821.pdf?v=63959663947"
+      ],
+      "project_ids": [
+        "AU-47d12ebe6b66df8e5936"
+      ],
+      "registry_developer": "Critica",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7794821.pdf?v=63959663947"
+      ],
+      "project_ids": [
+        "AU-dac3c8e40326b8244cdb"
+      ],
+      "registry_developer": "Critica Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-cefbde90dc34312547d3"
+      ],
+      "registry_developer": "CuFe Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-630885ed0d74d8641d6c"
+      ],
+      "registry_developer": "Cygnus Metals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [
+        "kennedy-original"
+      ],
+      "issuer_projects_reviewed": [
+        "AU-cc4e217a90b7123dce0a"
+      ],
+      "issuer_reviewed_locators": [
+        "https://www.devexresources.com.au/investors/asx-announcements/"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-cc4e217a90b7123dce0a"
+      ],
+      "registry_developer": "DevEx Resources Limited",
+      "terms_and_robots": "TARGET_REVIEW_RECORDED"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/5449464.pdf?v=63941956896"
+      ],
+      "project_ids": [
+        "AU-8f3fe174a998d20ee4cf"
+      ],
+      "registry_developer": "Dreadnought Resources",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-5ea2535a2de9a1a3327e",
+        "AU-7157ac0201b7d1e93ff7",
+        "AU-81b21bdd06796fa2217d",
+        "AU-d1394abdef4c8d971c78"
+      ],
+      "registry_developer": "EMU NL",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [
+        "aileron-maiden"
+      ],
+      "issuer_projects_reviewed": [
+        "AU-af44c2bd1173b453953f"
+      ],
+      "issuer_reviewed_locators": [
+        "https://www.encounterresources.com.au/investors/"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-af44c2bd1173b453953f"
+      ],
+      "registry_developer": "Encounter Resources",
+      "terms_and_robots": "TARGET_REVIEW_RECORDED"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-d9fb1b1e3e2ec9fa0851"
+      ],
+      "registry_developer": "Enova Mining Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-e6d859a831ed5954b440"
+      ],
+      "registry_developer": "EverGreen Lithium Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://wcsecure.weblink.com.au/clients/fortunametals/headline.aspx?headlineid=61344787",
+        "https://wcsecure.weblink.com.au/pdf/LNR/02729838.pdf"
+      ],
+      "project_ids": [
+        "AU-7c198d219aa1db3e291f"
+      ],
+      "registry_developer": "Fortuna Metals",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-d99cf357d160df73387c"
+      ],
+      "registry_developer": "GCX Metals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-7537d9555628040fab40"
+      ],
+      "registry_developer": "Gippsland Critical Minerals Pty Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://wcsecure.weblink.com.au/clients/goldarcresources/headline.aspx?headlineid=61318517"
+      ],
+      "project_ids": [
+        "AU-d0ce731e1d8198ffaf58"
+      ],
+      "registry_developer": "GoldArc Resources",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-41ee0148c804293cfc39"
+      ],
+      "registry_developer": "Great Divide Mining Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7412204.pdf?v=63941896543"
+      ],
+      "project_ids": [
+        "AU-6f0ecda27d291720036d"
+      ],
+      "registry_developer": "Green & Gold Minerals",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [
+        "AU-2a3a86a4d971e9f9838d"
+      ],
+      "issuer_reviewed_locators": [
+        "https://hastingstechmetals.com/announcements/nJKA71-quarterly-activities-appendix-5b-cash-flow-report"
+      ],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7763164.pdf?v=63957978608"
+      ],
+      "project_ids": [
+        "AU-2a3a86a4d971e9f9838d"
+      ],
+      "registry_developer": "Hastings Technology Metals",
+      "terms_and_robots": "ISSUER_LOCATED_ACCESS_INPUT_INCOMPLETE"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-f46f6d53e7196650495d"
+      ],
+      "registry_developer": "Havilah Resources Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-4ec1fb08563b42352d29"
+      ],
+      "registry_developer": "Heavy Rare Earths",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-2ab3e8eb7b5784e64f9b",
+        "AU-794821a2df9b7a244f96"
+      ],
+      "registry_developer": "Heavy Rare Earths Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-2af694147ae21c393820"
+      ],
+      "registry_developer": "IGO Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-3a0020b6daf659f62138",
+        "AU-524c37fc04cf47bf8dca",
+        "AU-ff758cad5beb276d327d"
+      ],
+      "registry_developer": "Iluka Resources Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-14f7cb8ca1fcd58f536c"
+      ],
+      "registry_developer": "Indiana Resources Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [
+        "AU-a8258e4989c7bd95b7af"
+      ],
+      "issuer_reviewed_locators": [
+        "https://ktaresources.com/projects/mt-clere/"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-a8258e4989c7bd95b7af"
+      ],
+      "registry_developer": "Krakatoa Resources",
+      "terms_and_robots": "ISSUER_LOCATED_ACCESS_INPUT_INCOMPLETE"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-68da41afe874c3bd66d4"
+      ],
+      "registry_developer": "Lithium Universe Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [
+        "weld-original"
+      ],
+      "issuer_projects_reviewed": [
+        "AU-efff91a06cf344122d88"
+      ],
+      "issuer_reviewed_locators": [
+        "https://lynasrareearths.com/mt-weld-western-australia-2/"
+      ],
+      "known_registry_issuer_locators": [
+        "https://wcsecure.weblink.com.au/pdf/LYC/02835257.pdf"
+      ],
+      "project_ids": [
+        "AU-efff91a06cf344122d88"
+      ],
+      "registry_developer": "Lynas Rare Earths",
+      "terms_and_robots": "TARGET_REVIEW_RECORDED"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-12cc237ae66c7a6508ca"
+      ],
+      "registry_developer": "Marquee Resources",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://api.investi.com.au/api/announcements/mek/6817bae2-b84.pdf"
+      ],
+      "project_ids": [
+        "AU-b2dadf9c8046c3c68a02"
+      ],
+      "registry_developer": "Meeka Gold Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-785536db5ff12c25350d"
+      ],
+      "registry_developer": "Meeka Metals",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-8c5887498873bf838e09"
+      ],
+      "registry_developer": "MinRex Resources Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-b31d00e2272ffa6ccbd3"
+      ],
+      "registry_developer": "Moho Resources Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-3651cf8448b9227adcf5"
+      ],
+      "registry_developer": "Mount Ridley Mines",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/6553898.pdf?v=63941960415"
+      ],
+      "project_ids": [
+        "AU-557f0c9ad81bf84bbb6d",
+        "AU-ee34781b030807146e64"
+      ],
+      "registry_developer": "Mt Monger Resources Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-d0827cf51def7e0014fc"
+      ],
+      "registry_developer": "Narryer Metals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-203b4d90e5c23a323610"
+      ],
+      "registry_developer": "New Frontier Minerals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-d2cd77f89298d6dae330"
+      ],
+      "registry_developer": "Nimy Resources",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [
+        "AU-9bd8e5ed8408cd84d876"
+      ],
+      "issuer_reviewed_locators": [
+        "https://invest.northernminerals.com.au/announcements/8KAR3g-dfs-browns-range-heavy-rare-earth-project"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-9bd8e5ed8408cd84d876"
+      ],
+      "registry_developer": "Northern Minerals Ltd",
+      "terms_and_robots": "ISSUER_LOCATED_ACCESS_INPUT_INCOMPLETE"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://wcsecure.weblink.com.au/pdf/NWM/02634405.pdf"
+      ],
+      "project_ids": [
+        "AU-c4391f8d2a6690076436"
+      ],
+      "registry_developer": "Norwest Minerals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-2262a37ca19531f08da3"
+      ],
+      "registry_developer": "OD6 Metals",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-1c907e00c797bf8b3ce1"
+      ],
+      "registry_developer": "OD6 Metals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [
+        "narraburra-original"
+      ],
+      "issuer_projects_reviewed": [
+        "AU-d28382dfa82f1664065e"
+      ],
+      "issuer_reviewed_locators": [
+        "https://orbitresources.au/narraburra"
+      ],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-d28382dfa82f1664065e"
+      ],
+      "registry_developer": "Orbit Resources Limited",
+      "terms_and_robots": "TARGET_REVIEW_RECORDED"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-02d486d425ca0792bdc5"
+      ],
+      "registry_developer": "Petratherm Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-fe65cb1bd28eacb7a67f"
+      ],
+      "registry_developer": "RZ Resources Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-9b667066e6eb66753005"
+      ],
+      "registry_developer": "RareX",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-574465211976ec57b1ef"
+      ],
+      "registry_developer": "Salazar Gold Pty Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-73549b8a9b1c6faf55eb"
+      ],
+      "registry_developer": "Strandline Resources Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-e50ba6a268ea89226495"
+      ],
+      "registry_developer": "Tambourah Metals Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-c5e94422a89a23f82408"
+      ],
+      "registry_developer": "Taruga Minerals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-4286ab9c245effb445ff"
+      ],
+      "registry_developer": "Tenure under application",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-430f216ca620b69af5f9",
+        "AU-70fc8a7de18ad8209c32",
+        "AU-97137ef07af49e3607b2",
+        "AU-d1e3e2803f3c4287f6db"
+      ],
+      "registry_developer": "URO Corporation Pty Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-176852ef1348ac10d154",
+        "AU-410159af7b79ea498ec2"
+      ],
+      "registry_developer": "VHM Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://wcsecure.weblink.com.au/pdf/VHM/02673409.pdf"
+      ],
+      "project_ids": [
+        "AU-6d807eb7caec9db0f35e"
+      ],
+      "registry_developer": "VHM Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7814024.pdf?v=63960532622"
+      ],
+      "project_ids": [
+        "AU-216d0983f6892f9b58f9"
+      ],
+      "registry_developer": "Victory Metals",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-cae6c11543b0da5f840d"
+      ],
+      "registry_developer": "WA1 Resources Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-329908ab8d4c1d1d3e03"
+      ],
+      "registry_developer": "WIM Resource Pty Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [
+        "https://api.investi.com.au/api/announcements/wc1/ea9172ff-a94.pdf"
+      ],
+      "project_ids": [
+        "AU-bb565f5348679a46d4a0"
+      ],
+      "registry_developer": "West Cobar Metals",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-1103c5aa8bb63077ac61",
+        "AU-70cc41e3a7106f983f73",
+        "AU-a9b72e86940271be45a3",
+        "AU-b3ae34ac85d16018bd4b",
+        "AU-f81823bd8ba271840345"
+      ],
+      "registry_developer": "White Cliff Minerals Limited",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [
+        "AU-908fd6f4461622e89548"
+      ],
+      "issuer_reviewed_locators": [
+        "https://hastingstechmetals.com/announcements/nJKA71-quarterly-activities-appendix-5b-cash-flow-report"
+      ],
+      "known_registry_issuer_locators": [
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7763164.pdf?v=63957978608",
+        "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/7814729.pdf?v=63960562204"
+      ],
+      "project_ids": [
+        "AU-908fd6f4461622e89548"
+      ],
+      "registry_developer": "Wyloo Gascoyne Pty Ltd (Wyloo) 60% (Manager) & Hastings Technology Metals (Hastings) 40%",
+      "terms_and_robots": "ISSUER_LOCATED_ACCESS_INPUT_INCOMPLETE"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-645024d708baf5b52bc2"
+      ],
+      "registry_developer": "Zinc of Ireland NL",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    },
+    {
+      "acquisition_targets": [],
+      "issuer_projects_reviewed": [],
+      "issuer_reviewed_locators": [],
+      "known_registry_issuer_locators": [],
+      "project_ids": [
+        "AU-0832169526bb5ec07626",
+        "AU-6a5615e0ed95d955c2dd"
+      ],
+      "registry_developer": "iTech Minerals Ltd",
+      "terms_and_robots": "PUBLISHER_TERMS_NOT_REVIEWED_THIS_ROUND"
+    }
+  ],
+  "issuer_developer_groups": 76,
+  "issuer_target_cases": 12,
+  "manual_queue": [
+    {
+      "date_or_precision": "2017-09-19",
+      "exact_pdf_known": "https://www.alkane.com.au/wp-content/uploads/2017/10/Dubbo-Project-Resource-and-Reserve-Statements-FY17.pdf",
+      "issuer": "Alkane Resources Limited",
+      "note": "2018/2025 corporate reports refer back to the 2016 resource model; primary issuer PDF located; canonical robots/rights review remains open.",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "publisher_locator": "https://asm-au.com/mines/the-dubbo-project/resources-reserves/",
+      "title": "Dubbo Project Resource and Reserve Statement FY17"
+    },
+    {
+      "date_or_precision": "2022-10-11",
+      "exact_pdf_known": null,
+      "issuer": "Hastings Technology Metals Limited",
+      "note": "Existing compliant whole-project resource is retained; issuer's quarterly compliance statement identifies the MRE release, distinct from the 2023 Ore Reserve.",
+      "project_id": "AU-908fd6f4461622e89548",
+      "publisher_locator": "https://hastingstechmetals.com/announcements/nJKA71-quarterly-activities-appendix-5b-cash-flow-report",
+      "title": "Drilling along 8km long Bald Hill – Frasers Trend Increases Indicated Mineral Resources by 50%"
+    },
+    {
+      "date_or_precision": "2021-01",
+      "exact_pdf_known": null,
+      "issuer": "Hastings Technology Metals Limited",
+      "note": "Issuer says first report September 2011 and update January 2021. 2012 historical scoping report alone cannot prove the updated version's timing and statement scope.",
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "publisher_locator": "https://hastingstechmetals.com/announcements/nJKA71-quarterly-activities-appendix-5b-cash-flow-report",
+      "title": "Brockman Mineral Resource update to JORC 2012 (issuer reference; exact headline pending)"
+    },
+    {
+      "date_or_precision": "2026-06-25",
+      "exact_pdf_known": null,
+      "issuer": "Australian Rare Earths Limited",
+      "note": "The existing CAS holds the original PFS release 7595d024b2… and a table labelled 2026. Separate scoped resource effective edition and structure still need verified binding; 2024 public update is a distinct estimate.",
+      "project_id": "AU-49b538453133bd968e8d",
+      "publisher_locator": "https://ar3.com.au/announcements",
+      "title": "Pre-Feasibility Study and maiden Ore Reserve confirm Koppamurra as a compelling project"
+    },
+    {
+      "date_or_precision": "2025-05-14",
+      "exact_pdf_known": "https://www.encounterresources.com.au/download/4/announcements/1887/inferred-niobium-mineral-resource-from-2024-exploration-drilling.pdf",
+      "issuer": "Encounter Resources Limited",
+      "note": "Issuer original identified as a niobium estimate. REE-grade scope is not established. Target response exceeded the remaining bounded capture budget.",
+      "project_id": "AU-af44c2bd1173b453953f",
+      "publisher_locator": "https://www.encounterresources.com.au/investors/",
+      "title": "Inferred Niobium Mineral Resource from 2024 Exploration Drilling"
+    },
+    {
+      "date_or_precision": "2022-11-21",
+      "exact_pdf_known": "https://announcements.asx.com.au/asxpdf/20221121/pdf/45ht5fzls7pc7t.pdf",
+      "issuer": "Krakatoa Resources Limited",
+      "note": "The August 2023 pegmatite release cites the older estimate. Original 21 November 2022 notice located as a manual exchange reference; direct issuer copy remains unconfirmed.",
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "publisher_locator": "https://ktaresources.com/projects/mt-clere/",
+      "title": "Maiden Mineral Resource Estimate of 101MT @ 840ppm TREO"
+    },
+    {
+      "date_or_precision": "2017-06-07",
+      "exact_pdf_known": null,
+      "issuer": "Arafura Rare Earths Limited",
+      "note": "The original is available offline as 5f72a08840… and currently establishes Census resource evidence. The current project page repeats the same scope; a separately authorised DOI/issuer original is needed for any additional claim.",
+      "project_id": "AU-1345edd8165c10930e94",
+      "publisher_locator": "https://www.arultd.com/projects/nolans/",
+      "title": "Completion of Detailed Resource Assessment"
+    },
+    {
+      "date_or_precision": "2026-02-27",
+      "exact_pdf_known": null,
+      "issuer": "Astron Corporation Limited",
+      "note": "Latest target distinguished from the original 1 December 2022 JORC update. CAS holds February 2026 PDF 82a4a37bf3…; its THM denominator and REE resource coverage need scientific binding for project scope. Historical issuer PDF remains manual pending site-policy review.",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "publisher_locator": "https://www.astronlimited.com.au/",
+      "title": "Donald Project - MIN5532 Mineral Resource and Ore Reserves Update"
+    },
+    {
+      "date_or_precision": "2024-08-05",
+      "exact_pdf_known": "https://wcsecure.weblink.com.au/pdf/LYC/02835257.pdf",
+      "issuer": "Lynas Rare Earths Limited",
+      "note": "Lynas links the identical archived WebLink source. Original already eligible and selected, so there is no new fill from a repeat download.",
+      "project_id": "AU-efff91a06cf344122d88",
+      "publisher_locator": "https://lynasrareearths.com/mt-weld-western-australia-2/",
+      "title": "2024 Mineral Resource and Ore Reserve Update"
+    },
+    {
+      "date_or_precision": "2025-01-16",
+      "exact_pdf_known": null,
+      "issuer": "Northern Minerals Limited",
+      "note": "The original CAS document e29ab1305c… is already used. DFS identifies the exact dated original. Broader Browns Range project assertions do not replace the Wolverine scope.",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "publisher_locator": "https://invest.northernminerals.com.au/announcements/8KAR3g-dfs-browns-range-heavy-rare-earth-project",
+      "title": "2025 – Wolverine Mineral Resource Estimate"
+    }
+  ],
+  "primary_capture_requests": [
+    {
+      "bytes": 0,
+      "completed_at": "2026-12-01T10:34:06.865051+00:00",
+      "http_status": 200,
+      "response_mime": "text/plain",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "started_at": "2026-12-01T10:34:05.475428+00:00",
+      "status": "FETCHED",
+      "url": "https://www.devexresources.com.au/robots.txt"
+    },
+    {
+      "bytes": 1980546,
+      "completed_at": "2026-12-01T10:34:09.027742+00:00",
+      "http_status": 200,
+      "response_mime": "application/pdf",
+      "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+      "started_at": "2026-12-01T10:34:06.866829+00:00",
+      "status": "FETCHED",
+      "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf"
+    },
+    {
+      "bytes": null,
+      "completed_at": "2026-12-01T10:34:10.596899+00:00",
+      "http_status": 404,
+      "response_mime": null,
+      "sha256": null,
+      "started_at": "2026-12-01T10:34:09.039628+00:00",
+      "status": "HTTP_404",
+      "url": "https://orbitresources.au/robots.txt"
+    },
+    {
+      "bytes": 3034644,
+      "completed_at": "2026-12-01T10:34:13.179447+00:00",
+      "http_status": 200,
+      "response_mime": "application/pdf",
+      "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+      "started_at": "2026-12-01T10:34:10.597116+00:00",
+      "status": "FETCHED",
+      "url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf"
+    },
+    {
+      "bytes": 187,
+      "completed_at": "2026-12-01T10:34:15.319204+00:00",
+      "http_status": 200,
+      "response_mime": "text/plain",
+      "sha256": "212f83b4037dd0805f3ca222cb98efab9a95c69431d7bc33449af584f321b0ab",
+      "started_at": "2026-12-01T10:34:13.189333+00:00",
+      "status": "FETCHED",
+      "url": "https://www.encounterresources.com.au/robots.txt"
+    },
+    {
+      "bytes": null,
+      "completed_at": "2026-12-01T10:34:16.961893+00:00",
+      "http_status": 200,
+      "response_mime": "application/pdf",
+      "sha256": null,
+      "started_at": "2026-12-01T10:34:15.319859+00:00",
+      "status": "RESPONSE_TOO_LARGE",
+      "url": "https://www.encounterresources.com.au/download/4/announcements/1887/inferred-niobium-mineral-resource-from-2024-exploration-drilling.pdf"
+    }
+  ],
+  "registry_channel_counts": {
+    "ARCHIVED_PUBLISHER_UNVERIFIED": 25,
+    "ISSUER_DISTRIBUTION": 19,
+    "OFFICIAL_EXCHANGE": 106,
+    "OFFICIAL_GOVERNMENT": 14,
+    "THIRD_PARTY_ARCHIVED_POINTER": 16
+  },
+  "schema": "issuer-source-inventory-v1",
+  "target_reviews": [
+    {
+      "acquisition": {
+        "capture": {
+          "bytes": 1980546,
+          "completed_at": "2026-12-01T10:34:09.027742+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "started_at": "2026-12-01T10:34:06.866829+00:00",
+          "status": "FETCHED",
+          "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf"
+        },
+        "robots": {
+          "bytes": 0,
+          "completed_at": "2026-12-01T10:34:06.865051+00:00",
+          "http_status": 200,
+          "response_mime": "text/plain",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "started_at": "2026-12-01T10:34:05.475428+00:00",
+          "status": "FETCHED",
+          "url": "https://www.devexresources.com.au/robots.txt"
+        },
+        "status": "FETCHED",
+        "target_id": "kennedy-original"
+      },
+      "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+      "date": "2024-07-04",
+      "issuer": "DevEx Resources Limited",
+      "issuer_locator": "https://www.devexresources.com.au/investors/asx-announcements/",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "shadow_test": {
+        "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+        "document_time": "ELIGIBLE",
+        "effective_date_trial": {
+          "acquired_at": "2026-12-01T10:34:09.027742+00:00",
+          "availability_role": "UNCLASSIFIED",
+          "available_date": null,
+          "cutoff": "2026-12-01",
+          "decision_id": "a24f00c4b5c1c17971099a90896770f62546a8c6dc5576a12cc7d09e76f02b6e",
+          "earliest_proven_public_date": "2026-12-01",
+          "effective_date": null,
+          "event_date": null,
+          "evidence_ids": [
+            "eb5ea3f534167f58821ccd3f40ccc2330fd45a754d513a3c7cfdf10c5a48c25a"
+          ],
+          "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+          "historical_date_upper_bound": "2024-07-04",
+          "matching_evidence_ids": [
+            "eb5ea3f534167f58821ccd3f40ccc2330fd45a754d513a3c7cfdf10c5a48c25a"
+          ],
+          "observation_role": "HISTORICAL_MEASUREMENT",
+          "policy_version": "temporal-evidence-v1",
+          "publication_date": "2024-07-04",
+          "reacquired_at": null,
+          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reported_publication_date": "2024-07-04",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "status": "CANDIDATE"
+        },
+        "identity_trial": "PUBLICATION_IDENTITY_UNPROVEN",
+        "known_restatement_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+        "page_text_fingerprint_count": 16,
+        "pages_reopened": 16,
+        "restatement_pages_reopened": 66,
+        "restatement_text_fingerprint_count": 66,
+        "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+        "source_witness": {
+          "physical_page": 1,
+          "quote": "150Mt @ 1,000ppm TREO1 (470ppm TREO-CeO2) at a 325ppm TREO-CeO2 cut-off",
+          "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566"
+        }
+      },
+      "target_id": "kennedy-original",
+      "terms_review": "Issuer announcement archive links the exact PDF. Governance and announcement pages reviewed; no express automation prohibition identified for this targeted public document. Redistribution was not assessed.",
+      "title": "Maiden Mineral Resource Estimate for the Kennedy REE Project",
+      "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf"
+    },
+    {
+      "acquisition": {
+        "capture": {
+          "bytes": 3034644,
+          "completed_at": "2026-12-01T10:34:13.179447+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+          "started_at": "2026-12-01T10:34:10.597116+00:00",
+          "status": "FETCHED",
+          "url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf"
+        },
+        "robots": {
+          "bytes": null,
+          "completed_at": "2026-12-01T10:34:10.596899+00:00",
+          "http_status": 404,
+          "response_mime": null,
+          "sha256": null,
+          "started_at": "2026-12-01T10:34:09.039628+00:00",
+          "status": "HTTP_404",
+          "url": "https://orbitresources.au/robots.txt"
+        },
+        "status": "FETCHED",
+        "target_id": "narraburra-original"
+      },
+      "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+      "date": "2023-04-19",
+      "issuer": "Godolphin Resources Limited, now Orbit Resources Limited",
+      "issuer_locator": "https://orbitresources.au/narraburra",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "shadow_test": {
+        "capture_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+        "document_time": "ELIGIBLE",
+        "effective_date_trial": {
+          "acquired_at": "2026-12-01T10:34:13.179447+00:00",
+          "availability_role": "UNCLASSIFIED",
+          "available_date": null,
+          "cutoff": "2026-12-01",
+          "decision_id": "0cbbcc94a336be377658a383c6829256165ea05f132c48cae65deb23c63f8cba",
+          "earliest_proven_public_date": "2026-12-01",
+          "effective_date": null,
+          "event_date": null,
+          "evidence_ids": [
+            "8556b3ba4e849176d0b18f6901d5ab941067324ee5bc377f4654726cdfa906d5"
+          ],
+          "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+          "historical_date_upper_bound": "2023-04-19",
+          "matching_evidence_ids": [
+            "8556b3ba4e849176d0b18f6901d5ab941067324ee5bc377f4654726cdfa906d5"
+          ],
+          "observation_role": "HISTORICAL_MEASUREMENT",
+          "policy_version": "temporal-evidence-v1",
+          "publication_date": "2023-04-19",
+          "reacquired_at": null,
+          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reported_publication_date": "2023-04-19",
+          "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+          "status": "CANDIDATE"
+        },
+        "identity_trial": "PUBLICATION_IDENTITY_UNPROVEN",
+        "known_restatement_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "page_text_fingerprint_count": 40,
+        "pages_reopened": 40,
+        "restatement_pages_reopened": 96,
+        "restatement_text_fingerprint_count": 0,
+        "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+        "source_witness": {
+          "physical_page": 1,
+          "quote": "94.9 million tonnes at 739ppm TREO, and includes a higher grade component of:",
+          "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716"
+        }
+      },
+      "target_id": "narraburra-original",
+      "terms_review": "Issuer’s own project page dates and links this exact PDF. Footer and project page reviewed; no prohibition identified for the single public report. Redistribution was not assessed.",
+      "title": "Major Mineral Resource Estimate Upgrade at Narraburra",
+      "url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf"
+    },
+    {
+      "acquisition": {
+        "capture": null,
+        "robots": null,
+        "status": "MANUAL_REVIEW",
+        "target_id": "weld-original"
+      },
+      "automated_access": "LOCAL_COPY_ONLY",
+      "date": "2024-08-05",
+      "issuer": "Lynas Rare Earths Limited",
+      "issuer_locator": "https://lynasrareearths.com/mt-weld-western-australia-2/",
+      "project_id": "AU-efff91a06cf344122d88",
+      "shadow_test": null,
+      "target_id": "weld-original",
+      "terms_review": "Exact issuer-endorsed IR link is already in frozen CAS. No repeat PDF request.",
+      "title": "2024 Mt Weld Mineral Resource and Ore Reserve Update",
+      "url": "https://wcsecure.weblink.com.au/pdf/LYC/02835257.pdf"
+    },
+    {
+      "acquisition": {
+        "capture": null,
+        "robots": null,
+        "status": "MANUAL_REVIEW",
+        "target_id": "dubbo-original"
+      },
+      "automated_access": "MANUAL_REVIEW",
+      "date": "2017-09-19",
+      "issuer": "Alkane Resources Limited",
+      "issuer_locator": "https://asm-au.com/mines/the-dubbo-project/resources-reserves/",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "shadow_test": null,
+      "target_id": "dubbo-original",
+      "terms_review": "Canonical redirect of robots policy and issuer succession require review.",
+      "title": "Dubbo Project Resource and Reserve Statement FY17",
+      "url": "https://www.alkane.com.au/wp-content/uploads/2017/10/Dubbo-Project-Resource-and-Reserve-Statements-FY17.pdf"
+    },
+    {
+      "acquisition": {
+        "capture": null,
+        "robots": null,
+        "status": "MANUAL_REVIEW",
+        "target_id": "donald-original"
+      },
+      "automated_access": "MANUAL_REVIEW",
+      "date": "2022-12-01",
+      "issuer": "Astron Corporation Limited",
+      "issuer_locator": "https://www.astronlimited.com.au/",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "shadow_test": null,
+      "target_id": "donald-original",
+      "terms_review": "Publisher robots request redirected. Terms and archive review remains open.",
+      "title": "Donald Project Mineral Resource Update",
+      "url": "https://www.astronlimited.com.au/wp-content/uploads/2022/11/221129-Astron-Corporation-Mineral-Resource-Update-Final.pdf"
+    },
+    {
+      "acquisition": {
+        "capture": {
+          "bytes": null,
+          "completed_at": "2026-12-01T10:34:16.961893+00:00",
+          "http_status": 200,
+          "response_mime": "application/pdf",
+          "sha256": null,
+          "started_at": "2026-12-01T10:34:15.319859+00:00",
+          "status": "RESPONSE_TOO_LARGE",
+          "url": "https://www.encounterresources.com.au/download/4/announcements/1887/inferred-niobium-mineral-resource-from-2024-exploration-drilling.pdf"
+        },
+        "robots": {
+          "bytes": 187,
+          "completed_at": "2026-12-01T10:34:15.319204+00:00",
+          "http_status": 200,
+          "response_mime": "text/plain",
+          "sha256": "212f83b4037dd0805f3ca222cb98efab9a95c69431d7bc33449af584f321b0ab",
+          "started_at": "2026-12-01T10:34:13.189333+00:00",
+          "status": "FETCHED",
+          "url": "https://www.encounterresources.com.au/robots.txt"
+        },
+        "status": "RESPONSE_TOO_LARGE",
+        "target_id": "aileron-maiden"
+      },
+      "automated_access": "PUBLIC_PDF_SCOPE_REVIEWED",
+      "date": "2025-05-14",
+      "issuer": "Encounter Resources Limited",
+      "issuer_locator": "https://www.encounterresources.com.au/investors/",
+      "project_id": "AU-af44c2bd1173b453953f",
+      "shadow_test": null,
+      "target_id": "aileron-maiden",
+      "terms_review": "Issuer links the original disclosure from its investor archive. Niobium is the disclosed mineral and REE eligibility is separate.",
+      "title": "Inferred Niobium Mineral Resource from 2024 Exploration Drilling",
+      "url": "https://www.encounterresources.com.au/download/4/announcements/1887/inferred-niobium-mineral-resource-from-2024-exploration-drilling.pdf"
+    }
+  ],
+  "verified_original_pdf_pages": 56,
+  "verified_original_pdfs": 2
+}

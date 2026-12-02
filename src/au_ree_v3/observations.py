@@ -16,6 +16,12 @@ VARIABLES = {
     "contained_treo_kt": ("kt TREO", "‘000 tonnes"),
 }
 CATEGORY = "MEASURED_INDICATED_INFERRED_TOTAL"
+OXIDE_VARIABLES = {
+    "Pr6O11": "pr6o11_ppm",
+    "Nd2O3": "nd2o3_ppm",
+    "Dy2O3": "dy2o3_ppm",
+    "Tb4O7": "tb4o7_ppm",
+}
 
 
 def digest(value: object) -> str:
@@ -32,9 +38,10 @@ class ResourceEvidence:
     definition: str
     date_quote: str
     cutoff_grade: str
+    narrative_mass_token: str
 
 
-def read_resource(pages: tuple[str, ...], binding: dict) -> ResourceEvidence:
+def read_resource(pages: tuple[str, ...], binding: dict, *, defer_printed_precision=False) -> ResourceEvidence:
     """Require a unique named narrative and tied total table on the same page."""
     deposit = binding["deposit_name"]
     if binding["scope_name"] != f"{deposit} Mineral Resource":
@@ -43,8 +50,11 @@ def read_resource(pages: tuple[str, ...], binding: dict) -> ResourceEvidence:
     page = pages[binding["page"] - 1]
     lines = [line.strip() for line in page.splitlines()]
     text = " ".join(page.split())
-    public = date.fromisoformat(binding["source"]["publication_date"])
-    period = date.fromisoformat(binding["effective_date"])
+    try:
+        public = date.fromisoformat(binding["source"]["publication_date"])
+        period = date.fromisoformat(binding["effective_date"])
+    except (TypeError, ValueError) as error:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "REVIEWED_BINDING_REQUIRES_DAY_PRECISION") from error
     public_text = f"{public.day} {public:%B %Y}"
     effective_text = f"{period.day} {period:%B %Y}"
     release_lines = pages[0].strip().splitlines()
@@ -86,10 +96,12 @@ def read_resource(pages: tuple[str, ...], binding: dict) -> ResourceEvidence:
     definition = re.search(r"\*TREO = total Rare Earth Oxides \(.*?\) \+ Yttrium \(Y2O3\)\.", text)
     if not total or not definition:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "STATEMENT_EVIDENCE_MISSING")
-    _verify_totals(statement, total)
+    if not defer_printed_precision:
+        _verify_totals(statement, total)
     return ResourceEvidence(
         (statement[1], statement[2], total[3]), (total[1], total[2], total[3]),
         (statement[0], statement[0], table_lines[4]), lines[index[0]], table, definition[0], effective_text, statement[4],
+        statement[3],
     )
 
 

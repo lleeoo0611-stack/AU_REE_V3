@@ -1,0 +1,2821 @@
+{
+  "schema": "census-printed-precision-round77-v1",
+  "status": "PASS",
+  "cutoff": "2026-11-28",
+  "timezone": "Asia/Taipei",
+  "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+  "binding_sha256": "ff59a4edf5fc868c281ff804e28c20ec4e9afd0c8629e08110dc5e403bf33d54",
+  "coverage": {
+    "baseline": {
+      "source_manifest_sha256": "d375f45336c3ca5345cdb6cabdd8b816fb2d53b91c812f1df20e2ee484a59a30",
+      "project_count": 93,
+      "exact_sha_count": 167,
+      "kinds": {
+        "html": 1,
+        "pdf": 164,
+        "zip": 2
+      },
+      "pdf_text_decode_count": 164,
+      "physical_pdf_pages": 7838,
+      "ree_resource_lead_pages": 2193,
+      "resource_table_lead_pages": 317,
+      "projects_with_table_leads": 64
+    },
+    "final": {
+      "source_manifest_sha256": "554dba41a5b5e36471e9a6db4f5e6fe722f78047280e0183c717ab4573bf2390",
+      "project_count": 93,
+      "exact_sha_count": 193,
+      "kinds": {
+        "csv": 1,
+        "html": 2,
+        "json": 2,
+        "pdf": 185,
+        "zip": 3
+      },
+      "pdf_text_decode_count": 185,
+      "physical_pdf_pages": 8800,
+      "ree_resource_lead_pages": 2415,
+      "resource_table_lead_pages": 347,
+      "projects_with_table_leads": 65
+    }
+  },
+  "precision_comparisons": 18,
+  "precision_comparison_outcomes": {
+    "CONFLICTING_QUALIFYING_PRINTED_READINGS": 5,
+    "IDENTICAL_PRINTED_PRECISION": 9,
+    "PRINTED_PRECISION_RECONCILED": 3,
+    "TABLE_PRECEDENCE": 1
+  },
+  "affected_census_cells": 12,
+  "held_census_cells": 3,
+  "raw_diff": {
+    "before": 63,
+    "after": 64,
+    "new_candidate_observations": 1,
+    "identical_selected_observations": 38,
+    "selected_value_changes": 0
+  },
+  "exact_original_fixture_tests": {
+    "passed": 5,
+    "skipped": 0
+  },
+  "resource_extraction_cost_single_sample": {
+    "v8": {
+      "seconds": 2.828,
+      "max_rss_kib": 85932,
+      "extraction_status": "PASS",
+      "source_count": 12,
+      "selected_observations": 38
+    },
+    "v9": {
+      "seconds": 2.795,
+      "max_rss_kib": 92764,
+      "extraction_status": "PASS",
+      "source_count": 13,
+      "selected_observations": 38
+    }
+  },
+  "expanded_readback_wall_seconds": 21.882,
+  "projects": [
+    {
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "project": "Wudinna Rare Earths Project",
+      "source_sha256": [
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "8b7fc66683ca8e5866c19dad106068df930bcd87b75753c8d74557d8ed1089e8",
+        "b8884d378573a1d70d70e8ef8b6a03f37a80e1667c5544a451ab3f8ccaa613f2"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 32,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 2,
+      "first_remaining_gate": null
+    },
+    {
+      "project_id": "AU-02d486d425ca0792bdc5",
+      "project": "Comet REE Project",
+      "source_sha256": [
+        "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+        "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 72,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-0832169526bb5ec07626",
+      "project": "Franklyn Kaolin–REE Project — Nackara Arc",
+      "source_sha256": [
+        "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0",
+        "5b604c62d614a5c5a3937d99d06fd59b4260489af5d1900b60b23cc7739940d7",
+        "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+        "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 61,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "project": "Hines Hill REE Project",
+      "source_sha256": [
+        "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 66,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-12cc237ae66c7a6508ca",
+      "project": "Redlings Rare Earth Project",
+      "source_sha256": [
+        "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+        "3e44a4f822d9e89feea391d0384a3d04734b16f021175ba0c8d430f538cfcab8",
+        "749bb4f962c58520f83a2f85a753e82e80b21bb13821c3605f79592882eba43f"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 56,
+      "table_lead_pages": 3,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-1345edd8165c10930e94",
+      "project": "Nolans Project",
+      "source_sha256": [
+        "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+        "1015a12c4459f8a43c0dd735ddd1603971b6785997a9c7955dfcbf9ce1e84fc2",
+        "4cfc91f490efb587a449bbc14ecb5045abbc0be99cd8bb2a8b5940228d5315b6",
+        "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+        "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "d02c9266e500ee396195a299e15436f4faef5613c2a6393ea6493a6e7c7a5d6f",
+        "ebe26c472ae5edbc9f880fb7c72633bbba72031463dc85a93f88e4fb9f5da3d2"
+      ],
+      "exact_sha_count": 7,
+      "pdf_pages_read": 379,
+      "table_lead_pages": 10,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-14f7cb8ca1fcd58f536c",
+      "project": "Central Gawler REE Exploration Project — Indiana",
+      "source_sha256": [
+        "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1",
+        "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 36,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-176852ef1348ac10d154",
+      "project": "Nowie Rare Earths and Mineral Sands Project — VHM",
+      "source_sha256": [
+        "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+        "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+        "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 152,
+      "table_lead_pages": 7,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-1c907e00c797bf8b3ce1",
+      "project": "Grass Patch REE Project — OD6 tenements",
+      "source_sha256": [
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+        "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 18,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-203b4d90e5c23a323610",
+      "project": "Harts Range REE–Nb Exploration Project — New Frontier",
+      "source_sha256": [
+        "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+        "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 97,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "project": "North Stanmore Heavy Rare Earth Project",
+      "source_sha256": [
+        "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "7ef69f3c15015b2d4112340d174ab6fc17f9f95c2e3808fe2679810f2fcdc653",
+        "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+        "e3ece5b0173dae538cf610486f76b2815d1830abd1dfbf7f29039955a4db224c"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 260,
+      "table_lead_pages": 23,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "project": "Splinter Rock Rare Earth Project",
+      "source_sha256": [
+        "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+        "7e80a7f29787898f9c422bde35d14337651c5975c3e7e6cda06968721bff2a79"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 86,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "project": "Brockman Project",
+      "source_sha256": [
+        "5fd9b7d443bb498f9d171bc5173d522f2038cbb0b686e9ff7020e87cc30a9c9e",
+        "83d558a6e132c3b280fa45449f07b5ac8ee1d27b5da603b7c0bf9876925adce5",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 121,
+      "table_lead_pages": 6,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "project": "Duke Rare Earth Project",
+      "source_sha256": [
+        "200031d37bb4c2e32ed49fb97d9cf642c80d0e2a43fcbc2be61fd7c5947e25eb",
+        "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+        "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 62,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-2af694147ae21c393820",
+      "project": "Lake Campion REE Exploration Project — IGO",
+      "source_sha256": [
+        "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23",
+        "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a",
+        "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 292,
+      "table_lead_pages": 12,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "project": "Dubbo Project",
+      "source_sha256": [
+        "2ffb042eac40c2cc0c56f5948dd2d06788b88f4a16fe15eb73d01acdc970972a",
+        "4aeb63ac0341402bfc14f7b8021533a293790088865324cdc4e513f8f1554ee9",
+        "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 181,
+      "table_lead_pages": 3,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "project": "Donald Rare Earth and Mineral Sands Project — MIN5532 resource scope",
+      "source_sha256": [
+        "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+        "9d863e075258b45c84d5c29961c77331c6c1cff3ac0d6ee6f13d6b54fc6e999f"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 329,
+      "table_lead_pages": 49,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "project": "Avonbank Mineral Sands Project",
+      "source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 88,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "project": "Mount Ridley — Blocks 1 and 2 resource scope",
+      "source_sha256": [
+        "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+        "ce906009372d81146577ceaea0c670ff082e277ebdd7b122b6b48de7ac299e66"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 71,
+      "table_lead_pages": 4,
+      "qualified_duplicate_comparisons": 1,
+      "first_remaining_gate": "PRINTED_CERIUM_SPECIES_CONFLICTS_WITH_TREO_DEFINITION"
+    },
+    {
+      "project_id": "AU-3a0020b6daf659f62138",
+      "project": "Euston Mineral Sands Project",
+      "source_sha256": [
+        "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70",
+        "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 333,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-3eaa906d8230334ef698",
+      "project": "Mukinbudin REE Project",
+      "source_sha256": [
+        "1f5e83ea28b7b59ef46355ecb6d3f7d47d4eb88adcc7c0e4502f60362cab5b74",
+        "60013b7e72a45b1d0ae746e3424784e5aa3c01f677fb65fe4d73edf550969f7c"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 68,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "project": "Sandy Mitchell Rare Earths and Heavy Minerals Project — As at 22 September 2026 resource scope",
+      "source_sha256": [
+        "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "97b15568b2a7b93be2ef354bb15f109edde7c873ec51fd680103e3fa600d0f16",
+        "9976b3edf18cfcca78d849be1ec54d3d1b164a25a680a9b448f5acc7d773ea76",
+        "a3cbfc5610b14dcef8838cbaa6f0bc11ffcfb69b50942e29988e7e0c970d9d1d"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 469,
+      "table_lead_pages": 8,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-410159af7b79ea498ec2",
+      "project": "Cannie Critical Mineral Project — VHM",
+      "source_sha256": [
+        "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 33,
+      "table_lead_pages": 3,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "CANNIE_MULTI_PANEL_STATEMENT_REQUIRES_CANONICAL_TREO_MEMBER_AND_ORIGINAL_QUANTITY_BINDING"
+    },
+    {
+      "project_id": "AU-41ee0148c804293cfc39",
+      "project": "New Goldfield Li–REE Exploration Project — Cape",
+      "source_sha256": [
+        "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 14,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-4286ab9c245effb445ff",
+      "project": "Burracoppin Project",
+      "source_sha256": [
+        "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+        "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 36,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-430f216ca620b69af5f9",
+      "project": "Charley Creek South-East Project — historical URO EL33006 exploration",
+      "source_sha256": [
+        "773be501babb87dc78ba444e8fc0d914d7b0fb0df4333679e3ef016c4a7a5b49",
+        "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 13,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-447261eed0e81eae88bf",
+      "project": "Goschen Central Rare Earths and Mineral Sands Project — ACDC",
+      "source_sha256": [
+        "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+        "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 54,
+      "table_lead_pages": 4,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "project": "Greater Brothers",
+      "source_sha256": [
+        "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+        "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 89,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-49b538453133bd968e8d",
+      "project": "Koppamurra Rare Earths Project",
+      "source_sha256": [
+        "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+        "1da77016b884a6e0de8671c132a7285a1bff8159a0db5f4f3dd59c587540c908",
+        "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 254,
+      "table_lead_pages": 14,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-4ec1fb08563b42352d29",
+      "project": "Cowalinya Rare Earth Project",
+      "source_sha256": [
+        "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "4303ea06a60e483b74ca9bf2d8926ca4d186c0b05db45ff48d8ca8cab7966b80",
+        "7019288dc068631c80101e6e89c15249f271fbfb5a946eb294bcfb94c7fe1513"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 129,
+      "table_lead_pages": 11,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "project": "Balranald Mineral Sands Project",
+      "source_sha256": [
+        "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+        "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+        "9db2f5de7122f05ebb0e9870e2d77bfd2d0da0af05fbd877c6b65c17160b2df3"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 241,
+      "table_lead_pages": 6,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "project": "East Laverton REE Exploration Project — Pt Kidman area",
+      "source_sha256": [
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+        "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 24,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-574465211976ec57b1ef",
+      "project": "Splinter",
+      "source_sha256": [
+        "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 2,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-5ea2535a2de9a1a3327e",
+      "project": "Viper REE Project — EMU",
+      "source_sha256": [
+        "5cda0e1a4cabf309fb89d41649fd306adb09ed21711952b15d7bfeff0112806a",
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+        "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 69,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-630885ed0d74d8641d6c",
+      "project": "Bencubbin REE Project",
+      "source_sha256": [
+        "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8",
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 135,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-645024d708baf5b52bc2",
+      "project": "Cascade REE Project — Zinc of Ireland",
+      "source_sha256": [
+        "9e3227e2cfbc2c75259b78b5c8096d7fe02cc18629cf47d9ef1f2af49e0843eb",
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 17,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-68da41afe874c3bd66d4",
+      "project": "Voyager Rare Earth Project — Tasmania",
+      "source_sha256": [
+        "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+        "463c341f20d41c5a3596163ca0c80889fe147acc949e74a4ed1a64f589918097",
+        "960a2d39cbbf110443489e03750bf2feffa17392a493fbc50891a884398a7fca",
+        "d89d425f252770e5d8fa332f11331b93b21e03aea466545a45397351c91ec402"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 470,
+      "table_lead_pages": 3,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-6a5615e0ed95d955c2dd",
+      "project": "iTech Eyre Peninsula REE–Kaolin Project",
+      "source_sha256": [
+        "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 78,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "project": "Goschen — Area 1 resource scope",
+      "source_sha256": [
+        "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+        "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 141,
+      "table_lead_pages": 7,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-6f0ecda27d291720036d",
+      "project": "Nutgrove REE Project",
+      "source_sha256": [
+        "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126",
+        "b015e3fa347138082ed14171e4921d32dde1377e6fe62317a0b0f8420131ef21"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 21,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "project": "Lake Tay REE Project",
+      "source_sha256": [
+        "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+        "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 80,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "project": "Charley Creek North-East Project — historical URO EL33000 exploration",
+      "source_sha256": [
+        "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 11,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-7135b2eb1d3f193da9a6",
+      "project": "Gilberton REE Exploration Project — ActivEX",
+      "source_sha256": [
+        "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 83,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "project": "Graceland REE Project — EMU",
+      "source_sha256": [
+        "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 14,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "project": "Coburn Mineral Sands Project",
+      "source_sha256": [
+        "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "9095c436562189988a1ce90fb65e858e0c360dce180559fdf2cc4c8a440b0649",
+        "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd",
+        "dd2479fb850750d3cf0ddd3b6aef5608ada1f68f663ac6dbf13bae565e553e0a"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 98,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-7537d9555628040fab40",
+      "project": "Fingerboards",
+      "source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 204,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-75fe0f1a81005bd19586",
+      "project": "Durack REE–Ti–Zr Exploration Project — historical BPM option",
+      "source_sha256": [
+        "5ebb04f84564bebc1f8e96073fe45b1e3792b6b6115414c28be94d4886bcea28",
+        "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 29,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-785536db5ff12c25350d",
+      "project": "Circle Valley",
+      "source_sha256": [
+        "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "38df62723a26b2d94bacfe0f0673b3e6ece3dc09465e36620a57c11bab461000",
+        "b65a525000fb8d74d87024056f7c001df5ee466eb4cf4a8ccf9d6fd5ae08ce19"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 51,
+      "table_lead_pages": 4,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-794821a2df9b7a244f96",
+      "project": "Perenjori Uranium–REE Exploration Project — HRE",
+      "source_sha256": [
+        "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d",
+        "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 14,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "project": "Lyons — 12&13 resource scope",
+      "source_sha256": [
+        "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+        "5ec06f3844f9d51d5515b47d06f15212ef6f4c2577556482a665e9916facbeb7",
+        "9c9df3bfd3cca3c86946638121c09cd07117d1bea12737ecfc06dbf8b7c14334",
+        "c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 142,
+      "table_lead_pages": 5,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-81b21bdd06796fa2217d",
+      "project": "Merredin REE Project",
+      "source_sha256": [
+        "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 10,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-88dfe58aac214c33e576",
+      "project": "Aramac Rare Earth Element Project — ActivEX",
+      "source_sha256": [
+        "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+        "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 117,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-8c5887498873bf838e09",
+      "project": "Coondina REE Project — historical MinRex drilling",
+      "source_sha256": [
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+        "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 13,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "project": "Mangaroon Project — Yin resource scope",
+      "source_sha256": [
+        "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+        "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 53,
+      "table_lead_pages": 6,
+      "qualified_duplicate_comparisons": 9,
+      "first_remaining_gate": "HISTORICAL_OBSERVATION_DATE_MISSING"
+    },
+    {
+      "project_id": "AU-908fd6f4461622e89548",
+      "project": "Yangibana Rare Earths and Niobium Project",
+      "source_sha256": [
+        "188f2437560f2ec98af07e444782bd40a7612450b51c988bbe97c3e412dccd70",
+        "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 192,
+      "table_lead_pages": 13,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-97137ef07af49e3607b2",
+      "project": "Charley Creek North Project — historical URO EL33004 exploration",
+      "source_sha256": [
+        "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 12,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "project": "Cummins Range Rare Earths-Phosphate Project",
+      "source_sha256": [
+        "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+        "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+        "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 171,
+      "table_lead_pages": 13,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "project": "Browns Range Project — Wolverine scope",
+      "source_sha256": [
+        "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "ccbbd1938e4c0f8e7ae6a78645be0c20a91af86070f3aaf2a19c6e1c26afaa4d",
+        "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 278,
+      "table_lead_pages": 11,
+      "qualified_duplicate_comparisons": 3,
+      "first_remaining_gate": "CONFLICTING_QUALIFYING_PRINTED_READINGS"
+    },
+    {
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "project": "Rankin Dome Rare Earth Project",
+      "source_sha256": [
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+        "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 15,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "project": "Mt Clere Project — Tower resource scope",
+      "source_sha256": [
+        "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+        "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 9,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-a9b72e86940271be45a3",
+      "project": "Diemals Li–REE Project",
+      "source_sha256": [
+        "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 66,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "project": "Barkly Rare Earths Project",
+      "source_sha256": [
+        "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+        "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 313,
+      "table_lead_pages": 24,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "TONNAGE_GRADE_CONTAINED_MISMATCH"
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "project": "Aileron Niobium–REE Project",
+      "source_sha256": [
+        "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+        "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399",
+        "cad9eef849d62a11d3eee3bc036d553f7860522502b7fa655f3755cbe5f8039b"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 107,
+      "table_lead_pages": 8,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-b2dadf9c8046c3c68a02",
+      "project": "Cascade Rare Earth Project — Meeka",
+      "source_sha256": [
+        "246dea894d0044a3ca5a35ff838389a463409dd9131ffbace4753b1e0b67240e",
+        "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 65,
+      "table_lead_pages": 3,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "project": "Peak Charles REE Project",
+      "source_sha256": [
+        "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+        "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 72,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-b3ae34ac85d16018bd4b",
+      "project": "Barballin REE Project",
+      "source_sha256": [
+        "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8",
+        "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 79,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-b50a5b57669586191c33",
+      "project": "Wandagee REE Exploration Project — Consolidated Zinc",
+      "source_sha256": [
+        "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6",
+        "b8fa9ae2d9a218bd3f178671301b07dabb0ccb817aec99c20f4d85a936320eb7"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 45,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "project": "Salazar Critical Minerals Project",
+      "source_sha256": [
+        "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115",
+        "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+        "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 61,
+      "table_lead_pages": 4,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-c4391f8d2a6690076436",
+      "project": "Arunta West REE Project — Norwest",
+      "source_sha256": [
+        "4a06e3fb5b9c56055cd8ad7720b1ee12a419e83dad48f9538704d9b2aeeb0cf2",
+        "efaafa511113d00eda8fbccd8e407a364ddad320df36452091277a0f63052fb4"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 36,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-c5e94422a89a23f82408",
+      "project": "Mt Craig Copper–REE Exploration Project — Taruga",
+      "source_sha256": [
+        "855a5a164804247ff40a8640ae29cde536c5869b83d4faeccbbe40625751cfcc",
+        "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+        "b0faf81a98d605436700670fbaff7e6b3d10f733c5af9a5311fbe9ddf08bb246"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 94,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "project": "West Arunta Project — Luni Niobium–REE scope",
+      "source_sha256": [
+        "1106052fbb1564fdb0788a727239f4f5987f18dcbc6cab61789ef070148ed221",
+        "22cb49faacd466f0dd19d17d87164e5af2e4260c9003d497e252408db17b0229",
+        "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+        "ae8825f63b7ce1ac8bb26e0406fb9c75adf12fe31b8a86658a33fff4715f1766"
+      ],
+      "exact_sha_count": 5,
+      "pdf_pages_read": 204,
+      "table_lead_pages": 8,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "project": "Kennedy Rare Earths Project",
+      "source_sha256": [
+        "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376",
+        "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 94,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-cefbde90dc34312547d3",
+      "project": "North Dam Li–Nb–REE Exploration Project — CuFe",
+      "source_sha256": [
+        "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+        "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 17,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "project": "Rocky Gully Scandium–REE–Gallium Project",
+      "source_sha256": [
+        "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+        "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 70,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "project": "Mt Stirling — Yttria resource scope",
+      "source_sha256": [
+        "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "8300cd6ad041483e92ec9d155b14f0c4783ad50ce14fe2956eb6f2a296e0800e",
+        "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 260,
+      "table_lead_pages": 8,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "project": "Condingup REE Project",
+      "source_sha256": [
+        "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+        "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 24,
+      "table_lead_pages": 2,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "project": "Deep Leads – Rubble Mound – Wind Break REE Project",
+      "source_sha256": [
+        "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 51,
+      "table_lead_pages": 8,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "project": "Charley Creek South Project — historical URO EL33054 and EL33055 exploration",
+      "source_sha256": [
+        "5d4d954c63513e05659c8545630ec2a6b1d0aafeb599c8552d38892a13b2ee59",
+        "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 27,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-d28382dfa82f1664065e",
+      "project": "Narraburra Rare Earths Project",
+      "source_sha256": [
+        "09185265e2ae83778d47d499c52ae6f13e950aa8d0e2ac8001a3fe2334f5cc67",
+        "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "ea8af91a78b952f02c8d4d0a313d93e200792183dd4b5cfeea6038b2ed1abf28"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 102,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "project": "Mons Project — Block3 East resource scope",
+      "source_sha256": [
+        "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+        "d9211f418e3de534d69f8f7d599b434a8353d2293a53a0c63cf7f85d150d2828"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 68,
+      "table_lead_pages": 7,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-d99cf357d160df73387c",
+      "project": "Southern Cross Li-REE Project — GCX",
+      "source_sha256": [
+        "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5",
+        "dd29b311224f3e25692592f23d7efedec24b356fccc8513a7022f9534dfad1b1"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 67,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "project": "Charley Creek REE Project — TOTAL INDICATED RESOURCES resource scope",
+      "source_sha256": [
+        "200031d37bb4c2e32ed49fb97d9cf642c80d0e2a43fcbc2be61fd7c5947e25eb",
+        "2b5aa789537b0e291490b265995312b8a9111c097f9b65a6ce5ac96d4def3c12",
+        "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "7c39273cc15b4e56b59d0514a3134eadb203230add73e24d36eb8cd0094fda1e"
+      ],
+      "exact_sha_count": 4,
+      "pdf_pages_read": 143,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "project": "Jupiter development study within Brothers",
+      "source_sha256": [
+        "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+        "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 149,
+      "table_lead_pages": 5,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-e50ba6a268ea89226495",
+      "project": "Achilles REE Project — Tambourah",
+      "source_sha256": [
+        "a8d5bb873fb84f0884b3960b0eb48692843e3dbba55eb1eaaf8314924f635c4c",
+        "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 6,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-e6d859a831ed5954b440",
+      "project": "Kenny Li–REE Exploration Project — EverGreen",
+      "source_sha256": [
+        "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64",
+        "8c210f088e692ac231ece84cc5df107de315e0e0df20727468dba0338d1aca50",
+        "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 30,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-ee34781b030807146e64",
+      "project": "Ravensthorpe REE Exploration Project — Young River, Dalyup and Bremer",
+      "source_sha256": [
+        "31949313a2809151408ff4a141a93364c4b10904d619c1ce2851f0236cc24ca1",
+        "6c05b1a7e173975bd520ec05efd6c3ba9f97157064cf779a7202441db564484b",
+        "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 149,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "project": "Yttria REE Project",
+      "source_sha256": [
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "8300cd6ad041483e92ec9d155b14f0c4783ad50ce14fe2956eb6f2a296e0800e",
+        "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 79,
+      "table_lead_pages": 6,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-efff91a06cf344122d88",
+      "project": "Mt Weld Project",
+      "source_sha256": [
+        "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 59,
+      "table_lead_pages": 8,
+      "qualified_duplicate_comparisons": 3,
+      "first_remaining_gate": null
+    },
+    {
+      "project_id": "AU-f46f6d53e7196650495d",
+      "project": "Kalkaroo",
+      "source_sha256": [
+        "2e37946540201bf4a1a05d29736191f384af6616403b56c4c6fe2e1d7d6cf296",
+        "b8e5372b6a4356ee9af94f05cf34708a04df54143b4b0c8b8b3886f7c8d3ea82",
+        "bdcab78f450659e5ca81305004f18be9c64b497472d8c462c27d3ae0078377e5"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 81,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-f81823bd8ba271840345",
+      "project": "Munbinia REE Project",
+      "source_sha256": [
+        "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+      ],
+      "exact_sha_count": 1,
+      "pdf_pages_read": 66,
+      "table_lead_pages": 1,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    },
+    {
+      "project_id": "AU-fb4e914f86102baa414a",
+      "project": "WIM150 Rare-Earth-Bearing Mineral Sands Project — Australian Zircon 2015",
+      "source_sha256": [
+        "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+        "c9381dbbb4d0e5907e43a8c1827f85ca33629a8f7f2c9c3160ec0677491c0e10"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 31,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "project": "Copi Mineral Sands Project",
+      "source_sha256": [
+        "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702"
+      ],
+      "exact_sha_count": 2,
+      "pdf_pages_read": 148,
+      "table_lead_pages": 0,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "NO_RESOURCE_TABLE_LEAD_IN_CURRENT_ORIGINALS"
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "project": "Wimmera Mineral Sands Project — Iluka WIM100",
+      "source_sha256": [
+        "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+        "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+        "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77"
+      ],
+      "exact_sha_count": 3,
+      "pdf_pages_read": 88,
+      "table_lead_pages": 12,
+      "qualified_duplicate_comparisons": 0,
+      "first_remaining_gate": "SAME_QUANTITY_SCIENTIFIC_IDENTITY_UNBOUND"
+    }
+  ],
+  "comparisons": [
+    {
+      "proof_sha256": "a06c4dc7a1b93e897091532f6fa2d62f583379ebf7d13770ef7694f662125e5b",
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "case_id": "mount-ridley-original-ore-precision",
+      "census_column_id": "ore_mt",
+      "source_observations": [
+        {
+          "observation_id": "97c9b11fc5b729914b50483e4dd8f810008265d6ccc484e4b525b6e43798551e",
+          "outcome": "EVIDENCE_INSUFFICIENT",
+          "reason": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "ESTIMATE_DATE_EVIDENCE_UNBOUND",
+      "evidence": {
+        "comparison_unit": "Mt",
+        "flag": "TABLE_PRECEDENCE",
+        "identity": {
+          "category": "INFERRED_ONLY",
+          "chemical_basis": "TREO",
+          "cutoff": "300",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "ppm",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource, Blocks 1 and 2",
+          "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+          "variable": "ore_mt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 6, line 9",
+            "normalized_decimal": "122.546251",
+            "normalized_precision_exponent": -6,
+            "normalized_rounding_interval": [
+              "122.5462505",
+              "122.5462515"
+            ],
+            "physical_page": 6,
+            "position_kind": "TABLE",
+            "quote": "Total Inferred 1.82 122,546,251 889 364 525 233",
+            "raw_unit": "t",
+            "row": "Total Inferred",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "table": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)",
+            "token": "122,546,251"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 1, line 13",
+            "normalized_decimal": "122.56",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "122.555",
+              "122.565"
+            ],
+            "physical_page": 1,
+            "position_kind": "SUMMARY",
+            "quote": "Inferred Mineral Resource of 122.56Mt @ 889 ppm TREO for 108,954 tonnes of contained TREO metal",
+            "raw_unit": "Mt",
+            "row": "SUMMARY",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "table": "SUMMARY",
+            "token": "122.56"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 3, lines 14-15",
+            "normalized_decimal": "122.54",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "122.535",
+              "122.545"
+            ],
+            "physical_page": 3,
+            "position_kind": "NARRATIVE",
+            "quote": "The delivery of a JORC (2012) Inferred REE Mineral Resource of 122.54Mt at 889 ppm TREO represents another defining milestone for Mount Ridley Mines",
+            "raw_unit": "Mt",
+            "row": "NARRATIVE",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "table": "NARRATIVE",
+            "token": "122.54"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 4, lines 37-39",
+            "normalized_decimal": "122.54",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "122.535",
+              "122.545"
+            ],
+            "physical_page": 4,
+            "position_kind": "NARRATIVE",
+            "quote": "The Inferred Rare Earth Mineral Resource totals 122.54Mt at 889 ppm Total Rare Earth Oxide (108,954 tonnes contained TREO Metal, 44,610 tonnes of contained Heavy Rare Earth Oxides), reported across two deposits (Blocks 1 & 2) at a 300 ppm TREO cut-off.",
+            "raw_unit": "Mt",
+            "row": "NARRATIVE",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "table": "NARRATIVE",
+            "token": "122.54"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 5, lines 47-48",
+            "normalized_decimal": "122.54",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "122.535",
+              "122.545"
+            ],
+            "physical_page": 5,
+            "position_kind": "NARRATIVE",
+            "quote": "Table 1 presents the new JORC 2012 Resource Estimate (JORC 2012) for the Inferred category, applying a >300 ppm TREO cut-off. The resource currently stands at 122.54Mt at 889 ppm TREO",
+            "raw_unit": "Mt",
+            "row": "NARRATIVE",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "table": "NARRATIVE",
+            "token": "122.54"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "68bbd7653e7738206b90f2a83b216c4cf253c2e371456216ee605cc12fbb563a",
+      "project_id": "AU-efff91a06cf344122d88",
+      "case_id": "mt-weld-resource",
+      "census_column_id": "treo_grade_pct",
+      "source_observations": [
+        {
+          "observation_id": "655b6ceb7192c2ef608582ea22ca3dc9d2088e7735138d8b822e239e7b11cff9",
+          "outcome": "VALIDATED",
+          "reason": "EXACT_SOURCE_AND_RESOURCE_EVIDENCE",
+          "selected_for_census": true,
+          "selection_status": "SELECTED"
+        }
+      ],
+      "next_unresolved_gate": null,
+      "evidence": {
+        "comparison_unit": "%",
+        "flag": "PRINTED_PRECISION_RECONCILED",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "2.5",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": "2024-06-30",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Mt Weld Mineral Resource",
+          "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+          "variable": "grade"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 2, lines 30-33",
+            "normalized_decimal": "4.12",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "4.115",
+              "4.125"
+            ],
+            "physical_page": 2,
+            "position_kind": "NARRATIVE",
+            "quote": "The Mt Weld Rare Earth Mineral Resources estimate is now 106.6 million tonnes at an average grade of 4.12% Total Rare Earth Oxide (TREO) for a total of 4.39 million tonnes of contained TREO. A Mineral Resource cut-off grade of 2.5% TREO was applied. The resource has been estimated in accordance with JORC 2012 guidelines and is summarised in Table 1.",
+            "raw_unit": "%",
+            "row": "Resource estimate",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "table": "Narrative",
+            "token": "4.12"
+          },
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 2, line 44",
+            "normalized_decimal": "4.1",
+            "normalized_precision_exponent": -1,
+            "normalized_rounding_interval": [
+              "4.05",
+              "4.15"
+            ],
+            "physical_page": 2,
+            "position_kind": "TABLE",
+            "quote": "Total 106.6 4.1 4,389",
+            "raw_unit": "%",
+            "row": "Total",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "table": "Table 1",
+            "token": "4.1"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "9355d888456f8332eba2ec6f4cde1adf1506ada83182cdfa7e1a4f3d4186cd7e",
+      "project_id": "AU-efff91a06cf344122d88",
+      "case_id": "mt-weld-resource",
+      "census_column_id": "ore_mt",
+      "source_observations": [
+        {
+          "observation_id": "99596328e551ec66474b4da150828e303d8797315f56844414562a94ef8d71fa",
+          "outcome": "VALIDATED",
+          "reason": "EXACT_SOURCE_AND_RESOURCE_EVIDENCE",
+          "selected_for_census": true,
+          "selection_status": "SELECTED"
+        }
+      ],
+      "next_unresolved_gate": null,
+      "evidence": {
+        "comparison_unit": "Mt",
+        "flag": null,
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "2.5",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": "2024-06-30",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Mt Weld Mineral Resource",
+          "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+          "variable": "ore_mt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 2, lines 30-33",
+            "normalized_decimal": "106.6",
+            "normalized_precision_exponent": -1,
+            "normalized_rounding_interval": [
+              "106.55",
+              "106.65"
+            ],
+            "physical_page": 2,
+            "position_kind": "NARRATIVE",
+            "quote": "The Mt Weld Rare Earth Mineral Resources estimate is now 106.6 million tonnes at an average grade of 4.12% Total Rare Earth Oxide (TREO) for a total of 4.39 million tonnes of contained TREO. A Mineral Resource cut-off grade of 2.5% TREO was applied. The resource has been estimated in accordance with JORC 2012 guidelines and is summarised in Table 1.",
+            "raw_unit": "million tonnes",
+            "row": "Resource estimate",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "table": "Narrative",
+            "token": "106.6"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 2, line 44",
+            "normalized_decimal": "106.6",
+            "normalized_precision_exponent": -1,
+            "normalized_rounding_interval": [
+              "106.55",
+              "106.65"
+            ],
+            "physical_page": 2,
+            "position_kind": "TABLE",
+            "quote": "Total 106.6 4.1 4,389",
+            "raw_unit": "million tonnes",
+            "row": "Total",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "table": "Table 1",
+            "token": "106.6"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "bce1547904c15a3ef263f67d692f70efe5e3c63b6aa2010f09568395c4a8000a",
+      "project_id": "AU-efff91a06cf344122d88",
+      "case_id": "mt-weld-resource",
+      "census_column_id": "contained_treo_kt",
+      "source_observations": [
+        {
+          "observation_id": "b2a40cc2ce513c0082458b04e9f454cade150d5916fd2b3b7fa41a0c4f32081a",
+          "outcome": "VALIDATED",
+          "reason": "EXACT_SOURCE_AND_RESOURCE_EVIDENCE",
+          "selected_for_census": true,
+          "selection_status": "SELECTED"
+        }
+      ],
+      "next_unresolved_gate": null,
+      "evidence": {
+        "comparison_unit": "kt TREO",
+        "flag": "PRINTED_PRECISION_RECONCILED",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "2.5",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": "2024-06-30",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Mt Weld Mineral Resource",
+          "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+          "variable": "contained_treo_kt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 2, line 44",
+            "normalized_decimal": "4389",
+            "normalized_precision_exponent": 0,
+            "normalized_rounding_interval": [
+              "4388.5",
+              "4389.5"
+            ],
+            "physical_page": 2,
+            "position_kind": "TABLE",
+            "quote": "Total 106.6 4.1 4,389",
+            "raw_unit": "‘000 tonnes",
+            "row": "Total",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "table": "Table 1",
+            "token": "4,389"
+          },
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 2, lines 30-33",
+            "normalized_decimal": "4390",
+            "normalized_precision_exponent": 1,
+            "normalized_rounding_interval": [
+              "4385",
+              "4395"
+            ],
+            "physical_page": 2,
+            "position_kind": "NARRATIVE",
+            "quote": "The Mt Weld Rare Earth Mineral Resources estimate is now 106.6 million tonnes at an average grade of 4.12% Total Rare Earth Oxide (TREO) for a total of 4.39 million tonnes of contained TREO. A Mineral Resource cut-off grade of 2.5% TREO was applied. The resource has been estimated in accordance with JORC 2012 guidelines and is summarised in Table 1.",
+            "raw_unit": "million tonnes",
+            "row": "Resource estimate",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "table": "Narrative",
+            "token": "4.39"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "08ddbafa0a201ddf63977d11887b024e8f6d6d54c2a51682a4cdfdbd69d54769",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "case_id": "wolverine-deposit-total",
+      "census_column_id": "dy2o3_kt",
+      "source_observations": [
+        {
+          "observation_id": "14765263d2ca2840fbabcff43dec63cb7b9ba5ae535481737a26665ecb8ce5c9",
+          "outcome": "VALIDATED",
+          "reason": "EXACT_SOURCE_AND_RESOURCE_EVIDENCE",
+          "selected_for_census": true,
+          "selection_status": "SELECTED"
+        }
+      ],
+      "next_unresolved_gate": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+      "evidence": {
+        "comparison_unit": "ppm",
+        "flag": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "Dy2O3",
+          "cutoff": "0.15",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": "2025-01-15",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Wolverine Total Mineral Resource",
+          "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+          "variable": "dy2o3_ppm"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Dy2O3",
+            "locator": "PDF page 6, line 29",
+            "normalized_decimal": "840",
+            "normalized_precision_exponent": 0,
+            "normalized_rounding_interval": [
+              "839.5",
+              "840.5"
+            ],
+            "physical_page": 6,
+            "position_kind": "TABLE",
+            "quote": "Total 7,300 170 420 60 280 200 40 560 120 840 170 490 70 380 50 5,700",
+            "raw_unit": "ppm",
+            "row": "Total",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "table": "Table 5",
+            "token": "840"
+          },
+          {
+            "column": "Dy2O3",
+            "locator": "PDF page 5, line 42",
+            "normalized_decimal": "850",
+            "normalized_precision_exponent": 1,
+            "normalized_rounding_interval": [
+              "845",
+              "855"
+            ],
+            "physical_page": 5,
+            "position_kind": "TABLE",
+            "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+            "raw_unit": "kg/t",
+            "row": "Total Total",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "table": "Table 2",
+            "token": "0.85"
+          }
+        ],
+        "selected_reading": null
+      }
+    },
+    {
+      "proof_sha256": "4a0c6d35877febe01aee7fe84b6e2a2bebf3f21cd42362451cdd7b771ed7757b",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "case_id": "wolverine-deposit-total",
+      "census_column_id": "y2o3_kt",
+      "source_observations": [
+        {
+          "observation_id": "8ba41ae7cbc90ba49f22d9ed966fc183696ed826588413992ef0a50cf1a826fd",
+          "outcome": "SCIENTIFIC_CONFLICT",
+          "reason": "COMPOSITION_SOURCE_PRECISION_CONFLICT",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+      "evidence": {
+        "comparison_unit": "ppm",
+        "flag": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "Y2O3",
+          "cutoff": "0.15",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": "2025-01-15",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Wolverine Total Mineral Resource",
+          "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+          "variable": "y2o3_ppm"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Y2O3",
+            "locator": "PDF page 6, line 29",
+            "normalized_decimal": "5700",
+            "normalized_precision_exponent": 0,
+            "normalized_rounding_interval": [
+              "5699.5",
+              "5700.5"
+            ],
+            "physical_page": 6,
+            "position_kind": "TABLE",
+            "quote": "Total 7,300 170 420 60 280 200 40 560 120 840 170 490 70 380 50 5,700",
+            "raw_unit": "ppm",
+            "row": "Total",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "table": "Table 5",
+            "token": "5,700"
+          },
+          {
+            "column": "Y2O3",
+            "locator": "PDF page 5, line 42",
+            "normalized_decimal": "5680",
+            "normalized_precision_exponent": 1,
+            "normalized_rounding_interval": [
+              "5675",
+              "5685"
+            ],
+            "physical_page": 5,
+            "position_kind": "TABLE",
+            "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+            "raw_unit": "kg/t",
+            "row": "Total Total",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "table": "Table 2",
+            "token": "5.68"
+          }
+        ],
+        "selected_reading": null
+      }
+    },
+    {
+      "proof_sha256": "699a3fc2ef654459d4f971935cdac61d6e0f33dc99a10aa44d0c226a409c9238",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "case_id": "wolverine-deposit-total",
+      "census_column_id": "tb4o7_kt",
+      "source_observations": [
+        {
+          "observation_id": "9bada3ed0f7d76e2771660ff2705230666ca3647e03ef73c6f1c84617e64f354",
+          "outcome": "VALIDATED",
+          "reason": "EXACT_SOURCE_AND_RESOURCE_EVIDENCE",
+          "selected_for_census": true,
+          "selection_status": "SELECTED"
+        }
+      ],
+      "next_unresolved_gate": null,
+      "evidence": {
+        "comparison_unit": "ppm",
+        "flag": "PRINTED_PRECISION_RECONCILED",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "Tb4O7",
+          "cutoff": "0.15",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": "2025-01-15",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Wolverine Total Mineral Resource",
+          "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+          "variable": "tb4o7_ppm"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Tb4O7",
+            "locator": "PDF page 6, line 29",
+            "normalized_decimal": "120",
+            "normalized_precision_exponent": 0,
+            "normalized_rounding_interval": [
+              "119.5",
+              "120.5"
+            ],
+            "physical_page": 6,
+            "position_kind": "TABLE",
+            "quote": "Total 7,300 170 420 60 280 200 40 560 120 840 170 490 70 380 50 5,700",
+            "raw_unit": "ppm",
+            "row": "Total",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "table": "Table 5",
+            "token": "120"
+          },
+          {
+            "column": "Tb4O7",
+            "locator": "PDF page 5, line 42",
+            "normalized_decimal": "120",
+            "normalized_precision_exponent": 1,
+            "normalized_rounding_interval": [
+              "115",
+              "125"
+            ],
+            "physical_page": 5,
+            "position_kind": "TABLE",
+            "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+            "raw_unit": "kg/t",
+            "row": "Total Total",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "table": "Table 2",
+            "token": "0.12"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "6c27eafd6a9c8e186c2800e835b7848aa20cb8920bf92b743a9a6b92c2943660",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "case_id": "wudinna-maiden-estimate",
+      "census_column_id": "treo_grade_pct",
+      "source_observations": [
+        {
+          "observation_id": "3006c076a1c7abfebf3d00dfd9aae2ca526790db3a5cccda1a1ee79ab2a3984d",
+          "outcome": "VALIDATED",
+          "reason": "EXACT_SOURCE_AND_RESOURCE_EVIDENCE",
+          "selected_for_census": true,
+          "selection_status": "SELECTED"
+        }
+      ],
+      "next_unresolved_gate": null,
+      "evidence": {
+        "comparison_unit": "%",
+        "flag": null,
+        "identity": {
+          "category": "INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "200",
+          "cutoff_analyte": "TREO-CeO2",
+          "cutoff_unit": "ppm",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": "2026-10-22",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Wudinna REE Project Mineral Resource, Garford and Pidinga total",
+          "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "variable": "grade"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "TREO",
+            "locator": "PDF page 3, line 8",
+            "normalized_decimal": "0.0470",
+            "normalized_precision_exponent": -4,
+            "normalized_rounding_interval": [
+              "0.04695",
+              "0.04705"
+            ],
+            "physical_page": 3,
+            "position_kind": "TABLE",
+            "quote": "Total 150 470 101 10 112",
+            "raw_unit": "ppm",
+            "row": "Total",
+            "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+            "table": "Table 1 Wudinna REE Project Mineral Resource Estimate at cut-off grade of 200 ppm TREO-Ce",
+            "token": "470"
+          },
+          {
+            "column": "TREO",
+            "locator": "PDF page 1, lines 30-31",
+            "normalized_decimal": "0.0470",
+            "normalized_precision_exponent": -4,
+            "normalized_rounding_interval": [
+              "0.04695",
+              "0.04705"
+            ],
+            "physical_page": 1,
+            "position_kind": "SUMMARY",
+            "quote": "maiden Mineral Resource Estimate (\"MRE\") of 150 Mt grading 470 ppm Total Rare Earth Oxides (\"TREO\") for 70,400 tonnes of contained TREO.",
+            "raw_unit": "ppm",
+            "row": "Maiden estimate",
+            "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+            "table": "Issuer summary",
+            "token": "470"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "bcc89de58b157b5379e693a4cd01ede0d952599c790276778ab4917f9676da7b",
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "case_id": "wudinna-maiden-estimate",
+      "census_column_id": "ore_mt",
+      "source_observations": [
+        {
+          "observation_id": "41dc54bc8c976886f628d7c191822f037c259e0a055bfaf7703198b70e078da0",
+          "outcome": "VALIDATED",
+          "reason": "EXACT_SOURCE_AND_RESOURCE_EVIDENCE",
+          "selected_for_census": true,
+          "selection_status": "SELECTED"
+        }
+      ],
+      "next_unresolved_gate": null,
+      "evidence": {
+        "comparison_unit": "Mt",
+        "flag": null,
+        "identity": {
+          "category": "INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "200",
+          "cutoff_analyte": "TREO-CeO2",
+          "cutoff_unit": "ppm",
+          "denominator_basis": null,
+          "effective_date": "2026-10-22",
+          "material_basis": "WHOLE_ORE",
+          "scope": "Wudinna REE Project Mineral Resource, Garford and Pidinga total",
+          "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "variable": "ore_mt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Mt",
+            "locator": "PDF page 3, line 8",
+            "normalized_decimal": "150",
+            "normalized_precision_exponent": 0,
+            "normalized_rounding_interval": [
+              "149.5",
+              "150.5"
+            ],
+            "physical_page": 3,
+            "position_kind": "TABLE",
+            "quote": "Total 150 470 101 10 112",
+            "raw_unit": "Mt",
+            "row": "Total",
+            "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+            "table": "Table 1 Wudinna REE Project Mineral Resource Estimate at cut-off grade of 200 ppm TREO-Ce",
+            "token": "150"
+          },
+          {
+            "column": "Mt",
+            "locator": "PDF page 1, lines 30-31",
+            "normalized_decimal": "150",
+            "normalized_precision_exponent": 0,
+            "normalized_rounding_interval": [
+              "149.5",
+              "150.5"
+            ],
+            "physical_page": 1,
+            "position_kind": "SUMMARY",
+            "quote": "maiden Mineral Resource Estimate (\"MRE\") of 150 Mt grading 470 ppm Total Rare Earth Oxides (\"TREO\") for 70,400 tonnes of contained TREO.",
+            "raw_unit": "Mt",
+            "row": "Maiden estimate",
+            "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+            "table": "Issuer summary",
+            "token": "150"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "4d445ae124559b49421937ee1c054f3950332aa52a975a072f67b451cf255710",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "ore_mt",
+      "source_observations": [
+        {
+          "observation_id": "a78d2e6cc9b42e9117e77cce6057859ec16629015e43c9c9a1d107d001bdb399",
+          "outcome": "EVIDENCE_INSUFFICIENT",
+          "reason": "HISTORICAL_OBSERVATION_DATE_MISSING",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "HISTORICAL_OBSERVATION_DATE_MISSING",
+      "evidence": {
+        "comparison_unit": "Mt",
+        "flag": null,
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "0.40",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "ore_mt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 1, line 24",
+            "normalized_decimal": "21.06",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "21.055",
+              "21.065"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "0.40 21.06 1.35 29% 284,300 82,100",
+            "raw_unit": "Mt",
+            "row": "0.40% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "21.06"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 11, line 46",
+            "normalized_decimal": "21.06",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "21.055",
+              "21.065"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 21.06 1.35 29 283,800 82,200",
+            "raw_unit": "Mt",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 5",
+            "token": "21.06"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "511fa16ef7eeeba2eeae0e896a5d2ad0d9280a544843840dfc9eae04c4057d8d",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "contained_treo_kt",
+      "source_observations": [
+        {
+          "observation_id": "27384fe5ebab5dfc4ad06e7af596ab81e2a8ad599da58561a2590d20d047b1f0",
+          "outcome": "SCIENTIFIC_CONFLICT",
+          "reason": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        },
+        {
+          "observation_id": "479be1b16513b17fd3ed921d5124589ae07077cb5143d532d06db7060eea47e0",
+          "outcome": "SCIENTIFIC_CONFLICT",
+          "reason": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+      "evidence": {
+        "comparison_unit": "kt TREO",
+        "flag": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "1.00",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "contained_treo_kt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 1, line 25",
+            "normalized_decimal": "224.400",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "224.3995",
+              "224.4005"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "1.00 11.63 1.93 29% 224,400 66,300",
+            "raw_unit": "t",
+            "row": "1.00% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "224,400"
+          },
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 11, line 62",
+            "normalized_decimal": "224.300",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "224.2995",
+              "224.3005"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 11.63 1.93 29 224,300 66,200",
+            "raw_unit": "t",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 6",
+            "token": "224,300"
+          }
+        ],
+        "selected_reading": null
+      }
+    },
+    {
+      "proof_sha256": "6c27cd8f46260b1f3573a17efc647891ee629b63c3944d0ea05ec6f14346dfd8",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "ore_mt",
+      "source_observations": [
+        {
+          "observation_id": "e18f0c89a1c5f163cb5153b24889a4cfc614b1dd90b4c38efe373608ae131fb4",
+          "outcome": "EVIDENCE_INSUFFICIENT",
+          "reason": "HISTORICAL_OBSERVATION_DATE_MISSING",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "HISTORICAL_OBSERVATION_DATE_MISSING",
+      "evidence": {
+        "comparison_unit": "Mt",
+        "flag": null,
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "1.00",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "ore_mt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 1, line 25",
+            "normalized_decimal": "11.63",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "11.625",
+              "11.635"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "1.00 11.63 1.93 29% 224,400 66,300",
+            "raw_unit": "Mt",
+            "row": "1.00% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "11.63"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 11, line 62",
+            "normalized_decimal": "11.63",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "11.625",
+              "11.635"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 11.63 1.93 29 224,300 66,200",
+            "raw_unit": "Mt",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 6",
+            "token": "11.63"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "71633338f9722033d2041f0750a54eeb897e742117b74ea8e3ed8c0f4582834b",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "treo_grade_pct",
+      "source_observations": [
+        {
+          "observation_id": "a8a919bb195ad70ec790ebc51fb2c9db5289f84f725953cd92e091dcce53ee97",
+          "outcome": "EVIDENCE_INSUFFICIENT",
+          "reason": "HISTORICAL_OBSERVATION_DATE_MISSING",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "HISTORICAL_OBSERVATION_DATE_MISSING",
+      "evidence": {
+        "comparison_unit": "%",
+        "flag": null,
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "1.00",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "grade"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 1, line 25",
+            "normalized_decimal": "1.93",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "1.925",
+              "1.935"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "1.00 11.63 1.93 29% 224,400 66,300",
+            "raw_unit": "%",
+            "row": "1.00% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "1.93"
+          },
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 11, line 62",
+            "normalized_decimal": "1.93",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "1.925",
+              "1.935"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 11.63 1.93 29 224,300 66,200",
+            "raw_unit": "%",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 6",
+            "token": "1.93"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "a582fbd6a85271d949738f8316d66fd0e5af390d997123b5fd0fa01c5e63f115",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "contained_treo_kt",
+      "source_observations": [
+        {
+          "observation_id": "8024941410a0165da15859ee4e39f6e140c86212971ff97775ae85d89c0f302a",
+          "outcome": "SCIENTIFIC_CONFLICT",
+          "reason": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        },
+        {
+          "observation_id": "e938fc22c4427227ec501e851b9c61b0de55c71ba54351a26922c5fc713e54a0",
+          "outcome": "SCIENTIFIC_CONFLICT",
+          "reason": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+      "evidence": {
+        "comparison_unit": "kt TREO",
+        "flag": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "0.40",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "contained_treo_kt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 1, line 24",
+            "normalized_decimal": "284.300",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "284.2995",
+              "284.3005"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "0.40 21.06 1.35 29% 284,300 82,100",
+            "raw_unit": "t",
+            "row": "0.40% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "284,300"
+          },
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 11, line 46",
+            "normalized_decimal": "283.800",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "283.7995",
+              "283.8005"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 21.06 1.35 29 283,800 82,200",
+            "raw_unit": "t",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 5",
+            "token": "283,800"
+          }
+        ],
+        "selected_reading": null
+      }
+    },
+    {
+      "proof_sha256": "c1e3f063670ae2167c03e1cc8654493d07a4c7e5ef376c34225a7e49668b73b4",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "treo_grade_pct",
+      "source_observations": [
+        {
+          "observation_id": "25e3ea130ed3db31780205d70b468eb4aa44b85940f637759db7aeabdd368cfa",
+          "outcome": "EVIDENCE_INSUFFICIENT",
+          "reason": "HISTORICAL_OBSERVATION_DATE_MISSING",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "HISTORICAL_OBSERVATION_DATE_MISSING",
+      "evidence": {
+        "comparison_unit": "%",
+        "flag": null,
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "0.40",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "grade"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 1, line 24",
+            "normalized_decimal": "1.35",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "1.345",
+              "1.355"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "0.40 21.06 1.35 29% 284,300 82,100",
+            "raw_unit": "%",
+            "row": "0.40% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "1.35"
+          },
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 11, line 46",
+            "normalized_decimal": "1.35",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "1.345",
+              "1.355"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 21.06 1.35 29 283,800 82,200",
+            "raw_unit": "%",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 5",
+            "token": "1.35"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "d30fd731801408e78f02a36affd7dbe958fce33fe7ebebf79ed50bf27c51e5da",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "treo_grade_pct",
+      "source_observations": [
+        {
+          "observation_id": "e2de8821ce60a62810c12582aacff915d6f866aac7cb99eaf4d108595a2cec31",
+          "outcome": "EVIDENCE_INSUFFICIENT",
+          "reason": "HISTORICAL_OBSERVATION_DATE_MISSING",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "HISTORICAL_OBSERVATION_DATE_MISSING",
+      "evidence": {
+        "comparison_unit": "%",
+        "flag": null,
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "0.20",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": "WHOLE_ORE",
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "grade"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 1, line 23",
+            "normalized_decimal": "1.04",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "1.035",
+              "1.045"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "0.20 29.98 1.04 29% 311,800 89,900",
+            "raw_unit": "%",
+            "row": "0.20% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "1.04"
+          },
+          {
+            "column": "TREO grade",
+            "locator": "PDF page 11, line 30",
+            "normalized_decimal": "1.04",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "1.035",
+              "1.045"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 29.98 1.04 29 312,300 89,300",
+            "raw_unit": "%",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 4",
+            "token": "1.04"
+          }
+        ],
+        "selected_reading": 0
+      }
+    },
+    {
+      "proof_sha256": "d873ca326cdb3352730e4ad0e1e37af6364c8aadfbf5dbde7e0631c636568c7e",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "contained_treo_kt",
+      "source_observations": [
+        {
+          "observation_id": "9feafe83e979ef25a1d8d32f36d255acfd86d7aedb8ed35e26372d948b65dbba",
+          "outcome": "SCIENTIFIC_CONFLICT",
+          "reason": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        },
+        {
+          "observation_id": "cf44fc00445d47f7dba0ed536cf8fd5b8e2bd47860da3240cb520d5ac1031a4a",
+          "outcome": "SCIENTIFIC_CONFLICT",
+          "reason": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+      "evidence": {
+        "comparison_unit": "kt TREO",
+        "flag": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "0.20",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "contained_treo_kt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 1, line 23",
+            "normalized_decimal": "311.800",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "311.7995",
+              "311.8005"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "0.20 29.98 1.04 29% 311,800 89,900",
+            "raw_unit": "t",
+            "row": "0.20% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "311,800"
+          },
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 11, line 30",
+            "normalized_decimal": "312.300",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "312.2995",
+              "312.3005"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 29.98 1.04 29 312,300 89,300",
+            "raw_unit": "t",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 4",
+            "token": "312,300"
+          }
+        ],
+        "selected_reading": null
+      }
+    },
+    {
+      "proof_sha256": "fccd4c9b10508eed169603f08a3eed4f585d82fd4e91b71290fddad227257b51",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "case_id": "yin-resource-cutoff-series",
+      "census_column_id": "ore_mt",
+      "source_observations": [
+        {
+          "observation_id": "a72978db402bd8414018602d2498b7ce883b6410055cff5dfb463e196b9bd883",
+          "outcome": "EVIDENCE_INSUFFICIENT",
+          "reason": "HISTORICAL_OBSERVATION_DATE_MISSING",
+          "selected_for_census": false,
+          "selection_status": "UNVALIDATED"
+        }
+      ],
+      "next_unresolved_gate": "HISTORICAL_OBSERVATION_DATE_MISSING",
+      "evidence": {
+        "comparison_unit": "Mt",
+        "flag": null,
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "0.20",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "ore_mt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 1, line 23",
+            "normalized_decimal": "29.98",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "29.975",
+              "29.985"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "0.20 29.98 1.04 29% 311,800 89,900",
+            "raw_unit": "Mt",
+            "row": "0.20% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "29.98"
+          },
+          {
+            "column": "Tonnage",
+            "locator": "PDF page 11, line 30",
+            "normalized_decimal": "29.98",
+            "normalized_precision_exponent": -2,
+            "normalized_rounding_interval": [
+              "29.975",
+              "29.985"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 29.98 1.04 29 312,300 89,300",
+            "raw_unit": "Mt",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 4",
+            "token": "29.98"
+          }
+        ],
+        "selected_reading": 0
+      }
+    }
+  ],
+  "related_scientific_holds": [
+    {
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+      "columns": [
+        "ore_mt",
+        "treo_grade_pct",
+        "contained_treo_kt"
+      ],
+      "status": "ORIGINAL_REPETITIONS_AGREE_INDEPENDENT_ARITHMETIC_HOLD",
+      "first_blocker": "TONNAGE_GRADE_CONTAINED_MISMATCH",
+      "same_reported_values": [
+        "205 Mt",
+        "2,100 ppm TREO",
+        "420,000 t TREO"
+      ],
+      "anchors": [
+        {
+          "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+          "physical_page": 1,
+          "locator": "PDF page 1, lines 17-31",
+          "quote": "Updated Inferred Mineral Resource of 205 Mt @ 2,100 ppm TREO, including 700 ppm MREO (34% MREO ratio) for 420,000 tonnes of contained TREO including 140,000 tonnes of contained MREO"
+        },
+        {
+          "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+          "physical_page": 5,
+          "locator": "PDF page 5, lines 19-36",
+          "quote": "Total Inferred 205 2,100 700 670 34 2.3 7.7 420,000 140,000"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-410159af7b79ea498ec2",
+      "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+      "columns": [
+        "ore_mt",
+        "treo_grade_pct",
+        "contained_treo_kt"
+      ],
+      "status": "ORIGINAL_REPETITIONS_AGREE_CANDIDATE",
+      "first_blocker": "CANNIE_MULTI_PANEL_STATEMENT_REQUIRES_CANONICAL_TREO_MEMBER_AND_ORIGINAL_QUANTITY_BINDING",
+      "same_reported_values": [
+        "192 Mt / 192,000,000 t",
+        "0.09% in-situ TREO",
+        "176,000 t in-situ TREO"
+      ],
+      "anchors": [
+        {
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+          "physical_page": 2,
+          "locator": "PDF page 2, lines 1-21",
+          "quote": "Cannie Inferred 192 5.9 3.05 3.00 0.09 176,000"
+        },
+        {
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+          "physical_page": 7,
+          "locator": "PDF page 7, lines 33-34",
+          "quote": "Mineral Resource (Inf) 192,000,000 0.09 176,000"
+        },
+        {
+          "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+          "physical_page": 7,
+          "locator": "PDF page 7, lines 38-41",
+          "quote": "In-Situ TREO Grade is calculated by THM Grade (3.05%) multiplied by TREO Grade (3.00%)"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "columns": [
+        "treo_grade_pct",
+        "ceo2_kt"
+      ],
+      "status": "CHEMICAL_BASES_DISAGREE",
+      "first_blocker": "PRINTED_CERIUM_SPECIES_CONFLICTS_WITH_TREO_DEFINITION",
+      "anchors": [
+        {
+          "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+          "physical_page": 22,
+          "locator": "PDF page 22, lines 35-40",
+          "quote": "TREO: the sum of La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3, Y2O3."
+        },
+        {
+          "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+          "physical_page": 53,
+          "locator": "PDF page 53, lines 13-13",
+          "quote": "Ce 1.2284 CeO2"
+        },
+        {
+          "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+          "physical_page": 53,
+          "locator": "PDF page 53, lines 53-54",
+          "quote": "TREO: the sum of La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3, Y2O3."
+        }
+      ]
+    }
+  ],
+  "coverage_limit": "Every exact captured original was rehashed and every captured PDF decoded. Table leads are lexical. Only parser-bound same-quantity original comparisons support decision 14. The absence of a bound comparison does not establish that an original contains no duplicate statement."
+}

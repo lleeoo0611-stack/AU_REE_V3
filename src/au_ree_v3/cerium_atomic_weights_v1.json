@@ -1,0 +1,14 @@
+{
+  "schema": "resource-cerium-stoichiometry-v1",
+  "decision": 12,
+  "atomic_weights_version": "ciaaw-abridged-standard-atomic-weights-2024",
+  "source": "https://www.ciaaw.org/abridged-atomic-weights.htm",
+  "weights": {
+    "Ce": {"value": "140.116", "uncertainty": "0.001"},
+    "O": {"value": "15.999", "uncertainty": "0.001"}
+  },
+  "formulae": {
+    "Ce2O3": {"Ce": 2, "O": 3},
+    "CeO2": {"Ce": 1, "O": 2}
+  }
+}

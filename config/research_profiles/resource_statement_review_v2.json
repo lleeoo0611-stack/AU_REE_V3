@@ -1,0 +1,59 @@
+{
+  "schema": "resource-statement-review-v1",
+  "source_manifest_sha256": "4ed939586a90708da79e95072eef363905e568e1463cb79a1c546ac379feff6a",
+  "historical_sqlite_sha256": "812169bde2b625ae51e8af7a34fd431a38e8d487d37fd309644ead174a2aad84",
+  "companion_tables": [
+    {
+      "project_id": "AU-49b538453133bd968e8d",
+      "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "scope_name": "Koppamurra Project",
+      "primary": {
+        "page": 8,
+        "caption": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+        "row_label": "Total"
+      },
+      "secondary": {
+        "page": 28,
+        "caption": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+        "row_label": "Grand Total"
+      },
+      "reference": {
+        "physical_page": 28,
+        "role": "CUTOFF",
+        "quote": "The Global Mineral Resource reported above a 325 ppm TREO-CeO2 (TREO minus cerium oxide) cut-off grade for the Project is presented below in Table 3."
+      }
+    }
+  ],
+  "derived_resource_previews": [
+    {
+      "project_id": "AU-785536db5ff12c25350d",
+      "source_capture_sha256": "40b8f873db749f4a73eabdc488cd27454136949861ee4e19ef24cc71fcb52f7e",
+      "caption": "Table 1 – Circle Valley Rare Earth Mineral Resource",
+      "row_label": "Total",
+      "reported_resource_category": "Inferred",
+      "reported_cutoff": ">430 ppm TREO-CeO2",
+      "formula_id": "contained-treo-from-mt-ppm-v1",
+      "input_candidate_ids": [
+        "16fbefaa8653b53538a4c876c99935c16de5862d3330e744d43a97daf033e38e",
+        "ab71136dba64daf1e29973d8172a5290daae4e5c6e0c4c10f3966b00e29e5301"
+      ],
+      "publication": {
+        "page": 1,
+        "quote": "ASX Announcement 14 June 2023",
+        "date_token": "14 June 2023"
+      },
+      "tonnage_basis": {
+        "page": 30,
+        "quote": "Tonnages are estimated on a dry basis."
+      },
+      "jorc_section": {
+        "page": 26,
+        "quote": "Section 3 Estimation and Reporting of Mineral Resources"
+      },
+      "chemical_basis": {
+        "page": 2,
+        "quote": "TREO (Total Rare Earth Oxide) = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 + Tm2O3 + Yb2O3 + Lu2O3 + Y2O3"
+      }
+    }
+  ]
+}

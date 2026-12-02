@@ -1,0 +1,21 @@
+{
+  "schema": "public-source-intake-plan-v1",
+  "entries": [
+    {
+      "url": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+      "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+      "transport": "playwright",
+      "ready_selector": "a[href^='https://data-downloads.slip.wa.gov.au/DMIRS-001/']"
+    },
+    {
+      "url": "https://catalogue.data.wa.gov.au/api/3/action/package_show?id=minedex-dmirs-001",
+      "publisher_reference": "https://catalogue.data.wa.gov.au/dataset/minedex-dmirs-001",
+      "transport": "http"
+    },
+    {
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/layers?f=pjson",
+      "publisher_reference": "https://ecat.ga.gov.au/geonetwork/srv/eng/catalog.search#/metadata/150802",
+      "transport": "http"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "authorization": {
+    "date": "2026-12-01",
+    "researcher": "賴力維"
+  },
+  "effective_inputs": [
+    {
+      "normalized_json_sha256": "39e8dc12839131b9c39ad9c00f72d8f895c0acd28ca943aafb9bcbdc5131d1c6",
+      "path": "config/research_profiles/deposit_classification_v9.json",
+      "sha256": "8bdcd788f08c52e4a80095acc6e9220c6f813c41c5cce5d1409385c8d01af4fc"
+    }
+  ],
+  "rules": [
+    {
+      "evidence": [
+        "docs/research/deposit_classification_verification_v1.json"
+      ],
+      "id": "F-6",
+      "implementation": [
+        "src/au_ree_v3/deposit_classification.py",
+        "src/au_ree_v3/project_attributes.py"
+      ],
+      "legacy_decisions": [
+        6
+      ],
+      "name": "固定的原報礦床語義",
+      "parameters": {},
+      "rule": "依版本化詞表、順序及可核驗 Scope 判斷具證據的礦床型態，保留普通黏土、探勘模型與已證明地質類型的區別。"
+    },
+    {
+      "evidence": [
+        "tests/test_deposit_classification.py"
+      ],
+      "id": "F-19",
+      "implementation": [
+        "src/au_ree_v3/deposit_classification.py",
+        "src/au_ree_v3/project_attributes.py"
+      ],
+      "legacy_decisions": [
+        19
+      ],
+      "name": "地質解釋句與精確定位",
+      "parameters": {
+        "flag": "INTERPRETED_DEPOSIT_STYLE",
+        "locator_fallback": "NATIVE_PDF_LAYOUT_REGION"
+      },
+      "rule": "可引用發行人或合資格人士針對指定礦床的地質解釋句，經同義詞表判定。需核對原文肯定語義，同頁文字不唯一時以版面區塊驗證原件定位。"
+    }
+  ],
+  "schema": "research-method-policy-theme-v1",
+  "theme": "F",
+  "title": "礦床類型"
+}

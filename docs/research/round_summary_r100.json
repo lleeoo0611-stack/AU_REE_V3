@@ -1,0 +1,1243 @@
+{
+  "base_commit": "808fa163034265e653e32f451043a10eda02488c",
+  "candidate_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Research website": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "browser_evidence": {
+      "achieved": 4,
+      "reason": "Three core examples and a distinct fine-particle annex opened original evidence in Chromium.",
+      "status": "PASS"
+    },
+    "census_preview_gain": {
+      "achieved": 44,
+      "reason": "Only empty archived cells received original-report display values.",
+      "status": "PASS"
+    },
+    "display_replay": {
+      "achieved": 2,
+      "reason": "Both CAS views regenerated the same display artifacts and website manifest.",
+      "status": "PASS"
+    },
+    "f5": {
+      "achieved": false,
+      "reason": "The source stores remain in the same fault domain.",
+      "status": "BLOCKED"
+    },
+    "fixed_worklist": {
+      "achieved": 36,
+      "reason": "Every priority project has verified display output or a project-specific unresolved reason.",
+      "status": "PASS"
+    },
+    "formal_science_equivalence": {
+      "achieved": 8,
+      "reason": "Both cold replays matched the archived scientific output hashes.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1452,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 271,
+    "website_present": 1496
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "display_coverage": {
+    "additional_original_annex_values": 19,
+    "comparison_baseline": "R99",
+    "core_csv_source_release": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+    "core_grid_columns": 51,
+    "filled_after": 1496,
+    "filled_before": 1452,
+    "frozen_pdf_editions_read_back": 26,
+    "net_by_column": {
+      "contained_treo_kt": 5,
+      "ore_mt": 23,
+      "treo_grade_pct": 16
+    },
+    "net_gain": 44,
+    "new_source_files_acquired": 0,
+    "physical_pdf_pages_rechecked": 27,
+    "preview_manifest_sha256": "dc403d39f7170ac0b82434bed96d61995de6935a3c83f12bb59b7897f4709278",
+    "projects_with_core_gain": 23,
+    "projects_with_evidence_gain": 27,
+    "rows_checked": 4743,
+    "target_projects": [
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 9, line 57, columns 115-118",
+            "material": "WHOLE_ORE",
+            "page": 9,
+            "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+            "value": "0.36 %"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 9, line 57, columns 53-55",
+            "material": "WHOLE_ORE",
+            "page": 9,
+            "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+            "value": "120 Mt"
+          },
+          {
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 9, line 57, columns 136-138",
+            "material": "WHOLE_ORE",
+            "page": 9,
+            "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+            "value": "433 kt"
+          }
+        ],
+        "name": "Aileron Niobium–REE Project",
+        "project_id": "AU-af44c2bd1173b453953f",
+        "status": "PASS"
+      },
+      {
+        "name": "Avonbank Mineral Sands Project",
+        "prior_source_sha256": null,
+        "project_id": "AU-329908ab8d4c1d1d3e03",
+        "reason": "政府投資摘要列重礦砂資源及儲量資訊。尚缺同範圍的發行人原始報表供本輪量值定位。",
+        "status": "BLOCKED"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 3, line 44, columns 68-69",
+            "material": "Heavy mineral percentage of West Balranald material",
+            "page": 3,
+            "sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+            "value": "34 %"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 3, line 44, columns 46-49",
+            "material": "Whole ore, West Balranald scope",
+            "page": 3,
+            "sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+            "value": "36.8 Mt"
+          }
+        ],
+        "core_display": [],
+        "name": "Balranald Mineral Sands Project",
+        "project_id": "AU-524c37fc04cf47bf8dca",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 14, line 52, columns 30-33",
+            "material": "WHOLE_ORE",
+            "page": 14,
+            "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "value": "41.6 Mt"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 14, line 52, columns 46-49",
+            "material": "WHOLE_ORE",
+            "page": 14,
+            "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "value": "0.20 %"
+          }
+        ],
+        "name": "Brockman Project",
+        "project_id": "AU-2a3a86a4d971e9f9838d",
+        "status": "PASS"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 1, lines 12-14",
+            "material": "Rare earth bearing material within the -45 µm size fraction",
+            "page": 1,
+            "sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+            "value": "36 Mt"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 1, lines 12-14",
+            "material": "Rare earth bearing material within the -45 µm size fraction",
+            "page": 1,
+            "sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+            "value": "1,356 ppm"
+          }
+        ],
+        "core_display": [],
+        "name": "Burracoppin Project",
+        "project_id": "AU-4286ab9c245effb445ff",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 7, line 34, columns 149-159",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+            "value": "192,000,000 t"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 7, line 34, columns 198-201",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+            "value": "0.09 %"
+          },
+          {
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 7, line 34, columns 243-249",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+            "value": "176,000 t"
+          }
+        ],
+        "name": "Cannie Critical Mineral Project — VHM",
+        "project_id": "AU-410159af7b79ea498ec2",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 7, line 26, columns 72-74",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+            "value": "295 ppm"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 7, line 26, columns 53-63",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+            "value": "386,860,000 t"
+          }
+        ],
+        "name": "Charley Creek REE Project — TOTAL INDICATED RESOURCES resource scope",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "status": "PASS"
+      },
+      {
+        "name": "Coburn Mineral Sands Project",
+        "prior_source_sha256": null,
+        "project_id": "AU-73549b8a9b1c6faf55eb",
+        "reason": "年報定位到 THM 品位與含獨居石產品。所核對的露天礦量屬營運敘述，仍缺對應的原報資源列。",
+        "status": "BLOCKED"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 13, line 21, columns 93-95",
+            "material": "WHOLE_ORE",
+            "page": 13,
+            "sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+            "value": "818 Mt"
+          }
+        ],
+        "name": "Copi Mineral Sands Project",
+        "project_id": "AU-fe65cb1bd28eacb7a67f",
+        "status": "PASS"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 2, line 25, columns 45-49",
+            "material": "WHOLE_ORE",
+            "page": 2,
+            "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+            "value": "524.3 Mt"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 2, line 25, columns 76-80",
+            "material": "TREO plus Y2O3, combined phosphate cut-off basis",
+            "page": 2,
+            "sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+            "value": "3,120 ppm"
+          }
+        ],
+        "core_display": [],
+        "name": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 6, line 24, columns 39-42",
+            "material": "WHOLE_ORE",
+            "page": 6,
+            "sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "value": "88.6 Mt"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 6, line 24, columns 70-72",
+            "material": "WHOLE_ORE",
+            "page": 6,
+            "sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "value": "844 ppm"
+          }
+        ],
+        "name": "Deep Leads – Rubble Mound – Wind Break REE Project",
+        "project_id": "AU-d1aeb21e18e60fe8e32e",
+        "status": "PASS"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 6, line 20, columns 235-237",
+            "material": "TREO percentage of total heavy minerals",
+            "page": 6,
+            "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+            "value": "1.4 %"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 6, line 20, columns 64-66",
+            "material": "Heavy minerals as percentage of material",
+            "page": 6,
+            "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+            "value": "4.0 %"
+          }
+        ],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 6, line 20, columns 53-55",
+            "material": "WHOLE_ORE",
+            "page": 6,
+            "sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+            "value": "530 Mt"
+          }
+        ],
+        "name": "Donald Rare Earth and Mineral Sands Project — MIN5532 resource scope",
+        "project_id": "AU-2fc429d0556dfa0b95c4",
+        "status": "PASS"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 26, line 25, columns 117-121",
+            "material": "TREO excluding Y2O3 as reported",
+            "page": 26,
+            "sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "value": "7,400 ppm"
+          }
+        ],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 26, line 25, columns 47-51",
+            "material": "WHOLE_ORE",
+            "page": 26,
+            "sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "value": "75.18 Mt"
+          }
+        ],
+        "name": "Dubbo Project",
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "status": "PASS"
+      },
+      {
+        "name": "Euston Mineral Sands Project",
+        "prior_source_sha256": null,
+        "project_id": "AU-3a0020b6daf659f62138",
+        "reason": "額外核對的 Iluka 資源表在 R99 固定來源清冊外，該檔需進另一個具截日資格的來源版本。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Fingerboards",
+        "prior_source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "project_id": "AU-7537d9555628040fab40",
+        "reason": "政府摘要轉述歷史數字。發行人初報及更新後的礦床範圍還缺同版證明。",
+        "status": "BLOCKED"
+      },
+      {
+        "name": "Gilberton REE Exploration Project — ActivEX",
+        "prior_source_sha256": null,
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "reason": "已定位 Gilberton Gold 的估算。該表的量值缺稀土材料口徑。",
+        "status": "BLOCKED"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 1, line 54, columns 66-68",
+            "material": "Heavy minerals as percentage of ore",
+            "page": 1,
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "value": "2.2 %"
+          }
+        ],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 1, line 54, columns 55-57",
+            "material": "WHOLE_ORE",
+            "page": 1,
+            "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "value": "620 Mt"
+          }
+        ],
+        "name": "Goschen Central Rare Earths and Mineral Sands Project — ACDC",
+        "project_id": "AU-447261eed0e81eae88bf",
+        "status": "PASS"
+      },
+      {
+        "name": "Kalkaroo",
+        "prior_source_sha256": null,
+        "project_id": "AU-f46f6d53e7196650495d",
+        "reason": "文件報的是銅金資源及儲量。稀土資源量與品位尚未定位。",
+        "status": "BLOCKED"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 2, line 7, columns 31-32",
+            "material": "WHOLE_ORE",
+            "page": 2,
+            "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "value": "88 Mt"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 2, line 7, columns 42-46",
+            "material": "WHOLE_ORE",
+            "page": 2,
+            "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "value": "1,200 ppm"
+          }
+        ],
+        "core_display": [
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 1, line 35",
+            "material": "WHOLE_ORE",
+            "page": 1,
+            "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "value": "1,000 ppm"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 1, line 35",
+            "material": "WHOLE_ORE",
+            "page": 1,
+            "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "value": "150 million tonnes"
+          }
+        ],
+        "name": "Kennedy Rare Earths Project",
+        "project_id": "AU-cc4e217a90b7123dce0a",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 8, line 9, columns 45-47",
+            "material": "WHOLE_ORE",
+            "page": 8,
+            "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "value": "243 Mt"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 8, line 9, columns 69-71",
+            "material": "WHOLE_ORE",
+            "page": 8,
+            "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "value": "751 ppm"
+          }
+        ],
+        "name": "Koppamurra Rare Earths Project",
+        "project_id": "AU-49b538453133bd968e8d",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 1, line 35, columns 87-91",
+            "material": "WHOLE_ORE",
+            "page": 1,
+            "sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+            "value": "2,266 t"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 1, line 35, columns 47-50",
+            "material": "WHOLE_ORE",
+            "page": 1,
+            "sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+            "value": "0.33 %"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 1, line 35, columns 34-37",
+            "material": "WHOLE_ORE",
+            "page": 1,
+            "sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+            "value": "0.69 Mt"
+          }
+        ],
+        "name": "Lyons — 12&13 resource scope",
+        "project_id": "AU-7c198d219aa1db3e291f",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 11, line 30, columns 53-56",
+            "material": "WHOLE_ORE",
+            "page": 11,
+            "sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "value": "1.04 %"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 11, line 30, columns 43-47",
+            "material": "WHOLE_ORE",
+            "page": 11,
+            "sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "value": "29.98 Mt"
+          }
+        ],
+        "name": "Mangaroon Project — Yin resource scope",
+        "project_id": "AU-8f3fe174a998d20ee4cf",
+        "status": "PASS"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 7, line 45, columns 19-22",
+            "material": "Ga2O3-cutoff mineral resource",
+            "page": 7,
+            "sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+            "value": "7.23 Mt"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 7, line 45, columns 73-75",
+            "material": "TREO by-product basis in gallium resource",
+            "page": 7,
+            "sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+            "value": "538 ppm"
+          }
+        ],
+        "core_display": [],
+        "name": "Mons Project — Block3 East resource scope",
+        "project_id": "AU-d2cd77f89298d6dae330",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 6, line 9, columns 98-100",
+            "material": "WHOLE_ORE",
+            "page": 6,
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "value": "889 ppm"
+          },
+          {
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 6, line 25, columns 96-102",
+            "material": "WHOLE_ORE",
+            "page": 6,
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "value": "108,954 t"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 6, line 9, columns 69-79",
+            "material": "WHOLE_ORE",
+            "page": 6,
+            "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "value": "122,546,251 t"
+          }
+        ],
+        "name": "Mount Ridley — Blocks 1 and 2 resource scope",
+        "project_id": "AU-3651cf8448b9227adcf5",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 7, line 11, columns 68-70",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "value": "840 ppm"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 7, line 11, columns 50-52",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "value": "101 Mt"
+          }
+        ],
+        "name": "Mt Clere Project — Tower resource scope",
+        "project_id": "AU-a8258e4989c7bd95b7af",
+        "status": "PASS"
+      },
+      {
+        "name": "Mt Stirling — Yttria resource scope",
+        "prior_source_sha256": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+        "project_id": "AU-d0ce731e1d8198ffaf58",
+        "reason": "同一份 Yttria 礦床估算的數字已由獨立 Project ID 展示。缺 Mt Stirling 母案的獨立聲明。",
+        "status": "BLOCKED"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 8, line 5",
+            "material": "WHOLE_ORE",
+            "page": 8,
+            "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+            "value": "94.9 Mt"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 8, line 5",
+            "material": "WHOLE_ORE",
+            "page": 8,
+            "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+            "value": "738.95 ppm"
+          }
+        ],
+        "name": "Narraburra Rare Earths Project",
+        "project_id": "AU-d28382dfa82f1664065e",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 17, line 19, columns 60-63",
+            "material": "WHOLE_ORE",
+            "page": 17,
+            "sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+            "value": "16.4 Mt"
+          }
+        ],
+        "name": "Nowie Rare Earths and Mineral Sands Project — VHM",
+        "project_id": "AU-176852ef1348ac10d154",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 7, line 24, columns 49-51",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+            "value": "230 Mt"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 7, line 24, columns 60-63",
+            "material": "WHOLE_ORE",
+            "page": 7,
+            "sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+            "value": "1178 ppm"
+          }
+        ],
+        "name": "Salazar Critical Minerals Project",
+        "project_id": "AU-bb565f5348679a46d4a0",
+        "status": "PASS"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 55, line 28, columns 184-186",
+            "material": "TREO plus Y as reported",
+            "page": 55,
+            "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+            "value": "370 ppm"
+          }
+        ],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 55, line 28, columns 43-49",
+            "material": "WHOLE_ORE",
+            "page": 55,
+            "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+            "value": "379,421 kt"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 55, line 28, columns 174-176",
+            "material": "WHOLE_ORE",
+            "page": 55,
+            "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+            "value": "340 ppm"
+          }
+        ],
+        "name": "Sandy Mitchell Rare Earths and Heavy Minerals Project — As at 22 September 2026 resource scope",
+        "project_id": "AU-3eb7131e4daea18a60a0",
+        "status": "PASS"
+      },
+      {
+        "name": "Splinter",
+        "prior_source_sha256": null,
+        "project_id": "AU-574465211976ec57b1ef",
+        "reason": "未取得 Splinter 的固定原報。Splinter Rock 屬不同 Project ID。",
+        "status": "BLOCKED"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 4, line 57, columns 123-125",
+            "material": "Percentage of 20–75 µm total heavy minerals",
+            "page": 4,
+            "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+            "value": "2.1 %"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 4, line 57, columns 53-55",
+            "material": "Total heavy mineral 20–75 µm fraction as percentage of material",
+            "page": 4,
+            "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+            "value": "3.7 %"
+          }
+        ],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 4, line 57, columns 36-40",
+            "material": "WHOLE_ORE",
+            "page": 4,
+            "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+            "value": "1,650 Mt"
+          }
+        ],
+        "name": "WIM150 Rare-Earth-Bearing Mineral Sands Project — Australian Zircon 2015",
+        "project_id": "AU-fb4e914f86102baa414a",
+        "status": "PASS"
+      },
+      {
+        "name": "West Arunta Project — Luni Niobium–REE scope",
+        "prior_source_sha256": null,
+        "project_id": "AU-cae6c11543b0da5f840d",
+        "reason": "發行人 Luni 表以鈮和磷的估算為主，未定位同一資源聲明的稀土品位。",
+        "status": "BLOCKED"
+      },
+      {
+        "annex": [
+          {
+            "column_id": null,
+            "locator": "PDF page 3, line 29, columns 39-41",
+            "material": "Heavy minerals as percentage of material",
+            "page": 3,
+            "sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+            "value": "4.6 %"
+          },
+          {
+            "column_id": null,
+            "locator": "PDF page 3, line 29, columns 100-102",
+            "material": "Percentage of heavy mineral content",
+            "page": 3,
+            "sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+            "value": "2.2 %"
+          }
+        ],
+        "core_display": [
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 3, line 29, columns 19-21",
+            "material": "WHOLE_ORE",
+            "page": 3,
+            "sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+            "value": "540 Mt"
+          }
+        ],
+        "name": "Wimmera Mineral Sands Project — Iluka WIM100",
+        "project_id": "AU-ff758cad5beb276d327d",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "contained_treo_kt",
+            "locator": "PDF page 14, line 36, columns 123-129",
+            "material": "WHOLE_ORE",
+            "page": 14,
+            "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "value": "276,955 t"
+          },
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 14, line 36, columns 85-88",
+            "material": "WHOLE_ORE",
+            "page": 14,
+            "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "value": "0.93 %"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 14, line 36, columns 67-71",
+            "material": "WHOLE_ORE",
+            "page": 14,
+            "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "value": "29.93 Mt"
+          }
+        ],
+        "name": "Yangibana Rare Earths and Niobium Project",
+        "project_id": "AU-908fd6f4461622e89548",
+        "status": "PASS"
+      },
+      {
+        "annex": [],
+        "core_display": [
+          {
+            "column_id": "treo_grade_pct",
+            "locator": "PDF page 2, line 21, columns 43-45",
+            "material": "WHOLE_ORE",
+            "page": 2,
+            "sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+            "value": "490 ppm"
+          },
+          {
+            "column_id": "ore_mt",
+            "locator": "PDF page 2, line 21, columns 34-37",
+            "material": "WHOLE_ORE",
+            "page": 2,
+            "sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+            "value": "15.0 Mt"
+          }
+        ],
+        "name": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "status": "PASS"
+      }
+    ]
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges": [
+      806,
+      810
+    ],
+    "max_ast_branch_score": 49,
+    "modules": [
+      153,
+      154
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.1,
+    "src_python_loc": 258,
+    "tests_python_loc": 61,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "25880345d567940cbca0dd5db8d9ef538d623986",
+  "file_lifecycle": {
+    "added": [
+      "src/au_ree_v3/resource_display_layout.py",
+      "config/research_profiles/resource_table_geometry_review_v12.json",
+      "docs/research/blocker_forecast_r100.json",
+      "docs/research/round_summary_r100.json",
+      "docs/research/census_resource_display_r100.md"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/census_metadata.py",
+      "src/au_ree_v3/census_science.py",
+      "src/au_ree_v3/table_geometry_review.py",
+      "src/au_ree_v3/web_publication.py",
+      "tests/test_table_geometry_review.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Zero fetch denotes existing source reuse. Development and reporting were not timed; the full value sums the measured cold science and display rebuild times.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 192.06505000900756,
+    "parse": 19.975,
+    "quick": 24.66,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "browser": {
+      "evidence_rows": [
+        {
+          "browser_pdf_link": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf#page=1",
+          "column_id": "ore_mt",
+          "cutoff": "totals 150 million tonnes at 1,000ppm TREO (470ppm TREO-CeO2) using a cut-off grade of 325ppm TREO-CeO2 (Tables 1 and 2 and Figures 2 and 4) or 88Mt @ 1,200ppm TREO (470ppm",
+          "estimate_date": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 1, line 35",
+          "material": "WHOLE_ORE",
+          "page": 1,
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "quote": "totals 150 million tonnes at 1,000ppm TREO (470ppm TREO-CeO2) using a cut-off grade of",
+          "scope": "DevEx Resources (ASX: DEV; DevEx or the Company) is pleased to announce a maiden Inferred Mineral Resource Estimate (MRE) for its 100%-owned Kennedy Rare Earths Project (Kennedy Project) in North Queensland (Figure 1).",
+          "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf",
+          "value": "150 million tonnes"
+        },
+        {
+          "browser_pdf_link": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf#page=8",
+          "column_id": "treo_grade_pct",
+          "cutoff": "In-situ Mineral Resources were reported by using a 300ppm cut-off based on TREO-CeO2. The JORC",
+          "estimate_date": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 8, line 5",
+          "material": "WHOLE_ORE",
+          "page": 8,
+          "project_id": "AU-d28382dfa82f1664065e",
+          "quote": "classification separated the 94.9 Mt @ 738.95 ppm TREO resources as 50% Indicated (47.6 Mt) and 50%",
+          "scope": "Table 2: Narraburra Mineral Resource Estimation table including mineralised granitic bed-rock.",
+          "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+          "url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf",
+          "value": "738.95 ppm"
+        },
+        {
+          "browser_pdf_link": "https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=PDA-39468490%2120220420T012349.556+GMT#page=13",
+          "column_id": "ore_mt",
+          "cutoff": "UNKNOWN_CONTEXT",
+          "estimate_date": "UNKNOWN_CONTEXT",
+          "locator": "PDF page 13, line 21, columns 93-95",
+          "material": "WHOLE_ORE",
+          "page": 13,
+          "project_id": "AU-fe65cb1bd28eacb7a67f",
+          "quote": "Total Mineral Resource 818 1.0 4.2 7.1 16 34 13 15 1.1 0.13",
+          "scope": "Table 2 JORC Compliant Mineral Resource 1. The Copi Project Mineral Resource has been classified and reported in accordance with the guidelines of the JORC Code (2012).",
+          "sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+          "url": "https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=PDA-39468490%2120220420T012349.556+GMT",
+          "value": "818 Mt"
+        }
+      ],
+      "historical_version": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+      "new_manifest_sha256": "dc403d39f7170ac0b82434bed96d61995de6935a3c83f12bb59b7897f4709278",
+      "status": "PASS",
+      "version": "156.0.8078.79"
+    },
+    "display_replay": [
+      {
+        "baseline_science_hashes": {
+          "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+          "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+          "census/census_receipt.json": "a22d7f8fde0ec193e9168e105e8f4764f159803aff0038245770d85ff8af80f7",
+          "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+          "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+          "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+          "observations/extraction.json": "e7d527859b3aa37038c6f8ea7f04104599f3fc041856de8b36599d2464442145",
+          "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+        },
+        "display_files": {
+          "census_display.json": "7e45f01671e1f1a00d3d99e6f3ee54919e5a3260e7f69bf9431041c2cd9f8895",
+          "census_display_extended.csv": "47f5ccdd5ebcaf63156358ab9f0675c12e965a28e633cc2a34ee28e8e0e1201f",
+          "census_display_facts.jsonl": "39a8625c7a3c0b78d46755ff1448366fe83f521110da40a373e134a0d0336391"
+        },
+        "generated_in_seconds": 9.824,
+        "manifest_sha256": "dc403d39f7170ac0b82434bed96d61995de6935a3c83f12bb59b7897f4709278",
+        "original_cas": [
+          "/dev/shm/au-ree-r82/cas-a",
+          "/workspace/au-ree-r91-intake"
+        ],
+        "peak_rss_kib": 143804,
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "scope": "Original R99 science; separate display manifest",
+        "side": "a",
+        "verification_elapsed_seconds": 11.57
+      },
+      {
+        "baseline_science_hashes": {
+          "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+          "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+          "census/census_receipt.json": "a22d7f8fde0ec193e9168e105e8f4764f159803aff0038245770d85ff8af80f7",
+          "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+          "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+          "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+          "observations/extraction.json": "e7d527859b3aa37038c6f8ea7f04104599f3fc041856de8b36599d2464442145",
+          "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+        },
+        "display_files": {
+          "census_display.json": "7e45f01671e1f1a00d3d99e6f3ee54919e5a3260e7f69bf9431041c2cd9f8895",
+          "census_display_extended.csv": "47f5ccdd5ebcaf63156358ab9f0675c12e965a28e633cc2a34ee28e8e0e1201f",
+          "census_display_facts.jsonl": "39a8625c7a3c0b78d46755ff1448366fe83f521110da40a373e134a0d0336391"
+        },
+        "generated_in_seconds": 10.151,
+        "manifest_sha256": "dc403d39f7170ac0b82434bed96d61995de6935a3c83f12bb59b7897f4709278",
+        "original_cas": [
+          "/dev/shm/au-ree-r82/cas-b",
+          "/workspace/au-ree-r91-intake"
+        ],
+        "peak_rss_kib": 143780,
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "scope": "Original R99 science; separate display manifest",
+        "side": "b",
+        "verification_elapsed_seconds": 11.757
+      }
+    ],
+    "frozen_science_cold_replay": [
+      {
+        "F4": "PASS",
+        "actual": {
+          "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+          "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+          "census/census_receipt.json": "a22d7f8fde0ec193e9168e105e8f4764f159803aff0038245770d85ff8af80f7",
+          "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+          "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+          "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+          "observations/extraction.json": "e7d527859b3aa37038c6f8ea7f04104599f3fc041856de8b36599d2464442145",
+          "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+        },
+        "build_receipt_difference_fields": [],
+        "compared_artifacts": 8,
+        "differences": [],
+        "elapsed_seconds": 80.68877215698012,
+        "excluded_unusable_capture_count": 0,
+        "expected": {
+          "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+          "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+          "census/census_receipt.json": "a22d7f8fde0ec193e9168e105e8f4764f159803aff0038245770d85ff8af80f7",
+          "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+          "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+          "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+          "observations/extraction.json": "e7d527859b3aa37038c6f8ea7f04104599f3fc041856de8b36599d2464442145",
+          "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+        },
+        "mcda_panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "minimum_cohort": 2,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "offline": true,
+        "reason": "COLD_SCIENTIFIC_ARTIFACTS_MATCH",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "schema": "v3-native-research-release-v1",
+        "scientific_output_count": 91,
+        "status": "PASS"
+      },
+      {
+        "F4": "PASS",
+        "actual": {
+          "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+          "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+          "census/census_receipt.json": "a22d7f8fde0ec193e9168e105e8f4764f159803aff0038245770d85ff8af80f7",
+          "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+          "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+          "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+          "observations/extraction.json": "e7d527859b3aa37038c6f8ea7f04104599f3fc041856de8b36599d2464442145",
+          "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+        },
+        "build_receipt_difference_fields": [],
+        "compared_artifacts": 8,
+        "differences": [],
+        "elapsed_seconds": 88.04927785202744,
+        "excluded_unusable_capture_count": 0,
+        "expected": {
+          "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+          "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+          "census/census_receipt.json": "a22d7f8fde0ec193e9168e105e8f4764f159803aff0038245770d85ff8af80f7",
+          "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+          "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+          "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+          "observations/extraction.json": "e7d527859b3aa37038c6f8ea7f04104599f3fc041856de8b36599d2464442145",
+          "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+        },
+        "mcda_panels": {
+          "issuer_resource_composition": {
+            "eligible_count": 2,
+            "minimum_cohort": 2,
+            "status": "PASS"
+          },
+          "issuer_resource_infrastructure": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "issuer_resource_study": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "resource_infrastructure_pilot": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          },
+          "six_domain": {
+            "eligible_count": 0,
+            "minimum_cohort": 2,
+            "status": "INSUFFICIENT_COHORT"
+          }
+        },
+        "offline": true,
+        "reason": "COLD_SCIENTIFIC_ARTIFACTS_MATCH",
+        "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+        "schema": "v3-native-research-release-v1",
+        "scientific_output_count": 91,
+        "status": "PASS"
+      }
+    ],
+    "pytest": {
+      "passed": 779,
+      "seconds": 24.66,
+      "skipped": 129,
+      "subtests_passed": 419
+    },
+    "real_source_fixture_suite": {
+      "notes": "The two optional networking transport imports did not run in the local runtime.",
+      "passed": 160,
+      "seconds": 24.78609120400506,
+      "skipped": 2,
+      "status": "PASS"
+    },
+    "restored_public_nsw_document_links": [
+      "AU-3a0020b6daf659f62138:12",
+      "AU-3a0020b6daf659f62138:13",
+      "AU-3a0020b6daf659f62138:14"
+    ],
+    "source_oracle": "Independent Poppler readback of SHA-verified original pages and all emitted numeric tokens, plus full grid comparison.",
+    "unchanged_web_science_artifacts": {
+      "census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+      "census.json": "663381d515526a9a7cbf8cea71c632348af84318fea25d89a0679e2a296e4288",
+      "coverage.json": "6b77e4ea8226a971745f6d1f61bb8740f8e3927dab4dc6cfe095e9f5656cba9a",
+      "gis.geojson": "61d3f5cd1273708bf61e0f100072ee843b088bdc922b4787c9929f2896853493",
+      "mcda.json": "e1a2773e09d9d5b5e1612f0e7f3d848da297ba5f677f628345636fcee046d42f"
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1009,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 161,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 156,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

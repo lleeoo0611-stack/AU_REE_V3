@@ -1,0 +1,390 @@
+{
+  "base_commit": "670ad8df48ad4d791fa76fe0eb558bd4b6fb58f0",
+  "candidate_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Research website": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "cold_candidate_replay": {
+      "achieved": 2,
+      "reason": "Two separate cold workspaces rebuilt and matched the eight pinned scientific outputs.",
+      "status": "PASS"
+    },
+    "f5_independent_backup": {
+      "achieved": false,
+      "reason": "The two CAS rebuilds ran within the same Cloud fault domain.",
+      "status": "BLOCKED"
+    },
+    "formal_equivalence": {
+      "achieved": 0,
+      "reason": "All 4,743 cells were compared. Formal Census values, MCDA policy, criteria without release-specific lineage, ranked results and sensitivities agree.",
+      "status": "PASS"
+    },
+    "read_back_frozen_pdf_sample": {
+      "achieved": 246,
+      "reason": "Rehashed all distinct eligible PDF SHA values in the R91 source manifest and read up to ten pages each.",
+      "status": "PASS"
+    },
+    "verified_census_display_coverage": {
+      "achieved": 16,
+      "reason": "Six selected attributes across five projects create 16 new core cells.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1452,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 271,
+    "website_present": 1452
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {
+    "E-20": {
+      "in_scope": 4,
+      "passed": 1
+    },
+    "E-5": {
+      "in_scope": 4,
+      "passed": 3
+    },
+    "F-19": {
+      "in_scope": 2,
+      "passed": 2
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges": [
+      806,
+      806
+    ],
+    "max_ast_branch_score": 49,
+    "modules": [
+      153,
+      153
+    ],
+    "private_references": 0,
+    "receipt_mb": 1.516515,
+    "src_python_loc": 0,
+    "tests_python_loc": 0,
+    "tools_python_loc": 0
+  },
+  "evidence": {
+    "path": "docs/research/census_original_attribute_coverage_v1.tar.gz",
+    "sha256": "91a86c58672484367f201ef15ae6c5d9f8ebb3c7c2101bebdcba621300c7347f"
+  },
+  "examined_code_commit": "6f07f8764401a3c7a2d3f71ea378bbae2f348501",
+  "file_lifecycle": {
+    "added": [
+      "config/research_profiles/au_ree_census_evidence_fill_v15.json",
+      "config/research_profiles/development_milestone_bindings_v15.json",
+      "config/research_profiles/deposit_classification_v11.json",
+      "docs/research/blocker_forecast_r99.json",
+      "docs/research/round_summary_r99.json",
+      "docs/research/census_original_attribute_coverage_v1.tar.gz",
+      "docs/research/census_original_attribute_coverage_r99.md"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "PASS",
+    "F1": "PASS",
+    "F2": "PASS",
+    "F3": "PASS",
+    "F4": "PASS",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "The acquisition input is frozen. The independent source scan took 7.75 seconds. Cold replay ran sequentially after a parallel run exceeded the host memory limit. Development and reporting were not separately measured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 253.36412864300655,
+    "parse": 74.116988683003,
+    "quick": 24.3,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "browser": {
+      "browser": "156.0.8078.79",
+      "case_witnesses": [
+        {
+          "candidate_value": "探勘（24 JULY 2025 · Harts Range Project）",
+          "column_id": "development_stage",
+          "linked_original": "https://announcements.asx.com.au/asxpdf/20250724/pdf/06m2pqx9qtdgvb.pdf#page=1",
+          "project_id": "AU-203b4d90e5c23a323610"
+        },
+        {
+          "candidate_value": "黏土賦存型（離子吸附未確認）（原報地質解釋）",
+          "column_id": "deposit_type",
+          "linked_original": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf#page=3",
+          "project_id": "AU-d28382dfa82f1664065e"
+        }
+      ],
+      "formal_pointer_written": false,
+      "new": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "old": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+      "page_errors": [],
+      "status": "PASS"
+    },
+    "fixed_suite": {
+      "code_commit": "6f07f8764401a3c7a2d3f71ea378bbae2f348501",
+      "log_sha256": "853512df7ac02f20d337e7df818310c045f26eaed34f4a1894265f8c44be770c",
+      "modules": [
+        "test_pipeline",
+        "test_fresh_observations",
+        "test_resource_yield",
+        "test_composition_extraction",
+        "test_oxide_derivations",
+        "test_native_resource_positives",
+        "test_resource_printed_precision",
+        "test_resource_comparability_challenge",
+        "test_table_geometry",
+        "test_table_geometry_review",
+        "test_resource_relationships",
+        "test_research_consolidation",
+        "test_development",
+        "test_technical_processing",
+        "test_geography",
+        "test_native_geography",
+        "test_public_source_intake",
+        "test_source_link_discovery",
+        "test_public_catalogue",
+        "test_issuer_originals",
+        "test_issuer_copy_review",
+        "test_sources",
+        "test_jorc_pipeline",
+        "test_public_catalogue_walk",
+        "test_scrapling_http"
+      ],
+      "optional_tests_not_selected": [
+        "test_composition_extraction.ConstituentAdmissionIntegrationTests.test_only_independent_constituents_change_formal_selection",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_original_oxide_values_intervals_and_existing_group",
+        "test_oxide_derivations.OriginalComponentStoreTests.test_quantity_scope_cutoff_and_signed_rewrites_are_rejected",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_dimensional_scope_and_definitions_fail_closed",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_exact_original_group_and_preserved_historical_release",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_mass_does_not_require_r1_inventory_or_the_mcda_policy",
+        "test_oxide_derivations.OriginalMreoStoreTests.test_signed_rewrite_and_sqlite_write_are_refused",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_eleven_sources_original_statement_roles_and_conflicts",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_replays_missing_category_and_effective_date_gates_on_exact_editions",
+        "test_resource_comparability_challenge.ExactRecoveredResourceStatementTest.test_tower_reports_its_numbered_modified_treo_cutoff",
+        "test_resource_comparability_challenge.ExactResourceComparabilityChallengeTest.test_independent_source_readback_and_formal_lineage_refusal",
+        "test_development.DevelopmentMilestoneTests.test_all_frozen_v2_exploration_proposals_have_identical_codes_and_labels",
+        "test_development.DevelopmentMilestoneTests.test_charley_exchange_release_on_exact_original",
+        "test_development.DevelopmentMilestoneTests.test_frozen_issuer_evidence_cross_checks_completed_and_future_claims",
+        "test_development.DevelopmentMilestoneTests.test_luni_filed_results_rebuild_validated_attribute_from_exact_original",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_corpus_pilot_is_repeatable_and_keeps_its_results_shadow",
+        "test_technical_processing.TechnicalNativeCorpusTest.test_original_heldout_company_families_cannot_be_mixed",
+        "test_geography.ExactGovernmentSourceTest.test_boundaries_only_with_issuer_and_cutoff_fingerprints",
+        "test_native_geography.ExactNativeGeographyTest.test_originals_scope_date_and_cutoff_replay",
+        "test_native_geography.ExactNativeGeographyTest.test_wrong_original_hash_isolated_from_other_government_sources",
+        "test_native_geography.GovernmentDatasetEditionTest.test_real_fixed_project_coordinates_and_candidate_isolation",
+        "test_native_geography.GovernmentDatasetEditionTest.test_representative_points_use_exact_edition_group_and_stay_out_of_mcda"
+      ],
+      "peak_rss_kib": 128108,
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 158,
+      "verified_fixture_sha256": [
+        "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+        "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+        "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+        "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+        "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+        "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+        "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+        "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+        "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+        "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503"
+      ],
+      "wall_seconds": 20.924100686010206
+    },
+    "fixture_transport": "REPOSITORY_OFFLINE_V1",
+    "oracle": {
+      "archive_release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "build_seconds": 74.116988683003,
+      "by_column": {
+        "deposit_type": 2,
+        "deposit_type_code": 2,
+        "development_stage": 4,
+        "development_stage_category": 4,
+        "development_stage_code": 4
+      },
+      "cold_replay_seconds": 169.3068101789977,
+      "elapsed_seconds": 253.36412864300655,
+      "executed_repository_commit": "6f07f8764401a3c7a2d3f71ea378bbae2f348501",
+      "gates": {
+        "F0": "PASS",
+        "F1": "PASS",
+        "F2": "PASS",
+        "F3": "PASS",
+        "F4": "PASS",
+        "F5": "BLOCKED"
+      },
+      "old_release_id": "c265df4f141c60580ee3e2a9066ce8750bc2025ec40aa169b9c2bb41ef7cfb0a",
+      "peak_rss_kib": 302828,
+      "present_after": 1452,
+      "present_before": 1436,
+      "status": "PASS",
+      "strict_mcda": {
+        "decision/mcda_inputs.json": "d46b1867d3eb834300650afcb8cae2c897df60cfa2b925947f2ce454955ac256",
+        "decision/mcda_results.json": "c682147145ab882da5860fdbf5d3635c87310aa422b4cd6464e8eca575c91b46"
+      },
+      "tested_cells": 4743,
+      "verified_cold_outputs": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "census/census_receipt.json": "a22d7f8fde0ec193e9168e105e8f4764f159803aff0038245770d85ff8af80f7",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/extraction.json": "e7d527859b3aa37038c6f8ea7f04104599f3fc041856de8b36599d2464442145",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "pytest": {
+      "passed": 786,
+      "skipped": 118,
+      "subtests_passed": 411,
+      "wall_seconds": 24.3
+    },
+    "source_inventory": {
+      "affected_projects": 5,
+      "covered_axes": 4743,
+      "limitations": {
+        "sandy_mitchell_scoping": "The frozen Scoping Study reports results in the signed body on physical page 2, with a separate dated cover. The current E-20 proof requires the title, release date, issuer and outcome on one page. Census has the separately verified drill disclosure and residual heavy-mineral sand description."
+      },
+      "outside_frozen_pdf_pages": 139,
+      "outside_frozen_pdf_sha_count": 14,
+      "rejected_cases": [
+        {
+          "case_id": "kalkaroo-field-drilling",
+          "error": "EXPLORATION_ACTIVITY_DATE_OR_SCOPE_UNBOUND",
+          "page": 1,
+          "project_id": "AU-f46f6d53e7196650495d",
+          "review_status": "REJECT",
+          "source_sha256": "2e37946540201bf4a1a05d29736191f384af6616403b56c4c6fe2e1d7d6cf296"
+        },
+        {
+          "case_id": "kennedy-issuer-mre",
+          "error": "REVIEW_QUOTE_CONTEXT_NOT_UNIQUE_ON_PAGE",
+          "page": 1,
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "review_status": "REJECT",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566"
+        },
+        {
+          "case_id": "wudinna-issuer-mre",
+          "error": "REVIEW_QUOTE_CONTEXT_NOT_UNIQUE_ON_PAGE",
+          "page": 1,
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "review_status": "REJECT",
+          "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864"
+        },
+        {
+          "case_id": "splinter-rock-issuer-mre",
+          "error": "REVIEW_QUOTE_NOT_UNIQUE_ON_PAGE",
+          "page": 1,
+          "project_id": "AU-2262a37ca19531f08da3",
+          "review_status": "REJECT",
+          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+        }
+      ],
+      "reopened_frozen_pdf_pages": 2299,
+      "reopened_frozen_pdf_sha_count": 246,
+      "scope": "Date- and scope-bound source passages for missing stage and deposit attributes. Screened each fixed PDF through its first ten physical pages and reviewed selected exact source passages.",
+      "still_blank": {
+        "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 68,
+        "LISTING_CODE_NOT_RECORDED_IN_SNAPSHOT": 9,
+        "NO_APPROVED_SELECTION": 790,
+        "NO_SELECTED_MRE": 2268,
+        "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 156
+      },
+      "verified_attribute_count": 6,
+      "verified_original_sha_count": 5
+    },
+    "website": {
+      "manifest_sha256": "bae9e02c9c828e51dbb054ea66eb031298d4268c782abe36ebafd998210f7bf3",
+      "public_pointer_written": false,
+      "release_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "seconds": 1.4705174789996818,
+      "status": "PASS"
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 1009,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 161,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 156,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

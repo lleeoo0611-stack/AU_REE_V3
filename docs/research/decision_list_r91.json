@@ -1,0 +1,425 @@
+{
+  "adopted": [
+    "Rolling development cutoff applied"
+  ],
+  "cutoff": "2026-12-01",
+  "elapsed_seconds": 1.6412363190029282,
+  "new_policy_active": false,
+  "schema": "issuer-copy-decision-trials-v1",
+  "scope_cases": [
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 28,
+      "diagnostic": "2018/2025 corporate reports refer back to the 2016 resource model; primary issuer PDF located; canonical robots/rights review remains open.",
+      "project_id": "AU-2cfeb25aefee0c4f95fb"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 2,
+      "diagnostic": "Existing compliant whole-project resource is retained; issuer's quarterly compliance statement identifies the MRE release, distinct from the 2023 Ore Reserve.",
+      "project_id": "AU-908fd6f4461622e89548"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 6,
+      "diagnostic": "Issuer says first report September 2011 and update January 2021. 2012 historical scoping report alone cannot prove the updated version's timing and statement scope.",
+      "project_id": "AU-2a3a86a4d971e9f9838d"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 26,
+      "diagnostic": "The existing CAS holds the original PFS release 7595d024b2… and a table labelled 2026. Separate scoped resource effective edition and structure still need verified binding; 2024 public update is a distinct estimate.",
+      "project_id": "AU-49b538453133bd968e8d"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": 0,
+        "status": "BLOCKED"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": 0,
+        "status": "BLOCKED"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": 0,
+        "status": "BLOCKED"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": {
+        "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+        "document_time": "ELIGIBLE",
+        "effective_date_trial": {
+          "acquired_at": "2026-12-01T10:34:09.027742+00:00",
+          "availability_role": "UNCLASSIFIED",
+          "available_date": null,
+          "cutoff": "2026-12-01",
+          "decision_id": "a24f00c4b5c1c17971099a90896770f62546a8c6dc5576a12cc7d09e76f02b6e",
+          "earliest_proven_public_date": "2026-12-01",
+          "effective_date": null,
+          "event_date": null,
+          "evidence_ids": [
+            "eb5ea3f534167f58821ccd3f40ccc2330fd45a754d513a3c7cfdf10c5a48c25a"
+          ],
+          "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+          "historical_date_upper_bound": "2024-07-04",
+          "matching_evidence_ids": [
+            "eb5ea3f534167f58821ccd3f40ccc2330fd45a754d513a3c7cfdf10c5a48c25a"
+          ],
+          "observation_role": "HISTORICAL_MEASUREMENT",
+          "policy_version": "temporal-evidence-v1",
+          "publication_date": "2024-07-04",
+          "reacquired_at": null,
+          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reported_publication_date": "2024-07-04",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "status": "CANDIDATE"
+        },
+        "identity_trial": "PUBLICATION_IDENTITY_UNPROVEN",
+        "known_restatement_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+        "page_text_fingerprint_count": 16,
+        "pages_reopened": 16,
+        "restatement_pages_reopened": 66,
+        "restatement_text_fingerprint_count": 66,
+        "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+        "source_witness": {
+          "physical_page": 1,
+          "quote": "150Mt @ 1,000ppm TREO1 (470ppm TREO-CeO2) at a 325ppm TREO-CeO2 cut-off",
+          "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566"
+        }
+      },
+      "affected_frozen_worklist_cells": 28,
+      "diagnostic": "Primary issuer PDF obtained. Captured bytes are eligible as a document at 2026-12-01. The source does not state an estimate effective date and the printed day is not independently pinned to this SHA as a dated publisher edition for C-30.",
+      "project_id": "AU-cc4e217a90b7123dce0a"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 1,
+      "diagnostic": "Issuer original identified as a niobium estimate. REE-grade scope is not established. Target response exceeded the remaining bounded capture budget.",
+      "project_id": "AU-af44c2bd1173b453953f"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 6,
+      "diagnostic": "The August 2023 pegmatite release cites the older estimate. Original 21 November 2022 notice located as a manual exchange reference; direct issuer copy remains unconfirmed.",
+      "project_id": "AU-a8258e4989c7bd95b7af"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": 0,
+        "status": "BLOCKED"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": 0,
+        "status": "BLOCKED"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": 0,
+        "status": "BLOCKED"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": {
+        "capture_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+        "document_time": "ELIGIBLE",
+        "effective_date_trial": {
+          "acquired_at": "2026-12-01T10:34:13.179447+00:00",
+          "availability_role": "UNCLASSIFIED",
+          "available_date": null,
+          "cutoff": "2026-12-01",
+          "decision_id": "0cbbcc94a336be377658a383c6829256165ea05f132c48cae65deb23c63f8cba",
+          "earliest_proven_public_date": "2026-12-01",
+          "effective_date": null,
+          "event_date": null,
+          "evidence_ids": [
+            "8556b3ba4e849176d0b18f6901d5ab941067324ee5bc377f4654726cdfa906d5"
+          ],
+          "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+          "historical_date_upper_bound": "2023-04-19",
+          "matching_evidence_ids": [
+            "8556b3ba4e849176d0b18f6901d5ab941067324ee5bc377f4654726cdfa906d5"
+          ],
+          "observation_role": "HISTORICAL_MEASUREMENT",
+          "policy_version": "temporal-evidence-v1",
+          "publication_date": "2023-04-19",
+          "reacquired_at": null,
+          "reason": "FIRST_PUBLICATION_DAY_NOT_VERIFIED_FOR_EDITION",
+          "reported_publication_date": "2023-04-19",
+          "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+          "status": "CANDIDATE"
+        },
+        "identity_trial": "PUBLICATION_IDENTITY_UNPROVEN",
+        "known_restatement_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "page_text_fingerprint_count": 40,
+        "pages_reopened": 40,
+        "restatement_pages_reopened": 96,
+        "restatement_text_fingerprint_count": 0,
+        "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+        "source_witness": {
+          "physical_page": 1,
+          "quote": "94.9 million tonnes at 739ppm TREO, and includes a higher grade component of:",
+          "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716"
+        }
+      },
+      "affected_frozen_worklist_cells": 10,
+      "diagnostic": "Primary issuer archive PDF obtained. Date 18 April in Appendix is a site visit statement and cannot serve as MRE effective date. A historical same-edition publication witness required for C-30 is absent.",
+      "project_id": "AU-d28382dfa82f1664065e"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 0,
+      "diagnostic": "The original is available offline as 5f72a08840… and currently establishes Census resource evidence. The current project page repeats the same scope; a separately authorised DOI/issuer original is needed for any additional claim.",
+      "project_id": "AU-1345edd8165c10930e94"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 0,
+      "diagnostic": "Latest target distinguished from the original 1 December 2022 JORC update. CAS holds February 2026 PDF 82a4a37bf3…; its THM denominator and REE resource coverage need scientific binding for project scope. Historical issuer PDF remains manual pending site-policy review.",
+      "project_id": "AU-2fc429d0556dfa0b95c4"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 0,
+      "diagnostic": "Lynas links the identical archived WebLink source. Original already eligible and selected, so there is no new fill from a repeat download.",
+      "project_id": "AU-efff91a06cf344122d88"
+    },
+    {
+      "BYTE_IDENTICAL": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CITED_RESTATEMENT": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_ISSUER": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "CONTENT_IDENTICAL_MIRROR": {
+        "additional_cells": null,
+        "status": "NOT_RUN"
+      },
+      "MAINTAIN": {
+        "additional_cells": 0,
+        "status": "PASS"
+      },
+      "actual_checks": null,
+      "affected_frozen_worklist_cells": 0,
+      "diagnostic": "The original CAS document e29ab1305c… is already used. DFS identifies the exact dated original. Broader Browns Range project assertions do not replace the Wolverine scope.",
+      "project_id": "AU-9bd8e5ed8408cd84d876"
+    }
+  ],
+  "status": "PARTIAL",
+  "topics": [
+    {
+      "options": [
+        "BYTE_IDENTICAL",
+        "CONTENT_IDENTICAL_ISSUER",
+        "CONTENT_IDENTICAL_MIRROR"
+      ],
+      "scientific_limit": "Issuer PDF and existing restatement are independently readable but the prior edition has another document identity. The approved historical time bound also failed. No aggregator retrieval or qualification trial was authorised.",
+      "topic": "edition-identity"
+    },
+    {
+      "options": [
+        "MAINTAIN",
+        "CITED_RESTATEMENT"
+      ],
+      "scientific_limit": "Existing C-24 requires an independently eligible original estimate and matching date, scope and values. The two independently eligible historical estimates were not established, and same-issuer repetition adds no independent evidence.",
+      "topic": "cited-restatement"
+    }
+  ]
+}

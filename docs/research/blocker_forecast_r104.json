@@ -1,0 +1,236 @@
+{
+  "baseline": {
+    "sha256": "323b2c28d616016b78c3ad7602d51152a575604bce1d01bb3c13276dacbf43b0",
+    "source": "docs/research/blocker_forecast_r101.json"
+  },
+  "blocked_cells": 1017,
+  "blocking_reasons": [
+    {
+      "blocking_reason": "MISSING_REQUIRED_INPUT",
+      "category": "DATA_GAP",
+      "cells": 147,
+      "projects": 11
+    },
+    {
+      "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 144,
+      "projects": 55
+    },
+    {
+      "blocking_reason": "SOURCE_RESTATES_ESTIMATE",
+      "category": "RULE_LIMIT",
+      "cells": 107,
+      "projects": 8
+    },
+    {
+      "blocking_reason": "ESTIMATE_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 68,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
+      "category": "DATA_GAP",
+      "cells": 64,
+      "projects": 32
+    },
+    {
+      "blocking_reason": "DEPOSIT_CLASSIFICATION_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 57,
+      "projects": 35
+    },
+    {
+      "blocking_reason": "UNSUPPORTED_CUTOFF_BASIS",
+      "category": "RULE_LIMIT",
+      "cells": 56,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 50,
+      "projects": 3
+    },
+    {
+      "blocking_reason": "SOURCE_UNAVAILABLE",
+      "category": "ENGINEERING",
+      "cells": 35,
+      "projects": 19
+    },
+    {
+      "blocking_reason": "SOURCE_NOT_ACQUIRED",
+      "category": "DATA_GAP",
+      "cells": 32,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "EVIDENCE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 31,
+      "projects": 20
+    },
+    {
+      "blocking_reason": "CHEMICAL_BASIS_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 27,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "VALUE_NOT_REPORTED",
+      "category": "DATA_GAP",
+      "cells": 27,
+      "projects": 5
+    },
+    {
+      "blocking_reason": "FORMAL_SCOPE_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "MATERIAL_BASIS_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_SCOPE_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RESOURCE_STATEMENT_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 16,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "NO_APPROVED_SELECTION",
+      "category": "DATA_GAP",
+      "cells": 15,
+      "projects": 12
+    },
+    {
+      "blocking_reason": "NO_ISSUER_ANNOUNCEMENT",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "projects": 13
+    },
+    {
+      "blocking_reason": "SOURCE_INDEX_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 13,
+      "projects": 13
+    },
+    {
+      "blocking_reason": "EVENT_DATE_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 10,
+      "projects": 4
+    },
+    {
+      "blocking_reason": "FORECAST_PRODUCT_MISMATCH",
+      "category": "RULE_LIMIT",
+      "cells": 10,
+      "projects": 6
+    },
+    {
+      "blocking_reason": "CUTOFF_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 9,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "EXPLORATION_CLAIM_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 9,
+      "projects": 3
+    },
+    {
+      "blocking_reason": "SOURCE_SERVICE_ERROR",
+      "category": "ENGINEERING",
+      "cells": 9,
+      "projects": 9
+    },
+    {
+      "blocking_reason": "ROUNDING_CONFLICT",
+      "category": "RULE_LIMIT",
+      "cells": 8,
+      "projects": 2
+    },
+    {
+      "blocking_reason": "CURRENT_LISTING_STATUS_NOT_ESTABLISHED",
+      "category": "DATA_GAP",
+      "cells": 5,
+      "projects": 5
+    },
+    {
+      "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+      "category": "DATA_GAP",
+      "cells": 4,
+      "projects": 1
+    },
+    {
+      "blocking_reason": "RULE_USE_UNSUPPORTED",
+      "category": "RULE_LIMIT",
+      "cells": 3,
+      "projects": 1
+    }
+  ],
+  "data_gap_worklist": {
+    "cells": 641,
+    "checks_run": 609,
+    "next_gate_updates": [
+      {
+        "after": "NO_APPROVED_SELECTION",
+        "before": "MISSING_REQUIRED_INPUT",
+        "column_id": "magnet_oxide_kt",
+        "project_id": "AU-12cc237ae66c7a6508ca"
+      },
+      {
+        "after": "NO_APPROVED_SELECTION",
+        "before": "MISSING_REQUIRED_INPUT",
+        "column_id": "has_four_magnet_oxides",
+        "project_id": "AU-2262a37ca19531f08da3"
+      },
+      {
+        "after": "NO_APPROVED_SELECTION",
+        "before": "MISSING_REQUIRED_INPUT",
+        "column_id": "magnet_oxide_kt",
+        "project_id": "AU-2262a37ca19531f08da3"
+      },
+      {
+        "after": "NO_APPROVED_SELECTION",
+        "before": "EVIDENCE_UNBOUND",
+        "column_id": "forecast_ndpr_t_per_year",
+        "project_id": "AU-7537d9555628040fab40"
+      },
+      {
+        "after": "NO_APPROVED_SELECTION",
+        "before": "EVIDENCE_UNBOUND",
+        "column_id": "product_output",
+        "project_id": "AU-7537d9555628040fab40"
+      },
+      {
+        "after": "ROUNDING_CONFLICT",
+        "before": "MISSING_REQUIRED_INPUT",
+        "column_id": "dy2o3_kt",
+        "project_id": "AU-9bd8e5ed8408cd84d876"
+      },
+      {
+        "after": "ROUNDING_CONFLICT",
+        "before": "MISSING_REQUIRED_INPUT",
+        "column_id": "y2o3_kt",
+        "project_id": "AU-9bd8e5ed8408cd84d876"
+      }
+    ],
+    "out_of_scope": 32
+  },
+  "method_decision_questions": [],
+  "release_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+  "resolved_cells_this_round": [],
+  "schema": "census-blocker-forecast-v1"
+}

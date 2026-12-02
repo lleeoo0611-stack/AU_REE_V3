@@ -1,0 +1,542 @@
+{
+  "bindings": [
+    {
+      "jurisdiction": "NSW",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "scope": {
+        "page": 87,
+        "quote": "Dubbo, NSW EL 5548 100% Equity (Australian Strategic Materials Ltd)",
+        "source_capture_sha256": "97dc16705b9887874d9833069676b4488193bc28ebad6fe09928959f849be6aa",
+        "source_sha256": "2ffb042eac40c2cc0c56f5948dd2d06788b88f4a16fe15eb73d01acdc970972a",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20181025/pdf/43zmg28pb600f1.pdf"
+      },
+      "tenement_id": "EL5548"
+    },
+    {
+      "jurisdiction": "NSW",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "scope": {
+        "page": 384,
+        "quote": "The Dubbo Project is located within mining lease ML 1724, which was granted on 18 December",
+        "source_capture_sha256": "21ef315ecc3955addd4e0219cccb65da5fd13ce7db4e15fe98effe200d7ee6f5",
+        "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260518/pdf/06zplyjb1dl7hh.pdf"
+      },
+      "tenement_id": "ML1724"
+    },
+    {
+      "jurisdiction": "NSW",
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "scope": {
+        "page": 11,
+        "quote": "of Balranald. The West Balranald deposit is located predominantly within tenement ML1736 while the",
+        "source_capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+        "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt9k5xy3ktnj.pdf"
+      },
+      "tenement_id": "ML1736"
+    },
+    {
+      "jurisdiction": "NSW",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "scope": {
+        "page": 8,
+        "quote": "EL8420 which hosts the Narraburra Rare Earth Project1.",
+        "source_capture_sha256": "db78bc2def2fa1772f9972c16413f58a996f8a05402a277d3f44621c027db8fd",
+        "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "source_url": "https://www.annualreports.com/HostedData/AnnualReportArchive/g/ASX_GRL_2023.pdf"
+      },
+      "tenement_id": "EL8420"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-1345edd8165c10930e94",
+      "scope": {
+        "page": 98,
+        "quote": "Nolans Project (ML 26659) Native Title Agreement (with accompanying Section 31 Agreement) and",
+        "source_capture_sha256": "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91",
+        "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20190207/pdf/442fgrbxqwrxdd.pdf"
+      },
+      "tenement_id": "ML26659"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-1345edd8165c10930e94",
+      "scope": {
+        "page": 14,
+        "quote": "ML33107 Nolans, NT Arafura Mineral Lease 100% 100%",
+        "source_capture_sha256": "8c69cbd544f088833f749bf204f04050aa963f75b3b4c3eb4023b89e62cfbde8",
+        "source_sha256": "1015a12c4459f8a43c0dd735ddd1603971b6785997a9c7955dfcbf9ce1e84fc2",
+        "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/64425/2026/RNS/64425_rns_2026-10-30_04faeca9-e33e-4783-b0c9-9583aebf843a.pdf"
+      },
+      "tenement_id": "ML33107"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "tenement_id": "EL32046"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "scope": {
+        "page": 52,
+        "quote": "o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513.",
+        "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+        "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf"
+      },
+      "tenement_id": "EL32406"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "scope": {
+        "page": 52,
+        "quote": "o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513.",
+        "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+        "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf"
+      },
+      "tenement_id": "EL32513"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "scope": {
+        "page": 52,
+        "quote": "o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and",
+        "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+        "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf"
+      },
+      "tenement_id": "EL34022"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "scope": {
+        "page": 52,
+        "quote": "o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and",
+        "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+        "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf"
+      },
+      "tenement_id": "EL34109"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "scope": {
+        "page": 52,
+        "quote": "o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and",
+        "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+        "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf"
+      },
+      "tenement_id": "EL34110"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "scope": {
+        "page": 52,
+        "quote": "Range project, Metallium Ltd will receive to the extent set out below: o 1.5% earnings royalty in respect of Harts Range tenements EL32406 and EL32513. o 1.5% net smelter return royalty in respect of Harts Range tenements EL34022, EL34109, EL34110 and EL34147. The additional consideration payable to Metallium Ltd to acquire the Pomme Project and exercise the option granted includes $150,000 in cash and a further $200,000 worth of shares in the Company. Under the option agreement, the Company may at its sole discretion terminate the option provided that the Company has spent at least $100,000",
+        "source_capture_sha256": "2154b57ff7c19d67b28baddc158d9c4f23fbc0c17afad1b52df084551bd72660",
+        "source_sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260929/pdf/074nqg9s1b67ll.pdf"
+      },
+      "tenement_id": "EL34147"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "tenement_id": "EL34273"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-203b4d90e5c23a323610",
+      "tenement_id": "ML100479"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "scope": {
+        "page": 11,
+        "quote": "EL33101 – Duke NT, Australia 100%",
+        "source_capture_sha256": "b7d678b0f4006f9f895f03d70fffcd7de02b8d8b5caa131403f66a8708916d48",
+        "source_sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06py49c2g3fm9t.pdf"
+      },
+      "tenement_id": "EL33101"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "scope": {
+        "page": 11,
+        "quote": "EL33194 – Duke NT, Australia 100%",
+        "source_capture_sha256": "b7d678b0f4006f9f895f03d70fffcd7de02b8d8b5caa131403f66a8708916d48",
+        "source_sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20250930/pdf/06py49c2g3fm9t.pdf"
+      },
+      "tenement_id": "EL33194"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-430f216ca620b69af5f9",
+      "scope": {
+        "page": 1,
+        "quote": "EL33006",
+        "source_capture_sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0",
+        "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757",
+        "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/081c4a79-20e1-475e-9c5a-53105d57aed9/content"
+      },
+      "tenement_id": "EL33006"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "scope": {
+        "page": 1,
+        "quote": "EL33000",
+        "source_capture_sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb",
+        "source_sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a",
+        "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/96bd706a-287d-48dc-86f8-37301544145e/content"
+      },
+      "tenement_id": "EL33000"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-97137ef07af49e3607b2",
+      "scope": {
+        "page": 1,
+        "quote": "EL33004",
+        "source_capture_sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166",
+        "source_sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+        "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/9850665d-8b10-4b1d-8568-212867bd6782/content"
+      },
+      "tenement_id": "EL33004"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 6,
+        "quote": "ID the of quarter quarter quarter EL32452 - 100% 100% EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100%",
+        "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+        "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+      },
+      "tenement_id": "EL32452"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 6,
+        "quote": "quarter quarter EL32452 - 100% 100% EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100%",
+        "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+        "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+      },
+      "tenement_id": "EL32453"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 6,
+        "quote": "quarter EL32452 - 100% 100% EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100%",
+        "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+        "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+      },
+      "tenement_id": "EL32454"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 6,
+        "quote": "Barkly Project EL32455 - 100% 100%",
+        "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+        "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+      },
+      "tenement_id": "EL32455"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 6,
+        "quote": "EL32453 - 100% 100% EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100% EL32474 - 100% 100% EL32529 - 100% 100%",
+        "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+        "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+      },
+      "tenement_id": "EL32456"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 6,
+        "quote": "EL32454 - 100% 100% Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100% EL32474 - 100% 100% EL32529 - 100% 100% EL32530 - 100% 100%",
+        "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+        "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+      },
+      "tenement_id": "EL32473"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 6,
+        "quote": "Barkly Project EL32455 - 100% 100% EL32456 - 100% 100% EL32473 - 100% 100% EL32474 - 100% 100% EL32529 - 100% 100% EL32530 - 100% 100% EL32531 - 100% 100%",
+        "source_capture_sha256": "084e408a00855606abeb39e4da8ccb134c1fe25f83e2d043f71da6de5e81ce5e",
+        "source_sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "source_url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+      },
+      "tenement_id": "EL32474"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 134,
+        "quote": "EL32453 Barkly Current 21/05/2021 20/05/2027 657 5,000.00 36,743.00 EL32452 Barkly Current 21/05/2021 20/05/2027 725 5,000.00 40,544.00 EL32535 Buntine Current 29/06/2021 28/06/2027 91 5,000.00 5,430.00 EL32529 Buntine Current 29/06/2021 28/06/2027 434 5,000.00 24,435.00 EL33162 Buntine Current 3/11/2022 2/11/2028 62 5,000.00 2,053.00",
+        "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf"
+      },
+      "tenement_id": "EL32529"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 134,
+        "quote": "EL32534 Buntine Current 29/06/2021 28/06/2027 91 5,000.00 5,430.00 EL32532 Buntine Current 29/06/2021 28/06/2027 127 5,000.00 7,421.00 EL32531 Buntine Current 29/06/2021 28/06/2027 39 5,000.00 2,534.00 EL32530 Buntine Current 29/06/2021 28/06/2027 216 5,000.00 12,308.00 In 2021, Barkly Rare Earths applied for and received approval for its Mine Management Plan (MMP; 1101-01) for drilling at Kiana, Vanadis and Benmara (Figure 3-2). The approved MMP disclosed and demonstrated all known historical sites,",
+        "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf"
+      },
+      "tenement_id": "EL32530"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 134,
+        "quote": "EL33086 Buntine Current 3/11/2022 2/11/2028 407 5,000.00 11,487.00 EL32534 Buntine Current 29/06/2021 28/06/2027 91 5,000.00 5,430.00 EL32532 Buntine Current 29/06/2021 28/06/2027 127 5,000.00 7,421.00 EL32531 Buntine Current 29/06/2021 28/06/2027 39 5,000.00 2,534.00 EL32530 Buntine Current 29/06/2021 28/06/2027 216 5,000.00 12,308.00 In 2021, Barkly Rare Earths applied for and received approval for its Mine Management Plan (MMP; 1101-01) for drilling at",
+        "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf"
+      },
+      "tenement_id": "EL32531"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "scope": {
+        "page": 123,
+        "quote": "samples are from an area that overlaps Barkly Rare Earths’ target corridors in EL33162 and EL32532.",
+        "source_capture_sha256": "7a1b7b30c3bbaa04597541c1d64b95911b882ff5b93765e4d3f052f2943d3072",
+        "source_sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260128/pdf/06vnh4n6j38970.pdf"
+      },
+      "tenement_id": "EL32532"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "scope": {
+        "page": 1,
+        "quote": "EL33054 and EL33055",
+        "source_capture_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+        "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+        "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/8d21ecb5-d25c-47ed-ad23-f612ec6564c9/content"
+      },
+      "tenement_id": "EL33054"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d1e3e2803f3c4287f6db",
+      "scope": {
+        "page": 1,
+        "quote": "EL33054 and EL33055",
+        "source_capture_sha256": "18f9949385624904a5989e70a4205762d77b9b389c164cdb3847b2c723de2109",
+        "source_sha256": "edb1583a4bcc4eddb7142b233ced822c1ef711df9c7c72051399dd22c7ad9b75",
+        "source_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/8d21ecb5-d25c-47ed-ad23-f612ec6564c9/content"
+      },
+      "tenement_id": "EL33055"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "tenement_id": "EL24281"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "tenement_id": "EL25230"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "tenement_id": "EL27358"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "tenement_id": "EL28434"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "tenement_id": "EL29789"
+    },
+    {
+      "jurisdiction": "NT",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "tenement_id": "EL31947"
+    },
+    {
+      "jurisdiction": "QLD",
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "scope": {
+        "page": 20,
+        "quote": "During the financial year, the Company focused on the ongoing development of its 147 km2 EPM 28013 Sandy Mitchell",
+        "source_capture_sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
+        "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20260930/pdf/074ptqy2vylmy7.pdf"
+      },
+      "tenement_id": "EPM28013"
+    },
+    {
+      "jurisdiction": "QLD",
+      "project_id": "AU-41ee0148c804293cfc39",
+      "scope": {
+        "page": 1,
+        "quote": "Project within the New Goldfield tenement, EPM 26646.",
+        "source_capture_sha256": "cac7b485ef78c45bd44236b9fc7b84162fe50d729058e163ffa070b9b21f533e",
+        "source_sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20240321/pdf/061qm87971z2zx.pdf"
+      },
+      "tenement_id": "EPM26646"
+    },
+    {
+      "jurisdiction": "QLD",
+      "project_id": "AU-6f0ecda27d291720036d",
+      "scope": {
+        "page": 3,
+        "quote": "Green & Gold Minerals holds exploration licence EPM28000 over the Nutgrove REE discovery, located",
+        "source_capture_sha256": "3a72537e7dbd5c5ce65d1b9218c82c91880f55c436313b9cd35b0002503e3da5",
+        "source_sha256": "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126",
+        "source_url": "https://investorpa.com/announcement-pdf/20251030/212822.pdf"
+      },
+      "tenement_id": "EPM28000"
+    },
+    {
+      "jurisdiction": "QLD",
+      "project_id": "AU-7135b2eb1d3f193da9a6",
+      "scope": {
+        "page": 82,
+        "quote": "EPM 18623 Gilberton 100%",
+        "source_capture_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+        "source_sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf"
+      },
+      "tenement_id": "EPM18623"
+    },
+    {
+      "jurisdiction": "QLD",
+      "project_id": "AU-88dfe58aac214c33e576",
+      "scope": {
+        "page": 6,
+        "quote": "At the Aramac REE Project, the granting of EPM 28644 has allowed us to advance exploration activities,",
+        "source_capture_sha256": "dc1390df19dc12b38ddad0f655a5f98e91558720aa58e955c51d92916661fdae",
+        "source_sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20241025/pdf/069l2vscydzht4.pdf"
+      },
+      "tenement_id": "EPM28644"
+    },
+    {
+      "jurisdiction": "QLD",
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "scope": {
+        "page": 61,
+        "quote": "QLD Kennedy EPM28009 Granted 100%",
+        "source_capture_sha256": "07f46decdff67d447ca58ee63b85f5833d6853306afc66eb04e22c30a1d76340",
+        "source_sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20250916/pdf/06p94znwqvhxry.pdf"
+      },
+      "tenement_id": "EPM28009"
+    },
+    {
+      "jurisdiction": "VIC",
+      "project_id": "AU-176852ef1348ac10d154",
+      "scope": {
+        "page": 7,
+        "quote": "EL 6666 North West VHM Ltd Nowie Current 447 18/06/2018 17/06/2028",
+        "source_capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+        "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+        "source_url": "https://announcements.asx.com.au/asxpdf/20240124/pdf/05zp8vjn8q8p9f.pdf"
+      },
+      "tenement_id": "EL6666"
+    },
+    {
+      "jurisdiction": "VIC",
+      "project_id": "AU-410159af7b79ea498ec2",
+      "scope": {
+        "page": 15,
+        "quote": "EL 6419 NW Victoria VHM Ltd Cannie Current 443 18/05/2018 17/05/2028",
+        "source_capture_sha256": "a9d7de019a47360e37aa146c03a7f08d177f072eb20e3ab58b579e4e216e24a9",
+        "source_sha256": "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+        "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03151428-3A704645"
+      },
+      "tenement_id": "EL6419"
+    },
+    {
+      "jurisdiction": "VIC",
+      "project_id": "AU-410159af7b79ea498ec2",
+      "scope": {
+        "page": 15,
+        "quote": "EL 6664 NW Victoria VHM Ltd Cannie Current 618 18/06/2018 17/06/2028",
+        "source_capture_sha256": "a9d7de019a47360e37aa146c03a7f08d177f072eb20e3ab58b579e4e216e24a9",
+        "source_sha256": "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+        "source_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03151428-3A704645"
+      },
+      "tenement_id": "EL6664"
+    },
+    {
+      "jurisdiction": "VIC",
+      "project_id": "AU-ff758cad5beb276d327d",
+      "tenement_id": "EL6966"
+    },
+    {
+      "jurisdiction": "VIC",
+      "project_id": "AU-ff758cad5beb276d327d",
+      "tenement_id": "RL6906"
+    }
+  ],
+  "schema": "government-title-editions-v1",
+  "sources": {
+    "NSW": {
+      "receipt_sha256": "81e447c917db0fd3a556c2d797932987d920e902b0e51007758499ec80ab5c7d",
+      "source_sha256": "b8f0977efa63bcbd99899e954b1335e2da43d4eb119191719b2809f828076939"
+    },
+    "NT": {
+      "receipt_sha256": "4a73fdfeafdbb47e10f3ca016c601e0df12c7effdfafa3dd59924d33cf0d7a8f",
+      "source_sha256": "5a573d1b3db888d23cfb5181c94521d68bdd13978886767aa02be6ae3ede6f65"
+    },
+    "QLD": {
+      "receipt_sha256": "b67235708e278aa44ae0a85c0224720c433df56b3fa8125872ad21f012f55fc4",
+      "source_sha256": "2eca348b35f6ec7c6c1e4a0d6d60d07e8dce312f38e235d16a2a4e154aa2fbe3"
+    }
+  }
+}
