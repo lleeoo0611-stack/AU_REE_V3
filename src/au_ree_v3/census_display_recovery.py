@@ -1,6 +1,7 @@
 """Project source-bound display facts from the current, exact Census input cohort."""
 
 from collections import defaultdict
+from dataclasses import replace
 from hashlib import sha256
 from urllib.parse import urlsplit
 import json
@@ -14,13 +15,13 @@ from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, study_results_released
 from .documents import DocumentError
 from .exchange_listing import canonical_issuer_name
-from .issuer_status import discover_named_project_witnesses
+from .issuer_status import discover_named_project_witnesses, index_scope_aliases
 from .native_table_discovery import is_measured_indicated_label
 from .normalization import exact_unit_exponent, reported_interval
 from .project_attributes import validate_attribute_cell
-from .resource_statement_qualifiers import bind_statement_qualifiers
-from .resource_statement_text import registered_resource_scope
-from .resource_table_binding import candidate_header_role, column_spans_overlap, layout_line_spans
+from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values
+from .resource_statement_text import is_mineral_resource_statement, original_resource_quote, registered_resource_scope
+from .resource_table_binding import candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans
 from .sources import validate_edition_proofs
 
 
@@ -38,11 +39,11 @@ _START = re.compile(
 )
 _CLASSES = (
     (re.compile(r"(?:(?:ALL|Total) )?Inferred", re.I), "INFERRED_ONLY", "inf"),
-    (re.compile(r"(?:(?:Grand|Combined|Global) )?Total", re.I), "TOTAL", None),
+    (re.compile(r"(?:(?:Grand|Combined|Global) )?Totals?", re.I), "TOTAL", None),
 )
 _OXIDES = frozenset("la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3".split())
 _FIELDS = {"ore_mt": "ore_mt", "grade": "treo_grade", "contained_treo_kt": "treo_kt"}
-_UNITS = {"ore_mt": {"mt", "kt"}, "grade": {"ppm", "%"}, "contained_treo_kt": {"kt", "t"}}
+_UNITS = {"ore_mt": {"mt", "kt", "t"}, "grade": {"ppm", "%"}, "contained_treo_kt": {"kt", "t"}}
 _DISPLAY_MASS = {"ore_mt": "Mt", "contained_treo_kt": "kt"}
 _PRINTED_NUMBER = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _PRINTED_CELL = re.compile(_PRINTED_NUMBER)
@@ -51,6 +52,20 @@ _INFERRED_PAIR = re.compile(
     rf"(?P<grade>{_PRINTED_NUMBER})\s*(?P<unit>ppm|%)\s*TREO\b(?!\s*[-−–])", re.I,
 )
 _OXIDE_CONTINUED = re.compile(r"(?:summary of )?global mineral resources?\s+continued", re.I)
+_GLOBAL_RESOURCE = re.compile(
+    r"\b(?:(?:global|combined) mineral resources?|"
+    r"mineral resource(?: estimate)?\s*[–—:-]\s*(?:global|combined)\b)", re.I,
+)
+_BARE_RESOURCE = re.compile(r"(?:updated\s+\w+\s+20\d\d\s+)?mineral resources?(?: estimate| statement)?", re.I)
+_TABLE_BOUNDARY = re.compile(r"^\s*(?:(?:table|figure)\s+\d|(?:notes?|competent person)\b)", re.I)
+_RESOURCE_HEADER = re.compile(r"\b(?:classification|resource category)\b.*\b(?:tonnage|tonnes)\b", re.I)
+_SPLIT_MASS = {"million": "Mt", "thousand": "kt"}
+_NUMBERED_SCOPE = re.compile(r"(?P<label>\w+)s (?P<one>\d+) and (?P<two>\d+) resource scope", re.I)
+_COMMODITY_SUFFIX = re.compile(r"\s+(?:heavy|light) rare earths? project$", re.I)
+_NO_CUTOFF = re.compile(r"^(?:Notes?:\s*)?No cut[ -]?off grade (?:has been|was) applied to (?:the|this) estimate\.", re.I)
+_NAMED_ESTIMATE = re.compile(
+    r"\bMineral Resource Estimate\s+(?:is reported\b|in accordance with the JORC\s*\(20\d\d\)\s+Code$)", re.I,
+)
 
 
 def _plain(value):
@@ -329,8 +344,7 @@ def _native_context_key(item):
     return canonical_json([item["category"], item["basis"], meta["cutoff"], meta["material"]])
 
 
-def select_readback_items(field, candidates):
-    """Keep unique issuer and resource evidence with its original qualifiers."""
+def _distinct_readback(field, candidates):
     if field == "tenements":
         identity = lambda item: item["evidence"]["metadata"]["native_title"]
     elif field == "issuer_website":
@@ -340,15 +354,37 @@ def select_readback_items(field, candidates):
     else:
         identity = lambda item: canonical_json([item["value"], item["unit"], _native_context_key(item)])
     if field.startswith("el_"):
-        combined = [item for item in candidates if item["category"] == "TOTAL"
-                    and re.search(r"\b(?:global|total) mineral resource", item["scope"], re.I)]
-        if combined:
-            candidates = combined
+        total = [item for item in candidates if item["category"] == "TOTAL"
+                 and re.search(r"\b(?:global|total) mineral resource", item["scope"], re.I)]
+        if total:
+            candidates = total
+        elif any(item["category"] == "TOTAL" for item in candidates):
+            # A classified value from the same printed grid is not a separate
+            # project-wide oxide estimate.
+            signatures = {_oxide_grid_context(item) for item in candidates if item["category"] == "TOTAL"}
+            candidates = [item for item in candidates if item["category"] == "TOTAL"
+                          or _oxide_grid_context(item) not in signatures]
         identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["category"]])
     distinct = {identity(item): item for item in sorted(candidates, key=canonical_json)}
     if field.startswith(("inf_", "mi_")) and len(distinct) > 1:
         return _more_complete_measurement(tuple(distinct.values()))
     return tuple(distinct.values()) if len(distinct) == 1 or field == "tenements" else ()
+
+
+def select_readback_items(field, candidates):
+    """Recover a project-wide row when the same reports also contain component totals."""
+    items = _distinct_readback(field, candidates)
+    if items or not field.startswith(("el_", "inf_", "mi_", "mre_")):
+        return items
+    global_items = [item for item in candidates if _GLOBAL_RESOURCE.search(item["scope"])
+                    and (not field.startswith("el_") or item["category"] == "TOTAL")]
+    return _distinct_readback(field, global_items)
+
+
+def _oxide_grid_context(item):
+    proof = item["evidence"]
+    meta = proof["metadata"]
+    return canonical_json([proof["sha256"], proof["page"], item["scope"], meta["cutoff"], meta["material"]])
 
 
 def _more_complete_measurement(items):
@@ -447,14 +483,29 @@ def continued_oxide_cells(document, row, scope):
         return
 
 
+def _split_mass_scale(item):
+    """Keep a printed scale split over adjacent native header tiers."""
+    tiers = item.header_tiers
+    if item.variable != "ore_mt" or item.unit != "t" or len(tiers) != 2:
+        return item
+    above, below = tiers
+    prefix = above.text.casefold().split()[-1]
+    if below.text.casefold().split()[-1] == "tonnes" and prefix in _SPLIT_MASS and above.line < below.line:
+        return replace(item, unit=_SPLIT_MASS[prefix])
+    return item
+
+
 def _measurement_items(row, tag, material):
     for item in row.cells:
+        item = _split_mass_scale(item)
         variable, unit = item.variable, (item.unit or "").casefold()
         if not item.header or not item.raw_rounding_interval or not variable:
             continue
         if variable in _FIELDS and tag and unit in _UNITS[variable]:
             compatible_grade = variable != "grade" or item.chemical_basis == "TREO"
             bound_scale = item.unit == _DISPLAY_MASS.get(variable, item.unit) or item.unit_label is not None
+            if variable == "ore_mt" and unit == "t":
+                bound_scale = item.unit_label is not None and re.search(r"^\(t\)$|\(t\)\s*$", item.unit_label.text)
             if compatible_grade and bound_scale:
                 yield f"{tag}_{_FIELDS[variable]}", item
         species = variable.removesuffix("_ppm")
@@ -501,7 +552,89 @@ def classified_native_row(line, page, row):
         return "MEASURED_INDICATED_TOTAL", "mi"
     if label.casefold() == "all" and len(spans) > 1:
         label += " " + spans[1].text
+    if label.casefold() in {"total", "totals"} and len(spans) > 2 and spans[1].text.casefold() == "inferred":
+        return "INFERRED_ONLY", "inf"
     return next(((category, tag) for pattern, category, tag in _CLASSES if pattern.fullmatch(label)), None)
+
+
+def native_statement_scope(document, row, caption, project):
+    """Use an explicit local scope declaration under an otherwise generic caption."""
+    scope = registered_resource_scope({"caption_anchors": [part.to_dict() for part in caption]}, project)
+    if not scope and (group := _NUMBERED_SCOPE.fullmatch(project.name.partition(" — ")[2])):
+        return numbered_scope_total(document, row, caption, project.name.partition(" — ")[0], group)
+    if scope or not _BARE_RESOURCE.fullmatch(" ".join(part.text for part in caption)):
+        return scope
+    if caption[-1].physical_page != row.physical_page or caption[-1].line >= row.row_line:
+        return None
+    page = row.physical_page
+    lines = document.locate(page).text.splitlines()
+    start = caption[-1].line + 1
+    local = lines[start - 1:row.row_line - 1]
+    if any(_TABLE_BOUNDARY.match(quote) for quote in local) or sum(bool(_RESOURCE_HEADER.search(q)) for q in local) > 1:
+        return None
+    aliases = index_scope_aliases(project) if " — " not in project.name else ()
+    if aliases and (name := _COMMODITY_SUFFIX.sub("", project.name)) != project.name:
+        aliases += (name,)
+    witnesses = []
+    for number in range(start, min(row.row_line, start + 12)):
+        quote = lines[number - 1].strip()
+        if classified_native_row(lines[number - 1], page, number):
+            break
+        # The printed declaration must identify the estimate itself. A reference
+        # to a project in an introductory or navigation line cannot bind a table.
+        if not _NAMED_ESTIMATE.search(quote):
+            continue
+        if any(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", quote, re.I) for alias in aliases):
+            named = original_resource_quote(document, page, quote)
+        else:
+            named = registered_resource_scope({"caption_anchors": [
+                {"text": quote, "physical_page": page, "locator": f"PDF page {page}, line {number}"},
+            ]}, project)
+        if named:
+            witnesses.append(named)
+    return witnesses[0] if len(witnesses) == 1 else None
+
+
+def numbered_scope_total(document, row, caption, parent, group):
+    """Resolve a numbered scope only when the total covers precisely its registered members."""
+    page, end = row.physical_page, row.row_line
+    title = " ".join(part.text for part in caption)
+    if (caption[-1].physical_page != page or caption[-1].line >= end
+            or not re.search(rf"(?<!\w){re.escape(parent)}(?!\w)", title, re.I)
+            or not is_mineral_resource_statement(title)):
+        return None
+    lines = document.locate(page).text.splitlines()
+    if not re.match(r"^\s*Totals?\s{2,}", lines[end - 1], re.I):
+        return None
+    start = caption[-1].line + 1
+    wanted = {f"{group['label']} {group[key]}".casefold() for key in ("one", "two")}
+    members = set()
+    for number in range(start, end):
+        raw = lines[number - 1]
+        if _TABLE_BOUNDARY.match(raw):
+            return None
+        spans = layout_line_spans(raw, page, number)
+        if len(spans) < 2 or not any(_PRINTED_CELL.fullmatch(span.text) for span in spans[1:]):
+            continue
+        label = spans[0].text.casefold()
+        if label not in wanted or label in members:
+            return None
+        members.add(label)
+    if members != wanted:
+        return None
+    return original_resource_quote(document, page, " ".join(lines[caption[0].line - 1:end]))
+
+
+def unapplied_resource_cutoff(document, row):
+    """Read an explicit statement that the printed resource estimate applied no cutoff."""
+    page = row.physical_page
+    for line in document.locate(page).text.splitlines()[row.row_line:row.row_line + 12]:
+        quote = line.strip()
+        if _NO_CUTOFF.match(quote):
+            return original_resource_quote(document, page, _NO_CUTOFF.match(quote)[0])
+        if _TABLE_BOUNDARY.match(quote):
+            return None
+    return None
 
 
 def native_resource_facts(project, edition, survey, temporal):
@@ -510,7 +643,7 @@ def native_resource_facts(project, edition, survey, temporal):
     document = survey.document(digest)
     for row in survey.native_rows(digest, include_classified=True):
         caption = row.cells[0].caption
-        scope = registered_resource_scope({"caption_anchors": [part.to_dict() for part in caption]}, project)
+        scope = native_statement_scope(document, row, caption, project)
         if not scope:
             continue
         line = document.locate(row.physical_page, line=row.row_line).text
@@ -533,6 +666,9 @@ def native_resource_facts(project, edition, survey, temporal):
         if qualifiers["CUTOFF"]["status"] == "CONFLICT" or qualifiers["MATERIAL_BASIS"]["status"] == "CONFLICT":
             continue
         cutoff = _context(qualifiers, "CUTOFF")
+        scope_is_local = scope.locator not in "; ".join(part.to_dict()["locator"] for part in caption)
+        if cutoff is None and scope_is_local and len(options := reported_cutoff_values(scope.text)) == 1:
+            cutoff, = options
         material = _context(qualifiers, "MATERIAL_BASIS")
         measurement = tuple(_measurement_items(row, tag, material))
         if not measurement:
@@ -550,12 +686,16 @@ def native_resource_facts(project, edition, survey, temporal):
             proof = source_anchor(edition, page=witness["physical_page"], quote=witness["quote"],
                                   locator=witness["locator"], temporal_decision_id=temporal.decision_id, rule=_METHOD)
             yield "mre_date", estimate["date"], proof, {**context, "date_basis": "ESTIMATE_EFFECTIVE_DATE"}
-        if cutoff:
+        if cutoff and qualifiers["CUTOFF"]["witnesses"]:
             witness = qualifiers["CUTOFF"]["witnesses"][0]
             proof = source_anchor(edition, page=witness["physical_page"], quote=witness["quote"],
                                   locator=witness["locator"], temporal_decision_id=temporal.decision_id, rule=_METHOD)
             value = " ".join(x for x in (cutoff["operator"], cutoff["amount"], cutoff["unit"], cutoff["analyte"]) if x)
             yield "mre_cutoff", value, proof, context
+        elif not cutoff and (witness := unapplied_resource_cutoff(document, row)):
+            proof = source_anchor(edition, page=witness.page, quote=witness.text, locator=witness.locator,
+                                  temporal_decision_id=temporal.decision_id, rule=_METHOD)
+            yield "mre_cutoff", "No cutoff applied", proof, context
         for field, item in measurement:
             value, unit, conversion = display_measurement(item)
             proof = source_anchor(edition, page=row.physical_page, quote=_plain(line), locator=item.value.locator,
@@ -563,6 +703,10 @@ def native_resource_facts(project, edition, survey, temporal):
                                   cutoff=cutoff, material=material, roles=qualifiers, table_scope=scope.text,
                                   earliest_proven_public_date=temporal.earliest_proven_public_date,
                                   temporal_decision_id=temporal.decision_id, rule=_METHOD)
+            if scope_is_local:
+                proof["metadata"]["scope_witness"] = scope_proof
+            if item.variable == "ore_mt" and item.unit_label and item.unit != candidate_header_unit(item.unit_label.text):
+                proof["metadata"]["header_tiers"] = [part.to_dict() for part in item.header_tiers]
             extra = {"raw_value": item.value.text, "raw_unit": item.unit, "unit": unit,
                      "basis": item.chemical_basis or "", "category": category, "scope": scope.text,
                      "statement_date": estimate.get("date", ""), "statement_id": statement,

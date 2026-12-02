@@ -9,7 +9,7 @@ import unittest
 
 from au_ree_v3.census_display_evidence import open_inputs
 from au_ree_v3.census_display_recovery import (
-    alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites,
+    alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites, native_statement_scope,
     planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, supplemental_forecasts,
 )
 from au_ree_v3.census_public_disclosures import SCHEMA, supplemental_display_editions
@@ -100,6 +100,48 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         restatement = {**item, "scope": "Example JORC Mineral Resource"}
         self.assertEqual(len(select_readback_items("inf_ore_mt", [item, restatement])), 1)
         self.assertFalse(select_readback_items("inf_ore_mt", [item, {**restatement, "value": "29"}]))
+
+    def test_project_global_statement_takes_precedence_in_display_over_subarea(self):
+        subarea = {"value": "21", "unit": "Mt", "basis": "", "category": "INFERRED_ONLY",
+                   "scope": "Table 7-2: Example Mineral Resource Estimate – Eastern Dyke",
+                   "evidence": {"metadata": {"cutoff": None, "material": None}}}
+        full = {**subarea, "value": "29", "scope": "Table 7-1: Example Mineral Resource Estimate – Global"}
+        self.assertEqual(select_readback_items("inf_ore_mt", [subarea, full]), (full,))
+        self.assertFalse(select_readback_items("inf_ore_mt", [subarea, full, {**full, "value": "30"}]))
+
+    def test_generic_heading_requires_a_named_local_estimate_declaration(self):
+        def resolve(declaration, boundary=""):
+            doc = PDFDocument(SHA, ("\n".join((
+                "Mineral Resource Estimate", boundary, declaration,
+                "Classification        Tonnage (Mt)       TREO (ppm)",
+                "Inferred              10                 900",
+            )),), "synthetic")
+            row = discover_page_rows(doc, page=1, include_classified=True)[0]
+            project = SimpleNamespace(name="Example Rare Earth Project")
+            return native_statement_scope(doc, row, row.cells[0].caption, project)
+        scope = resolve("The Example Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO")
+        self.assertEqual(scope.page, 1)
+        self.assertEqual(scope.locator, "PDF page 1, line 3")
+        self.assertIsNotNone(resolve("Example Mineral Resource Estimate in accordance with the JORC (2012) Code"))
+        self.assertIsNone(resolve("The Other Mineral Resource Estimate is reported for Other Deposit"))
+        self.assertIsNone(resolve("Example Mineral Resource Estimate announced previously"))
+
+    def test_numbered_scope_total_requires_exact_member_set(self):
+        def resolve(third=""):
+            rows = ("Table 3 Example Global Mineral Resource Estimate", "",
+                    "Block Id              Nd2O3 (ppm)        Pr6O11 (ppm)",
+                    "Block 1               100                10", "Block 2               200                20",
+                    third, "Total                 170                17")
+            doc = PDFDocument(SHA, ("\n".join(rows),), "synthetic")
+            row = discover_page_rows(doc, page=1, include_classified=True)[0]
+            project = SimpleNamespace(name="Example — Blocks 1 and 2 resource scope")
+            return native_statement_scope(doc, row, row.cells[0].caption, project)
+        self.assertIn("Block 1 100 10 Block 2 200 20 Total 170 17", resolve().text)
+        self.assertIsNone(resolve("Block 3               300                30"))
+
+    def test_inferred_subtotal_preserves_classification(self):
+        label = "Total       Inferred      122,546,251     889"
+        self.assertEqual(classified_native_row(label, 6, 9), ("INFERRED_ONLY", "inf"))
 
     def test_named_resource_aggregate_panel_keeps_subareas_out_of_the_whole_scope(self):
         text = "\n".join(("Table 3 Wolverine Mineral Resource estimate", "Wolverine Open Pit",
