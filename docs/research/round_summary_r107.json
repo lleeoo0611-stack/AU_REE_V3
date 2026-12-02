@@ -1,6 +1,6 @@
 {
   "base_commit": "de20fa70353dc88ddf88dea9d606ea913c024544",
-  "candidate_id": "7ac2a8c5c57ebbe087e1f7ae2abad93678c6dc95d068630c068019ee319b5f0a",
+  "candidate_id": "a24c22217794daa136b2780e569830527abb9bc5bcbba92451ebf206dfb563c2",
   "ci": {
     "commit": null,
     "jobs": {
@@ -72,19 +72,19 @@
       158
     ],
     "private_references": 0,
-    "receipt_mb": 0.021,
+    "receipt_mb": 0.0406,
     "src_python_loc": 96,
     "tests_python_loc": 74,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "1b72d14c2254196a3ce8c491faa5cf130eb393dc",
+  "examined_code_commit": "b4a5d918a2830ee9094162f96ba419acdf2fb6d0",
   "file_lifecycle": {
     "added": [
-      "config/research_policies/census_legacy_display_exceptions_v1.json",
+      "config/research_profiles/census_legacy_display_exceptions_v1.json",
       "docs/research/census_asx_recovery_r107.md",
+      "docs/research/round_summary_r107.json",
       "src/au_ree_v3/census_legacy_exceptions.py",
-      "tests/test_census_legacy_exceptions.py",
-      "docs/research/round_summary_r107.json"
+      "tests/test_census_legacy_exceptions.py"
     ],
     "archived": [],
     "merged": [],
@@ -94,7 +94,8 @@
       "src/au_ree_v3/census_display_standard.py",
       "src/au_ree_v3/cli.py",
       "tests/test_census_display_standard.py",
-      "web/assets/census-standard.mjs"
+      "web/assets/census-standard.mjs",
+      "web/tests/census-standard.mjs"
     ],
     "removed": []
   },
@@ -126,12 +127,21 @@
     "development": 0,
     "fetch": 5.032,
     "full": 0,
-    "parse": 54.751,
-    "quick": 2.834,
+    "parse": 60.815,
+    "quick": 3.305,
     "reporting": 0
   },
   "schema": "round-summary-v1",
   "verification": {
+    "alternate_jorc_replay": {
+      "formal_admissions": 0,
+      "receipt_sha256": "ebe607fef83c5ed3f7608d0b4dd1fed9b248b02c7949809c514a65dd33c25a47",
+      "resource_candidate_rows": {
+        "Hastings annual report": 40,
+        "Mangaroon alternate": 0,
+        "Yttria alternate": 0
+      }
+    },
     "baseline_ci_runs": [
       "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46832776014",
       "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46832776027",
@@ -178,14 +188,14 @@
     "candidate_replays": [
       {
         "exit_code": 2,
-        "peak_rss_kib": 389156,
-        "seconds": 27.353,
+        "peak_rss_kib": 391168,
+        "seconds": 29.974,
         "side": "a"
       },
       {
         "exit_code": 2,
-        "peak_rss_kib": 384436,
-        "seconds": 27.398,
+        "peak_rss_kib": 386176,
+        "seconds": 30.841,
         "side": "b"
       }
     ],
@@ -203,7 +213,7 @@
       },
       "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
       "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
-      "implementation_sha256": "c49e0c3d141d5998b08bf92358ba81130969b748f0673a506d0dd44200010d23",
+      "implementation_sha256": "077f13e5e94e1d877020df891c8fc13a85a94956f293255078e520f709e9992d",
       "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
       "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
       "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
@@ -392,13 +402,30 @@
         "corpus": "ACTUAL_CANDIDATE",
         "status": "PASS"
       },
-      "quick": "PASS"
+      "quick": "PASS",
+      "unittest_collected": 944,
+      "unittest_passed": 815,
+      "unittest_skipped": 129
     },
-    "manifest_sha256": "dfe83ba3cd999f87cc317367d0dac961dc8df69b871610ebb6d7ab16a6ce5252",
-    "manual_dispatch": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46834941536",
+    "manifest_sha256": "53dc16a2b3c4fa61c98ee1d93354bbcec33311b833428852f640f94a14f418e9",
+    "manual_dispatches": [
+      {
+        "captured_entries": 0,
+        "intake_status": "BLOCKED",
+        "run": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46834941536",
+        "tickers": 1
+      },
+      {
+        "captured_entries": 2,
+        "intake_status": "PASS",
+        "receipt_sha256": "a630be71b595b6ec2eb0b8e295dabc586a57200bfb61c0dd354a6e970a7446b7",
+        "run": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/46835344559",
+        "tickers": 13
+      }
+    ],
     "output_sha256": {
       "census.csv": "d2165aedbf2699c71ce0c48f40b08adcf7e732fee4a29df5922c633aa30350d0",
-      "census.json": "5bc44208d7345003cc173d2e2a2a825a781ca28f4ea7ce17f03fe069dc29f9a1",
+      "census.json": "e2cf4f5c8ec3a8f253c7c9bea4042cb52eae43f23535a3185886a9cafdc7ad20",
       "census_long.csv": "9c722ec71b92370e7a815b6b5afb208ec86a47b4eaa862a3b950a5390b83f2d4",
       "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
       "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
