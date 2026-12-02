@@ -8,6 +8,8 @@ R101 完成 R100 尚待處理的 9 案與其餘 45 案資源缺口的逐案核�
 
 R102 的候選投影以 [預測綁定 v12](../../config/research_profiles/production_forecast_bindings_v12.json) 與固定 Oracle 對 R101 核驗 P1。16 格中 14 格通過，網站投影及候選 CSV 的有值格增至 1,523。Jupiter 兩格待同 SHA 原件。[逐格結果](../research/census_priority_forecasts_r102.md)
 
+R103 完成 P2 的 9 案 11 格查核並補入 Mt Weld 的兩軸，候選主表增至 1,525 格。估算日期規則覆核全部 93 案，明列原報日期、同版首次公開日上界與不足證據。點位可用[官方點位核驗範圍 v1](../../config/research_profiles/government_point_scope_v1.json)重播。[查核與驗證](../research/census_resource_dates_r103.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |

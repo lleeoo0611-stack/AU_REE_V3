@@ -11,18 +11,38 @@ from unittest import TestCase
 from au_ree_v3.contracts import ContractViolation, ResearchRelease
 from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.derivations import FORMULA_REGISTRY_SHA256, assess_census_treo, verify_derivation_assessment
+from au_ree_v3.documents import PDFDocument
 from au_ree_v3.fresh_observations import extract_sources
 from au_ree_v3.observations import digest
 from au_ree_v3.resource_policy import (
     EFFECTIVE_DATE_BY_PUBLICATION, EFFECTIVE_DATE_PUBLICATION_RULE, ESTIMATE_DATE_UPPER_BOUND,
     FIRST_PUBLICATION_UPPER_BOUND, FIRST_PUBLIC_RESOURCE_RULE, RESOURCE_POLICY_V4_SHA256,
 )
+from au_ree_v3.resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
+from au_ree_v3.resource_table_layout import Span
 from au_ree_v3.store import Store
 
 from tests.test_store import ANCHOR, CANDIDATE, CONTENT, RAW, RELEASE, SOURCE, VALIDATION, persist_observation
 
 
 class ResourcePublicationBound(TestCase):
+    def test_discovered_first_publication_requires_exact_scope_and_single_cover_date(self):
+        announcement = "Issuer announces a maiden Mineral Resource for Example Ridge."
+        heading = "Table 1: Example Ridge Mineral Resource Estimate"
+        cover = f"ASX Announcement\n\n4 July 2024\n\n{announcement}\n\n{heading}"
+        document = PDFDocument("a" * 64, (cover,), "native-pdf-layout")
+        publication = "2024-07-04"
+        witness = discover_first_publication_witness(document, "Example Ridge", publication)
+        self.assertIsNotNone(witness)
+        binding = {"first_publication": witness, "publication_date": publication,
+                   "estimate_publication_policy": EFFECTIVE_DATE_PUBLICATION_RULE}
+        caption = (Span(1, 7, 1, len(heading), heading),)
+        self.assertEqual(first_publication_upper_bound(document, binding, caption, effective_date=None)["date"], publication)
+        self.assertIsNone(first_publication_upper_bound(document, binding, caption, effective_date="2024-07-01"))
+        self.assertIsNone(discover_first_publication_witness(document, "Another Ridge", publication))
+        for text in (cover.replace("announces", "previously announces"), cover + "\n\n4 July 2024"):
+            self.assertIsNone(discover_first_publication_witness(replace(document, pages=(text,)), "Example Ridge", publication))
+
     def test_capture_day_alone_does_not_attest_original_publication(self):
         timing = {"source_sha256": SOURCE.sha256, "cutoff": VALIDATION.cutoff,
                   "publication_date": SOURCE.publication_date, "historical_date_upper_bound": SOURCE.publication_date,

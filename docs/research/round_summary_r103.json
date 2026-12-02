@@ -1,0 +1,2673 @@
+{
+  "base_commit": "7ccf772d89a41d66ac4e0e3947307bbe7f6825a0",
+  "candidate_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "Development governance": "NOT_RUN",
+      "Exact resource integration": "NOT_RUN",
+      "Frozen reference integrity": "NOT_RUN",
+      "Research website": "NOT_RUN",
+      "Static and unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "candidate_census_projection": {
+      "achieved": 2,
+      "reason": "Two location cells pass the existing government edition and scope validator.",
+      "status": "PASS"
+    },
+    "date_policy_worklist": {
+      "achieved": 93,
+      "reason": "Applied the same date policy to the entire fixed Project registry.",
+      "status": "PASS"
+    },
+    "f5": {
+      "achieved": false,
+      "reason": "No independently verified failure domain.",
+      "status": "BLOCKED"
+    },
+    "fixed_priority_cells": {
+      "achieved": 11,
+      "reason": "Nine projects and eleven fixed keys have decisions.",
+      "status": "PASS"
+    },
+    "fixed_priority_resource_holds": {
+      "achieved": 9,
+      "reason": "P2 has nine cells without complete supporting originals, material inputs or scope.",
+      "status": "BLOCKED"
+    },
+    "full_website_export": {
+      "achieved": null,
+      "reason": "Executed independent candidate projection. Full historical source CAS is unavailable.",
+      "status": "NOT_RUN"
+    },
+    "offline_projection_replays": {
+      "achieved": 2,
+      "reason": "Five persisted outputs match byte for byte in two sibling CAS stores.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "date_review": {
+    "cases": [
+      {
+        "binding_attempts": [
+          "SOURCE_UNAVAILABLE"
+        ],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [
+          {
+            "effective_date": "2026-10-22",
+            "locator": "physical PDF page 3; Table 1 Wudinna REE Project Mineral Resource Estimate at cut-off grade of 200 ppm TREO-Ce; Total; Mt",
+            "preserved_release": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+            "project_id": "AU-0098e17a63e7c05c213f",
+            "scope": "Wudinna REE Project Mineral Resource, Garford and Pidinga total",
+            "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+            "statement_id": "763a4d2d39f3afed5792b22f9bcf99f7dd22e60c5138e9259baaced2756087f0",
+            "status": "PASS",
+            "temporal_decision_id": "256f92197ff1eebd8aab3e2402ef4a16dcd6078f55f8011529f7c1f46f18e257"
+          }
+        ],
+        "project": "Wudinna Rare Earths Project",
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Comet REE Project",
+        "project_id": "AU-02d486d425ca0792bdc5",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Franklyn Kaolin–REE Project — Nackara Arc",
+        "project_id": "AU-0832169526bb5ec07626",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Hines Hill REE Project",
+        "project_id": "AU-1103c5aa8bb63077ac61",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [
+          {
+            "case_id": "redlings-maiden-cited-cutoff-resource",
+            "date_upper_bound": "2025-01-22",
+            "effective_date": null,
+            "research_flag": "EFFECTIVE_DATE_BY_PUBLICATION",
+            "scope": "Redlings maiden Inferred Mineral Resource at 800 ppm TREO",
+            "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "statement_id": "5acaf9bf8980c29379957fed0d681061772bdef359d28173d0556f7af42f8733",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-30T08:56:18.378292+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "4e3e7ab29c3fb2d497a0d3eae8953eaf109febbe133281c1b882569faefa4bef",
+              "earliest_proven_public_date": "2025-01-22",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "1f76d66efabeb7a628ceabbb1027ba66ff37b761c69b2e91b73ff5137020b164",
+                "fd46871ec825817fd988e8769d3339a84ce1664b223f3af5f4c0c24fc52a0bd6"
+              ],
+              "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+              "historical_date_upper_bound": "2025-01-22",
+              "matching_evidence_ids": [
+                "1f76d66efabeb7a628ceabbb1027ba66ff37b761c69b2e91b73ff5137020b164",
+                "fd46871ec825817fd988e8769d3339a84ce1664b223f3af5f4c0c24fc52a0bd6"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2025-01-22",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+              "status": "ELIGIBLE"
+            },
+            "witness": {
+              "caption_evidence": [
+                {
+                  "end_column": 84,
+                  "line": 3,
+                  "locator": "PDF page 1, line 3, columns 40-84",
+                  "physical_page": 1,
+                  "start_column": 40,
+                  "text": "Redlings REE Maiden Mineral Resource Estimate"
+                },
+                {
+                  "end_column": 149,
+                  "line": 27,
+                  "locator": "PDF page 2, line 27, columns 26-149",
+                  "physical_page": 2,
+                  "start_column": 26,
+                  "text": "Table 1 - Rounded estimates by TREO cut-off. The figures in this table are rounded to reflect the precision of the estimates"
+                },
+                {
+                  "end_column": 149,
+                  "line": 1,
+                  "locator": "PDF page 3, line 1, columns 25-149",
+                  "physical_page": 3,
+                  "start_column": 25,
+                  "text": "Table 2 - Contained tonnes of MREO and TREO by cut-off. The figures in this table are rounded to reflect the precision of the"
+                }
+              ],
+              "date": "2025-01-22",
+              "date_witness": {
+                "locator": "PDF page 1, lines 1-1",
+                "physical_page": 1,
+                "quote": "22 January 2025",
+                "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+              },
+              "estimate_publication_policy": "resource-effective-date-publication-bound-v1",
+              "locator": "PDF page 1, lines 32-36",
+              "mode": "FIRST_PUBLICATION_UPPER_BOUND",
+              "physical_page": 1,
+              "quote": "(ASX:MQR) is pleased to announce the maiden Inferred Mineral Resource Estimate (MRE) at the Redlings Rare-Earth Element Project",
+              "rule": "first-public-resource-statement-v1",
+              "scope_reference": "Redlings",
+              "source_sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+            }
+          }
+        ],
+        "project": "Redlings Rare Earth Project",
+        "project_id": "AU-12cc237ae66c7a6508ca",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "case_id": "nolans-bore-2017-reported-resource",
+            "effective_date": "2017-06-07",
+            "scope": "Nolans Bore total Mineral Resources",
+            "source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+            "statement_id": "7edd7c1ddb1f592ec792ec95e29f9dd8820f011fc3929e1102d750087282d166",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-28T15:14:29.247424+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "50fd1a6f8659584b18c4ea1131a7e286768a761efc7fb65d10bf4fbaa1210115",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": "2017-06-07",
+              "event_date": null,
+              "evidence_ids": [
+                "c847b8169609bdb0213d1d731cc954f28570e0d120693626146086b3ca3b34cb"
+              ],
+              "matching_evidence_ids": [
+                "c847b8169609bdb0213d1d731cc954f28570e0d120693626146086b3ca3b34cb"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2017-06-07",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": "2017-06-07",
+              "source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+              "status": "ELIGIBLE"
+            }
+          }
+        ],
+        "project": "Nolans Project",
+        "project_id": "AU-1345edd8165c10930e94",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Central Gawler REE Exploration Project — Indiana",
+        "project_id": "AU-14f7cb8ca1fcd58f536c",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+            "physical_page": 17,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Nowie",
+            "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Nowie Rare Earths and Mineral Sands Project — VHM",
+        "project_id": "AU-176852ef1348ac10d154",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Grass Patch REE Project — OD6 tenements",
+        "project_id": "AU-1c907e00c797bf8b3ce1",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Harts Range REE–Nb Exploration Project — New Frontier",
+        "project_id": "AU-203b4d90e5c23a323610",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "case_id": "north-stanmore-august-2026-direct-resource",
+            "effective_date": "2026-08",
+            "scope": "North Stanmore August 2026 global Mineral Resource reported at 300 ppm TREO",
+            "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+            "statement_id": "93a7ad3794fb431b95a3388b10492b10bf5eff36811f35776f59a74fa14badd0",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T22:00:35.379237+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "0454e59bd9429fbd86e151677773d651db615e666e65dbf347b10aaeca0d8aa9",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": "2026-08",
+              "event_date": null,
+              "evidence_ids": [
+                "dca3e39b5b3905db560d141622433356c8e82933319676b38838bf638f8aa043"
+              ],
+              "matching_evidence_ids": [
+                "dca3e39b5b3905db560d141622433356c8e82933319676b38838bf638f8aa043"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2026-08-18",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": "2026-08-18",
+              "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+              "status": "ELIGIBLE"
+            }
+          }
+        ],
+        "project": "North Stanmore Heavy Rare Earth Project",
+        "project_id": "AU-216d0983f6892f9b58f9",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "case_id": "splinter-rock-reported-base-cutoff-resource",
+            "date_upper_bound": "2024-05-29",
+            "effective_date": null,
+            "research_flag": "EFFECTIVE_DATE_BY_PUBLICATION",
+            "scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+            "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+            "statement_id": "ffa2aaae44062d79b5fed67c14e792c1ef1752bef8bfe3ee6c64f1d5ab2d7578",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T22:00:38.626028+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "ace32dc069c9e1eac3b0bb881c2b9ebcc1c471a15ea6204101b66b38440fea3c",
+              "earliest_proven_public_date": "2024-05-29",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+              ],
+              "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+              "historical_date_upper_bound": "2024-05-29",
+              "matching_evidence_ids": [
+                "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2024-05-29",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+              "status": "ELIGIBLE"
+            },
+            "witness": {
+              "caption_evidence": [
+                {
+                  "end_column": 136,
+                  "line": 44,
+                  "locator": "PDF page 2, line 44, columns 25-136",
+                  "physical_page": 2,
+                  "start_column": 25,
+                  "text": "Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade"
+                }
+              ],
+              "date": "2024-05-29",
+              "date_witness": {
+                "locator": "PDF page 1, lines 1-3",
+                "physical_page": 1,
+                "quote": "29 May 2024",
+                "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+              },
+              "estimate_publication_policy": "resource-effective-date-publication-bound-v1",
+              "first_update_witness": {
+                "earlier_announcement": {
+                  "locator": "PDF page 1, lines 54-56",
+                  "physical_page": 1,
+                  "quote": "Refer ASX Announcement 18/7/23.",
+                  "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+                },
+                "earlier_estimate": {
+                  "locator": "PDF page 1, lines 22-32",
+                  "physical_page": 1,
+                  "quote": "The MRE has doubled the previously announced Mineral Resource estimate",
+                  "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+                },
+                "earlier_publication_date": "2023-07-18"
+              },
+              "locator": "PDF page 1, lines 7-11",
+              "mode": "FIRST_PUBLICATION_UPPER_BOUND",
+              "physical_page": 1,
+              "quote": "Mineral Resource Estimate Doubles at Splinter Rock Rare Earth Project",
+              "rule": "first-public-resource-statement-v1",
+              "scope_reference": "Splinter Rock",
+              "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+            }
+          }
+        ],
+        "project": "Splinter Rock Rare Earth Project",
+        "project_id": "AU-2262a37ca19531f08da3",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "3a7098f1ed36ca2debf8a3bffa18d11a8eb4f09450a827946bf413ce3bf8e754",
+            "physical_page": 14,
+            "reason": "SOURCE_UNAVAILABLE",
+            "scope": "Brockman",
+            "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Brockman Project",
+        "project_id": "AU-2a3a86a4d971e9f9838d",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Duke Rare Earth Project",
+        "project_id": "AU-2ab3e8eb7b5784e64f9b",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Lake Campion REE Exploration Project — IGO",
+        "project_id": "AU-2af694147ae21c393820",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 3,
+        "estimates": [
+          {
+            "capture_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+            "physical_page": 26,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Dubbo",
+            "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+            "status": "BLOCKED"
+          },
+          {
+            "capture_sha256": "21ef315ecc3955addd4e0219cccb65da5fd13ce7db4e15fe98effe200d7ee6f5",
+            "physical_page": 391,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Table 2.2:         Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016",
+            "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Dubbo Project",
+        "project_id": "AU-2cfeb25aefee0c4f95fb",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+            "physical_page": 6,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Donald",
+            "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Donald Rare Earth and Mineral Sands Project — MIN5532 resource scope",
+        "project_id": "AU-2fc429d0556dfa0b95c4",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 46,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Avonbank",
+            "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Avonbank Mineral Sands Project",
+        "project_id": "AU-329908ab8d4c1d1d3e03",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 3,
+        "estimates": [
+          {
+            "case_id": "mount-ridley-original-ore-precision",
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource, Blocks 1 and 2",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "statement_id": "591e22efae270bfce3e4dbcf896b50de7ccf8ad2e5021452e33bbfbfa76345c0",
+            "status": "BLOCKED"
+          },
+          {
+            "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+            "physical_page": 6,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Mount Ridley",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "status": "BLOCKED"
+          },
+          {
+            "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+            "physical_page": 6,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Mount Ridley",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Mount Ridley — Blocks 1 and 2 resource scope",
+        "project_id": "AU-3651cf8448b9227adcf5",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [],
+        "project": "Euston Mineral Sands Project",
+        "project_id": "AU-3a0020b6daf659f62138",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Mukinbudin REE Project",
+        "project_id": "AU-3eaa906d8230334ef698",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
+            "physical_page": 55,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Sandy Mitchell",
+            "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Sandy Mitchell Rare Earths and Heavy Minerals Project — As at 22 September 2026 resource scope",
+        "project_id": "AU-3eb7131e4daea18a60a0",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 4,
+        "estimates": [
+          {
+            "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3",
+            "physical_page": 7,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Cannie",
+            "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Cannie Critical Mineral Project — VHM",
+        "project_id": "AU-410159af7b79ea498ec2",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "New Goldfield Li–REE Exploration Project — Cape",
+        "project_id": "AU-41ee0148c804293cfc39",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "6d9c1a03fae33a2ab570a91e9f3d556335e24ffabdc7d33a34c7743f5b221ac3",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 1,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Burracoppin",
+            "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Burracoppin Project",
+        "project_id": "AU-4286ab9c245effb445ff",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Charley Creek South-East Project — historical URO EL33006 exploration",
+        "project_id": "AU-430f216ca620b69af5f9",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 1,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Goschen Central",
+            "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Goschen Central Rare Earths and Mineral Sands Project — ACDC",
+        "project_id": "AU-447261eed0e81eae88bf",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Greater Brothers",
+        "project_id": "AU-47d12ebe6b66df8e5936",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 3,
+        "estimates": [
+          {
+            "capture_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+            "physical_page": 8,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Koppamurra",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Koppamurra Rare Earths Project",
+        "project_id": "AU-49b538453133bd968e8d",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "case_id": "cowalinya-dated-inferred-resource-total",
+            "effective_date": "2023-09-30",
+            "scope": "Cowalinya Rare Earth Project all saprolite layers Mineral Resource",
+            "source_sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+            "statement_id": "cbf6248247ea9d5a4b9804571e523483851af44d61bf54699fe424ce0e0e0b97",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T22:00:39.578406+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "e91d9b815f486d1a20b4d2ed819b07ae14461f79cd4d5599bd18aa9d8035ddfc",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": "2023-09-30",
+              "event_date": null,
+              "evidence_ids": [
+                "63e4dde9d843159028bf597258ce92351cd0dfbbf8093fbde918d8eb121e7f2b"
+              ],
+              "matching_evidence_ids": [
+                "63e4dde9d843159028bf597258ce92351cd0dfbbf8093fbde918d8eb121e7f2b"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2023-10-03",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": "2023-10-03",
+              "source_sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+              "status": "ELIGIBLE"
+            }
+          }
+        ],
+        "project": "Cowalinya Rare Earth Project",
+        "project_id": "AU-4ec1fb08563b42352d29",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 6,
+        "estimates": [
+          {
+            "capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+            "physical_page": 3,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Balranald",
+            "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Balranald Mineral Sands Project",
+        "project_id": "AU-524c37fc04cf47bf8dca",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "East Laverton REE Exploration Project — Pt Kidman area",
+        "project_id": "AU-557f0c9ad81bf84bbb6d",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Splinter",
+        "project_id": "AU-574465211976ec57b1ef",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Viper REE Project — EMU",
+        "project_id": "AU-5ea2535a2de9a1a3327e",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Bencubbin REE Project",
+        "project_id": "AU-630885ed0d74d8641d6c",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Cascade REE Project — Zinc of Ireland",
+        "project_id": "AU-645024d708baf5b52bc2",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Voyager Rare Earth Project — Tasmania",
+        "project_id": "AU-68da41afe874c3bd66d4",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "iTech Eyre Peninsula REE–Kaolin Project",
+        "project_id": "AU-6a5615e0ed95d955c2dd",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "case_id": "goschen-area-one-bulk-oxides",
+            "effective_date": "2025-10-15",
+            "scope": "Goschen Area 1 in-situ bulk Mineral Resource",
+            "source_sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "statement_id": "d67596ebb069c13d0466aaf8aef8b7dba96cc98c8351eeb1f9f57a3b3bc9b3c4",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:28:46.622674+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "11e9fb1acca4789ef41466437489779e7a98fe32ebaf1f0ada5535b17ef0a23d",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": "2025-10-15",
+              "event_date": null,
+              "evidence_ids": [
+                "0277230140cbe2faee8bb9af07e7817636d628fb86d0bcf1c4d5b09145108944"
+              ],
+              "matching_evidence_ids": [
+                "0277230140cbe2faee8bb9af07e7817636d628fb86d0bcf1c4d5b09145108944"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2025-10-15",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": "2025-10-15",
+              "source_sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+              "status": "ELIGIBLE"
+            }
+          }
+        ],
+        "project": "Goschen — Area 1 resource scope",
+        "project_id": "AU-6d807eb7caec9db0f35e",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Nutgrove REE Project",
+        "project_id": "AU-6f0ecda27d291720036d",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Lake Tay REE Project",
+        "project_id": "AU-70cc41e3a7106f983f73",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Charley Creek North-East Project — historical URO EL33000 exploration",
+        "project_id": "AU-70fc8a7de18ad8209c32",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Gilberton REE Exploration Project — ActivEX",
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Graceland REE Project — EMU",
+        "project_id": "AU-7157ac0201b7d1e93ff7",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b",
+            "physical_page": 85,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Coburn",
+            "source_sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Coburn Mineral Sands Project",
+        "project_id": "AU-73549b8a9b1c6faf55eb",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 36,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Fingerboards",
+            "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Fingerboards",
+        "project_id": "AU-7537d9555628040fab40",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Durack REE–Ti–Zr Exploration Project — historical BPM option",
+        "project_id": "AU-75fe0f1a81005bd19586",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [
+          {
+            "case_id": "circle-valley-first-estimate-published-resource",
+            "date_upper_bound": "2023-06-14",
+            "effective_date": null,
+            "research_flag": "EFFECTIVE_DATE_BY_PUBLICATION",
+            "scope": "Circle Valley first Rare Earth Mineral Resource at 430 ppm TREO−CeO₂",
+            "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "statement_id": "0164f1c61043872778c7d28f53432c0658ca659c3fe6957a8338a096a0b512ef",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T22:00:40.405607+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "0b4fde7161b400e34a922a69d676d02042214692064db68fa2733a1c25958a92",
+              "earliest_proven_public_date": "2023-06-14",
+              "effective_date": null,
+              "event_date": null,
+              "evidence_ids": [
+                "8a2eed6721fb056c701bc7441c4dc8d72d384fa6c8cd0b4a5f00555734034a47",
+                "9c294e4ea7d916efbfa007ac6c2f369eee66b30f8a834cece3e97cc4d9607912",
+                "c9f425975738129c59d54413a37a2954716d013af419e15bc330f5ecdfcd32f8"
+              ],
+              "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+              "historical_date_upper_bound": "2023-06-14",
+              "matching_evidence_ids": [
+                "8a2eed6721fb056c701bc7441c4dc8d72d384fa6c8cd0b4a5f00555734034a47",
+                "9c294e4ea7d916efbfa007ac6c2f369eee66b30f8a834cece3e97cc4d9607912",
+                "c9f425975738129c59d54413a37a2954716d013af419e15bc330f5ecdfcd32f8"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2023-06-14",
+              "reacquired_at": "2026-11-30T02:56:58.598203+00:00",
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+              "status": "ELIGIBLE"
+            },
+            "witness": {
+              "caption_evidence": [
+                {
+                  "end_column": 94,
+                  "line": 21,
+                  "locator": "PDF page 2, line 21, columns 44-94",
+                  "physical_page": 2,
+                  "start_column": 44,
+                  "text": "Table 1 – Circle Valley Rare Earth Mineral Resource"
+                }
+              ],
+              "date": "2023-06-14",
+              "date_witness": {
+                "locator": "PDF page 1, lines 3-3",
+                "physical_page": 1,
+                "quote": "14 June 2023",
+                "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+              },
+              "estimate_publication_policy": "resource-effective-date-publication-bound-v1",
+              "locator": "PDF page 1, lines 19-52",
+              "mode": "FIRST_PUBLICATION_UPPER_BOUND",
+              "physical_page": 1,
+              "quote": "This is the first rare earth Mineral Resource reported for Circle Valley",
+              "rule": "first-public-resource-statement-v1",
+              "scope_reference": "Circle Valley",
+              "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+            }
+          }
+        ],
+        "project": "Circle Valley",
+        "project_id": "AU-785536db5ff12c25350d",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Perenjori Uranium–REE Exploration Project — HRE",
+        "project_id": "AU-794821a2df9b7a244f96",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "8c8decf9f2f10e0d161f76fcbba17db957e900753b5ddaef22d23c67a65fe7f1",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 1,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Lyons",
+            "source_sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Lyons — 12&13 resource scope",
+        "project_id": "AU-7c198d219aa1db3e291f",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Merredin REE Project",
+        "project_id": "AU-81b21bdd06796fa2217d",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [],
+        "project": "Aramac Rare Earth Element Project — ActivEX",
+        "project_id": "AU-88dfe58aac214c33e576",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Coondina REE Project — historical MinRex drilling",
+        "project_id": "AU-8c5887498873bf838e09",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "SOURCE_UNAVAILABLE"
+        ],
+        "distinct_native_edition_inputs": 3,
+        "estimates": [
+          {
+            "capture_sha256": "c2829ba8c609d8190bb580926f25e072c82fae06e1b450a962d02d4cd43b62d1",
+            "physical_page": 11,
+            "reason": "SOURCE_UNAVAILABLE",
+            "scope": "Yin",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Mangaroon Project — Yin resource scope",
+        "project_id": "AU-8f3fe174a998d20ee4cf",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "SOURCE_UNAVAILABLE"
+        ],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "3a7098f1ed36ca2debf8a3bffa18d11a8eb4f09450a827946bf413ce3bf8e754",
+            "physical_page": 14,
+            "reason": "SOURCE_UNAVAILABLE",
+            "scope": "Yangibana",
+            "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Yangibana Rare Earths and Niobium Project",
+        "project_id": "AU-908fd6f4461622e89548",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Charley Creek North Project — historical URO EL33004 exploration",
+        "project_id": "AU-97137ef07af49e3607b2",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "4cfb9eb5aace38326d4b6bf2017fd09aac25689d818a211e01723f16be1cfd7b",
+            "physical_page": 2,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Cummins Range",
+            "source_sha256": "5c0fe372d968048482b4c5a1faf80fb8927fa377882ae3b745588d9d5b43bfd9",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "case_id": "wolverine-deposit-total",
+            "effective_date": "2025-01-15",
+            "scope": "Wolverine Total Mineral Resource",
+            "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+            "statement_id": "81f27299da02fbba3ba82660d49437021544e8bad8b182685173dbdf68347fa0",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:27:46.837574+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "b29022196634adb2f90410041531224146be0261eb1412f0d88051670d3d01db",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": "2025-01-15",
+              "event_date": null,
+              "evidence_ids": [
+                "8c201bdb3a51688690d65aedbfdd40a31c7122595d1683a02087080081aab260"
+              ],
+              "matching_evidence_ids": [
+                "8c201bdb3a51688690d65aedbfdd40a31c7122595d1683a02087080081aab260"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2025-01-16",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": "2025-01-16",
+              "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+              "status": "ELIGIBLE"
+            }
+          }
+        ],
+        "project": "Browns Range Project — Wolverine scope",
+        "project_id": "AU-9bd8e5ed8408cd84d876",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Rankin Dome Rare Earth Project",
+        "project_id": "AU-9d967ecaac6e02fc76a5",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46",
+            "physical_page": 7,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Tower",
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "status": "BLOCKED"
+          },
+          {
+            "capture_sha256": "c3fc3e9b277a29f86c11e222b1b01ebf3103780bcc7844994e8f89f1493dca46",
+            "physical_page": 7,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Tower Mineral Resource Summary",
+            "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Mt Clere Project — Tower resource scope",
+        "project_id": "AU-a8258e4989c7bd95b7af",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Diemals Li–REE Project",
+        "project_id": "AU-a9b72e86940271be45a3",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "SOURCE_UNAVAILABLE"
+        ],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Barkly Rare Earths Project",
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "753ba118588741a7848b68bb1d869979b98f59ab8daf2604aad35fb5eeca4061",
+            "effective_date": "2026-04",
+            "physical_page": 9,
+            "printed_date": {
+              "as_reported": "April 2026",
+              "date": "2026-04",
+              "precision": "MONTH"
+            },
+            "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+            "scope": "Aileron",
+            "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T22:00:43.107309+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "99d6a7c02e9f55c099fbd9ae75c899cc32c29b7961f4d3c7a0335dd63ecc93df",
+              "earliest_proven_public_date": "2026-10-27",
+              "effective_date": "2026-04",
+              "event_date": null,
+              "evidence_ids": [
+                "4d93ec64baba07726fcdd37ccd18d3fcf5695c35969ba484c47dff3380fa1aae",
+                "5b3a5584c61a619a64a228016f41566bad9d433b2054fc7c223df1230e6dcf0c"
+              ],
+              "matching_evidence_ids": [
+                "4d93ec64baba07726fcdd37ccd18d3fcf5695c35969ba484c47dff3380fa1aae",
+                "5b3a5584c61a619a64a228016f41566bad9d433b2054fc7c223df1230e6dcf0c"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": null,
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": null,
+              "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+              "status": "ELIGIBLE"
+            },
+            "witness": [
+              {
+                "locator": "PDF page 9, line 73",
+                "physical_page": 9,
+                "text": "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1"
+              }
+            ]
+          }
+        ],
+        "project": "Aileron Niobium–REE Project",
+        "project_id": "AU-af44c2bd1173b453953f",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Cascade Rare Earth Project — Meeka",
+        "project_id": "AU-b2dadf9c8046c3c68a02",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Peak Charles REE Project",
+        "project_id": "AU-b31d00e2272ffa6ccbd3",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Barballin REE Project",
+        "project_id": "AU-b3ae34ac85d16018bd4b",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Wandagee REE Exploration Project — Consolidated Zinc",
+        "project_id": "AU-b50a5b57669586191c33",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 3,
+        "estimates": [
+          {
+            "capture_sha256": "9f70d974225fbc5c3105626b9c3b11bb4605046f903a6aa97e099c9d52189134",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 7,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Salazar",
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Salazar Critical Minerals Project",
+        "project_id": "AU-bb565f5348679a46d4a0",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Arunta West REE Project — Norwest",
+        "project_id": "AU-c4391f8d2a6690076436",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Mt Craig Copper–REE Exploration Project — Taruga",
+        "project_id": "AU-c5e94422a89a23f82408",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 3,
+        "estimates": [
+          {
+            "capture_sha256": "cb3879f5f27dfc65a88588360729ed3a1434b78e5c27206c19f2e53a990eb531",
+            "physical_page": 40,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Luni",
+            "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "West Arunta Project — Luni Niobium–REE scope",
+        "project_id": "AU-cae6c11543b0da5f840d",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 3,
+        "estimates": [
+          {
+            "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 2,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Kennedy",
+            "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "status": "BLOCKED"
+          },
+          {
+            "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 1,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Kennedy",
+            "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Kennedy Rare Earths Project",
+        "project_id": "AU-cc4e217a90b7123dce0a",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "North Dam Li–Nb–REE Exploration Project — CuFe",
+        "project_id": "AU-cefbde90dc34312547d3",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Rocky Gully Scandium–REE–Gallium Project",
+        "project_id": "AU-d0827cf51def7e0014fc",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Mt Stirling — Yttria resource scope",
+        "project_id": "AU-d0ce731e1d8198ffaf58",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Condingup REE Project",
+        "project_id": "AU-d1394abdef4c8d971c78",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "041e5cebb2257540e78bbae10265f620c14520573017b41cf625a8282de2acdd",
+            "physical_page": 6,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Deep Leads",
+            "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Deep Leads – Rubble Mound – Wind Break REE Project",
+        "project_id": "AU-d1aeb21e18e60fe8e32e",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Charley Creek South Project — historical URO EL33054 and EL33055 exploration",
+        "project_id": "AU-d1e3e2803f3c4287f6db",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 5,
+        "estimates": [
+          {
+            "capture_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 8,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Narraburra",
+            "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Narraburra Rare Earths Project",
+        "project_id": "AU-d28382dfa82f1664065e",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "b588445937d879ff5535f3866df95662a53955de5afa1eae64e137d0adbb623c",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 7,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Block 3 East",
+            "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Mons Project — Block3 East resource scope",
+        "project_id": "AU-d2cd77f89298d6dae330",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Southern Cross Li-REE Project — GCX",
+        "project_id": "AU-d99cf357d160df73387c",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 7,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Total Indicated Resources",
+            "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Charley Creek REE Project — TOTAL INDICATED RESOURCES resource scope",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "case_id": "jupiter-september-2026-direct-resource",
+            "effective_date": "2026-09",
+            "scope": "Jupiter Mineral Resource September 2026 Total",
+            "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+            "statement_id": "e13a8e719360c76a6ea09dc502d27c6cf02d5353318827d96c38fe66f94a7daa",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T22:00:45.404753+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "21bf50117687bd9e00791ef1726145b7b1eda17af0e9ef0a6bf8d975c3ade57b",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": "2026-09",
+              "event_date": null,
+              "evidence_ids": [
+                "0b441f19ee315b7e9c3de5d09aa66605688c422ac4b7a07af9437253a4c09aab"
+              ],
+              "matching_evidence_ids": [
+                "0b441f19ee315b7e9c3de5d09aa66605688c422ac4b7a07af9437253a4c09aab"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2026-10-12",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": "2026-10-12",
+              "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+              "status": "ELIGIBLE"
+            }
+          }
+        ],
+        "project": "Jupiter development study within Brothers",
+        "project_id": "AU-dac3c8e40326b8244cdb",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [],
+        "project": "Achilles REE Project — Tambourah",
+        "project_id": "AU-e50ba6a268ea89226495",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [],
+        "project": "Kenny Li–REE Exploration Project — EverGreen",
+        "project_id": "AU-e6d859a831ed5954b440",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Ravensthorpe REE Exploration Project — Young River, Dalyup and Bremer",
+        "project_id": "AU-ee34781b030807146e64",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [
+          {
+            "capture_sha256": "9607e930599c15c427eae51172bbd05b1520ff78a18e7695bfb4d616494584e0",
+            "physical_page": 2,
+            "reason": "SOURCE_UNAVAILABLE",
+            "scope": "Yttria",
+            "source_sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Yttria REE Project",
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [
+          "EXTRACTED"
+        ],
+        "distinct_native_edition_inputs": 5,
+        "estimates": [
+          {
+            "case_id": "mt-weld-resource",
+            "effective_date": "2024-06-30",
+            "scope": "Mt Weld Mineral Resource",
+            "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+            "statement_id": "acef282903d7665a529929b69b0365b0372e5161a317034f2d86b27c3c9495db",
+            "status": "PASS",
+            "temporal_decision": {
+              "acquired_at": "2026-11-27T21:27:48.095113+00:00",
+              "availability_role": "UNCLASSIFIED",
+              "available_date": null,
+              "cutoff": "2026-12-01",
+              "decision_id": "a469acdf111f1fb63826ac179972f7b1aec082f570bfbed0ef9b9fb75cf7d88c",
+              "earliest_proven_public_date": "2026-11-28",
+              "effective_date": "2024-06-30",
+              "event_date": null,
+              "evidence_ids": [
+                "34c5b638cd65ccb446fb129dae828a79aaffe2221cba4b77caa30e4ea130b066"
+              ],
+              "matching_evidence_ids": [
+                "34c5b638cd65ccb446fb129dae828a79aaffe2221cba4b77caa30e4ea130b066"
+              ],
+              "observation_role": "HISTORICAL_MEASUREMENT",
+              "policy_version": "temporal-evidence-v1",
+              "publication_date": "2024-08-05",
+              "reacquired_at": null,
+              "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+              "reported_publication_date": "2024-08-05",
+              "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+              "status": "ELIGIBLE"
+            }
+          }
+        ],
+        "project": "Mt Weld Project",
+        "project_id": "AU-efff91a06cf344122d88",
+        "reason": null,
+        "status": "PASS"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [],
+        "project": "Kalkaroo",
+        "project_id": "AU-f46f6d53e7196650495d",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 0,
+        "estimates": [],
+        "project": "Munbinia REE Project",
+        "project_id": "AU-f81823bd8ba271840345",
+        "reason": "ESTIMATE_DATE_UNBOUND",
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 1,
+        "estimates": [
+          {
+            "capture_sha256": "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e",
+            "physical_page": 4,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "WIM150",
+            "source_sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "WIM150 Rare-Earth-Bearing Mineral Sands Project — Australian Zircon 2015",
+        "project_id": "AU-fb4e914f86102baa414a",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 2,
+        "estimates": [
+          {
+            "capture_sha256": "19f771b5e4243beae67be019725233b3b800ccb706e11517f165c92fb9983d04",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 13,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "Copi",
+            "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Copi Mineral Sands Project",
+        "project_id": "AU-fe65cb1bd28eacb7a67f",
+        "reason": null,
+        "status": "BLOCKED"
+      },
+      {
+        "binding_attempts": [],
+        "distinct_native_edition_inputs": 5,
+        "estimates": [
+          {
+            "capture_sha256": "7678b998dd6882d03df860ef75210f94ca119e1bef05843455cc6b7210e55fc2",
+            "detail": "Same-edition publisher date not verified.",
+            "physical_page": 3,
+            "reason": "ESTIMATE_DATE_UNBOUND",
+            "scope": "WIM100",
+            "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732",
+            "status": "BLOCKED"
+          }
+        ],
+        "project": "Wimmera Mineral Sands Project — Iluka WIM100",
+        "project_id": "AU-ff758cad5beb276d327d",
+        "reason": null,
+        "status": "BLOCKED"
+      }
+    ],
+    "cutoff": "2026-12-01",
+    "native_resource_binding_cases": 15,
+    "policy": "resource-effective-date-publication-bound-v1",
+    "project_statuses": {
+      "BLOCKED": 81,
+      "PASS": 12
+    },
+    "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+  },
+  "date_review_counts": {
+    "BLOCKED": 81,
+    "PASS": 12,
+    "c30_bound_projects": 3,
+    "original_date_projects": 9
+  },
+  "decisions": {
+    "C-30": {
+      "in_scope": 93,
+      "passed": 3
+    }
+  },
+  "display_projection_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges": [
+      810,
+      810
+    ],
+    "max_ast_branch_score": 49,
+    "modules": [
+      154,
+      154
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.117,
+    "src_python_loc": 26,
+    "tests_python_loc": 38,
+    "tools_python_loc": 278
+  },
+  "examined_code_commit": "d11efcb45feedb5c5de38fac37e8ada8ef26b5b5",
+  "file_lifecycle": {
+    "added": [
+      "config/research_profiles/government_point_scope_v1.json",
+      "tools/review_resource_estimate_dates.py",
+      "docs/research/census_resource_dates_r103.md",
+      "docs/research/round_summary_r103.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/official_geography.py",
+      "src/au_ree_v3/resource_statement_binding.py",
+      "tests/test_native_geography.py",
+      "tests/test_resource_publication_bound.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "NOT_RUN",
+    "F3": "NOT_RUN",
+    "F4": "NOT_RUN",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is replay A. Full includes both date and point replays. Public recovery and the targeted resource disposition stages were not instrumented.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 33.964698,
+    "parse": 16.69,
+    "quick": 15.946,
+    "reporting": 0
+  },
+  "priority_dispositions": [
+    {
+      "column_id": "latitude",
+      "project_id": "AU-af44c2bd1173b453953f",
+      "reason": "DATASET_VERSION_DATE_UNPROVEN",
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "longitude",
+      "project_id": "AU-af44c2bd1173b453953f",
+      "reason": "DATASET_VERSION_DATE_UNPROVEN",
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "latitude",
+      "project_id": "AU-efff91a06cf344122d88",
+      "reason": "VERIFIED_GOVERNMENT_SITE_POINT",
+      "status": "PASS"
+    },
+    {
+      "column_id": "longitude",
+      "project_id": "AU-efff91a06cf344122d88",
+      "reason": "VERIFIED_GOVERNMENT_SITE_POINT",
+      "status": "PASS"
+    },
+    {
+      "additional_source": {
+        "actual_sha256": "43f188b856528a97d95e865abebfbceb02141341a32439e60272a320f2efef62",
+        "at": "2026-12-02T04:40:36.775535+00:00",
+        "expected_sha256": null,
+        "frozen_manifest_disposition": "An acquisition event falls after the frozen last request",
+        "http_status": 200,
+        "url": "https://www.iluka.com/media/k40pfhj5/resource-and-reserve-deposit.pdf?lang=en-AU"
+      },
+      "column_id": "ore_mt",
+      "detail": "Issuer attachment has a unique Euston Total row. The exact source is outside the frozen manifest, with no attested same-edition first publication in the fixed cohort.",
+      "estimate_date_review": [],
+      "original_total_row": [
+        {
+          "end_column": 17,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 12-17",
+          "physical_page": 5,
+          "start_column": 12,
+          "text": "Euston"
+        },
+        {
+          "end_column": 25,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 21-25",
+          "physical_page": 5,
+          "start_column": 21,
+          "text": "Total"
+        },
+        {
+          "end_column": 63,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 62-63",
+          "physical_page": 5,
+          "start_column": 62,
+          "text": "43"
+        },
+        {
+          "end_column": 75,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 73-75",
+          "physical_page": 5,
+          "start_column": 73,
+          "text": "6.1"
+        },
+        {
+          "end_column": 86,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 84-86",
+          "physical_page": 5,
+          "start_column": 84,
+          "text": "6.4"
+        },
+        {
+          "end_column": 99,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 95-99",
+          "physical_page": 5,
+          "start_column": 95,
+          "text": "(0.2)"
+        },
+        {
+          "end_column": 107,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 104-107",
+          "physical_page": 5,
+          "start_column": 104,
+          "text": "14.3"
+        },
+        {
+          "end_column": 113,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 113-113",
+          "physical_page": 5,
+          "start_column": 113,
+          "text": "8"
+        },
+        {
+          "end_column": 123,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 122-123",
+          "physical_page": 5,
+          "start_column": 122,
+          "text": "44"
+        },
+        {
+          "end_column": 134,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 133-134",
+          "physical_page": 5,
+          "start_column": 133,
+          "text": "13"
+        },
+        {
+          "end_column": 143,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 142-143",
+          "physical_page": 5,
+          "start_column": 142,
+          "text": "21"
+        },
+        {
+          "end_column": 154,
+          "line": 41,
+          "locator": "PDF page 5, line 41, columns 152-154",
+          "physical_page": 5,
+          "start_column": 152,
+          "text": "1.0"
+        }
+      ],
+      "project_id": "AU-3a0020b6daf659f62138",
+      "reason": "ESTIMATE_DATE_UNBOUND",
+      "revalidated_source_records": [],
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "ore_mt",
+      "detail": "Only the already reviewed historical government summary binds. The primary estimate has not been verified in the fixed sources.",
+      "estimate_date_review": [
+        {
+          "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+          "detail": "Same-edition publisher date not verified.",
+          "physical_page": 46,
+          "reason": "ESTIMATE_DATE_UNBOUND",
+          "scope": "Avonbank",
+          "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "status": "BLOCKED"
+        }
+      ],
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "reason": "EVIDENCE_UNBOUND",
+      "revalidated_source_records": [
+        {
+          "header": {
+            "locator": "PDF page 46, line 37, columns 22-27",
+            "physical_page": 46,
+            "text": "Tonnes (mt)"
+          },
+          "material": "Government prospectus summary, total material, historical 2017 estimate",
+          "scope": "Avonbank is a Tier 1 world-class zircon-rich heavy mineral sands Mineral Resources as at Dec-17 (1% THM cut-off):",
+          "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "source_url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-march-2026.pdf",
+          "unit": "Mt",
+          "value": {
+            "locator": "PDF page 46, line 43, columns 23-25",
+            "physical_page": 46,
+            "text": "490"
+          },
+          "variable": "other_reported_quantity"
+        },
+        {
+          "header": {
+            "locator": "PDF page 46, line 37, columns 32-39",
+            "physical_page": 46,
+            "text": "Total HM (%)"
+          },
+          "material": "Government prospectus summary, total heavy mineral grade",
+          "scope": "Avonbank is a Tier 1 world-class zircon-rich heavy mineral sands Mineral Resources as at Dec-17 (1% THM cut-off):",
+          "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "source_url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-march-2026.pdf",
+          "unit": "%",
+          "value": {
+            "locator": "PDF page 46, line 43, columns 35-37",
+            "physical_page": 46,
+            "text": "4.0"
+          },
+          "variable": "other_reported_quantity"
+        }
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "ore_mt",
+      "detail": "Only the already reviewed historical government summary binds. The primary estimate has not been verified in the fixed sources.",
+      "estimate_date_review": [
+        {
+          "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+          "detail": "Same-edition publisher date not verified.",
+          "physical_page": 36,
+          "reason": "ESTIMATE_DATE_UNBOUND",
+          "scope": "Fingerboards",
+          "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "status": "BLOCKED"
+        }
+      ],
+      "project_id": "AU-7537d9555628040fab40",
+      "reason": "EVIDENCE_UNBOUND",
+      "revalidated_source_records": [
+        {
+          "header": {
+            "locator": "PDF page 36, line 39, columns 34-39",
+            "physical_page": 36,
+            "text": "Tonnes (Mt)"
+          },
+          "material": "Government prospectus summary, total material, historical August 2022 estimate",
+          "scope": "The Fingerboards Project located in East Gippsland has a very large resource with exceptionally high REE Mineral Resources as at Aug-22 (economic cut-off of A$5/t mine gate value):",
+          "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "source_url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-march-2026.pdf",
+          "unit": "Mt",
+          "value": {
+            "locator": "PDF page 36, line 44, columns 34-38",
+            "physical_page": 36,
+            "text": "1,170"
+          },
+          "variable": "other_reported_quantity"
+        },
+        {
+          "header": {
+            "locator": "PDF page 36, line 39, columns 75-85",
+            "physical_page": 36,
+            "text": "TREO + Y2O3 (%)"
+          },
+          "material": "Government prospectus summary, TREO plus Y2O3",
+          "scope": "The Fingerboards Project located in East Gippsland has a very large resource with exceptionally high REE Mineral Resources as at Aug-22 (economic cut-off of A$5/t mine gate value):",
+          "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "source_url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-march-2026.pdf",
+          "unit": "%",
+          "value": {
+            "locator": "PDF page 36, line 44, columns 79-82",
+            "physical_page": 36,
+            "text": "0.05"
+          },
+          "variable": "other_reported_quantity"
+        }
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "detail": "No verified same-statement reported contained mass, and the exact inputs for the governed contained TREO derivation have not been established.",
+      "estimate_date_review": [
+        {
+          "capture_sha256": "7ee872770b519db08b9f2e469e944ff8b3950d42030c1b33272743b41296c0ee",
+          "detail": "Same-edition publisher date not verified.",
+          "physical_page": 8,
+          "reason": "ESTIMATE_DATE_UNBOUND",
+          "scope": "Narraburra",
+          "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+          "status": "BLOCKED"
+        }
+      ],
+      "project_id": "AU-d28382dfa82f1664065e",
+      "reason": "MISSING_REQUIRED_INPUT",
+      "revalidated_source_records": [
+        {
+          "header": {
+            "locator": "PDF page 8, line 5",
+            "physical_page": 8,
+            "text": "Ore tonnage"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "Table 2: Narraburra Mineral Resource Estimation table including mineralised granitic bed-rock.",
+          "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+          "source_url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf",
+          "unit": "Mt",
+          "value": {
+            "locator": "PDF page 8, line 5",
+            "physical_page": 8,
+            "text": "94.9"
+          },
+          "variable": "ore_mt"
+        },
+        {
+          "header": {
+            "locator": "PDF page 8, line 5",
+            "physical_page": 8,
+            "text": "TREO grade"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "Table 2: Narraburra Mineral Resource Estimation table including mineralised granitic bed-rock.",
+          "source_sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+          "source_url": "https://orbitresources.au/downloads/announcements/grl_2023041901.pdf",
+          "unit": "ppm",
+          "value": {
+            "locator": "PDF page 8, line 5",
+            "physical_page": 8,
+            "text": "738.95"
+          },
+          "variable": "grade"
+        }
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "detail": "No verified same-statement reported contained mass, and the exact inputs for the governed contained TREO derivation have not been established.",
+      "estimate_date_review": [
+        {
+          "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+          "detail": "Same-edition publisher date not verified.",
+          "physical_page": 2,
+          "reason": "ESTIMATE_DATE_UNBOUND",
+          "scope": "Kennedy",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "status": "BLOCKED"
+        },
+        {
+          "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
+          "detail": "Same-edition publisher date not verified.",
+          "physical_page": 1,
+          "reason": "ESTIMATE_DATE_UNBOUND",
+          "scope": "Kennedy",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "status": "BLOCKED"
+        }
+      ],
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "reason": "MISSING_REQUIRED_INPUT",
+      "revalidated_source_records": [
+        {
+          "header": {
+            "locator": "PDF page 2, line 3, columns 27-32",
+            "physical_page": 2,
+            "text": "Tonnes (Mt)"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "Table 1: Kennedy Project Inferred MRE",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "source_url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf",
+          "unit": "Mt",
+          "value": {
+            "locator": "PDF page 2, line 7, columns 31-32",
+            "physical_page": 2,
+            "text": "88"
+          },
+          "variable": "other_reported_quantity"
+        },
+        {
+          "header": {
+            "locator": "PDF page 2, line 3, columns 42-45",
+            "physical_page": 2,
+            "text": "TREO (ppm)"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "Table 1: Kennedy Project Inferred MRE",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "source_url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf",
+          "unit": "ppm",
+          "value": {
+            "locator": "PDF page 2, line 7, columns 42-46",
+            "physical_page": 2,
+            "text": "1,200"
+          },
+          "variable": "other_reported_quantity"
+        },
+        {
+          "header": {
+            "locator": "PDF page 1, line 35",
+            "physical_page": 1,
+            "text": "Ore tonnage"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "DevEx Resources (ASX: DEV; DevEx or the Company) is pleased to announce a maiden Inferred Mineral Resource Estimate (MRE) for its 100%-owned Kennedy Rare Earths Project (Kennedy Project) in North Queensland (Figure 1).",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "source_url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf",
+          "unit": "million tonnes",
+          "value": {
+            "locator": "PDF page 1, line 35",
+            "physical_page": 1,
+            "text": "150"
+          },
+          "variable": "ore_mt"
+        },
+        {
+          "header": {
+            "locator": "PDF page 1, line 35",
+            "physical_page": 1,
+            "text": "TREO grade"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "DevEx Resources (ASX: DEV; DevEx or the Company) is pleased to announce a maiden Inferred Mineral Resource Estimate (MRE) for its 100%-owned Kennedy Rare Earths Project (Kennedy Project) in North Queensland (Figure 1).",
+          "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+          "source_url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf",
+          "unit": "ppm",
+          "value": {
+            "locator": "PDF page 1, line 35",
+            "physical_page": 1,
+            "text": "1,000"
+          },
+          "variable": "grade"
+        }
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "detail": "No verified same-statement reported contained mass, and the exact inputs for the governed contained TREO derivation have not been established.",
+      "estimate_date_review": [
+        {
+          "capture_sha256": "b136d5afc7f48955b9e50ca9a8ab1c729bed282a2eaa95ca87537f5f1d9ca270",
+          "physical_page": 55,
+          "reason": "ESTIMATE_DATE_UNBOUND",
+          "scope": "Sandy Mitchell",
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+          "status": "BLOCKED"
+        }
+      ],
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "reason": "MISSING_REQUIRED_INPUT",
+      "revalidated_source_records": [
+        {
+          "header": {
+            "locator": "PDF page 55, line 8, columns 44-49",
+            "physical_page": 55,
+            "text": "Tonnes (000)"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL As at 22 September 2026",
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260930/pdf/074ptqy2vylmy7.pdf",
+          "unit": "kt",
+          "value": {
+            "locator": "PDF page 55, line 28, columns 43-49",
+            "physical_page": 55,
+            "text": "379,421"
+          },
+          "variable": "ore_mt"
+        },
+        {
+          "header": {
+            "locator": "PDF page 55, line 8, columns 173-176",
+            "physical_page": 55,
+            "text": "TREO (ppm)"
+          },
+          "material": "WHOLE_ORE",
+          "scope": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL As at 22 September 2026",
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260930/pdf/074ptqy2vylmy7.pdf",
+          "unit": "ppm",
+          "value": {
+            "locator": "PDF page 55, line 28, columns 174-176",
+            "physical_page": 55,
+            "text": "340"
+          },
+          "variable": "grade"
+        },
+        {
+          "header": {
+            "locator": "PDF page 55, line 8, columns 180-187",
+            "physical_page": 55,
+            "text": "TREO + Y (ppm)"
+          },
+          "material": "TREO plus Y as reported",
+          "scope": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL As at 22 September 2026",
+          "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+          "source_url": "https://announcements.asx.com.au/asxpdf/20260930/pdf/074ptqy2vylmy7.pdf",
+          "unit": "ppm",
+          "value": {
+            "locator": "PDF page 55, line 28, columns 184-186",
+            "physical_page": 55,
+            "text": "370"
+          },
+          "variable": "other_reported_quantity"
+        }
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "column_id": "contained_treo_kt",
+      "detail": "Two original rows have nonintersecting printed intervals. The available official PDF has a distinct SHA and remains a separate edition.",
+      "distinct_edition_readback": [
+        {
+          "locator": "PDF page 1, lines 25-30",
+          "physical_page": 1,
+          "quote": "0.20 29.98 1.04 29% 311,800 89,900",
+          "source_sha256": "89367779e1720918fc6c1669e58b6c85690b38942842934384344825d813d868"
+        },
+        {
+          "locator": "PDF page 11, lines 28-67",
+          "physical_page": 11,
+          "quote": "TOTAL 29.98 1.04 29 312,300 89,300",
+          "source_sha256": "89367779e1720918fc6c1669e58b6c85690b38942842934384344825d813d868"
+        }
+      ],
+      "distinct_official_edition": {
+        "actual_sha256": "89367779e1720918fc6c1669e58b6c85690b38942842934384344825d813d868",
+        "at": "2026-12-02T04:40:37.271367+00:00",
+        "expected_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+        "frozen_manifest_disposition": "An acquisition event falls after the frozen last request",
+        "http_status": 200,
+        "url": "https://announcements.asx.com.au/asxpdf/20231130/pdf/05y0dpy5c135l9.pdf"
+      },
+      "estimate_date_review": [
+        {
+          "capture_sha256": "c2829ba8c609d8190bb580926f25e072c82fae06e1b450a962d02d4cd43b62d1",
+          "physical_page": 11,
+          "reason": "SOURCE_UNAVAILABLE",
+          "scope": "Yin",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "status": "BLOCKED"
+        }
+      ],
+      "original_comparison": {
+        "comparison_unit": "kt TREO",
+        "flag": "CONFLICTING_QUALIFYING_PRINTED_READINGS",
+        "identity": {
+          "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+          "chemical_basis": "TREO",
+          "cutoff": "0.20",
+          "cutoff_analyte": "TREO",
+          "cutoff_unit": "%",
+          "denominator_basis": null,
+          "effective_date": null,
+          "material_basis": "WHOLE_ORE",
+          "scope": "Yin Ironstone Complex Mineral Resource",
+          "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+          "variable": "contained_treo_kt"
+        },
+        "policy_sha256": "184d0f4a260ec0e051e9c086e3ef39fa38d983fb2077f7b6fbbc0124e56e9e89",
+        "positions": [
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 1, line 23",
+            "normalized_decimal": "311.800",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "311.7995",
+              "311.8005"
+            ],
+            "physical_page": 1,
+            "position_kind": "TABLE",
+            "quote": "0.20 29.98 1.04 29% 311,800 89,900",
+            "raw_unit": "t",
+            "row": "0.20% cutoff",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 1",
+            "token": "311,800"
+          },
+          {
+            "column": "Contained TREO",
+            "locator": "PDF page 11, line 30",
+            "normalized_decimal": "312.300",
+            "normalized_precision_exponent": -3,
+            "normalized_rounding_interval": [
+              "312.2995",
+              "312.3005"
+            ],
+            "physical_page": 11,
+            "position_kind": "TABLE",
+            "quote": "TOTAL 29.98 1.04 29 312,300 89,300",
+            "raw_unit": "t",
+            "row": "Total",
+            "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+            "table": "Table 4",
+            "token": "312,300"
+          }
+        ],
+        "selected_reading": null
+      },
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "reason": "ROUNDING_CONFLICT",
+      "revalidated_source_records": [],
+      "status": "BLOCKED"
+    }
+  ],
+  "priority_projection": {
+    "after": 1525,
+    "base_display_sha256": "fefa6d3f819ccc7fcdefa8bcc47c0f9a84174b0e40898052a381822279e5c55b",
+    "before": 1523,
+    "cells": [
+      {
+        "anchor_id": "2eea6e01b2ec6f9e9f7ab2dc69c84a72a06d5eb01d4661c3b7ac14efe51c6b2f",
+        "column_id": "latitude",
+        "comparable": "NO",
+        "evidence_state": "VALIDATED_DESCRIPTIVE",
+        "geometry_role": "OFFICIAL_MINE_POINT",
+        "locator": "WA_MINEDEX:site_code=S0001709",
+        "metadata_evidence": "{\"anchor_id\":\"2eea6e01b2ec6f9e9f7ab2dc69c84a72a06d5eb01d4661c3b7ac14efe51c6b2f\",\"coordinates\":[\"122.547575\",\"-28.863966\"],\"crs\":\"EPSG:4326\",\"dataset\":\"WA_MINEDEX\",\"dataset_version_date\":\"2026-11-26\",\"dataset_version_id\":\"WA_DMIRS-001_EXTRACT_2026-11-26\",\"display_only\":true,\"evidence_type\":\"GOVERNMENT_SITE_POINT\",\"geometry_role\":\"OFFICIAL_MINE_POINT\",\"locator\":\"WA_MINEDEX:site_code=S0001709\",\"native_coordinates\":[\"122.547575\",\"-28.863966\"],\"native_crs\":\"EPSG:7844\",\"native_id\":\"S0001709\",\"native_name\":\"Central Lanthanide (CLD)\",\"native_role\":\"Mine\",\"policy\":\"government-point-dataset-edition-v1\",\"project_id\":\"AU-efff91a06cf344122d88\",\"project_link\":{\"anchors\":[{\"anchor_id\":\"5102957605a4b3a850cc1cf633f2980d0a42c1721c7d18163606f2c3ada9aa68\",\"bbox\":null,\"column\":null,\"contract_version\":\"evidence-anchor-v1\",\"locator\":\"PDF page 3, native whitespace-folded characters 945-961\",\"offset\":null,\"page\":3,\"quote\":\"Mt Weld open pit\",\"role\":\"PROJECT_QUOTE\",\"row\":null,\"source_key\":\"seed-0e199202bc98d13c2e420af6\",\"source_sha\":\"fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503\",\"table\":null,\"text_span\":{\"end\":961,\"scope\":\"PAGE\",\"start\":945,\"view\":\"NATIVE_PDF_WHITESPACE_FOLDED\"}},{\"anchor_id\":\"c8e50ccc623c4faddc20a72828062923604dbca3878efea2dcd2467995c4702b\",\"bbox\":null,\"column\":null,\"contract_version\":\"evidence-anchor-v1\",\"locator\":\"PDF page 3, native whitespace-folded characters 147-179\",\"offset\":null,\"page\":3,\"quote\":\"Central Lanthanide Deposit (CLD)\",\"role\":\"DISTINCTIVE_SUBSITE_QUOTE\",\"row\":null,\"source_key\":\"seed-0e199202bc98d13c2e420af6\",\"source_sha\":\"fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503\",\"table\":null,\"text_span\":{\"end\":179,\"scope\":\"PAGE\",\"start\":147,\"view\":\"NATIVE_PDF_WHITESPACE_FOLDED\"}}],\"role\":\"ISSUER_PROJECT_AND_DISTINCTIVE_SUBSITE_LINK\",\"source_sha256\":\"fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503\",\"source_url\":\"https://wcsecure.weblink.com.au/pdf/LYC/02835257.pdf\"},\"publisher_evidence_id\":\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"publisher_registry\":null,\"release_id\":\"b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a\",\"scope_id\":\"be9f10cdfd68a61a3108ec097fda26266543133f4b18b7f35bb3e2a8640c246f\",\"selection_id\":\"3e5c05bd2beb96fa453868314727f949e107881cf409cec7bbebd32cf7e279f1\",\"source_capture_sha256\":\"f59a2e45a8d2f6a6b57ef8f0c9a80400751a1465fe1a539142671772198097cd\",\"source_sha256\":\"708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc\",\"source_url\":\"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query?f=json&where=UPPER%28proj_title%29+LIKE+%27%25MT+WELD%25%27+OR+UPPER%28site_title%29+LIKE+%27%25MT+WELD%25%27&outFields=oid%2Cgid%2Csite_code%2Csite_title%2Cshort_name%2Csite_commo%2Csite_type_%2Csite_sub_t%2Csite_stage%2Cproj_code%2Cproj_title%2Cpoint_conf%2Clatitude%2Clongitude%2Cweb_link%2Cextract_da&returnGeometry=true&orderByFields=site_code&resultRecordCount=60\",\"temporal_decision\":{\"acquired_at\":\"2026-11-28T06:48:24.136724+00:00\",\"availability_role\":\"UNCLASSIFIED\",\"available_date\":null,\"cutoff\":\"2026-12-01\",\"decision_id\":\"0a1c34e7cdb01ec3ed3c0791e004d0f7e9b25d9e0964ccdd623cc68613785e5b\",\"earliest_proven_public_date\":\"2026-11-26\",\"effective_date\":\"2026-11-26\",\"event_date\":null,\"evidence_ids\":[\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"986bb64c4c16d71e7e16a12f5fe855bb2431ffd92a528d0b36814bd897fa62da\"],\"matching_evidence_ids\":[\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"986bb64c4c16d71e7e16a12f5fe855bb2431ffd92a528d0b36814bd897fa62da\"],\"observation_role\":\"HISTORICAL_MEASUREMENT\",\"policy_version\":\"temporal-evidence-v1\",\"publication_date\":null,\"reacquired_at\":null,\"reason\":\"EXACT_EDITION_PUBLIC_BY_CUTOFF\",\"reported_publication_date\":null,\"source_sha256\":\"708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc\",\"status\":\"ELIGIBLE\"},\"validation_id\":\"096f941aa3699ad5f071570526a42bef9b85abe135a33e0f6b7fee15b1e9fb4d\",\"version_metadata_capture_sha256\":\"d2ef4bdb75c988631111b87fc174418c0a1a5d21209ae00a42aec759c3e17e64\",\"version_reference_sha256\":\"8028cf64ebf22118a6a17d9b84ad10da1f9951d1e3aec62f7a1c3d0d7eb165d7\"}",
+        "precision": "{\"mode\":\"EXACT_SOURCE_TOKEN\",\"token\":\"-28.863966\",\"unit\":\"decimal_degrees\"}",
+        "project_id": "AU-efff91a06cf344122d88",
+        "raw_unit": "decimal_degrees",
+        "raw_value": "-28.863966",
+        "reason": "VERIFIED_GOVERNMENT_SITE_POINT",
+        "release_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+        "scope": "Central Lanthanide (CLD)",
+        "scope_id": "be9f10cdfd68a61a3108ec097fda26266543133f4b18b7f35bb3e2a8640c246f",
+        "selection_id": "3e5c05bd2beb96fa453868314727f949e107881cf409cec7bbebd32cf7e279f1",
+        "source_key": "WA_MINEDEX",
+        "source_sha256": "708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc",
+        "source_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query?f=json&where=UPPER%28proj_title%29+LIKE+%27%25MT+WELD%25%27+OR+UPPER%28site_title%29+LIKE+%27%25MT+WELD%25%27&outFields=oid%2Cgid%2Csite_code%2Csite_title%2Cshort_name%2Csite_commo%2Csite_type_%2Csite_sub_t%2Csite_stage%2Cproj_code%2Cproj_title%2Cpoint_conf%2Clatitude%2Clongitude%2Cweb_link%2Cextract_da&returnGeometry=true&orderByFields=site_code&resultRecordCount=60",
+        "temporal_decision_id": "0a1c34e7cdb01ec3ed3c0791e004d0f7e9b25d9e0964ccdd623cc68613785e5b",
+        "temporal_evidence_ids": "[\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"986bb64c4c16d71e7e16a12f5fe855bb2431ffd92a528d0b36814bd897fa62da\"]",
+        "temporal_policy_version": "temporal-evidence-v1",
+        "temporal_status": "ELIGIBLE",
+        "unit": "decimal_degrees",
+        "validation_id": "096f941aa3699ad5f071570526a42bef9b85abe135a33e0f6b7fee15b1e9fb4d",
+        "value": "-28.863966",
+        "value_origin": "GOVERNMENT_SITE_POINT",
+        "value_state": "PRESENT"
+      },
+      {
+        "anchor_id": "2eea6e01b2ec6f9e9f7ab2dc69c84a72a06d5eb01d4661c3b7ac14efe51c6b2f",
+        "column_id": "longitude",
+        "comparable": "NO",
+        "evidence_state": "VALIDATED_DESCRIPTIVE",
+        "geometry_role": "OFFICIAL_MINE_POINT",
+        "locator": "WA_MINEDEX:site_code=S0001709",
+        "metadata_evidence": "{\"anchor_id\":\"2eea6e01b2ec6f9e9f7ab2dc69c84a72a06d5eb01d4661c3b7ac14efe51c6b2f\",\"coordinates\":[\"122.547575\",\"-28.863966\"],\"crs\":\"EPSG:4326\",\"dataset\":\"WA_MINEDEX\",\"dataset_version_date\":\"2026-11-26\",\"dataset_version_id\":\"WA_DMIRS-001_EXTRACT_2026-11-26\",\"display_only\":true,\"evidence_type\":\"GOVERNMENT_SITE_POINT\",\"geometry_role\":\"OFFICIAL_MINE_POINT\",\"locator\":\"WA_MINEDEX:site_code=S0001709\",\"native_coordinates\":[\"122.547575\",\"-28.863966\"],\"native_crs\":\"EPSG:7844\",\"native_id\":\"S0001709\",\"native_name\":\"Central Lanthanide (CLD)\",\"native_role\":\"Mine\",\"policy\":\"government-point-dataset-edition-v1\",\"project_id\":\"AU-efff91a06cf344122d88\",\"project_link\":{\"anchors\":[{\"anchor_id\":\"5102957605a4b3a850cc1cf633f2980d0a42c1721c7d18163606f2c3ada9aa68\",\"bbox\":null,\"column\":null,\"contract_version\":\"evidence-anchor-v1\",\"locator\":\"PDF page 3, native whitespace-folded characters 945-961\",\"offset\":null,\"page\":3,\"quote\":\"Mt Weld open pit\",\"role\":\"PROJECT_QUOTE\",\"row\":null,\"source_key\":\"seed-0e199202bc98d13c2e420af6\",\"source_sha\":\"fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503\",\"table\":null,\"text_span\":{\"end\":961,\"scope\":\"PAGE\",\"start\":945,\"view\":\"NATIVE_PDF_WHITESPACE_FOLDED\"}},{\"anchor_id\":\"c8e50ccc623c4faddc20a72828062923604dbca3878efea2dcd2467995c4702b\",\"bbox\":null,\"column\":null,\"contract_version\":\"evidence-anchor-v1\",\"locator\":\"PDF page 3, native whitespace-folded characters 147-179\",\"offset\":null,\"page\":3,\"quote\":\"Central Lanthanide Deposit (CLD)\",\"role\":\"DISTINCTIVE_SUBSITE_QUOTE\",\"row\":null,\"source_key\":\"seed-0e199202bc98d13c2e420af6\",\"source_sha\":\"fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503\",\"table\":null,\"text_span\":{\"end\":179,\"scope\":\"PAGE\",\"start\":147,\"view\":\"NATIVE_PDF_WHITESPACE_FOLDED\"}}],\"role\":\"ISSUER_PROJECT_AND_DISTINCTIVE_SUBSITE_LINK\",\"source_sha256\":\"fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503\",\"source_url\":\"https://wcsecure.weblink.com.au/pdf/LYC/02835257.pdf\"},\"publisher_evidence_id\":\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"publisher_registry\":null,\"release_id\":\"b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a\",\"scope_id\":\"be9f10cdfd68a61a3108ec097fda26266543133f4b18b7f35bb3e2a8640c246f\",\"selection_id\":\"3e5c05bd2beb96fa453868314727f949e107881cf409cec7bbebd32cf7e279f1\",\"source_capture_sha256\":\"f59a2e45a8d2f6a6b57ef8f0c9a80400751a1465fe1a539142671772198097cd\",\"source_sha256\":\"708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc\",\"source_url\":\"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query?f=json&where=UPPER%28proj_title%29+LIKE+%27%25MT+WELD%25%27+OR+UPPER%28site_title%29+LIKE+%27%25MT+WELD%25%27&outFields=oid%2Cgid%2Csite_code%2Csite_title%2Cshort_name%2Csite_commo%2Csite_type_%2Csite_sub_t%2Csite_stage%2Cproj_code%2Cproj_title%2Cpoint_conf%2Clatitude%2Clongitude%2Cweb_link%2Cextract_da&returnGeometry=true&orderByFields=site_code&resultRecordCount=60\",\"temporal_decision\":{\"acquired_at\":\"2026-11-28T06:48:24.136724+00:00\",\"availability_role\":\"UNCLASSIFIED\",\"available_date\":null,\"cutoff\":\"2026-12-01\",\"decision_id\":\"0a1c34e7cdb01ec3ed3c0791e004d0f7e9b25d9e0964ccdd623cc68613785e5b\",\"earliest_proven_public_date\":\"2026-11-26\",\"effective_date\":\"2026-11-26\",\"event_date\":null,\"evidence_ids\":[\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"986bb64c4c16d71e7e16a12f5fe855bb2431ffd92a528d0b36814bd897fa62da\"],\"matching_evidence_ids\":[\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"986bb64c4c16d71e7e16a12f5fe855bb2431ffd92a528d0b36814bd897fa62da\"],\"observation_role\":\"HISTORICAL_MEASUREMENT\",\"policy_version\":\"temporal-evidence-v1\",\"publication_date\":null,\"reacquired_at\":null,\"reason\":\"EXACT_EDITION_PUBLIC_BY_CUTOFF\",\"reported_publication_date\":null,\"source_sha256\":\"708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc\",\"status\":\"ELIGIBLE\"},\"validation_id\":\"096f941aa3699ad5f071570526a42bef9b85abe135a33e0f6b7fee15b1e9fb4d\",\"version_metadata_capture_sha256\":\"d2ef4bdb75c988631111b87fc174418c0a1a5d21209ae00a42aec759c3e17e64\",\"version_reference_sha256\":\"8028cf64ebf22118a6a17d9b84ad10da1f9951d1e3aec62f7a1c3d0d7eb165d7\"}",
+        "precision": "{\"mode\":\"EXACT_SOURCE_TOKEN\",\"token\":\"122.547575\",\"unit\":\"decimal_degrees\"}",
+        "project_id": "AU-efff91a06cf344122d88",
+        "raw_unit": "decimal_degrees",
+        "raw_value": "122.547575",
+        "reason": "VERIFIED_GOVERNMENT_SITE_POINT",
+        "release_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+        "scope": "Central Lanthanide (CLD)",
+        "scope_id": "be9f10cdfd68a61a3108ec097fda26266543133f4b18b7f35bb3e2a8640c246f",
+        "selection_id": "3e5c05bd2beb96fa453868314727f949e107881cf409cec7bbebd32cf7e279f1",
+        "source_key": "WA_MINEDEX",
+        "source_sha256": "708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc",
+        "source_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/0/query?f=json&where=UPPER%28proj_title%29+LIKE+%27%25MT+WELD%25%27+OR+UPPER%28site_title%29+LIKE+%27%25MT+WELD%25%27&outFields=oid%2Cgid%2Csite_code%2Csite_title%2Cshort_name%2Csite_commo%2Csite_type_%2Csite_sub_t%2Csite_stage%2Cproj_code%2Cproj_title%2Cpoint_conf%2Clatitude%2Clongitude%2Cweb_link%2Cextract_da&returnGeometry=true&orderByFields=site_code&resultRecordCount=60",
+        "temporal_decision_id": "0a1c34e7cdb01ec3ed3c0791e004d0f7e9b25d9e0964ccdd623cc68613785e5b",
+        "temporal_evidence_ids": "[\"4211668213183d20d5b2394ca9a1ece1eafa9f2044d5d9a65312a643d060a350\",\"986bb64c4c16d71e7e16a12f5fe855bb2431ffd92a528d0b36814bd897fa62da\"]",
+        "temporal_policy_version": "temporal-evidence-v1",
+        "temporal_status": "ELIGIBLE",
+        "unit": "decimal_degrees",
+        "validation_id": "096f941aa3699ad5f071570526a42bef9b85abe135a33e0f6b7fee15b1e9fb4d",
+        "value": "122.547575",
+        "value_origin": "GOVERNMENT_SITE_POINT",
+        "value_state": "PRESENT"
+      }
+    ],
+    "scientific_parent": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a"
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "additional_access_attempts": [
+      {
+        "actual_sha256": "89367779e1720918fc6c1669e58b6c85690b38942842934384344825d813d868",
+        "at": "2026-12-02T04:40:37.271367+00:00",
+        "bytes": 5164709,
+        "captured": true,
+        "detail": null,
+        "expected_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+        "final_url": "https://announcements.asx.com.au/asxpdf/20231130/pdf/05y0dpy5c135l9.pdf",
+        "headers": null,
+        "http_status": 200,
+        "kind": "pdf",
+        "name": "yin-asx",
+        "response_mime": "application/pdf",
+        "restored": false,
+        "status": "FETCHED",
+        "url": "https://announcements.asx.com.au/asxpdf/20231130/pdf/05y0dpy5c135l9.pdf"
+      },
+      {
+        "actual_sha256": "43f188b856528a97d95e865abebfbceb02141341a32439e60272a320f2efef62",
+        "at": "2026-12-02T04:40:36.775535+00:00",
+        "bytes": 390975,
+        "captured": true,
+        "detail": null,
+        "expected_sha256": null,
+        "final_url": "https://www.iluka.com/media/k40pfhj5/resource-and-reserve-deposit.pdf?lang=en-AU",
+        "headers": null,
+        "http_status": 200,
+        "kind": "pdf",
+        "name": "euston-iluka",
+        "response_mime": "application/pdf",
+        "restored": false,
+        "status": "FETCHED",
+        "url": "https://www.iluka.com/media/k40pfhj5/resource-and-reserve-deposit.pdf?lang=en-AU"
+      },
+      {
+        "actual_sha256": null,
+        "at": "2026-12-02T04:40:36.660556+00:00",
+        "bytes": 0,
+        "captured": false,
+        "detail": "robots.txt",
+        "expected_sha256": null,
+        "final_url": "https://wp-wimresource-2023.s3.ap-southeast-2.amazonaws.com/media/2023/10/AVONBANKPROJECTRESOURCEUPDATE.pdf",
+        "headers": null,
+        "http_status": 403,
+        "kind": "pdf",
+        "name": "avonbank-wim",
+        "response_mime": null,
+        "restored": false,
+        "status": "SOURCE_POLICY_RESTRICTED",
+        "url": "https://wp-wimresource-2023.s3.ap-southeast-2.amazonaws.com/media/2023/10/AVONBANKPROJECTRESOURCEUPDATE.pdf"
+      },
+      {
+        "actual_sha256": "82668f7aec81c25bcb50ce1a5cee7331dc17d5386fbeea892e23555e2c7ee1ed",
+        "at": "2026-12-02T04:40:36.928301+00:00",
+        "bytes": 11331,
+        "captured": true,
+        "detail": null,
+        "expected_sha256": "82668f7aec81c25bcb50ce1a5cee7331dc17d5386fbeea892e23555e2c7ee1ed",
+        "final_url": "https://api.datacite.org/dois/10.26186/150802",
+        "headers": null,
+        "http_status": 200,
+        "kind": "json",
+        "name": "ga-citation",
+        "response_mime": "application/json",
+        "restored": true,
+        "status": "FETCHED",
+        "url": "https://api.datacite.org/dois/10.26186/150802"
+      }
+    ],
+    "archived_r99_date_artifacts_reused": true,
+    "base_scientific_candidate": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+    "date_replays": [
+      {
+        "BLOCKED": 81,
+        "PASS": 12,
+        "projects": 93,
+        "wall_seconds": 16.69
+      },
+      {
+        "BLOCKED": 81,
+        "PASS": 12,
+        "projects": 93,
+        "wall_seconds": 16.643
+      }
+    ],
+    "exact_pdf_editions_restored": 91,
+    "formal_store_writes": 0,
+    "llm_science_decisions": 0,
+    "local_tests": {
+      "executed": 911,
+      "passed": 782,
+      "seconds": 15.946,
+      "skipped": 129
+    },
+    "official_source_sha256": "708de5c7a72d93a74e1ad318a514e19675e108f779cc7a91489cb624a08838cc",
+    "output_sha256": {
+      "census_93x51_preview.csv": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "estimate_review.json": "a3aeb4cf2550dbb20474b980c651c72bbf4bca0c56ef4de82cd0e438a5c46beb",
+      "geo_projection.json": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geo_review.json": "f12470e2518b340b05a3360ceae73d42470a099674d85a96c989fff48dc18226",
+      "p2_dispositions.json": "9d7e85f25668e542775420f7afa41896d2c4e1899f60fe202fce78797d0ce70a"
+    },
+    "point_replays": [
+      {
+        "rss_kib": 29532,
+        "seconds": 0.312005
+      },
+      {
+        "rss_kib": 29536,
+        "seconds": 0.319693
+      }
+    ],
+    "policy": "resource-effective-date-publication-bound-v1",
+    "requested_frozen_pdf_editions": 115,
+    "source_manifest_opened_pdfs_by_project": 103,
+    "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 33,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 152,
+      "NO_APPROVED_SELECTION": 10,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 6,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

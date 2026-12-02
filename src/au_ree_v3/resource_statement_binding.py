@@ -107,6 +107,23 @@ def _original_estimate_update(document, spec, declaration, publication):
             "earlier_publication_date": earlier_day.isoformat()}
 
 
+def discover_first_publication_witness(document, scope_reference, publication):
+    """Locate an unambiguous, same-scope first disclosure on the original cover."""
+    if not scope_reference or len(scope_reference) < 5 or not publication or len(publication) != 10:
+        return None
+    scope = re.compile(rf"\b{re.escape(scope_reference)}\b", re.I)
+    blocks = [flatten_report_text(block.text) for block in document.blocks(1)]
+    declarations = [text for text in blocks if scope.search(text) and _FIRST_DISCLOSURE.search(text)
+                    and not _REPUBLICATION.search(text)]
+    published = date.fromisoformat(publication)
+    token = re.compile(rf"\b0?{published.day}\s+{published:%B}\s*,?\s+{published.year}\b", re.I)
+    dates = [match.group() for text in blocks for match in token.finditer(text)]
+    if len(declarations) != 1 or len(dates) != 1:
+        return None
+    return {"scope_reference": scope_reference, "declaration": {"page": 1, "quote": declarations[0]},
+            "date": {"page": 1, "quote": dates[0]}}
+
+
 def first_publication_upper_bound(document, binding, caption, *, effective_date):
     """Bind an exact issuer first-disclosure witness to the selected resource caption."""
     spec = binding.get("first_publication")
