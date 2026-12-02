@@ -31,6 +31,8 @@ PYTHONPATH=src python -B -m au_ree_v3 census export-legacy51 \
 
 若正式原件尚缺，第一個命令仍可產出候選資料及逐筆收據 `formal_verification.csv`，並以狀態碼 2 回報正式重播受阻。91 個舊正式鍵的任何值或 lineage 不符都會拒絕候選建置。預覽時把輸出目錄放在 `web/data/census-standard/<candidate_id>/`，以靜態伺服器載入 `census-standard.html?candidate=<candidate_id>&sha256=<manifest.json SHA-256>`。歷史版本仍由網站首頁切換。
 
+R106 回補 [Census 展示候選的來源證據](../research/census_display_evidence_r106.md)，重播指令沿用 R105。新版候選全表有值 840 格，舊 51 欄的 1,525 筆都可讀。仍有 21 筆待查證，51 欄取代驗收維持受阻。
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
