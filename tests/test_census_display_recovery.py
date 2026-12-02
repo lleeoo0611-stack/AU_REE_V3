@@ -14,9 +14,10 @@ from au_ree_v3.census_display_recovery import (
 )
 from au_ree_v3.census_public_disclosures import SCHEMA, supplemental_display_editions
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
-from au_ree_v3.documents import PDFDocument
+from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
+from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,6 +141,21 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual(len(found), 9)
         self.assertEqual(found["dy2o3_ppm"], "19")
         self.assertEqual(found["y2o3_ppm"], "104")
+
+    @unittest.skipUnless(os.environ.get("AU_REE_PUBLIC_DISCLOSURE_FIXTURE"), "Exact public disclosure annex unavailable")
+    def test_scope_below_narraburra_aggregate_only_with_original_headers(self):
+        fixture = Path(os.environ["AU_REE_PUBLIC_DISCLOSURE_FIXTURE"])
+        digest = "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+        survey = CensusSourceSurvey([{"kind": "pdf", "sha256": digest}], fixture / "cas-a")
+        document = survey.document(digest)
+        row = next(r for r in survey.native_rows(digest, include_classified=True) if (r.physical_page, r.row_line) == (94, 26))
+        headers = tuple(c.header for c in row.cells if c.variable and c.header)
+        context = {"physical_page": 94, "row_line": 26, "row_text": document.locate(94, line=26).text}
+        with self.assertRaises(DocumentError):
+            bind_statement_qualifiers(document, row.cells[0].caption, **context)
+        proof = bind_statement_qualifiers(document, row.cells[0].caption, trailing_headers=headers, **context)
+        self.assertEqual(proof["row_locator"], "PDF page 94, line 26")
+        self.assertEqual([c.value.text for c in row.cells if c.variable in {"ore_mt", "grade"}], ["47.4", "697.89"])
 
     @unittest.skipUnless(os.environ.get("AU_REE_R109_CAS"), "Exact government recapture CAS unavailable")
     def test_partial_government_recapture_keeps_the_batch_running(self):

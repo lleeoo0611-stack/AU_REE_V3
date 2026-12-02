@@ -948,6 +948,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         inputs["public_disclosure_bundle"] = json.loads(store.read(disclosure_bundle_sha256))
         evidence_pins["census_public_disclosure_intakes"] = disclosure_bundle_sha256
         evidence_pins["census_public_disclosure_implementation"] = digest(Path(__file__).with_name("census_public_disclosures.py").read_bytes())
+        evidence_pins["resource_statement_qualifiers"] = digest(Path(__file__).with_name("resource_statement_qualifiers.py").read_bytes())
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
     exception_policy = (config / POLICY_FILE).read_bytes()

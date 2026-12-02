@@ -235,7 +235,7 @@ def _row_note(line):
     return row_note_marker(row_label)
 
 
-def _layout(document, caption, physical_page, row_line, row_text):
+def _layout(document, caption, physical_page, row_line, row_text, trailing_headers=()):
     if not caption or not all(_anchor_line(document, span) for span in caption):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "QUALIFIER_CAPTION_DOES_NOT_REPLAY")
     first = caption[0]
@@ -248,6 +248,8 @@ def _layout(document, caption, physical_page, row_line, row_text):
     page_lines = tuple(document.locate(physical_page).text.splitlines())
     marker = _table_key(_TABLE.match(first.text))
     start, header_end = first.line, caption[-1].line
+    if trailing_headers:
+        return _trailing_layout(document, caption, physical_page, row_line, trailing_headers, marker, page_lines)
     if first.physical_page != physical_page:
         if physical_page != first.physical_page + 1 or marker is None:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "QUALIFIER_CONTINUATION_NOT_ESTABLISHED")
@@ -262,6 +264,19 @@ def _layout(document, caption, physical_page, row_line, row_text):
     if not header_end < row_line < end:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "QUALIFIER_ROW_OUTSIDE_CAPTION_TABLE")
     return marker, start, header_end, end, page_lines
+
+
+def _trailing_layout(document, caption, page, row_line, headers, marker, lines):
+    """Bound a same-page native panel whose verified caption follows its aggregate row."""
+    first = caption[0]
+    start = min(anchor.line for anchor in headers)
+    header_end = max(anchor.line for anchor in headers)
+    if (marker is None or first.physical_page != page or not 1 <= start <= header_end < row_line < first.line
+            or len(set(headers)) < 2
+            or any(anchor.physical_page != page or not _anchor_line(document, anchor) for anchor in headers)
+            or any(_TABLE.match(raw) or _DETACHED.match(raw) for raw in lines[start - 1:first.line - 1])):
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "QUALIFIER_ROW_OUTSIDE_CAPTION_TABLE")
+    return marker, start, header_end, first.line, lines
 
 
 def _local_witnesses(caption, page, page_lines, start, header_end, end, row_line):
@@ -405,9 +420,10 @@ def bind_statement_qualifiers(
     row_line: int,
     row_text: str,
     reviewed: Iterable[Mapping] = (),
+    trailing_headers: tuple[Span, ...] = (),
 ) -> dict:
     """Replay a table row and resolve each qualifier independently against native PDF evidence."""
-    marker, start, header_end, end, lines = _layout(document, caption, physical_page, row_line, row_text)
+    marker, start, header_end, end, lines = _layout(document, caption, physical_page, row_line, row_text, trailing_headers)
     local = tuple(_local_witnesses(caption, physical_page, lines, start, header_end, end, row_line))
     reviewed_evidence = tuple(_reviewed_witnesses(
         document, reviewed, local, marker, caption[0], (physical_page, start, end),

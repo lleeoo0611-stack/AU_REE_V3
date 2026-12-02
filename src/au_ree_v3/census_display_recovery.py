@@ -501,9 +501,13 @@ def native_resource_facts(project, edition, survey, temporal):
         if not classification:
             continue
         category, tag = classification
+        headers = ()
+        if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+Inferred\b", line, re.I):
+            headers = tuple(item.header for item in row.cells if item.variable and item.header)
         try:
             qualifiers = bind_statement_qualifiers(document, caption, physical_page=row.physical_page, row_line=row.row_line,
-                                                   row_text=line, reviewed=survey.date_candidates(digest))["roles"]
+                                                   row_text=line, reviewed=survey.date_candidates(digest),
+                                                   trailing_headers=headers)["roles"]
         except (DocumentError, ValueError):
             continue
         if qualifiers["CUTOFF"]["status"] == "CONFLICT" or qualifiers["MATERIAL_BASIS"]["status"] == "CONFLICT":
