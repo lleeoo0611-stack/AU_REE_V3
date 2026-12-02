@@ -179,7 +179,8 @@ def _quote_anchors(document, source_key, binding, project_name):
     return statement, scope, publication, project
 
 
-def _review(document, edition, binding, proofs, cutoff, project_name):
+def review_bound_production_scenario(document, edition, binding, proofs, cutoff, project_name):
+    """Check the printed rate, scenario, scope and temporal proof for one bound edition."""
     key, digest = edition["source_key"], edition["sha256"]
     statement, scope, publication, project = anchors = _quote_anchors(document, key, binding, project_name)
     scenario = _SCENARIOS[binding["scenario"]]
@@ -295,7 +296,7 @@ def _production_forecast_review(profile: Path, sources: Path, assets: Path, bind
                 raise DocumentError("EVIDENCE_INSUFFICIENT", "STUDY_EXACT_PUBLIC_PROOF_MISSING")
             if digest not in views:
                 views[digest] = cache.pdf(content.read(digest), digest, required[digest])
-            row.update(_review(views[digest], edition, binding, proofs, cutoff, registry[project]))
+            row.update(review_bound_production_scenario(views[digest], edition, binding, proofs, cutoff, registry[project]))
         except DocumentError as error:
             row.update(status=error.outcome, reason=str(error))
         except OSError:
@@ -468,6 +469,13 @@ _DISPLAY_PERIOD = {
     ),
     "BASE_CASE_WET_FLOTATION_CONCENTRATE": ("selected base case", "PFS base case, averaging window unspecified"),
 }
+
+
+def forecast_display_labels(scenario):
+    """Return display labels for a source-validated study scenario."""
+    product = _DISPLAY_PRODUCT[scenario][1]
+    period = _DISPLAY_PERIOD.get(scenario)
+    return product, period[1] if period else ""
 
 
 def _display_quote(anchor, spans, token):

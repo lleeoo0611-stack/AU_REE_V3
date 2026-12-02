@@ -344,13 +344,18 @@ def _holder_row(row, jurisdiction, evidence, edition, basis, temporal, scope):
             "temporal_decision": json.loads(canonical_json(temporal.to_dict()))}
 
 
+def read_government_title_rows(raw, jurisdiction, title_ids):
+    """Parse the native legal-register rows for requested title identifiers."""
+    titles = {title_identity(value) for value in title_ids}
+    return _nt_groups(raw, titles) if jurisdiction == "NT" else _feature_groups(raw, jurisdiction, titles)
+
+
 def _evaluate_titles(jurisdiction, bindings, pin, freeze, settings, content, scope_resolver, projects):
     if not pin:
         return [(item, SOURCE_UNAVAILABLE, []) for item in bindings]
     raw, proof, evidence = _bind_capture(jurisdiction, pin, freeze, content, settings)
     edition, basis, temporal = _edition_date(evidence, raw, jurisdiction, proof, settings)
-    titles = {title_identity(item["tenement_id"]) for item in bindings}
-    native = _nt_groups(raw, titles) if jurisdiction == "NT" else _feature_groups(raw, jurisdiction, titles)
+    native = read_government_title_rows(raw, jurisdiction, (item["tenement_id"] for item in bindings))
     rows = []
     for item in bindings:
         title = title_identity(item["tenement_id"])

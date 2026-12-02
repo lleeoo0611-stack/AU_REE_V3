@@ -123,12 +123,12 @@ class CensusSourceSurvey:
         return document.pages if document else ()
 
     @lru_cache(maxsize=None)
-    def native_rows(self, digest):
+    def native_rows(self, digest, *, include_classified=False):
         document = self.document(digest)
         if document is None:
             return ()
         return tuple(row for page in range(1, len(document.pages) + 1)
-                     for row in discover_page_rows(document, page=page))
+                     for row in discover_page_rows(document, page=page, include_classified=include_classified))
 
     @lru_cache(maxsize=128)
     def resource_rows(self, digest, project):
