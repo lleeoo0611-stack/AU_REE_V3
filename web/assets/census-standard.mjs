@@ -1,0 +1,202 @@
+import {publicSourceURL, verified} from "./release.mjs";
+import {reasonLabel} from "./views.mjs";
+
+const states = {
+  PRESENT: "有值", NOT_REPORTED: "原件未報", NOT_APPLICABLE: "不適用",
+  NEEDS_VERIFICATION: "待查證", NO_SOURCE: "缺原件",
+  NO_MRE_IN_REVIEWED_SOURCES: "已查原件未見 MRE",
+};
+const groups = {A: "專案身分", B: "開發與地質", C: "資源估算", D: "組成摘要", F: "生產計畫", G: "說明", E: "氧化物"};
+const badges = {VERIFIED: "正式核驗", CALCULATED: "計算值", MULTI_STATEMENT: "多個聲明",
+  TOTAL_ONLY: "僅合計", LOCATION_METHOD: "位置方法"};
+const hex = /^[a-f0-9]{64}$/;
+const get = id => document.getElementById(id);
+const element = (tag, text, parent) => {
+  const node = document.createElement(tag);
+  if (text !== null) node.textContent = text;
+  parent?.append(node);
+  return node;
+};
+
+const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
+const valueLabel = item => [item.value, item.unit].filter(Boolean).join(" ");
+
+function evidenceItem(parent, item) {
+  const card = element("article", null, parent);
+  element("strong", valueLabel(item), card);
+  if (item.badges.length) element("p", item.badges.map(badge => badges[badge]).join(" · "), card);
+  const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, item.date_basis,
+    item.geometry_role, item.context?.period].filter(Boolean).join(" · ");
+  if (metadata) element("p", metadata, card);
+  if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
+  const proof = item.evidence;
+  if (proof.quote) element("blockquote", proof.quote, card);
+  if (proof.sha256) element("p", `SHA-256 ${proof.sha256}`, card);
+  if (proof.reviewed_sha256) element("p", proof.reviewed_sha256.join(" · "), card);
+  const url = publicSourceURL(proof.url, proof.page);
+  if (url) {
+    const link = element("a", proof.page ? `原件第 ${proof.page} 頁` : "原件", card);
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  if (proof.locator) element("p", proof.locator, card);
+  if (proof.metadata?.formula) element("p", proof.metadata.formula, card);
+  if (item.input_observation_ids?.length) element("p", item.input_observation_ids.join(" · "), card);
+}
+
+function showEvidence(project, column) {
+  get("drawer-title").textContent = `${project.name} · ${column.label_zh}`;
+  const panel = get("drawer-content");
+  const cell = project.cells[column.id];
+  panel.replaceChildren();
+  element("p", states[cell.status], panel);
+  if (cell.status_reason) element("p", reasonLabel(cell.status_reason, "zh-Hant"), panel);
+  for (const sha of cell.reviewed_sha256) element("p", sha, panel);
+  cell.entries.forEach(item => evidenceItem(panel, item));
+  const extra = column.id === "mre_status" ? project.mre_details : column.id === "notes" ? project.review : [];
+  if (extra.length) {
+    const more = element("details", null, panel);
+    more.open = true;
+    element("summary", column.id === "mre_status" ? "資源估算詳情" : "舊欄位審查", more);
+    extra.forEach(item => evidenceItem(more, item));
+  }
+  const legacy = project.legacy_review.filter(item => item.target === column.id ||
+    (column.id === "notes" && item.outcome === "REVIEW"));
+  if (legacy.length) {
+    const review = element("details", null, panel);
+    element("summary", "舊版逐格遷移", review);
+    for (const item of legacy) {
+      element("p", [item.view, item.legacy_id, item.value, reasonLabel(item.reason, "zh-Hant")].filter(Boolean).join(" · "), review);
+    }
+  }
+  get("drawer").showModal();
+}
+
+function renderTable(doc, options) {
+  const table = get("grid");
+  const [head, body] = [table.tHead, table.tBodies[0]];
+  head.replaceChildren();
+  body.replaceChildren();
+  const columns = doc.columns.filter(c => options.expanded || !c.expanded);
+  const heading = element("tr", null, head);
+  const first = element("th", columns[0].label_zh, heading);
+  first.className = "pin";
+  first.rowSpan = 2;
+  for (const [group, label] of Object.entries(groups)) {
+    const count = columns.slice(1).filter(c => c.group === group).length;
+    if (count) {
+      const th = element("th", label, heading);
+      th.colSpan = count;
+      th.scope = "colgroup";
+    }
+  }
+  const fields = element("tr", null, head);
+  for (const column of columns.slice(1)) {
+    const th = element("th", null, fields);
+    th.scope = "col";
+    const sort = element("button", column.label_zh, th);
+    if (options.sort === column.id) th.setAttribute("aria-sort", options.descending ? "descending" : "ascending");
+    sort.addEventListener("click", () => {
+      options.descending = options.sort === column.id && !options.descending;
+      options.sort = column.id;
+      renderTable(doc, options);
+      Array.from(head.querySelectorAll("button")).find(b => b.textContent === column.label_zh)?.focus();
+    });
+    if (column.id === "elements_reported") {
+      const expand = element("button", options.expanded ? "收合" : "展開", th);
+      expand.addEventListener("click", () => get("expand").click());
+    }
+  }
+  const term = get("search").value.trim().toLowerCase(), state = get("state").value;
+  const rows = doc.projects.filter(project => `${project.name} ${project.project_id}`.toLowerCase().includes(term)
+    && (!state || project.cells.state.entries[0]?.value === state));
+  const readValue = row => row.cells[options.sort ?? "project_name"].entries[0]?.value ?? "";
+  rows.sort((a, b) => (options.descending ? -1 : 1) * readValue(a).localeCompare(readValue(b), "zh-Hant", {numeric: true}));
+  for (const project of rows) {
+    const tr = element("tr", null, body);
+    for (const column of columns) {
+      const value = project.cells[column.id];
+      const td = element("td", null, tr);
+      if (column.id === "project_name") td.className = "pin";
+      const button = element("button", value.entries.length ? valueLabel(value.entries[0]) : states[value.status], td);
+      button.type = "button";
+      button.dataset.status = value.status;
+      button.setAttribute("aria-label", `${project.name} ${column.label_zh} ${button.textContent}`);
+      button.addEventListener("click", () => showEvidence(project, column));
+    }
+  }
+}
+
+function setMetrics(doc) {
+  const labels = {core_present: "核心有值率", core_determined: "核心已判定率",
+    expanded_present: "含展開有值率", full_grid_present: "全分母有值率"};
+  const metrics = get("metrics");
+  for (const [label, data] of Object.entries(doc.coverage)) {
+    const card = element("article", null, metrics);
+    card.className = "metric";
+    element("strong", label.startsWith("exclude") ? "排除已查未見 MRE" : "計入已查未見 MRE", card);
+    for (const [key, name] of Object.entries(labels)) {
+      const [n, d] = data[key];
+      element("div", `${name} ${n} / ${d}`, card);
+    }
+    const details = element("details", null, card);
+    element("summary", "逐欄及逐案覆蓋", details);
+    for (const col of doc.columns) element("div", `${col.label_zh} ${data.by_column[col.id].join(" / ")}`, details);
+    for (const p of doc.projects) element("div", `${p.name} ${data.by_project[p.project_id].join(" / ")}`, details);
+  }
+  const card = element("article", null, metrics);
+  card.className = "metric";
+  element("strong", "正式核驗", card);
+  element("div", `新版主表 ${doc.verified_grid_cells} 格`, card);
+  element("div", `含詳情及審查 ${doc.verified_formal_entries} 筆`, card);
+}
+
+async function load() {
+  const query = new URLSearchParams(location.search);
+  const id = query.get("candidate");
+  if (!hex.test(id ?? "")) throw new Error("請使用含候選 ID 及指紋的預覽連結");
+  const base = new URL(`data/census-standard/${id}/`, location.href);
+  const manifest = decode(await verified(new URL("manifest.json", base), query.get("sha256")));
+  if (manifest.status !== "RESEARCH_CANDIDATE" || manifest.candidate_id !== id) throw new Error("候選版本不符");
+  const doc = decode(await verified(new URL("census.json", base), manifest.artifacts["census.json"]));
+  if (doc.schema_version !== "census-display-standard-v1" || doc.candidate_id !== id ||
+      doc.columns.length !== 45 || doc.projects.length !== 93) throw new Error("展示契約不符");
+  get("candidate").textContent = `研究候選 · 截日 ${doc.cutoff} · ${id}`;
+  setMetrics(doc);
+  const options = {expanded: false};
+  const allStates = new Set(doc.projects.map(p => p.cells.state.entries[0]?.value).filter(Boolean));
+  for (const state of Array.from(allStates).sort()) element("option", state, get("state")).value = state;
+  get("search").addEventListener("input", () => renderTable(doc, options));
+  get("state").addEventListener("change", () => renderTable(doc, options));
+  get("expand").addEventListener("click", () => {
+    options.expanded = !options.expanded;
+    get("expand").setAttribute("aria-pressed", options.expanded);
+    get("expand").textContent = options.expanded ? "收合 15 種氧化物" : "展開 15 種氧化物";
+    renderTable(doc, options);
+  });
+  for (const [link, path] of [["wide", "census.csv"], ["long", "census_long.csv"]]) {
+    const control = get(link);
+    control.href = new URL(path, base);
+    control.addEventListener("click", async event => {
+      event.preventDefault();
+      try {
+        const bytes = await verified(new URL(path, base), manifest.artifacts[path]);
+        const url = URL.createObjectURL(new Blob([bytes], {type: "text/csv;charset=utf-8"}));
+        const download = element("a", null);
+        download.href = url;
+        download.download = path;
+        download.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        get("candidate").textContent = error.message;
+      }
+    });
+  }
+  renderTable(doc, options);
+  get("workbench").hidden = false;
+}
+
+load().catch(error => {
+  get("candidate").textContent = error.message;
+});

@@ -1,0 +1,362 @@
+{
+  "schema_version": "census-51-to-display-v1",
+  "columns": [
+    {
+      "position": 1,
+      "legacy_id": "project_id",
+      "legacy_label": "專案ID",
+      "disposition": "MAPPED",
+      "target": "project_name"
+    },
+    {
+      "position": 2,
+      "legacy_id": "developer",
+      "legacy_label": "開發商",
+      "disposition": "MAPPED",
+      "target": "developer"
+    },
+    {
+      "position": 3,
+      "legacy_id": "unlisted_company",
+      "legacy_label": "未上市公司",
+      "disposition": "MAPPED",
+      "target": "listing"
+    },
+    {
+      "position": 4,
+      "legacy_id": "project_name",
+      "legacy_label": "專案名稱",
+      "disposition": "MAPPED",
+      "target": "project_name"
+    },
+    {
+      "position": 5,
+      "legacy_id": "location_zh",
+      "legacy_label": "所在地_中文",
+      "disposition": "MAPPED",
+      "target": "location"
+    },
+    {
+      "position": 6,
+      "legacy_id": "location_en",
+      "legacy_label": "所在地_英文",
+      "disposition": "MAPPED",
+      "target": "location"
+    },
+    {
+      "position": 7,
+      "legacy_id": "country",
+      "legacy_label": "國家",
+      "disposition": "RETIRED",
+      "target": null
+    },
+    {
+      "position": 8,
+      "legacy_id": "state",
+      "legacy_label": "州省地區",
+      "disposition": "MAPPED",
+      "target": "state"
+    },
+    {
+      "position": 9,
+      "legacy_id": "latitude",
+      "legacy_label": "緯度",
+      "disposition": "MAPPED",
+      "target": "coordinates"
+    },
+    {
+      "position": 10,
+      "legacy_id": "longitude",
+      "legacy_label": "經度",
+      "disposition": "MAPPED",
+      "target": "coordinates"
+    },
+    {
+      "position": 11,
+      "legacy_id": "deposit_type_code",
+      "legacy_label": "礦床型態代碼",
+      "disposition": "MAPPED",
+      "target": "deposit_type"
+    },
+    {
+      "position": 12,
+      "legacy_id": "deposit_type",
+      "legacy_label": "礦床型態",
+      "disposition": "MAPPED",
+      "target": "deposit_type"
+    },
+    {
+      "position": 13,
+      "legacy_id": "development_stage_code",
+      "legacy_label": "開發階段代碼",
+      "disposition": "MAPPED",
+      "target": "development_stage"
+    },
+    {
+      "position": 14,
+      "legacy_id": "development_stage_category",
+      "legacy_label": "開發階段類別",
+      "disposition": "MAPPED",
+      "target": "development_stage"
+    },
+    {
+      "position": 15,
+      "legacy_id": "development_stage",
+      "legacy_label": "開發階段",
+      "disposition": "MAPPED",
+      "target": "development_stage"
+    },
+    {
+      "position": 16,
+      "legacy_id": "ore_mt",
+      "legacy_label": "礦石蘊藏量_Mt",
+      "disposition": "MAPPED",
+      "target": "mre_status"
+    },
+    {
+      "position": 17,
+      "legacy_id": "treo_grade_pct",
+      "legacy_label": "TREO品位_pct",
+      "disposition": "MAPPED",
+      "target": "mre_status"
+    },
+    {
+      "position": 18,
+      "legacy_id": "contained_treo_kt",
+      "legacy_label": "總TREO蘊藏量_kt",
+      "disposition": "MAPPED",
+      "target": "mre_status"
+    },
+    {
+      "position": 19,
+      "legacy_id": "magnet_oxide_kt",
+      "legacy_label": "磁鐵稀土氧化物蘊藏量_kt",
+      "disposition": "MAPPED",
+      "target": "magnet_reo"
+    },
+    {
+      "position": 20,
+      "legacy_id": "magnet_pct_of_treo",
+      "legacy_label": "磁鐵稀土佔TREO_pct",
+      "disposition": "MAPPED",
+      "target": "magnet_reo"
+    },
+    {
+      "position": 21,
+      "legacy_id": "ndpr_kt",
+      "legacy_label": "NdPr蘊藏量_kt_需兩者皆公布",
+      "disposition": "MAPPED",
+      "target": "ndpr"
+    },
+    {
+      "position": 22,
+      "legacy_id": "hree8_kt",
+      "legacy_label": "完整重稀土組合蘊藏量_kt_需8元素皆公布",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 23,
+      "legacy_id": "forecast_treo_t_per_year",
+      "legacy_label": "預估年產TREO_t_per_year",
+      "disposition": "MAPPED",
+      "target": "forecast_annual_output"
+    },
+    {
+      "position": 24,
+      "legacy_id": "forecast_ndpr_t_per_year",
+      "legacy_label": "預估年產NdPr_t_per_year",
+      "disposition": "MAPPED",
+      "target": "forecast_annual_output"
+    },
+    {
+      "position": 25,
+      "legacy_id": "product_output",
+      "legacy_label": "產品/產出",
+      "disposition": "MAPPED",
+      "target": "product"
+    },
+    {
+      "position": 26,
+      "legacy_id": "has_treo_resource",
+      "legacy_label": "有TREO資源估計",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 27,
+      "legacy_id": "has_source_document",
+      "legacy_label": "有來源文件",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 28,
+      "legacy_id": "source_name",
+      "legacy_label": "資料來源名稱",
+      "disposition": "SOURCE",
+      "target": null
+    },
+    {
+      "position": 29,
+      "legacy_id": "source_url",
+      "legacy_label": "資料來源URL",
+      "disposition": "SOURCE",
+      "target": null
+    },
+    {
+      "position": 30,
+      "legacy_id": "reported_oxide_count",
+      "legacy_label": "已公布元素數_共15項",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 31,
+      "legacy_id": "reported_oxide_sum_kt",
+      "legacy_label": "已公布元素總和_kt",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 32,
+      "legacy_id": "oxide_sum_over_treo",
+      "legacy_label": "元素總和/TREO",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 33,
+      "legacy_id": "overview_note",
+      "legacy_label": "總說明",
+      "disposition": "MAPPED",
+      "target": "notes"
+    },
+    {
+      "position": 34,
+      "legacy_id": "has_four_magnet_oxides",
+      "legacy_label": "四項磁性元素皆公布",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 35,
+      "legacy_id": "recalculated_magnet_oxide_kt",
+      "legacy_label": "磁性元素重算值_NdPrTbDy_kt",
+      "disposition": "REVIEW",
+      "target": null
+    },
+    {
+      "position": 36,
+      "legacy_id": "la2o3_kt",
+      "legacy_label": "La2O3_氧化鑭_kt",
+      "disposition": "MAPPED",
+      "target": "el_la2o3"
+    },
+    {
+      "position": 37,
+      "legacy_id": "ceo2_kt",
+      "legacy_label": "CeO2_氧化鈰_kt",
+      "disposition": "MAPPED",
+      "target": "el_ceo2"
+    },
+    {
+      "position": 38,
+      "legacy_id": "pr6o11_kt",
+      "legacy_label": "Pr6O11_氧化鐠_kt",
+      "disposition": "MAPPED",
+      "target": "el_pr6o11"
+    },
+    {
+      "position": 39,
+      "legacy_id": "nd2o3_kt",
+      "legacy_label": "Nd2O3_氧化釹_kt",
+      "disposition": "MAPPED",
+      "target": "el_nd2o3"
+    },
+    {
+      "position": 40,
+      "legacy_id": "sm2o3_kt",
+      "legacy_label": "Sm2O3_氧化釤_kt",
+      "disposition": "MAPPED",
+      "target": "el_sm2o3"
+    },
+    {
+      "position": 41,
+      "legacy_id": "eu2o3_kt",
+      "legacy_label": "Eu2O3_氧化銪_kt",
+      "disposition": "MAPPED",
+      "target": "el_eu2o3"
+    },
+    {
+      "position": 42,
+      "legacy_id": "gd2o3_kt",
+      "legacy_label": "Gd2O3_氧化釓_kt",
+      "disposition": "MAPPED",
+      "target": "el_gd2o3"
+    },
+    {
+      "position": 43,
+      "legacy_id": "tb4o7_kt",
+      "legacy_label": "Tb4O7_氧化鋱_kt",
+      "disposition": "MAPPED",
+      "target": "el_tb4o7"
+    },
+    {
+      "position": 44,
+      "legacy_id": "dy2o3_kt",
+      "legacy_label": "Dy2O3_氧化鏑_kt",
+      "disposition": "MAPPED",
+      "target": "el_dy2o3"
+    },
+    {
+      "position": 45,
+      "legacy_id": "ho2o3_kt",
+      "legacy_label": "Ho2O3_氧化鈥_kt",
+      "disposition": "MAPPED",
+      "target": "el_ho2o3"
+    },
+    {
+      "position": 46,
+      "legacy_id": "er2o3_kt",
+      "legacy_label": "Er2O3_氧化鉺_kt",
+      "disposition": "MAPPED",
+      "target": "el_er2o3"
+    },
+    {
+      "position": 47,
+      "legacy_id": "tm2o3_kt",
+      "legacy_label": "Tm2O3_氧化銩_kt",
+      "disposition": "MAPPED",
+      "target": "el_tm2o3"
+    },
+    {
+      "position": 48,
+      "legacy_id": "yb2o3_kt",
+      "legacy_label": "Yb2O3_氧化鐿_kt",
+      "disposition": "MAPPED",
+      "target": "el_yb2o3"
+    },
+    {
+      "position": 49,
+      "legacy_id": "lu2o3_kt",
+      "legacy_label": "Lu2O3_氧化鎦_kt",
+      "disposition": "MAPPED",
+      "target": "el_lu2o3"
+    },
+    {
+      "position": 50,
+      "legacy_id": "y2o3_kt",
+      "legacy_label": "Y2O3_氧化釔_kt",
+      "disposition": "MAPPED",
+      "target": "el_y2o3"
+    },
+    {
+      "position": 51,
+      "legacy_id": "asx_code",
+      "legacy_label": "ASX代碼",
+      "disposition": "MAPPED",
+      "target": "listing"
+    }
+  ]
+}

@@ -1,0 +1,532 @@
+{
+  "schema_version": "census-display-standard-v1",
+  "purpose": "CENSUS_DISPLAY_ONLY",
+  "columns": [
+    {
+      "id": "project_name",
+      "code": "A1",
+      "group": "A",
+      "label_zh": "專案名稱",
+      "label_en": "Project",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "developer",
+      "code": "A2",
+      "group": "A",
+      "label_zh": "開發商",
+      "label_en": "Developer",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "listing",
+      "code": "A3",
+      "group": "A",
+      "label_zh": "上市狀態",
+      "label_en": "Listing",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "state",
+      "code": "A4",
+      "group": "A",
+      "label_zh": "州",
+      "label_en": "State",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "location",
+      "code": "A5",
+      "group": "A",
+      "label_zh": "所在地",
+      "label_en": "Location",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "coordinates",
+      "code": "A6",
+      "group": "A",
+      "label_zh": "座標",
+      "label_en": "Coordinates",
+      "type": "COORDINATES",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "tenements",
+      "code": "A7",
+      "group": "A",
+      "label_zh": "礦權號",
+      "label_en": "Tenements",
+      "type": "LIST",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "issuer_website",
+      "code": "A8",
+      "group": "A",
+      "label_zh": "發行人網站",
+      "label_en": "Issuer website",
+      "type": "URL",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "development_stage",
+      "code": "B1",
+      "group": "B",
+      "label_zh": "開發階段",
+      "label_en": "Development stage",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "latest_study",
+      "code": "B2",
+      "group": "B",
+      "label_zh": "最近完成研究",
+      "label_en": "Latest completed study",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "deposit_type",
+      "code": "B3",
+      "group": "B",
+      "label_zh": "礦床型態",
+      "label_en": "Deposit type",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "latest_announcement",
+      "code": "B4",
+      "group": "B",
+      "label_zh": "最新公告日期",
+      "label_en": "Latest announcement",
+      "type": "DATE",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "mre_status",
+      "code": "C1",
+      "group": "C",
+      "label_zh": "MRE 狀態",
+      "label_en": "MRE status",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "mre_date",
+      "code": "C2",
+      "group": "C",
+      "label_zh": "估算日期",
+      "label_en": "Estimate date",
+      "type": "DATE",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "mre_cutoff",
+      "code": "C3",
+      "group": "C",
+      "label_zh": "邊界品位",
+      "label_en": "Cut-off",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "mre_scope",
+      "code": "C4",
+      "group": "C",
+      "label_zh": "估算範圍",
+      "label_en": "Estimate scope",
+      "type": "TEXT",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "mi_ore_mt",
+      "code": "C5",
+      "group": "C",
+      "label_zh": "M&I 礦石量 Mt",
+      "label_en": "M&I ore (Mt)",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "mi_treo_grade",
+      "code": "C6",
+      "group": "C",
+      "label_zh": "M&I TREO 品位",
+      "label_en": "M&I TREO grade",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "mi_treo_kt",
+      "code": "C7",
+      "group": "C",
+      "label_zh": "M&I 含 TREO kt",
+      "label_en": "M&I contained TREO (kt)",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "inf_ore_mt",
+      "code": "C8",
+      "group": "C",
+      "label_zh": "Inferred 礦石量 Mt",
+      "label_en": "Inferred ore (Mt)",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "inf_treo_grade",
+      "code": "C9",
+      "group": "C",
+      "label_zh": "Inferred TREO 品位",
+      "label_en": "Inferred TREO grade",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "inf_treo_kt",
+      "code": "C10",
+      "group": "C",
+      "label_zh": "Inferred 含 TREO kt",
+      "label_en": "Inferred contained TREO (kt)",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "ndpr",
+      "code": "D1",
+      "group": "D",
+      "label_zh": "NdPr",
+      "label_en": "NdPr",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "magnet_reo",
+      "code": "D2",
+      "group": "D",
+      "label_zh": "磁性稀土 NdPrTbDy",
+      "label_en": "Magnet oxides",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "hree_dytb",
+      "code": "D3",
+      "group": "D",
+      "label_zh": "重稀土 Dy＋Tb",
+      "label_en": "Dy + Tb",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "elements_reported",
+      "code": "D4",
+      "group": "D",
+      "label_zh": "已公布元素",
+      "label_en": "Reported elements",
+      "type": "COUNT",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "product",
+      "code": "F1",
+      "group": "F",
+      "label_zh": "產品",
+      "label_en": "Product",
+      "type": "TEXT",
+      "applicability": "COMPLETED_SCOPING_OR_ABOVE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "forecast_annual_output",
+      "code": "F2",
+      "group": "F",
+      "label_zh": "預估年產",
+      "label_en": "Annual production forecast",
+      "type": "QUANTITY",
+      "applicability": "COMPLETED_SCOPING_OR_ABOVE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "planned_start",
+      "code": "F3",
+      "group": "F",
+      "label_zh": "預定投產",
+      "label_en": "Planned start",
+      "type": "DATE",
+      "applicability": "COMPLETED_SCOPING_OR_ABOVE",
+      "expanded": false,
+      "coverage": true
+    },
+    {
+      "id": "notes",
+      "code": "G1",
+      "group": "G",
+      "label_zh": "總說明",
+      "label_en": "Notes",
+      "type": "TEXT",
+      "applicability": "ALL",
+      "expanded": false,
+      "coverage": false
+    },
+    {
+      "id": "el_la2o3",
+      "code": "E1",
+      "group": "E",
+      "label_zh": "La2O3",
+      "label_en": "La2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_ceo2",
+      "code": "E2",
+      "group": "E",
+      "label_zh": "CeO2",
+      "label_en": "CeO2",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_pr6o11",
+      "code": "E3",
+      "group": "E",
+      "label_zh": "Pr6O11",
+      "label_en": "Pr6O11",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_nd2o3",
+      "code": "E4",
+      "group": "E",
+      "label_zh": "Nd2O3",
+      "label_en": "Nd2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_sm2o3",
+      "code": "E5",
+      "group": "E",
+      "label_zh": "Sm2O3",
+      "label_en": "Sm2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_eu2o3",
+      "code": "E6",
+      "group": "E",
+      "label_zh": "Eu2O3",
+      "label_en": "Eu2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_gd2o3",
+      "code": "E7",
+      "group": "E",
+      "label_zh": "Gd2O3",
+      "label_en": "Gd2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_tb4o7",
+      "code": "E8",
+      "group": "E",
+      "label_zh": "Tb4O7",
+      "label_en": "Tb4O7",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_dy2o3",
+      "code": "E9",
+      "group": "E",
+      "label_zh": "Dy2O3",
+      "label_en": "Dy2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_ho2o3",
+      "code": "E10",
+      "group": "E",
+      "label_zh": "Ho2O3",
+      "label_en": "Ho2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_er2o3",
+      "code": "E11",
+      "group": "E",
+      "label_zh": "Er2O3",
+      "label_en": "Er2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_tm2o3",
+      "code": "E12",
+      "group": "E",
+      "label_zh": "Tm2O3",
+      "label_en": "Tm2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_yb2o3",
+      "code": "E13",
+      "group": "E",
+      "label_zh": "Yb2O3",
+      "label_en": "Yb2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_lu2o3",
+      "code": "E14",
+      "group": "E",
+      "label_zh": "Lu2O3",
+      "label_en": "Lu2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    },
+    {
+      "id": "el_y2o3",
+      "code": "E15",
+      "group": "E",
+      "label_zh": "Y2O3",
+      "label_en": "Y2O3",
+      "type": "QUANTITY",
+      "applicability": "RESOURCE_ESTIMATE",
+      "expanded": true,
+      "coverage": true
+    }
+  ],
+  "states": [
+    "PRESENT",
+    "NOT_REPORTED",
+    "NOT_APPLICABLE",
+    "NEEDS_VERIFICATION",
+    "NO_SOURCE",
+    "NO_MRE_IN_REVIEWED_SOURCES"
+  ],
+  "badges": [
+    "VERIFIED",
+    "CALCULATED",
+    "MULTI_STATEMENT",
+    "TOTAL_ONLY",
+    "LOCATION_METHOD"
+  ],
+  "admission": {
+    "formal": "exact frozen formal cell with stable lineage",
+    "display": "capture-backed original proof, time eligibility, scope, quantity, unit and basis via existing validators",
+    "reviewed_no_mre": "all eligible issuer originals in trailing 36 months checked with readable complete pages, with SHA receipts",
+    "formulas": [
+      "D-7",
+      "D-26",
+      "C-12"
+    ]
+  },
+  "metrics": {
+    "exclude_reviewed_no_mre": "exclude reviewed-no-MRE resource cells from applicable denominators and count them as display-determined",
+    "include_reviewed_no_mre": "include reviewed-no-MRE cells as undetermined",
+    "notes": "exclude notes from applicable and determination metrics; include them in the full-grid metric",
+    "total": "keep combined JORC totals in MRE details; exclude them from numeric grid coverage"
+  }
+}
