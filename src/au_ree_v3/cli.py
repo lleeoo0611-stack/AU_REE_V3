@@ -273,6 +273,17 @@ def _run(argv: list[str] | None = None) -> int:
         if operation == "restore":
             command.add_argument("--replica-s3-config", type=Path, required=True)
 
+    census = commands.add_parser("census", help="Build or export the versioned Census display")
+    census_commands = census.add_subparsers(dest="operation", required=True)
+    display_standard = census_commands.add_parser("build-display-standard")
+    for name in ("website", "sources", "previous-display", "assets", "out"):
+        display_standard.add_argument(f"--{name}", type=Path, required=True)
+    display_standard.add_argument("--geography", type=Path, help="Pinned R103 candidate coordinate proof")
+    legacy = census_commands.add_parser("export-legacy51")
+    legacy.add_argument("--migration", type=Path, required=True)
+    legacy.add_argument("--out", type=Path, required=True)
+    census.add_argument("--repository", type=Path, default=Path.cwd())
+
     migration = commands.add_parser("migration", help="Audit and verify fixed V2 references")
     operations = migration.add_subparsers(dest="operation", required=True)
     for name in ("audit", "build-golden", "verify-crosswalk", "verify-baseline", "verify-mcda", "verify-sensitivity"):
@@ -311,6 +322,16 @@ def _run(argv: list[str] | None = None) -> int:
             result = _run_geography(args)
         elif args.command == "research":
             result = _run_research(args)
+        elif args.command == "census":
+            from .census_display_standard import compile_standard, legacy_export
+            if operation == "build-display-standard":
+                receipt = compile_standard(args.repository, args.website, args.sources, args.previous_display,
+                                           args.assets, args.out, args.geography)
+                print(json.dumps({"candidate_id": receipt["candidate_id"], "acceptance": receipt["acceptance"]}))
+                return max(EXIT_CODES[status] for status in receipt["acceptance"].values())
+            else:
+                legacy_export(args.migration, args.repository / "config/research_profiles", args.out)
+                return 0
         else:
             result = _run_migration(args)
     except (OSError, ValueError) as error:

@@ -1,0 +1,726 @@
+"""Project frozen research and evidence-bound facts into the Census display standard."""
+
+import csv
+from collections import Counter, defaultdict
+from datetime import date
+import gzip
+from hashlib import sha256
+from io import BytesIO, StringIO
+import json
+from pathlib import Path
+import re
+import tarfile
+
+from .census_display import display_csv, verify_display_document
+from .census_metadata import public_source_url
+from .census_input_diagnosis import CensusSourceSurvey
+from .contracts import canonical_json
+from .official_geography import validate_government_point_cell
+from .registry import PROJECT_ID, SHA256
+from .sources import ContentStore
+
+SCHEMA = "census-display-standard-v1"
+STATUS = {
+    "PRESENT", "NOT_REPORTED", "NOT_APPLICABLE", "NEEDS_VERIFICATION", "NO_SOURCE",
+    "NO_MRE_IN_REVIEWED_SOURCES",
+}
+BADGES = {"VERIFIED", "CALCULATED", "MULTI_STATEMENT", "TOTAL_ONLY", "LOCATION_METHOD"}
+RESOURCE = {"ore_mt": "ore_mt", "treo_grade_pct": "treo_grade", "contained_treo_kt": "treo_kt"}
+CLASSES = {"MEASURED_INDICATED_TOTAL": "mi", "INFERRED_ONLY": "inf"}
+IDENTITY = {
+    "project_name", "project_id", "developer", "state", "location_zh", "location_en", "overview_note",
+}
+ATTRIBUTE = {
+    "deposit_type", "deposit_type_code", "development_stage", "development_stage_code",
+    "development_stage_category", "asx_code", "unlisted_company",
+}
+FORMAL_PATHS = ("census/cell_status.csv", "decision/mcda_inputs.json", "decision/mcda_results.json",
+                "decision/decision_receipt.json", "observations/observations.jsonl")
+MRE_SIGNAL = re.compile(
+    r"mineral\s*resources?|resource\s*estimat|\bMRE\b|\bJORC\b|"
+    r"\b(measured|indicated|inferred)\s+(resources?|tonnes|Mt)\b",
+    re.I,
+)
+FORECAST_FIELDS = {
+    "study_effective_or_completion_date": "latest_study",
+    "forecast_product_and_basis": "product",
+    "forecast_annual_rate_as_reported": "forecast_annual_output",
+    "engineering_target_start_date": "planned_start",
+}
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def checked(path, expected):
+    body = path.read_bytes()
+    if digest(body) != expected:
+        raise ValueError(f"Input fingerprint mismatch: {path}")
+    return body
+
+
+def csv_bytes(rows):
+    sink = StringIO(newline="")
+    csv.writer(sink, lineterminator="\r\n").writerows(rows)
+    return sink.getvalue().encode("utf-8")
+
+
+def as_json(data):
+    return (canonical_json(data) + "\n").encode("utf-8")
+
+
+def read_contract(config):
+    spec = json.loads((config / "census_display_standard_v1.json").read_bytes())
+    cross = json.loads((config / "census_51_to_display_v1.json").read_bytes())
+    columns, routes = spec["columns"], cross["columns"]
+    ids = {c["id"] for c in columns}
+    if (spec["schema_version"] != SCHEMA or spec["purpose"] != "CENSUS_DISPLAY_ONLY"
+            or set(spec["states"]) != STATUS or set(spec["badges"]) != BADGES
+            or len(ids) != 45 or len(columns) != 45 or sum(c["expanded"] for c in columns) != 15):
+        raise ValueError("Invalid display standard")
+    if (cross["schema_version"] != "census-51-to-display-v1"
+            or [c["position"] for c in routes] != list(range(1, 52))
+            or len({c["legacy_id"] for c in routes}) != 51 or len({c["legacy_label"] for c in routes}) != 51):
+        raise ValueError("Incomplete legacy crosswalk")
+    types = {"TEXT", "COORDINATES", "LIST", "URL", "DATE", "QUANTITY", "COUNT"}
+    applicability = {"ALL", "RESOURCE_ESTIMATE", "COMPLETED_SCOPING_OR_ABOVE"}
+    if any(c["type"] not in types or c["applicability"] not in applicability or c["group"] not in "ABCDEFG"
+           for c in columns):
+        raise ValueError("Invalid column type or purpose")
+    for route in routes:
+        mode, target = route["disposition"], route["target"]
+        if mode not in {"MAPPED", "RETIRED", "REVIEW", "SOURCE"} or (
+            target not in ids if mode == "MAPPED" else target is not None
+        ):
+            raise ValueError("Invalid crosswalk destination")
+    return spec, routes
+
+
+def legacy_grid(body, routes):
+    rows = list(csv.reader(StringIO(body.decode("utf-8-sig"))))
+    if len(rows) != 94 or rows[0] != [r["legacy_label"] for r in routes]:
+        raise ValueError("Expected the fixed 93 by 51 Census")
+    grid = {}
+    for row in rows[1:]:
+        if len(row) != 51 or not PROJECT_ID.fullmatch(row[0]) or row[0] in grid:
+            raise ValueError("Invalid project row in legacy Census")
+        grid[row[0]] = dict(zip((r["legacy_id"] for r in routes), row, strict=True))
+    return grid
+
+
+def frozen_inputs(archive_path, expected_release, latest_pins):
+    """Read each science artifact from its immutable archive and verify the recorded digest."""
+    with tarfile.open(archive_path) as archive:
+        manifest = archive.extractfile("candidate_release_manifest.json").read()
+        if digest(manifest) != expected_release:
+            raise ValueError("Wrong frozen research manifest")
+        pins = json.loads(manifest)["output_hashes"]
+        with tarfile.open(fileobj=BytesIO(archive.extractfile("candidate_supplement.tar.gz").read())) as supplement:
+            files = {path: supplement.extractfile(pins[path]).read() for path in (*FORMAL_PATHS, "census/census.csv")}
+    if any(digest(body) != pins[k] for k, body in files.items()):
+        raise ValueError("Frozen research bytes failed SHA-256")
+    if pins[FORMAL_PATHS[-1]] != latest_pins[FORMAL_PATHS[-1]]:
+        raise ValueError("Archived observations differ from the latest frozen observations")
+    return files, pins
+
+
+def frozen_science(files, pins, latest_pins):
+    decision = json.loads(files["decision/decision_receipt.json"])
+    input_path, result_path = FORMAL_PATHS[1:3]
+    if any(decision[k] != pins[p] for k, p in (
+        ("mcda_inputs_sha256", input_path), ("mcda_results_sha256", result_path)
+    )):
+        raise ValueError("Decision receipt does not bind its MCDA files")
+    resource_composition = decision["panels"]["issuer_resource_composition"]
+    count = resource_composition["eligible_count"]
+    if (decision["comparable_project_criteria"], count) != (9, 2):
+        raise ValueError("Frozen study does not have the required MCDA baseline")
+    names = ("census/census.csv", *FORMAL_PATHS)
+    return {
+        "reference_sha256": {key: pins[key] for key in names},
+        "latest_expected_sha256": {key: latest_pins[key] for key in names},
+        "latest_exact_files": [key for key in names if latest_pins[key] == pins[key]],
+        "comparable_project_criteria": 9,
+        "complete_r1_s1": 2,
+    }
+
+
+def evidence_for(row, publications):
+    metadata = json.loads(row.get("metadata_evidence") or "{}")
+    physical_page = row.get("physical_page")
+    positions = metadata.get("printed_precision_reconciliation", {}).get("positions", [])
+    quote = next((p["quote"] for p in positions if str(p["physical_page"]) == physical_page), "")
+    anchors = metadata.get("anchors", [])
+    if isinstance(anchors, list):
+        quote = quote or next((a["quote"] for a in anchors if a.get("quote")), "")
+    quote = quote or metadata.get("formula_operand_quote") or metadata.get("quote", "")
+    if not isinstance(quote, str):
+        quote = ""
+    return {
+        "sha256": row["source_sha256"], "page": int(physical_page) if physical_page else None,
+        "url": row["source_url"], "locator": row["locator"], "quote": quote,
+        "published_at": publications.get((row["project_id"], row["source_sha256"]), ""),
+        "metadata": metadata,
+    }
+
+
+def entry(value, origin, evidence=None, **fields):
+    return {
+        "value": value, "origin": origin, "evidence": evidence or {}, "badges": [], "raw_value": value,
+        "unit": "", "raw_unit": "", "basis": "", "category": "", "statement_id": "", "scope": "",
+        "statement_date": "", **fields,
+    }
+
+
+def native_formal_quote(row, survey):
+    """Recover a verbatim line only when the original locates it unambiguously."""
+    if not row["physical_page"] or not row["raw_value"]:
+        return ""
+    pages = survey.pages(row["source_sha256"])
+    page = int(row["physical_page"])
+    if not 0 < page <= len(pages):
+        return ""
+    token = re.compile(r"(?<![\d.,])" + re.escape(row["raw_value"]) + r"(?![\d.,])")
+    matches = [" ".join(line.split()) for line in pages[page - 1].splitlines() if token.search(line)]
+    if len(matches) == 1:
+        return matches[0]
+    bound = [line for line in matches if row["source_row"] and line.casefold().startswith(row["source_row"].casefold())]
+    return bound[0] if len(bound) == 1 else ""
+
+
+def formal_entry(row, publications, survey):
+    derived = row["value_origin"] == "FORMAL_DERIVED"
+    proof = evidence_for(row, publications)
+    if not proof["quote"]:
+        proof["quote"] = native_formal_quote(row, survey)
+    if not proof["quote"]:
+        proof["quote_status"] = "LOCATOR_ONLY" if not derived else "FORMULA_OPERANDS"
+    return entry(row["value"], row["value_origin"], proof,
+                 badges=["VERIFIED", *(["CALCULATED"] if derived else [])],
+                 raw_value=row["raw_value"], raw_unit=row["raw_unit"], unit=row["unit"],
+                 basis=row["chemical_basis"], material=row["material_basis"], category=row["category"],
+                 statement_id=row["statement_id"], scope=row["scope"], statement_date=row["effective_date"],
+                 lineage_id=row["lineage_id"], formal_key=[row["project_id"], row["column_id"]],
+                 formula_id=row["formula_id"], formula_sha256=row["formula_sha256"],
+                 input_observation_ids=json.loads(row["input_observation_ids"] or "[]"),
+                 temporal_decision_id=row["temporal_decision_id"])
+
+
+def cell(items=(), *, reason="EVIDENCE_UNBOUND", status="NEEDS_VERIFICATION", reviewed=()):
+    entries = sorted(items, key=lambda x: (x["statement_date"], x.get("legacy_id") not in ATTRIBUTE - {"deposit_type", "development_stage"}, canonical_json(x)), reverse=True)
+    if len({e["statement_id"] for e in entries if e["statement_id"]}) > 1:
+        entries = [{**e, "badges": sorted(set(e["badges"]) | {"MULTI_STATEMENT"})} for e in entries]
+    return {"status": "PRESENT" if entries else status, "entries": entries,
+            "status_reason": None if entries else reason, "reviewed_sha256": list(reviewed)}
+
+
+def review_mre_absence(editions, survey, cutoff):
+    """Mark review coverage only if no relevant edition or page was skipped."""
+    if not editions:
+        return []
+    digests = sorted({row["sha256"] for row in editions})
+    if all(row["kind"] == "pdf" and row["temporal_decision"]["cutoff"] == cutoff for row in editions):
+        for sha in digests:
+            pages = survey.pages(sha)
+            if not pages or MRE_SIGNAL.search("\n".join(pages)):
+                return []
+            if len(survey.readable_pages(sha)) != len(pages):
+                return []
+        return digests
+    return []
+
+
+def edition_index(manifest):
+    by_project = defaultdict(list)
+    publications = {}
+    for edition in manifest["editions"]:
+        temporal = edition["temporal_decision"]
+        if temporal["status"] != "ELIGIBLE" or edition["integrity"] != "EXACT_SHA":
+            continue
+        for project in edition["project_ids"]:
+            by_project[project].append(edition)
+            if issued := temporal.get("reported_publication_date") or edition["publication_date"]:
+                if issued <= manifest["cutoff"]:
+                    publications[project, edition["sha256"]] = issued
+    return by_project, publications
+
+
+def add_formal(project, target, value, route):
+    """Route each formal cell once, preserving values whose category has no grid column."""
+    legacy = route["legacy_id"]
+    if route["disposition"] != "MAPPED":
+        project["review"].append(value)
+        return None
+    if legacy in RESOURCE:
+        if tier := CLASSES.get(value["category"]):
+            target = f"{tier}_{RESOURCE[legacy]}"
+        else:
+            if value["category"].endswith("TOTAL") or value["category"] == "TOTAL":
+                value["badges"].append("TOTAL_ONLY")
+            project["mre_details"].append(value)
+            return "mre_status"
+    project["entries"][target].append(value)
+    return target
+
+
+def add_estimate_context(project, formal, source_rows):
+    if not formal:
+        return
+    groups = defaultdict(list)
+    for item in formal:
+        groups[item["statement_id"]].append(item)
+    for group in groups.values():
+        source = next((item for item in group if item["formal_key"][1] in RESOURCE), group[0])
+        category = "僅 Inferred" if {item["category"] for item in group} == {"INFERRED_ONLY"} else "有 MRE"
+        ref = {key: source[key] for key in ("statement_id", "scope", "statement_date", "category")}
+        evidence = source["evidence"]
+        slots = project["entries"]
+        slots["mre_status"].append(entry(category, "ESTIMATE_CONTEXT", evidence, **ref))
+        slots["mre_scope"].append(entry(source["scope"], "ESTIMATE_CONTEXT", evidence, **ref))
+        observation = source_rows.get((source["formal_key"][0], source["statement_id"]), {})
+        if date_text := source["statement_date"] or observation.get("effective_date_upper_bound"):
+            mode = "EFFECTIVE_DATE" if source["statement_date"] else "PUBLICATION_UPPER_BOUND"
+            slots["mre_date"].append(entry(date_text, "ESTIMATE_CONTEXT", evidence, date_basis=mode, **ref))
+        metadata = evidence["metadata"]
+        if all(metadata.get(k) for k in ("cutoff_grade", "cutoff_unit", "cutoff_analyte")):
+            slots["mre_cutoff"].append(entry(
+                metadata["cutoff_grade"], "ESTIMATE_CONTEXT", evidence, unit=metadata["cutoff_unit"],
+                raw_unit=metadata["cutoff_unit"], basis=metadata["cutoff_analyte"], **ref))
+
+
+def add_facts(projects, display, sources, survey, cutoff):
+    for fact in display["facts"].values():
+        target = FORECAST_FIELDS.get(fact["field_id"])
+        if target is None:
+            continue
+        locator = re.match(r"PDF page (\d+)", fact["locator"])
+        if (not locator or fact["publication_date"] > cutoff
+                or not any(source["sha256"] == fact["source_sha256"] for source in sources[fact["project_id"]])):
+            continue
+        page = int(locator[1])
+        if not survey.witness(fact["source_sha256"], page, fact["quote"]):
+            continue
+        evidence = {"sha256": fact["source_sha256"], "page": page, "quote": fact["quote"],
+                    "locator": fact["locator"], "url": fact["source_url"], "published_at": fact["publication_date"]}
+        context = fact["context"]
+        item = entry(fact["value"], fact["data_role"], evidence, raw_value=fact["raw_token"], raw_unit=fact["raw_unit"],
+                     unit=fact["raw_unit"], statement_date=fact["publication_date"], scope=fact["scope"],
+                     basis=context.get("chemical_basis", ""), statement_id=fact["subject_id"], context=context)
+        projects[fact["project_id"]]["entries"][target].append(item)
+
+
+def add_latest_announcement(project, editions, publications, survey):
+    pid = project["project_id"]
+    dated = [(publications[pid, row["sha256"]], row["sha256"], row) for row in editions
+             if (pid, row["sha256"]) in publications and row.get("publisher") == "ASX"]
+    if not dated:
+        return
+    publication, sha, chosen = max(dated, key=lambda item: item[:2])
+    if not survey.pages(sha):
+        return
+    url = public_source_url(chosen["final_url"]) or public_source_url(chosen["url"]) or ""
+    proof = {"sha256": sha, "url": url, "published_at": publication, "locator": "Frozen source manifest",
+             "temporal_decision_id": chosen["temporal_decision"]["decision_id"]}
+    project["entries"]["latest_announcement"].append(entry(publication, "SOURCE_MANIFEST", proof,
+                                                           statement_date=publication))
+
+
+def add_legacy(projects, old, web, routes, statuses, publications, science_keys):
+    links = {}
+    for project_id, project in projects.items():
+        coordinates = []
+        for route in routes:
+            legacy, target = route["legacy_id"], route["target"]
+            if not target or (project_id, legacy) in science_keys:
+                continue
+            value = web[project_id][legacy]
+            row = statuses[project_id, legacy]
+            if not value or not (value == old[project_id][legacy] == row["value"]):
+                continue
+            origin = row["value_origin"]
+            if legacy in IDENTITY and origin in {"IDENTITY", "REGISTRY_MAPPING", "REGISTRY_SNAPSHOT", "METADATA_SUMMARY"}:
+                witness = {"registry_sha256": row["registry_sha256"], "locator": row["locator"]}
+            elif legacy in ATTRIBUTE and row["evidence_state"] == "VALIDATED_DESCRIPTIVE" and row["source_sha256"]:
+                witness = evidence_for(row, publications)
+            elif legacy in {"latitude", "longitude"} and row["geometry_role"] and row["source_sha256"]:
+                coordinates.append((legacy, value, row))
+                continue
+            else:
+                continue
+            if legacy != "project_id":
+                project["entries"][target].append(entry(value, origin, witness, legacy_id=legacy))
+            links[project_id, legacy] = target
+        if len(coordinates) == 2:
+            first, second = coordinates
+            if all(first[2][key] == second[2][key] for key in ("source_sha256", "geometry_role", "locator")):
+                row = first[2]
+                item = entry(", ".join(p[1] for p in coordinates), row["value_origin"], evidence_for(row, publications),
+                             badges=["LOCATION_METHOD"], geometry_role=row["geometry_role"],
+                             coordinates=[p[1] for p in coordinates])
+                project["entries"]["coordinates"].append(item)
+                links.update({(project_id, part[0]): "coordinates" for part in coordinates})
+    return links
+
+
+def add_geography(projects, geography, web, store, publications):
+    if geography is None:
+        return {}
+    grouped = defaultdict(dict)
+    for record in geography["cells"]:
+        validate_government_point_cell(record)
+        pid, legacy = record["project_id"], record["column_id"]
+        if web[pid][legacy] != record["value"]:
+            raise ValueError("Verified location differs from the pinned website")
+        grouped[pid][legacy] = record
+
+    mapped = {}
+    for pid, pair in grouped.items():
+        if set(pair) != {"latitude", "longitude"}:
+            raise ValueError("Expected paired geometry")
+        lat, lon = pair["latitude"], pair["longitude"]
+        if any(lat[key] != lon[key] for key in ("source_sha256", "geometry_role", "anchor_id")):
+            raise ValueError("Coordinate pair references distinct sources")
+        try:
+            store.read(lat["source_sha256"])
+        except FileNotFoundError:
+            continue
+        proof = evidence_for(lat, publications)
+        coordinates = [lat["value"], lon["value"]]
+        projects[pid]["entries"]["coordinates"].append(entry(
+            ", ".join(coordinates), "VERIFIED_GEOGRAPHY", proof, badges=["LOCATION_METHOD"],
+            geometry_role=lat["geometry_role"], coordinates=coordinates))
+        mapped.update({(pid, legacy, record["value"]): "coordinates" for legacy, record in pair.items()})
+    return mapped
+
+
+def coverage(projects, columns):
+    rows = [(p["project_id"], c, p["cells"][c["id"]]) for p in projects for c in columns]
+    result = {}
+    for algorithm, exclude in (("exclude_reviewed_no_mre", True), ("include_reviewed_no_mre", False)):
+        applicable = {"NOT_APPLICABLE"} | ({"NO_MRE_IN_REVIEWED_SOURCES"} if exclude else set())
+        decided = {"PRESENT", "NOT_REPORTED"} | applicable
+        core = [r for r in rows if r[1]["coverage"] and not r[1]["expanded"]]
+        expanded = [r for r in rows if r[1]["coverage"]]
+        present = lambda group: sum(r[2]["status"] == "PRESENT" for r in group)
+        denom = lambda group: sum(r[2]["status"] not in applicable for r in group)
+        result[algorithm] = {
+            "core_present": [present(core), denom(core)],
+            "core_determined": [sum(r[2]["status"] in decided for r in core), len(core)],
+            "expanded_present": [present(expanded), denom(expanded)],
+            "full_grid_present": [present(rows), len(rows)],
+            "by_column": {c["id"]: [present(selected), denom(selected)] for c in columns
+                          if (selected := [r for r in rows if r[1]["id"] == c["id"]])},
+            "by_project": {p["project_id"]: [present(selected), denom(selected)] for p in projects
+                           if (selected := [r for r in expanded if r[0] == p["project_id"]])},
+        }
+    return result
+
+
+FORMAL_VALUE_COUNT = 91
+FORMAL_CATEGORIES = ("CORE", "EXPANDED_E", "REVIEW", "MERGED_IN_CELL", "NOT_FOUND")
+FORMAL_AUDIT_CSV = "formal_verification.csv"
+FORMAL_AUDIT_FIELDS = (
+    "project_id", "project_name", "legacy_column_id", "formal_value", "display_value",
+    "formal_lineage_id", "display_lineage_id", "category", "surface", "display_column_id",
+    "entry_ordinal", "verified_entries_in_cell", "result",
+)
+
+
+def validate_cell(value, registered_reasons):
+    state, reason, stack, reviewed = (value[k] for k in ("status", "status_reason", "entries", "reviewed_sha256"))
+    if state not in STATUS or bool(stack) != (state == "PRESENT"):
+        raise ValueError("Display state and entries are inconsistent")
+    if (not stack and reason not in registered_reasons) or (stack and reason is not None):
+        raise ValueError("Unknown or unexpected display reason")
+    if (state == "NO_MRE_IN_REVIEWED_SOURCES") != bool(reviewed) or any(not SHA256.fullmatch(s) for s in reviewed):
+        raise ValueError("Missing or invalid reviewed original SHA")
+
+
+def verified_locations(project, columns):
+    cells = project["cells"]
+    for column, surface in columns.items():
+        yield from verified_in_stack(cells[column]["entries"], surface, column)
+    yield from verified_in_stack(project["mre_details"], "MRE_DETAILS", "mre_status")
+    yield from verified_in_stack(project["review"], "LEGACY_REVIEW", "notes")
+
+
+def verified_in_stack(entries, surface, column):
+    count = sum("VERIFIED" in entry["badges"] for entry in entries)
+    category = ("MERGED_IN_CELL" if count > 1 else surface) if surface in {"CORE", "EXPANDED_E"} else "REVIEW"
+    for ordinal, item in enumerate(entries, 1):
+        if set(item["badges"]) - BADGES:
+            raise ValueError("Unknown Census display badge")
+        if "VERIFIED" in item["badges"]:
+            yield item, category, surface, column, ordinal, count
+
+
+def audit_formal_values(projects, columns, authoritative):
+    """Classify each formal key once, while keeping the exact display address."""
+    found = {}
+    names = {project["project_id"]: project.get("name", "") for project in projects}
+    for project in projects:
+        pid = project["project_id"]
+        for item, category, surface, column, ordinal, count in verified_locations(project, columns):
+            key = tuple(item["formal_key"])
+            if key[0] != pid or key in found or key not in authoritative:
+                raise ValueError("Duplicate, unexpected, or mismatched formal Census key")
+            found[key] = (item["value"], item["lineage_id"], category, surface, column, ordinal, count)
+    rows = []
+    for (pid, key), (value, lineage) in sorted(authoritative.items()):
+        displayed, display_lineage, category, surface, column, ordinal, count = found.get(
+            (pid, key), ("", "", "NOT_FOUND", "", "", "", 0)
+        )
+        if category == "NOT_FOUND":
+            result = "NOT_FOUND"
+        else:
+            result = "MATCH" if (value, lineage) == (displayed, display_lineage) else "MISMATCH"
+        rows.append(dict(zip(FORMAL_AUDIT_FIELDS, (
+            pid, names.get(pid, ""), key, value, displayed, lineage, display_lineage, category,
+            surface, column, ordinal, count, result,
+        ), strict=True)))
+    return rows
+
+
+def validate(document, spec, authoritative, registered_reasons):
+    columns = {c["id"]: "EXPANDED_E" if c["expanded"] else "CORE" for c in spec["columns"]}
+    if document["schema_version"] != SCHEMA or document["columns"] != spec["columns"]:
+        raise ValueError("Unknown display schema or column")
+    for project in document["projects"]:
+        if project["cells"].keys() != columns.keys():
+            raise ValueError("Display grid columns do not match the standard")
+        for value in project["cells"].values():
+            validate_cell(value, registered_reasons)
+    audit = audit_formal_values(document["projects"], columns, authoritative)
+    discrepancies = [(r["project_id"], r["legacy_column_id"], r["result"]) for r in audit if r["result"] != "MATCH"]
+    if len(audit) != FORMAL_VALUE_COUNT or discrepancies:
+        raise ValueError(f"Expected 91 exact formal values and lineage IDs; got {len(audit)} reference keys, "
+                         f"{len(discrepancies)} mismatches or missing entries: {discrepancies[:5]}")
+    return audit
+
+
+def finish_project(project, spec, reviewed, has_sources, routes, legacy_links):
+    pid = project["project_id"]
+    entries = project.pop("entries")
+    cells = project["cells"] = {}
+    reverse = defaultdict(list)
+    for route in routes:
+        if route["target"]:
+            reverse[route["target"]].append(route["legacy_id"])
+    for col in spec["columns"]:
+        key = col["id"]
+        status, reason, shas = "NEEDS_VERIFICATION", "EVIDENCE_UNBOUND", ()
+        if not has_sources:
+            status, reason = "NO_SOURCE", "SOURCE_NOT_ACQUIRED"
+        if col["applicability"] == "RESOURCE_ESTIMATE" and reviewed:
+            status, reason, shas = "NO_MRE_IN_REVIEWED_SOURCES", "NO_SELECTED_MRE", reviewed
+        if key.startswith(("mi_", "inf_")) and project["mre_details"]:
+            status, reason = "NOT_REPORTED", "JORC_CLASSIFICATION_UNBOUND"
+        if col["applicability"] == "COMPLETED_SCOPING_OR_ABOVE" and not entries.get("latest_study"):
+            reason = "APPLICABILITY_UNPROVEN" if has_sources else reason
+        if not entries[key] and any((pid, legacy) in legacy_links for legacy in reverse[key]):
+            status, reason, shas = "NEEDS_VERIFICATION", "EVIDENCE_UNBOUND", ()
+        cells[key] = cell(entries[key], status=status, reason=reason, reviewed=shas if not entries[key] else ())
+
+
+def migrate_legacy(projects, grids, routes, links):
+    records = []
+    for edition, grid in grids.items():
+        for pid, row in grid.items():
+            project = projects[pid]
+            for route in routes:
+                legacy, dest, mode = (route[k] for k in ("legacy_id", "target", "disposition"))
+                if not (value := row[legacy]):
+                    continue
+                if mode != "MAPPED":
+                    state, reason = mode, ""
+                    if mode != "RETIRED":
+                        project["legacy_review"].append({"view": edition, "legacy_id": legacy, "value": value,
+                                                         "outcome": mode, "reason": ""})
+                elif (pid, legacy, value) in links:
+                    dest, state, reason = links[pid, legacy, value], "PRESENT", ""
+                else:
+                    state, reason = "NEEDS_VERIFICATION", project["cells"][dest]["status_reason"] or "EVIDENCE_UNBOUND"
+                    project["legacy_review"].append({"view": edition, "legacy_id": legacy, "value": value,
+                                                     "outcome": state, "reason": reason, "target": dest})
+                records.append([edition, pid, legacy, value, dest or "", state, reason])
+    return records
+
+
+def build_standard(spec, routes, old, web, files, manifest, display, assets, science, reasons, geography=None):
+    old, web = legacy_grid(old, routes), legacy_grid(web, routes)
+    if set(old) != set(web):
+        raise ValueError("Legacy Census and website populations differ")
+    projects = {pid: {"project_id": pid, "name": web[pid]["project_name"], "entries": defaultdict(list),
+                      "mre_details": [], "review": [], "legacy_review": []} for pid in old}
+    sources, publications = edition_index(manifest)
+    survey = CensusSourceSurvey(manifest["editions"], assets)
+    statuses = {(r["project_id"], r["column_id"]): r for r in csv.DictReader(
+        StringIO(files["census/cell_status.csv"].decode("utf-8-sig"))
+    )}
+    if set(statuses) != {(pid, key) for pid, row in old.items() for key in row}:
+        raise ValueError("Formal Census status grid does not match the legacy contract")
+    formal = {key: (r["value"], r["lineage_id"]) for key, r in statuses.items() if r["value_origin"].startswith("FORMAL_")}
+    routes_by_key = {route["legacy_id"]: route for route in routes}
+    refs = {(r["project_id"], r["statement_id"]): r for r in map(json.loads, files[FORMAL_PATHS[-1]].splitlines())}
+    by_project = defaultdict(list)
+    links = {}
+    for (pid, legacy), (value, _) in formal.items():
+        if old[pid][legacy] != value:
+            raise ValueError("Frozen formal status and numeric Census disagree")
+        item = formal_entry(statuses[pid, legacy], publications, survey)
+        by_project[pid].append(item)
+        if target := add_formal(projects[pid], routes_by_key[legacy]["target"], item, routes_by_key[legacy]):
+            links[pid, legacy, value] = target
+    carried = add_legacy(projects, old, web, routes, statuses, publications, formal)
+    links.update({(pid, key, web[pid][key]): value for (pid, key), value in carried.items()})
+    links.update(add_geography(projects, geography, web, survey.cas, publications))
+    add_facts(projects, display, sources, survey, manifest["cutoff"])
+    close = date.fromisoformat(manifest["cutoff"])
+    since = close.replace(year=close.year - 3, day=min(close.day, 28) if close.month == 2 else close.day).isoformat()
+    for pid, project in projects.items():
+        add_estimate_context(project, by_project[pid], refs)
+        eligible = sources[pid]
+        add_latest_announcement(project, eligible, publications, survey)
+        recent = [r for r in eligible if (publications.get((pid, r["sha256"]))
+                  or r["temporal_decision"].get("earliest_proven_public_date") or close.isoformat()) >= since]
+        dated_issuer_original = any(row["kind"] == "pdf" and row.get("publisher")
+                                    and (pid, row["sha256"]) in publications for row in recent)
+        checked_shas = review_mre_absence(recent, survey, manifest["cutoff"]) if (
+            dated_issuer_original and not by_project[pid]
+        ) else []
+        if checked_shas:
+            project["entries"]["mre_status"].append(entry("已查原件未見 MRE", "REVIEWED_ORIGINALS", {"reviewed_sha256": checked_shas}))
+        pending_legacy = {(pid, route["legacy_id"]) for route in routes if route["target"]
+                          and web[pid][route["legacy_id"]]
+                          and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
+        finish_project(project, spec, checked_shas, bool(eligible), routes, pending_legacy)
+    ordered = list(projects.values())
+    audit = migrate_legacy(projects, {"CENSUS": old, "WEBSITE": web}, routes, links)
+    document = {
+        "schema_version": SCHEMA, "purpose": spec["purpose"], "columns": spec["columns"], "projects": ordered,
+        "cutoff": manifest["cutoff"], "science": science, "coverage": coverage(ordered, spec["columns"]),
+        "total_only_projects": sum(any("TOTAL_ONLY" in e["badges"] for e in p["mre_details"]) for p in ordered),
+    }
+    formal_audit = validate(document, spec, formal, reasons)
+    counts = Counter(row["category"] for row in formal_audit)
+    cells = {(r["surface"], r["project_id"], r["display_column_id"]) for r in formal_audit
+             if r["surface"] in {"CORE", "EXPANDED_E"}}
+    document["verified_formal_entries"] = len(formal_audit)
+    document["verified_grid_cells"] = len(cells)
+    document["verified_core_cells"] = sum(surface == "CORE" for surface, _, _ in cells)
+    document["verified_expanded_cells"] = sum(surface == "EXPANDED_E" for surface, _, _ in cells)
+    document["formal_verification_counts"] = {category: counts[category] for category in FORMAL_CATEGORIES}
+    return document, audit, formal_audit
+
+
+def write_candidate(out, doc, audit, formal_audit, provenance):
+    doc["candidate_id"] = digest(as_json({"inputs": provenance, "display": doc}))
+    columns = [col["id"] for col in doc["columns"]]
+    wide = [["project_id", *columns]]
+    long = [["project_id", "column", "status", "ordinal", "status_reason", "entry_json"]]
+    for row in doc["projects"]:
+        cells = row["cells"]
+        defaults = [cells[c]["entries"][0] if cells[c]["entries"] else None for c in columns]
+        wide.append([row["project_id"], *[
+            " ".join(filter(None, (e["value"], e["unit"]))) if e else "" for e in defaults
+        ]])
+        all_entries = [(x, cells[x]) for x in columns] + [
+            (key, cell(row[key]) | {"entries": row[key]}) for key in ("mre_details", "review")
+        ]
+        for column, c in all_entries:
+            for index, e in enumerate(c["entries"]):
+                long.append([row["project_id"], column, c["status"], index + 1, "", canonical_json(e)])
+            if not c["entries"]:
+                long.append([row["project_id"], column, c["status"], "", c["status_reason"],
+                             canonical_json(c["reviewed_sha256"])])
+    outputs = {
+        "census.json": as_json(doc), "census.csv": csv_bytes(wide), "census_long.csv": csv_bytes(long),
+        FORMAL_AUDIT_CSV: csv_bytes([FORMAL_AUDIT_FIELDS, *[
+            [r[field] for field in FORMAL_AUDIT_FIELDS] for r in formal_audit
+        ]]),
+        "migration.csv.gz": gzip.compress(csv_bytes([
+            ["legacy_view", "project_id", "legacy_column", "legacy_value", "display_column", "outcome", "reason"], *audit,
+        ]), mtime=0),
+    }
+    receipt = {
+        "schema_version": "census-display-standard-receipt-v1", "candidate_id": doc["candidate_id"],
+        "status": "RESEARCH_CANDIDATE", "inputs": provenance, "artifacts": {k: digest(v) for k, v in outputs.items()},
+        "migration": dict(Counter((row[0] + ":" + row[5]) for row in audit)), "coverage": doc["coverage"],
+        **{key: doc[key] for key in ("verified_formal_entries", "verified_grid_cells", "verified_core_cells",
+                                     "verified_expanded_cells", "formal_verification_counts")},
+        "acceptance": {
+            "verified_reference_values": "PASS",
+            "unmapped_formal_values": "PASS",
+            "exact_latest_science": "PASS" if len(doc["science"]["latest_exact_files"]) == 6 else "BLOCKED",
+        },
+        "total_only_projects": doc["total_only_projects"], "science": doc["science"],
+    }
+    out.mkdir(parents=True, exist_ok=False)
+    for path, value in outputs.items():
+        (out / path).write_bytes(value)
+    (out / "manifest.json").write_bytes(as_json(receipt))
+    return receipt
+
+
+def compile_standard(root, website, sources, previous_display, assets, out, geography_path=None):
+    config, docs = root / "config/research_profiles", root / "docs/research"
+    spec, routes = read_contract(config)
+    latest = json.loads((docs / "round_summary_r101.json").read_bytes())
+    next_display = json.loads((docs / "round_summary_r102.json").read_bytes())
+    current = json.loads((docs / "round_summary_r104.json").read_bytes())
+    archived = json.loads((docs / "round_summary_r99.json").read_bytes())
+    pins = latest["verification"]["two_science_replays"][0]["actual"]
+    files, reference = frozen_inputs(docs / "census_original_attribute_coverage_v1.tar.gz", archived["candidate_id"], pins)
+    source_sha = latest["verification"]["source_manifest_sha256"]
+    web_sha = current["verification"]["offline_replay_files"]["census_93x51_preview.csv"]
+    web = checked(website, web_sha)
+    manifest = json.loads(checked(sources, source_sha))
+    previous_sha = next_display["verification"]["output_sha256"]["census_display.json"]
+    display_doc = json.loads(checked(previous_display, previous_sha))
+    display = verify_display_document(display_doc, display_csv(display_doc), release_id=latest["candidate_id"],
+                                      project_ids=tuple(legacy_grid(web, routes)))
+    latest_files = {}
+    store = ContentStore(assets)
+    for path in files:
+        if store.path(pins[path]).exists():
+            latest_files[path] = store.read(pins[path])
+    if len(latest_files) == len(files):
+        files, reference = latest_files, pins
+        reference_id = latest["candidate_id"]
+    else:
+        reference_id = archived["candidate_id"]
+    science = frozen_science(files, reference, pins)
+    catalog = root / "web/assets/reason_codes_v2.json"
+    reasons = json.loads(catalog.read_bytes())["codes"]
+    geography = None
+    geography_sha = None
+    if geography_path:
+        geo_summary = json.loads((docs / "round_summary_r103.json").read_bytes())
+        geography_sha = geo_summary["verification"]["output_sha256"]["geo_projection.json"]
+        geography = json.loads(checked(geography_path, geography_sha))
+    doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
+                                             assets, science, reasons, geography)
+    return write_candidate(out, doc, audit, formal_audit, {
+        "contract_sha256": digest(as_json(spec)), "crosswalk_sha256": digest(as_json(routes)),
+        "source_manifest_sha256": source_sha, "parent_research_id": latest["candidate_id"],
+        "frozen_reference_id": reference_id, "legacy_website_sha256": web_sha,
+        "prior_display_sha256": previous_sha, "geography_sha256": geography_sha,
+        "reason_catalog_sha256": digest(catalog.read_bytes()),
+        "implementation_sha256": digest(Path(__file__).read_bytes()),
+    })
+
+
+def legacy_export(migration, config, output):
+    """Recover the two frozen legacy views from the new candidate's lossless crosswalk."""
+    _, routes = read_contract(config)
+    rows = defaultdict(dict)
+    for r in csv.DictReader(StringIO(gzip.decompress(migration.read_bytes()).decode("utf-8"))):
+        if r["legacy_view"] == "WEBSITE":
+            rows[r["project_id"]][r["legacy_column"]] = r["legacy_value"]
+    restored = [[r["legacy_label"] for r in routes], *[
+        [row.get(r["legacy_id"], "") for r in routes] for row in rows.values()
+    ]]
+    sink = StringIO(newline="")
+    csv.writer(sink, quoting=csv.QUOTE_ALL, lineterminator="\r\n").writerows(restored)
+    output.write_bytes(sink.getvalue().encode("utf-8-sig"))

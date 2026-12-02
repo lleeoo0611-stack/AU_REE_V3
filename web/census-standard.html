@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>澳洲稀土專案 Census</title>
+  <link rel="stylesheet" href="assets/census-standard.css">
+  <script type="module" src="assets/census-standard.mjs"></script>
+</head>
+<body>
+  <header>
+    <a href="index.html">研究首頁與歷史版本</a>
+    <h1>澳洲稀土專案 Census</h1>
+    <p id="candidate" role="status">載入候選資料</p>
+  </header>
+  <main id="workbench" hidden>
+    <section aria-labelledby="coverage-title">
+      <h2 id="coverage-title">覆蓋率</h2>
+      <div class="coverage" id="metrics"></div>
+    </section>
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">專案資料</h2>
+      <div class="controls">
+        <label>搜尋專案 <input id="search" type="search"></label>
+        <label>州別 <select id="state"><option value="">全部</option></select></label>
+        <button id="expand" type="button" aria-pressed="false">展開 15 種氧化物</button>
+        <a id="wide" download>寬表 CSV</a>
+        <a id="long" download>逐筆 CSV</a>
+        <a id="formal" download hidden>正式值逐筆核對 CSV</a>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="專案資料表">
+        <table id="grid"><thead></thead><tbody></tbody></table>
+      </div>
+    </section>
+  </main>
+  <dialog id="drawer" aria-labelledby="drawer-title">
+    <form method="dialog"><button>關閉</button></form>
+    <h2 id="drawer-title"></h2>
+    <div id="drawer-content"></div>
+  </dialog>
+</body>
+</html>

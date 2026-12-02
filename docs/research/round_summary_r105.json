@@ -1,0 +1,1499 @@
+{
+  "base_commit": "964594ec4e8d2f9cf5edfb3ed7c0f10f0b36a851",
+  "candidate_id": "c619611be5b79ab565532c07308710537ebd3e8c3c667ed191624dcad7e78c6c",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "T0": {
+      "achieved": {
+        "current_website": 1525,
+        "frozen_R99": 1452
+      },
+      "reason": "R101 has a recorded count of 1,464 but its exact CSV is unavailable here.",
+      "status": "BLOCKED"
+    },
+    "T1": {
+      "achieved": 6,
+      "reason": "Six display statuses, typed columns, unknown codes refused.",
+      "status": "PASS"
+    },
+    "T2": {
+      "achieved": 51,
+      "reason": "All 51 legacy columns classified.",
+      "status": "PASS"
+    },
+    "T3": {
+      "achieved": 45,
+      "reason": "Candidate artifacts produced and pinned.",
+      "status": "PASS"
+    },
+    "T4": {
+      "achieved": {
+        "unmapped_executed": 0,
+        "unmapped_formal": 0
+      },
+      "reason": "The 91 formal entries and both available legacy views preserve lineage. Exact R101 formal CSV and status grid are unavailable.",
+      "status": "BLOCKED"
+    },
+    "T5": {
+      "achieved": {
+        "core_cells": 19,
+        "exact_archived_formal_values": 91,
+        "expanded_cells": 47,
+        "legacy_review": 4,
+        "merged_in_cell": 0,
+        "mre_details": 21,
+        "unmapped": 0
+      },
+      "reason": "Revised display gate passes: each archived value and its lineage match at one recorded display address.",
+      "status": "PASS"
+    },
+    "T5_exact_R101_science": {
+      "achieved": {
+        "observations_exact": true
+      },
+      "reason": "The exact R101 Census and decision artifacts and a pinned ASX source proof are unavailable locally.",
+      "status": "BLOCKED"
+    },
+    "T6": {
+      "achieved": true,
+      "reason": "Legacy export matches byte for byte. Exact R101 science and formal publication remain blocked.",
+      "status": "BLOCKED"
+    },
+    "T7": {
+      "achieved": "156.0.8078.79",
+      "reason": "Desktop and mobile passed against the actual candidate, including the hashed formal audit CSV download. Sixth state tested on synthetic data.",
+      "status": "PASS"
+    },
+    "dual_replay": {
+      "achieved": 2,
+      "reason": "Each run used its own CAS and process, and all artifacts match.",
+      "status": "PASS"
+    },
+    "full": {
+      "achieved": 1,
+      "reason": "Required pinned ASX evidence object missing at repository build.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "display_standard": {
+    "formal_and_mcda_net_gain": 0,
+    "formal_verification_counts": {
+      "CORE": 19,
+      "EXPANDED_E": 47,
+      "MERGED_IN_CELL": 0,
+      "NOT_FOUND": 0,
+      "REVIEW": 25
+    },
+    "inherited_counts_are_references": true,
+    "metrics": {
+      "exclude_reviewed_no_mre": {
+        "by_column": {
+          "coordinates": [
+            16,
+            93
+          ],
+          "deposit_type": [
+            17,
+            93
+          ],
+          "developer": [
+            92,
+            93
+          ],
+          "development_stage": [
+            52,
+            93
+          ],
+          "el_ceo2": [
+            3,
+            93
+          ],
+          "el_dy2o3": [
+            3,
+            93
+          ],
+          "el_er2o3": [
+            3,
+            93
+          ],
+          "el_eu2o3": [
+            3,
+            93
+          ],
+          "el_gd2o3": [
+            3,
+            93
+          ],
+          "el_ho2o3": [
+            3,
+            93
+          ],
+          "el_la2o3": [
+            3,
+            93
+          ],
+          "el_lu2o3": [
+            3,
+            93
+          ],
+          "el_nd2o3": [
+            4,
+            93
+          ],
+          "el_pr6o11": [
+            4,
+            93
+          ],
+          "el_sm2o3": [
+            3,
+            93
+          ],
+          "el_tb4o7": [
+            4,
+            93
+          ],
+          "el_tm2o3": [
+            3,
+            93
+          ],
+          "el_y2o3": [
+            2,
+            93
+          ],
+          "el_yb2o3": [
+            3,
+            93
+          ],
+          "elements_reported": [
+            0,
+            93
+          ],
+          "forecast_annual_output": [
+            11,
+            93
+          ],
+          "hree_dytb": [
+            0,
+            93
+          ],
+          "inf_ore_mt": [
+            4,
+            93
+          ],
+          "inf_treo_grade": [
+            4,
+            93
+          ],
+          "inf_treo_kt": [
+            4,
+            93
+          ],
+          "issuer_website": [
+            0,
+            93
+          ],
+          "latest_announcement": [
+            0,
+            93
+          ],
+          "latest_study": [
+            0,
+            93
+          ],
+          "listing": [
+            25,
+            93
+          ],
+          "location": [
+            93,
+            93
+          ],
+          "magnet_reo": [
+            1,
+            93
+          ],
+          "mi_ore_mt": [
+            1,
+            93
+          ],
+          "mi_treo_grade": [
+            1,
+            93
+          ],
+          "mi_treo_kt": [
+            1,
+            93
+          ],
+          "mre_cutoff": [
+            12,
+            93
+          ],
+          "mre_date": [
+            12,
+            93
+          ],
+          "mre_scope": [
+            12,
+            93
+          ],
+          "mre_status": [
+            12,
+            93
+          ],
+          "ndpr": [
+            3,
+            93
+          ],
+          "notes": [
+            93,
+            93
+          ],
+          "planned_start": [
+            0,
+            93
+          ],
+          "product": [
+            11,
+            93
+          ],
+          "project_name": [
+            93,
+            93
+          ],
+          "state": [
+            93,
+            93
+          ],
+          "tenements": [
+            0,
+            93
+          ]
+        },
+        "by_project": {
+          "AU-0098e17a63e7c05c213f": [
+            9,
+            44
+          ],
+          "AU-02d486d425ca0792bdc5": [
+            6,
+            44
+          ],
+          "AU-0832169526bb5ec07626": [
+            6,
+            44
+          ],
+          "AU-1103c5aa8bb63077ac61": [
+            5,
+            44
+          ],
+          "AU-12cc237ae66c7a6508ca": [
+            30,
+            44
+          ],
+          "AU-1345edd8165c10930e94": [
+            12,
+            44
+          ],
+          "AU-14f7cb8ca1fcd58f536c": [
+            5,
+            44
+          ],
+          "AU-176852ef1348ac10d154": [
+            6,
+            44
+          ],
+          "AU-1c907e00c797bf8b3ce1": [
+            6,
+            44
+          ],
+          "AU-203b4d90e5c23a323610": [
+            5,
+            44
+          ],
+          "AU-216d0983f6892f9b58f9": [
+            13,
+            44
+          ],
+          "AU-2262a37ca19531f08da3": [
+            14,
+            44
+          ],
+          "AU-2a3a86a4d971e9f9838d": [
+            5,
+            44
+          ],
+          "AU-2ab3e8eb7b5784e64f9b": [
+            5,
+            44
+          ],
+          "AU-2af694147ae21c393820": [
+            4,
+            44
+          ],
+          "AU-2cfeb25aefee0c4f95fb": [
+            7,
+            44
+          ],
+          "AU-2fc429d0556dfa0b95c4": [
+            6,
+            44
+          ],
+          "AU-329908ab8d4c1d1d3e03": [
+            5,
+            44
+          ],
+          "AU-3651cf8448b9227adcf5": [
+            4,
+            44
+          ],
+          "AU-3a0020b6daf659f62138": [
+            5,
+            44
+          ],
+          "AU-3eaa906d8230334ef698": [
+            5,
+            44
+          ],
+          "AU-3eb7131e4daea18a60a0": [
+            7,
+            44
+          ],
+          "AU-410159af7b79ea498ec2": [
+            6,
+            44
+          ],
+          "AU-41ee0148c804293cfc39": [
+            4,
+            44
+          ],
+          "AU-4286ab9c245effb445ff": [
+            6,
+            44
+          ],
+          "AU-430f216ca620b69af5f9": [
+            4,
+            44
+          ],
+          "AU-447261eed0e81eae88bf": [
+            9,
+            44
+          ],
+          "AU-47d12ebe6b66df8e5936": [
+            6,
+            44
+          ],
+          "AU-49b538453133bd968e8d": [
+            9,
+            44
+          ],
+          "AU-4ec1fb08563b42352d29": [
+            13,
+            44
+          ],
+          "AU-524c37fc04cf47bf8dca": [
+            8,
+            44
+          ],
+          "AU-557f0c9ad81bf84bbb6d": [
+            5,
+            44
+          ],
+          "AU-574465211976ec57b1ef": [
+            4,
+            44
+          ],
+          "AU-5ea2535a2de9a1a3327e": [
+            5,
+            44
+          ],
+          "AU-630885ed0d74d8641d6c": [
+            5,
+            44
+          ],
+          "AU-645024d708baf5b52bc2": [
+            4,
+            44
+          ],
+          "AU-68da41afe874c3bd66d4": [
+            4,
+            44
+          ],
+          "AU-6a5615e0ed95d955c2dd": [
+            4,
+            44
+          ],
+          "AU-6d807eb7caec9db0f35e": [
+            15,
+            44
+          ],
+          "AU-6f0ecda27d291720036d": [
+            6,
+            44
+          ],
+          "AU-70cc41e3a7106f983f73": [
+            5,
+            44
+          ],
+          "AU-70fc8a7de18ad8209c32": [
+            4,
+            44
+          ],
+          "AU-7135b2eb1d3f193da9a6": [
+            5,
+            44
+          ],
+          "AU-7157ac0201b7d1e93ff7": [
+            5,
+            44
+          ],
+          "AU-73549b8a9b1c6faf55eb": [
+            4,
+            44
+          ],
+          "AU-7537d9555628040fab40": [
+            5,
+            44
+          ],
+          "AU-75fe0f1a81005bd19586": [
+            4,
+            44
+          ],
+          "AU-785536db5ff12c25350d": [
+            12,
+            44
+          ],
+          "AU-794821a2df9b7a244f96": [
+            6,
+            44
+          ],
+          "AU-7c198d219aa1db3e291f": [
+            4,
+            44
+          ],
+          "AU-81b21bdd06796fa2217d": [
+            5,
+            44
+          ],
+          "AU-88dfe58aac214c33e576": [
+            6,
+            44
+          ],
+          "AU-8c5887498873bf838e09": [
+            5,
+            44
+          ],
+          "AU-8f3fe174a998d20ee4cf": [
+            4,
+            44
+          ],
+          "AU-908fd6f4461622e89548": [
+            6,
+            44
+          ],
+          "AU-97137ef07af49e3607b2": [
+            4,
+            44
+          ],
+          "AU-9b667066e6eb66753005": [
+            6,
+            44
+          ],
+          "AU-9bd8e5ed8408cd84d876": [
+            26,
+            44
+          ],
+          "AU-9d967ecaac6e02fc76a5": [
+            5,
+            44
+          ],
+          "AU-a8258e4989c7bd95b7af": [
+            4,
+            44
+          ],
+          "AU-a9b72e86940271be45a3": [
+            4,
+            44
+          ],
+          "AU-ad64122c217f0dbfabc8": [
+            13,
+            44
+          ],
+          "AU-af44c2bd1173b453953f": [
+            6,
+            44
+          ],
+          "AU-b2dadf9c8046c3c68a02": [
+            5,
+            44
+          ],
+          "AU-b31d00e2272ffa6ccbd3": [
+            5,
+            44
+          ],
+          "AU-b3ae34ac85d16018bd4b": [
+            4,
+            44
+          ],
+          "AU-b50a5b57669586191c33": [
+            4,
+            44
+          ],
+          "AU-bb565f5348679a46d4a0": [
+            6,
+            44
+          ],
+          "AU-c4391f8d2a6690076436": [
+            6,
+            44
+          ],
+          "AU-c5e94422a89a23f82408": [
+            4,
+            44
+          ],
+          "AU-cae6c11543b0da5f840d": [
+            7,
+            44
+          ],
+          "AU-cc4e217a90b7123dce0a": [
+            7,
+            44
+          ],
+          "AU-cefbde90dc34312547d3": [
+            5,
+            44
+          ],
+          "AU-d0827cf51def7e0014fc": [
+            5,
+            44
+          ],
+          "AU-d0ce731e1d8198ffaf58": [
+            6,
+            44
+          ],
+          "AU-d1394abdef4c8d971c78": [
+            5,
+            44
+          ],
+          "AU-d1aeb21e18e60fe8e32e": [
+            4,
+            44
+          ],
+          "AU-d1e3e2803f3c4287f6db": [
+            5,
+            44
+          ],
+          "AU-d28382dfa82f1664065e": [
+            6,
+            44
+          ],
+          "AU-d2cd77f89298d6dae330": [
+            4,
+            44
+          ],
+          "AU-d99cf357d160df73387c": [
+            4,
+            44
+          ],
+          "AU-d9fb1b1e3e2ec9fa0851": [
+            8,
+            44
+          ],
+          "AU-dac3c8e40326b8244cdb": [
+            24,
+            44
+          ],
+          "AU-e50ba6a268ea89226495": [
+            6,
+            44
+          ],
+          "AU-e6d859a831ed5954b440": [
+            6,
+            44
+          ],
+          "AU-ee34781b030807146e64": [
+            4,
+            44
+          ],
+          "AU-ee5ca893d12883df35f1": [
+            5,
+            44
+          ],
+          "AU-efff91a06cf344122d88": [
+            11,
+            44
+          ],
+          "AU-f46f6d53e7196650495d": [
+            5,
+            44
+          ],
+          "AU-f81823bd8ba271840345": [
+            4,
+            44
+          ],
+          "AU-fb4e914f86102baa414a": [
+            5,
+            44
+          ],
+          "AU-fe65cb1bd28eacb7a67f": [
+            6,
+            44
+          ],
+          "AU-ff758cad5beb276d327d": [
+            6,
+            44
+          ]
+        },
+        "core_determined": [
+          612,
+          2697
+        ],
+        "core_present": [
+          570,
+          2697
+        ],
+        "expanded_present": [
+          617,
+          4092
+        ],
+        "full_grid_present": [
+          710,
+          4185
+        ]
+      },
+      "include_reviewed_no_mre": {
+        "by_column": {
+          "coordinates": [
+            16,
+            93
+          ],
+          "deposit_type": [
+            17,
+            93
+          ],
+          "developer": [
+            92,
+            93
+          ],
+          "development_stage": [
+            52,
+            93
+          ],
+          "el_ceo2": [
+            3,
+            93
+          ],
+          "el_dy2o3": [
+            3,
+            93
+          ],
+          "el_er2o3": [
+            3,
+            93
+          ],
+          "el_eu2o3": [
+            3,
+            93
+          ],
+          "el_gd2o3": [
+            3,
+            93
+          ],
+          "el_ho2o3": [
+            3,
+            93
+          ],
+          "el_la2o3": [
+            3,
+            93
+          ],
+          "el_lu2o3": [
+            3,
+            93
+          ],
+          "el_nd2o3": [
+            4,
+            93
+          ],
+          "el_pr6o11": [
+            4,
+            93
+          ],
+          "el_sm2o3": [
+            3,
+            93
+          ],
+          "el_tb4o7": [
+            4,
+            93
+          ],
+          "el_tm2o3": [
+            3,
+            93
+          ],
+          "el_y2o3": [
+            2,
+            93
+          ],
+          "el_yb2o3": [
+            3,
+            93
+          ],
+          "elements_reported": [
+            0,
+            93
+          ],
+          "forecast_annual_output": [
+            11,
+            93
+          ],
+          "hree_dytb": [
+            0,
+            93
+          ],
+          "inf_ore_mt": [
+            4,
+            93
+          ],
+          "inf_treo_grade": [
+            4,
+            93
+          ],
+          "inf_treo_kt": [
+            4,
+            93
+          ],
+          "issuer_website": [
+            0,
+            93
+          ],
+          "latest_announcement": [
+            0,
+            93
+          ],
+          "latest_study": [
+            0,
+            93
+          ],
+          "listing": [
+            25,
+            93
+          ],
+          "location": [
+            93,
+            93
+          ],
+          "magnet_reo": [
+            1,
+            93
+          ],
+          "mi_ore_mt": [
+            1,
+            93
+          ],
+          "mi_treo_grade": [
+            1,
+            93
+          ],
+          "mi_treo_kt": [
+            1,
+            93
+          ],
+          "mre_cutoff": [
+            12,
+            93
+          ],
+          "mre_date": [
+            12,
+            93
+          ],
+          "mre_scope": [
+            12,
+            93
+          ],
+          "mre_status": [
+            12,
+            93
+          ],
+          "ndpr": [
+            3,
+            93
+          ],
+          "notes": [
+            93,
+            93
+          ],
+          "planned_start": [
+            0,
+            93
+          ],
+          "product": [
+            11,
+            93
+          ],
+          "project_name": [
+            93,
+            93
+          ],
+          "state": [
+            93,
+            93
+          ],
+          "tenements": [
+            0,
+            93
+          ]
+        },
+        "by_project": {
+          "AU-0098e17a63e7c05c213f": [
+            9,
+            44
+          ],
+          "AU-02d486d425ca0792bdc5": [
+            6,
+            44
+          ],
+          "AU-0832169526bb5ec07626": [
+            6,
+            44
+          ],
+          "AU-1103c5aa8bb63077ac61": [
+            5,
+            44
+          ],
+          "AU-12cc237ae66c7a6508ca": [
+            30,
+            44
+          ],
+          "AU-1345edd8165c10930e94": [
+            12,
+            44
+          ],
+          "AU-14f7cb8ca1fcd58f536c": [
+            5,
+            44
+          ],
+          "AU-176852ef1348ac10d154": [
+            6,
+            44
+          ],
+          "AU-1c907e00c797bf8b3ce1": [
+            6,
+            44
+          ],
+          "AU-203b4d90e5c23a323610": [
+            5,
+            44
+          ],
+          "AU-216d0983f6892f9b58f9": [
+            13,
+            44
+          ],
+          "AU-2262a37ca19531f08da3": [
+            14,
+            44
+          ],
+          "AU-2a3a86a4d971e9f9838d": [
+            5,
+            44
+          ],
+          "AU-2ab3e8eb7b5784e64f9b": [
+            5,
+            44
+          ],
+          "AU-2af694147ae21c393820": [
+            4,
+            44
+          ],
+          "AU-2cfeb25aefee0c4f95fb": [
+            7,
+            44
+          ],
+          "AU-2fc429d0556dfa0b95c4": [
+            6,
+            44
+          ],
+          "AU-329908ab8d4c1d1d3e03": [
+            5,
+            44
+          ],
+          "AU-3651cf8448b9227adcf5": [
+            4,
+            44
+          ],
+          "AU-3a0020b6daf659f62138": [
+            5,
+            44
+          ],
+          "AU-3eaa906d8230334ef698": [
+            5,
+            44
+          ],
+          "AU-3eb7131e4daea18a60a0": [
+            7,
+            44
+          ],
+          "AU-410159af7b79ea498ec2": [
+            6,
+            44
+          ],
+          "AU-41ee0148c804293cfc39": [
+            4,
+            44
+          ],
+          "AU-4286ab9c245effb445ff": [
+            6,
+            44
+          ],
+          "AU-430f216ca620b69af5f9": [
+            4,
+            44
+          ],
+          "AU-447261eed0e81eae88bf": [
+            9,
+            44
+          ],
+          "AU-47d12ebe6b66df8e5936": [
+            6,
+            44
+          ],
+          "AU-49b538453133bd968e8d": [
+            9,
+            44
+          ],
+          "AU-4ec1fb08563b42352d29": [
+            13,
+            44
+          ],
+          "AU-524c37fc04cf47bf8dca": [
+            8,
+            44
+          ],
+          "AU-557f0c9ad81bf84bbb6d": [
+            5,
+            44
+          ],
+          "AU-574465211976ec57b1ef": [
+            4,
+            44
+          ],
+          "AU-5ea2535a2de9a1a3327e": [
+            5,
+            44
+          ],
+          "AU-630885ed0d74d8641d6c": [
+            5,
+            44
+          ],
+          "AU-645024d708baf5b52bc2": [
+            4,
+            44
+          ],
+          "AU-68da41afe874c3bd66d4": [
+            4,
+            44
+          ],
+          "AU-6a5615e0ed95d955c2dd": [
+            4,
+            44
+          ],
+          "AU-6d807eb7caec9db0f35e": [
+            15,
+            44
+          ],
+          "AU-6f0ecda27d291720036d": [
+            6,
+            44
+          ],
+          "AU-70cc41e3a7106f983f73": [
+            5,
+            44
+          ],
+          "AU-70fc8a7de18ad8209c32": [
+            4,
+            44
+          ],
+          "AU-7135b2eb1d3f193da9a6": [
+            5,
+            44
+          ],
+          "AU-7157ac0201b7d1e93ff7": [
+            5,
+            44
+          ],
+          "AU-73549b8a9b1c6faf55eb": [
+            4,
+            44
+          ],
+          "AU-7537d9555628040fab40": [
+            5,
+            44
+          ],
+          "AU-75fe0f1a81005bd19586": [
+            4,
+            44
+          ],
+          "AU-785536db5ff12c25350d": [
+            12,
+            44
+          ],
+          "AU-794821a2df9b7a244f96": [
+            6,
+            44
+          ],
+          "AU-7c198d219aa1db3e291f": [
+            4,
+            44
+          ],
+          "AU-81b21bdd06796fa2217d": [
+            5,
+            44
+          ],
+          "AU-88dfe58aac214c33e576": [
+            6,
+            44
+          ],
+          "AU-8c5887498873bf838e09": [
+            5,
+            44
+          ],
+          "AU-8f3fe174a998d20ee4cf": [
+            4,
+            44
+          ],
+          "AU-908fd6f4461622e89548": [
+            6,
+            44
+          ],
+          "AU-97137ef07af49e3607b2": [
+            4,
+            44
+          ],
+          "AU-9b667066e6eb66753005": [
+            6,
+            44
+          ],
+          "AU-9bd8e5ed8408cd84d876": [
+            26,
+            44
+          ],
+          "AU-9d967ecaac6e02fc76a5": [
+            5,
+            44
+          ],
+          "AU-a8258e4989c7bd95b7af": [
+            4,
+            44
+          ],
+          "AU-a9b72e86940271be45a3": [
+            4,
+            44
+          ],
+          "AU-ad64122c217f0dbfabc8": [
+            13,
+            44
+          ],
+          "AU-af44c2bd1173b453953f": [
+            6,
+            44
+          ],
+          "AU-b2dadf9c8046c3c68a02": [
+            5,
+            44
+          ],
+          "AU-b31d00e2272ffa6ccbd3": [
+            5,
+            44
+          ],
+          "AU-b3ae34ac85d16018bd4b": [
+            4,
+            44
+          ],
+          "AU-b50a5b57669586191c33": [
+            4,
+            44
+          ],
+          "AU-bb565f5348679a46d4a0": [
+            6,
+            44
+          ],
+          "AU-c4391f8d2a6690076436": [
+            6,
+            44
+          ],
+          "AU-c5e94422a89a23f82408": [
+            4,
+            44
+          ],
+          "AU-cae6c11543b0da5f840d": [
+            7,
+            44
+          ],
+          "AU-cc4e217a90b7123dce0a": [
+            7,
+            44
+          ],
+          "AU-cefbde90dc34312547d3": [
+            5,
+            44
+          ],
+          "AU-d0827cf51def7e0014fc": [
+            5,
+            44
+          ],
+          "AU-d0ce731e1d8198ffaf58": [
+            6,
+            44
+          ],
+          "AU-d1394abdef4c8d971c78": [
+            5,
+            44
+          ],
+          "AU-d1aeb21e18e60fe8e32e": [
+            4,
+            44
+          ],
+          "AU-d1e3e2803f3c4287f6db": [
+            5,
+            44
+          ],
+          "AU-d28382dfa82f1664065e": [
+            6,
+            44
+          ],
+          "AU-d2cd77f89298d6dae330": [
+            4,
+            44
+          ],
+          "AU-d99cf357d160df73387c": [
+            4,
+            44
+          ],
+          "AU-d9fb1b1e3e2ec9fa0851": [
+            8,
+            44
+          ],
+          "AU-dac3c8e40326b8244cdb": [
+            24,
+            44
+          ],
+          "AU-e50ba6a268ea89226495": [
+            6,
+            44
+          ],
+          "AU-e6d859a831ed5954b440": [
+            6,
+            44
+          ],
+          "AU-ee34781b030807146e64": [
+            4,
+            44
+          ],
+          "AU-ee5ca893d12883df35f1": [
+            5,
+            44
+          ],
+          "AU-efff91a06cf344122d88": [
+            11,
+            44
+          ],
+          "AU-f46f6d53e7196650495d": [
+            5,
+            44
+          ],
+          "AU-f81823bd8ba271840345": [
+            4,
+            44
+          ],
+          "AU-fb4e914f86102baa414a": [
+            5,
+            44
+          ],
+          "AU-fe65cb1bd28eacb7a67f": [
+            6,
+            44
+          ],
+          "AU-ff758cad5beb276d327d": [
+            6,
+            44
+          ]
+        },
+        "core_determined": [
+          612,
+          2697
+        ],
+        "core_present": [
+          570,
+          2697
+        ],
+        "expanded_present": [
+          617,
+          4092
+        ],
+        "full_grid_present": [
+          710,
+          4185
+        ]
+      }
+    },
+    "migration": {
+      "CENSUS:NEEDS_VERIFICATION": 60,
+      "CENSUS:PRESENT": 1007,
+      "CENSUS:RETIRED": 93,
+      "CENSUS:REVIEW": 106,
+      "CENSUS:SOURCE": 186,
+      "WEBSITE:NEEDS_VERIFICATION": 131,
+      "WEBSITE:PRESENT": 1009,
+      "WEBSITE:RETIRED": 93,
+      "WEBSITE:REVIEW": 106,
+      "WEBSITE:SOURCE": 186
+    },
+    "status_counts": {
+      "NEEDS_VERIFICATION": 3433,
+      "NOT_REPORTED": 42,
+      "PRESENT": 710
+    },
+    "supersedes_display_candidate_id": "740841e8f4aa7ef0a741f2d7bf39a2b3758fcb12ad21fa91b2a0714ab74a7e48",
+    "total_only_projects": 7,
+    "verified_core_cells": 19,
+    "verified_expanded_cells": 47
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edges_before_after": [
+      827,
+      835
+    ],
+    "max_ast_branch_score": 49,
+    "modules_before_after": [
+      155,
+      156
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0678,
+    "src_python_loc": 747,
+    "tests_python_loc": 133,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "1aa4e91edf3ce22c9fa15cd2b05b779341b6f267",
+  "file_lifecycle": {
+    "added": [
+      "config/research_profiles/census_51_to_display_v1.json",
+      "config/research_profiles/census_display_standard_v1.json",
+      "docs/research/census_display_formal_lineage_v1.csv",
+      "docs/research/census_display_migration_v1.csv.gz",
+      "docs/research/census_display_standard_baseline.md",
+      "docs/research/census_display_standard_v1.md",
+      "docs/research/census_display_standard_v1_delivery.md",
+      "docs/research/round_summary_r105.json",
+      "src/au_ree_v3/census_display_standard.py",
+      "tests/test_census_display_standard.py",
+      "web/assets/census-standard.css",
+      "web/assets/census-standard.mjs",
+      "web/census-standard.html",
+      "web/tests/census-standard.mjs"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/cli.py",
+      "web/assets/release.mjs",
+      "web/package.json"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Development and reporting were not timed. Zero in these two schema-required fields is a placeholder. Parse is the measured wall-clock sum of the two independent candidate runs.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 14.372,
+    "parse": 14.531,
+    "quick": 4.793,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "candidate_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 95328,
+        "seconds": 7.298,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 97956,
+        "seconds": 7.233,
+        "side": "b"
+      }
+    ],
+    "formal_independent_oracle": {
+      "archive_expected": 91,
+      "artifact_sha256": {
+        "census.csv": "53592da6a72fe3b0190ecd8a615ec6685e96b6e740abf1a414d1a1a51c82c923",
+        "census.json": "496d9e9ec22b82259e06c4e695ae79e516e99fd33a73ab4a4a83c43364ab64c3",
+        "census_long.csv": "9a5725ca75314bbb03c634a1bcc55c6ca587836b0c3f31e7b0355219e19c4727",
+        "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+        "migration.csv.gz": "789885b67112db59d04c5cd4a724622fb323f84c73162ed874a8ae5e39c30863"
+      },
+      "category_counts": {
+        "CORE": 19,
+        "EXPANDED_E": 47,
+        "REVIEW": 25
+      },
+      "exact_matches": 91,
+      "source_cell_status_sha256": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+      "status": "PASS",
+      "surface_counts": {
+        "CORE": 19,
+        "EXPANDED_E": 47,
+        "LEGACY_REVIEW": 4,
+        "MRE_DETAILS": 21
+      },
+      "unique_grid_cells": {
+        "CORE": 19,
+        "EXPANDED_E": 47
+      },
+      "unmapped": 0
+    },
+    "frozen_science": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "inputs": {
+      "contract_sha256": "f185ccb07c6948c6b762f5370bd510cd1fa3a101eab57009aa47bd1d4f2ae3a9",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "implementation_sha256": "54e1fe0d7ad8899c91a4e6156cfcf9b8980289db0d2ddb381bc1e4f5750c703b",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_tests": {
+      "browser_actual": {
+        "chromium": "156.0.8078.79",
+        "corpus": "ACTUAL_CANDIDATE",
+        "status": "PASS"
+      },
+      "browser_synthetic": "PASS",
+      "formal_audit_focused_passed": 7,
+      "quick": "PASS",
+      "test_summary": "OK",
+      "unittest_passed": 806,
+      "unittest_skipped": 129
+    },
+    "manifest_sha256": "35142d4db5de50b11a1ea302c45363e0c5342581411bc384b9ade6b5cd2184dd",
+    "missing_frozen_sha256": "03a60bc45d96ebc2aff8d4eb103ec1ac4082b1d6ef65d1740838909d5aa17384",
+    "output_sha256": {
+      "census.csv": "53592da6a72fe3b0190ecd8a615ec6685e96b6e740abf1a414d1a1a51c82c923",
+      "census.json": "496d9e9ec22b82259e06c4e695ae79e516e99fd33a73ab4a4a83c43364ab64c3",
+      "census_long.csv": "9a5725ca75314bbb03c634a1bcc55c6ca587836b0c3f31e7b0355219e19c4727",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "migration.csv.gz": "789885b67112db59d04c5cd4a724622fb323f84c73162ed874a8ae5e39c30863"
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

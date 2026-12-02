@@ -48,7 +48,7 @@ async function request(url, cache, signal) {
   return response;
 }
 
-async function verified(url, expected, signal) {
+export async function verified(url, expected, signal) {
   check(shaPattern.test(expected));
   const response = await request(url, "default", signal);
   check(response.ok, "missingArtifact");

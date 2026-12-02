@@ -18,6 +18,19 @@ PYTHONPATH=src python -B tools/replay_census_data_gaps.py \
   --baseline-csv <R103候選CSV> --out <重播輸出目錄>
 ```
 
+R105 提供 [Census 展示標準 v1](../research/census_display_standard_v1.md) 的獨立候選預覽。新版主表採 30 個核心欄加 15 個展開欄。91 筆正式值已逐一對應，核心欄 19 格、展開欄 47 格，其餘 25 筆保留在 MRE 詳情或審查。最新正式研究重播仍缺固定原件。[交付與重播收據](../research/census_display_standard_v1_delivery.md)
+
+```bash
+PYTHONPATH=src python -B -m au_ree_v3 census build-display-standard \
+  --website <R104網站CSV> --sources <R101來源清冊> \
+  --previous-display <R102展開展示JSON> --geography <R103點位收據> \
+  --assets <CAS目錄> --out <新的候選輸出目錄>
+PYTHONPATH=src python -B -m au_ree_v3 census export-legacy51 \
+  --migration <候選輸出目錄>/migration.csv.gz --out <舊版匯出CSV>
+```
+
+若正式原件尚缺，第一個命令仍可產出候選資料及逐筆收據 `formal_verification.csv`，並以狀態碼 2 回報正式重播受阻。91 個舊正式鍵的任何值或 lineage 不符都會拒絕候選建置。預覽時把輸出目錄放在 `web/data/census-standard/<candidate_id>/`，以靜態伺服器載入 `census-standard.html?candidate=<candidate_id>&sha256=<manifest.json SHA-256>`。歷史版本仍由網站首頁切換。
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |

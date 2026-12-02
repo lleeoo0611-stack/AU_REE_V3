@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/browser.mjs --synthetic"
+    "test": "node tests/browser.mjs --synthetic && node tests/census-standard.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
