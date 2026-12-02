@@ -1,12 +1,16 @@
 """Display readback must preserve the original row, purpose, and scope."""
 
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import json
 import os
 import unittest
 
-from au_ree_v3.census_display_recovery import alternative_study_facts, issuer_websites, planned_production_dates
+from au_ree_v3.census_display_evidence import open_inputs
+from au_ree_v3.census_display_recovery import (
+    alternative_study_facts, government_title_readback, issuer_websites, planned_production_dates,
+)
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
@@ -58,6 +62,16 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         token, scope, day, proof = facts("First production expected in Q4 2028")[0]
         self.assertEqual((token, scope, day, proof["metadata"]["role"]),
                          ("Q4 2028", "Example DFS", "2025-02-01", "ENGINEERING_PLAN"))
+
+    @unittest.skipUnless(os.environ.get("AU_REE_R109_CAS"), "Exact government recapture CAS unavailable")
+    def test_partial_government_recapture_keeps_the_batch_running(self):
+        inputs, _ = open_inputs(CONFIG, ROOT / "docs/research")
+        pin = inputs["census_government_title_readback_v1"]
+        source = CensusSourceSurvey([], Path(os.environ["AU_REE_R109_CAS"]))
+        with TemporaryDirectory() as path:
+            partial = CensusSourceSurvey([], Path(path))
+            partial.cas.put(source.cas.read(pin["intake_sha256"]))
+            self.assertEqual(list(government_title_readback(inputs, {}, {}, partial, "2026-12-01")), [])
 
     @unittest.skipUnless(os.environ.get("AU_REE_R109_CAS"), "Separate exact ASX source CAS unavailable")
     def test_actual_asx_edition_preserves_two_independent_scenarios(self):
