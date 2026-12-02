@@ -1,0 +1,445 @@
+{
+  "cases": [
+    {
+      "case_id": "jupiter-base-case-annual-contained-treo",
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "project_identity": {
+        "marker": "Jupiter",
+        "page": 1,
+        "quote": "Jupiter Rare Earth Elements Project"
+      },
+      "publication": {
+        "date_token": "20 October 2026",
+        "page": 1,
+        "quote": "20 October 2026 | ASX: CRI"
+      },
+      "receipt_sha256": "5363742c7a5ac1d294a6320b42b9318cdf98d521b3b6198598fafe66dfeffcce",
+      "role": "FORECAST",
+      "scenario": "BASE_CASE_LIFE_OF_MINE_AVERAGE",
+      "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+      "statement": {
+        "page": 8,
+        "quote": "The Jupiter Scoping Study process design basis provides for production of MREC containing approximately 9,300 tonnes per annum of TREO at nominal processing capacity, with the Base Case financial model assuming a life-of-mine average of approximately 8,300 tonnes per annum of contained TREO in MREC.",
+        "scope_quote": "Jupiter Scoping Study"
+      },
+      "study": "Jupiter Scoping Study"
+    },
+    {
+      "case_id": "jupiter-nominal-design-annual-contained-treo",
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "project_identity": {
+        "marker": "Jupiter",
+        "page": 1,
+        "quote": "Jupiter Rare Earth Elements Project"
+      },
+      "publication": {
+        "date_token": "20 October 2026",
+        "page": 1,
+        "quote": "20 October 2026 | ASX: CRI"
+      },
+      "receipt_sha256": "5363742c7a5ac1d294a6320b42b9318cdf98d521b3b6198598fafe66dfeffcce",
+      "role": "ENGINEERING_PLAN",
+      "scenario": "NOMINAL_PROCESSING_CAPACITY",
+      "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+      "statement": {
+        "page": 8,
+        "quote": "The Jupiter Scoping Study process design basis provides for production of MREC containing approximately 9,300 tonnes per annum of TREO at nominal processing capacity, with the Base Case financial model assuming a life-of-mine average of approximately 8,300 tonnes per annum of contained TREO in MREC.",
+        "scope_quote": "Jupiter Scoping Study"
+      },
+      "study": "Jupiter Scoping Study"
+    },
+    {
+      "case_id": "jupiter-lifetime-mrec-is-not-annual-treo",
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "project_identity": {
+        "marker": "Jupiter",
+        "page": 1,
+        "quote": "Jupiter Rare Earth Elements Project"
+      },
+      "publication": {
+        "date_token": "20 October 2026",
+        "page": 1,
+        "quote": "20 October 2026 | ASX: CRI"
+      },
+      "receipt_sha256": "5363742c7a5ac1d294a6320b42b9318cdf98d521b3b6198598fafe66dfeffcce",
+      "role": "FORECAST",
+      "scenario": "BASE_CASE_LIFE_OF_MINE_AVERAGE",
+      "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+      "statement": {
+        "page": 21,
+        "quote": "Life-of-mine MREC production tonnes 201,400",
+        "scope_quote": "The Base Case reflects the metallurgical recovery and production assumptions adopted in the Scoping Study"
+      },
+      "study": "Jupiter Scoping Study"
+    },
+    {
+      "case_id": "north-stanmore-pfs-base-case-annual-wet-concentrate",
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "project_identity": {
+        "marker": "North Stanmore",
+        "page": 3,
+        "quote": "North Stanmore Project"
+      },
+      "publication": {
+        "date_token": "18 AUGUST 2026",
+        "page": 1,
+        "quote": "ASX RELEASE 18 AUGUST 2026"
+      },
+      "receipt_sha256": "dde11af00a8949056b31dce3a44023ed4c887ab20882bf2f9356a216f3568322",
+      "role": "FORECAST",
+      "scenario": "BASE_CASE_WET_FLOTATION_CONCENTRATE",
+      "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+      "statement": {
+        "page": 62,
+        "quote": "North Stanmore PFS. The selected base case treats 2.4 Mtpa of ROM ore and produces approximately 29,000 wet tonnes per annum of heavy rare earth enriched flotation concentrate for sale to third party refiners.",
+        "scope_quote": "North Stanmore PFS"
+      },
+      "study": "North Stanmore PFS"
+    },
+    {
+      "case_id": "nolans-dfs-average-ndpr-oxide",
+      "project_id": "AU-1345edd8165c10930e94",
+      "project_identity": {
+        "marker": "Nolans",
+        "page": 1,
+        "quote": "Nolans DFS Delivers Robust Project Economics"
+      },
+      "publication": {
+        "date_token": "7 February 2019",
+        "page": 1,
+        "quote": "7 February 2019"
+      },
+      "receipt_sha256": "1fca3dec3a708ddea1a2719a7684bd0632a5b5e640d83f275953c6afc65f0e91",
+      "role": "FORECAST",
+      "scenario": "POST_RAMP_UP_AVERAGE_NDPR_OXIDE",
+      "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+      "statement": {
+        "page": 1,
+        "quote": "Average annual production 4,357 tonnes per annum of NdPr oxide",
+        "scope_quote": "DFS confirms Nolans as a world-class Neodymium-Praseodymium (NdPr) rare earths project"
+      },
+      "study": "Nolans DFS (2019)"
+    },
+    {
+      "case_id": "dubbo-heap-leach-years-3-15-ndpr-oxide",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "project_identity": {
+        "marker": "Dubbo",
+        "page": 1,
+        "quote": "Dubbo Project, focused on rare earth oxide production using a heap leach purification, separation and refining flowsheet."
+      },
+      "publication": {
+        "date_token": "11 July 2025",
+        "page": 1,
+        "quote": "ASX Release 11 July 2025"
+      },
+      "receipt_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+      "role": "FORECAST",
+      "scenario": "TARGET_WINDOW_AVERAGE_NDPR_OXIDE",
+      "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+      "statement": {
+        "page": 52,
+        "quote": "Average 1,157 tpa NdPr production during years 3-15 (1,037 tpa over LOM).",
+        "scope_quote": "This places the Dubbo Project competitively within the first quartile"
+      },
+      "study": "Dubbo Project Heap Leach Scoping Study (2025)"
+    },
+    {
+      "case_id": "dubbo-heap-leach-life-of-mine-ndpr-oxide",
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "project_identity": {
+        "marker": "Dubbo",
+        "page": 1,
+        "quote": "Dubbo Project, focused on rare earth oxide production using a heap leach purification, separation and refining flowsheet."
+      },
+      "publication": {
+        "date_token": "11 July 2025",
+        "page": 1,
+        "quote": "ASX Release 11 July 2025"
+      },
+      "receipt_sha256": "b6818686e177845967d3311bfa5511ee62c7499036ff6767bc7e7014ac5036f2",
+      "role": "FORECAST",
+      "scenario": "LIFE_OF_MINE_TARGET_AVERAGE_NDPR_OXIDE",
+      "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+      "statement": {
+        "page": 52,
+        "quote": "Average 1,157 tpa NdPr production during years 3-15 (1,037 tpa over LOM).",
+        "scope_quote": "This places the Dubbo Project competitively within the first quartile"
+      },
+      "study": "Dubbo Project Heap Leach Scoping Study (2025)"
+    },
+    {
+      "case_id": "nolans-2026-clarification-annual-ndpr-oxide",
+      "project_id": "AU-1345edd8165c10930e94",
+      "project_identity": {
+        "marker": "Nolans",
+        "page": 15,
+        "quote": "Nolans Rare Earth Products"
+      },
+      "publication": {
+        "date_token": "17 June 2026",
+        "page": 15,
+        "quote": "17 June 2026 | ASX Announcement"
+      },
+      "receipt_sha256": "10a88d8e6ed39c049c39947c1d4985e444e48bbefdd172babf873a3204523398",
+      "role": "FORECAST",
+      "scenario": "PRODUCT_TABLE_POST_RAMP_NDPR_OXIDE",
+      "source_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+      "statement": {
+        "page": 15,
+        "quote": "Table 8: Nolans Rare Earth Products Rare Earth Products TREO REO / TREO Average REO* Product (%) (%) (t) NdPr Oxide >99.5% >99.9% 4,440 SEG/HRE Oxide >99.5% >99.5% 573 Total 5,013 * Average production is calculated as the arithmetic annual average following the anticipated two year ramp up period and excluding the final years of production from low grade stockpiles.",
+        "scope_quote": "Table 8: Nolans Rare Earth Products"
+      },
+      "study": "Nolans Project Economics Clarification (2026)"
+    },
+    {
+      "case_id": "nolans-2026-clarification-annual-aggregate-reo",
+      "project_id": "AU-1345edd8165c10930e94",
+      "project_identity": {
+        "marker": "Nolans",
+        "page": 15,
+        "quote": "Nolans Rare Earth Products"
+      },
+      "publication": {
+        "date_token": "17 June 2026",
+        "page": 15,
+        "quote": "17 June 2026 | ASX Announcement"
+      },
+      "receipt_sha256": "10a88d8e6ed39c049c39947c1d4985e444e48bbefdd172babf873a3204523398",
+      "role": "FORECAST",
+      "scenario": "PRODUCT_TABLE_POST_RAMP_AGGREGATE_REO",
+      "source_sha256": "03ee0d0da9323708e1ed5008c4a35981cdc85ec16ddb06b299da1a10ce59914b",
+      "statement": {
+        "page": 15,
+        "quote": "Table 8: Nolans Rare Earth Products Rare Earth Products TREO REO / TREO Average REO* Product (%) (%) (t) NdPr Oxide >99.5% >99.9% 4,440 SEG/HRE Oxide >99.5% >99.5% 573 Total 5,013 * Average production is calculated as the arithmetic annual average following the anticipated two year ramp up period and excluding the final years of production from low grade stockpiles.",
+        "scope_quote": "Table 8: Nolans Rare Earth Products"
+      },
+      "study": "Nolans Project Economics Clarification (2026)"
+    },
+    {
+      "case_id": "koppamurra-pfs-annual-treo-in-mreo",
+      "project_id": "AU-49b538453133bd968e8d",
+      "project_identity": {
+        "marker": "Koppamurra",
+        "page": 1,
+        "quote": "Koppamurra Rare Earths Project (Koppamurra or the Project)"
+      },
+      "publication": {
+        "date_token": "25 June 2026",
+        "page": 1,
+        "quote": "ASX: AR3 | MARKET ANNOUNCEMENT ASX Release: 25 June 2026"
+      },
+      "receipt_sha256": "e0dc32af19f3f36aba6282dd7883bd00f5cdadb5cf2a379bef02f0604c194512",
+      "role": "FORECAST",
+      "scenario": "PFS_ANNUAL_CONTAINED_TREO_IN_MREO",
+      "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "statement": {
+        "page": 1,
+        "quote": "• Strategic exposure to high-value rare earths with rapid payback: Capital payback in just 0.9 years post-tax, with annual production of Mixed Rare Earth Oxide (MREO) feedstock containing approximately 1,860 tonnes of Total Rare Earth Oxides (TREO) including a strategically critical suite of magnet rare earths — neodymium, praseodymium, dysprosium and terbium — along with yttrium, gadolinium, samarium and lutetium. All are",
+        "scope_quote": "Capital payback in just 0.9 years post-tax"
+      },
+      "study": "Koppamurra PFS (2026)"
+    },
+    {
+      "case_id": "browns-wolverine-dfs-annual-treo-xenotime",
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "project_identity": {
+        "marker": "Browns Range",
+        "page": 1,
+        "quote": "Browns Range Heavy Rare Earths Project, demonstrates its"
+      },
+      "publication": {
+        "date_token": "15 September 2025",
+        "page": 1,
+        "quote": "ASX Announcement 15 September 2025"
+      },
+      "receipt_sha256": "baa27bfe1381b1dcbe18e40967e0bd2b942b96cda10bd27d5dda38613c2ea5fd",
+      "role": "FORECAST",
+      "scenario": "DFS_ANNUAL_TREO_IN_XENOTIME_CONCENTRATE",
+      "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "statement": {
+        "page": 3,
+        "quote": "• Project production plan forecast to produce ~17,500 tpa of xenotime concentrate at ~25% TREO, containing ~4,350 tpa TREO.",
+        "scope_quote": "Project production plan forecast"
+      },
+      "study": "Browns Range Wolverine DFS (2025)"
+    },
+    {
+      "case_id": "yangibana-dfs-update-average-treo-in-concentrate",
+      "project_id": "AU-908fd6f4461622e89548",
+      "project_identity": {
+        "marker": "Yangibana",
+        "page": 1,
+        "quote": "Yangibana Stage 1 Production"
+      },
+      "publication": {
+        "date_token": "13 July 2026",
+        "page": 1,
+        "quote": "13 July 2026"
+      },
+      "receipt_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+      "role": "FORECAST",
+      "scenario": "DFS_AVERAGE_TREO_IN_CONCENTRATE",
+      "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+      "statement": {
+        "page": 3,
+        "quote": "TREO metallurgical recovery (whole-of-ore ﬂotation) % 85.7 Average TREO production in concentrate tpa 8,524 Average NdPr production in concentrate tpa 3,090 Concentrate grade % TREO 27",
+        "scope_quote": "Concentrate grade % TREO 27"
+      },
+      "study": "Yangibana Stage 1 DFS Update (2026)"
+    },
+    {
+      "case_id": "yangibana-dfs-update-average-ndpr-in-concentrate",
+      "project_id": "AU-908fd6f4461622e89548",
+      "project_identity": {
+        "marker": "Yangibana",
+        "page": 1,
+        "quote": "Yangibana Stage 1 Production"
+      },
+      "publication": {
+        "date_token": "13 July 2026",
+        "page": 1,
+        "quote": "13 July 2026"
+      },
+      "receipt_sha256": "46cf726104a798d51d874d8ac00ce8033e95ec515933c396cf94d29f58aa8ce2",
+      "role": "FORECAST",
+      "scenario": "DFS_AVERAGE_NDPR_IN_CONCENTRATE",
+      "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+      "statement": {
+        "page": 3,
+        "quote": "TREO metallurgical recovery (whole-of-ore ﬂotation) % 85.7 Average TREO production in concentrate tpa 8,524 Average NdPr production in concentrate tpa 3,090 Concentrate grade % TREO 27",
+        "scope_quote": "Concentrate grade % TREO 27"
+      },
+      "study": "Yangibana Stage 1 DFS Update (2026)"
+    },
+    {
+      "case_id": "goschen-central-scoping-phases-1-2-annual-mreo",
+      "project_id": "AU-447261eed0e81eae88bf",
+      "project_identity": {
+        "marker": "Goschen Central",
+        "page": 1,
+        "quote": "Goschen Central Scoping Study."
+      },
+      "publication": {
+        "date_token": "12 June 2025",
+        "page": 1,
+        "quote": "ASX Announcement: 12 June 2025"
+      },
+      "receipt_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+      "role": "FORECAST",
+      "scenario": "COMBINED_PHASES_ANNUAL_MREO_PRODUCT",
+      "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "statement": {
+        "page": 21,
+        "quote": "Table 10 Key Financial Metrics Metric Unit(s) Phase 1 Phase 1 and 2 Pre-tax NPV8 A$m 287 384 Pre-tax IRR % 22.8% 24.0% Payback from commencement of production years 3.6 4.0 Capital Investment (excl. sustaining) A$m 310 429 Life of Mine years 14.0 14.0 Processing Capacity ROM Mtpa 6 6 Average ore grade (THM) % 2.6% 2.6% Average strip ratio (waste:ore) 2.21 2.21 Rare earth mineral concentrate Ave tpa 6,712 8,119 Mixed rare earth oxide Ave tpa - 3,041",
+        "scope_quote": "Metric Unit(s) Phase 1 Phase 1 and 2"
+      },
+      "study": "Goschen Central Scoping Study (2025)"
+    },
+    {
+      "case_id": "balranald-dfs-production-target-annual-rare-earth-concentrate",
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "project_identity": {
+        "marker": "Balranald",
+        "page": 1,
+        "quote": "BALRANALD DEVELOPMENT – FINAL INVESTMENT DECISION"
+      },
+      "publication": {
+        "date_token": "21 February 2023",
+        "page": 1,
+        "quote": "ILUKA RESOURCES LIMITED (ASX:ILU) AUSTRALIAN SECURITIES EXCHANGE NOTICE 21 February 2023"
+      },
+      "receipt_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+      "role": "FORECAST",
+      "scenario": "PRODUCTION_TARGET_AVERAGE_RARE_EARTH_CONCENTRATE",
+      "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+      "statement": {
+        "page": 2,
+        "quote": "50-70ktpa • sulphate ilmenite 150ktpa • rare earth concentrate2 4ktpa",
+        "scope_quote": "Average annual production (based on Production Target)"
+      },
+      "study": "Balranald DFS Production Target (2023 FID)"
+    },
+    {
+      "case_id": "goschen-area1-agm-annual-ndpr-in-concentrate",
+      "project_id": "AU-6d807eb7caec9db0f35e",
+      "project_identity": {
+        "marker": "Goschen",
+        "page": 15,
+        "quote": "Goschen project delivers compelling economics"
+      },
+      "publication": {
+        "date_token": "19 October 2026",
+        "page": 1,
+        "quote": "ASX Release 19 October 2026"
+      },
+      "receipt_sha256": "b5879e521dcc8d3b12167164b781d52a215841317bf333a6b21f91f54c3378b5",
+      "role": "FORECAST",
+      "scenario": "LIFE_OF_MINE_NDPR_IN_CONCENTRATE",
+      "source_sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+      "statement": {
+        "page": 15,
+        "quote": "Operational metrics (life-of-mine annual average) Mine throughput 5 Mtpa ✓ Rare earth contains balanced mix of Initial mine life 18 years both light (Nd-Pr) and heavy (Tb and Dy) Rare earth mineral concentrate 8,300 tpa NdPr (in concentrate) 990 t pa ✓ Pathway to extend mining licence beyond 20 years DyTb (in concentrate) 115 t pa Zircon / Titania Heavy Mineral Concentrate 131,000 tpa ✓ The current project plan utilises less",
+        "scope_quote": "Operational metrics (life-of-mine annual average)"
+      },
+      "study": "Goschen Project AGM presentation (2026)"
+    },
+    {
+      "case_id": "charley-creek-scoping-annual-treo-in-mixed-carbonate",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "project_identity": {
+        "marker": "Charley Creek",
+        "page": 2,
+        "quote": "CHARLEY CREEK RARE EARTH PROJECT"
+      },
+      "publication": {
+        "date_token": "15 April 2013",
+        "page": 2,
+        "quote": "15 April 2013"
+      },
+      "receipt_sha256": "341933ba78e6a6265984208863662372498f2aaa5a327ba45342db61dc55cbf5",
+      "role": "FORECAST",
+      "scenario": "SCOPING_ANNUAL_TREO_IN_MIXED_CARBONATE",
+      "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+      "statement": {
+        "page": 5,
+        "quote": "Annual Production – REO Contained in Mixed Carbonate 3,645 tpa",
+        "scope_quote": "Annual Production – REO Contained in Mixed Carbonate"
+      },
+      "study": "Charley Creek Scoping Study (2013)"
+    },
+    {
+      "case_id": "donald-min5532-phases-1a-1b-average-annual-reec",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "project_identity": {
+        "marker": "Donald",
+        "page": 1,
+        "quote": "Donald Project - MIN5532 Mineral Resource and Ore Reserves Update"
+      },
+      "publication": {
+        "date_token": "27 February 2026",
+        "page": 1,
+        "quote": "27 February 2026"
+      },
+      "receipt_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+      "role": "FORECAST",
+      "scenario": "COMBINED_PHASE_LIFE_OF_MINE_REEC",
+      "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+      "statement": {
+        "page": 57,
+        "quote": "Once commissioned, the combined Phase 1A and 1B operation will mine and process 7.5 million tonnes per annum (Mt/a) of ore and is expected to produce an average of about 192 thousand tonnes per annum (kt/a) of HMC and about 7,100 tonnes per annum (t/a) of REEC for the 40-year project life.",
+        "scope_quote": "the combined Phase 1A and 1B operation"
+      },
+      "study": "Donald MIN5532 Phase 1 Technical Report (2026)"
+    }
+  ],
+  "ndpr_only_notes": {
+    "case_ids": [],
+    "schema": "ndpr-oxide-only-annual-forecast-note-v1"
+  },
+  "schema": "source-bound-production-forecasts-v1",
+  "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+  "deferred_original_sha256": [
+    "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+  ]
+}
