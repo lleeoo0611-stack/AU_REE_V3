@@ -1,0 +1,22 @@
+{
+  "schema": "census-alternative-study-editions-v1",
+  "records": [
+    {
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "intake_sha256": "97e05edd5c5a756a14b4276efb37349c66e7aeb41f46b1bccebf1602b412719e",
+      "source_sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+      "url": "https://announcements.asx.com.au/asxpdf/20261020/pdf/075j4vp119gyhn.pdf",
+      "original_expected_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a",
+      "release_day": "2026-10-20",
+      "study_stage": "Scoping",
+      "release_claim": {
+        "page": 1,
+        "quote": "is pleased to announce the outcomes of the Scoping Study for its 100%-owned Jupiter Rare Earth Elements Project"
+      },
+      "cases": [
+        "jupiter-base-case-annual-contained-treo",
+        "jupiter-nominal-design-annual-contained-treo"
+      ]
+    }
+  ]
+}

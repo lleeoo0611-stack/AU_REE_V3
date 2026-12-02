@@ -1,0 +1,7 @@
+{
+  "schema": "census-government-title-readback-v1",
+  "frozen_verification_sha256": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+  "frozen_binding_sha256": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+  "intake_sha256": "619d3b63cae03571514d1cc19158e600891b63271ad66cc5b1f3a561e458a4b9",
+  "jurisdictions": ["QLD"]
+}

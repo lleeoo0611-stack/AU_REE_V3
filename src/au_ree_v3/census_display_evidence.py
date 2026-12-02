@@ -39,8 +39,17 @@ def open_inputs(config, docs):
     files = tuple(config / name for name in (
         "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
         "development_milestone_bindings_v16.json", "resource_table_geometry_review_v13.json",
-    )) + (docs / "round_summary_r100.json",)
-    return {p.stem: json.loads(p.read_bytes()) for p in files}, {p.name: sha256(p.read_bytes()).hexdigest() for p in files}
+        "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
+        "census_government_title_readback_v1.json", "government_title_editions_v1.json",
+    )) + (docs / "round_summary_r100.json", docs / "government_title_edition_receipt_v1.json")
+    raw = {p.stem: p.read_bytes() for p in files}
+    inputs = {key: json.loads(body) for key, body in raw.items()}
+    pin = inputs["census_government_title_readback_v1"]
+    if any(sha256(raw[key]).hexdigest() != pin[field] for key, field in (
+            ("government_title_edition_receipt_v1", "frozen_verification_sha256"),
+            ("government_title_editions_v1", "frozen_binding_sha256"))):
+        raise ValueError("Government title evidence differs from the frozen verification")
+    return inputs, {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
 
 
 def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):

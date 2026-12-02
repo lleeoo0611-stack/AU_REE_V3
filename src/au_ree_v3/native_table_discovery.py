@@ -177,8 +177,10 @@ def _preceding_threshold(local, page, start, header):
     return ()
 
 
-def _row_candidates(local, page, first_data, end):
+def _row_candidates(local, page, first_data, end, include_classified=False):
     kinds = [(line, kind) for line in range(first_data, end) if (kind := _row_kind(local[line - 1], page, line))]
+    if include_classified:
+        return tuple(kinds)
     # A single classified inventory may be the only printed row of its table.
     # Keep multi-row estimates anchored to their explicit total or cutoff series.
     classified = sum(kind == "CLASSIFICATION" for _, kind in kinds)
@@ -220,7 +222,7 @@ def _layout_row(local, document, page, start, first, data, caption, line, row_ki
     return None
 
 
-def _leading(local, document, page, start, end, numbered):
+def _leading(local, document, page, start, end, numbered, include_classified=False):
     first_header = find_table_header(local, page, start + 1, end)
     first_data = find_first_table_row(local, page, first_header, end)
     caption = (table_caption_spans(local, page, start, first_header - 1) if numbered else
@@ -231,7 +233,7 @@ def _leading(local, document, page, start, end, numbered):
     if kind not in positive and not (continuation and kind is None):
         return ()
     hits = []
-    for line, row_kind in _row_candidates(local, page, first_data, end):
+    for line, row_kind in _row_candidates(local, page, first_data, end, include_classified):
         item = _layout_row(local, document, page, start, first_header, first_data, caption, line,
                            row_kind, numbered, kind, continuation)
         if item:
@@ -279,17 +281,17 @@ def _trailing(local, page, caption_line, start):
     return tuple(result)
 
 
-def discover_page_rows(document: PDFDocument, *, page: int) -> tuple[NativeResourceRow, ...]:
+def discover_page_rows(document: PDFDocument, *, page: int, include_classified: bool = False) -> tuple[NativeResourceRow, ...]:
     """Discover unambiguous candidate rows, retaining their original page and line."""
     local = tuple(document.locate(page).text.splitlines())
     if document.parse_cache is None:
-        return _discover_rows(local, document, page)
+        return _discover_rows(local, document, page, include_classified)
     parser = parser_source_fingerprint(
         "native_table_discovery.py", "resource_table_binding.py", "resource_table_layout.py", "normalization.py",
     )
     return document.cached_view(
-        DISCOVERY_RULE, {"page": page, "layout_fingerprint": parser},
-        lambda: _discover_rows(local, document, page),
+        DISCOVERY_RULE, {"page": page, "layout_fingerprint": parser, "include_classified": include_classified},
+        lambda: _discover_rows(local, document, page, include_classified),
         lambda rows: [asdict(row) for row in rows], _restored_rows,
     )
 
@@ -301,7 +303,7 @@ def _restored_rows(payload):
     ) for row in payload)
 
 
-def _discover_rows(local, document, page):
+def _discover_rows(local, document, page, include_classified):
     captions = [(line, is_numbered_table_caption(raw)) for line, raw in enumerate(local, start=1)
                 if is_numbered_table_caption(raw) or _short_caption(raw)]
     hits: dict[int, list[NativeResourceRow]] = {}
@@ -309,7 +311,7 @@ def _discover_rows(local, document, page):
         previous = captions[index - 1][0] + 1 if index else 1
         following = captions[index + 1][0] if index + 1 < len(captions) else len(local) + 1
         end = min(following, caption_line + _MAX_TABLE_LINES + 1)
-        for row in _leading(local, document, page, caption_line, end, numbered):
+        for row in _leading(local, document, page, caption_line, end, numbered, include_classified):
             hits.setdefault(row.row_line, []).append(row)
         if numbered:
             for row in _trailing(local, page, caption_line, previous):

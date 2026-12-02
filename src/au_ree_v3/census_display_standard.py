@@ -9,13 +9,19 @@ import json
 from pathlib import Path
 import re
 import tarfile
+from urllib.parse import urlsplit
 
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, audit_mre_window, configured_websites, evidence_timezone, exploration_facts, open_inputs,
     published_dates, resource_facts, study_facts, tenement_facts,
 )
+from .census_display_recovery import (
+    alternative_study_facts, exact_display_editions, government_title_readback, issuer_websites, native_resource_facts, planned_production_dates, selected_study,
+    tenement_references,
+)
 from .census_metadata import public_source_url
+from .documents import DocumentError
 from .census_input_diagnosis import CensusSourceSurvey
 from .census_legacy_exceptions import POLICY_FILE, apply_legacy_exceptions
 from .contracts import canonical_json
@@ -372,6 +378,8 @@ def link_legacy_exploration(projects, web, selected, inputs, editions, survey, m
 def add_public_evidence(projects, inputs, registry, editions, survey, manifest):
     timezone = evidence_timezone(manifest)
     scoped = {(pid, e["sha256"]): e for pid, records in editions.items() for e in records}
+    for pid, title, proof in government_title_readback(inputs, registry, editions, survey, manifest["cutoff"]):
+        projects[pid]["entries"]["tenements"].append(entry(title, "ARCHIVED_GOVERNMENT_TENEMENT", proof))
     for pid, title, proof in tenement_facts(inputs, registry, scoped, survey):
         projects[pid]["entries"]["tenements"].append(entry(title, "ORIGINAL_TENEMENT_REFERENCE", proof))
     for pid, url, proof in configured_websites(inputs, registry):
@@ -406,6 +414,70 @@ def add_resource_evidence(project, frozen, registry_project, scoped, survey, pub
         project["entries"]["mre_status"].append(entry("有 MRE（展示證據）", "AS_REPORTED_RESOURCE", proof,
                                                      category=category, scope=scope,
                                                      statement_date=proof["published_at"]))
+
+
+def add_alternative_studies(projects, registry, inputs, survey, timezone, cutoff):
+    configured = inputs.get("census_alternative_study_editions_v1")
+    if configured is None:
+        return
+    if configured["schema"] != "census-alternative-study-editions-v1":
+        raise ValueError("Unsupported alternative Census study edition schema")
+    cases = inputs["production_forecast_bindings_v12"]["cases"]
+    for pin in configured["records"]:
+        pid = pin["project_id"]
+        try:
+            facts = tuple(alternative_study_facts(pin, cases, registry[pid], survey, timezone, cutoff))
+        except (FileNotFoundError, DocumentError):
+            continue
+        for column, value, origin, proof, fields in facts:
+            projects[pid]["entries"][column].append(entry(value, origin, proof, **fields))
+
+
+def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff):
+    entries = project["entries"]
+    if study := selected_study(status, survey, cutoff):
+        stage, day, role, scope, publication = study
+        if not any(item["statement_date"] >= day for item in entries["latest_study"]):
+            proof = evidence_for(status, {(project["project_id"], status["source_sha256"]): publication})
+            entries["latest_study"].append(entry(
+                f"{stage} · {day}", "PUBLISHED_MILESTONE", proof, statement_date=day, scope=scope,
+                date_basis=role, context={"stage": stage},
+            ))
+    grouped = defaultdict(list)
+    for edition in editions.values():
+        temporal = eligible.get(edition["receipt_sha256"])
+        if not temporal:
+            continue
+        for text, proof in issuer_websites(registered, edition, survey, temporal):
+            grouped["issuer_website"].append(entry(text, "ORIGINAL_ISSUER_REFERENCE", proof))
+        for text, proof in tenement_references(registered, edition, survey, temporal):
+            grouped["tenements"].append(entry(text, "ORIGINAL_TENEMENT_REFERENCE", proof))
+        for field, text, proof, extra in native_resource_facts(registered, edition, survey, temporal):
+            grouped[field].append(entry(text, "AS_REPORTED_RESOURCE", proof, **extra))
+    for field, candidates in grouped.items():
+        if entries[field]:
+            continue
+        if field == "tenements":
+            identity = lambda item: item["evidence"]["metadata"]["native_title"]
+        elif field == "issuer_website":
+            identity = lambda item: urlsplit(item["value"]).hostname.removeprefix("www.")
+        else:
+            identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["scope"],
+                item["category"], item["evidence"]["metadata"]["cutoff"], item["evidence"]["metadata"]["material"]])
+        if field.startswith("mre_"):
+            identity = lambda item: item["value"]
+        if field.startswith("el_"):
+            combined = [item for item in candidates if item["category"] == "TOTAL"
+                        and re.search(r"\b(?:global|total) mineral resource", item["scope"], re.I)]
+            if combined:
+                candidates = combined
+            identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["category"]])
+        distinct = {identity(item): item for item in sorted(candidates, key=canonical_json)}
+        if len(distinct) == 1 or field == "tenements":
+            entries[field].extend(distinct.values())
+    for token, scope, day, proof in planned_production_dates(entries["forecast_annual_output"], editions, survey, eligible):
+        entries["planned_start"].append(entry(token, "ENGINEERING_PLAN", proof, statement_date=day, scope=scope,
+                                             context={"role": "ENGINEERING_PLAN", "study": scope}))
 
 
 def add_disclosure_counts(project):
@@ -701,7 +773,9 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                       "mre_details": [], "review": [], "legacy_review": []} for pid in old}
     sources, publications = edition_index(manifest)
     survey = CensusSourceSurvey(manifest["editions"], assets)
-    publications.update(published_dates(sources, survey, evidence_timezone(manifest), manifest["cutoff"]))
+    timezone = evidence_timezone(manifest)
+    publications.update(published_dates(sources, survey, timezone, manifest["cutoff"]))
+    qualified = exact_display_editions(sources, survey, timezone, manifest["cutoff"])
     registered = {project.project_id: project for project in registry.projects}
     add_public_evidence(projects, inputs, registered, sources, survey, manifest)
     statuses = {(r["project_id"], r["column_id"]): r for r in csv.DictReader(
@@ -725,16 +799,19 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     links.update({(pid, key, web[pid][key]): value for (pid, key), value in carried.items()})
     links.update(add_geography(projects, geography, web, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])
+    add_alternative_studies(projects, registered, inputs, survey, timezone, manifest["cutoff"])
     link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links)
     for pid, project in projects.items():
         add_estimate_context(project, by_project[pid], refs)
-        add_disclosure_counts(project)
         eligible = sources[pid]
         add_registered_identifiers(project, web[pid], registered[pid], registry.sha256, links)
         link_legacy_forecasts(project, web[pid], links)
         add_latest_announcement(project, eligible, publications)
         scoped = {edition["sha256"]: edition for edition in eligible}
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
+        add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
+                            manifest["cutoff"])
+        add_disclosure_counts(project)
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
         project["mre_window_review"] = window
         if web[pid]["has_treo_resource"] == "是" and not project["entries"]["mre_status"]:
@@ -886,6 +963,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "reason_catalog_sha256": digest(catalog.read_bytes()),
         "implementation_sha256": digest(Path(__file__).read_bytes()),
         "display_evidence_sha256": digest(Path(__file__).with_name("census_display_evidence.py").read_bytes()),
+        "display_recovery_sha256": digest(Path(__file__).with_name("census_display_recovery.py").read_bytes()),
         "evidence_input_sha256": evidence_pins, "registry_sha256": registry.sha256,
     })
 
