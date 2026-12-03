@@ -14,7 +14,7 @@ from .resource_statement_text import (
     CUTOFF_ANALYTE, CUTOFF_LITERAL, CUTOFF_TERM, cutoff_analyte_continues, cutoff_note_groups,
     explicit_cutoff_literals, has_jorc_2012_statement, numbered_table_note, reported_treo_species, row_note_marker,
 )
-from .resource_table_binding import Span
+from .resource_table_binding import Span, layout_line_spans, original_line_span
 
 RULE_VERSION = "resource-statement-qualifiers-v1"
 _TABLE_ID = r"[A-Z]?\d+(?:[.\-−–]\d+)*"
@@ -330,6 +330,33 @@ def _layout(document, caption, physical_page, row_line, row_text, trailing_heade
     if not header_end < row_line < end:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "QUALIFIER_ROW_OUTSIDE_CAPTION_TABLE")
     return marker, start, header_end, end, page_lines
+
+
+def inferred_table_header(document, row, caption):
+    """Verify an explicit Inferred header attached to the only number row in its local grid."""
+    if not caption or caption[-1].physical_page != row.physical_page or caption[-1].line >= row.row_line:
+        return None
+    by_role = {cell.variable: cell.header for cell in row.cells if cell.header}
+    tonnes, grade = by_role.get("ore_mt"), by_role.get("grade")
+    if not tonnes or not grade or tonnes.line != grade.line or tonnes.line <= caption[-1].line:
+        return None
+    page = row.physical_page
+    native = document.locate(page).text.splitlines()
+    printed = layout_line_spans(native[tonnes.line - 1], page, tonnes.line)
+    if not printed or printed[0].text.casefold() != "inferred" or printed[0].end_column >= tonnes.start_column:
+        return None
+    line = native[row.row_line - 1]
+    if not re.match(r"^\s*TOTALS?\s{2,}", line, re.I):
+        return None
+    _, _, _, end, _ = _layout(document, caption, page, row.row_line, line)
+    table_rows = []
+    for number in range(tonnes.line + 1, end):
+        parts = layout_line_spans(native[number - 1], page, number)
+        if sum(re.fullmatch(NUMBER, part.text) is not None for part in parts) >= 2:
+            table_rows.append(number)
+    if table_rows == [row.row_line]:
+        return original_line_span(native, tonnes.line, page)
+    return None
 
 
 def _trailing_layout(document, caption, page, row_line, headers, marker, lines):

@@ -21,7 +21,7 @@ from .issuer_status import discover_named_project_witnesses, index_scope_aliases
 from .native_table_discovery import is_measured_indicated_label
 from .normalization import exact_unit_exponent, reported_interval
 from .project_attributes import validate_attribute_cell
-from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values, resource_area_caption_cutoff
+from .resource_statement_qualifiers import bind_statement_qualifiers, inferred_table_header, reported_cutoff_values, resource_area_caption_cutoff
 from .resource_statement_text import (
     explicitly_unapplied_cutoff, is_mineral_resource_statement, original_resource_quote, registered_resource_scope,
 )
@@ -733,6 +733,7 @@ def native_resource_facts(project, edition, survey, temporal):
         if not classification:
             continue
         category, tag = classification
+        class_metadata = {}
         panel = resource_subpanel(document, row, project, caption)
         if panel and row.row_line <= panel[0]:
             continue
@@ -740,6 +741,9 @@ def native_resource_facts(project, edition, survey, temporal):
         if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+Inferred\b", line, re.I):
             headers = tuple(item.header for item in row.cells if item.variable and item.header)
         try:
+            if category == "TOTAL" and (class_header := inferred_table_header(document, row, caption)):
+                category, tag = "INFERRED_ONLY", "inf"
+                class_metadata["classification_header"] = class_header.to_dict()
             qualifiers = bind_statement_qualifiers(document, caption, physical_page=row.physical_page, row_line=row.row_line,
                                                    row_text=line, reviewed=survey.date_candidates(digest),
                                                    trailing_headers=headers)["roles"]
@@ -776,7 +780,7 @@ def native_resource_facts(project, edition, survey, temporal):
                                   published_at=temporal.publication_date or "", header=item.header.to_dict(),
                                   cutoff=cutoff, material=material, roles=qualifiers, table_scope=scope.text,
                                   earliest_proven_public_date=temporal.earliest_proven_public_date,
-                                  temporal_decision_id=temporal.decision_id, rule=_METHOD)
+                                  temporal_decision_id=temporal.decision_id, rule=_METHOD, **class_metadata)
             if scope_is_local:
                 proof["metadata"]["scope_witness"] = scope_proof
             if item.variable == "ore_mt" and item.unit_label and item.unit != candidate_header_unit(item.unit_label.text):
