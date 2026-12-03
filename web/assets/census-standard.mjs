@@ -57,6 +57,11 @@ function evidenceItem(parent, item) {
     element("p", `全專案範圍 · ${projectBasis.locator}`, card);
     element("blockquote", projectBasis.quote, card);
   }
+  const partition = proof.metadata?.indicated_partition;
+  if (partition?.rows?.length === 3) {
+    element("p", "原報資源分類與噸數", card);
+    for (const row of partition.rows) element("p", `${row.category} · ${row.text} ${partition.unit} · ${row.locator}`, card);
+  }
   const confidence = proof.metadata?.oxide_estimate_confidence;
   if (confidence?.quote) {
     element("p", `原報的組成估算信心 · ${confidence.locator}`, card);

@@ -9,6 +9,7 @@ from au_ree_v3.resource_selection import primary_treo_cutoff_issue
 from au_ree_v3.resource_statement_qualifiers import (
     bind_statement_qualifiers,
     inferred_table_header,
+    qualify_table_class,
     qualifier_display_context,
     reported_cutoff_values,
     reported_estimate_caption_date,
@@ -36,6 +37,32 @@ def replay(*pages, caption_page=1, first=1, last=None, row_page=1, row=3, review
 
 
 class StatementQualifierTests(unittest.TestCase):
+    def test_indicated_partition_retains_original_class_without_a_measured_row(self):
+        caption = "Table 1: Example JORC 2012 Mineral Resource"
+        header = "Category              Tonnes (Mt)        TREO (ppm)"
+        indicated = "Indicated             40                 824"
+        inferred = "Inferred              61                 852"
+        total = "Total(1)              101                840"
+        for source, expected in (
+            ((indicated, inferred, total), ("INDICATED_ONLY", "mi")),
+            ((indicated, inferred, total.replace("101", "96")), (None, None)),
+            (("Measured              -                  -", indicated, inferred, total), (None, None)),
+            ((indicated, inferred, "Table 2: Other Mineral Resource", total), (None, None)),
+            ((indicated, inferred, indicated, total), (None, None)),
+        ):
+            with self.subTest(source=source):
+                lines = (caption, header, *source)
+                position = lines.index(indicated)+1
+                doc = PDFDocument(SHA, ("\n".join(lines),), "fixture")
+                _, header_mass, _ = layout_line_spans(header, 1, 2)
+                _, value_span, _ = layout_line_spans(indicated, 1, position)
+                mass = SimpleNamespace(variable="ore_mt", header=header_mass, unit="Mt", value=value_span)
+                row = SimpleNamespace(physical_page=1, row_line=position, cells=(mass,))
+                category, proof = qualify_table_class(doc, row, (_line_span(lines, 1, 1),), ("INDICATED_ONLY", "mi"))
+                self.assertEqual(category, expected)
+                if proof:
+                    self.assertEqual([r["text"] for r in proof["indicated_partition"]["rows"]], ["40", "61", "101"])
+
     def test_whole_project_basis_requires_the_same_table_and_named_scope(self):
         heading = "Table 2: Total Example Project JORC Code (2012) Mineral Resource"
         note = "The Mineral Resources shown in Table 2 are presented on a 100% Example Project basis."
