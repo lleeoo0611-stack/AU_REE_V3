@@ -17,7 +17,7 @@ from .census_display_evidence import (
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_estimate_dates import display_estimate_dates
-from .census_display_statement_context import oxide_disclosure_counts, source_bound_statement_context
+from .census_display_statement_context import oxide_disclosure_counts, reviewed_statement_context, source_bound_statement_context
 from .census_display_recovery import (
     alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
@@ -475,12 +475,14 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
 
 
-def add_estimate_date_readback(project, registered, scoped, survey, qualified):
+def add_reviewed_estimate_context(project, registered, scoped, survey, qualified, inputs):
     entries = project["entries"]
     for day, proof, fields in display_estimate_dates(project, registered, scoped, survey, qualified):
         entries["mre_date"].append(entry(day, "ESTIMATE_CONTEXT", proof, **fields))
         if not entries["mre_scope"]:
             entries["mre_scope"].append(entry(fields["scope"], "ESTIMATE_CONTEXT", proof, **fields))
+    for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified):
+        entries[field].append(entry(value, "ESTIMATE_CONTEXT", proof, **fields))
 
 
 def add_legacy(projects, old, web, routes, statuses, publications, science_keys):
@@ -804,7 +806,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"])
-        add_estimate_date_readback(project, registered[pid], scoped, survey, qualified)
+        add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs)
         for count, proof, fields in oxide_disclosure_counts(project["entries"]):
             project["entries"]["elements_reported"].append(entry(count, "DISPLAY_DERIVATION", proof, **fields))
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])

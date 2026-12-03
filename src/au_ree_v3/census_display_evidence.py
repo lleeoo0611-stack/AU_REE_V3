@@ -307,7 +307,8 @@ def _reviewed_resource_rows(inputs):
             for row in case.get("core_display", ()) if row["column_id"] in RESOURCE_FIELDS}
 
 
-def _reviewed_layout_facts(inputs, project, targets, scoped_editions, survey, publications):
+def reviewed_resource_layouts(inputs, project, scoped_editions, survey):
+    """Replay the frozen Project-to-table bindings against the available original editions."""
     by_capture = {e["receipt_sha256"]: e for e in scoped_editions.values()}
     source_spec = inputs["resource_table_geometry_review_v13"]
     for case in source_spec["layout_cases"]:
@@ -320,18 +321,23 @@ def _reviewed_layout_facts(inputs, project, targets, scoped_editions, survey, pu
         except (OSError, ValueError):
             continue
         for record in records:
-            key = next((k for k in targets if RESOURCE_FIELDS[k] == record["variable"]), None)
-            if key is None:
-                continue
-            value, native, unit = targets[key], record["value_anchor"]["text"], record["native_unit"]
-            printed = RESOURCE_CELL.fullmatch(value)
-            if not printed or printed[2] != unit or native != printed[1]:
-                continue
-            proof = source_anchor(edition, page=record["physical_page"], quote=record["row_anchor"]["text"],
-                                  locator=record["value_anchor"]["locator"],
-                                  published_at=publications.get((project.project_id, edition["sha256"]), ""),
-                                  header=record["header_anchor"], material=record["display_context"]["material_basis"])
-            yield key, value, native, unit, _native_category(record["row_anchor"]["text"]), proof, record["display_scope"]
+            yield edition, record
+
+
+def _reviewed_layout_facts(inputs, project, targets, scoped_editions, survey, publications):
+    for edition, record in reviewed_resource_layouts(inputs, project, scoped_editions, survey):
+        key = next((k for k in targets if RESOURCE_FIELDS[k] == record["variable"]), None)
+        if key is None:
+            continue
+        value, native, unit = targets[key], record["value_anchor"]["text"], record["native_unit"]
+        printed = RESOURCE_CELL.fullmatch(value)
+        if not printed or printed[2] != unit or native != printed[1]:
+            continue
+        proof = source_anchor(edition, page=record["physical_page"], quote=record["row_anchor"]["text"],
+                              locator=record["value_anchor"]["locator"],
+                              published_at=publications.get((project.project_id, edition["sha256"]), ""),
+                              header=record["header_anchor"], material=record["display_context"]["material_basis"])
+        yield key, value, native, unit, _native_category(record["row_anchor"]["text"]), proof, record["display_scope"]
 
 
 def resource_facts(inputs, pid, pending, scoped_editions, survey, project, publications):
