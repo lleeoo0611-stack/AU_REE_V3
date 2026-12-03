@@ -1,0 +1,29 @@
+{
+  "schema": "census-reported-cutoff-table-context-v1",
+  "records": [
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+      "physical_page": 39,
+      "table_caption": "Table 7-1: Cummins Range Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)",
+      "binding": "CAPTION_THRESHOLD",
+      "quote": "Table 7-1: Cummins Range Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)"
+    },
+    {
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+      "physical_page": 7,
+      "table_caption": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025",
+      "binding": "PRECEDING_RESOURCE_TEXT",
+      "quote": "The Mineral Resource estimates were derived from a resource model, which was prepared by SRK using data provided by Nimy in October 2025. The estimates are based on a Ga2O3 cut-off grade of 70g/t, which was applied to individual cells in the resource model. The Mineral Resource is limited to material located within oxide and transition zone material. Elevated concentrations of rare earth oxide (REO) mineralisation have been identified both coincident with and surrounding the gallium mineralisation. The REO mineralisation contained within the gallium resource model cells has been reported as a potential by-product. The Mineral Resource estimates for the Block 3 deposit are present in Table 1 below and all resource estimates have been assigned a classification of Inferred."
+    },
+    {
+      "project_id": "AU-fb4e914f86102baa414a",
+      "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+      "physical_page": 4,
+      "table_caption": "WIM150 Mineral Resources",
+      "binding": "PRECEDING_RESOURCE_TEXT",
+      "quote": "The current resource model estimates a Mineral Resource of 1,650 Mt at 3.7% total heavy minerals in the 20 µm to 75 µm size fraction reported above a 1% total heavy mineral cut off. The Mineral Resource lies within tenement boundaries and excludes areas with restricted access around selected water bodies and the Western Highway. WIM150’s Mineral Resources are tabulated below."
+    }
+  ]
+}
