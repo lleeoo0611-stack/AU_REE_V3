@@ -10,8 +10,13 @@ from .documents import DocumentError
 from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, exact_unit_exponent, reported_interval
 from .observations import NUMBER, digest
-from .resource_statement_qualifiers import bind_statement_qualifiers, resource_table_effective_date
-from .resource_statement_text import explicitly_unapplied_cutoff, original_resource_quote, registered_resource_scope, reported_date_matches
+from .resource_statement_qualifiers import (
+    bind_statement_qualifiers, resource_effective_by_cutoff, resource_table_effective_date, reviewed_resource_effective_date,
+)
+from .resource_statement_text import (
+    explicitly_unapplied_cutoff, has_jorc_2012_statement, original_resource_quote, registered_resource_scope,
+    reported_date_matches,
+)
 from .resource_table_binding import (
     Span, column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span,
 )
@@ -25,6 +30,7 @@ _CLASS_HEADERS = {"measured", "indicated", "inferred"}
 _OXIDES = {species.casefold(): species for species in KNOWN_OXIDE_SPECIES}
 
 _HM_RULE = "census-resource-oxide-heavy-mineral-panel-v1"
+_MIXED_HM_RULE = "census-resource-oxide-heavy-mineral-panel-v2"
 _SECTION = re.compile(r"^\s*(?:Table|Appendix)\s+[\w.-]+\s*[:.]", re.I)
 _CONTEXT = re.compile(r"\b(?:Mineral Resource(?: Estimate)?|REO content in the HM)\b", re.I)
 _REGISTRY_CODE = re.compile(r"\b[A-Z]{2,}\d{2,}\b")
@@ -34,6 +40,11 @@ _HM_NOTE = re.compile(
     r"\bRare Earth (?:Element )?Oxides?\b[^.;]{0,115}\bpercentage(?:s)? of (?:the )?(?:total )?HM"
     r" (?:content from the reported Mineral Resource|component)\b", re.I,
 )
+_MIXED_HM_TIER = re.compile(r"%\s+of\s+total\s+HM\s*$", re.I)
+_MIXED_HM_NOTE = re.compile(
+    r"\boxide components \(presented as percentages of the total HM component\) are contained within the minerals\b", re.I,
+)
+_MIXED_HM_SCOPE_VARIANT = re.compile(r"\b(?:grade control|exclusive of|first (?:\d+|\w+) mining blocks?)\b", re.I)
 _HM_CUTOFF = re.compile(
     rf"\bMineral(?:\s+Resources?|isation)\s+(?:are\s+)?reported\s+(?P<relation>above|at)\s+(?:a\s+)?"
     rf"cut[ -]?off (?:grade )?of\s+(?P<amount>{NUMBER})\s*%\s+(?P<analyte>(?:total )?(?:heavy minerals \(HM\)|HM))(?=[\s,.;)]|$)", re.I,
@@ -183,9 +194,9 @@ def _token_spans(line, page, index, grammar):
                  for m in grammar.finditer(line.translate(_OXIDE_SUBSCRIPTS)))
 
 
-def _total_measurements(lines, page, index, end, headers):
+def _total_measurements(lines, page, index, end, headers, *, scan=8):
     categories = set()
-    for row in range(index + 1, min(index + 8, end)):
+    for row in range(index + 1, min(index + scan, end)):
         values = layout_line_spans(lines[row - 1], page, row, disjoint=True)
         if not values:
             continue
@@ -206,11 +217,11 @@ def _total_measurements(lines, page, index, end, headers):
     return None
 
 
-def _denominator_witness(lines, page, start, end, document):
+def _denominator_witness(lines, page, start, end, document, pattern=_HM_NOTE):
     witnesses = {}
     for row in range(start, end):
         sample = " ".join(" ".join(line.split()) for line in lines[row - 1:min(row + 1, end - 1)])
-        if match := _HM_NOTE.search(sample):
+        if match := pattern.search(sample):
             if original := original_resource_quote(document, page, match[0]):
                 witnesses[original.locator] = original
     return next(iter(witnesses.values())) if len(witnesses) == 1 else None
@@ -226,6 +237,28 @@ def _cutoff_witness(lines, page, start, end):
     return cutoff, original_line_span(lines, row, page).to_dict()
 
 
+def _printed_oxide(header):
+    return _OXIDES.get("".join(header.translate(_OXIDE_SUBSCRIPTS).split()).casefold())
+
+
+def _mixed_heavy_mineral_columns(lines, page, first, end, document):
+    for index in range(first + 1, end):
+        headers = layout_line_spans(lines[index - 1], page, index, disjoint=True)
+        species = [name for header in headers if (name := _printed_oxide(header.text))]
+        if len(species) < 4 or len(set(species)) != len(species):
+            continue
+        # The mixed grid prints a tonnage or percentage lane before the oxide grades.
+        if not any(header.text in {"Mt", "%"} for header in headers[:3]):
+            continue
+        tiers = [row for row in range(max(first + 1, index - 5), index) if _MIXED_HM_TIER.search(lines[row - 1])]
+        if len(tiers) != 1 or not (values := _total_measurements(lines, page, index, end, headers, scan=12)):
+            continue
+        floor = values[0].line + 1
+        note = _denominator_witness(lines, page, floor, end, document, _MIXED_HM_NOTE)
+        if note and has_jorc_2012_statement(" ".join(lines[floor - 1:end - 1])):
+            yield original_line_span(lines, tiers[0], page), note, headers, values
+
+
 def _heavy_mineral_panels(document, project):
     for page, text in enumerate(document.pages, 1):
         if not _HM_TIER.search(text):
@@ -234,6 +267,10 @@ def _heavy_mineral_panels(document, project):
         starts = [i for i, line in enumerate(lines, 1) if _SECTION.search(line)]
         for section, end in pairwise((*starts, len(lines) + 1)):
             scope = original_line_span(lines, section, page)
+            if (not _MIXED_HM_SCOPE_VARIANT.search(scope.text)
+                    and registered_resource_scope({"caption_anchors": [scope.to_dict()]}, project)):
+                for tier, note, headers, values in _mixed_heavy_mineral_columns(lines, page, section, end, document):
+                    yield lines, scope, tier, note, headers, values, end, _MIXED_HM_RULE
             if not _scope_head(project, scope.text):
                 continue
             for index in range(section + 1, end):
@@ -245,13 +282,13 @@ def _heavy_mineral_panels(document, project):
                 if len(tiers) == 1 and (values := _total_measurements(lines, page, index, end, headers)):
                     note = _denominator_witness(lines, page, values[0].line + 1, end, document)
                     if note:
-                        yield lines, scope, original_line_span(lines, tiers[0], page), note, headers, values, end
+                        yield lines, scope, original_line_span(lines, tiers[0], page), note, headers, values, end, _HM_RULE
 
 
 def heavy_mineral_oxide_facts(project, edition, temporal, document, needed):
     if not needed:
         return
-    for lines, scope, tier, note, headers, values, end in _heavy_mineral_panels(document, project):
+    for lines, scope, tier, note, headers, values, end, rule in _heavy_mineral_panels(document, project):
         page, row = scope.physical_page, values[0].line
         cutoff, cutoff_anchor = _cutoff_witness(lines, page, row + 1, end)
         material = {"basis": "HEAVY_MINERAL", "denominator": "REPORTED_HEAVY_MINERAL_COMPONENT"}
@@ -261,22 +298,31 @@ def heavy_mineral_oxide_facts(project, edition, temporal, document, needed):
             if full := original_resource_quote(document, page, f"{scope.text} {lines[scope.line]}"):
                 heading = {"physical_page": page, "text": full.text, "locator": full.locator}
         statement = digest([edition["sha256"], page, scope.line, headers[0].line, row])
+        effective = None
+        if rule == _MIXED_HM_RULE:
+            effective = reviewed_resource_effective_date(heading["text"])
+            if not (cutoff and effective and resource_effective_by_cutoff(effective, temporal.cutoff)):
+                continue
         for header, value in zip(headers, values, strict=True):
-            species = _OXIDES.get(header.text.translate(_OXIDE_SUBSCRIPTS).casefold())
+            species = _printed_oxide(header.text)
             field = f"el_{species.lower()}" if species else ""
             if field not in needed:
                 continue
             _, lower, upper = reported_interval(value.text)
             proof = source_anchor(edition, page=page, quote=" ".join(lines[row - 1].split()), locator=value.locator,
                                   published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
-                                  rule=_HM_RULE, scope_anchor=heading, header=header.to_dict(),
+                                  rule=rule, scope_anchor=heading, header=header.to_dict(),
                                   unit_anchor=tier.to_dict(), material_anchor=material_anchor, material=material,
                                   cutoff=cutoff, cutoff_anchor=cutoff_anchor)
-            yield field, value.text, proof, {
+            reading = {
                 "raw_value": value.text, "raw_unit": "%", "unit": "%", "basis": species, "category": "TOTAL",
                 "scope": heading["text"], "statement_id": statement, "material": "HEAVY_MINERAL",
                 "native_precision": (format(lower, "f"), format(upper, "f")),
             }
+            if effective:
+                reading.update(statement_date=effective["date"], date_basis="ESTIMATE_EFFECTIVE_DATE")
+                proof["metadata"]["date"] = effective
+            yield field, value.text, proof, reading
 
 
 def _decimal(text):

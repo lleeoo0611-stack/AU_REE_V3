@@ -1,5 +1,6 @@
 """Bind report-native qualifiers to an exact row in a replayed resource statement."""
 
+from calendar import monthrange
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date
@@ -90,6 +91,16 @@ _SPACED_NOTE = re.compile(r"^(\s*\d{1,2})(?=\s{2,}[A-Za-z])")
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 _RESOURCE_STATEMENT = re.compile(r"(?<![A-Za-z])(?:mineral resources?|resource estimate)\b", re.I)
 _OTHER_ESTIMATE = re.compile(r"\b(?:ore reserves?|exploration targets?)\b", re.I)
+
+_REVIEWED_DAY = re.compile(
+    r"^Table\s+[\w.-]+[:.\s–-].{0,130}\bMineral Resources?(?: Estimate)?\b[^.!?]{0,105}?"
+    r"\bat\s+(?P<day>\d{1,2})\s+(?P<month>[A-Za-z]{3})\s+(?P<year>\d{4})\b", re.I,
+)
+_REVIEWED_MONTH = re.compile(
+    r"^Table\s+[\w.-]+[:.\s–-].{0,130}\bMineral Resource Estimates?\s+[-–—]\s+"
+    r"(?P<date>[A-Za-z]+\s+\d{4})\s*$", re.I,
+)
+_NON_ESTIMATE_REVIEW_DATE = re.compile(r"\b(?:published|announced|publication|anticipated|expected|ore reserves?|exploration targets?)\b", re.I)
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +232,32 @@ def resource_table_effective_date(caption):
     if reported:
         values[reported["date"], reported["precision"]] = reported
     return next(iter(values.values())) if len(values) == 1 else None
+
+
+def reviewed_resource_effective_date(caption):
+    """Read an explicit full or abbreviated estimate date in a numbered table caption."""
+    if parsed := resource_table_effective_date(caption):
+        return parsed
+    if _NON_ESTIMATE_REVIEW_DATE.search(caption):
+        return None
+    if match := _REVIEWED_DAY.search(caption):
+        month = next((word for word in _MONTHS if word[:3] == match["month"].lower()), None)
+        if month:
+            token = f"{match['day']} {month} {match['year']}"
+            if parsed := _estimate_date_value(token):
+                return {**parsed, "as_reported": " ".join(match.groups())}
+    elif match := _REVIEWED_MONTH.fullmatch(caption):
+        return _estimate_date_value(match["date"])
+    return None
+
+
+def resource_effective_by_cutoff(value, cutoff):
+    """Require the whole reported estimate date precision to precede or equal the cutoff."""
+    day = value["date"]
+    if value["precision"] == "MONTH":
+        year, month = map(int, day.split("-"))
+        day = f"{day}-{monthrange(year, month)[1]}"
+    return day <= cutoff
 
 
 def _role_values(role, quote):
