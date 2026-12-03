@@ -132,6 +132,19 @@ function showEvidence(project, column) {
   element("p", project.project_id, panel);
   element("p", states[cell.status], panel);
   if (cell.status_reason) element("p", reasonLabel(cell.status_reason, "zh-Hant"), panel);
+  const classReview = project.inferred_class_review;
+  if (classReview && column.id.startsWith("mi_") && cell.status_reason === "SOURCE_NOT_DISCLOSED") {
+    element("p", `此資源估算僅公布 Inferred · ${classReview.scope}`, panel);
+    element("blockquote", classReview.quote, panel);
+    element("p", `SHA-256 ${classReview.sha256} · ${classReview.locator}`, panel);
+    const url = publicSourceURL(classReview.url, classReview.page);
+    if (url) {
+      const link = element("a", `原件第 ${classReview.page} 頁`, panel);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   for (const sha of cell.reviewed_sha256) element("p", sha, panel);
   cell.entries.forEach(item => evidenceItem(panel, item));
   const extra = column.id === "mre_status" ? project.mre_details : column.id === "notes" ? project.review : [];
