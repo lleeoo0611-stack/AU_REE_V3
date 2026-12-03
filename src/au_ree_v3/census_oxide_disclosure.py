@@ -9,7 +9,9 @@ from .resource_table_binding import candidate_numeric_spans, is_numbered_table_c
 _TOTAL = re.compile(r"Total(?: Mineral Resources?)?", re.I)
 _STUB = re.compile(r"\b(?:Classification|Resource(?: Category)?)\b", re.I)
 _SANDS_COLUMN = re.compile(r"\b(?:THM|Total (?:HM|Heavy Mineral)|TREO\s*\+\s*Y\s*2\s*O\s*3)\b", re.I)
-_COMBINED_GRADE = re.compile(r"\bTREO\s*\+\s*Y\s*2\s*O\s*3\b", re.I)
+_NDPR_PAIR = r"(?:Nd\s*2\s*O\s*3\s*\+\s*Pr\s*6\s*O\s*11|Pr\s*6\s*O\s*11\s*\+\s*Nd\s*2\s*O\s*3)"
+_COMBINED_GRADE = re.compile(rf"\b(?:TREO\s*\+\s*Y\s*2\s*O\s*3|{_NDPR_PAIR})\b", re.I)
+_NDPR = re.compile(rf"\b(?:NdPr|{_NDPR_PAIR})\b", re.I)
 _INDIVIDUAL_OXIDE = re.compile(
     r"(?<!\w)(?:" + "|".join(r"\s*".join(map(re.escape, oxide)) for oxide in sorted(KNOWN_OXIDE_SPECIES)) + r")(?!\w)",
     re.I,
@@ -31,7 +33,7 @@ def _resource_caption(document, anchors, page, total):
     return found[0] if len(found) == 1 else None
 
 
-def _mineral_headers(lines, page, start, end):
+def _table_headers(lines, page, start, end):
     spans = layout_line_spans(lines[end - 1], page, end, disjoint=True)
     if not spans or not _TOTAL.fullmatch(spans[0].text) or len(candidate_numeric_spans(lines[end - 1], page, end)) < 4:
         return ()
@@ -41,15 +43,45 @@ def _mineral_headers(lines, page, start, end):
     body = next((n for n, raw in enumerate(between, start + 1) if len(candidate_numeric_spans(raw, page, n)) >= 3), None)
     if body is None:
         return ()
-    header = [(n, raw) for n, raw in enumerate(lines[start:body - 1], start + 1)
-              if raw.strip() and raw.strip().casefold() != "for personal use only"]
-    if not header or header[-1][0] >= start + 12:
-        return ()
-    title = normalize_table_label(" ".join(line for _, line in header))
-    if (not _STUB.search(title) or not re.search(r"\bZircon\b", title, re.I) or not _SANDS_COLUMN.search(title)
-            or _INDIVIDUAL_OXIDE.search(_COMBINED_GRADE.sub("", title))):
-        return ()
-    return header
+    headers = [(n, raw) for n, raw in enumerate(lines[start:body - 1], start + 1)
+               if raw.strip() and raw.strip().casefold() != "for personal use only"]
+    if len(headers) >= 2 and "%" in headers[-2][1] and re.fullmatch(r"[A-Za-z][\w '-]*", headers[-1][1].strip()):
+        headers.pop()
+    return headers
+
+
+def _aggregate_or_mineral_header(printed, native):
+    if _INDIVIDUAL_OXIDE.search(_COMBINED_GRADE.sub("", printed)):
+        return False
+    if native:
+        return all(re.search(rf"\b{word}\b", printed, re.I) for word in ("Tonnes", "TREO")) and bool(_NDPR.search(printed))
+    return bool(_STUB.search(printed) and re.search(r"\bZircon\b", printed, re.I) and _SANDS_COLUMN.search(printed))
+
+
+def _native_table(document, evidence, lines, page, measurement):
+    scope = original_resource_quote(document, page, evidence["quote"])
+    location = re.fullmatch(rf"PDF page {page}, lines? (\d+)(?:-(\d+))?", scope.locator) if scope else None
+    if not location or scope.locator != evidence["locator"]:
+        return None
+    start = int(location[1])
+    caption = normalize_table_label(lines[start - 1])
+    if not start < measurement or not is_numbered_table_caption(caption) or not is_mineral_resource_statement(caption):
+        return None
+    whole_scope = evidence["metadata"].get("whole_project_basis")
+    if whole_scope:
+        proof = original_resource_quote(document, page, whole_scope["quote"])
+        if not proof or proof.locator != whole_scope["locator"]:
+            return None
+    elif not location[2] or int(location[2]) <= measurement:
+        return None
+    for end in range(measurement, min(measurement + 20, len(lines) + 1)):
+        line = lines[end - 1]
+        if _DETACHED.match(line) or is_numbered_table_caption(line):
+            break
+        spans = layout_line_spans(line, page, end, disjoint=True)
+        if spans and _TOTAL.fullmatch(spans[0].text):
+            return start, end, caption
+    return None
 
 
 def scoped_oxide_disclosure(entries, survey):
@@ -60,7 +92,10 @@ def scoped_oxide_disclosure(entries, survey):
     scope, = scopes
     evidence = scope["evidence"]
     meta = evidence.get("metadata", {})
-    if meta.get("rule") != "reviewed-resource-statement-context-v1" or not meta.get("temporal_decision_id"):
+    native = (meta.get("projection"), meta.get("measurement_rule")) == (
+        "bound-resource-statement-context-v1", "census-display-original-facts-v1",
+    )
+    if not meta.get("temporal_decision_id") or not (native or meta.get("rule") == "reviewed-resource-statement-context-v1"):
         return None
     sha, page = evidence.get("sha256"), evidence.get("page")
     position = re.fullmatch(rf"PDF page {page}, line (\d+), columns (\d+)-(\d+)", meta.get("measurement_locator", ""))
@@ -73,13 +108,26 @@ def scoped_oxide_disclosure(entries, survey):
         for span in candidate_numeric_spans(lines[end - 1], page, end)
     ):
         return None
-    if not (caption := _resource_caption(document, meta.get("scope_anchors", ()), page, end)):
-        return None
-    start, scope_quote = caption
-    if not (headers := _mineral_headers(lines, page, start, end)):
+    if native:
+        if not (panel := _native_table(document, evidence, lines, page, end)):
+            return None
+        start, end, caption = panel
+    else:
+        if not (located := _resource_caption(document, meta.get("scope_anchors", ()), page, end)):
+            return None
+        start, scope_quote = located
+        caption = scope_quote.text
+    headers = _table_headers(lines, page, start, end)
+    if not headers or headers[-1][0] >= start + 12:
         return None
     quote = " ".join(normalize_table_label(line) for _, line in headers)
+    if not _aggregate_or_mineral_header(quote, native):
+        return None
+    first_header, last_header = headers[0][0], headers[-1][0]
+    locator = f"PDF page {page}, line {first_header}" if first_header == last_header else (
+        f"PDF page {page}, lines {first_header}-{last_header}"
+    )
     return {"sha256": sha, "page": page, "url": evidence["url"], "scope": scope["scope"],
             "statement_id": scope["statement_id"], "temporal_decision_id": meta["temporal_decision_id"],
-            "locator": f"PDF page {page}, lines {headers[0][0]}-{headers[-1][0]}", "quote": quote,
-            "table_caption": scope_quote.text, "total_row_locator": f"PDF page {page}, line {end}"}
+            "locator": locator, "quote": quote,
+            "table_caption": caption, "total_row_locator": f"PDF page {page}, line {end}"}
