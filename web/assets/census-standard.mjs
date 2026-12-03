@@ -74,6 +74,11 @@ function evidenceItem(parent, item) {
     element("p", "原報資源分類與噸數", card);
     for (const row of partition.rows) element("p", `${row.category} · ${row.text} ${partition.unit} · ${row.locator}`, card);
   }
+  const subtotal = proof.metadata?.classified_subtotal;
+  if (subtotal?.reviewed_total_row?.locator) {
+    element("p", `同一資源估算的原報分類小計 · ${subtotal.reviewed_total_row.locator}`, card);
+    for (const row of subtotal.parts) element("blockquote", row.text, card);
+  }
   const materialReview = proof.metadata?.reviewed_material_witness;
   if (materialReview?.row_anchor?.locator) {
     element("p", `全礦石基準 · 經核驗的同一資源列 · ${materialReview.row_anchor.locator}`, card);
