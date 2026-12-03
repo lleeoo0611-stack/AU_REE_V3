@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import tarfile
 
+from .census_class_disclosure import inferred_only_evidence, unpopulated_display_status
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, audit_mre_window, checked_source_bytes, configured_websites, latest_announcement_evidence,
@@ -667,28 +668,27 @@ def validate(document, spec, authoritative, registered_reasons):
     return audit
 
 
-def finish_project(project, spec, reviewed, has_sources, routes, legacy_links):
+def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, class_review=None):
     pid = project["project_id"]
     entries = project.pop("entries")
     cells = project["cells"] = {}
+    if class_review:
+        project["inferred_class_review"] = class_review
     reverse = defaultdict(list)
     for route in routes:
         if route["target"]:
             reverse[route["target"]].append(route["legacy_id"])
+    total_only = any("TOTAL_ONLY" in entry["badges"] for entry in project["mre_details"])
     for col in spec["columns"]:
         key = col["id"]
-        status, reason, shas = "NEEDS_VERIFICATION", "EVIDENCE_UNBOUND", ()
-        if not has_sources:
-            status, reason = "NO_SOURCE", "SOURCE_NOT_ACQUIRED"
-        if col["applicability"] == "RESOURCE_ESTIMATE" and reviewed:
-            status, reason, shas = "NO_MRE_IN_REVIEWED_SOURCES", "NO_SELECTED_MRE", reviewed
-        if key.startswith(("mi_", "inf_")) and any("TOTAL_ONLY" in e["badges"] for e in project["mre_details"]):
-            status, reason = "NOT_REPORTED", "JORC_CLASSIFICATION_UNBOUND"
-        if col["applicability"] == "COMPLETED_SCOPING_OR_ABOVE" and not entries.get("latest_study"):
-            reason = "APPLICABILITY_UNPROVEN" if has_sources else reason
-        if not entries[key] and any((pid, legacy) in legacy_links for legacy in reverse[key]):
-            status, reason, shas = "NEEDS_VERIFICATION", "EVIDENCE_UNBOUND", ()
-        cells[key] = cell(entries[key], status=status, reason=reason, reviewed=shas if not entries[key] else ())
+        if entries[key]:
+            cells[key] = cell(entries[key])
+            continue
+        legacy = any((pid, field) in legacy_links for field in reverse[key])
+        status, reason, shas = unpopulated_display_status(
+            col, entries, reviewed, has_sources, total_only, legacy, class_review,
+        )
+        cells[key] = cell(status=status, reason=reason, reviewed=shas)
 
 
 def pending_legacy_reason(legacy, current):
@@ -825,7 +825,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         pending_legacy = {(pid, route["legacy_id"]) for route in routes if route["target"]
                           and web[pid][route["legacy_id"]]
                           and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
-        finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy)
+        finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
+                       inferred_only_evidence(project["entries"], registered[pid], survey))
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
