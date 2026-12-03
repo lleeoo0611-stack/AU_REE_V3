@@ -122,6 +122,9 @@ def announcement_display_evidence(edition, day):
     if capture := edition.get("display_disclosure_capture_sha256"):
         proof.update(intake_sha256=capture, index_intake_sha256=edition["display_disclosure_index_intake_sha256"],
                      locator="Verified public ASX disclosure")
+    if capture := edition.get("display_dated_capture_sha256"):
+        proof.update(historical_capture_sha256=capture, locator="Verified dated official ASX capture",
+                     publisher_edition_proofs=[capture], temporal_decision_id=edition["display_announcement_temporal_decision"]["decision_id"])
     if witness := edition.get("display_announcement_scope"):
         proof.update(page=witness["page"], quote=witness["quote"], scope=witness["scope"])
     if archive := edition.get("display_archived_publication_sha256"):

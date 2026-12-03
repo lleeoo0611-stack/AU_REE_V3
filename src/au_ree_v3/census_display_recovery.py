@@ -10,7 +10,7 @@ import re
 from .census_display_evidence import display_temporal, restored_display_edition, source_anchor
 from .census_heavy_mineral_context import heavy_mineral_context
 from .census_metadata import public_source_url
-from .census_public_disclosures import supplemental_display_editions
+from .census_public_disclosures import dated_frozen_asx_disclosure, supplemental_display_editions
 from .contracts import ContractViolation, canonical_json
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, study_results_released
@@ -160,6 +160,7 @@ def display_editions(sources, publications, survey, registry, timezone, cutoff, 
     view = defaultdict(list)
     for pid, editions in sources.items():
         for edition in editions:
+            key = pid, edition["sha256"]
             if restored := recovered.get(edition["receipt_sha256"]):
                 reference, temporal = restored
                 edition = {**edition, "display_recapture_sha256": reference,
@@ -167,12 +168,13 @@ def display_editions(sources, publications, survey, registry, timezone, cutoff, 
                 witness = None
                 if len(edition["project_ids"]) > 1 and (doc := survey.document(edition["sha256"])):
                     witness = next(discover_named_project_witnesses(doc, edition["source_key"], registry[pid]), None)
-                key = pid, edition["sha256"]
                 agreed_date = publications.get(key, temporal.publication_date) == temporal.publication_date
                 if agreed_date and (len(edition["project_ids"]) == 1 or witness):
                     edition["display_announcement_recapture"] = True
                     edition["display_announcement_scope"] = witness
                     publications.setdefault(key, temporal.publication_date)
+            elif key not in publications and (derived := dated_frozen_asx_disclosure(edition, registry[pid], survey, timezone, cutoff)):
+                edition = derived
             view[pid].append(edition)
     more, more_temporal, dates = supplemental_display_editions(bundle, survey, registry, timezone, cutoff)
     qualified.update(more_temporal)
