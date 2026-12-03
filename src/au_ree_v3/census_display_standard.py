@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import tarfile
 
-from .census_class_disclosure import inferred_only_evidence, unpopulated_display_status
+from .census_class_disclosure import resource_disclosure_reviews, unpopulated_display_status
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, audit_mre_window, checked_source_bytes, configured_websites, latest_announcement_evidence,
@@ -668,12 +668,11 @@ def validate(document, spec, authoritative, registered_reasons):
     return audit
 
 
-def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, class_review=None):
+def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, disclosures):
     pid = project["project_id"]
     entries = project.pop("entries")
     cells = project["cells"] = {}
-    if class_review:
-        project["inferred_class_review"] = class_review
+    project.update(disclosures)
     reverse = defaultdict(list)
     for route in routes:
         if route["target"]:
@@ -686,7 +685,8 @@ def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, c
             continue
         legacy = any((pid, field) in legacy_links for field in reverse[key])
         status, reason, shas = unpopulated_display_status(
-            col, entries, reviewed, has_sources, total_only, legacy, class_review,
+            col, entries, reviewed, has_sources, total_only, legacy, disclosures.get("inferred_class_review"),
+            disclosures.get("oxide_table_review"),
         )
         cells[key] = cell(status=status, reason=reason, reviewed=shas)
 
@@ -826,7 +826,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                           and web[pid][route["legacy_id"]]
                           and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
         finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
-                       inferred_only_evidence(project["entries"], registered[pid], survey))
+                       resource_disclosure_reviews(project["entries"], registered[pid], survey))
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
