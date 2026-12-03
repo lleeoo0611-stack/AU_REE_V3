@@ -138,6 +138,21 @@ def announcement_display_evidence(edition, day):
     return proof
 
 
+def latest_announcement_evidence(pid, editions, publications, archive):
+    dated = [(day, row["sha256"], row) for row in editions
+             if (day := row.get("display_announcement_day") or publications.get((pid, row["sha256"])))
+             and (row["kind"] == "pdf" or row.get("display_archived_publication_sha256"))]
+    use = lambda row: (*row[:2], bool(row[2].get("display_disclosure_capture_sha256") or row[2].get("display_dated_capture_sha256")))
+    day, _, chosen = max(dated, key=use, default=("", "", None))
+    if archive and archive["published_at"] > day:
+        day, origin, proof = archive["published_at"], "OFFICIAL_ANNOUNCEMENT_INDEX", archive
+    elif chosen:
+        origin, proof = "SOURCE_MANIFEST", announcement_display_evidence(chosen, day)
+    else:
+        return
+    return day, origin, proof
+
+
 def published_dates(sources, survey, timezone, cutoff):
     """Read the dates of approved publisher proofs, keeping acquisition time distinct."""
     seen = {}

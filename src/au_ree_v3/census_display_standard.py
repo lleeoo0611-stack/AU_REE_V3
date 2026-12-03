@@ -12,7 +12,7 @@ import tarfile
 
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
-    QUALIFIED_STOCK_CODE, announcement_display_evidence, audit_mre_window, checked_source_bytes, configured_websites,
+    QUALIFIED_STOCK_CODE, audit_mre_window, checked_source_bytes, configured_websites, latest_announcement_evidence,
     evidence_timezone, exploration_facts, open_inputs, published_dates, resource_facts, study_facts, tenement_facts, tenement_references,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
@@ -24,6 +24,7 @@ from .census_display_recovery import (
     shared_issuer_websites, supplemental_forecasts,
 )
 from .census_metadata import public_source_url
+from .census_public_disclosures import official_announcement_index_facts
 from .documents import DocumentError
 from .census_input_diagnosis import CensusSourceSurvey
 from .census_legacy_exceptions import POLICY_FILE, apply_legacy_exceptions
@@ -299,18 +300,10 @@ def add_facts(projects, display, sources, survey, cutoff):
         projects[fact["project_id"]]["entries"][target].append(item)
 
 
-def add_latest_announcement(project, editions, publications):
-    pid = project["project_id"]
-    dated = [(day, row["sha256"], row) for row in editions
-             if (day := row.get("display_announcement_day") or publications.get((pid, row["sha256"])))
-             and (row["kind"] == "pdf" or row.get("display_archived_publication_sha256"))]
-    if not dated:
-        return
-    publication, _, chosen = max(dated, key=lambda item: (*item[:2], bool(item[2].get("display_disclosure_capture_sha256")
-                                                                       or item[2].get("display_dated_capture_sha256"))))
-    proof = announcement_display_evidence(chosen, publication)
-    project["entries"]["latest_announcement"].append(entry(publication, "SOURCE_MANIFEST", proof,
-                                                           statement_date=publication))
+def add_latest_announcement(project, editions, publications, archive=None):
+    if result := latest_announcement_evidence(project["project_id"], editions, publications, archive):
+        day, origin, proof = result
+        project["entries"]["latest_announcement"].append(entry(day, origin, proof, statement_date=day))
 
 
 def add_registered_identifiers(project, frozen, registry_project, registry_sha, links):
@@ -798,12 +791,13 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                     (fields.get("raw_value"), fields.get("raw_unit"))) for i in items):
             items.append(entry(value, origin, proof, **fields))
     link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links)
+    archived_notices = official_announcement_index_facts(inputs.get("public_disclosure_bundle"), registered, survey.cas, manifest["cutoff"])
     for pid, project in projects.items():
         add_estimate_context(project, by_project[pid], refs)
         eligible = display_sources[pid]
         add_registered_identifiers(project, web[pid], registered[pid], registry.sha256, links)
         link_legacy_forecasts(project, web[pid], links)
-        add_latest_announcement(project, eligible, publications)
+        add_latest_announcement(project, eligible, publications, archived_notices.get(pid))
         scoped = {edition["sha256"]: edition for edition in eligible}
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
