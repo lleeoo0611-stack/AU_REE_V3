@@ -7,14 +7,18 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_display import _evidence
+from au_ree_v3.census_display_evidence import scoped_clay_facts
 from au_ree_v3.contracts import ContractViolation, canonical_json
+from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.deposit_classification import (
-    ADAPTER, APPROVED_LABELS, CLAY_ROLE, POLICY_SHA, SPECULATIVE_ROLE, V2_BLOBS, V2_REF,
-    deposit_description_reviews, legacy_deposit_match, load_deposit_routes,
+    ADAPTER, APPROVED_LABELS, CLAY_ROLE, POLICY_SHA, SCOPED_CLAY_VERSION, SPECULATIVE_ROLE, V2_BLOBS, V2_REF,
+    deposit_description_reviews, legacy_deposit_match, load_deposit_routes, matches_scoped_clay_host,
 )
+from au_ree_v3.documents import PDFDocument
 from au_ree_v3.fresh_research import verify_source_manifest
 from au_ree_v3.project_attributes import review_attributes, validate_attribute_cell
 from au_ree_v3.registry import load_profile, load_registry
@@ -32,6 +36,61 @@ EXPECTED_TYPES = {
     "AU-cae6c11543b0da5f840d": ("CARBONATITE_HOSTED_REO", "CONFIRMED_DEPOSIT_TYPE"),
     "AU-cc4e217a90b7123dce0a": ("IONIC_ADSORPTION_CLAY_HOSTED_REE", "CONFIRMED_DEPOSIT_TYPE"),
 }
+
+
+class ScopedClayHostTests(unittest.TestCase):
+    RESOURCE_QUOTE = (
+        "The Mineral Resource estimate JORC (2012) of the Example Project comprises 10 Mt of "
+        "Inferred Resources at the clay hosted Rare Earth Element (REE) deposits (Table 1)."
+    )
+
+    def test_scope_relation_requires_affirmation(self):
+        bullet = ("• Latest assays from the Example Rare Earths Project reveal new intersections including: "
+                  "o 5m @ 500ppm TREO from 1m • Mineralisation is hosted in a well-developed clay profile over a "
+                  "rare earth element (REE) enriched granite.")
+        self.assertTrue(matches_scoped_clay_host(bullet, "Example"))
+        self.assertTrue(matches_scoped_clay_host(self.RESOURCE_QUOTE, "Example"))
+        for claim, scope in (
+            (self.RESOURCE_QUOTE, "Other"),
+            (self.RESOURCE_QUOTE.replace("clay hosted", "potential clay hosted"), "Example"),
+            (self.RESOURCE_QUOTE.replace("comprises", "does not comprise"), "Example"),
+            (bullet.replace("• Mineralisation", "• Neighbour project assays • Mineralisation"), "Example"),
+            ("The Example Project is represented by a discovery of clay hosted rare-earths.", "Example"),
+        ):
+            with self.subTest(claim=claim, scope=scope):
+                self.assertFalse(matches_scoped_clay_host(claim, scope))
+
+    def test_display_requires_exact_edition_date_scope_and_issuer(self):
+        sha, cutoff, pid = "1"*64, "2026-12-01", "AU-00000000000000000000"
+        project = SimpleNamespace(name="Example Project", developer="Example Metals", listing_code="EXM")
+        pin = {"project_id": pid, "source_sha256": sha, "scope": "Example", "page": 2,
+               "quote": self.RESOURCE_QUOTE, "issuer_page": 1, "issuer_quote": "Example Metals Limited (ASX: EXM)",
+               "date_token": "3 May 2024"}
+        edition = {"sha256": sha, "kind": "pdf", "project_ids": [pid], "receipt_sha256": "receipt",
+                   "source_key": "original", "final_url": "https://example.org/file.pdf"}
+        temporal = evaluate_temporal(source_sha256=sha, cutoff=cutoff, observation_role="DOCUMENT",
+                                     acquired_at="2024-05-04T00:00:00Z", publication_date="2024-05-03",
+                                     evidence=(TemporalEvidence(sha, "ARCHIVED_PUBLIC_CAPTURE", "2024-05-04",
+                                                                "fixed capture", "3"*64),))
+
+        def facts(*, altered=None, source=edition, decision=temporal):
+            row = {**pin, **(altered or {})}
+            document = PDFDocument(sha, ("3 May 2024\n" + pin["issuer_quote"], self.RESOURCE_QUOTE), "fixture")
+            cas = SimpleNamespace(read=lambda _: canonical_json({"schema": SCOPED_CLAY_VERSION, "records": [row]}))
+            survey = SimpleNamespace(cas=cas, document=lambda _: document)
+            return list(scoped_clay_facts({"scoped_clay_plan_sha256": "plan"}, {pid: [source]}, {pid: project},
+                                         survey, {"receipt": decision}, cutoff))
+
+        _, value, proof, _ = facts()[0]
+        self.assertEqual(value, APPROVED_LABELS["iac"])
+        self.assertEqual((proof["sha256"], proof["page"], proof["quote"]), (sha, 2, self.RESOURCE_QUOTE))
+        self.assertTrue(proof["metadata"]["display_only"])
+        self.assertFalse(facts(altered={"scope": "Other"}))
+        self.assertFalse(facts(altered={"date_token": "4 May 2024"}))
+        self.assertFalse(facts(altered={"issuer_quote": "Other Metals Limited (ASX: EXM)"}))
+        self.assertFalse(facts(source={**edition, "publication_date": "2024-05-02"}))
+        self.assertFalse(facts(source={**edition, "sha256": "2"*64}))
+        self.assertFalse(facts(decision=None))
 
 
 def historical_comparison(repository):

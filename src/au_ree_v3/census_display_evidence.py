@@ -1,6 +1,7 @@
 """Read pinned source evidence for the display-only Census projection."""
 
 from collections import defaultdict
+from dataclasses import asdict
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
@@ -11,16 +12,18 @@ from zoneinfo import ZoneInfo
 
 from .census_metadata import public_source_url
 from .contracts.temporal import archived_publication_metadata
+from .deposit_classification import APPROVED_LABELS, SCOPED_CLAY_VERSION, matches_scoped_clay_host
 from .development import (
-    STUDY_RESULTS_RELEASED, STUDY_STAGES, read_exploration_evidence, read_milestone_evidence,
+    STUDY_RESULTS_RELEASED, STUDY_STAGES, bind_native_quote, read_exploration_evidence, read_milestone_evidence,
     read_publication_milestone, reported_calendar_date,
 )
 from .documents import DocumentError
+from .exchange_listing import canonical_issuer_name
 from .geography import review_tenement_representatives, tenement_publication_url
 from .issuer_publication import (
     PUBLICATION_SCHEMA, current_window_start, is_dated_asx_pdf, verify_publisher_edition,
 )
-from .issuer_status import index_scope_aliases
+from .issuer_status import bind_index_scope, index_scope_aliases
 from .official_geography import government_point_cells
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
@@ -156,6 +159,22 @@ def source_anchor(edition, *, page=None, quote="", locator="", published_at="", 
     return {"sha256": edition["sha256"], "url": public_source_url(edition["final_url"]) or "",
             "page": page, "quote": quote, "locator": locator, "published_at": published_at,
             "metadata": metadata}
+
+
+def native_formal_quote(row, survey):
+    """Recover a verbatim line only when the original locates it unambiguously."""
+    if not row["physical_page"] or not row["raw_value"]:
+        return ""
+    pages = survey.pages(row["source_sha256"])
+    page = int(row["physical_page"])
+    if not 0 < page <= len(pages):
+        return ""
+    token = re.compile(r"(?<![\d.,])" + re.escape(row["raw_value"]) + r"(?![\d.,])")
+    matches = [" ".join(line.split()) for line in pages[page - 1].splitlines() if token.search(line)]
+    if len(matches) == 1:
+        return matches[0]
+    bound = [line for line in matches if row["source_row"] and line.casefold().startswith(row["source_row"].casefold())]
+    return bound[0] if len(bound) == 1 else ""
 
 
 def announcement_display_evidence(edition, day):
@@ -306,6 +325,60 @@ def tenement_facts(inputs, registry, editions, survey):
 
 def display_temporal(eligibility, edition):
     return eligibility.get(edition.get("display_temporal_key", edition["receipt_sha256"]))
+
+
+def _scoped_clay_evidence(pin, project, edition, document, temporal, cutoff):
+    key, page, quote = edition["source_key"], pin["page"], pin["quote"]
+    scope = pin["scope"]
+    statement = bind_index_scope(document, key, project, {"scope": scope, "page": page, "quote": quote})
+    if not matches_scoped_clay_host(statement.quote, scope):
+        return None
+    issuer = bind_native_quote(document, key, pin["issuer_page"], pin["issuer_quote"], "DEPOSIT_METHOD_ISSUER")
+    owner = re.fullmatch(r"(.+) \(ASX:\s*([A-Z0-9]{3,6})\)", issuer.quote)
+    if not owner or owner[2] != project.listing_code:
+        return None
+    if canonical_issuer_name(owner[1]).removesuffix(" ltd") != canonical_issuer_name(project.developer).removesuffix(" ltd"):
+        return None
+    publication = bind_native_quote(document, key, 1, pin["date_token"], "DEPOSIT_METHOD_PUBLICATION_DATE")
+    day = reported_calendar_date(publication.quote)
+    if (not day or len(day) != 10 or day > cutoff or temporal.publication_date not in {None, day}
+            or edition.get("publication_date") not in {None, day}):
+        return None
+    return source_anchor(
+        edition, page=page, quote=statement.quote, locator=statement.locator, published_at=day,
+        rule=SCOPED_CLAY_VERSION, decision=19, scope=scope, temporal_decision=temporal.to_dict(),
+        issuer=asdict(issuer), publication=asdict(publication), statement_anchor=asdict(statement),
+        display_only=True, interpretation="CLAY_HOST_IONIC_NOT_CONFIRMED",
+    )
+
+
+def scoped_clay_facts(bundle, editions, registry, survey, eligible, cutoff):
+    """Resolve exact disclosure bindings without passing values to the research store."""
+    if not (bundle and (reference := bundle.get("scoped_clay_plan_sha256"))):
+        return
+    spec = json.loads(survey.cas.read(reference))
+    if spec["schema"] != SCOPED_CLAY_VERSION:
+        raise ValueError("Unsupported scoped clay host schema")
+    for pin in spec["records"]:
+        pid, sha = pin["project_id"], pin["source_sha256"]
+        project = registry[pid]
+        if pin["issuer_page"] not in {1, 2}:
+            raise ValueError("Clay host issuer identity requires a cover or introduction")
+        for edition in reversed(editions[pid]):
+            if edition["sha256"] != sha or edition["kind"] != "pdf" or pid not in edition["project_ids"]:
+                continue
+            temporal = display_temporal(eligible, edition)
+            if not temporal or (temporal.status, temporal.source_sha256, temporal.cutoff) != ("ELIGIBLE", sha, cutoff):
+                continue
+            if not (document := survey.document(sha)):
+                continue
+            try:
+                proof = _scoped_clay_evidence(pin, project, edition, document, temporal, cutoff)
+            except (DocumentError, ValueError):
+                continue
+            if proof:
+                yield pid, APPROVED_LABELS["iac"], proof, {"scope": pin["scope"], "statement_date": proof["published_at"]}
+                break
 
 
 def _project_name(project):

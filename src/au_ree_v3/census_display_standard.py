@@ -14,7 +14,7 @@ from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, audit_mre_window, checked_source_bytes, configured_websites, latest_announcement_evidence,
     evidence_timezone, exploration_facts, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
-    study_facts, tenement_facts, tenement_references,
+    native_formal_quote, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_estimate_dates import display_estimate_dates
@@ -174,22 +174,6 @@ def entry(value, origin, evidence=None, **fields):
         "unit": "", "raw_unit": "", "basis": "", "category": "", "statement_id": "", "scope": "",
         "statement_date": "", **fields,
     }
-
-
-def native_formal_quote(row, survey):
-    """Recover a verbatim line only when the original locates it unambiguously."""
-    if not row["physical_page"] or not row["raw_value"]:
-        return ""
-    pages = survey.pages(row["source_sha256"])
-    page = int(row["physical_page"])
-    if not 0 < page <= len(pages):
-        return ""
-    token = re.compile(r"(?<![\d.,])" + re.escape(row["raw_value"]) + r"(?![\d.,])")
-    matches = [" ".join(line.split()) for line in pages[page - 1].splitlines() if token.search(line)]
-    if len(matches) == 1:
-        return matches[0]
-    bound = [line for line in matches if row["source_row"] and line.casefold().startswith(row["source_row"].casefold())]
-    return bound[0] if len(bound) == 1 else ""
 
 
 def formal_entry(row, publications, survey):
@@ -419,6 +403,12 @@ def add_alternative_studies(projects, registry, inputs, survey, timezone, cutoff
             continue
         for column, value, origin, proof, fields in facts:
             projects[pid]["entries"][column].append(entry(value, origin, proof, **fields))
+
+
+def add_scoped_clay(projects, facts):
+    for pid, value, proof, fields in facts:
+        if not projects[pid]["entries"]["deposit_type"]:
+            projects[pid]["entries"]["deposit_type"].append(entry(value, "INTERPRETED_DEPOSIT_STYLE", proof, **fields))
 
 
 def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns):
@@ -786,6 +776,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     links.update(add_geography(projects, recovered, None, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])
     add_alternative_studies(projects, registered, inputs, survey, timezone, manifest["cutoff"])
+    add_scoped_clay(projects, scoped_clay_facts(inputs.get("public_disclosure_bundle"), display_sources,
+                                              registered, survey, qualified, manifest["cutoff"]))
     for pid, (field, value, origin, proof, fields) in supplemental_forecasts(
             inputs["production_forecast_bindings_v12"]["cases"], display_sources, registered, survey, manifest["cutoff"]):
         items = projects[pid]["entries"][field]
@@ -953,9 +945,10 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         evidence_pins["census_public_disclosure_intakes"] = disclosure_bundle_sha256
         evidence_pins["census_public_disclosure_implementation"] = digest(Path(__file__).with_name("census_public_disclosures.py").read_bytes())
         evidence_pins["resource_statement_qualifiers"] = digest(Path(__file__).with_name("resource_statement_qualifiers.py").read_bytes())
-        if inputs["public_disclosure_bundle"].get("archived_tenement_plan_sha256"):
-            for name in ("geography.py", "official_geography.py"):
-                evidence_pins[name] = digest(Path(__file__).with_name(name).read_bytes())
+        for plan, modules in (("archived_tenement_plan_sha256", ("geography.py", "official_geography.py")),
+                              ("scoped_clay_plan_sha256", ("deposit_classification.py",))):
+            if inputs["public_disclosure_bundle"].get(plan):
+                evidence_pins.update({name: digest(Path(__file__).with_name(name).read_bytes()) for name in modules})
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
     exception_policy = (config / POLICY_FILE).read_bytes()
