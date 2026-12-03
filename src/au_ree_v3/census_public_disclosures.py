@@ -17,6 +17,7 @@ from .issuer_publication import (
 from .issuer_status import discover_named_project_witnesses
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
+from .sources import validate_edition_proofs
 
 SCHEMA = "census-public-disclosure-intakes-v1"
 ARCHIVE_SCHEMA = "census-public-disclosure-intakes-v2"
@@ -99,6 +100,35 @@ def _project_witnesses(pin, edition, registry, survey):
         witness = next(discover_named_project_witnesses(document, edition["source_key"], project), None)
         if witness:
             yield pid, witness
+
+
+def dated_frozen_asx_disclosure(edition, project, survey, timezone, cutoff):
+    """Bind publisher time to a captured official PDF already present in the frozen manifest."""
+    url, digest, capture = (edition[key] for key in ("final_url", "sha256", "receipt_sha256"))
+    if edition["kind"] != "pdf" or not is_dated_asx_pdf(url):
+        return None
+    try:
+        prior = validate_edition_proofs(survey.cas, edition, timezone)
+        if not any(p.reference_sha256 == capture and p.kind == "ARCHIVED_PUBLIC_CAPTURE" for p in prior):
+            return None
+        receipt = json.loads(survey.cas.read(capture))
+        record = {"kind": "ASX_DATED_EDITION_PATH", "schema": PUBLICATION_SCHEMA,
+                  "source_sha256": digest, "capture_sha256": capture}
+        proof = verify_publisher_edition(record, receipt=receipt, edition=edition, timezone=timezone, reference_sha=capture)
+        temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff, publication_date=proof.public_on,
+                                     acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"],
+                                     reported_publication_date=edition["publication_date"], observation_role="DOCUMENT",
+                                     evidence=(*prior, proof))
+        doc = survey.document(digest)
+    except (ValueError, OSError, TypeError):
+        return None
+    if temporal.status != "ELIGIBLE" or doc is None:
+        return None
+    witness = next(discover_named_project_witnesses(doc, edition["source_key"], project), None)
+    if witness:
+        return {**edition, "display_announcement_day": proof.public_on, "display_dated_capture_sha256": capture,
+                "display_announcement_temporal_decision": temporal.to_dict(), "display_announcement_scope": witness}
+    return None
 
 
 def _fragment_text(fragment):
