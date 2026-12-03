@@ -486,7 +486,8 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
         if not entries["mre_scope"]:
             entries["mre_scope"].append(entry(fields["scope"], "ESTIMATE_CONTEXT", proof, **fields))
     for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified):
-        entries[field].append(entry(value, "AS_REPORTED_RESOURCE" if field.startswith(("inf_", "mi_", "el_")) else "ESTIMATE_CONTEXT", proof, **fields))
+        origin = "AS_REPORTED_RESOURCE" if "raw_value" in fields else "ESTIMATE_CONTEXT"
+        entries[field].append(entry(value, origin, proof, **fields))
 
 
 def add_legacy(projects, old, web, routes, statuses, publications, science_keys):
