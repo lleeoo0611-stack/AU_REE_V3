@@ -118,3 +118,39 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
         self.assertIsNone(scoped_zero_oxide_count(cells, None))
         cells["el_nd2o3"] = {"status": "NEEDS_VERIFICATION", "status_reason": "EVIDENCE_UNBOUND"}
         self.assertIsNone(scoped_zero_oxide_count(cells, original))
+
+    def test_formal_measurement_anchors_exact_table_review_without_excluding_cerium(self):
+        scope = "Table 1: Example Project Mineral Resource"
+        heading = "Category    Tonnes    TREO    TREO-CeO2    Sc2O3"
+        body = "Inferred    98        890     660          25"
+        sha = "a" * 64
+        ore, grade, _, _ = candidate_numeric_spans(body, 1, 3)
+        original = {"sha256": sha, "page": 1, "url": "https://example.com/source.pdf", "quote": body, "metadata": {}}
+        estimate = {"scope": scope, "statement_id": "native", "evidence": {**original, "locator": ore.locator}}
+        measurement = {**estimate, "origin": "FORMAL_SELECTION", "raw_value": grade.text, "temporal_decision_id": "time",
+                       "evidence": {**original, "locator": grade.locator + "; TREO"}}
+        key = "census_complete_oxide_headers_v1"
+        pin = {"project_id": "example", "sha": sha, "page": 1, "scope": scope, "measurement_field": "inf_treo_grade",
+               "measurement": grade.locator, "expected_numeric_columns": 4, "caption": {"line": 1, "text": scope},
+               "headers": [{"line": 2, "text": heading}]}
+        project = SimpleNamespace(project_id="example")
+
+        def review(field=measurement, printed=heading):
+            doc = PDFDocument(sha, ("\n".join((scope, printed, body)),), "native")
+            survey = SimpleNamespace(document=lambda _: doc)
+            profile = {key: {"schema": key.replace("_", "-"),
+                             "records": [{**pin, "headers": [{"line": 2, "text": printed}]}]}}
+            return scoped_oxide_disclosure({"mre_scope": [estimate], "inf_treo_grade": [field]}, survey, project, profile)
+
+        evidence = review()
+        self.assertEqual(evidence["pending_oxide_fields"], ("el_ceo2",))
+        self.assertEqual(evidence["statement_id"], "native")
+        params = ({}, (), True, False, False, None, evidence)
+        for key, status in (("el_dy2o3", "NOT_REPORTED"), ("el_ceo2", "NEEDS_VERIFICATION")):
+            self.assertEqual(unpopulated_display_status({"id": key, "applicability": "RESOURCE_ESTIMATE"}, *params)[0], status)
+        for field in ({**measurement, "scope": "Other deposit"},
+                      {**measurement, "statement_id": "Other statement"},
+                      {**measurement, "raw_value": "220"},
+                      {**measurement, "temporal_decision_id": None}):
+            self.assertIsNone(review(field))
+        self.assertIsNone(review(printed=heading.replace("Sc2O3", "CeO2")))

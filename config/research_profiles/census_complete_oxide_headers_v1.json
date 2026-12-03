@@ -136,6 +136,103 @@
           "text": "(-75 +20 µm)"
         }
       ]
+    },
+    {
+      "sha": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+      "page": 2,
+      "scope": "Circle Valley first Rare Earth Mineral Resource at 430 ppm TREO−CeO₂",
+      "measurement": "PDF page 2, line 25, columns 61-63",
+      "measurement_field": "inf_treo_grade",
+      "project_id": "AU-785536db5ff12c25350d",
+      "expected_numeric_columns": 5,
+      "caption": {
+        "line": 21,
+        "text": "Table 1 – Circle Valley Rare Earth Mineral Resource"
+      },
+      "headers": [
+        {
+          "line": 22,
+          "text": "Classification    Tonnes          TREO         TREO-CeO2          NdPr           Sc2O3"
+        },
+        {
+          "line": 23,
+          "text": "(Mt)           (ppm)          (ppm)           (ppm)           (g/t)"
+        }
+      ]
+    },
+    {
+      "sha": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+      "page": 7,
+      "scope": "Tower Mineral Resource Summary",
+      "measurement": "PDF page 7, line 10, columns 68-70",
+      "measurement_field": "inf_treo_grade",
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "expected_numeric_columns": 6,
+      "caption": {
+        "line": 6,
+        "text": "Tower Mineral Resource Summary"
+      },
+      "headers": [
+        {
+          "line": 7,
+          "text": "JORC               Tonnes             TREO          TREO – CeO2          CREO            HREO            LREO             U3O8           ThO2"
+        },
+        {
+          "line": 8,
+          "text": "Classification          (Mt)              (ppm)           (ppm)              (ppm)           (ppm)           (ppm)           (ppm)          (ppm)"
+        }
+      ]
+    },
+    {
+      "sha": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+      "page": 94,
+      "scope": "Table 1: Narraburra Mineral Resource Estimation figures",
+      "measurement": "PDF page 94, line 26, columns 93-98",
+      "measurement_field": "inf_treo_grade",
+      "project_id": "AU-d28382dfa82f1664065e",
+      "expected_numeric_columns": 10,
+      "caption": {
+        "line": 32,
+        "text": "Table 1: Narraburra Mineral Resource Estimation figures"
+      },
+      "headers": [
+        {
+          "line": 10,
+          "text": "Cut-"
+        },
+        {
+          "line": 11,
+          "text": "JORC                                                                         Light      Heavy         Magnet"
+        },
+        {
+          "line": 12,
+          "text": "Layer                                            off                      TREO1-       Total                                             Potentially"
+        },
+        {
+          "line": 13,
+          "text": "Resource     Density                  Tonnes                                  REO         REO           REO"
+        },
+        {
+          "line": 14,
+          "text": "(domain)                                         TREO1-                    Ce-O2      TREO1                                             deleterious5"
+        },
+        {
+          "line": 15,
+          "text": "class                                                                       LREO2       HREO3         MREO4"
+        },
+        {
+          "line": 16,
+          "text": "Ce-O2"
+        },
+        {
+          "line": 17,
+          "text": "Total       Total     Total       Total         Total       Th         U"
+        },
+        {
+          "line": 18,
+          "text": "(t/m3)          (ppm)    (Mt)             (ppm)       (ppm)     (ppm)       (ppm)         (ppm)    (ppm)     (ppm)"
+        }
+      ]
     }
   ]
 }

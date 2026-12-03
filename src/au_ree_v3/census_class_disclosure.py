@@ -76,7 +76,7 @@ def unpopulated_display_status(column, entries, reviewed, has_sources, total_onl
         return "NEEDS_VERIFICATION", "EVIDENCE_UNBOUND", ()
     if key.startswith("mi_") and class_review:
         return "NOT_REPORTED", "SOURCE_NOT_DISCLOSED", ()
-    if key.startswith("el_") and oxide_review:
+    if key.startswith("el_") and oxide_review and key not in oxide_review.get("pending_oxide_fields", ()):
         return "NOT_REPORTED", "SOURCE_NOT_DISCLOSED", ()
     if key.startswith(("mi_", "inf_")) and total_only:
         return "NOT_REPORTED", "JORC_CLASSIFICATION_UNBOUND", ()
