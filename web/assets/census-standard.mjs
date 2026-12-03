@@ -129,6 +129,16 @@ function evidenceItem(parent, item) {
     link.rel = "noopener noreferrer";
   }
   if (proof.locator) element("p", proof.locator, card);
+  const studyScope = proof.metadata?.study_scope_witness;
+  const scopeURL = publicSourceURL(proof.url, studyScope?.page);
+  if (studyScope?.quote && scopeURL) {
+    element("p", `研究範圍 · ${studyScope.locator}`, card);
+    element("blockquote", studyScope.quote, card);
+    const scopeLink = element("a", `範圍原件第 ${studyScope.page} 頁`, card);
+    scopeLink.href = scopeURL;
+    scopeLink.target = "_blank";
+    scopeLink.rel = "noopener noreferrer";
+  }
   const historicalAlias = proof.metadata?.historical_scope_alias;
   const aliasURL = publicSourceURL(historicalAlias?.url, historicalAlias?.page);
   if (aliasURL) {
