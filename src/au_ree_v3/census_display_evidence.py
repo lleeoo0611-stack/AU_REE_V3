@@ -16,10 +16,12 @@ from .development import (
     read_publication_milestone, reported_calendar_date,
 )
 from .documents import DocumentError
+from .geography import review_tenement_representatives, tenement_publication_url
 from .issuer_publication import (
     PUBLICATION_SCHEMA, current_window_start, is_dated_asx_pdf, verify_publisher_edition,
 )
 from .issuer_status import index_scope_aliases
+from .official_geography import government_point_cells
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
 from .project_scope_evidence import bind_project_section, read_scope_register, verify_registered_scope
@@ -99,6 +101,49 @@ def checked_source_bytes(path, expected):
     if sha256(body).hexdigest() != expected:
         raise ValueError(f"Input fingerprint mismatch: {path}")
     return body
+
+
+def recovered_tenement_geography(bundle, manifest, store, registry, projects):
+    """Build display-only representative points from replayed historical archive editions."""
+    if not bundle or not (pin := bundle.get("archived_tenement_plan_sha256")):
+        return None
+    plan = json.loads(store.read(pin))
+    spec = plan["bindings"]
+    if plan["schema"] != "census-archived-tenement-plan-v1":
+        raise ValueError("Recovered WA archive inputs do not match the pinned tenement plan")
+    opened = _recovered_tenement_intakes(plan, store)
+    spec = {**spec, "bindings": [row for row in spec["bindings"] if row["layer_sha256"] in opened]}
+    editions = defaultdict(list)
+    for edition in manifest["editions"]:
+        editions[edition["sha256"]].append(edition)
+    occupied = {key for key, project in projects.items() if project["entries"].get("coordinates")}
+    selected, _ = review_tenement_representatives(spec, manifest, editions, store, registry, occupied, pin)
+    return {"cells": [{**row, "project_id": pid, "column_id": axis}
+                      for (pid, axis), row in government_point_cells({"selected": selected}).items()]}
+
+
+def _recovered_tenement_intakes(plan, store):
+    observed = set()
+    for pin in plan["intake_sha256s"]:
+        try:
+            receipt = json.loads(store.read(pin))
+        except FileNotFoundError:
+            continue
+        if receipt.get("schema") != RECEIPT_SCHEMA or len(receipt["entries"]) != 1:
+            raise ValueError("Expected one archived tenement acquisition per receipt")
+        row, = receipt["entries"]
+        response = row.get("response") or {}
+        if (row["status"] != "FETCHED" or response.get("http_status") != 200
+                or response.get("final_url") != row["url"]
+                or tenement_publication_url(row["url"]) in {None, "DIRECT"}
+                or response.get("sha256") not in plan["bindings"]["layers"]):
+            raise ValueError("Unexpected original in the recovered WA archive plan")
+        try:
+            verify_intake_objects(store, row)
+        except FileNotFoundError:
+            continue
+        observed.add(response["sha256"])
+    return observed
 
 
 def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):

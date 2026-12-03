@@ -81,6 +81,18 @@ def linked_geography_edition(editions, sha, project, kind):
     return min(matches, key=lambda e: (e["acquired_at"], e["edition_id"]))
 
 
+def _tenement_layer_edition(binding, editions, timezone):
+    digest, project = binding["layer_sha256"], binding["project_id"]
+    if not (capture := binding.get("statewide_archive_capture_sha256")):
+        return linked_geography_edition(editions, digest, project, "zip")
+    matches = [edition for edition in editions.get(digest, ()) if edition["kind"] == "zip"
+               and edition["receipt_sha256"] == capture and edition["url"] == edition["final_url"]
+               and tenement_publication_url(edition["url"], timezone) not in {None, "DIRECT"}]
+    if len(matches) != 1:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "SOURCE_VERSION_UNBOUND")
+    return matches[0]
+
+
 def _read_layer(payload, titles, expected_crs, *, include_holders=False):
     if not titles or any(not _LICENCE.fullmatch(title) for title in titles):
         raise ValueError("Expected public WA licence identifiers")
@@ -133,8 +145,8 @@ def _quoted_title_ids(quote):
     return {f"{prefix} {serial}" for prefix, serial in _LICENCE_IN_QUOTE.findall(quote)}
 
 
-def _locations(binding, manifest, editions, content, cache, timezone, layer):
-    government = linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
+def _locations(binding, manifest, editions, content, cache, timezone, layer, *, government=None):
+    government = government or linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
     proofs = validate_edition_proofs(content, government, timezone)
     crs, features = layer
     for title in binding["licences"]:
@@ -299,13 +311,13 @@ def _tenement_centroid(locations):
     return points
 
 
-def _verified_tenement_group(binding, manifest, editions, content, cache, timezone, layer):
-    government = linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
+def _verified_tenement_group(binding, manifest, editions, content, cache, timezone, layer, *, government=None):
+    government = government or linked_geography_edition(editions, binding["layer_sha256"], binding["project_id"], "zip")
     archive_date = tenement_publication_url(government["final_url"], timezone)
     if archive_date is None or not tenement_publication_url(government["url"]):
         return None, "UNVERIFIED_GOVERNMENT_TENEMENT_PUBLISHER", []
     native, dictionary = layer
-    rows = list(_locations(binding, manifest, editions, content, cache, timezone, native))
+    rows = list(_locations(binding, manifest, editions, content, cache, timezone, native, government=government))
     if any(not row.get("project_link") for row in rows):
         return None, "PROJECT_TENEMENT_LIST_NOT_VERIFIED", rows
     if not rows or len(rows) != len({row["licence"] for row in rows}):
@@ -315,6 +327,8 @@ def _verified_tenement_group(binding, manifest, editions, content, cache, timezo
         return None, "PROJECT_TENEMENT_LIST_DOES_NOT_MATCH_ORIGINAL", rows
     if any(not row.get("geometry") for row in rows):
         return None, "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION", rows
+    if binding.get("statewide_archive_capture_sha256") and any(row["licence_status"] != "LIVE" for row in rows):
+        return None, "PROJECT_TENEMENT_LIST_NOT_VERIFIED", rows
     dates = {row["effective_date"] for row in rows}
     if len(dates) != 1:
         return None, "GOVERNMENT_TENEMENT_EDITION_DATE_CONFLICT", rows
@@ -340,7 +354,9 @@ def _verified_tenement_group(binding, manifest, editions, content, cache, timezo
 
 
 def _tenement_group(binding, manifest, editions, content, cache, timezone, layer):
-    verified, reason, rows = _verified_tenement_group(binding, manifest, editions, content, cache, timezone, layer)
+    government = _tenement_layer_edition(binding, editions, timezone)
+    verified, reason, rows = _verified_tenement_group(binding, manifest, editions, content, cache, timezone, layer,
+                                                      government=government)
     if verified is None:
         return None, reason, rows
     government, ordered, version_date, version_id, publisher_proof, decision = verified
@@ -421,11 +437,11 @@ def _registered_layer_holders(digest, bindings, spec, manifest, editions, conten
 
 def review_tenement_representatives(spec, manifest, editions, content, registry, site_projects, release_id):
     """Evaluate the entire project cohort and fill only verified title-group gaps."""
-    projects = {project.project_id for project in registry.projects}
+    projects = {project.project_id: project for project in registry.projects}
     bindings = {row["project_id"]: row for row in spec["bindings"]}
     if (spec["schema"] != SCHEMA or (spec["cutoff"], spec["timezone"]) != (manifest["cutoff"], manifest["timezone"])
-            or len(bindings) != len(spec["bindings"]) or not bindings.keys() <= projects
-            or not set(spec["unbound_projects"]) <= projects):
+            or len(bindings) != len(spec["bindings"]) or not bindings.keys() <= projects.keys()
+            or not set(spec["unbound_projects"]) <= projects.keys()):
         raise IntegrityError("Representative tenement bindings differ from the research scope")
     timezone, cache = ZoneInfo(manifest["timezone"]), DocumentCache()
     titles, layers = defaultdict(set), {}
@@ -445,6 +461,8 @@ def review_tenement_representatives(spec, manifest, editions, content, registry,
             state, reason = "NOT_NEEDED", "VERIFIED_MINE_OR_DEPOSIT_POINT_TAKES_PRECEDENCE"
         elif binding is None:
             state, reason = "BLOCKED", spec["unbound_projects"].get(project, "NO_VERIFIED_PROJECT_TENEMENT_LIST")
+        elif binding.get("statewide_archive_capture_sha256") and projects[project].state not in {"WA", "Western Australia", "西澳大利亞州"}:
+            state, reason = "BLOCKED", "PROJECT_TENEMENT_LIST_NOT_VERIFIED"
         elif not layers[binding["layer_sha256"]]:
             state, reason = "BLOCKED", "OFFICIAL_TENEMENT_EDITION_OR_DICTIONARY_UNAVAILABLE"
         else:
