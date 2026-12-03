@@ -236,6 +236,8 @@ R152 依 F-19 將三份原報的具名黏土寄主描述投影至 Census，展�
 
 R153 回讀 West Balranald 原報的獨居石與磷釔礦氧化物分布，加入 15 格組成比例及 1 格揭露計數，展示有值 1,369 格。[原件、逐格差異及重播](../research/census_mineral_assemblage_r153.md)
 
+R154 從已核驗的資源總列分別回讀 Nolans 的 NdPr 占 TREO 比例，以及 Circle Valley、Yangibana 的 NdPr 氧化物品位。展示有值 1,372 格。[原件分母、逐格差異及重播](../research/census_reported_ndpr_r154.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
