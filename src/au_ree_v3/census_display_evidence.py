@@ -80,7 +80,7 @@ ROW_CLASS = re.compile(
 def open_inputs(config, docs):
     files = tuple(config / name for name in (
         "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
-        "development_milestone_bindings_v16.json", "resource_table_geometry_review_v13.json",
+        "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json", "resource_table_geometry_review_v13.json",
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json",
@@ -95,7 +95,7 @@ def open_inputs(config, docs):
     if sha256(raw["issuer_link_discovery_v1"]).hexdigest() != inputs["census_issuer_archive_bounds_v1"]["link_plan_sha256"]:
         raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
-    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py"):
+    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 
@@ -711,13 +711,20 @@ def configured_websites(inputs, registry):
 
 def study_facts(inputs, editions, survey, timezone, cutoff):
     spec = inputs["development_milestone_bindings_v16"]
-    for branch in ("bindings", "publication_milestone_bindings"):
-        for row in spec[branch]:
+    named = inputs.get("census_named_study_releases_v1", {})
+    branches = (("bindings", spec["bindings"]), ("publication_milestone_bindings", spec["publication_milestone_bindings"]),
+                ("named_study", named.get("bindings", ())))
+    for branch, rows in branches:
+        named_study = branch == "named_study"
+        for row in rows:
             pid, sha, stage = row["project_id"], row["source_sha256"], row["stage"]
             if stage not in STUDY_STAGES and stage != "MRE":
                 continue
             edition, document = editions.get((pid, sha)), survey.document(sha)
             if not edition or document is None or edition["receipt_sha256"] != row["receipt_sha256"]:
+                continue
+            if named_study and (edition["project_ids"] != [pid] or row.get("event_date_source") != "SAME_ISSUER_NOTICE"
+                                or row.get("event_date_role") != STUDY_RESULTS_RELEASED):
                 continue
             try:
                 restored, proofs = display_edition_proofs(edition, inputs, survey, timezone)
@@ -728,7 +735,7 @@ def study_facts(inputs, editions, survey, timezone, cutoff):
                     event, date_role = published, "PUBLICATION_UPPER_BOUND"
                 else:
                     state, _, _, event, _, published, anchors, decision = read_milestone_evidence(
-                        row, restored, document, proofs, cutoff,
+                        row, restored, document, proofs, cutoff, named_study=named_study,
                     )
                     if state not in {"COMPLETED", STUDY_RESULTS_RELEASED}:
                         continue
@@ -743,6 +750,9 @@ def study_facts(inputs, editions, survey, timezone, cutoff):
                 evidence = source_anchor(edition, page=first.page, quote=first.quote, locator=first.locator,
                                          published_at=published or decision.publication_date or "",
                                          temporal_decision_id=decision.decision_id)
+                if named_study:
+                    evidence["metadata"]["scope_anchor"] = anchors[1].to_dict()
+                    evidence["metadata"]["announcement_anchor"] = anchors[2].to_dict()
                 yield pid, stage, event, date_role, row["scope"], evidence
 
 

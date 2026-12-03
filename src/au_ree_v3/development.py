@@ -167,12 +167,17 @@ def bind_native_quote(document: PDFDocument, source_key: str, page: int, quote: 
     )
 
 
-def study_results_released(stage: str, quote: str, *, policy: str = DATED_STUDY_POLICY_VERSION) -> bool:
+def _study_release_expression(stage, policy, named_scope):
+    name = rf"[“\"']?{re.escape(named_scope)}\s+" if named_scope else ""
+    return f"{_STUDY_RELEASE_PATTERNS[policy]}{name}{_STAGE_TERMS[stage]}"
+
+
+def study_results_released(stage: str, quote: str, *, policy: str = DATED_STUDY_POLICY_VERSION, named_scope="") -> bool:
     """Recognize the issuer's act of disclosing results for one named study type."""
     return (
         stage in STUDY_STAGES
         and not (_FUTURE.search(quote) or _NEGATED.search(quote) or _UNCERTAIN_STUDY_RELEASE.search(quote))
-        and bool(re.search(rf"{_STUDY_RELEASE_PATTERNS[policy]}{_STAGE_TERMS[stage]}", quote, re.I))
+        and bool(re.search(_study_release_expression(stage, policy, named_scope), quote, re.I))
     )
 
 
@@ -259,7 +264,7 @@ def dated_study_policy_definition(policy: str) -> dict:
 
 
 def dated_study_matches(stage, role, token, statement, publication, *, policy=DATED_STUDY_POLICY_VERSION,
-                        attachment=()):
+                        attachment=(), named_scope=""):
     if not token or stage not in STUDY_STAGES:
         return False
     if role == "COMPLETED":
@@ -274,9 +279,11 @@ def dated_study_matches(stage, role, token, statement, publication, *, policy=DA
         return policy == DATED_STUDY_POLICY_V3 and len(attachment) == 3 and _attached_release_matches(
             stage, token, statement, publication, *attachment
         )
-    if role != STUDY_RESULTS_RELEASED or not study_results_released(stage, statement.quote, policy=policy):
+    if role != STUDY_RESULTS_RELEASED or not study_results_released(
+        stage, statement.quote, policy=policy, named_scope=named_scope,
+    ):
         return False
-    results = f"{_STUDY_RELEASE_PATTERNS[policy]}{_STAGE_TERMS[stage]}"
+    results = _study_release_expression(stage, policy, named_scope)
     return (
         re.search(_LEADING_EVENT_DATE.format(date=re.escape(token), event=results), statement.quote, re.I)
         is not None or (
@@ -372,7 +379,7 @@ def read_publication_milestone(binding, edition, document, proofs, cutoff):
     return published, token, anchors, temporal
 
 
-def _event_claim(binding, statement, publication_anchor, published_date, attachment=()):
+def _event_claim(binding, statement, publication_anchor, published_date, attachment=(), *, named_scope=""):
     claim_state, reason = _classification(binding["stage"], statement.quote)
     policy = binding.get("event_policy", DATED_STUDY_POLICY_VERSION)
     if policy not in _STUDY_RELEASE_PATTERNS:
@@ -389,7 +396,9 @@ def _event_claim(binding, statement, publication_anchor, published_date, attachm
     if filed_notice and (policy != DATED_STUDY_POLICY_V4 or not attachment):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "FILED_ISSUER_STUDY_RESULTS_UNBOUND")
     if binding.get("event_date_role") == STUDY_RESULTS_RELEASED:
-        if not (attached_notice or filed_notice or study_results_released(binding["stage"], statement.quote, policy=policy)):
+        if not (attached_notice or filed_notice or study_results_released(
+            binding["stage"], statement.quote, policy=policy, named_scope=named_scope,
+        )):
             raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_STUDY_RESULTS_RELEASE_UNBOUND")
         claim_state, reason = STUDY_RESULTS_RELEASED, "EXPLICIT_ISSUER_STUDY_RESULTS_RELEASE"
     release_date = binding.get("event_date_source") == "SAME_ISSUER_NOTICE"
@@ -403,7 +412,7 @@ def _event_claim(binding, statement, publication_anchor, published_date, attachm
         raise DocumentError("EVIDENCE_INSUFFICIENT", "EVENT_DATE_NOT_BOUND_TO_QUOTE")
     if (dated_study_policy and claim_state in {"COMPLETED", STUDY_RESULTS_RELEASED}
             and not dated_study_matches(binding["stage"], claim_state, date_token, statement, publication_anchor,
-                                        policy=policy, attachment=attachment)):
+                                        policy=policy, attachment=attachment, named_scope=named_scope)):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "DATE_NOT_BOUND_TO_STUDY_EVENT")
     event_date = reported_calendar_date(date_token)
     if (dated_study_policy and event_date and published_date
@@ -426,7 +435,7 @@ def _attached_release(binding, document, key, scope):
                                         ("heading", "DEVELOPMENT_STUDY_RESULTS_HEADING"))))
 
 
-def read_milestone_evidence(binding, edition, document, proofs, cutoff):
+def read_milestone_evidence(binding, edition, document, proofs, cutoff, *, named_study=False):
     """Read one source-bound claim without projecting a stage or decision score."""
     page, key, digest = binding["page"], edition["source_key"], edition["sha256"]
     statement = bind_native_quote(document, key, page, binding["quote"], "DEVELOPMENT_STAGE_CLAIM",
@@ -444,6 +453,7 @@ def read_milestone_evidence(binding, edition, document, proofs, cutoff):
     attachment = _attached_release(binding, document, key, scope)
     claim_state, reason, date_token, event_date = _event_claim(
         binding, statement, publication_anchor, published_date, attachment,
+        named_scope=scope.quote if named_study else "",
     )
     reached = claim_state in {"COMPLETED", "ATTAINED", STUDY_RESULTS_RELEASED}
     role = "HISTORICAL_EVENT" if reached else "ENGINEERING_PLAN" if claim_state == "PLANNED" else "DOCUMENT"
