@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from au_ree_v3.census_native_magnet_groups import read_native_magnet_group
 from au_ree_v3.census_display_oxide_geometry import basket_oxide_facts
 from au_ree_v3.census_display_statement_context import reviewed_ore_oxide_percent_facts
 from au_ree_v3.documents import PDFDocument
@@ -114,6 +115,53 @@ class ResourceCompositionTests(unittest.TestCase):
 
 SHA = "a" * 64
 CAPTURE = "b" * 64
+
+
+class NativeMagnetGroupTests(unittest.TestCase):
+    caption = "Table 1: Example Project Mineral Resource Estimate"
+    formula = "4 Total permanent magnet REO (MREO) = Total permanent magnet REOs (Pr6O11 + Nd2O3 + Tb4O7 + Dy2O3)"
+    elements = "• Magnet Rare Earth Oxides (MREO) defined as Pr, Nd, Tb, Dy"
+
+    @staticmethod
+    def row(*columns):
+        return "".join(column.ljust(16) for column in columns).rstrip()
+
+    def read(self, *, header="MREO4", unit="(ppm)", definition=None, raw="110", rule_scope=None, proven_sha=SHA,
+             treo_locator="PDF page 1, line 4, columns 17-19"):
+        definition = self.formula if definition is None else definition
+        data = self.row("Inferred", "500", raw, "16", "68", "23", "3.6")
+        page = "\n".join((self.caption, self.row("Class", "TREO", header, "Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"),
+                          self.row("", "ppm", unit, "ppm", "ppm", "ppm", "ppm"), data, definition))
+        case = {"source_sha256": SHA, "physical_page": 1, "scope": rule_scope or self.caption,
+                "caption": self.caption, "caption_locator": "PDF page 1, line 1",
+                "header_line": 2, "unit_line": 3, "data_rows": (4, 4),
+                "definition_line": 5, "definition": definition}
+        grade = {"scope": self.caption, "basis": "TREO", "category": "INFERRED_ONLY", "material": "WHOLE_ORE",
+                 "statement_id": "native-resource-statement", "raw_unit": "ppm", "raw_value": "500",
+                 "evidence": {"sha256": proven_sha, "page": 1, "locator": treo_locator, "quote": " ".join(data.split())}}
+        return read_native_magnet_group(PDFDocument(SHA, (page,), "original-layout"), case, grade)
+
+    def test_numbered_group_keeps_its_exact_formula_and_native_unit(self):
+        value, proof = self.read()
+        self.assertEqual((value.text, proof["unit_anchor"]["text"]), ("110", "(ppm)"))
+        self.assertEqual(proof["group_definition"]["quote"], self.formula)
+        self.assertEqual(proof["group_definition"]["mode"], "PRINTED_OXIDE_FORMULAS")
+
+    def test_wrong_footnote_unit_scope_or_non_adjacent_grade_is_refused(self):
+        for case in ({"header": "MREO3"}, {"header": "MREO ratio"}, {"unit": "%"},
+                     {"definition": self.formula.replace("Dy2O3", "Gd2O3")},
+                     {"rule_scope": "Another deposit"}, {"proven_sha": CAPTURE},
+                     {"treo_locator": "PDF page 1, line 4, columns 33-35"}):
+            with self.subTest(case=case):
+                self.assertIsNone(self.read(**case))
+
+    def test_element_definition_requires_compatible_same_row_oxide_operands(self):
+        value, proof = self.read(header="MREO", definition=self.elements)
+        self.assertEqual(value.text, "110")
+        chemistry = proof["group_definition"]
+        self.assertEqual(chemistry["mode"], "PRINTED_ELEMENT_DEFINITION_WITH_SAME_ROW_OXIDES")
+        self.assertEqual({item[0]["text"] for item in chemistry["components"]}, {"Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"})
+        self.assertIsNone(self.read(header="MREO", definition=self.elements, raw="170"))
 
 
 class ReviewedOreOxideTests(unittest.TestCase):
