@@ -349,7 +349,8 @@ def _distinct_readback(field, candidates):
             candidates = [item for item in candidates if item["category"] == "TOTAL"
                           or _oxide_grid_context(item) not in signatures]
         identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["category"]])
-    distinct = {identity(item): item for item in sorted(candidates, key=canonical_json)}
+    order = (lambda item: (item.get("statement_date", ""), canonical_json(item))) if field == "tenements" else canonical_json
+    distinct = {identity(item): item for item in sorted(candidates, key=order)}
     if field.startswith(("inf_", "mi_")) and len(distinct) > 1:
         return _more_complete_measurement(tuple(distinct.values()))
     return tuple(distinct.values()) if len(distinct) == 1 or field == "tenements" else ()

@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 from .census_metadata import public_source_url
 from .development import (
     STUDY_RESULTS_RELEASED, STUDY_STAGES, read_exploration_evidence, read_milestone_evidence,
-    read_publication_milestone,
+    read_publication_milestone, reported_calendar_date,
 )
 from .documents import DocumentError
 from .issuer_publication import (
@@ -32,6 +32,10 @@ _TITLE_ID = re.compile(rf"(?:{_TITLE_TOKEN})(?![\w/])", re.I)
 _TITLE_LIST = rf"(?:{_TITLE_TOKEN})(?![\w/])(?:\s*(?:,|&|\band\b)\s*(?:{_TITLE_TOKEN})(?![\w/]))*"
 _TITLE_NOUN = r"(?:licen[cs]es?|tenements?|leases?|permits?)"
 _TITLE_WORDS = r"(?:(?:one|two|three|four|adjacent|contiguous|granted|exploration|mining|retention)\s+){0,6}"
+_TITLE_EXTENT = r"(?:(?:northern|southern|eastern|western|northeastern|northwestern|southeastern|southwestern)(?: and )?\s*){0,2}"
+_TITLE_SCHEDULE = re.compile(r"^Summary of Tenements for Quarter Ended (\d{1,2} [A-Za-z]+ \d{4}) \(ASX Listing Rule 5\.3\.3\)$", re.I)
+_SCHEDULE_ID = re.compile(rf"(?:{_TITLE_TOKEN}|(?:MC|MPL)\s*\d{{1,6}})", re.I)
+_SCHEDULE_HEADERS = re.compile(r"^Location\s+Project Name\s+Tenement.*Registered Owner\S*\s+%\s*Interest\s+Status$", re.I)
 RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
 QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
 RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
@@ -78,6 +82,13 @@ def open_inputs(config, docs):
     for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
+
+
+def checked_source_bytes(path, expected):
+    body = path.read_bytes()
+    if sha256(body).hexdigest() != expected:
+        raise ValueError(f"Input fingerprint mismatch: {path}")
+    return body
 
 
 def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):
@@ -248,12 +259,15 @@ def _legacy_tenement_references(project, edition, survey, temporal):
 
 def _title_clauses(name):
     alias = rf"(?<!\w){re.escape(name)}(?!\w)"
-    entity = rf"{alias}(?: [\w–-]+){{0,6}}\s+(?:project|prospect|deposit)\b"
+    direction = r"(?:\b(?:North|South|East|West|Northern|Southern|Eastern|Western)\s+)?"
+    entity = rf"{direction}{alias}(?: [\w–-]+){{0,6}}\s+(?:project|prospect|deposit)\b"
     return re.compile(
         rf"(?:{entity}(?:\s+tenements?)?|{alias})\s*\(\s*(?P<parenthetical>{_TITLE_LIST})\s*\)"
         rf"|{entity}(?:\s+tenements?\s+(?:comprises?|consists? of)|"
-        rf"\s+(?:comprises?|consists? of|is (?:located|situated) (?:within|on))\s+{_TITLE_WORDS}{_TITLE_NOUN})"
-        rf"\s+(?P<direct>{_TITLE_LIST})", re.I,
+        rf"\s+(?:comprises?|consists? of|is (?:located|situated) (?:(?:predominantly|mostly|partly) )?(?:within|on))\s+{_TITLE_WORDS}{_TITLE_NOUN})"
+        rf"\s+(?P<direct>{_TITLE_LIST})(?:\s+while\s+the\s+{_TITLE_EXTENT}(?:extremities|portions)\s+extend\s+in\s*to\s+"
+        rf"(?P<extension>{_TITLE_LIST}))?"
+        rf"|(?P<host>{_TITLE_TOKEN})\s+which hosts\s+the\s+{entity}", re.I,
     )
 
 
@@ -273,17 +287,57 @@ def _scoped_tenement_literals(document, project):
         for index, line in enumerate(lines):
             if name.casefold() not in line.casefold():
                 continue
-            window = " ".join(" ".join(part.split()) for part in lines[index:index + 3])
+            window = " ".join(" ".join(part.split()) for part in lines[max(index - 1, 0):index + 3])
             for claim in clauses.finditer(window):
                 quote = original_resource_quote(document, page, claim[0])
                 if not quote:
                     continue
-                for title in _TITLE_ID.finditer(claim[claim.lastgroup]):
-                    if not narrow or _normal_title(title[0]) == _normal_title(narrow):
-                        yield title[0], quote
+                for members in filter(None, claim.groups()):
+                    for title in _TITLE_ID.finditer(members):
+                        if not narrow or _normal_title(title[0]) == _normal_title(narrow):
+                            yield title[0], quote
 
 
-def tenement_references(project, editions, survey, qualified):
+def _title_schedule_date(text, cutoff):
+    if found := _TITLE_SCHEDULE.fullmatch(" ".join(text.split())):
+        try:
+            day = reported_calendar_date(found[1])
+        except ValueError:
+            return None
+        return day if len(day) == 10 and day <= cutoff else None
+
+
+def _scheduled_title_literals(document, project, state_names, cutoff):
+    if not document or not state_names or " — " in project.name:
+        return
+    name = _project_name(project).casefold()
+    states = {state.casefold() for state in state_names}
+    for page, native in enumerate(document.pages, 1):
+        lines = native.splitlines()
+        for n, text in enumerate(lines):
+            if not (day := _title_schedule_date(text, cutoff)):
+                continue
+            header = next((i for i in range(n + 1, min(n + 5, len(lines)))
+                           if _SCHEDULE_HEADERS.fullmatch(" ".join(lines[i].split()))), None)
+            if header is not None:
+                yield from _title_schedule_rows(document, page, lines[header + 1:], name, states, day)
+
+
+def _title_schedule_rows(document, page, lines, name, states, day):
+    for raw in lines:
+        if not raw.strip():
+            break
+        fields = re.split(r"\s{2,}", raw.strip())
+        if len(fields) != 7 or fields[0].casefold() not in states or fields[1].casefold() != name:
+            continue
+        title, status = fields[2], fields[-1]
+        if status.casefold() not in {"current", "live", "granted"} or not _SCHEDULE_ID.fullmatch(title):
+            continue
+        if quote := original_resource_quote(document, page, " ".join(fields)):
+            yield title, quote, day, status
+
+
+def tenement_references(project, editions, survey, qualified, *, state_names=()):
     """Read existing exact links, then explicit title clauses from eligible original pages."""
     checked = [(edition, time) for edition in editions.values()
                if (time := display_temporal(qualified, edition)) and time.status == "ELIGIBLE"]
@@ -292,12 +346,20 @@ def tenement_references(project, editions, survey, qualified):
         yield from original
         return
     for edition, time in checked:
-        for title, quote in _scoped_tenement_literals(survey.document(edition["sha256"]), project):
+        document = survey.document(edition["sha256"])
+        for title, quote in _scoped_tenement_literals(document, project):
             proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
                                   published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
                                   native_title=_normal_title(title), temporal_decision_id=time.decision_id,
                                   rule="census-title-clause-v1")
             yield title, proof
+        if state_names:
+            for title, quote, day, status in _scheduled_title_literals(document, project, state_names, time.cutoff):
+                proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
+                                      published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT_AS_OF_SCHEDULE",
+                                      native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                      schedule_date=day, reported_status=status, rule="census-quarterly-title-schedule-v1")
+                yield title, proof
 
 
 def configured_websites(inputs, registry):
