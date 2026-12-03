@@ -12,7 +12,7 @@ from au_ree_v3.census_display_evidence import open_inputs, tenement_references
 from au_ree_v3.census_display_statement_context import reviewed_statement_context, source_bound_statement_context
 from au_ree_v3.census_estimate_dates import display_estimate_dates, reviewed_archive_date
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
-from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, coordinate_oxide_facts
+from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, _trailing_caption_oxides, coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
     alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
     planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
@@ -526,6 +526,44 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual(extract(rows=(*original, physical("1100 300.2 500.1", 50))), [])
         misplaced = (*labels[:2], PositionedText("CeO2", labels[1].bbox))
         self.assertEqual(extract(headings=misplaced), [])
+
+    def test_footer_caption_bindings_keep_total_and_deposit_rows_distinct(self):
+        caption = "Table 1: Example Project, First and Second Deposits - Indicated and Inferred TREO Mineral Resource"
+        native = (
+            ((0, "Cut-off"),),
+            ((3, "Tonnes"), (4, "TREO*"), (5, "Pr6O11"), (6, "Nd2O3")),
+            ((0, "(TREO"), (1, "Deposit"), (2, "Category")),
+            ((3, "(Mt)"), (4, "(ppm)"), (5, "ppm"), (6, "ppm")),
+            ((0, "ppm)"),),
+            ((0, "600"),),
+            ((1, "Second"), (2, "Inferred"), (3, "10"), (4, "1000"), (5, "47"), (6, "120")),
+            ((2, "Indicated"), (2.5, "+")),
+            ((1, "TOTAL"), (3, "20"), (4, "1100"), (5, "55"), (6, "193")),
+            ((2, "Inferred"),), ((0, "*"), (1, "TREO"), (2, "="), (3, "Pr6O11"),),
+            tuple(enumerate(caption.split())),
+        )
+        positions = tuple(tuple(PositionedText(token, (i * 20, n * 10, i * 20 + 8, n * 10 + 5))
+                                for i, token in row) for n, row in enumerate(native))
+        body = "\n".join("   ".join(v for _, v in row) for row in native)
+        project = SimpleNamespace(name="Example Project")
+        when = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE")
+        survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"mock"))
+
+        def extract(rows=positions):
+            pdf = PDFDocument(SHA, (body,), "synthetic")
+            reader = SimpleNamespace(word_lines=lambda _: rows)
+            with patch("au_ree_v3.census_display_oxide_geometry.open_table_geometry") as geometry:
+                geometry.return_value.__enter__.return_value = reader
+                return list(_trailing_caption_oxides(project, EDITION, survey, when, pdf, {"el_nd2o3"}))
+
+        (column, value, proof, details), = extract()
+        self.assertEqual((column, value, details["category"]), ("el_nd2o3", "193", "TOTAL"))
+        self.assertEqual(proof["metadata"]["cutoff"]["amount"], "600")
+        self.assertEqual(proof["quote"], "TOTAL 20 1100 55 193")
+        item = {**details, "value": value, "evidence": proof}
+        self.assertEqual(select_readback_items(column, [item]), (item,))
+        self.assertFalse(extract((*positions[:9], (PositionedText("Inferred", (20, 90, 28, 95)),), *positions[10:])))
+        self.assertFalse(extract((*positions[:5], positions[5], positions[5], *positions[6:])))
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):

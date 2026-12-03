@@ -43,7 +43,8 @@ _SCREENED_BASIS = re.compile(
     rf"(?P<fraction>[-−]\s*{NUMBER}\s*[μµųu]m) size fraction\b", re.I,
 )
 _SCREENED_SUBTITLE = re.compile(r"Rare Earth Oxide Resources?", re.I)
-_VERTICAL_PPM = re.compile(r"\(\s*ppm\s*\)", re.I)
+_FOOTER_COMBINED = re.compile(r"\b(?:Indicated and Inferred|Inferred and Indicated)\s+TREO Mineral Resources?\b", re.I)
+_FOOTER_TREO = re.compile(r"^\*\s*TREO\s*=", re.I)
 
 
 
@@ -158,6 +159,7 @@ def coordinate_oxide_facts(project, edition, survey, temporal, needed):
     if not oxide_geometry_runtime():
         return
     yield from _screened_fraction_oxides(project, edition, survey, temporal, document, needed)
+    yield from _trailing_caption_oxides(project, edition, survey, temporal, document, needed)
     if not (pages := tuple(_candidate_pages(document))):
         return
     try:
@@ -223,10 +225,10 @@ def _screened_tiers(reader, caption):
     return found[0] if len(found) == 1 else None
 
 
-def _screened_species(tiers, needed):
+def _native_ppm_oxide_columns(tiers, needed):
     labels, units, values = tiers
     for unit, value in zip(units, values, strict=True):
-        if not _VERTICAL_PPM.fullmatch(unit.text):
+        if candidate_header_unit(unit.text) != "ppm":
             continue
         headers = [label for label in labels if _same_pdf_lane(label, unit)]
         if len(headers) != 1 or [label for label in labels if _same_pdf_lane(label, value)] != headers:
@@ -261,7 +263,7 @@ def _screened_fraction_oxides(project, edition, survey, temporal, document, need
 
 def _screened_facts(edition, temporal, caption, cutoff, note, material, row, tiers, needed):
     statement = digest([edition["sha256"], row.page, caption.line, row.locator, material])
-    for field, species, header, unit, value in _screened_species(tiers, needed):
+    for field, species, header, unit, value in _native_ppm_oxide_columns(tiers, needed):
         _, low, high = reported_interval(value.text)
         proof = source_anchor(edition, page=row.page, quote=row.text, locator=row.locator,
                               published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
@@ -276,6 +278,119 @@ def _screened_facts(edition, temporal, caption, cutoff, note, material, row, tie
             "category": "INFERRED_ONLY", "scope": caption.text, "statement_id": statement,
             "material": f"{material['basis']} · {material['size_fraction']}",
             "native_precision": (format(low, "f"), format(high, "f")),
+        }
+
+
+def _combined_footer_captions(document, project):
+    for page, text in enumerate(document.pages, 1):
+        lines = tuple(text.splitlines())
+        for n, line in enumerate(lines, 1):
+            if not (is_numbered_table_caption(line) and _FOOTER_COMBINED.search(" ".join(line.split()))):
+                continue
+            caption = original_line_span(lines, n, page)
+            if registered_resource_scope({"caption_anchors": [caption.to_dict()]}, project):
+                yield caption
+            elif " — " not in project.name and any(
+                re.match(rf"^Table\s+[\w.-]+[:.]?\s+{re.escape(alias)}\s+Project\b", " ".join(line.split()), re.I)
+                for alias in index_scope_aliases(project)
+            ):
+                yield caption
+
+
+def _footer_cutoff(window):
+    labels = [word for row in window[:5] for word in row if word.text.casefold() in {"cut-off", "(treo", "ppm)"}]
+    if [word.text.casefold() for word in labels] != ["cut-off", "(treo", "ppm)"]:
+        return None
+    heading, analyte, unit = labels
+    if not all(_same_pdf_lane(heading, word) for word in (analyte, unit)):
+        return None
+    values = [word for row in window[5:] if len(row) == 1 for word in row
+              if _same_pdf_lane(heading, word) and re.fullmatch(NUMBER, word.text)]
+    if len(values) != 1:
+        return None
+    value, = values
+    return {"kind": "GRADE", "amount": value.text, "analyte": "TREO", "operator": "", "unit": "ppm"}, (*labels, value)
+
+
+def _footer_category(window, i, total):
+    category = [word for line in window[:4] for word in line if word.text.casefold() == "category"]
+    if len(category) != 1:
+        return ()
+    above = [word for word in window[i - 1] if word.text.casefold() == "indicated" and _same_pdf_lane(category[0], word)]
+    below = [word for word in window[i + 1] if word.text.casefold() == "inferred" and _same_pdf_lane(category[0], word)]
+    deposit = [word for line in window[:4] for word in line if word.text.casefold() == "deposit"]
+    if len(above) == len(below) == len(deposit) == 1 and _same_pdf_lane(deposit[0], total):
+        if " ".join(word.text for word in window[i - 1]).casefold() == "indicated +":
+            return above[0], below[0]
+    return ()
+
+
+def _original_combined_panel(reader, caption):
+    page = caption.physical_page
+    words = reader.word_lines(page)
+    flattened = [" ".join(word.text for word in line) for line in words]
+    caption_text = " ".join(caption.text.split())
+    if flattened.count(caption_text) != 1:
+        return None
+    end = flattened.index(caption_text)
+    parent = max((i for i in range(end) if is_numbered_table_caption(flattened[i])), default=-1)
+    window = words[max(end - 24, parent + 1):end]
+    starts = [i for i, line in enumerate(window) if " ".join(word.text for word in line).casefold() == "cut-off"]
+    if len(starts) != 1:
+        return None
+    window = window[starts[0]:]
+    if len(window) < 8 or not (cutoff := _footer_cutoff(window)):
+        return None
+    header, units = window[1], window[3]
+    labels = [word.text.casefold() for word in header]
+    if labels[:2] != ["tonnes", "treo*"] or len(labels) != len(units):
+        return None
+    rows = [(i, row) for i, row in enumerate(window[5:-1], 5) if row[0].text.casefold() == "total"]
+    if len(rows) != 1:
+        return None
+    (i, row), = rows
+    values = row[1:]
+    classification = _footer_category(window, i, row[0])
+    if not classification or len(values) != len(labels) or any(not re.fullmatch(NUMBER, v.text) for v in values):
+        return None
+    if i + 2 >= len(window) or not _FOOTER_TREO.match(" ".join(word.text for word in window[i + 2])):
+        return None
+    return (header, units, values), row, cutoff, classification
+
+
+def _trailing_caption_oxides(project, edition, survey, temporal, document, needed):
+    captions = tuple(_combined_footer_captions(document, project))
+    if not captions or temporal.status != "ELIGIBLE":
+        return
+    try:
+        with open_table_geometry(survey.cas.read(edition["sha256"]), "pymupdf") as reader:
+            for caption in captions:
+                if panel := _original_combined_panel(reader, caption):
+                    yield from _combined_footer_facts(edition, temporal, document, caption, panel, needed)
+    except (DocumentError, OSError, ValueError):
+        return
+
+
+def _combined_footer_facts(edition, temporal, document, caption, panel, needed):
+    tiers, printed_row, (cutoff, cutoff_words), classes = panel
+    page = caption.physical_page
+    row = original_resource_quote(document, page, join_positioned_text(printed_row).text)
+    if not row:
+        return
+    statement = digest([edition["sha256"], page, caption.line, row.locator, cutoff])
+    for field, species, header, unit, value in _native_ppm_oxide_columns(tiers, needed):
+        _, low, high = reported_interval(value.text)
+        proof = source_anchor(edition, page=page, quote=row.text, locator=row.locator,
+                              published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                              cutoff=cutoff, material=None, table_caption=caption.to_dict(), header=header.text, unit_anchor=unit.text,
+                              printed_cutoff=[{"text": w.text, "bbox": w.bbox} for w in cutoff_words],
+                              printed_classes=[{"text": w.text, "bbox": w.bbox} for w in classes],
+                              physical_boxes={kind: part.bbox for kind, part in (("header", header), ("unit", unit), ("value", value))},
+                              rule="census-original-footer-caption-oxides-v1")
+        yield field, value.text, proof, {
+            "raw_value": value.text, "raw_unit": "ppm", "unit": "ppm", "basis": species,
+            "category": "TOTAL", "scope": caption.text, "statement_id": statement,
+            "material": "材料未另註 · 資源表原報", "native_precision": (format(low, "f"), format(high, "f")),
         }
 
 
