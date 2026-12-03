@@ -27,6 +27,7 @@ from .resource_statement_qualifiers import (
     reported_cutoff_values, resource_area_caption_cutoff,
 )
 from .resource_statement_text import CUTOFF_ANALYTE, CUTOFF_TERM, cutoff_analyte_continues, original_resource_quote
+from .resource_table_binding import is_numbered_table_caption
 
 _FIELDS = ("mre_scope", "mre_cutoff")
 _REVIEWED_FIELDS = ("mre_scope", "mre_status", "mre_cutoff", "mre_date")
@@ -35,6 +36,10 @@ _QUANTITY_CLASSES = {"INFERRED_ONLY": "inf", "MEASURED_INDICATED_TOTAL": "mi"}
 _QUANTITIES = tuple(f"{tag}_{field}" for tag in _QUANTITY_CLASSES.values() for field in _QUANTITY_FIELDS.values())
 _INFERRED_SCOPE = re.compile(r"\b(?:Inferred (?:Mineral Resources?|MRE)\b|Mineral Resource Estimates?\s*\(Inferred\))", re.I)
 _OTHER_CLASS = re.compile(r"\b(?:Measured|Indicated|Ore Reserves?|Exploration Targets?|not)\b", re.I)
+_CUTOFF_REFERENCE_PROFILE = "census-explicit-cutoff-references-v1"
+_NUMBERED_CAPTION = re.compile(r"^Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*)\b", re.I)
+_TABLE_REFERENCE = re.compile(r"\b(?:as shown in|presented below in) Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*)\b", re.I)
+_RESOURCE_NOTE_START = re.compile(r"^(?:[•*]\s*|\d+\.\s+)?The (?:Mineral )?Resources?\b", re.I)
 
 _REVIEWED_HM = re.compile(
     rf"\bMineral Resources?\s+(?:are\s+)?reported\s+(?P<relation>above|at)\s+(?:a\s+)?{CUTOFF_TERM}"
@@ -174,6 +179,78 @@ def _reviewed_cutoffs(quote):
         for pattern in (_REVIEWED_HM, _REVIEWED_POSTFIX) for match in pattern.finditer(quote)
         if not cutoff_analyte_continues(quote, match.end("analyte"))
     )
+
+
+def _cutoff_subset_note(quote, base):
+    left, marker, right = quote.casefold().partition(" is a subset of ")
+    subset, parent = _reviewed_cutoffs(left), _reviewed_cutoffs(right)
+    if not marker or len(subset) != 1 or len(parent) != 1:
+        return False
+    subset_value, parent_value = subset[0], parent[0]
+    expected = (base["unit"], base["analyte"].casefold())
+    subset_amount, main_amount, parent_amount = (Decimal(v["amount"].replace(",", "")) for v in (subset_value, base, parent_value))
+    return (all((v["unit"], v["analyte"].casefold()) == expected for v in (subset_value, parent_value))
+            and subset_amount > main_amount == parent_amount)
+
+
+def _first_cutoff_table_note(document, heading, note, cutoff):
+    if heading.page != note.page or not _RESOURCE_NOTE_START.match(note.text):
+        return False
+    number = re.fullmatch(r"PDF page \d+, line (\d+)", heading.locator)
+    if not number:
+        return False
+    start = int(number[1])
+    lines = document.locate(heading.page).text.splitlines()
+    section = []
+    for index, raw in enumerate(lines[start:start + 12], start + 1):
+        if is_numbered_table_caption(raw):
+            break
+        if text := " ".join(raw.split()):
+            section.append((index, text))
+    if (len(section) < 2 or section[0][1].casefold().rstrip(":") != "notes"
+            or (note.locator, note.text) != (f"PDF page {note.page}, line {section[1][0]}", section[1][1])):
+        return False
+    return all(not _reviewed_cutoffs(line) or _cutoff_subset_note(line, cutoff) for _, line in section[2:])
+
+
+def reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
+    """Read cutoff prose that explicitly refers to the selected resource table or its primary note."""
+    profile = inputs.get("census_explicit_cutoff_references_v1", {})
+    if entries.get("mre_cutoff") or profile.get("schema") != _CUTOFF_REFERENCE_PROFILE:
+        return None
+    matches = [(scope, pin) for pin in profile["records"] if pin["project_id"] == project.project_id
+               for scope in entries.get("mre_scope", ())
+               if (scope["evidence"].get("sha256"), scope["evidence"].get("quote")) == (pin["sha256"], pin["table_caption"])]
+    if len(matches) != 1:
+        return None
+    (scope, pin), = matches
+    provenance = scope["evidence"]
+    edition = scoped.get(pin["sha256"])
+    temporal = display_temporal(qualified, edition) if edition else None
+    if (not temporal or temporal.status != "ELIGIBLE"
+            or temporal.decision_id != provenance.get("metadata", {}).get("temporal_decision_id")
+            or not (document := survey.document(pin["sha256"]))):
+        return None
+    heading = _native_quote(document, provenance.get("page"), pin["table_caption"], provenance["locator"])
+    note = _native_quote(document, pin["physical_page"], pin["quote"])
+    if not heading or not note or not (number := _NUMBERED_CAPTION.match(heading.text)):
+        return None
+    references = {match["number"].casefold() for match in _TABLE_REFERENCE.finditer(note.text)}
+    cutoffs = _reviewed_cutoffs(note.text)
+    if len(cutoffs) != 1:
+        return None
+    cutoff, = cutoffs
+    if pin.get("binding") == "FIRST_TABLE_NOTE":
+        if references or not _first_cutoff_table_note(document, heading, note, cutoff):
+            return None
+    elif references != {number["number"].casefold()} or not re.search(r"\b(?:Global|current) Mineral Resources?\b", note.text, re.I):
+        return None
+    display = " ".join(str(cutoff[key]) for key in ("operator", "amount", "unit", "analyte") if cutoff.get(key))
+    proof = source_anchor(edition, page=note.page, quote=note.text, locator=note.locator,
+                          published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                          rule=_CUTOFF_REFERENCE_PROFILE, cutoff=cutoff,
+                          table_reference={"quote": heading.text, "locator": heading.locator, "page": heading.page})
+    return display, proof, {"scope": scope["scope"], "statement_id": scope["statement_id"]}
 
 
 def _reviewed_values(record, cutoff, missing, document=None):
@@ -321,6 +398,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             yield "mre_date", *review
         elif month := reviewed_footer_table_month(entries, project, scoped, survey, qualified):
             yield "mre_date", *month
+    if statement_cutoff := reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
+        yield "mre_cutoff", *statement_cutoff
     yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
     yield from reported_group_lane_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
 

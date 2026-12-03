@@ -1,0 +1,27 @@
+{
+  "schema": "census-explicit-cutoff-references-v1",
+  "records": [
+    {
+      "project_id": "AU-49b538453133bd968e8d",
+      "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "table_caption": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+      "physical_page": 28,
+      "quote": "The Global Mineral Resource reported above a 325 ppm TREO-CeO2 (TREO minus cerium oxide) cut-off grade for the Project is presented below in Table 3."
+    },
+    {
+      "project_id": "AU-908fd6f4461622e89548",
+      "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "table_caption": "Table 2: Total Yangibana Project JORC Code (2012) Mineral Resource, October 2023.",
+      "physical_page": 15,
+      "quote": "The current Mineral Resources for the Yangibana Project, including the Probable Ore Reserves, are as shown in Table 2. These resources are located at ten different deposits within the overall project area as shown in Figure 1. Mineral Resources are reported at a 0.24% TREO cut-off grade."
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+      "table_caption": "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1",
+      "physical_page": 9,
+      "binding": "FIRST_TABLE_NOTE",
+      "quote": "• The resource is constrained within optimised pit shells based on a price of US$45 per kilogram Nb (US$30/kg FeNb) and is reported above a 0.25% Nb2O5 cut-off grade."
+    }
+  ]
+}
