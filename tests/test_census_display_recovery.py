@@ -196,6 +196,44 @@ class CensusDisplayReadbackTests(unittest.TestCase):
             reader.page.return_value = (original, original)
             self.assertFalse(tuple(coordinate_oxide_facts(project, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
 
+    def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
+        def rail(label, category, *items):
+            return f"{label:>10}  {category:>12}" + "".join(f"{item:>14}" for item in items)
+
+        native = "\n".join((
+            "Table 3: Example Project Mineral Resource estimate (Inferred)",
+            "Rare Earth Oxides",
+            rail("Project", "Category", "La2O3", "CeO2", "Sm 2O3", "Nd2O3", "TREO + Y2O3"),
+            rail("", "", "(%)", "(%)", "(%)", "(%)", "(%)"),
+            rail("", "Inferred", "0.100", "0.200", "0.300", "0.400", "1.000"),
+            rail("Example", ""),
+            rail("", "Total(1)", "0.100", "0.200", "0.300", "0.400", "1.000"),
+            "Notes: Rounding applies.",
+            "1  Mineral resources reported at a cut-off grade of 1.75% THM",
+            "3  In-Situ TREO Grade is calculated by THM Grade (3.05%) multiplied by TREO Grade (3.00%)",
+        ))
+
+        def facts(text=native):
+            doc = PDFDocument(SHA, (text,), "synthetic")
+            survey = SimpleNamespace(document=lambda _: doc)
+            project = SimpleNamespace(name="Example Critical Mineral Project — Issuer")
+            with patch("au_ree_v3.census_display_oxide_geometry.oxide_geometry_runtime", return_value=None):
+                return list(coordinate_oxide_facts(project, EDITION, survey, TEMPORAL,
+                             {"el_la2o3", "el_ceo2", "el_sm2o3", "el_nd2o3", "el_y2o3"}))
+
+        values = {field: (value, proof, context) for field, value, proof, context in facts()}
+        self.assertEqual(set(values), {"el_la2o3", "el_ceo2", "el_sm2o3", "el_nd2o3"})
+        sm, proof, ctx = values["el_sm2o3"]
+        self.assertEqual(sm, "0.300")
+        self.assertEqual(ctx["basis"], "Sm2O3")
+        self.assertEqual(proof["metadata"]["header"]["text"], "Sm 2O3")
+        self.assertEqual(proof["metadata"]["cutoff"]["amount"], "1.75")
+        self.assertIsNone(proof["metadata"]["material"])
+        self.assertFalse(facts(native.replace(rail("Example", ""), rail("Other", ""))))
+        self.assertFalse(facts(native.replace(rail("", "Total(1)", "0.100", "0.200", "0.300", "0.400", "1.000"),
+                                              rail("", "Total(1)", "0.100", "0.200", "0.900", "0.400", "1.000"))))
+        self.assertFalse(facts(native.replace("multiplied by TREO", "multiplied by zircon")))
+
     def test_inferred_oxide_panel_preserves_reported_thm_and_excludes_wrapped_total(self):
         def rail(label, category, *items):
             return f"{label:>10}  {category:>12}" + "".join(f"{item:>12}" for item in items)

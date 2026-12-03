@@ -12,11 +12,11 @@ from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
 from .resource_attribute_geometry import transposed_oxide_facts
-from .resource_statement_qualifiers import bind_statement_qualifiers
+from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values
 from .resource_statement_text import original_resource_quote, registered_resource_scope, reported_date_matches
 from .resource_table_binding import (
     candidate_header_role, candidate_header_unit, is_numbered_table_caption, layout_line_spans,
-    linked_panel_denominator, original_line_span,
+    column_spans_overlap, linked_panel_denominator, original_line_span,
 )
 from .table_geometry import open_table_geometry
 
@@ -188,7 +188,7 @@ def _panel_lanes(lines, page, panel, stop, *, wrapped_aggregate=False):
     for line in range(panel + 1, min(panel + 7, stop)):
         spans = layout_line_spans(lines[line - 1], page, line, disjoint=True)
         lanes = tuple((index, span, species[0]) for index, span in enumerate(spans)
-                      if _SPECIES.fullmatch(span.text) and (species := candidate_header_role(span.text, "%")))
+                      if _SPECIES.fullmatch(label := span.text.replace(" ", "")) and (species := candidate_header_role(label, "%")))
         if len(lanes) < 4:
             continue
         tier = spans[lanes[0][0]:]
@@ -328,7 +328,7 @@ def _inline_panel_note(lines, page, stop, scope):
     (cutoff_line, value), = thresholds
     return original_line_span(lines, notes[0], page), original_line_span(lines, cutoff_line, page), {
         "kind": "GRADE", "amount": value["amount"], "unit": "%", "analyte": "TVHM", "operator": "",
-    }
+    }, {"basis": "HEAVY_MINERAL", "denominator": "THM"}
 
 
 def _inline_inferred_row(lines, page, start, stop, scope, count):
@@ -338,6 +338,50 @@ def _inline_inferred_row(lines, page, start, stop, scope, count):
         if (len(spans) == count + 2 and spans[0].text.casefold() == scope.casefold()
                 and spans[1].text.casefold() == "inferred"):
             matches.append((number, spans[2:]))
+    return matches[0] if len(matches) == 1 else None
+
+
+_PERCENT_COMPANION = re.compile(
+    r"\bIn-Situ TREO Grade is calculated by THM Grade\b.{0,80}\bmultiplied by TREO Grade\b", re.I,
+)
+
+
+def _local_panel_notes(lines, page, start, stop):
+    headers = [number for number in range(start, stop) if lines[number - 1].lstrip().startswith("Notes:")]
+    if len(headers) != 1:
+        return None
+    note_start, = headers
+    notes = [(number, lines[number - 1]) for number in range(note_start + 1, stop)]
+    material_witness = [number for number, text in notes if _PERCENT_COMPANION.search(text)]
+    threshold_witness = [(number, value) for number, text in notes for value in reported_cutoff_values(text)
+                         if (value.get("analyte") or "").upper() == "THM"]
+    if len(material_witness) != 1 or len(threshold_witness) != 1:
+        return None
+    (number, cutoff), = threshold_witness
+    # The companion formula explains the table-level materials. It does not
+    # explicitly label the denominator of each original oxide percentage.
+    return (original_line_span(lines, material_witness[0], page), original_line_span(lines, number, page), cutoff, None)
+
+
+def _centered_project_row(lines, page, panel, start, stop, scope, count):
+    headers = [span for number in range(panel + 1, start)
+               for span in layout_line_spans(lines[number - 1], page, number, disjoint=True)
+               if span.text.casefold() == "project"]
+    if len(headers) != 1:
+        return None
+    header, = headers
+    matches = []
+    for number in range(start + 1, min(start + 8, stop - 2)):
+        row, stub, total = (layout_line_spans(lines[index - 1], page, index, disjoint=True)
+                            for index in (number, number + 1, number + 2))
+        if (len(row) != count + 1 or len(total) != count + 1 or len(stub) != 1
+                or row[0].text.casefold() != "inferred" or stub[0].text.casefold() != scope.casefold()
+                or not _PANEL_ROW.fullmatch(total[0].text) or not total[0].text.casefold().startswith("total")
+                or not column_spans_overlap(header, stub[0])):
+            continue
+        if all(left.text == right.text and column_spans_overlap(left, right)
+               for left, right in zip(row[1:], total[1:], strict=True)):
+            matches.append((number, row[1:]))
     return matches[0] if len(matches) == 1 else None
 
 
@@ -357,12 +401,17 @@ def _inline_scoped_panels(document, project):
             named = _INFERRED_HEADING.fullmatch(" ".join(heading.text.split()))
             if not named:
                 continue
-            if (named["scope"].casefold() not in aliases
+            scope = re.sub(r"\s+Project$", "", named["scope"], flags=re.I)
+            if (scope.casefold() not in aliases
                     and not registered_resource_scope({"caption_anchors": [heading.to_dict()]}, parent)):
                 continue
             panels = [i for i in range(first + 1, stop) if _INLINE_OXIDE_PANEL.fullmatch(lines[i - 1].strip())]
-            if len(panels) == 1 and (note := _inline_panel_note(lines, page, stop, named["scope"])):
-                yield heading, named["scope"], lines, panels[0], stop, note
+            if len(panels) != 1:
+                continue
+            panel, = panels
+            notes = _inline_panel_note(lines, page, stop, scope) or _local_panel_notes(lines, page, panel, stop)
+            if notes:
+                yield heading, scope, lines, panel, stop, notes
 
 
 def _inline_inferred_oxides(project, edition, temporal, document, needed):
@@ -371,18 +420,25 @@ def _inline_inferred_oxides(project, edition, temporal, document, needed):
         if not (layout := _panel_lanes(lines, page, panel, stop, wrapped_aggregate=True)):
             continue
         start, rails, _, _, _ = layout
-        if not (reading := _inline_inferred_row(lines, page, start, stop, scope, len(rails))):
+        if notes[3] is None:
+            reading = _centered_project_row(lines, page, panel, start, stop, scope, len(rails))
+        else:
+            reading = _inline_inferred_row(lines, page, start, stop, scope, len(rails))
+        if not reading:
             continue
         line, values = reading
         if cells := _bound_panel_values(layout, values, inline_percent=True):
             row = original_line_span(lines, line, page)
-            yield from _inline_oxide_facts(edition, temporal, caption, row, notes, cells, needed)
+            stub = original_line_span(lines, line + 1, page) if notes[3] is None else None
+            yield from _inline_oxide_facts(edition, temporal, caption, row, notes, cells, needed, stub)
 
 
-def _inline_oxide_facts(edition, temporal, caption, row, notes, cells, needed):
-    basis_note, cutoff_note, cutoff = notes
+def _inline_oxide_facts(edition, temporal, caption, row, notes, cells, needed, stub):
+    basis_note, cutoff_note, cutoff, material = notes
     statement = digest([edition["sha256"], row.physical_page, caption.line, row.line])
-    material = {"basis": "HEAVY_MINERAL", "denominator": "THM"}
+    display_material = "HEAVY_MINERAL · THM" if material else "材料未另註 · 資源表原報"
+    basis_role = "denominator_anchor" if material else "material_context_anchor"
+    scope_witness = {"project_stub_anchor": stub.to_dict()} if stub else {}
     for role, header, unit, value in cells:
         field = "el_" + role.removesuffix("_ppm")
         if field not in needed:
@@ -393,9 +449,10 @@ def _inline_oxide_facts(edition, temporal, caption, row, notes, cells, needed):
                               published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
                               rule="census-inferred-oxide-panel-v1", material=material, cutoff=cutoff,
                               header=header.to_dict(), unit_anchor=unit.to_dict(), value_anchor=value.to_dict(),
-                              scope_anchor=caption.to_dict(), denominator_anchor=basis_note.to_dict(), cutoff_anchor=cutoff_note.to_dict())
+                              scope_anchor=caption.to_dict(), cutoff_anchor=cutoff_note.to_dict(),
+                              **{basis_role: basis_note.to_dict()}, **scope_witness)
         yield field, token, proof, {
-            "raw_value": token, "raw_unit": "%", "unit": "%", "basis": header.text,
+            "raw_value": token, "raw_unit": "%", "unit": "%", "basis": header.text.replace(" ", ""),
             "category": "INFERRED_ONLY", "scope": caption.text, "statement_id": statement, "statement_date": "",
-            "material": "HEAVY_MINERAL · THM", "native_precision": (format(low, "f"), format(high, "f")),
+            "material": display_material, "native_precision": (format(low, "f"), format(high, "f")),
         }
