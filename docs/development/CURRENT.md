@@ -200,6 +200,8 @@ au-ree-v3 sources jorc --profile config/research_profiles/au_ree_census_evidence
 
 [排程工作](../../.github/workflows/asx_ree_jorc.yml)設定平日 UTC 09:00 排程，2026-12-02 依研究者指示重新啟用。工作流程接受選項 `publisher_http_backend=scrapling`，套用至已宣告的發行人目錄。輸出與請求收據作為候選研究產物保存，原始 PDF 留在工作 CAS。索引含已解析原件 SHA 清單。需要完整重播時須另保存對應的原始物件。[23 份原件的離線驗證與收據](../research/round_summary_r95.json)。
 
+R136 以 A‑18 封存交易所原件與獨立發行人公告核對 Wudinna 的公告日、投資人網站及兩個礦床的礦權號。45 欄候選有值 1,283 格，仍有 2,219 格的欄義或證據綁定待處理。[逐格驗證與重播](../research/census_archived_rns_display_r136.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
