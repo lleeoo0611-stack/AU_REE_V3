@@ -6,13 +6,15 @@ from itertools import pairwise
 from types import SimpleNamespace
 import re
 
-from .census_display_evidence import source_anchor
+from .census_display_evidence import display_temporal, source_anchor
 from .documents import DocumentError
 from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
 from .resource_attribute_geometry import heavy_mineral_oxide_facts, transposed_oxide_facts
-from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values
+from .resource_statement_qualifiers import (
+    bind_statement_qualifiers, reported_cutoff_values, resource_effective_by_cutoff, reviewed_resource_effective_date,
+)
 from .resource_statement_text import original_resource_quote, registered_resource_scope, reported_date_matches
 from .resource_table_binding import (
     candidate_header_role, candidate_header_unit, is_numbered_table_caption, layout_line_spans,
@@ -53,6 +55,13 @@ _BASKET_ROW = re.compile(
     rf"\s{{2,}}(?:{NUMBER}|[-–])\s{{2,}}{NUMBER}%\s*$", re.I,
 )
 _END_BASKET = re.compile(r"^\s*Total Basket Price(?:\s+US\$/kg)?\b", re.I)
+_NDPR_PAIR = r"(?:Nd2O3\s*\+\s*Pr6O11|Pr6O11\s*\+\s*Nd2O3)"
+_NDPR_HEADER = re.compile(rf"(?P<prefix>%\s+)?(?P<name>{_NDPR_PAIR}|NdPr(?: enrichment)?)(?:\s+(?P<suffix>%))?", re.I)
+_NDPR_DEFINITION = re.compile(rf"^NdPr\s*=\s*{_NDPR_PAIR}\.?$", re.I)
+_NDPR_SHARE_NOTE = re.compile(
+    r"\bNdPr enrichment[”\"]?\s+is the proportion of TREO comprising\s+"
+    r"(?:neodymium oxide\s+)?Nd2O3\s+and\s+(?:praseodymium oxide\s+)?Pr6O11\b", re.I,
+)
 
 
 
@@ -223,6 +232,120 @@ def basket_oxide_facts(project, edition, temporal, document, needed):
                 yield field, value, proof, {"raw_value": value, "raw_unit": "%", "unit": "% of TREO", "basis": species,
                     "category": "TOTAL_UNSPECIFIED", "scope": scope.text, "statement_id": statement, "material": "REPORTED_TREO",
                     "native_precision": (format(low, "f"), format(high, "f"))}
+
+
+def _ndpr_total_panel(document, page, parent, project):
+    original = original_resource_quote(document, page, parent["quote"])
+    if not original or not (location := re.search(r"\blines? (\d+)", original.locator)):
+        return None
+    anchor_row = int(location[1])
+    lines = document.locate(page).text.splitlines()
+    captions = [i for i, line in enumerate(lines, 1) if is_numbered_table_caption(line)]
+    start = max((i for i in captions if i <= anchor_row), default=0)
+    if not start:
+        return None
+    caption = original_line_span(lines, start, page)
+    if not registered_resource_scope({"caption_anchors": [caption.to_dict()]}, project):
+        return None
+    end = next((i for i in captions if i > start), len(lines) + 1)
+    cells = {i: layout_line_spans(lines[i - 1], page, i, disjoint=True) for i in range(start + 1, end)}
+    total = [spans for spans in cells.values() if len(spans) >= 3 and spans[0].text.casefold() == "total"]
+    if len(total) != 1 or anchor_row not in {start, total[0][0].line}:
+        return None
+    return caption, lines, cells, total[0]
+
+
+def _ndpr_lane(cells, row):
+    headings = [(span, match) for spans in cells.values() if spans and spans[0].line < row[0].line
+                for span in spans if (match := _NDPR_HEADER.fullmatch(span.text.translate(_SUBSCRIPTS)))]
+    if len(headings) != 1:
+        return None
+    heading, match = headings[0]
+    values = [span for span in row[1:] if column_spans_overlap(span, heading)]
+    if len(values) != 1 or not re.fullmatch(NUMBER, values[0].text):
+        return None
+    if any(span != heading and column_spans_overlap(span, values[0]) for span in cells[heading.line]):
+        return None
+    following = cells.get(heading.line + 1, ())
+    adjoining = [span for span in following if column_spans_overlap(span, heading)]
+    if match["prefix"] or match["suffix"]:
+        if any(re.search(r"\b(?:TREO|ppm)\b", span.text, re.I) for span in adjoining):
+            return None
+        return heading, heading, "%", values[0], match["name"]
+    if len(adjoining) == 1 and adjoining[0].text.casefold() in {"(%)", "(ppm)", "%", "ppm"}:
+        return heading, adjoining[0], adjoining[0].text.strip("()").casefold(), values[0], match["name"]
+    return None
+
+
+def _ndpr_oxide_role(document, page, lines, row_line, stop, name, unit):
+    if re.fullmatch(_NDPR_PAIR, name, re.I):
+        return "AS_REPORTED_NDPR_GRADE", unit, None
+    tail = [line.strip() for line in lines[row_line:stop] if line.strip()]
+    if name.casefold() == "ndpr enrichment" and unit == "%":
+        native_tail = " ".join(" ".join(tail).split())
+        if match := _NDPR_SHARE_NOTE.search(native_tail.translate(_SUBSCRIPTS)):
+            quote = original_resource_quote(document, page, native_tail[match.start():match.end()])
+            if quote:
+                return "AS_REPORTED_NDPR_TREO_SHARE", "% of TREO", quote
+        return None
+    if name.casefold() != "ndpr":
+        return None
+    definitions = [line for line in tail if _NDPR_DEFINITION.fullmatch(line.translate(_SUBSCRIPTS))]
+    if len(definitions) == 1 and (quote := original_resource_quote(document, page, definitions[0])):
+        return "AS_REPORTED_NDPR_GRADE", unit, quote
+    return None
+
+
+def reported_ndpr_total(entries, project, scoped, survey, eligibility):
+    """Reproject the measured NdPr attribute of the already scoped native total."""
+    parents = entries.get("mre_scope", ())
+    if entries.get("ndpr") or len(parents) != 1:
+        return
+    parent, = parents
+    anchor = parent.get("evidence", {})
+    edition = scoped.get(anchor.get("sha256"))
+    temporal = display_temporal(eligibility, edition) if edition else None
+    if not (temporal and temporal.status == "ELIGIBLE" and temporal.source_sha256 == edition["sha256"]):
+        return
+    document = survey.document(edition["sha256"])
+    page = anchor.get("page")
+    if document is None or not (panel := _ndpr_total_panel(document, page, anchor, project)):
+        return
+    caption, lines, cells, row = panel
+    if not (lane := _ndpr_lane(cells, row)):
+        return
+    heading, unit_anchor, unit, value, name = lane
+    role = _ndpr_oxide_role(document, page, lines, value.line, max(cells), name, unit)
+    point, low, high = reported_interval(value.text)
+    if not role or not 0 <= point <= (100 if unit == "%" else 1_000_000):
+        return
+    quantity_role, display_unit, definition = role
+    estimate_date = reviewed_resource_effective_date(caption.text)
+    if estimate_date and not resource_effective_by_cutoff(estimate_date, temporal.cutoff):
+        return
+    day = temporal.publication_date or anchor.get("published_at") or ""
+    timestamp = temporal.decision_id
+    checked = edition.get("display_announcement_temporal_decision", {})
+    if (checked.get("status"), checked.get("source_sha256"), checked.get("cutoff")) == (
+        "ELIGIBLE", edition["sha256"], temporal.cutoff,
+    ):
+        day, timestamp = checked["publication_date"], checked["decision_id"]
+    proof = source_anchor(
+        edition, page=page, quote=" ".join(lines[value.line - 1].split()), locator=value.locator,
+        published_at=day, temporal_decision_id=timestamp, rule="census-original-ndpr-total-v1",
+        caption=caption.to_dict(), header=heading.to_dict(), unit_anchor=unit_anchor.to_dict(),
+        role=quantity_role, display_only=True, parent_scope=anchor,
+        chemical_definition={"page": definition.page, "quote": definition.text, "locator": definition.locator}
+        if definition else heading.to_dict(),
+    )
+    yield "ndpr", value.text, proof, {
+        "raw_value": value.text, "raw_unit": unit, "unit": display_unit, "basis": "Nd2O3+Pr6O11",
+        "category": parent["category"] or "TOTAL", "scope": parent["scope"],
+        "statement_date": parent["statement_date"] or (estimate_date or {}).get("date", ""),
+        "statement_id": parent["statement_id"] or digest([edition["sha256"], page, caption.line, value.line]),
+        "material": "原報 TREO 內的氧化物比例" if display_unit == "% of TREO" else "原報資源表品位",
+        "native_precision": (format(low, "f"), format(high, "f")),
+    }
 
 
 def coordinate_oxide_facts(project, edition, survey, temporal, needed):

@@ -7,6 +7,7 @@ import json
 import re
 
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
+from .census_display_oxide_geometry import reported_ndpr_total
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_dates import reviewed_archive_date
 from .contracts import canonical_json
@@ -266,6 +267,7 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     yield from reviewed_direct_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_reported_oxide_groups(entries, project, scoped, survey, qualified)
+    yield from reported_ndpr_total(entries, project, scoped, survey, qualified)
     yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
 
 
