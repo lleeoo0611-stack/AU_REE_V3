@@ -46,3 +46,31 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
         self.assertIsNone(self.disclosure("TREO + Y2O3", separator="Table 2: Updated Mineral Resources"))
         self.assertIsNone(self.disclosure("TREO + Y2O3", claimed_heading="Unrelated Mineral Resource"))
         self.assertIsNone(self.disclosure("TREO + Y2O3", display_oxide=True))
+
+    def native_disclosure(self, column, *, attached_scope=True, other_table=False):
+        caption = "Table 1: Example Project Mineral Resource"
+        lines = ("On a 100% Example Project basis.", caption,
+                 f"Category    M Tonnes    % TREO    {column}    TREO t",
+                 "Sub-total   24.48       0.90      0.33          219,657",
+                 "Table 2: Other Mineral Resource" if other_table else "Inferred    5.45     1.05      0.31     57,298",
+                 "Total       29.93       0.93      0.32          276,955")
+        sha = "a" * 64
+        document = PDFDocument(sha, ("\n".join(lines),), "native")
+        value = candidate_numeric_spans(lines[3], 1, 4)[0]
+        metadata = {"projection": "bound-resource-statement-context-v1",
+                    "measurement_rule": "census-display-original-facts-v1",
+                    "temporal_decision_id": "b" * 64, "measurement_locator": value.locator}
+        if attached_scope:
+            metadata["whole_project_basis"] = {"quote": lines[0], "locator": "PDF page 1, line 1"}
+        evidence = {"sha256": sha, "page": 1, "url": "https://example.com/original.pdf",
+                    "quote": caption, "locator": "PDF page 1, line 2", "metadata": metadata}
+        entry = {"scope": caption, "statement_id": "project", "evidence": evidence}
+        return scoped_oxide_disclosure({"mre_scope": [entry]}, SimpleNamespace(document=lambda _: document))
+
+    def test_only_a_combined_oxide_with_bound_project_scope_is_unreported_in_this_grid(self):
+        proof = self.native_disclosure("% Nd₂O₃+Pr₆O₁₁")
+        self.assertEqual(proof["locator"], "PDF page 1, line 3")
+        self.assertEqual(proof["total_row_locator"], "PDF page 1, line 6")
+        self.assertIsNone(self.native_disclosure("% Nd2O3"))
+        self.assertIsNone(self.native_disclosure("% NdPr", attached_scope=False))
+        self.assertIsNone(self.native_disclosure("% NdPr", other_table=True))
