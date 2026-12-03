@@ -52,6 +52,11 @@ function evidenceItem(parent, item) {
     element("p", `JORC 分類表頭 · ${classHeader.locator}`, card);
     element("blockquote", classHeader.text, card);
   }
+  const projectBasis = proof.metadata?.whole_project_basis;
+  if (projectBasis?.quote && projectBasis.locator) {
+    element("p", `全專案範圍 · ${projectBasis.locator}`, card);
+    element("blockquote", projectBasis.quote, card);
+  }
   const confidence = proof.metadata?.oxide_estimate_confidence;
   if (confidence?.quote) {
     element("p", `原報的組成估算信心 · ${confidence.locator}`, card);
