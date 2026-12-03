@@ -5,7 +5,7 @@ from itertools import pairwise
 import re
 
 from .census_display_evidence import display_temporal, source_anchor
-from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
+from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, SORTED_TOTAL_REO_SPECIES
 from .documents import DocumentError
 from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, exact_unit_exponent, reported_interval
@@ -323,6 +323,147 @@ def heavy_mineral_oxide_facts(project, edition, temporal, document, needed):
                 reading.update(statement_date=effective["date"], date_basis="ESTIMATE_EFFECTIVE_DATE")
                 proof["metadata"]["date"] = effective
             yield field, value.text, proof, reading
+
+
+_ASSEMBLAGE_CAPTION = re.compile(
+    r"Table (?P<number>\d+)\s*[:.]\s*Ratio of rare earth oxide elements contained in "
+    r"(?:the )?(?P<minerals>monazite and xenotime|xenotime and monazite)\.?", re.I,
+)
+_ASSEMBLAGE_SPECIES = re.compile(r"[A-Za-z]+\s+\((?P<oxide>[A-Za-z0-9]+)\)")
+
+
+def _assemblage_witnesses(lines, page, stub, column):
+    """Join same-lane text wraps without shifting an unpaired value."""
+    split = []
+    for index in range(stub.line + 1, len(lines) + 1):
+        spans = layout_line_spans(lines[index - 1], page, index, disjoint=True)
+        if not spans or all(span.end_column < stub.start_column for span in spans):
+            continue
+        if split or len(spans) == 1:
+            if len(spans) != 1:
+                return
+            split.extend(spans)
+            if len(split) < 3:
+                continue
+            label, value, suffix = split
+            if suffix.line - label.line > 2:
+                return
+            split = []
+            labels = label, suffix
+        elif len(spans) == 2:
+            label, value = spans
+            labels = (label,)
+        else:
+            return
+        if not (all(column_spans_overlap(span, stub) for span in labels)
+                and column_spans_overlap(value, column)):
+            return
+        yield labels, value
+
+
+def _assemblage_rows(lines, page, stub, column):
+    rows = {}
+    for labels, value in _assemblage_witnesses(lines, page, stub, column):
+        words = " ".join(label.text for label in labels)
+        if words.casefold() == "total":
+            low = sum(interval[1] for _, _, interval in rows.values())
+            high = sum(interval[2] for _, _, interval in rows.values())
+            return (rows, value) if value.text == "100%" and low <= 100 <= high else None
+        match = _ASSEMBLAGE_SPECIES.fullmatch(words)
+        if not match or not re.fullmatch(NUMBER, value.text):
+            return None
+        species = _printed_oxide(match["oxide"])
+        interval = reported_interval(value.text)
+        if not species or species in rows or not 0 <= interval[0] <= 100:
+            return None
+        rows[species] = tuple(sorted((*labels, value), key=lambda span: (span.line, span.start_column))), value, interval
+    return None
+
+
+def _assemblage_named_context(document, page, match, scope):
+    table_number = int(match["number"])
+    heading = re.compile(
+        rf"Table {table_number - 1}\s*[:.]\s*{re.escape(scope)} Mineral Resource Estimate\.?", re.I,
+    )
+    lines = document.locate(page - 1).text.splitlines()
+    names = [original_line_span(lines, i, page - 1) for i, line in enumerate(lines, 1)
+             if heading.fullmatch(" ".join(line.split()))]
+    if len(names) != 1:
+        return None
+    resource, = names
+    link_pattern = re.compile(
+        rf"The ratio of rare earth elements contained in the rare earth bearing minerals "
+        rf"{re.escape(match['minerals'])} is presented in Table {table_number} below\.", re.I,
+    )
+    stop = next((i for i, line in enumerate(lines[resource.line:], resource.line)
+                 if is_numbered_table_caption(line)), len(lines))
+    link = link_pattern.search(" ".join(" ".join(lines[resource.line:stop]).split()))
+    if link and (anchor := original_resource_quote(document, page - 1, link[0])):
+        return resource, anchor
+    return None
+
+
+def _assemblage_panels(document, scope):
+    for page, content in enumerate(document.pages[1:], 2):
+        lines = content.splitlines()
+        for i, line in enumerate(lines, 1):
+            match = _ASSEMBLAGE_CAPTION.fullmatch(" ".join(line.split()))
+            if not match or not (link := _assemblage_named_context(document, page, match, scope)):
+                continue
+            adjacent = [layout_line_spans(lines[pos - 1], page, pos, disjoint=True)
+                        for pos in range(i + 1, min(i + 5, len(lines) + 1))]
+            headers = [spans for spans in adjacent
+                       if [span.text.casefold() for span in spans] == ["rare earth oxide", "oxide %"]]
+            if len(headers) == 1 and (parsed := _assemblage_rows(lines, page, *headers[0])):
+                yield original_line_span(lines, i, page), headers[0], link, parsed
+
+
+def reported_mineral_assemblage(entries, scoped, survey, qualified):
+    """Display an explicitly linked oxide distribution in the printed mineral fraction."""
+    parents = entries.get("mre_scope", ())
+    if len(parents) != 1 or all(entries.get(f"el_{species.lower()}") for species in SORTED_TOTAL_REO_SPECIES):
+        return
+    parent, = parents
+    anchor = parent["evidence"]
+    edition = scoped.get(anchor.get("sha256"))
+    temporal = display_temporal(qualified, edition) if edition else None
+    if (parent["origin"] != "AS_REPORTED_RESOURCE" or not temporal or temporal.status != "ELIGIBLE"
+            or temporal.source_sha256 != edition["sha256"]):
+        return
+    original = survey.document(edition["sha256"])
+    scope = parent["value"]
+    if not (original and original_resource_quote(original, anchor.get("page"), anchor.get("quote"))):
+        return
+    panels = tuple(_assemblage_panels(original, scope))
+    if len(panels) != 1:
+        return
+    (caption, (_, unit), (resource, link), (rows, total)), = panels
+    statement = digest([edition["sha256"], caption.physical_page, caption.line, "mineral_assemblage"])
+    label = "獨居石與磷釔礦中的表列氧化物分布"
+    material = {"basis": "MONAZITE_XENOTIME_ASSEMBLAGE", "denominator": "REPORTED_OXIDE_DISTRIBUTION"}
+    dated = edition.get("display_announcement_temporal_decision", {})
+    if (dated.get("status"), dated.get("source_sha256"), dated.get("cutoff")) == (
+        "ELIGIBLE", edition["sha256"], getattr(temporal, "cutoff", None),
+    ):
+        day, time_id = dated["publication_date"], dated["decision_id"]
+    else:
+        day, time_id = temporal.publication_date, temporal.decision_id
+    for species, (witness, value, (_, low, high)) in rows.items():
+        field = f"el_{species.lower()}"
+        if species not in SORTED_TOTAL_REO_SPECIES or entries.get(field):
+            continue
+        proof = source_anchor(
+            edition, page=caption.physical_page, quote=" ".join(span.text for span in witness), locator=value.locator,
+            published_at=day or "", temporal_decision_id=time_id,
+            rule="census-mineral-assemblage-oxide-v1", unit_anchor=unit.to_dict(), caption=caption.to_dict(),
+            resource_context=resource.to_dict(), scope_anchor=anchor, material=material, display_only=True,
+            panel_reference={"page": link.page, "quote": link.text, "locator": link.locator},
+            row_spans=[span.to_dict() for span in witness], printed_total=total.to_dict(),
+        )
+        yield field, value.text, proof, {
+            "raw_value": value.text, "raw_unit": "%", "unit": "%（組成）", "basis": species, "scope": scope,
+            "statement_id": statement, "material": label, "native_precision": (format(low, "f"), format(high, "f")),
+        }
 
 
 def _decimal(text):

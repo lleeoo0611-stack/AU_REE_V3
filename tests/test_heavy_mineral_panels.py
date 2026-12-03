@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.documents import PDFDocument
-from au_ree_v3.resource_attribute_geometry import heavy_mineral_oxide_facts
+from au_ree_v3.resource_attribute_geometry import heavy_mineral_oxide_facts, reported_mineral_assemblage
 
 SHA = "a" * 64
 EDITION = {"sha256": SHA, "final_url": "https://example.org/original.pdf", "source_key": "original"}
@@ -12,6 +12,44 @@ TEMPORAL = SimpleNamespace(publication_date="2026-03-02", decision_id="eligible"
 
 
 class HeavyMineralPanelTests(unittest.TestCase):
+    def test_assemblage_is_separate_from_whole_ore_and_checks_wrapped_cells(self):
+        reference = "The ratio of rare earth elements contained in the rare earth bearing minerals monazite and xenotime is presented in Table 2 below."
+        caption = "Table 1: Example Mineral Resource Estimate."
+        parent = {"origin": "AS_REPORTED_RESOURCE", "value": "Example",
+                  "evidence": {"sha256": SHA, "page": 1, "quote": caption}}
+
+        def row(label="", value=""):
+            return " " * 25 + f"{label:24}{value}"
+
+        panel = "\n".join((
+            "Table 2: Ratio of rare earth oxide elements contained in the monazite and xenotime.",
+            row("Rare earth oxide", "Oxide %"), row("Cerium (CeO2)", "39.9"), "For personal use only",
+            row("Praseodymium"), row(value="57.7"), row("(Pr6O11)"), row("Scandium (Sc2O3)", "2.4"),
+            row("Total", "100%"),
+        ))
+
+        def facts(contents=panel, link=reference, status="ELIGIBLE", entry=parent):
+            document = PDFDocument(SHA, (f"{caption}\n{link}", contents), "synthetic")
+            survey = SimpleNamespace(document=lambda _: document)
+            temporal = SimpleNamespace(**vars(TEMPORAL), status=status, source_sha256=SHA)
+            original = {**EDITION, "receipt_sha256": "receipt"}
+            return {field: (value, proof, props) for field, value, proof, props in reported_mineral_assemblage(
+                {"mre_scope": [entry]}, {SHA: original}, survey, {"receipt": temporal})}
+
+        values = facts()
+        self.assertEqual(set(values), {"el_ceo2", "el_pr6o11"})
+        value, proof, props = values["el_pr6o11"]
+        self.assertEqual((value, props["raw_unit"], props["unit"], props["scope"]), ("57.7", "%", "%（組成）", "Example"))
+        self.assertEqual([span["line"] for span in proof["metadata"]["row_spans"]], [5, 6, 7])
+        self.assertEqual(proof["metadata"]["material"]["denominator"], "REPORTED_OXIDE_DISTRIBUTION")
+        self.assertFalse(facts(panel.replace("57.7", "75.7")))
+        self.assertFalse(facts(panel.replace("Oxide %", "ppm")))
+        self.assertFalse(facts(panel.replace("57.7", "          57.7")))
+        self.assertFalse(facts(link=reference.replace("Table 2", "Table 3")))
+        self.assertFalse(facts(link=f"Table 8: Other Deposit.\n{reference}"))
+        self.assertFalse(facts(status="CANDIDATE"))
+        self.assertFalse(facts(entry={**parent, "value": "Another deposit"}))
+
     def test_mixed_heavy_mineral_panel_requires_the_primary_resource_and_denominator(self):
         def rail(label, *items):
             return f"{label:<14}" + "".join(f"{item:>11}" for item in items)
