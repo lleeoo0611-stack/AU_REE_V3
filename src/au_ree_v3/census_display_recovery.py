@@ -19,8 +19,10 @@ from .issuer_status import discover_named_project_witnesses, index_scope_aliases
 from .native_table_discovery import is_measured_indicated_label
 from .normalization import exact_unit_exponent, reported_interval
 from .project_attributes import validate_attribute_cell
-from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values
-from .resource_statement_text import is_mineral_resource_statement, original_resource_quote, registered_resource_scope
+from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values, resource_area_caption_cutoff
+from .resource_statement_text import (
+    explicitly_unapplied_cutoff, is_mineral_resource_statement, original_resource_quote, registered_resource_scope,
+)
 from .resource_table_binding import candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans
 from .sources import validate_edition_proofs
 
@@ -60,9 +62,10 @@ _BARE_RESOURCE = re.compile(r"(?:updated\s+\w+\s+20\d\d\s+)?mineral resources?(?
 _TABLE_BOUNDARY = re.compile(r"^\s*(?:(?:table|figure)\s+\d|(?:notes?|competent person)\b)", re.I)
 _RESOURCE_HEADER = re.compile(r"\b(?:classification|resource category)\b.*\b(?:tonnage|tonnes)\b", re.I)
 _SPLIT_MASS = {"million": "Mt", "thousand": "kt"}
+_AREA_PAIR = re.compile(r"(\d+)\s*(?:&|and|[-–])\s*(\d+) resource scope", re.I)
+_AREA_LABEL = re.compile(r"(\d+)\s*(?:&|and|[-–])\s*(\d+)", re.I)
 _NUMBERED_SCOPE = re.compile(r"(?P<label>\w+)s (?P<one>\d+) and (?P<two>\d+) resource scope", re.I)
 _COMMODITY_SUFFIX = re.compile(r"\s+(?:heavy|light) rare earths? project$", re.I)
-_NO_CUTOFF = re.compile(r"^(?:Notes?:\s*)?No cut[ -]?off grade (?:has been|was) applied to (?:the|this) estimate\.", re.I)
 _NAMED_ESTIMATE = re.compile(
     r"\bMineral Resource Estimate\s+(?:is reported\b|in accordance with the JORC\s*\(20\d\d\)\s+Code$)", re.I,
 )
@@ -625,13 +628,43 @@ def numbered_scope_total(document, row, caption, parent, group):
     return original_resource_quote(document, page, " ".join(lines[caption[0].line - 1:end]))
 
 
+def stacked_inferred_area(document, row, caption, project):
+    """Bind a centred, multiline area label to its numeric row and stated class."""
+    parent, _, suffix = project.name.partition(" — ")
+    area = _AREA_PAIR.fullmatch(suffix)
+    page, number = row.physical_page, row.row_line
+    title = " ".join(part.text for part in caption)
+    if (not area or caption[-1].physical_page != page or number < caption[-1].line + 4
+            or not is_mineral_resource_statement(title)
+            or not re.search(rf"\bInferred Mineral Resources?\s+at\s+{re.escape(parent)}(?!\w)", title, re.I)):
+        return None
+    lines = document.locate(page).text.splitlines()
+    if number >= len(lines):
+        return None
+    above, centre, below = (layout_line_spans(lines[index - 1], page, index, disjoint=True)
+                            for index in (number - 1, number, number + 1))
+    if len(above) != 1 or len(below) != 1 or not centre or not _PRINTED_CELL.fullmatch(centre[0].text):
+        return None
+    label = _AREA_LABEL.fullmatch(below[0].text)
+    if (not label or label.groups() != area.groups() or above[0].text.casefold() != parent.casefold()
+            or max(above[0].end_column, below[0].end_column) >= centre[0].start_column
+            or not column_spans_overlap(above[0], below[0])):
+        return None
+    headers = [part for index in range(caption[-1].line + 1, number - 1)
+               for part in layout_line_spans(lines[index - 1], page, index, disjoint=True)
+               if part.text.casefold() == "area" and column_spans_overlap(part, above[0])]
+    if len(headers) != 1 or any(_TABLE_BOUNDARY.match(line) for line in lines[caption[-1].line:number + 1]):
+        return None
+    return original_resource_quote(document, page, " ".join(lines[caption[0].line - 1:number + 1]))
+
+
 def unapplied_resource_cutoff(document, row):
     """Read an explicit statement that the printed resource estimate applied no cutoff."""
     page = row.physical_page
     for line in document.locate(page).text.splitlines()[row.row_line:row.row_line + 12]:
         quote = line.strip()
-        if _NO_CUTOFF.match(quote):
-            return original_resource_quote(document, page, _NO_CUTOFF.match(quote)[0])
+        if clause := explicitly_unapplied_cutoff(quote):
+            return original_resource_quote(document, page, clause)
         if _TABLE_BOUNDARY.match(quote):
             return None
     return None
@@ -644,10 +677,12 @@ def native_resource_facts(project, edition, survey, temporal):
     for row in survey.native_rows(digest, include_classified=True):
         caption = row.cells[0].caption
         scope = native_statement_scope(document, row, caption, project)
+        area_scope = None if scope else stacked_inferred_area(document, row, caption, project)
+        scope = scope or area_scope
         if not scope:
             continue
         line = document.locate(row.physical_page, line=row.row_line).text
-        classification = classified_native_row(line, row.physical_page, row.row_line)
+        classification = ("INFERRED_ONLY", "inf") if area_scope else classified_native_row(line, row.physical_page, row.row_line)
         if not classification:
             continue
         category, tag = classification
@@ -666,6 +701,12 @@ def native_resource_facts(project, edition, survey, temporal):
         if qualifiers["CUTOFF"]["status"] == "CONFLICT" or qualifiers["MATERIAL_BASIS"]["status"] == "CONFLICT":
             continue
         cutoff = _context(qualifiers, "CUTOFF")
+        area_caption = " ".join(part.text for part in caption) if area_scope else ""
+        area_cutoff = resource_area_caption_cutoff(area_caption)
+        if cutoff and area_cutoff and cutoff != area_cutoff:
+            continue
+        if not cutoff and area_cutoff:
+            cutoff = area_cutoff
         scope_is_local = scope.locator not in "; ".join(part.to_dict()["locator"] for part in caption)
         if cutoff is None and scope_is_local and len(options := reported_cutoff_values(scope.text)) == 1:
             cutoff, = options
@@ -692,6 +733,11 @@ def native_resource_facts(project, edition, survey, temporal):
                                   locator=witness["locator"], temporal_decision_id=temporal.decision_id, rule=_METHOD)
             value = " ".join(x for x in (cutoff["operator"], cutoff["amount"], cutoff["unit"], cutoff["analyte"]) if x)
             yield "mre_cutoff", value, proof, context
+        elif area_cutoff:
+            proof = source_anchor(edition, page=caption[0].physical_page, quote=_plain(area_caption),
+                                  locator="; ".join(part.locator for part in caption),
+                                  temporal_decision_id=temporal.decision_id, rule=_METHOD)
+            yield "mre_cutoff", f"> {area_cutoff['amount']} {area_cutoff['unit']} {area_cutoff['analyte']}", proof, context
         elif not cutoff and (witness := unapplied_resource_cutoff(document, row)):
             proof = source_anchor(edition, page=witness.page, quote=witness.text, locator=witness.locator,
                                   temporal_decision_id=temporal.decision_id, rule=_METHOD)

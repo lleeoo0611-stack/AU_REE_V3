@@ -65,6 +65,9 @@ _CUTOFF_COMPARATOR = re.compile(
     rf"\bMineral Resource Estimate\s*[,;:]\s*(?P<analyte>{CUTOFF_ANALYTE})\s*"
     rf"(?P<operator>[<>]=?|[≥≤])\s*(?P<amount>{NUMBER})\s*(?P<unit>ppm\b|%)", re.I,
 )
+_SCOPED_RESOURCE_CUTOFF = re.compile(
+    rf"\bInferred Mineral Resources?\s+at\s+[^.;]+?\s+above\s+{CUTOFF_LITERAL}", re.I,
+)
 _RESOURCE_BLOCK_THRESHOLD = re.compile(
     rf"\bMineral Resource\s+(?:is\s+)?reported\s+from\s+all\s+blocks[^.!?]{{0,130}}?"
     rf"\bwhere\s+(?:interpolated\s+)?block\s+grade\s+is\s*"
@@ -153,6 +156,18 @@ def reported_cutoff_values(text: str) -> tuple[dict, ...]:
     return tuple(unique.values())
 
 
+def resource_area_caption_cutoff(caption):
+    """Read the declared abundance threshold in a classified area table title."""
+    text = _flat(caption)
+    matches = [match for match in _SCOPED_RESOURCE_CUTOFF.finditer(text)
+               if not cutoff_analyte_continues(text, match.end("analyte"))]
+    if len(matches) != 1:
+        return None
+    match, = matches
+    return {"kind": "GRADE", "amount": match["amount"], "unit": match["unit"].casefold(),
+            "analyte": match["analyte"], "operator": ">"}
+
+
 def _estimate_dates(text):
     # Dates that qualify publications, deals or forecasts are not estimate dates.
     for clause in _SENTENCE_BREAK.split(text):
@@ -192,6 +207,20 @@ def reported_estimate_caption_date(caption):
     if match and not (_OTHER_ESTIMATE.search(caption) or _PUBLICATION_WORDING.search(caption)):
         return _estimate_date_value(match["date"])
     return None
+
+
+def resource_table_effective_date(caption):
+    """Resolve one explicitly dated resource table heading for display evidence."""
+    caption = _flat(caption)
+    heading = _TABLE.match(caption)
+    if (not heading or heading["kind"].casefold() != "table" or _OTHER_ESTIMATE.search(caption)
+            or _PUBLICATION_WORDING.search(caption)):
+        return None
+    reported = reported_estimate_caption_date(caption)
+    values = {(value["date"], value["precision"]): value for value in _estimate_dates(caption)}
+    if reported:
+        values[reported["date"], reported["precision"]] = reported
+    return next(iter(values.values())) if len(values) == 1 else None
 
 
 def _role_values(role, quote):

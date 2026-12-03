@@ -24,6 +24,7 @@ CUTOFF_LITERAL = (
 )
 _CUTOFF_BEFORE = re.compile(rf"\b{CUTOFF_TERM}\s*(?:of|at|=|:)?\s*{CUTOFF_LITERAL}", re.I)
 _CUTOFF_AFTER = re.compile(rf"{CUTOFF_LITERAL}\s+(?:(?:lower|upper)\s+)?{CUTOFF_TERM}", re.I)
+_NO_CUTOFF = re.compile(r"^(?:Notes?:\s*)?No cut[ -]?off grade (?:has been|was) applied to (?:the|this) estimate\.", re.I)
 _CUTOFF_NOTES = re.compile(r"^\s*notes?\s*:", re.I)
 _NUMBERED_NOTE = re.compile(r"^\s*(?:\((\d{1,2})\)|(\d{1,2})[.)]|([*†‡]))\s+\S")
 _ROW_NOTE = re.compile(r"\s*(?:\((\d{1,2})\)|([*†‡]))\s*$")
@@ -101,6 +102,12 @@ def reported_cutoff_matches(cutoff, quotes):
                for pattern in patterns for item in pattern.finditer(normalized)):
             return True
     return False
+
+
+def explicitly_unapplied_cutoff(text):
+    """Read the original phrase stating that no cutoff was applied."""
+    match = _NO_CUTOFF.match(text.strip())
+    return match[0] if match else None
 
 
 def cutoff_note_groups(lines, caption_length, marker):

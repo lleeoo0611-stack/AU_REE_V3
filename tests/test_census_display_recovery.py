@@ -12,14 +12,16 @@ from au_ree_v3.census_display_evidence import open_inputs
 from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
     alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites, native_statement_scope,
-    planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, supplemental_forecasts,
+    planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
+    supplemental_forecasts,
 )
 from au_ree_v3.census_public_disclosures import SCHEMA, supplemental_display_editions
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
-from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers
+from au_ree_v3.resource_attribute_geometry import transposed_oxide_facts
+from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers, resource_area_caption_cutoff
 from au_ree_v3.table_geometry import GeometryCell, GeometryRow
 
 
@@ -226,6 +228,59 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(read(note="2    Oxides are reported as a percentage of concentrate"))
         self.assertFalse(read(subtotal="Inferred"))
         self.assertFalse(read(last_value="          0.43"))
+
+    def test_transposed_oxide_table_replays_only_the_named_dated_total(self):
+        summary = "Table 1: Parent Project/Named Deposit Mineral Resource estimate as at 12 December 2016"
+        detailed = "\n".join(" " * 32 + line if line.startswith("    ") else line for line in (
+            "Table 2: Named Deposit Mineral Resource estimate as at 12 December 2016, all attributes",
+            "    Attribute      Measured    Indicated     Inferred        Total or average",
+            "    Y2O3 (%)          0.02                     0.03                 0.03",
+            "For personal use only",
+            "    Nd2O3 (%)         0.11                     0.12                 0.12",
+            "    Dy2O3 (%)         0.31                     0.41",
+            "    Er2O (%)          0.01                     0.01                 0.01",
+            "    Notes: No cut-off grade has been applied to the estimate.",
+        ))
+        project = SimpleNamespace(name="Parent Project")
+        survey = SimpleNamespace(date_candidates=lambda _: ())
+
+        def facts(first, second=detailed):
+            document = PDFDocument(SHA, (first, second), "synthetic")
+            needed = {"el_y2o3", "el_nd2o3", "el_dy2o3", "el_er2o3"}
+            return list(transposed_oxide_facts(project, EDITION, survey, TEMPORAL, document, needed))
+
+        recovered = facts(summary)
+        self.assertEqual([(field, value) for field, value, *_ in recovered], [("el_y2o3", "0.03"), ("el_nd2o3", "0.12")])
+        first = recovered[0][2]["metadata"]
+        self.assertEqual(first["category_header"]["text"], "Total or average")
+        self.assertEqual(first["reported_no_cutoff_anchor"]["physical_page"], 2)
+        self.assertEqual(recovered[0][3]["statement_date"], "2016-12-12")
+        self.assertIsNone(first["material"])
+        self.assertFalse(facts(summary.replace("2016", "2017")))
+        self.assertFalse(facts(summary.replace("Named Deposit", "Other Deposit")))
+        self.assertFalse(facts(summary, detailed.replace("Total or average", "Inferred")))
+
+    def test_wrapped_inferred_area_uses_its_row_and_explicit_caption_cutoff(self):
+        lines = (
+            "Table 1: Inferred Mineral Resources at Example above 0.2% TREO",
+            "                   Tonnes        TREO        TREO",
+            "        Area",
+            "                    (Mt)         (%)         (t)",
+            "       Example",
+            "                    0.69         0.33        2,266",
+            "        12&13",
+            "       Example 11   0.30         0.32        670",
+            "        Total       0.99         0.32        3,221",
+        )
+        document = PDFDocument(SHA, ("\n".join(lines),), "synthetic")
+        row, total = discover_page_rows(document, page=1, include_classified=True)
+        scope = SimpleNamespace(name="Example — 12&13 resource scope")
+        self.assertIn("12&13", stacked_inferred_area(document, row, row.cells[0].caption, scope).text)
+        self.assertIsNone(stacked_inferred_area(document, total, total.cells[0].caption, scope))
+        self.assertIsNone(stacked_inferred_area(document, row, row.cells[0].caption,
+                                              SimpleNamespace(name="Example — 11&13 resource scope")))
+        self.assertEqual(resource_area_caption_cutoff(lines[0])["amount"], "0.2")
+        self.assertIsNone(resource_area_caption_cutoff(lines[0] + " excluding CeO2"))
 
     def test_named_resource_aggregate_panel_keeps_subareas_out_of_the_whole_scope(self):
         text = "\n".join(("Table 3 Wolverine Mineral Resource estimate", "Wolverine Open Pit",

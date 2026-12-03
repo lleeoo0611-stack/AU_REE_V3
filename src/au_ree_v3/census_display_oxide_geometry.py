@@ -9,6 +9,7 @@ from .census_display_evidence import source_anchor
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
+from .resource_attribute_geometry import transposed_oxide_facts
 from .resource_statement_qualifiers import bind_statement_qualifiers
 from .resource_statement_text import original_resource_quote, registered_resource_scope, reported_date_matches
 from .resource_table_binding import (
@@ -136,6 +137,7 @@ def coordinate_oxide_facts(project, edition, survey, temporal, needed):
     document = survey.document(edition["sha256"])
     if not document or not needed:
         return
+    yield from transposed_oxide_facts(project, edition, survey, temporal, document, needed)
     yield from _grouped_oxide_facts(project, edition, survey, temporal, document, needed)
     if not oxide_geometry_runtime():
         return
