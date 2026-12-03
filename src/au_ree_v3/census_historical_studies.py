@@ -1,18 +1,24 @@
-"""Verify the issuer and historical asset name of an exact public study notice."""
+"""Verify dates and asset scopes from published study notices."""
 
 import json
 import re
+import unicodedata
 
 from .census_public_disclosures import exact_public_response
+from .contracts import ContractViolation
 from .contracts.temporal import evaluate_temporal
-from .development import bind_native_quote, publication_calendar_date
+from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, bind_native_quote, publication_calendar_date, study_results_released
 from .documents import DocumentError
 from .issuer_publication import PUBLICATION_SCHEMA, verify_publisher_edition
+from .project_attributes import validate_attribute_cell
 from .project_scope_evidence import verify_registered_scope
 from .public_source_intake import RECEIPT_SCHEMA
+from .resource_statement_text import original_resource_quote
 from .table_geometry import join_positioned_text, open_table_geometry, word_center_within
 
 _STAGE_NAMES = {"Scoping": "Scoping Study", "PFS": "Pre-Feasibility Study", "DFS": "Definitive Feasibility Study"}
+_STUDY_ROLES = {"COMPLETED", "STUDY_RESULTS_RELEASED"}
+_LINKED_STUDY_SECTIONS = "census-linked-study-sections-v1"
 _DATE_ORDINAL = re.compile(r"(?<=\d)(?:st|nd|rd|th)(?= )", re.I)
 
 
@@ -119,3 +125,73 @@ def historical_study_facts(cases, editions, registry, survey, timezone, cutoff):
             continue
         if evidence:
             yield case, edition, project.name, evidence
+
+
+def selected_study(row, survey, cutoff):
+    """Reproject the already validated typed assertion after reading every original anchor."""
+    if row["value_origin"] != "SOURCE_EVIDENCE" or not row["metadata_evidence"]:
+        return None
+    metadata = json.loads(row["metadata_evidence"])
+    assertion = metadata.get("assertion", {})
+    stage, role = assertion.get("controlled_term"), assertion.get("role")
+    if stage not in STUDY_STAGES or role not in _STUDY_ROLES:
+        return None
+    try:
+        validate_attribute_cell(row)
+    except (ValueError, ContractViolation, KeyError, TypeError):
+        return None
+    day = assertion["event_date"] or assertion["publication_date"]
+    if not day or assertion["publication_date"] > cutoff:
+        return None
+    if not all(survey.witness(row["source_sha256"], a["page"], a["quote"]) for a in metadata["anchors"]):
+        return None
+    date_basis = "COMPLETED_EVENT_DATE" if role == "COMPLETED" else (
+        "RESULTS_RELEASE_DATE" if assertion["event_date"] else "PUBLICATION_UPPER_BOUND"
+    )
+    return stage, day, date_basis, assertion["scope"], assertion["publication_date"]
+
+
+def _linked_study_scope(project, stage, release, binding):
+    parent, marker, subarea = project.name.partition(" — ")
+    if not marker or stage not in _STAGE_NAMES:
+        return None
+    parent = re.sub(r"\s+Project$", "", parent, flags=re.I)
+    subarea = re.sub(r"\s+(?:resource\s+)?scope$", "", subarea, flags=re.I)
+    parent_pattern = rf"\b{re.escape(parent)}(?: Heavy Rare Earths?)? Project\b"
+    study = re.escape(_STAGE_NAMES[stage])
+    reference = rf"^{study} referred to in this announcement\b"
+    methods = r"(?: via (?:open pit|underground)(?: and (?:open pit|underground))? mining methods)?"
+    exact_scope = rf"\bbased solely on the development of the {re.escape(subarea)} deposit{methods}(?: \(the Project\))?\.?$"
+    if (subarea and re.search(parent_pattern, release, re.I) and re.search(parent_pattern, binding, re.I)
+            and re.search(reference, binding.removeprefix("The "), re.I) and re.search(exact_scope, binding, re.I)):
+        return subarea
+    return None
+
+
+def linked_study_release(project, edition, document, temporal, profile):
+    if not profile or profile.get("schema") != _LINKED_STUDY_SECTIONS:
+        return None
+    dated = edition.get("display_announcement_temporal_decision") or {}
+    day, receipt = dated.get("publication_date"), edition["receipt_sha256"]
+    if (not day or day > temporal.cutoff or temporal.status != "ELIGIBLE" or edition.get("display_dated_capture_sha256") != receipt
+            or (dated.get("status"), dated.get("source_sha256"), dated.get("cutoff")) != (
+                "ELIGIBLE", edition["sha256"], temporal.cutoff)):
+        return None
+    pins = [pin for pin in profile["records"] if (pin["project_id"], pin["source_sha256"]) == (project.project_id, edition["sha256"])]
+    if len(pins) != 1:
+        return None
+    pin, = pins
+    release = original_resource_quote(document, pin["release_page"], pin["release_quote"])
+    binding = original_resource_quote(document, pin["scope_page"], pin["scope_quote"])
+    stage = pin["stage"]
+    if not release or not binding or not study_results_released(
+            stage, unicodedata.normalize("NFKC", release.text), policy=DATED_STUDY_POLICY_V2):
+        return None
+    scope = _linked_study_scope(project, stage, release.text, binding.text)
+    if scope and release.page < binding.page:
+        proof = {"page": release.page, "quote": release.text, "locator": release.locator, "published_at": day,
+                 "temporal_decision_id": dated["decision_id"], "publisher_edition_capture_sha256": receipt,
+                 "study_scope_witness": {"page": binding.page, "quote": binding.text, "locator": binding.locator},
+                 "rule": _LINKED_STUDY_SECTIONS}
+        return stage, day, scope, proof
+    return None

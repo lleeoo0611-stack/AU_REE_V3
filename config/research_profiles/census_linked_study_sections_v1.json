@@ -1,0 +1,14 @@
+{
+  "schema": "census-linked-study-sections-v1",
+  "records": [
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "source_sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075",
+      "release_page": 1,
+      "release_quote": "Australian heavy rare earths-focused company Northern Minerals Limited (ASX: NTU) (Northern Minerals or Company) is pleased to announce the outcomes of a Definitive Feasibility Study (DFS) for the Company’s 100%-owned Browns Range Heavy Rare Earths Project (Browns Range or Project), located in the East Kimberley region of Western Australia.",
+      "scope_page": 5,
+      "scope_quote": "The Definitive Feasibility Study referred to in this announcement has been undertaken to determine the viability of Northern Minerals' Browns Range Heavy Rare Earth Project based solely on the development of the Wolverine deposit via open pit and underground mining methods (the Project).",
+      "stage": "DFS"
+    }
+  ]
+}

@@ -416,7 +416,7 @@ def add_scoped_clay(projects, facts):
             projects[pid]["entries"]["deposit_type"].append(entry(value, "INTERPRETED_DEPOSIT_STYLE", proof, **fields))
 
 
-def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns):
+def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns, inputs):
     entries = project["entries"]
     if study := selected_study(status, survey, cutoff):
         stage, day, role, scope, publication = study
@@ -435,7 +435,7 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
             grouped["issuer_website"].append(entry(text, "ORIGINAL_ISSUER_REFERENCE", proof))
         for field, text, proof, extra in native_resource_facts(registered, edition, survey, temporal):
             grouped[field].append(entry(text, "AS_REPORTED_RESOURCE", proof, **extra))
-        for stage, day, scope, proof in public_studies(registered, edition, survey, temporal):
+        for stage, day, scope, proof in public_studies(registered, edition, survey, temporal, inputs.get("census_linked_study_sections_v1")):
             if not any(item["statement_date"] >= day for item in entries["latest_study"]):
                 entries["latest_study"].append(entry(f"{stage} · {day}", "PUBLISHED_MILESTONE", proof,
                     statement_date=day, scope=scope, date_basis="PUBLICATION_UPPER_BOUND", context={"stage": stage}))
@@ -810,7 +810,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         scoped = {edition["sha256"]: edition for edition in eligible}
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
-                            manifest["cutoff"], spec["columns"])
+                            manifest["cutoff"], spec["columns"], inputs)
         add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))

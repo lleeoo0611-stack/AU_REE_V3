@@ -9,10 +9,11 @@ import re
 
 from .census_display_evidence import display_temporal, restored_display_edition, source_anchor
 from .census_heavy_mineral_context import heavy_mineral_context
+from .census_historical_studies import linked_study_release, selected_study
 from .census_issuer_contacts import published_contact_websites
 from .census_metadata import public_source_url
 from .census_public_disclosures import dated_frozen_asx_disclosure, supplemental_display_editions
-from .contracts import ContractViolation, canonical_json
+from .contracts import canonical_json
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, study_results_released
 from .documents import DocumentError
@@ -20,7 +21,6 @@ from .exchange_listing import canonical_issuer_name
 from .issuer_status import discover_named_project_witnesses, index_scope_aliases
 from .native_table_discovery import is_measured_indicated_label
 from .normalization import exact_unit_exponent, reported_interval
-from .project_attributes import validate_attribute_cell
 from .resource_statement_qualifiers import bind_statement_qualifiers, qualify_table_class, reported_cutoff_values, resource_area_caption_cutoff, whole_project_resource_basis
 from .resource_statement_text import (
     explicitly_unapplied_cutoff, is_mineral_resource_statement, original_resource_quote, registered_resource_scope,
@@ -30,14 +30,13 @@ from .sources import validate_edition_proofs
 
 
 _METHOD = "census-display-original-facts-v1"
-_STUDY_ROLES = {"COMPLETED", "STUDY_RESULTS_RELEASED"}
 _WEBSITE = re.compile(r"(?<![@.\w/])(?:https?://|www\.)[a-z\d.-]+\.[a-z]{2,}(?=\s|[/:.,;)\]]|$)", re.I)
 _CORPORATE_SITE = re.compile(r"(?:\b(?:company[’']s|our)\s+(?:corporate\s+)?website\b|\bwebsite\s*:|"
                              r"\bfor further information on the company and its projects visit\b)", re.I)
 _DATE = r"(?:(?:Q[1-4]|H[12]|early|mid|late)[ -]?)?20\d{2}"
 _START = re.compile(
-    rf"\b(?:(?:first (?:commercial )?(?:production|products? produced)|"
-    rf"project production commencement)\s*(?:[:–—-]|(?:targeted|expected|scheduled|planned)(?:\s+(?:in|for))?)"
+    rf"\b(?:(?:(?:fi|ﬁ)rst (?:commercial )?(?:production|products? produced)|"
+    rf"project production commencement)\s*(?:[:–—-]|(?:targeted|expected|scheduled|planned)(?:\s+(?:in|for|from))?)"
     rf"\s*(?P<after>{_DATE}(?:\s*/\s*{_DATE})?)|(?P<before>{_DATE})\s*\(start of production\))\b",
     re.I,
 )
@@ -196,35 +195,16 @@ def display_editions(sources, publications, survey, registry, timezone, cutoff, 
     return view, qualified
 
 
-def selected_study(row, survey, cutoff):
-    """Reproject the already validated typed assertion after reading every original anchor."""
-    if row["value_origin"] != "SOURCE_EVIDENCE" or not row["metadata_evidence"]:
-        return None
-    metadata = json.loads(row["metadata_evidence"])
-    assertion = metadata.get("assertion", {})
-    stage, role = assertion.get("controlled_term"), assertion.get("role")
-    if stage not in STUDY_STAGES or role not in _STUDY_ROLES:
-        return None
-    try:
-        validate_attribute_cell(row)
-    except (ValueError, ContractViolation, KeyError, TypeError):
-        return None
-    day = assertion["event_date"] or assertion["publication_date"]
-    if not day or assertion["publication_date"] > cutoff:
-        return None
-    if not all(survey.witness(row["source_sha256"], a["page"], a["quote"]) for a in metadata["anchors"]):
-        return None
-    date_basis = "COMPLETED_EVENT_DATE" if role == "COMPLETED" else (
-        "RESULTS_RELEASE_DATE" if assertion["event_date"] else "PUBLICATION_UPPER_BOUND"
-    )
-    return stage, day, date_basis, assertion["scope"], assertion["publication_date"]
-
-
-def public_studies(project, edition, survey, temporal):
+def public_studies(project, edition, survey, temporal, scope_profile=None):
     """Read an explicitly released study in a scope-bearing original cover statement."""
     document = survey.document(edition["sha256"])
     day = temporal.publication_date
-    if not document or not day:
+    if not document:
+        return
+    if linked := linked_study_release(project, edition, document, temporal, scope_profile):
+        stage, published, scope, witnesses = linked
+        yield stage, published, scope, source_anchor(edition, **witnesses)
+    if not day:
         return
     for witness in discover_named_project_witnesses(document, edition["source_key"], project, max_pages=3):
         quote, page = witness["quote"], witness["page"]
