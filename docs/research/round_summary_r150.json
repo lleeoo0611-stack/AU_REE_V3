@@ -1,6 +1,7 @@
 {
   "base_commit": "89d8e4be5b68ade9406b5752cf8bc9fee433fdc6",
   "candidate_id": "132ff11e76333a73d74ebd623deef25bfb2facf18fffa455756351eaa5693beb",
+  "census_v1_freeze_ready": false,
   "ci": {
     "commit": null,
     "jobs": {
@@ -77,12 +78,12 @@
       167
     ],
     "private_references": 0,
-    "receipt_mb": 0.0568,
+    "receipt_mb": 0.0662,
     "src_python_loc": 40,
     "tests_python_loc": 51,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "9a596b302d9db1d7b08de680a4dbe73a34717b60",
+  "examined_code_commit": "ba4210d378c25fc89d5f18d4a114ae44a25b270c",
   "file_lifecycle": {
     "added": [
       "docs/research/census_remaining_cells_r150.json.gz",
@@ -141,7 +142,7 @@
     "all_key_count": 4185,
     "baseline_candidate_id": "671c799c3decd8f24991a55c7dc8cca5ab045dfea562ad9a2dfed7956e439179",
     "before": 1342,
-    "blocker_forecast_sha256": "63375c515496a1b529cf6bc5f1f38b8d052301d11e8efbc5a3ffb2171c4e4d51",
+    "blocker_forecast_sha256": "8148fdfbb383a3ccd0141ea80280f2e318ad867af2ae2c78c84fdac4d569d555",
     "browser": {
       "http://127.0.0.1:3000/offline-census-r150.html": {
         "browser": "Chromium 156.0.8078.79",
