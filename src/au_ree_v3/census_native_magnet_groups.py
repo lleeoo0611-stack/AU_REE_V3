@@ -10,7 +10,7 @@ from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER
 from .resource_statement_text import original_resource_quote
-from .resource_table_binding import column_spans_overlap, layout_line_spans, normalize_table_label
+from .resource_table_binding import column_spans_overlap, header_column_rail, layout_line_spans, normalize_table_label
 from .sources import validate_edition_proofs
 
 RULE = "census-native-magnet-groups-v1"
@@ -20,7 +20,8 @@ _ELEMENTS = frozenset(re.match(r"[A-Z][a-z]?", species)[0].casefold() for specie
 _OXIDES = frozenset(species.casefold() for species in MAGNET_OXIDE_SPECIES)
 _INLINE = re.compile(r"MREO\s*\((?P<species>[^()]+)\)", re.I)
 _FOOTNOTE = re.compile(
-    r"(?P<note>\d{1,2})\s+Total permanent magnet REO \(MREO\)\s*=\s*Total permanent magnet REOs?\s*"
+    r"(?P<note>\d{1,2})\s+Total (?:permanent )?magnet REO \(MREO\)\s*=\s*"
+    r"(?:Total (?:permanent )?magnet REOs?\s*)?"
     r"\((?P<species>[^()]+)\)", re.I,
 )
 _NAMED_ELEMENTS = re.compile(r"[•*]?\s*Magnet Rare Earth Oxides \(MREO\) defined as (?P<elements>[A-Za-z, ]+)", re.I)
@@ -36,11 +37,12 @@ def _spans(lines, page, line):
     return layout_line_spans(lines[line - 1], page, line, disjoint=True)
 
 
-def _ppm_lane(heading, units, values):
-    unit = _unique(span for span in units if column_spans_overlap(heading, span) and span.text.casefold().strip("()") == "ppm")
+def _ppm_lane(heading, headers, units, values):
+    unit = _unique(span for span in units if span.text.casefold().strip("()") == "ppm"
+                   and header_column_rail(span, headers, unit_tier=True) == heading)
     if unit is None:
         return None
-    value = _unique(span for span in values if column_spans_overlap(heading, span) and column_spans_overlap(unit, span))
+    value = _unique(span for span in values if header_column_rail(span, units, unit_tier=False) == unit)
     if value and re.fullmatch(NUMBER, value.text):
         return unit, value
 
@@ -49,7 +51,7 @@ def _four_printed_operands(headers, units, values, magnitude):
     components = {}
     for species in _OXIDES:
         header = _unique(span for span in headers if normalize_table_label(span.text).casefold() == species)
-        if not header or not (lane := _ppm_lane(header, units, values)):
+        if not header or not (lane := _ppm_lane(header, headers, units, values)):
             return ()
         components[species] = (header, *lane)
     if len({value for _, _, value in components.values()}) != len(_OXIDES):
@@ -97,13 +99,14 @@ def read_native_magnet_group(document, binding, grade):
         return None
     caption = original_resource_quote(document, page, binding["caption"])
     definition = original_resource_quote(document, page, binding["definition"])
+    definition_locator = binding.get("definition_locator") or f"PDF page {page}, line {binding['definition_line']}"
     if (not caption or caption.locator != binding["caption_locator"] or not definition
-            or definition.locator != f"PDF page {page}, line {binding['definition_line']}"):
+            or definition.locator != definition_locator):
         return None
     headers, units, values = (_spans(lines, page, number) for number in (head, unit, row))
     anchor = _unique(part for part in values if (part.start_column, part.end_column, part.text) == (start, stop, grade["raw_value"]))
     group = _unique(part for part in headers if _GROUP_HEADER.fullmatch(normalize_table_label(part.text)))
-    if not (anchor and group and (lane := _ppm_lane(group, units, values))):
+    if not (anchor and group and (lane := _ppm_lane(group, headers, units, values))):
         return None
     unit_span, reading = lane
     if reading == anchor or column_spans_overlap(reading, anchor):

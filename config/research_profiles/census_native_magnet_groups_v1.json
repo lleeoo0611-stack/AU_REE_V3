@@ -39,6 +39,19 @@
       "data_rows": [11, 13],
       "definition_line": 22,
       "definition": "• Magnet Rare Earth Oxides (MREO) defined as Pr, Nd, Tb, Dy"
+    },
+    {
+      "project_id": "AU-4ec1fb08563b42352d29",
+      "source_sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+      "physical_page": 16,
+      "scope": "Cowalinya Rare Earth Project all saprolite layers Mineral Resource",
+      "caption": "Table 3: Estimate of Mineral Resources for Cowalinya Rare Earth Project.",
+      "caption_locator": "PDF page 16, line 1",
+      "header_line": 7,
+      "unit_line": 9,
+      "data_rows": [10, 13],
+      "definition_locator": "PDF page 16, lines 30-31",
+      "definition": "4 Total magnet REO (MREO) = (Pr6O11 + Nd2O3 + Tb4O7 + Dy2O3)"
     }
   ]
 }
