@@ -87,6 +87,8 @@ R133 將會計詞彙、準則引文及公司名稱與實際資源聲明分開，
 
 R134 回讀礦權涵蓋子區和季度礦權表，並核對 Arunta West 發行人網站及公告，展示候選累計 1,276 格。[來源版次、逐格核對與重播](../research/census_native_tenement_records_r134.md)
 
+R135 從公開發行人年報和簡報回讀 Viper 與 Graceland 的歷史礦權及公告日期，展示候選累計 1,280 格。[同案證據、例外與重播](../research/census_filed_historical_tenements_r135.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
