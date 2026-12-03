@@ -1,17 +1,20 @@
 """Read oxide attributes printed as rows of a dated mineral-resource statement."""
 
+from decimal import Decimal, InvalidOperation
 from itertools import pairwise
 import re
 
-from .census_display_evidence import source_anchor
+from .census_display_evidence import display_temporal, source_anchor
 from .documents import DocumentError
-from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
+from .issuer_status import index_scope_aliases
+from .normalization import KNOWN_OXIDE_SPECIES, exact_unit_exponent, reported_interval
 from .observations import NUMBER, digest
 from .resource_statement_qualifiers import bind_statement_qualifiers, resource_table_effective_date
-from .resource_statement_text import explicitly_unapplied_cutoff, original_resource_quote, registered_resource_scope
+from .resource_statement_text import explicitly_unapplied_cutoff, original_resource_quote, registered_resource_scope, reported_date_matches
 from .resource_table_binding import (
     Span, column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span,
 )
+from .table_geometry import open_table_geometry
 
 _KIND = "census-resource-attributes-as-rows-v1"
 _ATTRIBUTE = re.compile(r"(?P<species>\w+)\s*\((?P<unit>%|ppm)\)", re.I)
@@ -38,6 +41,12 @@ _CHEM_HEADER = re.compile(r"\b(?:TREO\s*[-–−]\s*CeO2|TREO|[A-Z][a-z]?\d*O\d+
 _CLASS = re.compile(r"^(?P<label>Measured|Indicated|Inferred|Total)(?:\(\d+\)|\d+)?$", re.I)
 _OXIDE_SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 
+_CUTOFF_TABLE = re.compile(r"^\s*Table\s+[\w.-]+\s*[:.]\s*.*\bInferred Mineral Resource Estimates?\s*$", re.I)
+_HEADER_NUMBER = re.compile(r"^\s*(?:Table|Figure|Appendix)\s+[\w.-]+\s*[:.]", re.I)
+_UNCHANGED_RESOURCE = re.compile(r"\b(?:no new Mineral Resource estimates? have been reported)\b"
+                                 r".{0,160}\bno changes to the previously reported Mineral Resource estimate\b", re.I)
+_LITERAL_HEADER = re.compile(r"\b(?:TREO\s*[-–−]\s*CeO2|TREO|Tonnes|[A-Z][a-z]?\d*O\d+)\b", re.I)
+_HEADER_UNIT = re.compile(r"\(\s*(?P<unit>ppm|Mt|kt|t|%)\s*\)", re.I)
 
 def _resource_scope(project, current, previous):
     estimate = resource_table_effective_date(current.text)
@@ -161,9 +170,9 @@ def _scope_head(project, caption):
     return any(len(name) >= 4 and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", caption, re.I) for name in aliases)
 
 
-def _native_heading(line, page, index):
+def _token_spans(line, page, index, grammar):
     return tuple(Span(page, index, m.start() + 1, m.end(), line[m.start():m.end()])
-                 for m in _CHEM_HEADER.finditer(line.translate(_OXIDE_SUBSCRIPTS)))
+                 for m in grammar.finditer(line.translate(_OXIDE_SUBSCRIPTS)))
 
 
 def _total_measurements(lines, page, index, end, headers):
@@ -220,7 +229,7 @@ def _heavy_mineral_panels(document, project):
             if not _scope_head(project, scope.text):
                 continue
             for index in range(section + 1, end):
-                headers = _native_heading(lines[index - 1], page, index)
+                headers = _token_spans(lines[index - 1], page, index, _CHEM_HEADER)
                 if len(headers) < 4 or len({h.text.translate(_OXIDE_SUBSCRIPTS).casefold() for h in headers}) != len(headers):
                     continue
                 tiers = [n for n in range(max(section + 1, index - 5), index)
@@ -260,3 +269,191 @@ def heavy_mineral_oxide_facts(project, edition, temporal, document, needed):
                 "scope": heading["text"], "statement_id": statement, "material": "HEAVY_MINERAL",
                 "native_precision": (format(lower, "f"), format(upper, "f")),
             }
+
+
+def _decimal(text):
+    return Decimal(text.replace(",", ""))
+
+
+def _same_quantity(value, unit, expected):
+    try:
+        converted = _decimal(value).scaleb(exact_unit_exponent(unit, expected["unit"]))
+        return converted == _decimal(expected["value"])
+    except (InvalidOperation, ValueError):
+        return False
+
+
+def _primary_context(entries):
+    roles = []
+    for key in ("mre_date", "mre_cutoff", "inf_ore_mt", "inf_treo_grade"):
+        candidates = entries.get(key, ())
+        if len(candidates) != 1:
+            return None
+        roles.append(candidates[0])
+    day, cutoff, tonnes, grade = roles
+    src = day["evidence"].get("sha256")
+    pub = day.get("date_basis") == "PUBLICATION_UPPER_BOUND" and day["evidence"]["metadata"].get("first_publication")
+    if not pub or not src or not all(item["evidence"].get("sha256") == src for item in (cutoff, tonnes, grade)):
+        return None
+    base = cutoff["evidence"]["metadata"].get("cutoff") or {}
+    if (tonnes["material"] != grade["material"] or tonnes["material"] != "WHOLE_ORE"
+            or grade["basis"] != "TREO" or tonnes["statement_id"] != grade["statement_id"]):
+        return None
+    if (base.get("kind") != "GRADE" or base.get("unit") not in {"ppm", "%"}
+            or not re.fullmatch(NUMBER, base.get("amount", "")) or not base.get("analyte")):
+        return None
+    return day["statement_date"], src, base, tonnes, grade
+
+
+def _section_scope(document, project, lines, page, first, date):
+    title = original_line_span(lines, first, page)
+    aliases = index_scope_aliases(project)
+    if not any(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", title.text, re.I) for alias in aliases):
+        return None
+    prefix = " ".join(" ".join(line.split()) for line in lines[max(0, first - 9):first - 1])
+    match = _UNCHANGED_RESOURCE.search(prefix)
+    if not match or not reported_date_matches(prefix, date, effective=False):
+        return None
+    original = original_resource_quote(document, page, prefix.strip())
+    return (title, original) if original else None
+
+
+def _threshold_header(lines, first, index, header, declared):
+    if index - first < 3:
+        return None
+    parent = tuple(span for n in range(max(first + 1, index - 3), index)
+                   for span in layout_line_spans(lines[n - 1], header.physical_page, n)
+                   if column_spans_overlap(span, header))
+    if len(parent) < 2 or not re.search(r"\bCut[ -]?off\b", parent[0].text, re.I):
+        return None
+    folded = lambda text: re.sub(r"\s+", "", text.casefold().replace("−", "-").replace("–", "-"))
+    combined = "".join(span.text for span in (*parent[1:], header))
+    return parent if folded(combined) == folded(declared) else None
+
+
+def _native_cutoff_row(lines, page, header, end, headers, base):
+    rows = []
+    for n in range(header + 2, min(end, header + 13)):
+        if not re.fullmatch(rf"\s*{NUMBER}(?:\s+{NUMBER})*\s*", lines[n - 1]):
+            continue
+        rail = layout_line_spans(lines[n - 1], page, n, disjoint=True)
+        if len(rail) != len(headers) or _decimal(rail[0].text) != _decimal(base["amount"]):
+            continue
+        rows.append(rail)
+    return rows[0] if len(rows) == 1 else None
+
+
+def _aligned_cutoff_panel(lines, page, first, end, base, tonnes, grade):
+    for n in range(first + 2, min(end - 2, first + 12)):
+        headers = _token_spans(lines[n - 1], page, n, _LITERAL_HEADER)
+        if len(headers) < 6 or headers[1].text.casefold() != "tonnes":
+            continue
+        cutoff = _threshold_header(lines, first, n, headers[0], base["analyte"])
+        units = _token_spans(lines[n], page, n + 1, _HEADER_UNIT)
+        if not cutoff or len(units) != len(headers):
+            continue
+        unit = [re.sub(r"[()\s]", "", span.text) for span in units]
+        if unit[0].casefold() != base["unit"].casefold() or unit[1] not in {"Mt", "kt", "t"}:
+            continue
+        if not all(column_spans_overlap(a, b) for a,b in zip(headers,units,strict=True)):
+            continue
+        cells = _native_cutoff_row(lines, page, n, end, headers, base)
+        if not cells:
+            continue
+        total_treo = [i for i, head in enumerate(headers) if head.text.casefold() == "treo"]
+        if len(total_treo) != 1:
+            continue
+        grade_pos, = total_treo
+        if (_same_quantity(cells[1].text, unit[1], tonnes)
+                and _same_quantity(cells[grade_pos].text, unit[grade_pos], grade)):
+            yield headers, units, unit, cutoff, cells
+
+
+def _reaffirmed_tables(document, project, date, base, tonnes, grade):
+    for page, text in enumerate(document.pages, 1):
+        if not _UNCHANGED_RESOURCE.search(" ".join(text.split())):
+            continue
+        lines = tuple(text.splitlines())
+        sections = [n for n, line in enumerate(lines, 1) if _HEADER_NUMBER.match(line)]
+        for first, end in pairwise((*sections, len(lines) + 1)):
+            if not _CUTOFF_TABLE.match(lines[first - 1]):
+                continue
+            if content := _section_scope(document, project, lines, page, first, date):
+                for geometry in _aligned_cutoff_panel(lines, page, first, end, base, tonnes, grade):
+                    yield lines, content, geometry
+
+
+def _word_sequence(parts):
+    return tuple(part.text.translate(_OXIDE_SUBSCRIPTS).casefold() for part in parts)
+
+
+def _physical_panel_geometry(reader, page, headers, units, values):
+    lines = reader.word_lines(page)
+    targets = tuple(_word_sequence(parts) for parts in (headers, units, values))
+    evidence = [lines[idx:idx + 3] for idx in range(len(lines) - 2)
+                if tuple(_word_sequence(part) for part in lines[idx:idx + 3]) == targets]
+    if len(evidence) != 1:
+        return None
+    header, unit, row = evidence[0]
+    for index, (head, measure, cell) in enumerate(zip(header, unit, row, strict=True)):
+        neighbors = [other for other, item in enumerate(header)
+                     if max(cell.bbox[0], item.bbox[0]) <= min(cell.bbox[2], item.bbox[2])]
+        if neighbors != [index] or max(head.bbox[0], measure.bbox[0]) > min(head.bbox[2], measure.bbox[2]):
+            return None
+    return header, unit, row
+
+
+def _reaffirmed_measurements(edition, document, project, original, original_day, base, tonnes, grade, wanted, survey, when):
+    for lines, (scope, witness), (headers, units, unit, cutoff, cells) in _reaffirmed_tables(
+            document, project, original_day, base, tonnes, grade):
+        page, row = scope.physical_page, cells[0].line
+        try:
+            with open_table_geometry(survey.cas.read(edition["sha256"]), "pymupdf") as reader:
+                boxes = _physical_panel_geometry(reader, page, headers, units, cells)
+        except (ImportError, OSError, ValueError):
+            continue
+        if boxes is None:
+            continue
+        statement = digest([edition["sha256"], page, scope.line, row, base])
+        for index, head in enumerate(headers[2:], 2):
+            species = _OXIDES.get(head.text.translate(_OXIDE_SUBSCRIPTS).casefold())
+            field = f"el_{species.casefold()}" if species else ""
+            if field not in wanted or unit[index] not in {"ppm", "%"}:
+                continue
+            cell = cells[index]
+            proof = source_anchor(edition, page=page, quote=" ".join(lines[row - 1].split()), locator=cell.locator,
+                                  published_at=when.publication_date, temporal_decision_id=when.decision_id,
+                                  material={"basis": "WHOLE_ORE"}, cutoff=base, cutoff_header=[p.to_dict() for p in cutoff],
+                                  value_header=head.to_dict(), unit_anchor=units[index].to_dict(),
+                                  physical_boxes={kind: parts[index].bbox for kind, parts in zip(("header", "unit", "value"), boxes)},
+                                  scope_anchor=scope.to_dict(), reaffirmation_quote=witness.text,
+                                  reaffirmation_locator=witness.locator, original_resource_sha256=original,
+                                  original_resource_publication_day=original_day, rule="census-reaffirmed-cutoff-composition-v1")
+            _, low, high = reported_interval(cell.text)
+            extra = {"raw_value": cell.text, "raw_unit": unit[index], "unit": unit[index], "basis": species,
+                     "scope": scope.text, "statement_id": statement, "material": "WHOLE_ORE", "category": "INFERRED_ONLY",
+                     "native_precision": (format(low, "f"), format(high, "f"))}
+            yield field, cell.text, proof, extra
+
+
+def reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified):
+    if not (basis := _primary_context(entries)):
+        return
+    original_day, original, base, tonnes, grade = basis
+    wanted = {f"el_{name}" for name in _OXIDES if not entries.get(f"el_{name}")}
+    if not wanted:
+        return
+    found = {}
+    for edition in scoped.values():
+        when = display_temporal(qualified, edition)
+        if not when or not when.publication_date or when.status != "ELIGIBLE" or when.publication_date <= original_day:
+            continue
+        document = survey.document(edition["sha256"])
+        if document is None or document.source_sha256 == original:
+            continue
+        for field, val, proof, extra in _reaffirmed_measurements(
+                edition, document, project, original, original_day, base, tonnes, grade, wanted, survey, when):
+            found.setdefault(field, {})[(val, extra["unit"], extra["scope"])] = (val, proof, extra)
+    for field, choices in found.items():
+        if len(choices)==1:
+            yield field, *next(iter(choices.values()))

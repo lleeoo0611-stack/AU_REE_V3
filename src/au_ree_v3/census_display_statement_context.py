@@ -13,6 +13,7 @@ from .development import reported_calendar_date
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER, digest
+from .resource_attribute_geometry import reviewed_reaffirmed_oxides
 from .resource_statement_qualifiers import reported_cutoff_values, resource_area_caption_cutoff, resource_table_effective_date
 from .resource_statement_text import CUTOFF_ANALYTE, CUTOFF_TERM, cutoff_analyte_continues, original_resource_quote
 
@@ -295,6 +296,7 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     if not records["mre_date"] and len(archive_dates) == 1:
         yield "mre_date", *next(iter(archive_dates.values()))
     yield from source_bound_statement_context(entries, survey, heavy_mineral=True)
+    yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
 
 
 def oxide_disclosure_counts(entries):

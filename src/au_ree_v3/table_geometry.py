@@ -379,15 +379,31 @@ class GeometryReader:
     document: object
     page_count: int
     cached_page: Callable[[int], tuple[GeometryRow, ...]] | None = None
+    cached_word_lines: Callable[[int], tuple[tuple[PositionedText, ...], ...]] | None = None
 
-    def page(self, number: int) -> tuple[GeometryRow, ...]:
+    def _check_number(self, number):
         if type(number) is not int or not 1 <= number <= self.page_count:
             raise DocumentError("EVIDENCE_INSUFFICIENT", "PHYSICAL_PAGE_MISSING")
+
+    def word_lines(self, number: int) -> tuple[tuple[PositionedText, ...], ...]:
+        """Read original word boxes in physical line order before table-role inference."""
+        self._check_number(number)
+        if self.cached_word_lines is not None:
+            return self.cached_word_lines(number)
+        if self.method == "pymupdf":
+            return group_words_by_line(mupdf_words(self.document[number - 1]))
+        page = self.document.pages[number - 1]
+        try:
+            return group_words_by_line(_plumber_fragments(page))
+        finally:
+            page.close()
+
+    def page(self, number: int) -> tuple[GeometryRow, ...]:
+        self._check_number(number)
         if self.cached_page is not None:
             return self.cached_page(number)
         if self.method == "pymupdf":
-            words = tuple(mupdf_words(self.document[number - 1]))
-            lines = tuple(group_line_cells(line) for line in group_words_by_line(words))
+            lines = tuple(group_line_cells(line) for line in self.word_lines(number))
             return tuple(geometry_rows(number, lines, lines))
         page = self.document.pages[number - 1]
         try:
@@ -445,6 +461,10 @@ def _restored_geometry_rows(payload):
     ) for row in payload)
 
 
+def _restored_word_lines(payload):
+    return tuple(tuple(PositionedText(word["text"], tuple(word["bbox"])) for word in line) for line in payload)
+
+
 @contextmanager
 def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
     """Read source-aligned geometry, opening the backend only for missing views."""
@@ -473,8 +493,12 @@ def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
                 lambda rows: [asdict(row) for row in rows], _restored_geometry_rows,
             )
 
+        def cached_word_lines(number):
+            return lookup({"word_lines": number}, lambda: reader().word_lines(number),
+                          lambda lines: [[asdict(word) for word in line] for line in lines], _restored_word_lines)
+
         page_count = lookup({"page_count": True}, lambda: reader().page_count, int, _cached_count)
-        yield GeometryReader(method, None, page_count, cached_page)
+        yield GeometryReader(method, None, page_count, cached_page, cached_word_lines)
 
 
 # Original spellings used by the column-role experiment and geometry tests.
