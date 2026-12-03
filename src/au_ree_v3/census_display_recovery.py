@@ -729,8 +729,7 @@ def native_resource_facts(project, edition, survey, temporal):
         area_cutoff = resource_area_caption_cutoff(area_caption)
         if cutoff and area_cutoff and cutoff != area_cutoff:
             continue
-        if not cutoff and area_cutoff:
-            cutoff = area_cutoff
+        cutoff = cutoff or area_cutoff
         scope_is_local = scope.locator not in "; ".join(part.to_dict()["locator"] for part in caption)
         if cutoff is None and scope_is_local and len(options := reported_cutoff_values(scope.text)) == 1:
             cutoff, = options
