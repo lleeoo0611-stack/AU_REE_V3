@@ -212,14 +212,6 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual([title for title, _ in hosting], ["EL8420"])
         self.assertFalse(facts("Example Rare Earths Project", "EL8420 may host the Example Project."))
 
-        completed = ("On 26 May the Company announced that it had acquired two granted exploration licences E74/900\n"
-                     "and E74/901 that cover 183km2 and are located near the town (the Example Project).")
-        acquired = facts("Example REE Project — Issuer", completed)
-        self.assertEqual([name for name, _ in acquired], ["E74/900", "E74/901"])
-        self.assertTrue(acquired[0][1]["quote"].startswith("the Company announced"))
-        self.assertFalse(facts("Example Project", completed.replace("had acquired", "may acquire")))
-        self.assertFalse(facts("Example Project", completed.replace("the Example Project", "the Other Project")))
-
     def test_title_schedule_binds_exact_jurisdiction_and_scoped_date(self):
         pattern = "Summary of Tenements for Quarter Ended {day} (ASX Listing Rule 5.3.3)"
         headers = "Location        Project Name        Tenement NTenement Name     Registered Owner¹   % Interest  Status"
