@@ -980,6 +980,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "geometry_oxides": {"engine": oxide_geometry_runtime(),
                             "attribute_rows_sha256": digest(Path(__file__).with_name("resource_attribute_geometry.py").read_bytes()),
                             "paired_oxide_grades_sha256": digest(Path(__file__).with_name("census_display_paired_oxides.py").read_bytes()),
+                            "linked_treo_proportions_sha256": digest(Path(__file__).with_name("resource_treo_proportions.py").read_bytes()),
                             "sha256": digest(Path(__file__).with_name("census_display_oxide_geometry.py").read_bytes())},
         "evidence_input_sha256": evidence_pins, "registry_sha256": registry.sha256,
     })

@@ -20,6 +20,7 @@ from .resource_table_binding import (
     candidate_header_role, candidate_header_unit, is_numbered_table_caption, layout_line_spans,
     column_spans_overlap, linked_panel_denominator, original_line_span,
 )
+from .resource_treo_proportions import linked_treo_proportions
 from .table_geometry import join_positioned_text, open_table_geometry
 
 _AGGREGATE = re.compile(r"(?:all\s+inferred|totals?(?:\s+inferred)?)", re.I)
@@ -354,6 +355,7 @@ def coordinate_oxide_facts(project, edition, survey, temporal, needed):
     if not document or not needed:
         return
     yield from basket_oxide_facts(project, edition, temporal, document, needed)
+    yield from linked_treo_proportions(project, edition, temporal, document, needed)
     yield from transposed_oxide_facts(project, edition, survey, temporal, document, needed)
     yield from heavy_mineral_oxide_facts(project, edition, temporal, document, needed)
     yield from _inline_inferred_oxides(project, edition, temporal, document, needed)
