@@ -2,16 +2,40 @@
 
 from calendar import monthrange
 from collections import defaultdict
+import re
 
 from .census_display_evidence import reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_temporal
+from .development import reported_calendar_date
 from .documents import DocumentError
-from .observations import digest
-from .resource_statement_qualifiers import reported_cutoff_values, resource_table_effective_date
-from .resource_statement_text import original_resource_quote
+from .observations import NUMBER, digest
+from .resource_statement_qualifiers import reported_cutoff_values, resource_area_caption_cutoff, resource_table_effective_date
+from .resource_statement_text import CUTOFF_ANALYTE, CUTOFF_TERM, cutoff_analyte_continues, original_resource_quote
 
 _FIELDS = ("mre_scope", "mre_cutoff")
 _REVIEWED_FIELDS = ("mre_scope", "mre_status", "mre_cutoff", "mre_date")
+
+_REVIEWED_HM = re.compile(
+    rf"\bMineral Resources?\s+(?:are\s+)?reported\s+(?P<relation>above|at)\s+(?:a\s+)?{CUTOFF_TERM}"
+    rf"\s+of\s+(?P<amount>{NUMBER})\s*(?P<unit>%)\s+(?P<analyte>(?:total\s+)?HM)\b", re.I,
+)
+_REVIEWED_POSTFIX = re.compile(
+    rf"\bMineral Resources?\s+(?:were|are)\s+reported\s+by\s+using\s+a\s+(?P<amount>{NUMBER})\s*"
+    rf"(?P<unit>ppm\b|%)\s+{CUTOFF_TERM}\s+based\s+on\s+(?P<analyte>{CUTOFF_ANALYTE})(?!\w)", re.I,
+)
+_SHORT_MONTHS = {month[:3].casefold(): month for month in (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)}
+_REVIEWED_DAY = re.compile(
+    r"^Table\s+[\w.-]+[:.\s–-].{0,130}\bMineral Resources?(?: Estimate)?\b[^.!?]{0,105}?"
+    r"\bat\s+(?P<day>\d{1,2})\s+(?P<month>[A-Za-z]{3})\s+(?P<year>\d{4})\b", re.I,
+)
+_REVIEWED_MONTH = re.compile(
+    r"^Table\s+[\w.-]+[:.\s–-].{0,130}\bMineral Resource Estimates?\s+[-–—]\s+"
+    r"(?P<date>[A-Za-z]+\s+\d{4})\s*$", re.I,
+)
+_NON_ESTIMATE_DATE = re.compile(r"\b(?:published|announced|publication|anticipated|expected|ore reserves?|exploration targets?)\b", re.I)
 
 
 def _measurements(entries):
@@ -124,6 +148,42 @@ def _date_by_cutoff(value, cutoff):
     return day <= cutoff
 
 
+def _reviewed_cutoffs(quote):
+    parsed = reported_cutoff_values(quote)
+    if parsed:
+        return parsed
+    if area := resource_area_caption_cutoff(quote):
+        return (area,)
+    return tuple(
+        {"kind": "GRADE", "amount": match["amount"], "unit": match["unit"].casefold(),
+         "analyte": match["analyte"], "operator": ">" if match.groupdict().get("relation", "").casefold() == "above" else ""}
+        for pattern in (_REVIEWED_HM, _REVIEWED_POSTFIX) for match in pattern.finditer(quote)
+        if not cutoff_analyte_continues(quote, match.end("analyte"))
+    )
+
+
+def _reviewed_estimate_date(quote):
+    if parsed := resource_table_effective_date(quote):
+        return parsed
+    if _NON_ESTIMATE_DATE.search(quote):
+        return None
+    if match := _REVIEWED_DAY.search(quote):
+        month = _SHORT_MONTHS.get(match["month"].casefold())
+        if not month:
+            return None
+        token = f"{match['day']} {month} {match['year']}"
+        raw = " ".join(match.groups())
+    elif match := _REVIEWED_MONTH.fullmatch(quote):
+        token = raw = match["date"]
+    else:
+        return None
+    try:
+        day = reported_calendar_date(token)
+    except ValueError:
+        return None
+    return {"date": day, "precision": "DAY" if len(day) == 10 else "MONTH", "as_reported": raw}
+
+
 def _reviewed_values(record, cutoff, missing):
     scope = record["display_scope"]
     anchors = record["caption_anchors"]
@@ -134,7 +194,7 @@ def _reviewed_values(record, cutoff, missing):
         yield "mre_status", "有 MRE（展示證據）", head, {}
     context = record["display_context"]
     if "mre_cutoff" in missing and (quote := context.get("reported_cutoff")):
-        cutoffs = reported_cutoff_values(quote)
+        cutoffs = _reviewed_cutoffs(quote)
         if len(cutoffs) == 1:
             value = cutoffs[0]
             label = " ".join(str(value[key]) for key in ("operator", "amount", "unit", "analyte") if value.get(key))
@@ -142,7 +202,7 @@ def _reviewed_values(record, cutoff, missing):
                                         "locator": context["reported_cutoff_locator"]}, {"cutoff": value}
     if "mre_date" in missing:
         for anchor in anchors:
-            if (value := resource_table_effective_date(anchor["text"])) and _date_by_cutoff(value, cutoff):
+            if (value := _reviewed_estimate_date(anchor["text"])) and _date_by_cutoff(value, cutoff):
                 yield "mre_date", value["date"], anchor, {"date": value}
 
 

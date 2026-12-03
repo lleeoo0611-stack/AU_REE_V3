@@ -305,6 +305,35 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         temporal.cutoff = "2026-04-27"
         self.assertNotIn("mre_date", records(rows, {CAPTURE: temporal}))
 
+    def test_reviewed_statement_recognizes_printed_short_dates_and_heavy_mineral_cutoffs(self):
+        project = SimpleNamespace(project_id=EDITION["project_ids"][0])
+        temporal = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE", cutoff="2026-12-01")
+        entries = {field: [] for field in ("mre_scope", "mre_status", "mre_cutoff", "mre_date")}
+
+        def records(title, cutoff):
+            scope = {"physical_page": 4, "locator": "PDF page 4, line 1", "text": title}
+            record = {"physical_page": 4, "display_scope": title, "caption_anchors": [scope],
+                      "value_anchor": {"locator": "PDF page 4, line 6"}, "display_context": {
+                          "material_basis": "HEAVY_MINERAL", "reported_cutoff": cutoff,
+                          "reported_cutoff_locator": "PDF page 4, line 9"}}
+            with patch("au_ree_v3.census_display_statement_context.reviewed_resource_layouts",
+                       return_value=[(EDITION, record)]):
+                return {field: (value, proof) for field, value, proof, _ in reviewed_statement_context(
+                    entries, {}, project, {SHA: EDITION}, None, {CAPTURE: temporal})}
+
+        title = "Table 6: Example Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)"
+        outputs = records(title, "Mineral Resource reported above a cut-off grade of 1.0% total HM.")
+        self.assertEqual(outputs["mre_cutoff"][0], "> 1.0 % total HM")
+        self.assertEqual(outputs["mre_date"][0], "2025-12-31")
+        self.assertEqual(outputs["mre_date"][1]["metadata"]["date"]["as_reported"], "31 Dec 2025")
+        qualifier = "In-situ Mineral Resources were reported by using a 300ppm cut-off based on TREO-CeO2."
+        outputs = records("Table 1: Example Inferred Mineral Resource estimates - October 2025", qualifier)
+        self.assertEqual(outputs["mre_date"][0], "2025-10")
+        self.assertEqual(outputs["mre_cutoff"][0], "300 ppm TREO-CeO2")
+        outputs = records(title.replace("at 31", "published at 31"), "cut-off used 1.0%")
+        self.assertNotIn("mre_date", outputs)
+        self.assertNotIn("mre_cutoff", outputs)
+
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):
             return f"{label:>10}  {category:>12}" + "".join(f"{item:>14}" for item in items)
