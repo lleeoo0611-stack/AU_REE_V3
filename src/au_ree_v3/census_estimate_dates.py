@@ -44,6 +44,7 @@ _REFERENCED_ESTIMATE = re.compile(
     r'\(ASX Announcement [“"](?P<title>.+?)[”"]\)', re.I,
 )
 _TABLE_NUMBER = re.compile(r"^Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*):", re.I)
+_NUMERIC_RESOURCE_MONTH = re.compile(r"\bMineral Resources?\s+[-–—]\s+(?P<month>0?[1-9]|1[0-2])/(?P<year>[1-9]\d{3})\s*$", re.I)
 
 
 def reported_estimate_year(caption, cutoff):
@@ -161,6 +162,70 @@ def reviewed_resource_panel_date(dates, record, cutoff):
                 and day == publication_calendar_date(printed[1]) and day <= cutoff):
             eligible.append((day, proof))
     return eligible[0] if len(eligible) == 1 else None
+
+
+def _table_measurement_line(item, scope):
+    evidence = item["evidence"]
+    fixed = scope["evidence"]
+    if (item["scope"] == scope["scope"] and evidence.get("sha256") == fixed.get("sha256")
+            and evidence.get("page") == fixed.get("page")
+            and evidence.get("metadata", {}).get("temporal_decision_id") == fixed["metadata"]["temporal_decision_id"]
+            and (found := re.fullmatch(rf"PDF page {fixed['page']}, line (\d+), columns \d+-\d+", evidence["locator"]))):
+        return int(found[1])
+    return None
+
+
+def _reported_month_in_footer_table(document, project, footer, measurements, cutoff):
+    page = footer.page
+    match = re.fullmatch(rf"PDF page {page}, line (\d+)", footer.locator)
+    if not match or not _TABLE_NUMBER.match(footer.text):
+        return None
+    end = int(match[1])
+    lines = document.locate(page).text.splitlines()
+    candidates = []
+    for number in range(end - 1, max(0, end - 45), -1):
+        text = " ".join(lines[number - 1].split())
+        if is_numbered_table_caption(text):
+            break
+        if (found := _NUMERIC_RESOURCE_MONTH.search(text)) and any(number < line < end for line in measurements):
+            anchor = {"physical_page": page, "locator": f"PDF page {page}, line {number}", "text": text}
+            if registered_resource_scope({"caption_anchors": [anchor]}, project):
+                candidates.append((found, anchor))
+    if len(candidates) != 1:
+        return None
+    (found, anchor), = candidates
+    month = f"{found['year']}-{int(found['month']):02d}"
+    return (month, found[0].split()[-1], anchor) if resource_effective_by_cutoff({"date": month, "precision": "MONTH"}, cutoff) else None
+
+
+def reviewed_footer_table_month(entries, registered, scoped, survey, qualified):
+    """Read the printed month of a verified resource panel with a trailing table caption."""
+    if entries.get("mre_date") or len(scopes := entries.get("mre_scope", ())) != 1:
+        return None
+    scope, = scopes
+    source = scope["evidence"]
+    meta = source.get("metadata", {})
+    edition = scoped.get(source.get("sha256"))
+    if not edition or meta.get("rule") != "census-display-original-facts-v1" or not source.get("page"):
+        return None
+    temporal = display_temporal(qualified, edition)
+    if (not temporal or temporal.status != "ELIGIBLE" or temporal.decision_id != meta.get("temporal_decision_id")
+            or not (document := survey.document(edition["sha256"]))):
+        return None
+    footer = original_resource_quote(document, source["page"], source["quote"])
+    if not footer or footer.locator != source["locator"].split(", columns", 1)[0]:
+        return None
+    measurements = [line for column in ("mi_ore_mt", "inf_ore_mt") for item in entries.get(column, ())
+                    if (line := _table_measurement_line(item, scope))]
+    if not (reported := _reported_month_in_footer_table(document, registered, footer, measurements, temporal.cutoff)):
+        return None
+    value, raw, witness = reported
+    proof = source_anchor(edition, page=witness["physical_page"], quote=witness["text"], locator=witness["locator"],
+                          published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                          rule="census-reported-footer-table-month-v1", footer={"quote": footer.text, "locator": footer.locator},
+                          date={"as_reported": raw, "precision": "MONTH", "date": value})
+    statement = scope["statement_id"] or digest([registered.project_id, edition["sha256"], witness, footer.locator])
+    return value, proof, {"scope": scope["scope"], "statement_id": statement, "date_basis": "REPORTED_ESTIMATE_MONTH"}
 
 
 def _receipt_rows(store, digest):
