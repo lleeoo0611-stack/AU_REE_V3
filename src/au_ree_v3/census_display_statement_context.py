@@ -7,6 +7,7 @@ import re
 
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
+from .census_estimate_dates import reviewed_archive_date
 from .contracts import canonical_json
 from .development import reported_calendar_date
 from .documents import DocumentError
@@ -256,6 +257,7 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     if not missing:
         return
     records = defaultdict(dict)
+    archive_dates = {}
     for edition, record in reviewed_resource_layouts(inputs, project, scoped, survey):
         temporal = display_temporal(qualified, edition)
         if not temporal or temporal.status != "ELIGIBLE":
@@ -263,6 +265,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
         anchors = record["caption_anchors"]
         scope = record["display_scope"]
         statement = digest([project.project_id, edition["sha256"], anchors])
+        if "mre_date" in missing and (archive := reviewed_archive_date(inputs, project, edition, record, survey, temporal.cutoff)):
+            archive_dates.setdefault((edition["sha256"], archive[0]), archive)
         contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
                     _reviewed_values(record, temporal.cutoff, missing))
         for field, value, witness, metadata, fields in chain(contexts, _reviewed_quantity(record, missing)):
@@ -288,6 +292,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             continue
         for value, proof, fields in candidates:
             yield field, value, proof, fields
+    if not records["mre_date"] and len(archive_dates) == 1:
+        yield "mre_date", *next(iter(archive_dates.values()))
     yield from source_bound_statement_context(entries, survey, heavy_mineral=True)
 
 

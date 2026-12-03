@@ -1,16 +1,126 @@
 """Project explicit scope dates and verified first disclosures to the display-only grid."""
 
+from datetime import date
+import json
 import re
 from types import SimpleNamespace
 
 from .census_display_evidence import source_anchor
+from .census_public_disclosures import exact_public_response
+from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
+from .issuer_publication import archive_index_url, parse_archive_index
+from .issuer_status import index_scope_aliases
+from .public_source_intake import RECEIPT_SCHEMA
+from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
 from .resource_statement_text import original_resource_quote, registered_resource_scope
+from .resource_table_binding import original_line_span
+from .source_link_discovery import replay_pdf_link_pages
 
 _DATED_SCOPE = re.compile(r"^(As at .+?) resource scope$", re.I)
 _LOCAL_DATE = re.compile(r"^As at\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})(?:\s+\d{1,2})?$", re.I)
 _DATE_ROLE = "ESTIMATE_EFFECTIVE_DATE"
 _PUBLICATION_ROLE = "PUBLICATION_UPPER_BOUND"
+_PUBLICATION_PROFILE = "census-issuer-archive-bounds-v1"
+_ISSUER_ARCHIVE_LABEL = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})\s+(.+)$")
+
+
+def _receipt_rows(store, digest):
+    result = json.loads(store.read(digest))
+    if result["schema"] != RECEIPT_SCHEMA:
+        raise ValueError("Publication bound requires an exact public intake receipt")
+    return result["entries"]
+
+
+def _publisher_label(pages, project_id, source_url):
+    labels = [(page, lead["anchor_text"]) for page in pages if page["project_id"] == project_id
+              for lead in page["leads"] if lead["url"] == source_url]
+    if len(labels) != 1:
+        raise ValueError("Publication bound requires one exact issuer archive PDF link")
+    (page, label), = labels
+    if not (found := _ISSUER_ARCHIVE_LABEL.fullmatch(label)):
+        raise ValueError("Publisher archive link does not state its announcement date")
+    day, month, year = (int(part) for part in found.groups()[:3])
+    return date(year, month, day), found[4], page
+
+
+def _headline_identity(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.casefold()))
+
+
+def _archive_publication(pin, profile, plan, project, edition, survey):
+    code, digest, url = project.listing_code, edition["sha256"], edition["url"]
+    if pin["ticker"] != code or pin["url"] != url or not code:
+        raise ValueError("Publication bound changes the registered issuer or original URL")
+    store = survey.cas
+    pages = replay_pdf_link_pages(plan["entries"], store, pin["issuer_index_intake_sha256"], profile["link_plan_sha256"])
+    day, title, issuer = _publisher_label(pages, project.project_id, url)
+    locator = archive_index_url(code, day.year)
+    exchange = exact_public_response(store, _receipt_rows(store, pin["exchange_index_intake_sha256"]), locator, "text/html")
+    records = parse_archive_index(store.read(exchange["sha256"]), code, day.year)
+    if not any(row["document_id"] == pin["exchange_document_id"] and row["archive_day"] == day.isoformat()
+               and _headline_identity(row["headline"]) == _headline_identity(title) for row in records):
+        raise ValueError("Official ASX archive does not corroborate the issuer date and announcement")
+    capture = exact_public_response(store, _receipt_rows(store, pin["pdf_intake_sha256"]), url, "application/pdf")
+    if capture["sha256"] != digest:
+        raise ValueError("The archived announcement URL returned a different edition")
+    proof = TemporalEvidence(digest, "PUBLISHER_EDITION_RECORD", day.isoformat(),
+                             f"{locator}#{pin['exchange_document_id']}", exchange["sha256"])
+    trace = {"issuer_index_url": issuer["page_url"], "issuer_index_html_sha256": issuer["html_sha256"],
+             "issuer_index_intake_sha256": pin["issuer_index_intake_sha256"], "issuer_headline": title,
+             "exchange_index_intake_sha256": pin["exchange_index_intake_sha256"],
+             "exchange_document_id": pin["exchange_document_id"], "pdf_intake_sha256": pin["pdf_intake_sha256"]}
+    return day.isoformat(), proof, capture["at"], trace
+
+
+def _original_archive_heading(document, record):
+    for anchor in record["caption_anchors"]:
+        locator = re.fullmatch(r"PDF page \d+, line (\d+)", anchor["locator"])
+        if locator:
+            page = anchor["physical_page"]
+            span = original_line_span(document.locate(page).text.splitlines(), int(locator[1]), page)
+            if " ".join(span.text.split()) == " ".join(anchor["text"].split()):
+                yield span
+
+
+def reviewed_archive_date(inputs, project, edition, record, survey, cutoff):
+    """Apply the existing first-publication bound to a dual-index same-SHA original."""
+    profile = inputs.get("census_issuer_archive_bounds_v1", {})
+    if profile.get("schema") != _PUBLICATION_PROFILE:
+        return None
+    pins = [item for item in profile["records"]
+            if (item["project_id"], item["source_sha256"]) == (project.project_id, edition["sha256"])]
+    if len(pins) != 1 or pins[0]["scope_reference"] not in index_scope_aliases(project):
+        return None
+    pin, = pins
+    try:
+        day, publication, acquired, trace = _archive_publication(
+            pin, profile, inputs["issuer_link_discovery_v1"], project, edition, survey)
+        document = survey.document(edition["sha256"])
+        if not document:
+            return None
+        caption = tuple(_original_archive_heading(document, record))
+        if not caption or not re.search(rf"\bASX\s*[:–-]\s*{re.escape(project.listing_code)}\b", document.pages[0], re.I):
+            return None
+        witness = discover_first_publication_witness(document, pin["scope_reference"], day)
+        declared = {"first_publication": witness, "publication_date": day}
+        bound = first_publication_upper_bound(document, declared, caption, effective_date=None)
+        if not bound:
+            return None
+        decision = evaluate_temporal(source_sha256=edition["sha256"], cutoff=cutoff, publication_date=day,
+                                     historical_date_upper_bound=day, evidence=(publication,), acquired_at=acquired,
+                                     historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
+    except (OSError, ValueError, KeyError):
+        return None
+    if decision.status != "ELIGIBLE":
+        return None
+    date_witness = bound["date_witness"]
+    proof = source_anchor(edition, page=date_witness["physical_page"], quote=date_witness["quote"],
+                          locator=date_witness["locator"], published_at=day, temporal_decision_id=decision.decision_id,
+                          temporal_decision=decision.to_dict(), publication_archive=trace, first_publication=bound)
+    fields = {"scope": record["display_scope"], "statement_date": day, "date_basis": _PUBLICATION_ROLE,
+              "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"}}
+    return f"≤ {day}", proof, fields
 
 
 def _relative_statement_date(document, page, locator, project):

@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from au_ree_v3.census_display_evidence import open_inputs, tenement_references
 from au_ree_v3.census_display_statement_context import reviewed_statement_context, source_bound_statement_context
-from au_ree_v3.census_estimate_dates import display_estimate_dates
+from au_ree_v3.census_estimate_dates import display_estimate_dates, reviewed_archive_date
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
@@ -399,6 +399,48 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(quantities({**record, "display_context": {"material_basis": "CONCENTRATE"}}))
         self.assertFalse(quantities({**record, "variable": "other_reported_quantity"}))
         self.assertFalse(quantities(record, {**record, "value_anchor": {**record["value_anchor"], "text": "192,000,100"}}))
+
+    def test_archive_bound_requires_corroborated_date_and_exact_pdf(self):
+        pid = EDITION["project_ids"][0]
+        project = SimpleNamespace(project_id=pid, listing_code="EXM", name="Example Rare Earths Project")
+        url = EDITION["final_url"]
+        edition = {**EDITION, "url": url}
+        plan = {"schema": "census-issuer-archive-bounds-v1", "link_plan_sha256": "1" * 64,
+                "records": [{"project_id": pid, "ticker": "EXM", "scope_reference": "Example",
+                             "source_sha256": SHA, "url": url, "exchange_document_id": "02825161",
+                             "issuer_index_intake_sha256": "2" * 64, "exchange_index_intake_sha256": "3" * 64,
+                             "pdf_intake_sha256": "4" * 64}]}
+        title = "Table 1: Example Project Inferred Mineral Resource Estimate"
+        document = PDFDocument(SHA, ("ASX: EXM\n4 July 2024\n\nExample Metals is pleased to announce a maiden "
+                                     "Mineral Resource Estimate for the Example Project.", title), "synthetic")
+        record = {"display_scope": title, "caption_anchors": [
+                  {"physical_page": 2, "locator": "PDF page 2, line 1", "text": title}]}
+        survey = SimpleNamespace(document=lambda _: document, cas=SimpleNamespace(
+            read=lambda key: b"archive contents" if key == "e" * 64 else
+            b'{"schema":"public-source-intake-receipt-v1","entries":[]}'))
+        announcement = "Maiden Mineral Resource Estimate for the Example Project"
+        page = {"project_id": pid, "page_url": "https://issuer.example/archives/", "html_sha256": "f" * 64,
+                "leads": [{"url": url, "anchor_text": f"04/07/2024 {announcement}"}]}
+        row = {"document_id": "02825161", "archive_day": "2024-07-04", "headline": announcement}
+        inputs = {"census_issuer_archive_bounds_v1": plan, "issuer_link_discovery_v1": {"entries": []}}
+
+        def bound(source_sha=SHA, cutoff="2026-12-01"):
+            with (
+                patch("au_ree_v3.census_estimate_dates.replay_pdf_link_pages", return_value=[page]),
+                patch("au_ree_v3.census_estimate_dates.parse_archive_index", return_value=[row]),
+                patch("au_ree_v3.census_estimate_dates.exact_public_response", side_effect=[
+                    {"sha256": "e" * 64}, {"sha256": source_sha, "at": "2026-12-03T08:00:00+00:00"},
+                ]),
+            ):
+                return reviewed_archive_date(inputs, project, edition, record, survey, cutoff)
+
+        label, proof, fields = bound()
+        self.assertEqual((label, fields["date_basis"]), ("≤ 2024-07-04", "PUBLICATION_UPPER_BOUND"))
+        self.assertIsNone(proof["metadata"]["temporal_decision"]["effective_date"])
+        self.assertIsNone(bound(source_sha="d" * 64))
+        self.assertIsNone(bound(cutoff="2024-07-03"))
+        row["archive_day"] = "2024-07-05"
+        self.assertIsNone(bound())
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):

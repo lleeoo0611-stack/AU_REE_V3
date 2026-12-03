@@ -1,0 +1,17 @@
+{
+  "schema": "census-issuer-archive-bounds-v1",
+  "link_plan_sha256": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+  "records": [
+    {
+      "project_id": "AU-cc4e217a90b7123dce0a",
+      "ticker": "DEV",
+      "scope_reference": "Kennedy",
+      "source_sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+      "url": "https://www.devexresources.com.au/wp-content/uploads/2024/07/61214441.pdf",
+      "exchange_document_id": "02825161",
+      "exchange_index_intake_sha256": "168e8f758bf55a3083d67fdfdbf7c750487ac2b3f7677a4dc55fc095e20b0d63",
+      "issuer_index_intake_sha256": "0257991812448ae52a67f3aef04fdd92a3c91c87df407f864251db81484e2b7d",
+      "pdf_intake_sha256": "85862768109eb5c72f4174c3100c15768b94da84cde65b381b90119de73770b9"
+    }
+  ]
+}

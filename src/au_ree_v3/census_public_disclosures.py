@@ -18,7 +18,7 @@ from .public_source_intake import RECEIPT_SCHEMA
 SCHEMA = "census-public-disclosure-intakes-v1"
 
 
-def _exact_response(store, captures, url, mime):
+def exact_public_response(store, captures, url, mime):
     matches = [row for row in captures if row["url"] == url and row["status"] == "FETCHED"]
     if len(matches) != 1:
         raise ValueError("A public disclosure requires one unambiguous capture")
@@ -37,7 +37,7 @@ def _publisher_witness(store, captures, pin, url):
     index = index_url(code)
     if file_url(key) != url:
         raise ValueError("ASX index key does not identify the captured PDF URL")
-    response = _exact_response(store, captures(index_capture), index, "application/json")
+    response = exact_public_response(store, captures(index_capture), index, "application/json")
     body = store.read(response["sha256"])
     return {
         "kind": "ASX_OFFICIAL_INDEX", "code": code, "document_key": key,
@@ -50,7 +50,7 @@ def _review_edition(pin, captures, survey, timezone, cutoff, known_sha):
     intake, digest, url = (pin[k] for k in ("intake_sha256", "source_sha256", "url"))
     if known_sha.get(url, {digest}) != {digest}:
         raise ValueError("A changed URL cannot inherit the earlier edition's publication date")
-    response = _exact_response(survey.cas, captures(intake), url, "application/pdf")
+    response = exact_public_response(survey.cas, captures(intake), url, "application/pdf")
     if response["sha256"] != digest:
         raise ValueError("Disclosure SHA differs from the verified capture")
     edition = {"sha256": digest, "source_key": f"display-asx-{digest[:24]}", "receipt_sha256": intake,
