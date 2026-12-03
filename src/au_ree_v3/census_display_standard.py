@@ -830,7 +830,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                           and web[pid][route["legacy_id"]]
                           and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
         finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
-                       resource_disclosure_reviews(project["entries"], registered[pid], survey))
+                       resource_disclosure_reviews(project["entries"], registered[pid], survey, inputs))
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())

@@ -17,6 +17,7 @@ _INDIVIDUAL_OXIDE = re.compile(
     re.I,
 )
 _DETACHED = re.compile(r"^\s*(?:Ore Reserves?|Exploration Target)\b", re.I)
+_HEADER_REVIEW = "census-complete-oxide-headers-v1"
 
 
 def _resource_caption(document, anchors, page, total):
@@ -84,7 +85,39 @@ def _native_table(document, evidence, lines, page, measurement):
     return None
 
 
-def scoped_oxide_disclosure(entries, survey):
+def _selected_header_review(project, inputs, sha, page, scope, position):
+    profile = inputs.get(_HEADER_REVIEW.replace("-", "_"), {})
+    if profile.get("schema") != _HEADER_REVIEW:
+        return None
+    matches = [pin for pin in profile["records"]
+               if (pin["project_id"], pin["sha"], pin["page"], pin["scope"], pin["measurement"])
+               == (project.project_id, sha, page, scope, position)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _reviewed_header_panel(pin, lines, page, selected):
+    caption = pin["caption"]
+    headers = pin["headers"]
+    if not headers or not all(1 <= item["line"] <= len(lines) and lines[item["line"] - 1].strip() == item["text"]
+                              for item in (caption, *headers)):
+        return None
+    first, last = headers[0]["line"], headers[-1]["line"]
+    if not first <= last < selected or first <= caption["line"] <= selected:
+        return None
+    complete = [line.strip() for line in lines[first - 1:last] if line.strip()]
+    if complete != [item["text"] for item in headers]:
+        return None
+    raw = " ".join(normalize_table_label(line) for line in complete)
+    if _INDIVIDUAL_OXIDE.search(_COMBINED_GRADE.sub("", raw)):
+        return None
+    if len(candidate_numeric_spans(lines[selected - 1], page, selected)) != pin["expected_numeric_columns"]:
+        return None
+    if any(is_numbered_table_caption(line) or _DETACHED.match(line) for line in lines[first:selected - 1]):
+        return None
+    return caption["text"], raw, first, last
+
+
+def scoped_oxide_disclosure(entries, survey, project=None, inputs=None):
     """Distinguish an assemblage or combined grade from individually disclosed oxides."""
     scopes = entries.get("mre_scope", ())
     if len(scopes) != 1 or any(items for key, items in entries.items() if key.startswith("el_")):
@@ -108,6 +141,12 @@ def scoped_oxide_disclosure(entries, survey):
         for span in candidate_numeric_spans(lines[end - 1], page, end)
     ):
         return None
+    reviewed = _selected_header_review(project, inputs, sha, page, scope["scope"], meta["measurement_locator"]) if project and inputs else None
+    if reviewed:
+        if not (panel := _reviewed_header_panel(reviewed, lines, page, end)):
+            return None
+        caption, quote, first_header, last_header = panel
+        return _disclosure_proof(scope, evidence, meta, caption, quote, first_header, last_header, end, reviewed=True)
     if native:
         if not (panel := _native_table(document, evidence, lines, page, end)):
             return None
@@ -123,14 +162,18 @@ def scoped_oxide_disclosure(entries, survey):
     quote = " ".join(normalize_table_label(line) for _, line in headers)
     if not _aggregate_or_mineral_header(quote, native):
         return None
-    first_header, last_header = headers[0][0], headers[-1][0]
+    return _disclosure_proof(scope, evidence, meta, caption, quote, headers[0][0], headers[-1][0], end)
+
+
+def _disclosure_proof(scope, evidence, meta, caption, quote, first_header, last_header, end, *, reviewed=False):
+    page = evidence["page"]
     locator = f"PDF page {page}, line {first_header}" if first_header == last_header else (
         f"PDF page {page}, lines {first_header}-{last_header}"
     )
-    return {"sha256": sha, "page": page, "url": evidence["url"], "scope": scope["scope"],
+    return {"sha256": evidence["sha256"], "page": page, "url": evidence["url"], "scope": scope["scope"],
             "statement_id": scope["statement_id"], "temporal_decision_id": meta["temporal_decision_id"],
             "locator": locator, "quote": quote,
-            "table_caption": caption, "total_row_locator": f"PDF page {page}, line {end}"}
+            "table_caption": caption, ("selected_row_locator" if reviewed else "total_row_locator"): f"PDF page {page}, line {end}"}
 
 
 def scoped_zero_oxide_count(cells, review):

@@ -62,10 +62,10 @@ def inferred_only_evidence(entries, project, survey):
     return None
 
 
-def resource_disclosure_reviews(entries, project, survey):
+def resource_disclosure_reviews(entries, project, survey, inputs):
     """Carry original-scope disclosures that explain missing display values."""
     checks = (("inferred_class_review", inferred_only_evidence(entries, project, survey)),
-              ("oxide_table_review", scoped_oxide_disclosure(entries, survey)))
+              ("oxide_table_review", scoped_oxide_disclosure(entries, survey, project, inputs)))
     return {key: proof for key, proof in checks if proof}
 
 
