@@ -1,7 +1,7 @@
 """Verify supplemental public editions for the Census display projection."""
 
 from collections import defaultdict
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -14,7 +14,7 @@ from .documents import DocumentError
 from .issuer_publication import (
     PUBLICATION_SCHEMA, file_url, index_url, is_dated_asx_pdf, verify_publisher_edition,
 )
-from .issuer_status import discover_named_project_witnesses
+from .issuer_status import bind_index_scope, discover_named_project_witnesses
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
 from .sources import validate_edition_proofs
@@ -98,8 +98,56 @@ def _project_witnesses(pin, edition, registry, survey):
         if ticker and ticker != project.listing_code:
             continue
         witness = next(discover_named_project_witnesses(document, edition["source_key"], project), None)
+        if not witness and ticker and _qualified_issuer_verified(document, edition, project):
+            witness = _qualified_project_heading(document, edition["source_key"], project, registry)
         if witness:
             yield pid, witness
+
+
+_COMMODITY_PROJECT = (
+    r"(?:REEs?|Rare Earths?|Niobium|Nb|Scandium|Gallium|Heavy|Critical Minerals?|Exploration)"
+)
+
+
+def _qualified_issuer_verified(document, edition, project):
+    if edition.get("display_disclosure_index_intake_sha256"):
+        return True
+    publisher = re.compile(rf"\bASX\s*:\s*{re.escape(project.listing_code)}\b", re.I)
+    name = re.compile(r"(?<!\w)" + re.escape(project.developer) + r"(?!\w)", re.I)
+    return any(publisher.search(text) and name.search(" ".join(text.split())) for text in document.pages[:4])
+
+
+def _issuer_project_stem(project):
+    primary, _, strict_detail = project.name.partition(" — ")
+    if re.search(r"\bscope$", strict_detail, re.I):
+        return None
+    identified = re.fullmatch(rf"(?P<stem>.+?)\s+{_COMMODITY_PROJECT}(?:[\s–-]+{_COMMODITY_PROJECT})*\s+Project",
+                              primary, re.I)
+    return identified["stem"] if identified else None
+
+
+def _qualified_project_heading(document, source_key, project, registry):
+    if not (stem := _issuer_project_stem(project)):
+        return None
+    similar = [p for p in registry.values() if p.listing_code == project.listing_code
+               and p.name.casefold().startswith(stem.casefold() + " ")]
+    if len(similar) != 1:
+        return None
+    heading = re.compile(rf"{re.escape(stem)}(?:[\s–-]+{_COMMODITY_PROJECT})*\s+Project", re.I)
+    for page, native in enumerate(document.pages, 1):
+        for line in native.splitlines():
+            title = " ".join(line.split())
+            if not heading.fullmatch(title):
+                continue
+            alias_project = replace(project, name=title)
+            witness = {"page": page, "scope": re.sub(r"\s+Project$", "", title, flags=re.I), "quote": title}
+            try:
+                anchor = bind_index_scope(document, source_key, alias_project, witness)
+            except DocumentError:
+                continue
+            return {**witness, "scope_anchor": anchor.to_dict(), "printed_section_name": title,
+                    "registry_project_name": project.name}
+    return None
 
 
 def dated_frozen_asx_disclosure(edition, project, survey, timezone, cutoff):
