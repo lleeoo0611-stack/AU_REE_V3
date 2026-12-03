@@ -9,7 +9,7 @@ from .census_display_evidence import display_temporal, reported_resource_row_cat
 from .census_public_disclosures import exact_public_response
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
-from .issuer_publication import archive_index_url, parse_archive_index
+from .issuer_publication import PUBLICATION_SCHEMA, archive_index_url, parse_archive_index, verify_publisher_edition
 from .issuer_status import index_scope_aliases
 from .observations import digest
 from .public_source_intake import RECEIPT_SCHEMA
@@ -17,7 +17,7 @@ from .resource_display_layout import reviewed_resource_scope
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
 from .resource_statement_qualifiers import resource_effective_by_cutoff, reviewed_resource_effective_date
 from .resource_statement_text import is_mineral_resource_statement, original_resource_quote, registered_resource_scope
-from .resource_table_binding import is_numbered_table_caption, original_line_span
+from .resource_table_binding import candidate_numeric_spans, is_numbered_table_caption, original_line_span
 from .source_link_discovery import replay_pdf_link_pages
 
 _DATED_SCOPE = re.compile(r"^(As at .+?) resource scope$", re.I)
@@ -38,6 +38,12 @@ _OTHER_YEAR_ROLE = re.compile(r"\b(?:proposed|planned|expected|historical|target
 _EFFECTIVE_RESOURCE_NOTE = re.compile(
     r"\d+\.\s+The effective date of the Mineral Resource estimate is (\d{1,2} [A-Za-z]+ \d{4})\.", re.I,
 )
+_REFERENCED_ESTIMATE_PROFILE = "census-referenced-estimate-publications-v1"
+_REFERENCED_ESTIMATE = re.compile(
+    r'^The Mineral Resources as of (?P<day>\d{1,2} [A-Za-z]+ \d{4}) '
+    r'\(ASX Announcement [“"](?P<title>.+?)[”"]\)', re.I,
+)
+_TABLE_NUMBER = re.compile(r"^Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*):", re.I)
 
 
 def reported_estimate_year(caption, cutoff):
@@ -162,6 +168,100 @@ def _receipt_rows(store, digest):
     if result["schema"] != RECEIPT_SCHEMA:
         raise ValueError("Publication bound requires an exact public intake receipt")
     return result["entries"]
+
+
+def _referenced_total(document, table):
+    page = table["page"]
+    heading, total = (original_resource_quote(document, page, table[k]) for k in ("heading", "total"))
+    if (not heading or not total or not is_mineral_resource_statement(heading.text)
+            or not _TABLE_NUMBER.match(heading.text) or reported_resource_row_category(total.text) != "TOTAL"):
+        return None
+    start, end = (_original_single_line(document, page, {"physical_page": page, "locator": w.locator, "text": w.text})
+                  for w in (heading, total))
+    if start is None or end is None or start >= end:
+        return None
+    raw = document.locate(page).text.splitlines()
+    body = raw[start:end - 1]
+    if (any(is_numbered_table_caption(line) for line in body)
+            or sum(" ".join(line.split()) == table["header"] for line in body) != 1):
+        return None
+    signature = re.sub(r"\s+", "", table["header"].casefold()), tuple(v.text for v in candidate_numeric_spans(raw[end - 1], page, end))
+    if len(signature[1]) < 3 or "%treo" not in signature[0] or "tonnes" not in signature[0]:
+        return None
+    return signature, heading, total
+
+
+def _referenced_original(survey, pin, timezone, cutoff):
+    original = pin["original"]
+    store = survey.cas
+    url, sha, intake = (original[k] for k in ("url", "source_sha256", "intake_sha256"))
+    response = exact_public_response(store, _receipt_rows(store, intake), url, "application/pdf")
+    if response["sha256"] != sha:
+        return None
+    edition = {"sha256": sha, "url": url, "final_url": url, "receipt_sha256": intake}
+    publication = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH", "source_sha256": sha, "capture_sha256": intake}
+    temporal = verify_publisher_edition(publication, receipt={"requested_url": url, "final_url": url},
+                                        edition=edition, timezone=timezone, reference_sha=intake)
+    decision = evaluate_temporal(source_sha256=sha, cutoff=cutoff, publication_date=temporal.public_on,
+                                 historical_date_upper_bound=temporal.public_on, evidence=(temporal,), acquired_at=response["at"],
+                                 historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
+    if decision.status != "ELIGIBLE":
+        return None
+    document = survey.cache.pdf(store.read(sha), sha)
+    return edition, decision, document
+
+
+def reviewed_referenced_estimate_date(inputs, project, entries, scoped, survey, qualified, timezone):
+    """Read an original disclosure day cited by the verified statement with the same reported total."""
+    profile = inputs.get("census_referenced_estimate_publications_v1", {})
+    if entries.get("mre_date") or len(scopes := entries.get("mre_scope", ())) != 1 or profile.get("schema") != _REFERENCED_ESTIMATE_PROFILE:
+        return None
+    scope, = scopes
+    source = scope["evidence"]
+    sha = source.get("sha256")
+    pins = [pin for pin in profile["records"] if (pin["project_id"], pin["report_sha256"]) == (project.project_id, sha)]
+    if len(pins) != 1 or (edition := scoped.get(sha)) is None:
+        return None
+    pin, = pins
+    validity = display_temporal(qualified, edition)
+    if (not validity or validity.status != "ELIGIBLE" or validity.decision_id != source["metadata"].get("temporal_decision_id")
+            or not (document := survey.document(edition["sha256"]))):
+        return None
+    table = _referenced_total(document, pin["report_table"])
+    if not table or (table[1].text, table[1].locator) != (source["quote"], source["locator"]):
+        return None
+    trace = original_resource_quote(document, pin["reference_page"], pin["date_quote"])
+    link = original_resource_quote(document, pin["reference_page"], pin["table_reference"])
+    table_number = _TABLE_NUMBER.match(table[1].text)["number"]
+    if (not trace or not link or not re.search(rf"\bas shown in Table {re.escape(table_number)}\b", link.text, re.I)
+            or not (citation := _REFERENCED_ESTIMATE.match(trace.text))):
+        return None
+    try:
+        original = _referenced_original(survey, pin, timezone, validity.cutoff)
+    except (OSError, ValueError):
+        return None
+    if not original:
+        return None
+    origin, decision, pdf = original
+    day = decision.publication_date
+    original_table = _referenced_total(pdf, pin["original"]["table"])
+    title = original_resource_quote(pdf, 1, pin["original"]["title"])
+    if (not original_table or table[0] != original_table[0] or not title or day != publication_calendar_date(citation["day"])
+            or _headline_identity(citation["title"]) != _headline_identity(title.text)):
+        return None
+    origin_proof = source_anchor(origin, page=original_table[2].page, quote=original_table[2].text,
+                                 locator=original_table[2].locator, published_at=day, title=title.text,
+                                 table_caption=original_table[1].text, table_header=pin["original"]["table"]["header"],
+                                 intake_sha256=origin["receipt_sha256"])
+    proof = source_anchor(edition, page=trace.page, quote=trace.text, locator=trace.locator,
+                          published_at=validity.publication_date or "", temporal_decision_id=validity.decision_id,
+                          rule=_REFERENCED_ESTIMATE_PROFILE, table_caption=table[1].text,
+                          report_total={"quote": table[2].text, "locator": table[2].locator},
+                          table_reference={"quote": link.text, "locator": link.locator}, original_resource_release=origin_proof,
+                          original_temporal_decision=decision.to_dict())
+    return f"≤ {day}", proof, {"scope": scope["scope"], "statement_id": scope["statement_id"], "statement_date": day,
+                               "date_basis": _PUBLICATION_ROLE,
+                               "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"}}
 
 
 def _publisher_label(pages, project_id, source_url):

@@ -3,10 +3,12 @@
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
 from au_ree_v3.census_estimate_dates import (
-    reported_estimate_year, reviewed_original_estimate_year, reviewed_resource_note_date, reviewed_resource_panel_date,
+    reported_estimate_year, reviewed_original_estimate_year, reviewed_referenced_estimate_date,
+    reviewed_resource_note_date, reviewed_resource_panel_date,
 )
 from au_ree_v3.documents import PDFDocument
 
@@ -112,3 +114,52 @@ class CensusEstimateMonthTests(unittest.TestCase):
         self.assertIsNone(lookup(next_table="Table 3-2: MRE high-grade subset"))
         self.assertIsNone(lookup(next_table=date_line.replace("13 May", "14 May")))
         self.assertIsNone(lookup(cutoff="2026-05-12"))
+
+    def test_referenced_publication_requires_the_same_bound_total_and_exact_release_title(self):
+        project = SimpleNamespace(project_id=EDITION["project_ids"][0])
+        edition = {**EDITION, "sha256": SHA}
+        temporal = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE", cutoff="2026-12-01")
+        origin = {"sha256": "c" * 64, "final_url": "https://example.org/original.pdf", "receipt_sha256": CAPTURE}
+        original_temporal = SimpleNamespace(publication_date="2022-10-11", to_dict=lambda: {"status": "ELIGIBLE"})
+        title = "Updated Example Mineral Resource"
+        header = "Category M Tonnes % TREO TREO t"
+        total = "Total      30       1.00      300,000"
+        date_quote = f'The Mineral Resources as of 11 October 2022 (ASX Announcement “{title}”) is reported according to the JORC Code.'
+        table_quote = "The current Mineral Resources for the Example Project are as shown in Table 2."
+        heading = "Table 2: Total Example Project Mineral Resource, October 2023."
+        original_heading = "Table 1: Total Example Project Mineral Resource, October 2022."
+        scope = {"scope": "Example Project", "statement_id": "scope", "evidence": {
+            "sha256": SHA, "quote": heading, "locator": "PDF page 1, line 1", "metadata": {"temporal_decision_id": "eligible"},
+        }}
+        pin = {"project_id": project.project_id, "report_sha256": SHA, "reference_page": 2, "date_quote": date_quote,
+               "table_reference": table_quote, "report_table": {"page": 1, "heading": heading, "header": header, "total": total},
+               "original": {"title": title, "table": {"page": 2, "heading": original_heading, "header": header, "total": total}}}
+        inputs = {"census_referenced_estimate_publications_v1": {"schema": "census-referenced-estimate-publications-v1",
+                                                                "records": [pin]}}
+
+        def lookup():
+            original_table = pin["original"]["table"]
+            # The same native header exists in a neighboring table in the later PDF.
+            report = PDFDocument(SHA, (f"{heading}\n{header}\n{total}\nTable 3: Other Mineral Resource\n{header}",
+                                       f"{pin['date_quote']}\n{pin['table_reference']}"), "native-pdf-layout")
+            original = PDFDocument(origin["sha256"], (pin["original"]["title"],
+                                   "\n".join(original_table[k] for k in ("heading", "header", "total"))), "native-pdf-layout")
+            with patch("au_ree_v3.census_estimate_dates._referenced_original", return_value=(origin, original_temporal, original)):
+                return reviewed_referenced_estimate_date(inputs, project, {"mre_scope": [scope]}, {SHA: edition},
+                                                         SimpleNamespace(document=lambda _: report), {CAPTURE: temporal},
+                                                         ZoneInfo("Asia/Taipei"))
+
+        value, proof, fields = lookup()
+        self.assertEqual((value, fields["date_basis"]), ("≤ 2022-10-11", "PUBLICATION_UPPER_BOUND"))
+        self.assertEqual(proof["metadata"]["original_resource_release"]["sha256"], origin["sha256"])
+        for container, key, change in (
+            (pin["original"]["table"], "total", total.replace("300,000", "301,000")),
+            (pin["original"], "title", title.replace("Updated", "Historic")),
+            (pin, "table_reference", table_quote.replace("Table 2", "Table 3")),
+            (pin, "date_quote", date_quote.replace("11 October", "12 October")),
+        ):
+            before = container[key]
+            with self.subTest(key=key):
+                container[key] = change
+                self.assertIsNone(lookup())
+            container[key] = before
