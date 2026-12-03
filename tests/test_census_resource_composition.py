@@ -5,6 +5,7 @@ import unittest
 
 from au_ree_v3.census_display_oxide_geometry import basket_oxide_facts
 from au_ree_v3.documents import PDFDocument
+from au_ree_v3.resource_attribute_geometry import _printed_total_magnet
 
 
 class ResourceCompositionTests(unittest.TestCase):
@@ -40,3 +41,36 @@ class ResourceCompositionTests(unittest.TestCase):
             self.before + self.header + "\n" + row,
         ):
             self.assertEqual(self.recover(native), ())
+
+    def test_printed_combined_magnet_grade_keeps_the_ratio_and_other_tiers_separate(self):
+        caption = "Table 1: Example Project Mineral Resource Estimate at 1,000ppm TREO"
+        reference = {"page": 1, "quote": "Total 682 1,338 307 22.9%"}
+        pad = lambda *cells: "".join(cell.ljust(14) for cell in cells).rstrip()
+        lines = [
+            "MagREO (Magnetic Rare Earth Oxide) = Pr6O11 + Nd2O3 + Tb4O7 + Dy2O3",
+            caption, "",
+            pad("", "", "Tonnes", "TREO", "MREO", "MREO/TREO"),
+            pad("Prospect", "Category"),
+            pad("", "", "(Mt)", "(ppm)", "(ppm)", "(%)"),
+            pad("", "Indicated"),
+            pad("Total", "", "682", "1,338", "307", "22.9%"),
+            pad("", "& Inferred"),
+        ]
+        witness = {"physical_page": 1, "line": 2, "text": caption, "locator": "PDF page 1, line 2"}
+        project = SimpleNamespace(name="Example Project", aliases=())
+
+        def readback(native=lines, proof=reference, scope=project):
+            return _printed_total_magnet(PDFDocument("a" * 64, ("\n".join(native),), "synthetic"),
+                                         scope, proof, [witness])
+
+        lanes, definition, _, row = readback()
+        self.assertEqual(tuple(span.text for span in lanes[:3]), ("MREO", "(ppm)", "307"))
+        self.assertEqual(tuple(span.text for span in lanes[3]), ("Indicated", "& Inferred"))
+        self.assertIn("Tb4O7", definition.text)
+        self.assertIn("22.9%", row.text)
+        for old, new in (("Tb4O7", "Gd2O3"), ("Indicated", "Measured"), ("(ppm)", "(%)"),
+                         ("307", "          307")):
+            with self.subTest(old=old, new=new):
+                self.assertIsNone(readback([line.replace(old, new) for line in lines]))
+        self.assertIsNone(readback(proof={**reference, "quote": "Total 682 1,338 308 22.9%"}))
+        self.assertIsNone(readback(scope=SimpleNamespace(name="Other Project", aliases=())))

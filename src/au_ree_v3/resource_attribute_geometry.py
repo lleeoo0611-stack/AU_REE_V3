@@ -51,6 +51,9 @@ _HEADER_UNIT = re.compile(r"\(\s*(?P<unit>ppm|Mt|kt|t|%)\s*\)", re.I)
 _INFERRED_CAPTION = re.compile(r"\bInferred\s+(?:MRE|Mineral Resources?(?: Estimate)?)\s*$", re.I)
 _AGGREGATE_HEADER = re.compile(r"MREO(?P<note>\d+)", re.I)
 _AGGREGATE_DEFINITION = re.compile(r"^\s*(?:(?P<note>\d+)\s+)?MREO\s*=\s*(?P<species>[\w+ ]+)\s*$", re.I)
+_PRINTED_MAGNET_DEFINITION = re.compile(
+    r"^\s*(?:MREO|MagREO)(?:\s+\(Magnetic Rare Earth Oxides?\))?\s*=\s*(?P<species>[\w+ ]+)\s*$", re.I,
+)
 _ROUNDING_NOTE = re.compile(r"^\s*\(?(?:Rounding errors are apparent|Numbers may not sum due to rounding)\)?\s*$", re.I)
 
 def _resource_scope(project, current, previous):
@@ -576,4 +579,105 @@ def reviewed_direct_magnet_oxide(entries, project, scoped, survey, qualified):
     yield "magnet_reo", value.text, proof, {
         "raw_value": value.text, "raw_unit": "ppm", "unit": "ppm", "basis": MREO_BASIS,
         "scope": scope.text, "statement_id": grade["statement_id"], "material": "WHOLE_ORE", "category": "INFERRED_ONLY",
+    }
+
+
+def _combined_category(lines, page, row, tier):
+    labels = tuple(span for index in (row - 1, row, row + 1)
+                   for span in layout_line_spans(lines[index - 1], page, index, disjoint=True)
+                   if column_spans_overlap(span, tier))
+    explicit = re.fullmatch(r"Indicated (?:&|and) Inferred", " ".join(label.text for label in labels), re.I)
+    return labels if explicit else ()
+
+
+def _confirmed_magnet_column(lines, page, caption, row, fields):
+    for index in range(caption + 1, min(row - 1, caption + 5)):
+        header = layout_line_spans(lines[index - 1], page, index, disjoint=True)
+        if len(header) != len(fields) - 1:
+            continue
+        labels = tuple(span.text.casefold() for span in header)
+        if labels[:2] != ("tonnes", "treo") or labels.count("mreo") != 1 or labels[-1] != "mreo/treo":
+            continue
+        tier = layout_line_spans(lines[index], page, index + 1, disjoint=True)
+        if len(tier) < 2 or tier[1].text.casefold() != "category":
+            continue
+        units = tier[2:] or layout_line_spans(lines[index + 1], page, index + 2, disjoint=True)
+        if tuple(span.text.casefold() for span in units) != ("(mt)",) + ("(ppm)",) * (len(header) - 2) + ("(%)",):
+            continue
+        if not all(column_spans_overlap(h, u) and column_spans_overlap(h, v)
+                   for h, u, v in zip(header, units, fields[1:], strict=True)):
+            continue
+        category = _combined_category(lines, page, row, tier[1])
+        if category and not any(column_spans_overlap(tier[1], value) for value in fields):
+            pos = labels.index("mreo")
+            return header[pos], units[pos], fields[pos + 1], category
+
+
+def _printed_total_magnet(document, project, witness, anchors):
+    page, original = witness.get("page"), witness.get("quote")
+    if not isinstance(page, int) or not 1 <= page <= len(document.pages) or not original:
+        return
+    lines = document.pages[page - 1].splitlines()
+    normalized = " ".join(original.split())
+    matches = [n for n, line in enumerate(lines, 1) if " ".join(line.split()) == normalized]
+    same_page = [a for a in anchors if a["physical_page"] == page and is_numbered_table_caption(a["text"])]
+    if len(matches) != 1 or len(same_page) != 1:
+        return
+    row, = matches
+    scope, = same_page
+    caption = scope["line"]
+    if (not 1 <= caption < row < len(lines) or lines[caption - 1].strip() != scope["text"]
+            or any(is_numbered_table_caption(line) for line in lines[caption:row - 1])
+            or not registered_resource_scope({"caption_anchors": [scope]}, project)):
+        return
+    fields = layout_line_spans(lines[row - 1], page, row, disjoint=True)
+    if (len(fields) < 5 or fields[0].text.casefold() != "total" or not re.fullmatch(rf"{NUMBER}%", fields[-1].text)
+            or not all(re.fullmatch(NUMBER, v.text) for v in fields[1:-1])):
+        return
+    if not (lanes := _confirmed_magnet_column(lines, page, caption, row, fields)):
+        return
+    definitions = [(n, match) for n, line in enumerate(lines[:caption - 1], 1)
+                   if (match := _PRINTED_MAGNET_DEFINITION.fullmatch(line))]
+    if len(definitions) != 1:
+        return
+    n, match = definitions[0]
+    species = sorted(p.strip().translate(_OXIDE_SUBSCRIPTS).casefold() for p in match["species"].split("+"))
+    if species == sorted(s.casefold() for s in MAGNET_OXIDE_SPECIES):
+        return lanes, original_line_span(lines, n, page), scope, original_line_span(lines, row, page)
+
+
+def reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified):
+    """Read the printed magnet grade from the already verified combined resource row."""
+    dates = entries.get("mre_date", ())
+    cutoffs = entries.get("mre_cutoff", ())
+    if entries.get("magnet_reo") or len(dates) != 1 or len(cutoffs) != 1:
+        return
+    date, cutoff = dates[0], cutoffs[0]
+    evidence = date["evidence"]
+    meta = evidence.get("metadata", {})
+    if (date["category"] != "INDICATED_INFERRED_TOTAL" or date["statement_id"] != cutoff["statement_id"]
+            or evidence.get("sha256") != cutoff["evidence"].get("sha256")
+            or meta.get("research_use") != "CENSUS_RESOURCE_OBSERVATION"):
+        return
+    key = evidence["sha256"]
+    edition = scoped.get(key)
+    temporal = display_temporal(qualified, edition) if edition else None
+    document = survey.document(key) if temporal and temporal.status == "ELIGIBLE" else None
+    anchors = (meta.get("estimate_date_evidence") or {}).get("caption_evidence", ())
+    result = _printed_total_magnet(document, project, evidence, anchors) if document else None
+    if result is None:
+        return
+    (header, unit, value, categories), definition, scope, row = result
+    _, low, high = reported_interval(value.text)
+    proof = source_anchor(edition, page=value.physical_page, quote=row.text, locator=value.locator,
+                          published_at=temporal.publication_date or evidence["published_at"],
+                          temporal_decision_id=temporal.decision_id, scope_anchor=scope,
+                          category_anchors=[part.to_dict() for part in categories], group_definition=definition.to_dict(),
+                          cutoff=meta.get("reported_base_cutoff_evidence"), header=header.to_dict(),
+                          unit_anchor=unit.to_dict(), approved_statement_locator=evidence["locator"],
+                          rule="census-printed-combined-magnet-grade-v1")
+    yield "magnet_reo", value.text, proof, {
+        "raw_value": value.text, "raw_unit": "ppm", "unit": "ppm", "basis": MREO_BASIS,
+        "scope": date["scope"], "statement_id": date["statement_id"], "material": "WHOLE_ORE",
+        "category": date["category"], "native_precision": (format(low, "f"), format(high, "f")),
     }
