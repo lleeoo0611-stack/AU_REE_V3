@@ -15,7 +15,7 @@ from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, _trailing_caption_oxides, coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
     alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
-    planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
+    planned_production_dates, recovered_display_editions, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
     supplemental_forecasts,
 )
 from au_ree_v3.census_public_disclosures import (
@@ -23,6 +23,7 @@ from au_ree_v3.census_public_disclosures import (
     supplemental_display_editions,
 )
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
+from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
@@ -82,6 +83,26 @@ class ArchivedRNSDisplayTests(unittest.TestCase):
                          self.document(reported, classes.replace("Fennel", "Other"), methods),
                          self.document(reported, classes)):
             self.assertIsNone(archived_rns_indicated_resource(declined, project))
+
+
+class RestoredDisclosureDateTests(unittest.TestCase):
+    def test_capture_proof_alone_does_not_mask_independent_publisher_date(self):
+        edition = {"receipt_sha256": "d" * 64, "sha256": SHA, "kind": "pdf", "publication_date": None}
+        restored = {"receipt_sha256": CAPTURE, "acquired_at": "2026-12-02T01:00:00+00:00"}
+        proof = TemporalEvidence(SHA, "PUBLISHER_EDITION_RECORD", "2026-07-31", f"sha256:{CAPTURE}", CAPTURE)
+        cas = SimpleNamespace(path=lambda _: SimpleNamespace(is_file=lambda: True))
+        with patch("au_ree_v3.census_display_recovery.restored_display_edition", return_value=(restored, (proof,))) as read:
+            editions = {"project": [edition]}
+            survey = SimpleNamespace(cas=cas)
+            qualified = {edition["receipt_sha256"]: SimpleNamespace(status="ELIGIBLE", publication_date=None)}
+            accepted = recovered_display_editions(editions, survey, None, "2026-12-01", qualified, (CAPTURE,))
+            _, decision = accepted[edition["receipt_sha256"]]
+            self.assertEqual(decision.publication_date, "2026-07-31")
+            edition["publication_date"] = "2026-07-30"
+            self.assertEqual(recovered_display_editions(editions, survey, None, "2026-12-01", qualified, (CAPTURE,)), {})
+            qualified[edition["receipt_sha256"]].publication_date = "2026-07-31"
+            self.assertEqual(recovered_display_editions(editions, survey, None, "2026-12-01", qualified, (CAPTURE,)), {})
+            self.assertEqual(read.call_count, 2)
 
 
 EDITION = {"sha256": SHA, "receipt_sha256": CAPTURE, "final_url": "https://issuer.example/original.pdf",

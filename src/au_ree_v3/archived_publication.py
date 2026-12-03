@@ -236,6 +236,24 @@ def _read_git(repository: Path, kind: str, oid: str) -> bytes:
         raise ValueError("Fixed V2 Git object unavailable for offline evidence creation") from error
 
 
+def archived_snapshot_paths(repository: Path) -> dict[str, str]:
+    """List fixed archived snapshots for byte recovery, independent of date eligibility."""
+    payload = _read_git(repository, "blob", f"{V2_COMMIT}:{V2_CATALOGUE_PATH}")
+    if sha256(payload).hexdigest() != V2_CATALOGUE_SHA256:
+        raise ValueError("V2 acquisition catalogue does not match the reviewed fingerprint")
+    return {row["sha256"]: row["path"] for row in json.loads(payload)["snapshots"] if row.get("path") and row.get("sha256")}
+
+
+def read_archived_snapshot(repository: Path, digest: str, path: str) -> bytes:
+    """Read an exact original without borrowing any of the V2 time or selection rules."""
+    if not re.fullmatch(r"[0-9a-f]{64}", digest) or not re.fullmatch(rf"data/snapshots/{digest}\.[a-z0-9]+", path):
+        raise ValueError("V2 snapshot path does not identify the requested SHA")
+    payload = _read_git(repository, "blob", f"{V2_COMMIT}:{path}")
+    if sha256(payload).hexdigest() != digest:
+        raise ValueError("V2 snapshot bytes do not match the requested SHA")
+    return payload
+
+
 def make_archived_publication(repository: Path, source_sha256: str) -> dict:
     """Build evidence offline from readonly, fixed V2 Git objects."""
     case = _case(source_sha256)

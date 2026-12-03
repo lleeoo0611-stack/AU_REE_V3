@@ -62,6 +62,10 @@ def _run(argv: list[str] | None = None) -> int:
     combine.add_argument("--store", type=Path, required=True)
     combine.add_argument("--replica", type=Path)
     combine.add_argument("--prior-cutoff", help="Revalidate an earlier fixed source manifest under a sealed study")
+    readback = source_commands.add_parser("restore-cas", help="Restore exact CAS objects from a frozen source manifest and V2 archive")
+    for argument in ("manifest", "store", "out", "v2-root"):
+        readback.add_argument(f"--{argument}", type=Path, required=True)
+    readback.add_argument("--manifest-sha256", required=True)
     issuer_pack = source_commands.add_parser("acquire-issuer-pack", help="Capture and replay the issuer-originals cohort")
     for argument in ("profile", "manifest", "out", "store"):
         issuer_pack.add_argument(f"--{argument}", type=Path, required=True)
@@ -361,6 +365,10 @@ def _replica_options(parser) -> None:
 def _run_sources(args) -> dict:
     from .sources import acquire_sources, combine_acquisition, discover_sources
 
+    if args.operation == "restore-cas":
+        from .source_readback import restore_source_readback
+
+        return restore_source_readback(args.manifest, args.manifest_sha256, args.store, args.out, args.v2_root)
     if args.operation == "intake-public":
         from .public_source_intake import intake_public_sources
 
