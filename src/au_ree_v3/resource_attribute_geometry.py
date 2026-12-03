@@ -5,6 +5,7 @@ from itertools import pairwise
 import re
 
 from .census_display_evidence import display_temporal, source_anchor
+from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .documents import DocumentError
 from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, exact_unit_exponent, reported_interval
@@ -47,6 +48,10 @@ _UNCHANGED_RESOURCE = re.compile(r"\b(?:no new Mineral Resource estimates? have 
                                  r".{0,160}\bno changes to the previously reported Mineral Resource estimate\b", re.I)
 _LITERAL_HEADER = re.compile(r"\b(?:TREO\s*[-–−]\s*CeO2|TREO|Tonnes|[A-Z][a-z]?\d*O\d+)\b", re.I)
 _HEADER_UNIT = re.compile(r"\(\s*(?P<unit>ppm|Mt|kt|t|%)\s*\)", re.I)
+_INFERRED_CAPTION = re.compile(r"\bInferred\s+(?:MRE|Mineral Resources?(?: Estimate)?)\s*$", re.I)
+_AGGREGATE_HEADER = re.compile(r"MREO(?P<note>\d+)", re.I)
+_AGGREGATE_DEFINITION = re.compile(r"^\s*(?:(?P<note>\d+)\s+)?MREO\s*=\s*(?P<species>[\w+ ]+)\s*$", re.I)
+_ROUNDING_NOTE = re.compile(r"^\s*\(?(?:Rounding errors are apparent|Numbers may not sum due to rounding)\)?\s*$", re.I)
 
 def _resource_scope(project, current, previous):
     estimate = resource_table_effective_date(current.text)
@@ -457,3 +462,118 @@ def reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified):
     for field, choices in found.items():
         if len(choices)==1:
             yield field, *next(iter(choices.values()))
+
+
+def _aggregate_column(words, index, row, unit, unit_label):
+    target = words[index]
+
+    def overlaps(left, right):
+        return min(left.bbox[2], right.bbox[2]) > max(left.bbox[0], right.bbox[0])
+
+    measures = [word for word in unit if overlaps(target, word)]
+    if ([n for n, word in enumerate(words) if overlaps(row[index], word)] == [index]
+            and len(measures) == 1 and measures[0].text.casefold() == unit_label.casefold()):
+        return measures[0]
+
+
+def _direct_aggregate_rows(reader, page, caption, base, tonnes, grade):
+    lines = reader.word_lines(page)
+    headings = [n for n, words in enumerate(lines) if " ".join(w.text for w in words).casefold() == caption.casefold()]
+    if len(headings) != 1:
+        return
+    window = lines[headings[0] + 1:headings[0] + 10]
+    for n, words in enumerate(window[:-3]):
+        labels = tuple(word.text.casefold() for word in words)
+        match = _AGGREGATE_HEADER.fullmatch(words[-1].text) if len(words) >= 4 else None
+        if not match or labels.count("tonnes") != 1 or labels.count("treo") != 1:
+            continue
+        if n == 0 or not re.fullmatch(r"cut[ -]?off", " ".join(w.text for w in window[n - 1]), re.I):
+            continue
+        unit = window[n + 1]
+        chemistry = (words[0].text + unit[0].text).casefold().replace("−", "-").replace("–", "-")
+        if chemistry != re.sub(r"\s+", "", base["analyte"].casefold()):
+            continue
+        cutoff_unit = window[n + 2]
+        if len(cutoff_unit) != 1 or cutoff_unit[0].text.casefold() != f"({base['unit']})".casefold():
+            continue
+        ore, treo, aggregate = labels.index("tonnes"), labels.index("treo"), len(words) - 1
+        for row in window[n + 3:]:
+            if len(row) != len(words) or any(not re.fullmatch(NUMBER, w.text) for w in row):
+                break
+            if (_decimal(row[0].text) != _decimal(base["amount"])
+                    or not _same_quantity(row[ore].text, "Mt", tonnes) or not _same_quantity(row[treo].text, "ppm", grade)):
+                continue
+            measures = tuple(_aggregate_column(words, pos, row, tier, label) for pos, tier, label in (
+                (0, cutoff_unit, f"({base['unit']})"), (ore, unit, "(Mt)"),
+                (treo, unit, "(ppm)"), (aggregate, unit, "(ppm)")))
+            if all(measures):
+                yield match["note"], row, words[aggregate], measures[-1]
+
+
+def _direct_aggregate_definition(lines, page, note):
+    definitions = []
+    for n, line in enumerate(lines, 1):
+        if not (match := _AGGREGATE_DEFINITION.fullmatch(line)):
+            continue
+        marker = match["note"] or (lines[n - 2].strip() if n > 1 else "")
+        if marker == note:
+            species = tuple(sorted(part.strip().translate(_OXIDE_SUBSCRIPTS).casefold() for part in match["species"].split("+")))
+            first = n if match["note"] else n - 1
+            definitions.append((species, [original_line_span(lines, i, page).to_dict() for i in range(first, n + 1)]))
+    if len(definitions) == 1 and definitions[0][0] == tuple(sorted(s.casefold() for s in MAGNET_OXIDE_SPECIES)):
+        return definitions[0][1]
+
+
+def _direct_magnet_records(reader, document, project, base, tonnes, grade):
+    for page, text in enumerate(document.pages, 1):
+        lines = tuple(text.splitlines())
+        for n, line in enumerate(lines, 1):
+            if not is_numbered_table_caption(line) or not _INFERRED_CAPTION.search(line):
+                continue
+            scope = original_line_span(lines, n, page)
+            if not any(re.search(rf"(?<!\w){re.escape(alias)}(?!\w)", scope.text, re.I) for alias in index_scope_aliases(project)):
+                continue
+            for note, row, head, unit in _direct_aggregate_rows(reader, page, scope.text, base, tonnes, grade):
+                quote = " ".join(word.text for word in row)
+                definition = _direct_aggregate_definition(lines, page, note)
+                if definition is None or not (original := original_resource_quote(document, page, quote)):
+                    continue
+                rounding = next((original_line_span(lines, i, page).to_dict() for i, line in enumerate(lines, 1)
+                                 if _ROUNDING_NOTE.fullmatch(line)), None)
+                yield scope, original, row[-1], head, unit, definition, rounding
+
+
+def reviewed_direct_magnet_oxide(entries, project, scoped, survey, qualified):
+    """Expose a native MREO grade from the same scoped Inferred threshold row."""
+    if entries.get("magnet_reo") or not (context := _primary_context(entries)):
+        return
+    public_on, key, base, tonnes, grade = context
+    edition = scoped.get(key)
+    temporal = display_temporal(qualified, edition) if edition else None
+    document = survey.document(key) if temporal and temporal.status == "ELIGIBLE" else None
+    if document is None:
+        return
+    try:
+        with open_table_geometry(survey.cas.read(key), "pymupdf") as reader:
+            matches = list(_direct_magnet_records(reader, document, project, base, tonnes, grade))
+    except (DocumentError, ImportError, OSError, ValueError):
+        return
+    if len(matches) != 1:
+        return
+    scope, row, value, head, unit, definition, rounding = matches[0]
+    date_evidence = entries["mre_date"][0]["evidence"]["metadata"]
+    first_publication = date_evidence["first_publication"]
+    if not any(mark["physical_page"] == row.page and mark["text"] == scope.text
+               for mark in first_publication["caption_evidence"]):
+        return
+    proof = source_anchor(edition, page=row.page, quote=row.text, locator=row.locator, cutoff=base,
+                          published_at=public_on, temporal_decision_id=date_evidence["temporal_decision_id"],
+                          publication_archive=date_evidence["publication_archive"],
+                          scope_anchor=scope.to_dict(), group_definition=definition,
+                          header=head.text, unit=unit.text, rounding_note=rounding,
+                          physical_boxes={"header": head.bbox, "unit": unit.bbox, "value": value.bbox},
+                          rule="census-direct-magnet-oxide-grade-v1")
+    yield "magnet_reo", value.text, proof, {
+        "raw_value": value.text, "raw_unit": "ppm", "unit": "ppm", "basis": MREO_BASIS,
+        "scope": scope.text, "statement_id": grade["statement_id"], "material": "WHOLE_ORE", "category": "INFERRED_ONLY",
+    }

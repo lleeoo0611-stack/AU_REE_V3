@@ -23,7 +23,7 @@ from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
-from au_ree_v3.resource_attribute_geometry import _physical_panel_geometry, heavy_mineral_oxide_facts, transposed_oxide_facts
+from au_ree_v3.resource_attribute_geometry import _direct_magnet_records, _physical_panel_geometry, heavy_mineral_oxide_facts, transposed_oxide_facts
 from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers, resource_area_caption_cutoff
 from au_ree_v3.table_geometry import GeometryCell, GeometryRow, PositionedText
 
@@ -453,6 +453,41 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         shifted = (*lines[2][:2], PositionedText("93", (65, 20, 72, 25)), lines[2][3])
         reader.word_lines = lambda _: (*lines[:2], shifted)
         self.assertIsNone(_physical_panel_geometry(reader, 1, *lines))
+
+    def test_reported_magnet_grade_requires_the_matching_cutoff_column_and_footnote(self):
+        caption = "Table 2: Example Project Inferred MRE"
+        native = (
+            ((0, "Cut-off"),),
+            ((0, "TREO-"), (1, "Tonnes"), (2, "TREO"), (3, "MREO2")),
+            ((0, "CeO2"), (1, "(Mt)"), (2, "(ppm)"), (3, "(ppm)")),
+            ((0, "(ppm)"),),
+            ((0, "325"), (1, "15"), (2, "1,000"), (3, "180")),
+            ((0, "475"), (1, "9"), (2, "1,200"), (3, "220")),
+        )
+        heading = tuple(PositionedText(word, (n * 20, 0, n * 20 + 10, 5)) for n, word in enumerate(caption.split()))
+        lines = (heading, *(tuple(PositionedText(token, (i * 20, n * 10, i * 20 + 10, n * 10 + 5))
+                                  for i, token in row) for n, row in enumerate(native, 1)))
+        body = "\n".join((caption, *("   ".join(v for _, v in row) for row in native),
+                          "(Rounding errors are apparent)", "2", "MREO = Pr6O11 + Nd2O3 + Tb4O7 + Dy2O3"))
+        base = {"analyte": "TREO-CeO2", "unit": "ppm", "amount": "325"}
+        tonnes = {"value": "15", "unit": "Mt"}
+        grade = {"value": "1000", "unit": "ppm"}
+        project = SimpleNamespace(name="Example Rare Earths Project", aliases=())
+
+        def records(text=body, physical=lines, cutoff=base, entity=project):
+            pdf = PDFDocument(SHA, (text,), "synthetic")
+            reader = SimpleNamespace(word_lines=lambda _: physical)
+            return list(_direct_magnet_records(reader, pdf, entity, cutoff, tonnes, grade))
+
+        (_, row, cell, header, unit, members, rounding), = records()
+        self.assertEqual((row.text, cell.text, header.text, unit.text), ("325 15 1,000 180", "180", "MREO2", "(ppm)"))
+        self.assertEqual([part["text"] for part in members], ["2", "MREO = Pr6O11 + Nd2O3 + Tb4O7 + Dy2O3"])
+        self.assertEqual(rounding["text"], "(Rounding errors are apparent)")
+        self.assertFalse(records(cutoff={**base, "amount": "475"}))
+        self.assertFalse(records(text=body.replace("Tb4O7", "Gd2O3")))
+        self.assertFalse(records(entity=SimpleNamespace(name="Other Project", aliases=())))
+        displaced = (*lines[5][:3], PositionedText("180", (80, 50, 90, 55)))
+        self.assertFalse(records(physical=(*lines[:5], displaced, *lines[6:])))
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):
