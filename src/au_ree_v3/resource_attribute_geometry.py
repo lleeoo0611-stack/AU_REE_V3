@@ -8,9 +8,9 @@ from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
 from .resource_statement_qualifiers import bind_statement_qualifiers, resource_table_effective_date
-from .resource_statement_text import explicitly_unapplied_cutoff, registered_resource_scope
+from .resource_statement_text import explicitly_unapplied_cutoff, original_resource_quote, registered_resource_scope
 from .resource_table_binding import (
-    column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span,
+    Span, column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span,
 )
 
 _KIND = "census-resource-attributes-as-rows-v1"
@@ -19,6 +19,24 @@ _TOTAL = re.compile(r"total(?: or average)?", re.I)
 _SCOPE_PREFIX = re.compile(r"^Table \d+(?:[.-]\d+)*\s*[:.]\s*(?P<scope>.+?)\s+Mineral Resources?\b", re.I)
 _CLASS_HEADERS = {"measured", "indicated", "inferred"}
 _OXIDES = {species.casefold(): species for species in KNOWN_OXIDE_SPECIES}
+
+_HM_RULE = "census-resource-oxide-heavy-mineral-panel-v1"
+_SECTION = re.compile(r"^\s*(?:Table|Appendix)\s+[\w.-]+\s*[:.]", re.I)
+_CONTEXT = re.compile(r"\b(?:Mineral Resource(?: Estimate)?|REO content in the HM)\b", re.I)
+_REGISTRY_CODE = re.compile(r"\b[A-Z]{2,}\d{2,}\b")
+_PROJECT_SUFFIX = re.compile(r"\s+(?:Rare Earths?|REE|Critical Minerals?|Mineral Sands|Exploration|Project)\b.*$", re.I)
+_HM_TIER = re.compile(r"(?:%\s+of\s+(?:total\s+)?HM\s*$|\bRare Earth (?:Element )?Oxides?\s+in (?:the )?HM\d*\s*\(\%\))", re.I | re.M)
+_HM_NOTE = re.compile(
+    r"\bRare Earth (?:Element )?Oxides?\b[^.;]{0,115}\bpercentage(?:s)? of (?:the )?(?:total )?HM"
+    r" (?:content from the reported Mineral Resource|component)\b", re.I,
+)
+_HM_CUTOFF = re.compile(
+    rf"\bMineral(?:\s+Resources?|isation)\s+(?:are\s+)?reported\s+(?P<relation>above|at)\s+(?:a\s+)?"
+    rf"cut[ -]?off (?:grade )?of\s+(?P<amount>{NUMBER})\s*%\s+(?P<analyte>(?:total )?(?:heavy minerals \(HM\)|HM))(?=[\s,.;)]|$)", re.I,
+)
+_CHEM_HEADER = re.compile(r"\b(?:TREO\s*[-–−]\s*CeO2|TREO|[A-Z][a-z]?\d*O\d+)\b", re.I)
+_CLASS = re.compile(r"^(?P<label>Measured|Indicated|Inferred|Total)(?:\(\d+\)|\d+)?$", re.I)
+_OXIDE_SUBSCRIPTS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 
 
 def _resource_scope(project, current, previous):
@@ -131,3 +149,114 @@ def _panel_facts(lines, end, scope, panel, edition, survey, temporal, document, 
             "statement_date": dates["date"], "material": (material or {}).get("basis", "材料未另註 · 資源表原報"),
             "native_precision": (format(lower, "f"), format(upper, "f")),
         }
+
+
+def _scope_head(project, caption):
+    parent, _, detail = project.name.partition(" — ")
+    if detail.casefold().endswith(" resource scope"):
+        return False
+    if not _CONTEXT.search(caption):
+        return False
+    aliases = _REGISTRY_CODE.findall(detail) or [_PROJECT_SUFFIX.sub("", parent)]
+    return any(len(name) >= 4 and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", caption, re.I) for name in aliases)
+
+
+def _native_heading(line, page, index):
+    return tuple(Span(page, index, m.start() + 1, m.end(), line[m.start():m.end()])
+                 for m in _CHEM_HEADER.finditer(line.translate(_OXIDE_SUBSCRIPTS)))
+
+
+def _total_measurements(lines, page, index, end, headers):
+    categories = set()
+    for row in range(index + 1, min(index + 8, end)):
+        values = layout_line_spans(lines[row - 1], page, row, disjoint=True)
+        if not values:
+            continue
+        role = _CLASS.fullmatch(values[0].text)
+        if not role or len(values) != len(headers) + 1 or any(not re.fullmatch(NUMBER, val.text) for val in values[1:]):
+            return None
+        label = role["label"].casefold()
+        if label in categories:
+            return None
+        categories.add(label)
+        if label != "total":
+            continue
+        data = values[1:]
+        if len(categories) < 3:
+            return None
+        checks = [tuple(i for i, header in enumerate(headers) if column_spans_overlap(header, value)) for value in data]
+        return data if checks == [(i,) for i in range(len(headers))] else None
+    return None
+
+
+def _denominator_witness(lines, page, start, end, document):
+    witnesses = {}
+    for row in range(start, end):
+        sample = " ".join(" ".join(line.split()) for line in lines[row - 1:min(row + 1, end - 1)])
+        if match := _HM_NOTE.search(sample):
+            if original := original_resource_quote(document, page, match[0]):
+                witnesses[original.locator] = original
+    return next(iter(witnesses.values())) if len(witnesses) == 1 else None
+
+
+def _cutoff_witness(lines, page, start, end):
+    hits = [(row, found) for row in range(start, end) if (found := _HM_CUTOFF.search(lines[row - 1]))]
+    if len(hits) != 1:
+        return None, None
+    (row, literal), = hits
+    cutoff = {"kind": "GRADE", "amount": literal["amount"], "unit": "%", "analyte": literal["analyte"],
+              "operator": ">" if literal["relation"].casefold() == "above" else ""}
+    return cutoff, original_line_span(lines, row, page).to_dict()
+
+
+def _heavy_mineral_panels(document, project):
+    for page, text in enumerate(document.pages, 1):
+        if not _HM_TIER.search(text):
+            continue
+        lines = tuple(text.splitlines())
+        starts = [i for i, line in enumerate(lines, 1) if _SECTION.search(line)]
+        for section, end in pairwise((*starts, len(lines) + 1)):
+            scope = original_line_span(lines, section, page)
+            if not _scope_head(project, scope.text):
+                continue
+            for index in range(section + 1, end):
+                headers = _native_heading(lines[index - 1], page, index)
+                if len(headers) < 4 or len({h.text.translate(_OXIDE_SUBSCRIPTS).casefold() for h in headers}) != len(headers):
+                    continue
+                tiers = [n for n in range(max(section + 1, index - 5), index)
+                         if _HM_TIER.search(lines[n - 1])]
+                if len(tiers) == 1 and (values := _total_measurements(lines, page, index, end, headers)):
+                    note = _denominator_witness(lines, page, values[0].line + 1, end, document)
+                    if note:
+                        yield lines, scope, original_line_span(lines, tiers[0], page), note, headers, values, end
+
+
+def heavy_mineral_oxide_facts(project, edition, temporal, document, needed):
+    if not needed:
+        return
+    for lines, scope, tier, note, headers, values, end in _heavy_mineral_panels(document, project):
+        page, row = scope.physical_page, values[0].line
+        cutoff, cutoff_anchor = _cutoff_witness(lines, page, row + 1, end)
+        material = {"basis": "HEAVY_MINERAL", "denominator": "REPORTED_HEAVY_MINERAL_COMPONENT"}
+        material_anchor = {"physical_page": page, "locator": note.locator, "text": note.text}
+        heading = scope.to_dict()
+        if scope.text.count("(") > scope.text.count(")") and ")" in lines[scope.line]:
+            if full := original_resource_quote(document, page, f"{scope.text} {lines[scope.line]}"):
+                heading = {"physical_page": page, "text": full.text, "locator": full.locator}
+        statement = digest([edition["sha256"], page, scope.line, headers[0].line, row])
+        for header, value in zip(headers, values, strict=True):
+            species = _OXIDES.get(header.text.translate(_OXIDE_SUBSCRIPTS).casefold())
+            field = f"el_{species.lower()}" if species else ""
+            if field not in needed:
+                continue
+            _, lower, upper = reported_interval(value.text)
+            proof = source_anchor(edition, page=page, quote=" ".join(lines[row - 1].split()), locator=value.locator,
+                                  published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                                  rule=_HM_RULE, scope_anchor=heading, header=header.to_dict(),
+                                  unit_anchor=tier.to_dict(), material_anchor=material_anchor, material=material,
+                                  cutoff=cutoff, cutoff_anchor=cutoff_anchor)
+            yield field, value.text, proof, {
+                "raw_value": value.text, "raw_unit": "%", "unit": "%", "basis": species, "category": "TOTAL",
+                "scope": heading["text"], "statement_id": statement, "material": "HEAVY_MINERAL",
+                "native_precision": (format(lower, "f"), format(upper, "f")),
+            }
