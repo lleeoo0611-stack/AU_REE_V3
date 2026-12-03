@@ -9,6 +9,7 @@ import re
 
 from .census_display_evidence import display_temporal, restored_display_edition, source_anchor
 from .census_heavy_mineral_context import heavy_mineral_context
+from .census_issuer_contacts import published_contact_websites
 from .census_metadata import public_source_url
 from .census_public_disclosures import dated_frozen_asx_disclosure, supplemental_display_editions
 from .contracts import ContractViolation, canonical_json
@@ -274,9 +275,16 @@ def issuer_websites(project, edition, survey, temporal, *, after_cover=False):
 
 def issuer_backmatter_websites(project, editions, survey, eligible):
     """Look beyond covers only for temporally eligible corporate contact references."""
-    for edition in editions.values():
-        if (temporal := display_temporal(eligible, edition)) and temporal.status == "ELIGIBLE":
-            yield from issuer_websites(project, edition, survey, temporal, after_cover=True)
+    exact = [(edition, temporal) for edition in editions.values()
+             if (temporal := display_temporal(eligible, edition)) and temporal.status == "ELIGIBLE"]
+    existing = [(url, proof) for edition, temporal in exact
+                for url, proof in issuer_websites(project, edition, survey, temporal, after_cover=True)]
+    if existing:
+        yield from existing
+    else:
+        for edition, temporal in exact:
+            yield from published_contact_websites(project, edition, survey, temporal,
+                                                 matches_issuer=lambda host: _issuer_matches(project.developer, host))
 
 
 def shared_issuer_websites(projects, registered, registry_sha):
