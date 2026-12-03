@@ -21,7 +21,7 @@ from .issuer_status import discover_named_project_witnesses, index_scope_aliases
 from .native_table_discovery import is_measured_indicated_label
 from .normalization import exact_unit_exponent, reported_interval
 from .project_attributes import validate_attribute_cell
-from .resource_statement_qualifiers import bind_statement_qualifiers, qualify_table_class, reported_cutoff_values, resource_area_caption_cutoff
+from .resource_statement_qualifiers import bind_statement_qualifiers, qualify_table_class, reported_cutoff_values, resource_area_caption_cutoff, whole_project_resource_basis
 from .resource_statement_text import (
     explicitly_unapplied_cutoff, is_mineral_resource_statement, original_resource_quote, registered_resource_scope,
 )
@@ -382,7 +382,8 @@ def select_readback_items(field, candidates):
     items = _distinct_readback(field, candidates)
     if items or not field.startswith(("el_", "inf_", "mi_", "mre_")):
         return items
-    global_items = [item for item in candidates if _GLOBAL_RESOURCE.search(item["scope"])
+    global_items = [item for item in candidates if (_GLOBAL_RESOURCE.search(item["scope"])
+                    or item["evidence"].get("metadata", {}).get("whole_project_basis"))
                     and (not field.startswith("el_") or item["category"] == "TOTAL")]
     return _distinct_readback(field, global_items)
 
@@ -740,6 +741,7 @@ def native_resource_facts(project, edition, survey, temporal):
             headers = tuple(item.header for item in row.cells if item.variable and item.header)
         try:
             (category, tag), class_metadata = qualify_table_class(document, row, caption, classification)
+            class_metadata.update(whole_project_resource_basis(document, caption))
             qualifiers = bind_statement_qualifiers(document, caption, physical_page=row.physical_page, row_line=row.row_line,
                                                    row_text=line, reviewed=survey.date_candidates(digest),
                                                    trailing_headers=headers)["roles"]

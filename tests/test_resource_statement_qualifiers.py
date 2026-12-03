@@ -12,6 +12,7 @@ from au_ree_v3.resource_statement_qualifiers import (
     qualifier_display_context,
     reported_cutoff_values,
     reported_estimate_caption_date,
+    whole_project_resource_basis,
 )
 from au_ree_v3.resource_table_binding import _line_span, layout_line_spans
 
@@ -35,6 +36,20 @@ def replay(*pages, caption_page=1, first=1, last=None, row_page=1, row=3, review
 
 
 class StatementQualifierTests(unittest.TestCase):
+    def test_whole_project_basis_requires_the_same_table_and_named_scope(self):
+        heading = "Table 2: Total Example Project JORC Code (2012) Mineral Resource"
+        note = "The Mineral Resources shown in Table 2 are presented on a 100% Example Project basis."
+        for source, expected in ((note, True), (note.replace("Table 2", "Table 1"), False),
+                                 (note.replace("100%", "40%"), False), (note.replace("Example", "Other"), False),
+                                 (note.replace("Mineral Resources", "Ore Reserves"), False)):
+            with self.subTest(source=source):
+                lines = (source, heading)
+                doc = PDFDocument(SHA, ("\n".join(lines),), "fixture")
+                witness = whole_project_resource_basis(doc, (_line_span(lines, 2, 1),))
+                self.assertEqual(bool(witness), expected)
+                if witness:
+                    self.assertEqual(witness["whole_project_basis"]["quote"], note)
+
     def test_inferred_header_applies_to_one_total_and_cannot_label_other_rows(self):
         caption = "Table 4: Example JORC 2012 Mineral Resources at 700 ppm Nb2O5"
         header = "Inferred        M Tonnes         % TREO"
