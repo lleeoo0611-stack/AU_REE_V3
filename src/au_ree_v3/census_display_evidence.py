@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
+from .census_jorc_tenements import jorc_report_title_facts
 from .census_metadata import public_source_url
 from .contracts.temporal import archived_publication_metadata
 from .deposit_classification import APPROVED_LABELS, SCOPED_CLAY_VERSION, matches_scoped_clay_host
@@ -94,7 +95,7 @@ def open_inputs(config, docs):
     if sha256(raw["issuer_link_discovery_v1"]).hexdigest() != inputs["census_issuer_archive_bounds_v1"]["link_plan_sha256"]:
         raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
-    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py"):
+    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 
@@ -675,6 +676,12 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
                                   native_title=_normal_title(title), temporal_decision_id=time.decision_id,
                                   rule="census-title-clause-v1")
             yield title, proof
+        for title, quote, scope, section, heading in jorc_report_title_facts(document, edition, project):
+            yield title, source_anchor(edition, page=quote.physical_page, quote=quote.text, locator=quote.locator,
+                                       published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
+                                       native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                       project_scope=scope.to_dict(), section=section.to_dict(), commentary_heading=heading.to_dict(),
+                                       rule="census-jorc-exploration-tenure-v1")
         yield from _granted_project_titles(document, project, edition, time)
         yield from _issuer_section_titles(document, edition, time)
         if state_names:
