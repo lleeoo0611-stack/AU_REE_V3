@@ -313,3 +313,5 @@ R186 核對 Gilberton 與 Aramac 的發行人報告，把專業人員編製歸�
 R187 回讀 Rankin Dome 資源估算原報聲明的實體欄位與日期，候選有值 1,460 格。所核驗的歷史陳述及原查閱窗口各自保留。[原件位置、逐格比較及重播](../research/census_dated_original_resource_absence_r187.md)
 
 R188 從同版 Browns Range DFS 公告的公布結果、Wolverine 範圍及計畫文字，新增 Wolverine 的 DFS 日期與計畫首產年。候選有值 1,462 格。[範圍證據、逐格比較及重播](../research/census_linked_study_scope_r188.md)
+
+R189 從 Cowalinya 同版資源表回讀帶編號的 MREO 品位欄與原報氧化物註腳，展示候選有值 1,463 格。[原件、逐格比較及雙離線重播](../research/census_numbered_magnet_notes_r189.md)
