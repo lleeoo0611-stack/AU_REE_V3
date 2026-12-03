@@ -17,6 +17,7 @@ from .observations import NUMBER, digest
 from .resource_attribute_geometry import (
     reviewed_direct_magnet_oxide, reviewed_reaffirmed_oxides, reviewed_reported_oxide_groups, reviewed_total_magnet_oxide,
 )
+from .resource_display_layout import reviewed_stacked_inferred_record
 from .resource_statement_qualifiers import (
     reported_cutoff_values, resource_area_caption_cutoff,
 )
@@ -224,6 +225,21 @@ def _reviewed_quantity(record, missing):
     yield field, value, {**row, "locator": record["value_anchor"]["locator"]}, proof, fields
 
 
+def _reviewed_quantities(record, missing, survey, cutoff):
+    yield from _reviewed_quantity(record, missing)
+    quantity = _QUANTITY_FIELDS.get(record.get("variable"))
+    if f"inf_{quantity}" not in missing or record["display_context"]["material_basis"] != "WHOLE_ORE":
+        return
+    dates = [parsed[1]["date"]["date"] for anchor in record["caption_anchors"]
+             if (parsed := reviewed_estimate_label(anchor["text"], cutoff)) and "date" in parsed[1]["date"]]
+    if (len(dates) != 1 or not (document := survey.document(record["source_sha256"]))
+            or not (inferred := reviewed_stacked_inferred_record(document, record))):
+        return
+    for field, value, witness, proof, fields in _reviewed_quantity(inferred, missing):
+        fields.update(statement_date=dates[0], date_basis="ESTIMATE_EFFECTIVE_DATE")
+        yield field, value, witness, {**proof, "classification_band": inferred["inferred_band"]}, fields
+
+
 def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
     """Display verified context from reviewed layout, including annex-only measurements."""
     yield from reviewed_ore_oxide_percent_facts(entries, inputs, project, scoped, survey, qualified)
@@ -244,7 +260,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             archive_dates.setdefault((edition["sha256"], archive[0]), archive)
         contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
                     _reviewed_values(record, temporal.cutoff, missing))
-        for field, value, witness, metadata, fields in chain(contexts, _reviewed_quantity(record, missing)):
+        quantities = _reviewed_quantities(record, missing, survey, temporal.cutoff)
+        for field, value, witness, metadata, fields in chain(contexts, quantities):
             fields.update(scope=scope, statement_id=statement)
             if field == "mre_date":
                     fields.update(date_basis=metadata.get("role", "ESTIMATE_EFFECTIVE_DATE"),

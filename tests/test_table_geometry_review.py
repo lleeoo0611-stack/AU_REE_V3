@@ -243,6 +243,40 @@ class ReviewedLayoutDisplayTest(TestCase):
         with self.assertRaisesRegex(ValueError, "repeats an original value"):
             self.replay(self.case, self.case)
 
+    def test_reviewed_table_rebinds_only_its_original_stacked_inferred_row(self):
+        from au_ree_v3.documents import PDFDocument
+        from au_ree_v3.resource_display_layout import reviewed_stacked_inferred_record
+
+        def row(label, amount, grade, other):
+            return f"{label:16}{amount:>6}{'':6}{grade:>6}{'':6}{other:>6}"
+
+        panel = [self.caption, row("", "Tonnes", "TREO", "HM"), row("", "(000)", "ppm", "%"),
+                 "Measured", row("", "20,000", "220", "3.3"), "Resource",
+                 "For personal use only", "Indicated", row("", "25,000", "215", "3.5"), "Resource",
+                 "Inferred", row("", "5,000", "300", "3.2"), "Resource",
+                 row("Total", "50,000", "200", "3.4")]
+        case = {**self.case, "row_line": 14, "row_quote": "Total 50,000 200 3.4", "columns": [
+            {"use": "CORE", "rail": [17, 22], "headers": [[2, "Tonnes"], [3, "(000)"]]},
+            {"use": "CORE", "rail": [29, 34], "headers": [[2, "TREO"], [3, "ppm"]]},
+        ]}
+
+        def document(lines):
+            return PDFDocument(self.edition["sha256"], ("\n".join(lines),), "text-layout")
+
+        self.cache = SimpleNamespace(pdf=lambda *_: document(panel))
+        records = self.replay(case)
+        values = [reviewed_stacked_inferred_record(document(panel), record) for record in records]
+        self.assertEqual([(item["variable"], item["native_unit"], item["value_anchor"]["text"]) for item in values],
+                         [("ore_mt", "kt", "5,000"), ("grade", "ppm", "300")])
+        self.assertEqual(values[0]["row_anchor"]["locator"], "PDF page 1, lines 11-13")
+        self.assertEqual(values[0]["inferred_band"]["reviewed_total_row"]["text"], case["row_quote"])
+        for position, replacement in ((12, "Reserve"), (10, "Exploration Target"),
+                                      (11, row("", "5,000", "", "300")), (8, "As at 30 June 2025")):
+            with self.subTest(replacement=replacement):
+                changed = [*panel]
+                changed[position] = replacement
+                self.assertIsNone(reviewed_stacked_inferred_record(document(changed), records[0]))
+
     def test_public_planning_attachment_is_limited_to_its_document_route(self):
         from au_ree_v3.web_publication import _public_url
 
