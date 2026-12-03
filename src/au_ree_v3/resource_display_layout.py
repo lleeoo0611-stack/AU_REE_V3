@@ -4,6 +4,7 @@ from collections import defaultdict
 from itertools import chain
 import re
 
+from .normalization import reported_interval
 from .observations import NUMBER, digest
 from .resource_statement_text import flatten_report_text, original_resource_quote, registered_resource_scope
 from .resource_table_binding import candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans
@@ -20,6 +21,7 @@ _ALLOWED_UNITS = frozenset({"t", "kt", "Mt", "%", "ppm", "kg"})
 _TABLE_NOTE = re.compile(r"\b(Tonnes|Tonnage|Mt|kt|ppm)(?:[1-9]|\([1-9]\))(?=\s|$)", re.I)
 _MATERIAL_HEADER = re.compile(r"^(?:in[ -]?situ\s+)?(?:resource|material)(?:\s+tonnes?)?\s*(?:\(?(?:Mt|kt|t)\)?)$", re.I)
 _LAYOUT_LINE = re.compile(r"PDF page \d+, line (\d+)(?:, columns \d+-\d+)?$")
+_TABLE_HEADING = re.compile(r"^\s*(?:Table|Figure)\s+[\d.]+\b", re.I)
 
 
 def _fold(text):
@@ -212,6 +214,74 @@ def reviewed_stacked_inferred_record(document, record):
     scope = {"upper": _anchor(upper), "lower": _anchor(lower), "reviewed_total_row": record["row_anchor"]}
     return {**record, "value_anchor": value, "row_anchor": {"physical_page": page, "locator": quote.locator, "text": quote.text},
             "inferred_band": scope}
+
+
+def _subtotal_mass(rows):
+    masses = [tuple(cell for cell in row.cells if cell.variable == "ore_mt" and cell.header and cell.unit_label)
+              for row in rows]
+    if any(len(cells) != 1 for cells in masses):
+        return False
+    oxide, fresh, subtotal, total = (cells[0] for cells in masses)
+    if any((part.header, part.unit_label, part.unit) != (total.header, total.unit_label, total.unit)
+           for part in (oxide, fresh, subtotal)):
+        return False
+    _, oxide_lo, oxide_hi = reported_interval(oxide.value.text)
+    _, fresh_lo, fresh_hi = reported_interval(fresh.value.text)
+    _, lo, hi = reported_interval(subtotal.value.text)
+    return max(lo, oxide_lo + fresh_lo) <= min(hi, oxide_hi + fresh_hi)
+
+
+def reviewed_inferred_subtotal_records(document, record, rows):
+    """Rebind an explicit Inferred subtotal to the reviewed whole-ore table and cutoff."""
+    page, parent = record["physical_page"], record["row_anchor"]
+    context = record["display_context"]
+    if (record["variable"] != "ore_mt" or document.source_sha256 != record["source_sha256"]
+            or context["material_basis"] != "WHOLE_ORE" or not (cutoff := context.get("reported_cutoff"))
+            or not (position := _LAYOUT_LINE.fullmatch(parent["locator"]))
+            or not (title := _LAYOUT_LINE.fullmatch(context["reported_cutoff_locator"]))):
+        return
+    start, end = int(title[1]), int(position[1])
+    lines = document.locate(page).text.splitlines()
+    if not 1 <= start < end <= len(lines) or any(_TABLE_HEADING.match(line) for line in lines[start:end - 1]):
+        return
+    panel = [row for row in rows if row.physical_page == page and start < row.row_line <= end and any(
+        anchor.text == cutoff and anchor.line == start and anchor.physical_page == page
+        for anchor in row.cells[0].caption
+    )]
+    by_line = {row.row_line: row for row in panel}
+    if end not in by_line or not any(cell.variable == "ore_mt" and _anchor(cell.value) == record["value_anchor"]
+                                    for cell in by_line[end].cells):
+        return
+    categories = {"oxide", "fresh", "subtotal"}
+    witnesses = {}
+    for row in panel:
+        spans = layout_line_spans(lines[row.row_line - 1], page, row.row_line, disjoint=True)
+        if len(spans) < 3 or spans[0].text.casefold() != "inferred":
+            continue
+        part = spans[1].text.casefold()
+        if part not in categories or part in witnesses:
+            return
+        witnesses[part] = row
+    if witnesses.keys() != categories:
+        return
+    subtotal = witnesses["subtotal"]
+    if ({witnesses[k].row_line for k in ("oxide", "fresh")} != {subtotal.row_line - 2, subtotal.row_line - 1}
+            or not _subtotal_mass((witnesses["oxide"], witnesses["fresh"], subtotal, by_line[end]))):
+        return
+    scope = {"reviewed_total_row": parent, "parts": [
+        _quote_from_line(page, witnesses[key].row_line, flatten_report_text(lines[witnesses[key].row_line - 1]))
+        for key in ("oxide", "fresh", "subtotal")
+    ]}
+    for cell in subtotal.cells:
+        if cell.variable not in _CORE_MASS | {"grade"} or not cell.header or not cell.unit_label:
+            continue
+        parents = [item for item in by_line[end].cells if (item.variable, item.unit, item.chemical_basis, item.header,
+                   item.unit_label) == (cell.variable, cell.unit, cell.chemical_basis, cell.header, cell.unit_label)]
+        if len(parents) != 1:
+            continue
+        yield {**record, "variable": cell.variable, "chemical_basis": cell.chemical_basis, "native_unit": cell.unit,
+               "value_anchor": _anchor(cell.value), "header_anchor": _anchor(cell.header),
+               "unit_anchor": _anchor(cell.unit_label), "row_anchor": scope["parts"][-1], "subtotal_scope": scope}
 
 
 def _narrative_records(pdf, case, source, scope, qualifiers):

@@ -42,7 +42,7 @@ _START = re.compile(
     re.I,
 )
 _CLASSES = (
-    (re.compile(r"Indicated", re.I), "INDICATED_ONLY", "mi"),
+    (re.compile(r"(?:ALL )?Indicated", re.I), "INDICATED_ONLY", "mi"),
     (re.compile(r"(?:(?:ALL|Total) )?Inferred", re.I), "INFERRED_ONLY", "inf"),
     (re.compile(r"(?:(?:Grand|Combined|Global) )?Totals?", re.I), "TOTAL", None),
 )
@@ -736,7 +736,7 @@ def native_resource_facts(project, edition, survey, temporal):
         if panel and row.row_line <= panel[0]:
             continue
         headers = ()
-        if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+Inferred\b", line, re.I):
+        if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" and re.match(r"\s*ALL\s+(?:Indicated|Inferred)\b", line, re.I):
             headers = tuple(item.header for item in row.cells if item.variable and item.header)
         try:
             (category, tag), class_metadata = qualify_table_class(document, row, caption, classification)
