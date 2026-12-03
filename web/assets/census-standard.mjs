@@ -136,14 +136,17 @@ function showEvidence(project, column) {
   element("p", project.project_id, panel);
   element("p", states[cell.status], panel);
   if (cell.status_reason) element("p", reasonLabel(cell.status_reason, "zh-Hant"), panel);
-  const classReview = project.inferred_class_review;
-  if (classReview && column.id.startsWith("mi_") && cell.status_reason === "SOURCE_NOT_DISCLOSED") {
-    element("p", `此資源估算僅公布 Inferred · ${classReview.scope}`, panel);
-    element("blockquote", classReview.quote, panel);
-    element("p", `SHA-256 ${classReview.sha256} · ${classReview.locator}`, panel);
-    const url = publicSourceURL(classReview.url, classReview.page);
+  const classReview = column.id.startsWith("mi_") ? project.inferred_class_review : null;
+  const oxideReview = column.id.startsWith("el_") ? project.oxide_table_review : null;
+  const disclosure = classReview ?? oxideReview;
+  if (disclosure && cell.status_reason === "SOURCE_NOT_DISCLOSED") {
+    const explanation = classReview ? "此資源估算僅公布 Inferred" : "此資源估算表未列個別氧化物";
+    element("p", `${explanation} · ${disclosure.scope}`, panel);
+    element("blockquote", disclosure.quote, panel);
+    element("p", `SHA-256 ${disclosure.sha256} · ${disclosure.locator}`, panel);
+    const url = publicSourceURL(disclosure.url, disclosure.page);
     if (url) {
-      const link = element("a", `原件第 ${classReview.page} 頁`, panel);
+      const link = element("a", `原件第 ${disclosure.page} 頁`, panel);
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";

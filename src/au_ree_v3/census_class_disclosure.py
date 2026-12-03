@@ -2,6 +2,7 @@
 
 import re
 
+from .census_oxide_disclosure import scoped_oxide_disclosure
 from .issuer_status import index_scope_aliases
 from .resource_statement_text import flatten_report_text, original_resource_quote
 
@@ -61,12 +62,21 @@ def inferred_only_evidence(entries, project, survey):
     return None
 
 
-def unpopulated_display_status(column, entries, reviewed, has_sources, total_only, has_legacy, class_review):
+def resource_disclosure_reviews(entries, project, survey):
+    """Carry original-scope disclosures that explain missing display values."""
+    checks = (("inferred_class_review", inferred_only_evidence(entries, project, survey)),
+              ("oxide_table_review", scoped_oxide_disclosure(entries, survey)))
+    return {key: proof for key, proof in checks if proof}
+
+
+def unpopulated_display_status(column, entries, reviewed, has_sources, total_only, has_legacy, class_review, oxide_review=None):
     """Preserve status precedence and distinguish missing classifications in a known estimate."""
     key = column["id"]
     if has_legacy:
         return "NEEDS_VERIFICATION", "EVIDENCE_UNBOUND", ()
     if key.startswith("mi_") and class_review:
+        return "NOT_REPORTED", "SOURCE_NOT_DISCLOSED", ()
+    if key.startswith("el_") and oxide_review:
         return "NOT_REPORTED", "SOURCE_NOT_DISCLOSED", ()
     if key.startswith(("mi_", "inf_")) and total_only:
         return "NOT_REPORTED", "JORC_CLASSIFICATION_UNBOUND", ()
