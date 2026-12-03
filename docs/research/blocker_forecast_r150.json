@@ -1,0 +1,80 @@
+{
+  "baseline_display_candidate": "671c799c3decd8f24991a55c7dc8cca5ab045dfea562ad9a2dfed7956e439179",
+  "blocked_cells": 2836,
+  "blocking_reasons": [
+    {
+      "cells": 1717,
+      "classification": "UNRESOLVED",
+      "projects": 83,
+      "reason": "EVIDENCE_UNBOUND"
+    },
+    {
+      "cells": 444,
+      "classification": "UNRESOLVED",
+      "projects": 42,
+      "reason": "COLUMN_ROLE"
+    },
+    {
+      "cells": 203,
+      "classification": "DATA_GAP",
+      "projects": 71,
+      "reason": "APPLICABILITY_UNPROVEN"
+    },
+    {
+      "cells": 191,
+      "classification": "DATA_GAP",
+      "projects": 5,
+      "reason": "PUBLICATION_DATE_UNBOUND"
+    },
+    {
+      "cells": 134,
+      "classification": "ACCESS_BLOCK",
+      "projects": 4,
+      "reason": "SOURCE_ACCESS_BLOCKED"
+    },
+    {
+      "cells": 93,
+      "classification": "DATA_GAP",
+      "projects": 19,
+      "reason": "JORC_CLASSIFICATION_UNBOUND"
+    },
+    {
+      "cells": 37,
+      "classification": "DATA_GAP",
+      "projects": 1,
+      "reason": "SOURCE_NOT_ACQUIRED"
+    },
+    {
+      "cells": 11,
+      "classification": "DATA_GAP",
+      "projects": 11,
+      "reason": "DATASET_VERSION_DATE_UNPROVEN"
+    },
+    {
+      "cells": 6,
+      "classification": "DATA_GAP",
+      "projects": 6,
+      "reason": "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE"
+    }
+  ],
+  "candidate_id": "132ff11e76333a73d74ebd623deef25bfb2facf18fffa455756351eaa5693beb",
+  "cutoff": "2026-12-01",
+  "ledger": "docs/research/census_remaining_cells_r150.json.gz",
+  "ledger_content_sha256": "44ceb3e41189fec31152d3fffd110b2803296aec63723b57573ef850f47f786e",
+  "next_evidence_checks": [
+    {
+      "action": "Check other exact issuer editions for same-scope resource tables when the located token is a definition or sample rather than a classified measurement.",
+      "reason": "COLUMN_ROLE",
+      "remaining_cells": 444
+    },
+    {
+      "action": "Bind scope-qualified statements across native originals using current policy and keep missing explicit evidence visible.",
+      "reason": "EVIDENCE_UNBOUND",
+      "remaining_cells": 1717
+    }
+  ],
+  "policy_decisions_required": [],
+  "schema": "census-display-blocker-forecast-v1",
+  "stop_condition": "BLOCKED",
+  "timezone": "Asia/Taipei"
+}
