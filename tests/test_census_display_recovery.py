@@ -196,6 +196,43 @@ class CensusDisplayReadbackTests(unittest.TestCase):
             reader.page.return_value = (original, original)
             self.assertFalse(tuple(coordinate_oxide_facts(project, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
 
+    def test_inferred_oxide_panel_preserves_reported_thm_and_excludes_wrapped_total(self):
+        def rail(label, category, *items):
+            return f"{label:>10}  {category:>12}" + "".join(f"{item:>12}" for item in items)
+
+        lines = (
+            "Table 1: Example Mineral Resource Estimate (Inferred)",
+            "Rare Earth Oxides",
+            rail("", "", "", "", "", "", "TREO"),
+            rail("Area", "Resource", "La2O3", "CeO2", "Pr6O11", "Nd2O3", "+Y2O3"),
+            rail("", "", "(%)", "(%)", "(%)", "(%)", "(%)"),
+            rail("Example", "Inferred", "0.10%", "0.20%", "0.30%", "0.40%", "1.00%"),
+            rail("", "Total 1", "0.10%", "0.20%", "0.30%", "0.40%", "1.00%"),
+            "Table 2: Example strandline subsection",
+            "1. Mineral resource reporting THM reported at a cut-off of 1% TVHM (THM x TVHM)",
+            "3. The Example Mineral Resource has oxide percentages based on THM percentages.",
+        )
+        needed = {"el_la2o3", "el_ceo2", "el_pr6o11", "el_nd2o3", "el_y2o3"}
+        native = "\n".join(lines)
+
+        def facts(text=native, name="Example Mineral Sands Project — Issuer"):
+            pdf = PDFDocument(SHA, (text,), "synthetic")
+            survey = SimpleNamespace(document=lambda _: pdf)
+            with patch("au_ree_v3.census_display_oxide_geometry.oxide_geometry_runtime", return_value=None):
+                return list(coordinate_oxide_facts(SimpleNamespace(name=name), EDITION, survey, TEMPORAL, needed))
+
+        result = facts()
+        self.assertEqual([(field, token) for field, token, *_ in result],
+                         [("el_la2o3", "0.10"), ("el_ceo2", "0.20"), ("el_pr6o11", "0.30"), ("el_nd2o3", "0.40")])
+        self.assertEqual(result[0][2]["metadata"]["denominator_anchor"]["line"], 10)
+        self.assertEqual(result[0][2]["metadata"]["cutoff"]["analyte"], "TVHM")
+        self.assertEqual(result[0][2]["metadata"]["value_anchor"]["text"], "0.10%")
+        self.assertEqual(result[0][3]["material"], "HEAVY_MINERAL · THM")
+        self.assertEqual(result[0][3]["category"], "INFERRED_ONLY")
+        self.assertFalse(facts(native.replace("oxide percentages based on THM", "product percentages based on THM")))
+        self.assertFalse(facts(native.replace("+Y2O3", "      ")))
+        self.assertFalse(facts(native, "Example — Other area resource scope"))
+
     def test_grouped_oxide_panel_requires_linked_material_note_and_registered_area(self):
         def line(subject, category, *values):
             return f"{subject:12}{category:18}" + "".join(f"{value:<12}" for value in values).rstrip()
