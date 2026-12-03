@@ -47,6 +47,11 @@ function evidenceItem(parent, item) {
     element("p", details.filter(Boolean).join(" · "), card);
   }
   if (proof.quote) element("blockquote", proof.quote, card);
+  const groupDefinition = proof.metadata?.group_definition;
+  if (groupDefinition?.quote && groupDefinition.locator) {
+    element("p", `原報氧化物組成定義 · ${groupDefinition.locator}`, card);
+    element("blockquote", groupDefinition.quote, card);
+  }
   const classHeader = proof.metadata?.classification_header;
   if (classHeader?.text && classHeader.locator) {
     element("p", `JORC 分類表頭 · ${classHeader.locator}`, card);
