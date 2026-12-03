@@ -220,6 +220,8 @@ R144 從公司名錄、發行人網站明示及聯絡欄補回 17 個網站格�
 
 R145 從 Deep Leads 原報獨立回讀磁性氧化物 ppm 與 Dy＋Tb 占 TREO 比例，展示候選有值 1,336 格。[原件欄位與冷重播](../research/census_reported_oxide_group_roles_r145.md)
 
+R146 從 Grass Patch 的官方年報回讀四筆已核發礦權，展示候選有值 1,337 格。[原件取得、逐格核對與重播](../research/census_issuer_grant_schedule_r146.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
