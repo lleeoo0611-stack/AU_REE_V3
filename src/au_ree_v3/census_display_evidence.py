@@ -86,7 +86,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json",
-        "census_native_magnet_groups_v1.json",
+        "census_native_magnet_groups_v1.json", "census_reported_group_lanes_v1.json",
     )) + (docs / "round_summary_r100.json", docs / "government_title_edition_receipt_v1.json")
     raw = {p.stem: p.read_bytes() for p in files}
     inputs = {key: json.loads(body) for key, body in raw.items()}
@@ -108,7 +108,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
     for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py",
                  "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "exchange_listing.py",
-                 "project_scope_evidence.py", "resource_statement_qualifiers.py", "resource_display_layout.py", "census_native_magnet_groups.py"):
+                 "project_scope_evidence.py", "resource_statement_qualifiers.py", "resource_display_layout.py",
+                 "census_native_magnet_groups.py", "census_reported_group_lanes.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 

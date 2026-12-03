@@ -118,7 +118,8 @@ def read_native_magnet_group(document, binding, grade):
                                           "members": MAGNET_OXIDE_SPECIES, **chemistry}}
 
 
-def _group_temporal(edition, survey, qualified, cutoff):
+def resource_group_temporal(edition, survey, qualified, cutoff):
+    """Replay publication eligibility for an original resource-grade display."""
     if temporal := display_temporal(qualified, edition):
         return temporal, {}
     if cutoff is None or survey.research_timezone is None or edition.get("archived_publication_reference_sha256"):
@@ -150,7 +151,7 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
     for binding in spec["bindings"]:
         if binding["project_id"] != project.project_id or (edition := scoped.get(binding["source_sha256"])) is None:
             continue
-        temporal, timing = _group_temporal(edition, survey, qualified, cutoff)
+        temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
         document = survey.document(edition["sha256"]) if temporal and temporal.status == "ELIGIBLE" else None
         if document is None:
             continue
