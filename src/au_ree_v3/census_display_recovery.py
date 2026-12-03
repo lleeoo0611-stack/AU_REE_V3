@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 import json
 import re
 
-from .census_display_evidence import restored_display_edition, source_anchor
+from .census_display_evidence import display_temporal, restored_display_edition, source_anchor
 from .census_heavy_mineral_context import heavy_mineral_context
 from .census_metadata import public_source_url
 from .census_public_disclosures import supplemental_display_editions
@@ -33,8 +33,6 @@ _STUDY_ROLES = {"COMPLETED", "STUDY_RESULTS_RELEASED"}
 _WEBSITE = re.compile(r"(?<![@.\w/])(?:https?://|www\.)[a-z\d.-]+\.[a-z]{2,}(?=\s|[/:.,;)\]]|$)", re.I)
 _CORPORATE_SITE = re.compile(r"(?:\b(?:company[’']s|our)\s+(?:corporate\s+)?website\b|\bwebsite\s*:|"
                              r"\bfor further information on the company and its projects visit\b)", re.I)
-_TENEMENT = re.compile(r"\b(?:EL|E|ML|M|RL|PL|P|EPM|MDL|ELA|MPLA)\s*\d{1,5}(?:\s*/\s*\d{1,6})?\b")
-_TENEMENT_CLAUSE = re.compile(r"\b(?:tenements?|licen[cs]e[sd]?)\b", re.I)
 _DATE = r"(?:(?:Q[1-4]|H[12]|early|mid|late)[ -]?)?20\d{2}"
 _START = re.compile(
     rf"\b(?:(?:first (?:commercial )?(?:production|products? produced)|"
@@ -149,10 +147,6 @@ def recovered_display_editions(editions, survey, timezone, cutoff, qualified, in
         if temporal.status == "ELIGIBLE":
             checked[receipt] = restored["receipt_sha256"], temporal
     return checked
-
-
-def display_temporal(eligibility, edition):
-    return eligibility.get(edition.get("display_temporal_key", edition["receipt_sha256"]))
 
 
 def display_editions(sources, publications, survey, registry, timezone, cutoff, intakes, bundle=None):
@@ -297,33 +291,6 @@ def shared_issuer_websites(projects, registered, registry_sha):
                 proof = item["evidence"]
                 yield pid, {**item, "evidence": {**proof, "metadata": {**proof["metadata"],
                     "issuer_reference_project_id": source_id, "project_registry_sha256": registry_sha}}}
-
-
-def _project_name(project):
-    match = re.sub(r"\s+(?:resource )?scope$", "", project.name.split(" — ")[0], flags=re.I)
-    return re.sub(r"\s+(?:Rare Earths?|REE|Critical Minerals?|Mineral Sands|Exploration|Project)\b.*$", "", match, flags=re.I).strip()
-
-
-def tenement_references(project, edition, survey, temporal):
-    """Recognize exact title IDs only in a clause naming the mapped project."""
-    name = _project_name(project)
-    if len(name) < 4:
-        return
-    pattern = re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)", re.I)
-    for page, native in enumerate(survey.pages(edition["sha256"]), 1):
-        lines = native.splitlines()
-        for line_no, line in enumerate(lines, 1):
-            quote = _plain(line)
-            if not pattern.search(quote) or not _TENEMENT_CLAUSE.search(quote):
-                continue
-            for match in _TENEMENT.finditer(quote):
-                text = _plain(match[0])
-                if "/" not in text and not re.match(r"^(?:EL|ML|RL|EPM|MDL|MPLA|ELA)\b", text):
-                    continue
-                proof = source_anchor(edition, page=page, quote=quote, locator=f"PDF page {page}, line {line_no}",
-                                      published_at=temporal.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
-                                      native_title=re.sub(r"\s+", "", text), temporal_decision_id=temporal.decision_id, rule=_METHOD)
-                yield text, proof
 
 
 def planned_production_dates(forecasts, scoped, survey, eligible):

@@ -21,9 +21,16 @@ from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
 from .project_scope_evidence import read_scope_register, verify_registered_scope
 from .resource_display_layout import reviewed_layout_records
-from .resource_statement_text import registered_resource_scope
+from .resource_statement_text import original_resource_quote, registered_resource_scope
 from .sources import validate_edition_proofs
 
+_TENEMENT = re.compile(r"\b(?:EL|E|ML|M|RL|PL|P|EPM|MDL|ELA|MPLA)\s*\d{1,5}(?:\s*/\s*\d{1,6})?\b")
+_TENEMENT_CLAUSE = re.compile(r"\b(?:tenements?|licen[cs]e[sd]?)\b", re.I)
+_TITLE_TOKEN = r"(?:MIN|EL|ML|RL|EPM|MDL|MPLA|ELA)\s*\d{1,6}(?:\s*/\s*\d{1,6})?|[EMP]\s*\d{1,3}\s*/\s*\d{1,6}"
+_TITLE_ID = re.compile(rf"(?:{_TITLE_TOKEN})(?![\w/])", re.I)
+_TITLE_LIST = rf"(?:{_TITLE_TOKEN})(?![\w/])(?:\s*(?:,|&|\band\b)\s*(?:{_TITLE_TOKEN})(?![\w/]))*"
+_TITLE_NOUN = r"(?:licen[cs]es?|tenements?|leases?|permits?)"
+_TITLE_WORDS = r"(?:(?:one|two|three|four|adjacent|contiguous|granted|exploration|mining|retention)\s+){0,6}"
 RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
 QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
 RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
@@ -168,6 +175,91 @@ def tenement_facts(inputs, registry, editions, survey):
                 if _normal_title(title) in {_normal_title(token) for token in candidates}:
                     yield pid, title, source_anchor(edition, page=page, quote=quote,
                                                     locator=f"PDF page {page}, lines {first}-{last}")
+
+
+def display_temporal(eligibility, edition):
+    return eligibility.get(edition.get("display_temporal_key", edition["receipt_sha256"]))
+
+
+def _project_name(project):
+    match = re.sub(r"\s+(?:resource )?scope$", "", project.name.split(" — ")[0], flags=re.I)
+    return re.sub(r"\s+(?:Rare Earths?|REE|Critical Minerals?|Mineral Sands|Exploration|Project)\b.*$", "", match, flags=re.I).strip()
+
+
+def _legacy_tenement_references(project, edition, survey, temporal):
+    """Recognize exact title IDs only in a clause naming the mapped project."""
+    name = _project_name(project)
+    if len(name) < 4:
+        return
+    pattern = re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)", re.I)
+    for page, native in enumerate(survey.pages(edition["sha256"]), 1):
+        lines = native.splitlines()
+        for line_no, line in enumerate(lines, 1):
+            quote = " ".join(line.split())
+            if not pattern.search(quote) or not _TENEMENT_CLAUSE.search(quote):
+                continue
+            for match in _TENEMENT.finditer(quote):
+                text = " ".join(match[0].split())
+                if "/" not in text and not re.match(r"^(?:EL|ML|RL|EPM|MDL|MPLA|ELA)\b", text):
+                    continue
+                proof = source_anchor(edition, page=page, quote=quote, locator=f"PDF page {page}, line {line_no}",
+                                      published_at=temporal.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
+                                      native_title=re.sub(r"\s+", "", text), temporal_decision_id=temporal.decision_id, rule="census-display-original-facts-v1")
+                yield text, proof
+
+
+def _title_clauses(name):
+    alias = rf"(?<!\w){re.escape(name)}(?!\w)"
+    entity = rf"{alias}(?: [\w–-]+){{0,6}}\s+(?:project|prospect|deposit)\b"
+    return re.compile(
+        rf"(?:{entity}(?:\s+tenements?)?|{alias})\s*\(\s*(?P<parenthetical>{_TITLE_LIST})\s*\)"
+        rf"|{entity}(?:\s+tenements?\s+(?:comprises?|consists? of)|"
+        rf"\s+(?:comprises?|consists? of|is (?:located|situated) (?:within|on))\s+{_TITLE_WORDS}{_TITLE_NOUN})"
+        rf"\s+(?P<direct>{_TITLE_LIST})", re.I,
+    )
+
+
+def _scoped_tenement_literals(document, project):
+    name = _project_name(project)
+    if not document or len(name) < 4:
+        return
+    detail = project.name.partition(" — ")[2].casefold()
+    narrow = detail.removesuffix(" resource scope") if detail.endswith(" resource scope") else ""
+    if narrow and not _TITLE_ID.fullmatch(narrow):
+        return
+    clauses = _title_clauses(name)
+    for page, native in enumerate(document.pages, 1):
+        if name.casefold() not in native.casefold():
+            continue
+        lines = native.splitlines()
+        for index, line in enumerate(lines):
+            if name.casefold() not in line.casefold():
+                continue
+            window = " ".join(" ".join(part.split()) for part in lines[index:index + 3])
+            for claim in clauses.finditer(window):
+                quote = original_resource_quote(document, page, claim[0])
+                if not quote:
+                    continue
+                for title in _TITLE_ID.finditer(claim[claim.lastgroup]):
+                    if not narrow or _normal_title(title[0]) == _normal_title(narrow):
+                        yield title[0], quote
+
+
+def tenement_references(project, editions, survey, qualified):
+    """Read existing exact links, then explicit title clauses from eligible original pages."""
+    checked = [(edition, time) for edition in editions.values()
+               if (time := display_temporal(qualified, edition)) and time.status == "ELIGIBLE"]
+    original = [fact for edition, time in checked for fact in _legacy_tenement_references(project, edition, survey, time)]
+    if original:
+        yield from original
+        return
+    for edition, time in checked:
+        for title, quote in _scoped_tenement_literals(survey.document(edition["sha256"]), project):
+            proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
+                                  published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
+                                  native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                  rule="census-title-clause-v1")
+            yield title, proof
 
 
 def configured_websites(inputs, registry):
