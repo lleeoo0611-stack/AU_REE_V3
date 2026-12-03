@@ -242,6 +242,8 @@ R155 保留 Avonbank 與 Fingerboards 原版資源表的縮寫估算年月，並
 
 R156 從 Koppamurra 與 WIM100 的同版 ASX 原件補入原報估算年份。展示有值 1,376 格。[原件、逐格差異及重播](../research/census_estimate_years_r156.md)
 
+R157 重播同 SHA 原件的表格與收據血緣，補入 Yin 和 Luni 的資源估算背景。展示有值 1,381 格。[原件、逐格差異及重播](../research/census_layout_receipts_r157.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
