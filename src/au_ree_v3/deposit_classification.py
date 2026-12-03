@@ -12,6 +12,7 @@ from .documents import DocumentError
 
 POLICY_VERSION = "census-deposit-classification-v1"
 INTERPRETED_VERSION = "census-deposit-classification-v2"
+SCOPED_CLAY_VERSION = "census-scoped-clay-host-v1"
 ADAPTER = "APPROVED_DEPOSIT_CLASSIFICATION"
 CLAY_ROLE = "CLAY_HOST_IONIC_NOT_CONFIRMED"
 INTERPRETED_ROLE = "INTERPRETED_DEPOSIT_STYLE"
@@ -165,6 +166,26 @@ def _within(statement, item):
             and child.get("end_line", 0) <= parent.get("end_line", 0)
             and all(isinstance(span.get(key), int) for span in (parent, child) for key in ("start", "end"))
             and parent["start"] <= child["start"] < child["end"] <= parent["end"])
+
+
+def matches_scoped_clay_host(quote, scope):
+    """Match an affirmative host relation with the scope in its grammatical role."""
+    if not scope or _TENTATIVE.search(quote) or _NON_ASSERTION.search(quote):
+        return False
+    named = rf"(?<!\w){re.escape(scope)}(?!\w)"
+    clay = r"clay[- ]hosted (?:REE|rare earth elements?(?: \(REE\))?)"
+    patterns = (
+        rf"The Mineral Resource estimate JORC \(20\d{{2}}\) of the {named} Project "
+        rf"(?:now )?comprises [^.•]{{1,300}} {clay} deposits? \(Table \d+\)\.",
+        rf"The [^().•]{{1,90}} project [^.•]{{1,160}} and contains "
+        rf"one of the largest {clay} resources? in [^.•]{{1,80}} with a Mineral Resource Estimate of "
+        rf"[\d,.]+\s*Mt\s*@\s*[\d,.]+\s*(?:ppm|%)\s+TREO \({named} deposit\)\.",
+        rf"• Latest assays from the {named} Rare Earths? Project [^.•]{{1,250}} including:"
+        rf"(?: o \d+(?:\.\d+)?m @ [\d,.]+ppm TREO [^.•]{{1,100}}){{1,3}}"
+        r" • Mineralisation is hosted in a well-developed clay profile over a rare earth element "
+        r"\(REE\) enriched granite\.",
+    )
+    return any(re.fullmatch(pattern, quote, re.I) for pattern in patterns)
 
 
 def _interpretation_matches(claim, term, code):
