@@ -206,6 +206,8 @@ R137 從 Wudinna 封存 RNS 的原生文字補回 Indicated 礦石量與 TREO �
 
 R138 從凍結清冊與唯讀 V2 封存回讀 10 個原件 SHA、169 份取件收據與 4 份既有封存證明。45 欄候選增至 1,295 格。`sources restore-cas` 產出可重播的缺件清單。[逐格差異、來源回讀與驗證](../research/census_exact_cas_readback_r138.md)
 
+R139 從 Cascade 正式交易所年報補回兩個歷史礦權及公告日。45 欄候選有值 1,297 格。[原件與雙 CAS 驗證](../research/census_cascade_acquired_titles_r139.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
