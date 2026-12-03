@@ -41,7 +41,8 @@ def _quote(pdf, page, text):
     return {"physical_page": page, "locator": quote.locator, "text": quote.text}
 
 
-def _scope(pdf, case, project):
+def reviewed_resource_scope(pdf, case, project):
+    """Rebind native resource captions and their named scope to the registered Project."""
     anchors = tuple(_quote(pdf, case["page"], quote) for quote in case["scope_quotes"])
     label = " ".join(anchor["text"] for anchor in anchors)
     if _EXCLUDED.search(label) or not _RESOURCE.search(label):
@@ -184,7 +185,7 @@ def _narrative_records(pdf, case, source, scope, qualifiers):
 
 def _case_records(pdf, case, source, project):
     page = case["page"]
-    scope = _scope(pdf, case, project)
+    scope = reviewed_resource_scope(pdf, case, project)
     qualifiers = {}
     for key, text in case.get("qualifiers", {}).items():
         if key not in {"reported_cutoff", "reported_resource_category", "reported_denominator", "reported_context"}:

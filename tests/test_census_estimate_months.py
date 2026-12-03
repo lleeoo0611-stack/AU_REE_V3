@@ -5,6 +5,8 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
+from au_ree_v3.census_estimate_dates import reported_estimate_year, reviewed_original_estimate_year
+from au_ree_v3.documents import PDFDocument
 
 
 SHA = "a" * 64
@@ -42,3 +44,34 @@ class CensusEstimateMonthTests(unittest.TestCase):
         self.assertEqual(date_records("Mineral Resources published Dec-17:"), [])
         self.assertEqual(date_records("Mineral Resources as at Foo-17:"), [])
         self.assertEqual(date_records(heading, "Mineral Resources as at Aug-22:"), [])
+
+    def test_year_binding_requires_original_scope_and_eligible_exact_edition(self):
+        heading = "2026 Example Deposit Mineral Resource estimate"
+        project = SimpleNamespace(name="Example Deposit Project", project_id=EDITION["project_ids"][0])
+        case = {"project_id": project.project_id, "source_sha256": SHA, "page": 1,
+                "scope_name": "Example Deposit", "scope_quotes": [heading]}
+        profile = {"schema": "census-estimate-year-bindings-v1", "bindings": [case]}
+        survey = SimpleNamespace(document=lambda _: PDFDocument(SHA, (heading,), "native-pdf-layout"))
+        temporal = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE", cutoff="2026-12-01")
+
+        def replay(edition, decision=temporal):
+            return reviewed_original_estimate_year({"census_estimate_year_bindings_v1": profile}, project,
+                                                   edition, survey, {CAPTURE: decision})
+
+        value, proof, fields = replay({SHA: EDITION})
+        self.assertEqual((value, proof["quote"], fields["date_basis"]), ("2026", heading, "REPORTED_ESTIMATE_YEAR"))
+        self.assertEqual(proof["metadata"]["date"], {"as_reported": "2026", "precision": "YEAR"})
+        self.assertNotIn("statement_date", fields)
+        self.assertIsNone(replay({"0" * 64: EDITION}))
+        self.assertIsNone(replay({SHA: EDITION}, SimpleNamespace(status="CANDIDATE")))
+        case["scope_quotes"] = [heading.replace("2026", "2025")]
+        self.assertIsNone(replay({SHA: EDITION}))
+
+    def test_explicit_year_is_distinct_from_forecast_and_publication(self):
+        cutoff = "2026-12-01"
+        table = "Table 3 Global Mineral Resource estimate for the Example Project 2026"
+        self.assertEqual(reported_estimate_year(table, cutoff), "2026")
+        self.assertIsNone(reported_estimate_year(table.replace("2026", "2027"), cutoff))
+        self.assertIsNone(reported_estimate_year("2026 Planned Example Mineral Resource estimate", cutoff))
+        self.assertIsNone(reported_estimate_year("2026 Example Ore Reserve estimate", cutoff))
+        self.assertIsNone(reported_estimate_year(f"{table} published 2026", cutoff))

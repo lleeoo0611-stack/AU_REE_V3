@@ -20,13 +20,17 @@ const element = (tag, text, parent) => {
 
 const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
 const valueLabel = item => [item.value, item.unit].filter(Boolean).join(" ");
+const dateLabels = {
+  REPORTED_ESTIMATE_MONTH_ABBREVIATED: "原報估算年月（年份縮寫）",
+  REPORTED_ESTIMATE_YEAR: "原報估算年份",
+};
 
 function evidenceItem(parent, item) {
   const card = element("article", null, parent);
   element("strong", valueLabel(item), card);
   if (item.badges.length) element("p", item.badges.map(badge =>
     badge === "CALCULATED" && item.origin === "DISPLAY_DERIVATION" ? "候選展示計算值" : badges[badge]).join(" · "), card);
-  const dateBasis = item.date_basis === "REPORTED_ESTIMATE_MONTH_ABBREVIATED" ? "原報估算年月（年份縮寫）" : item.date_basis;
+  const dateBasis = dateLabels[item.date_basis] ?? item.date_basis;
   const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, dateBasis,
     item.geometry_role, item.context?.period].filter(Boolean).join(" · ");
   if (metadata) element("p", metadata, card);

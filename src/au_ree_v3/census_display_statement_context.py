@@ -8,7 +8,7 @@ import re
 
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
-from .census_estimate_dates import reviewed_archive_date, reviewed_estimate_label
+from .census_estimate_dates import reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year
 from .contracts import canonical_json
 from .documents import DocumentError
 from .normalization import reported_interval
@@ -264,6 +264,9 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             yield field, value, proof, fields
     if not records["mre_date"] and len(archive_dates) == 1:
         yield "mre_date", *next(iter(archive_dates.values()))
+    if "mre_date" in missing and not (records["mre_date"] or archive_dates):
+        if year := reviewed_original_estimate_year(inputs, project, scoped, survey, qualified):
+            yield "mre_date", *year
     yield from source_bound_statement_context(entries, survey, heavy_mineral=True)
     yield from reviewed_direct_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified)
