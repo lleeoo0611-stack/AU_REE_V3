@@ -146,6 +146,22 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         label = "Total       Inferred      122,546,251     889"
         self.assertEqual(classified_native_row(label, 6, 9), ("INFERRED_ONLY", "inf"))
 
+    def test_standalone_contained_treo_on_explicit_inferred_total_is_display_only(self):
+        text = "\n".join((
+            "Table 2: Example Inferred Mineral Resource Estimate",
+            "",
+            "Block Id       Resource Classification      TREO       HREO     LREO      MREO",
+            "                                            (t)        (t)      (t)       (t)",
+            "Block 1        Inferred                     260        100      160       68",
+            "Block 2        Inferred                     820        330      490       217",
+            "Total          Inferred                     1080       430      650       285",
+        ))
+        doc = PDFDocument(SHA, (text,), "synthetic")
+        self.assertFalse(discover_page_rows(doc, page=1))
+        (row,) = discover_page_rows(doc, page=1, include_classified=True)
+        self.assertEqual([(cell.variable, cell.value.text) for cell in row.cells if cell.variable],
+                         [("contained_treo_kt", "1080")])
+
     def test_coordinate_oxide_readback_requires_exact_scope_row_and_printed_units(self):
         caption = "Table 4 Example Inferred Mineral Resources"
         row = "All Inferred    400.0     145.8     238.5     43.4     170.5"
@@ -175,6 +191,41 @@ class CensusDisplayReadbackTests(unittest.TestCase):
             self.assertFalse(tuple(coordinate_oxide_facts(other, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
             reader.page.return_value = (original, original)
             self.assertFalse(tuple(coordinate_oxide_facts(project, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
+
+    def test_grouped_oxide_panel_requires_linked_material_note_and_registered_area(self):
+        def line(subject, category, *values):
+            return f"{subject:12}{category:18}" + "".join(f"{value:<12}" for value in values).rstrip()
+
+        def read(parent="Example", note="2    Oxides are reported as a percentage of in situ THM content",
+                 subtotal="Total(1)", last_value="0.43"):
+            table = "\n".join((
+                "Table 8: Area 1Mineral Resource Statement as of 15 October 2025",
+                "Rare Earth Oxides (2)",
+                line("Area", "Resource", "La2O3", "CeO2", "Pr6O11", "Nd2O3"),
+                line("", "Category"),
+                line("", "", "(%)", "(%)", "(%)", "(%)"),
+                line("", "Measured", "0.45", "0.95", "0.11", "0.40"),
+                line("Area 1", "Indicated", "0.50", "1.03", "0.12", "0.44"),
+                line("", subtotal, "0.48", "1.00", "0.12", last_value),
+                "Notes:", "1    Mineral resources reported at a cut-off grade of 1% THM", note,
+            ))
+            relation = "Table 3: Area 1 Mineral Resource Estimate as at 15 October 2025\n"
+            doc = PDFDocument(SHA, (relation + line("Area 1", parent, "Indicated", "69"), table), "synthetic")
+            project = SimpleNamespace(name="Example — Area 1 resource scope")
+            survey = SimpleNamespace(document=lambda _: doc, date_candidates=lambda _: ())
+            with patch("au_ree_v3.census_display_oxide_geometry.oxide_geometry_runtime", return_value=None):
+                return tuple(coordinate_oxide_facts(project, EDITION, survey, TEMPORAL, {"el_nd2o3"}))
+
+        (field, value, proof, details), = read()
+        self.assertEqual((field, value, details["category"], details["unit"]), ("el_nd2o3", "0.43", "TOTAL", "%"))
+        self.assertEqual(details["statement_date"], "2025-10-15")
+        self.assertEqual(proof["metadata"]["material"]["denominator"], "IN_SITU_THM")
+        self.assertEqual(proof["metadata"]["cutoff"]["analyte"], "THM")
+        self.assertFalse(read(parent="Other Project"))
+        self.assertFalse(read(note="3    Oxides are reported as a percentage of in situ THM content"))
+        self.assertFalse(read(note="2    Oxides are reported as a percentage of concentrate"))
+        self.assertFalse(read(subtotal="Inferred"))
+        self.assertFalse(read(last_value="          0.43"))
 
     def test_named_resource_aggregate_panel_keeps_subareas_out_of_the_whole_scope(self):
         text = "\n".join(("Table 3 Wolverine Mineral Resource estimate", "Wolverine Open Pit",

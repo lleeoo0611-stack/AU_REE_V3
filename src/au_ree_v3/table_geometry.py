@@ -27,7 +27,7 @@ _NUMBERED_TITLE = re.compile(r"^(?:table|appendix)\s+[A-Z]?\d+(?:[.-]\d+)*\b", r
 _NAMED_RESOURCE = re.compile(r"^(?:[\w’'/-]+\s+){0,8}mineral resources?"
                              r"(?:\s+(?:estimates?|statement|summary|table))?[:.]?$", re.I)
 _RARE_EARTH = re.compile(r"\b(?:TREO|REO|rare[ -]earths?|REE|Nd2O3|Pr6O11)\b", re.I)
-_TOTAL = re.compile(r"\b(?:total|overall|combined|global)\b", re.I)
+_TOTAL = re.compile(r"\b(?:totals?|overall|combined|global)\b", re.I)
 _SUBTOTAL = re.compile(r"\bsub[ -]?total\b", re.I)
 _CLASS = re.compile(r"\b(?:measured|indicated|inferred|ind|inf)\b", re.I)
 _CATEGORY = {"measured": "MEASURED", "indicated": "INDICATED", "inferred": "INFERRED",

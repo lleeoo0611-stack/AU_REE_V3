@@ -91,7 +91,7 @@ def _row_kind(raw: str, page: int, line: int, *, include_classified=False) -> st
         return "TOTAL"
     if (include_classified and label.casefold() in {"total", "totals"}
             and len(spans) > 2 and spans[1].text.casefold() == "inferred" and tokens[0] == spans[2]):
-        return "CLASSIFICATION"
+        return "CLASSIFIED_AGGREGATE"
     if include_classified and is_measured_indicated_label(label) and tokens[0] == spans[1]:
         return "CLASSIFICATION"
     if _ROW_LABEL.fullmatch(label) and tokens[0] == spans[1]:
@@ -119,16 +119,24 @@ def _registered_header(lines: tuple[str, ...], page: int, start: int, end: int, 
                 and any(len(layout_line_spans(lines[i - 1], page, i)) >= 2 for i in range(start, end)))
 
 
-def _numbered_row(document, page, row_line, caption_line, strategy):
+def _numbered_row(document, page, row_line, caption_line, strategy, *, classified_aggregate=False):
     try:
         cells = bind_page_row(document, page=page, row_line=row_line, caption_line=caption_line)
     except DocumentError:
         return None
     # Continuations can use the previous grid. A local same-page structure
     # without bound roles is reported separately by the inventory review.
-    if sum(cell.variable is not None for cell in cells) >= 2:
+    bound = [cell for cell in cells if cell.variable]
+    if len(bound) >= 2 or classified_aggregate and _separate_contained_panel(bound, cells):
         return NativeResourceRow(page, caption_line, row_line, strategy, cells)
     return None
+
+
+def _separate_contained_panel(bound, cells):
+    """Accept a standalone TREO mass alongside explicitly labelled non-TREO aggregates."""
+    return (len(bound) == 1 and bound[0].variable == "contained_treo_kt" and bound[0].unit_label is not None
+            and all(cell is bound[0] or cell.reason == "REPORTED_AGGREGATE_OR_ENRICHMENT_REQUIRES_OWN_CHEMICAL_CONTEXT"
+                    for cell in cells))
 
 
 def _accepted_caption(local, page, start, numbered, caption, first, data):
@@ -222,7 +230,8 @@ def _layout_row(local, document, page, start, first, data, caption, line, row_ki
     elif numbered and kind in {"MINERAL_RESOURCE", "PRINTED_CLASSIFIED_RESOURCE_CUTOFF"}:
         strategy = ("PRINTED_CLASSIFIED_RESOURCE_CUTOFF" if kind == "PRINTED_CLASSIFIED_RESOURCE_CUTOFF"
                     else "NUMBERED_RESOURCE_TABLE")
-        result = _numbered_row(document, page, line, start, strategy)
+        result = _numbered_row(document, page, line, start, strategy,
+                               classified_aggregate=row_kind == "CLASSIFIED_AGGREGATE")
         context = tuple(span for span in caption if _CUTOFF.search(span.text))
         return replace(result, context_anchors=context) if result and context else result
     else:
