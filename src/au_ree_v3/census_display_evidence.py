@@ -107,7 +107,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
     for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py",
                  "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "exchange_listing.py",
-                 "project_scope_evidence.py"):
+                 "project_scope_evidence.py", "resource_statement_qualifiers.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 

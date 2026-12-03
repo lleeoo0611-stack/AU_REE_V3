@@ -1,5 +1,6 @@
 """Independent source-layout tests for resource statement qualification."""
 
+from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.documents import DocumentError, PDFDocument
@@ -7,11 +8,12 @@ from au_ree_v3.resource_extraction import reported_table_cutoff
 from au_ree_v3.resource_selection import primary_treo_cutoff_issue
 from au_ree_v3.resource_statement_qualifiers import (
     bind_statement_qualifiers,
+    inferred_table_header,
     qualifier_display_context,
     reported_cutoff_values,
     reported_estimate_caption_date,
 )
-from au_ree_v3.resource_table_binding import _line_span
+from au_ree_v3.resource_table_binding import _line_span, layout_line_spans
 
 SHA = "d" * 64
 HEADER = "JORC classification          Tonnes (Mt)          Grade (ppm)"
@@ -33,6 +35,27 @@ def replay(*pages, caption_page=1, first=1, last=None, row_page=1, row=3, review
 
 
 class StatementQualifierTests(unittest.TestCase):
+    def test_inferred_header_applies_to_one_total_and_cannot_label_other_rows(self):
+        caption = "Table 4: Example JORC 2012 Mineral Resources at 700 ppm Nb2O5"
+        header = "Inferred        M Tonnes         % TREO"
+        total = "TOTAL            41.6             0.20"
+        for heading, follow, expected in (
+            (header, (), True),
+            (header, ("Table 5: Other Mineral Resources", "Total   25.0   1.00"), True),
+            (header, ("Indicated       31.5             0.40",), False),
+            (header.replace("Inferred", "Category"), (), False),
+        ):
+            with self.subTest(heading=heading, follow=follow):
+                lines = (caption, heading, total, *follow)
+                doc = PDFDocument(SHA, ("\n".join(lines),), "fixture")
+                _, tonnes, grade = layout_line_spans(heading, 1, 2)
+                cells = (SimpleNamespace(variable="ore_mt", header=tonnes), SimpleNamespace(variable="grade", header=grade))
+                row = SimpleNamespace(physical_page=1, row_line=3, cells=cells)
+                result = inferred_table_header(doc, row, (_line_span(lines, 1, 1),))
+                self.assertEqual(result is not None, expected)
+                if result:
+                    self.assertEqual((result.line, result.text), (2, header))
+
     def test_native_note_keeps_scope_and_modified_species(self):
         report = replay((
             "Table 1 Example Mineral Resource Estimate effective 17 November 2025",
