@@ -93,7 +93,7 @@
       169
     ],
     "private_references": 0,
-    "receipt_mb": 0.0762,
+    "receipt_mb": 0.0878,
     "src_python_loc": 0,
     "tests_python_loc": 0,
     "tools_python_loc": 0
@@ -103,7 +103,8 @@
     "added": [
       "docs/research/census_frozen_source_recapture_r160.json",
       "docs/research/census_frozen_source_recovery_r160.md",
-      "docs/research/round_summary_r160.json"
+      "docs/research/round_summary_r160.json",
+      "docs/research/blocker_forecast_r160.json"
     ],
     "archived": [],
     "merged": [],
@@ -158,7 +159,8 @@
     },
     "baseline_candidate_id": "709c8f824c98dff9c1bdeb84b7b79a6f9c19c52fafce0e13f8931505dce853c5",
     "before": 1384,
-    "blocker_forecast_sha256": "dc190ba31268de5d5eec04a3b8178f1c71f65a44908bbb50ccfeb1768d8ac711",
+    "blocker_forecast_path": "docs/research/blocker_forecast_r160.json",
+    "blocker_forecast_sha256": "3ccb239a26bb7e4cd20e0f092746e5154a271ae5faa33f9319b1138a2b7a7a71",
     "browser": [
       {
         "browser": "156.0.8078.79",
@@ -191,6 +193,53 @@
         "status": "PASS",
         "tenement_evidence_drawers": 1,
         "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1700,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 427,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 203,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 191,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 134,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 93,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 37,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 10,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
       }
     ],
     "changed_cells": 0,
