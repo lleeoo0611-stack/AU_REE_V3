@@ -1,0 +1,19 @@
+{
+  "schema": "census-estimate-year-bindings-v1",
+  "bindings": [
+    {
+      "project_id": "AU-49b538453133bd968e8d",
+      "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "page": 28,
+      "scope_name": "Koppamurra",
+      "scope_quotes": ["Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026"]
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+      "page": 3,
+      "scope_name": "WIM100",
+      "scope_quotes": ["2026 WIM100 Mineral Resource estimate"]
+    }
+  ]
+}

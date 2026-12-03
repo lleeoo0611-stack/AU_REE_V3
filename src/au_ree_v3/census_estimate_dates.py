@@ -5,13 +5,15 @@ import json
 import re
 from types import SimpleNamespace
 
-from .census_display_evidence import source_anchor
+from .census_display_evidence import display_temporal, source_anchor
 from .census_public_disclosures import exact_public_response
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
 from .issuer_publication import archive_index_url, parse_archive_index
 from .issuer_status import index_scope_aliases
+from .observations import digest
 from .public_source_intake import RECEIPT_SCHEMA
+from .resource_display_layout import reviewed_resource_scope
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
 from .resource_statement_qualifiers import resource_effective_by_cutoff, reviewed_resource_effective_date
 from .resource_statement_text import original_resource_quote, registered_resource_scope
@@ -28,6 +30,54 @@ _ABBREVIATED_RESOURCE_MONTH = re.compile(
     r"^Mineral Resources? as at (?P<month>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[-–]\d{2})"
     r"(?=\s*(?:\(|:|[.]?$))", re.I,
 )
+_YEAR_CAPTIONS = (
+    re.compile(r"^(?P<year>20\d{2}) [\w -]+ Mineral Resource Estimate\s*:?$", re.I),
+    re.compile(r"^Table \d+[:]? (?:Global )?Mineral Resource Estimate for .+? (?P<year>20\d{2})\s*:?$", re.I),
+)
+_OTHER_YEAR_ROLE = re.compile(r"\b(?:proposed|planned|expected|historical|target|reserves?|publication|published|announced|released)\b", re.I)
+
+
+def reported_estimate_year(caption, cutoff):
+    """Read the year in a reviewed estimate caption without supplying a calendar date."""
+    text = " ".join(caption.split())
+    if _OTHER_YEAR_ROLE.search(text):
+        return None
+    for pattern in _YEAR_CAPTIONS:
+        if (match := pattern.fullmatch(text)) and int(match["year"]) <= date.fromisoformat(cutoff).year:
+            return match["year"]
+    return None
+
+
+def reviewed_original_estimate_year(inputs, project, scoped, survey, qualified):
+    """Replay the exact issuer caption for a registered display-only estimate-year binding."""
+    profile = inputs.get("census_estimate_year_bindings_v1", {})
+    if profile.get("schema") != "census-estimate-year-bindings-v1":
+        return None
+    matches = [item for item in profile["bindings"] if item["project_id"] == project.project_id]
+    if len(matches) != 1:
+        return None
+    case, = matches
+    edition = scoped.get(case["source_sha256"])
+    temporal = display_temporal(qualified, edition) if edition else None
+    if (not temporal or temporal.status != "ELIGIBLE" or project.project_id not in edition["project_ids"]
+            or edition["sha256"] != case["source_sha256"]):
+        return None
+    document = survey.document(case["source_sha256"])
+    if not document:
+        return None
+    try:
+        anchor, = reviewed_resource_scope(document, case, project)
+    except (OSError, ValueError):
+        return None
+    year = reported_estimate_year(anchor["text"], temporal.cutoff)
+    if not year:
+        return None
+    proof = source_anchor(edition, page=anchor["physical_page"], quote=anchor["text"], locator=anchor["locator"],
+                          published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                          date={"as_reported": year, "precision": "YEAR"}, rule=profile["schema"])
+    fields = {"scope": anchor["text"], "date_basis": "REPORTED_ESTIMATE_YEAR",
+              "statement_id": digest([project.project_id, edition["sha256"], (anchor,)])}
+    return year, proof, fields
 
 
 def reviewed_estimate_label(quote, cutoff):
