@@ -256,6 +256,8 @@ R162 以 Goschen Central 同版發行人公告補入一格 Scoping Study，展�
 
 R163 核驗同一發行人的歷史改名公告及 2012 年 Scoping Study，補入 Brockman 的已發布研究。展示候選累計 1,402 格。[原件、逐格差異及重播](../research/census_historical_study_scope_r163.md)
 
+R164 依 F-19 驗證 Pt Kidman 的原報黏土賦存解釋，展示候選為 1,403 格。[原件、逐格差異及重播](../research/census_interpreted_deposits_r164.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
