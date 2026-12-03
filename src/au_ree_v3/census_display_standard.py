@@ -302,7 +302,7 @@ def add_facts(projects, display, sources, survey, cutoff):
 def add_latest_announcement(project, editions, publications):
     pid = project["project_id"]
     dated = [(publications[pid, row["sha256"]], row["sha256"], row) for row in editions
-             if (pid, row["sha256"]) in publications and row["kind"] == "pdf"]
+             if (pid, row["sha256"]) in publications and (row["kind"] == "pdf" or row.get("display_archived_publication_sha256"))]
     if not dated:
         return
     publication, _, chosen = max(dated, key=lambda item: (*item[:2], bool(item[2].get("display_disclosure_capture_sha256"))))

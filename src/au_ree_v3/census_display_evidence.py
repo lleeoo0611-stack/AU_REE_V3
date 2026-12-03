@@ -10,6 +10,7 @@ import re
 from zoneinfo import ZoneInfo
 
 from .census_metadata import public_source_url
+from .contracts.temporal import archived_publication_metadata
 from .development import (
     STUDY_RESULTS_RELEASED, STUDY_STAGES, read_exploration_evidence, read_milestone_evidence,
     read_publication_milestone, reported_calendar_date,
@@ -100,6 +101,8 @@ def source_anchor(edition, *, page=None, quote="", locator="", published_at="", 
         metadata.update(recovered_source_intake_sha256=recapture, historical_capture_sha256=edition["receipt_sha256"])
     if intake := edition.get("display_disclosure_capture_sha256"):
         metadata.update(intake_sha256=intake, index_intake_sha256=edition["display_disclosure_index_intake_sha256"])
+    if archive := edition.get("display_archived_publication_sha256"):
+        metadata.update(archived_publication_sha256=archive, **archived_publication_metadata(edition["temporal_decision"]))
     return {"sha256": edition["sha256"], "url": public_source_url(edition["final_url"]) or "",
             "page": page, "quote": quote, "locator": locator, "published_at": published_at,
             "metadata": metadata}
@@ -121,6 +124,9 @@ def announcement_display_evidence(edition, day):
                      locator="Verified public ASX disclosure")
     if witness := edition.get("display_announcement_scope"):
         proof.update(page=witness["page"], quote=witness["quote"], scope=witness["scope"])
+    if archive := edition.get("display_archived_publication_sha256"):
+        proof.update(archived_publication_sha256=archive, locator=witness["locator"], rns_number=witness["rns_number"],
+                     scope_locator=witness["scope_locator"], **archived_publication_metadata(edition["temporal_decision"]))
     return proof
 
 
@@ -411,6 +417,12 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
         yield from original
         return
     for edition, time in checked:
+        for item in edition.get("display_archived_rns_tenements", ()):
+            title = item["title"]
+            yield title, source_anchor(edition, quote=item["quote"], locator=item["locator"],
+                published_at=time.publication_date, role="ISSUER_REPORTED_TENEMENT", native_title=_normal_title(title),
+                deposit_scope=item["deposit"], schedule_date=time.publication_date, temporal_decision_id=time.decision_id,
+                rule="census-archived-rns-jorc-tenure-v1")
         document = survey.document(edition["sha256"])
         for title, quote in _scoped_tenement_literals(document, project):
             proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,

@@ -231,6 +231,12 @@ def public_studies(project, edition, survey, temporal):
 
 def issuer_websites(project, edition, survey, temporal, *, after_cover=False):
     """Bind a corporate domain printed by a matching legal entity in the issuer document."""
+    for site in edition.get("display_archived_rns_issuer_sites", ()):
+        url = public_source_url(site["url"])
+        if url and _issuer_matches(project.developer, urlsplit(url).hostname.removeprefix("investors.")):
+            yield url, source_anchor(edition, quote=site["quote"], locator=site["locator"],
+                published_at=temporal.publication_date, issuer_link_introduction=site["introduction"],
+                temporal_decision_id=temporal.decision_id, rule="census-archived-rns-issuer-hub-v1")
     name = canonical_issuer_name(project.developer)
     if not name or " & " in name:
         return
