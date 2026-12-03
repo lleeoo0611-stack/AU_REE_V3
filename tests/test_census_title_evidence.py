@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_display_evidence import tenement_references
+from au_ree_v3.census_display_evidence import filed_report_title_cover, tenement_references
 from au_ree_v3.documents import PDFDocument
 
 
@@ -25,3 +25,23 @@ class CensusTitleEvidenceTests(unittest.TestCase):
         self.assertTrue(acquired[0][1]["quote"].startswith("the Company announced"))
         self.assertFalse(facts(completed.replace("had acquired", "may acquire")))
         self.assertFalse(facts(completed.replace("the Example Project", "the Other Project")))
+
+    def test_gemis_cover_proves_matching_historical_holder_and_complete_title_scope(self):
+        url = "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/081c4a79-20e1-475e-9c5a-53105d57aed9/content"
+        project = SimpleNamespace(name="Example North Project — historical owner EL33004 and EL33005 exploration",
+                                  developer="Example Pty Ltd")
+        edition = {"final_url": url}
+
+        def facts(text):
+            document = PDFDocument("a" * 64, (text,), "synthetic")
+            return tuple(filed_report_title_cover(document, project, edition))
+
+        cover = "Example North Project\nPartial Relinquishment Report\nEL 33004 and EL33005\nTitle Holder: Example Pty Ltd"
+        read = facts(cover)
+        self.assertEqual([identity for identity, _, _, _ in read], ["EL33004", "EL33005"])
+        self.assertEqual(read[0][-1].text, "Title Holder: Example Pty Ltd")
+        self.assertFalse(facts(cover.replace("EL33005", "EL33006")))
+        self.assertFalse(facts(cover.replace("Example North Project", "Example South Project")))
+        self.assertFalse(facts(cover.replace("Title Holder: Example Pty Ltd", "Title Holder: Third Party Ltd")))
+        edition["final_url"] = "https://issuer.example/report.pdf"
+        self.assertFalse(facts(cover))
