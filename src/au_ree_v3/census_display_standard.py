@@ -17,6 +17,7 @@ from .census_display_evidence import (
     native_formal_quote, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
+from .census_display_paired_oxides import paired_original_oxide_grades
 from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
 from .census_display_recovery import (
@@ -473,6 +474,8 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
     for field, value, proof, fields in reported_mineral_assemblage(entries, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_MINERAL_COMPOSITION", proof, **fields))
     for field, value, proof, fields in reported_ndpr_total(entries, registered, scoped, survey, qualified):
+        entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
+    for field, value, proof, fields in paired_original_oxide_grades(entries, registered, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
 
 
@@ -976,6 +979,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "source_bound_statement_context_sha256": digest(Path(__file__).with_name("census_display_statement_context.py").read_bytes()),
         "geometry_oxides": {"engine": oxide_geometry_runtime(),
                             "attribute_rows_sha256": digest(Path(__file__).with_name("resource_attribute_geometry.py").read_bytes()),
+                            "paired_oxide_grades_sha256": digest(Path(__file__).with_name("census_display_paired_oxides.py").read_bytes()),
                             "sha256": digest(Path(__file__).with_name("census_display_oxide_geometry.py").read_bytes())},
         "evidence_input_sha256": evidence_pins, "registry_sha256": registry.sha256,
     })
