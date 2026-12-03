@@ -5,8 +5,11 @@ from dataclasses import asdict
 from functools import lru_cache
 from hashlib import sha256
 import json
+import re
 
+from .archived_publication import verify_archived_publication
 from .contracts.temporal import evaluate_temporal
+from .development import reported_calendar_date
 from .documents import DocumentError
 from .issuer_publication import (
     PUBLICATION_SCHEMA, file_url, index_url, is_dated_asx_pdf, verify_publisher_edition,
@@ -16,6 +19,10 @@ from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
 
 SCHEMA = "census-public-disclosure-intakes-v1"
+ARCHIVE_SCHEMA = "census-public-disclosure-intakes-v2"
+_RNS_NUMBER = re.compile(r"[0-9]{4}[A-Z]")
+_RNS_CLOCK = re.compile(r"[0-9]{2}:[0-9]{2}:[0-9]{2} (\d{1,2} [A-Za-z]+ \d{4})")
+_LOCATED_ON = re.compile(r"(?:^|\band )(?P<deposit>[A-Z][\w–-]*(?: [A-Z][\w–-]*){0,4}) is located on (?P<title>EL\s*\d{1,6})\b")
 
 
 def exact_public_response(store, captures, url, mime):
@@ -83,11 +90,85 @@ def _project_witnesses(pin, edition, registry, survey):
             yield pid, witness
 
 
+def _fragment_text(fragment):
+    return " ".join(fragment.text.split())
+
+
+def archived_rns_witness(exchange, article, project):
+    """Bind the exchange's release metadata to the same archived RNS article."""
+    first = article.fragments[:20]
+    native = [_fragment_text(fragment) for fragment in first]
+    outer = [_fragment_text(fragment) for fragment in exchange.fragments]
+    names = re.escape(project.name).replace(r"Earths\ ", r"Earths?\ ")
+    scope = next((fragment for fragment in first if re.search(rf"\b{names}\b", _fragment_text(fragment), re.I)), None)
+    if len(native) < 3 or not scope or native[1].casefold() != project.developer.casefold():
+        return None
+    for index in range(len(outer) - 5):
+        label, number, released, clock, source, service = outer[index:index + 6]
+        date = _RNS_CLOCK.fullmatch(clock)
+        if ((label, released, source, service) == ("RNS Number", "Released On", "Source", "RNS")
+                and _RNS_NUMBER.fullmatch(number) and date
+                and native[0] == f"RNS Number : {number}" and native[2] == date[1]):
+            return {"page": None, "quote": exchange.fragments[index + 3].text, "scope": project.name,
+                    "locator": exchange.fragments[index + 3].locator, "scope_locator": scope.locator,
+                    "rns_number": number, "day": reported_calendar_date(native[2])}
+    return None
+
+
+def archived_rns_tenements(article):
+    """Read explicit deposit-to-title clauses in the native JORC tenure section."""
+    texts = [_fragment_text(fragment) for fragment in article.fragments]
+    heading, next_heading = "Mineral tenement and land tenure status", "Exploration done by other parties"
+    if texts.count(heading) != 1 or texts.count(next_heading) != 1:
+        return []
+    results = []
+    for fragment in article.fragments[texts.index(heading) + 1:texts.index(next_heading)]:
+        results.extend({"title": match["title"], "deposit": match["deposit"], "quote": fragment.text,
+                        "locator": fragment.locator} for match in _LOCATED_ON.finditer(_fragment_text(fragment)))
+    return results
+
+
+def archived_rns_issuer_sites(article):
+    """Recognize an explicitly identified issuer investor hub with an exact printed URL."""
+    for introduction, link in zip(article.fragments, article.fragments[1:]):
+        if (re.search(r"\bour (?:Interactive )?Investor hub here:$", _fragment_text(introduction), re.I)
+                and re.fullmatch(r"https://investors\.[a-zA-Z0-9.-]+/", _fragment_text(link))):
+            yield {"url": _fragment_text(link), "quote": link.text, "locator": link.locator,
+                   "introduction": {"quote": introduction.text, "locator": introduction.locator}}
+
+
+def _archived_rns(reference, survey, registry, timezone, cutoff):
+    record = json.loads(survey.cas.read(reference))
+    digest = record["source_sha256"]
+    original = survey.cas.read(digest)
+    proof = verify_archived_publication(record, original=original, timezone=timezone,
+                                        reference_sha=reference, cutoff=cutoff)
+    if record["kind"] != "html" or len(record["project_ids"]) != 1:
+        return None
+    pid, = record["project_ids"]
+    article = survey.cache.embedded_html(original, digest)
+    if not (witness := archived_rns_witness(survey.cache.html(original, digest), article, registry[pid])):
+        return None
+    temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff, publication_date=witness["day"],
+                                 acquired_at=record["acquired_at"], evidence=(proof,), observation_role="DOCUMENT")
+    if temporal.status != "ELIGIBLE":
+        return None
+    url = record["url"]
+    edition = {"sha256": digest, "source_key": record["source_key"], "receipt_sha256": reference,
+               "kind": "html", "url": url, "final_url": url, "project_ids": [pid],
+               "acquired_at": record["acquired_at"], "reacquired_at": None,
+               "temporal_evidence": [asdict(proof)], "temporal_decision": temporal.to_dict(),
+               "display_archived_publication_sha256": reference, "display_announcement_scope": witness,
+               "display_archived_rns_tenements": archived_rns_tenements(article),
+               "display_archived_rns_issuer_sites": list(archived_rns_issuer_sites(article))}
+    return pid, edition, temporal
+
+
 def supplemental_display_editions(bundle, survey, registry, timezone, cutoff):
-    """Replay scoped pre-cutoff PDFs while keeping frozen source inputs independent."""
+    """Replay scoped pre-cutoff publications while keeping frozen source inputs independent."""
     if bundle is None:
         return {}, {}, {}
-    if bundle["schema"] != SCHEMA:
+    if bundle["schema"] not in {SCHEMA, ARCHIVE_SCHEMA}:
         raise ValueError("Unsupported supplemental Census disclosure intake")
     if any(not pin["project_ids"] or not set(pin["project_ids"]) <= registry.keys() for pin in bundle["records"]):
         raise ValueError("Supplemental Census disclosure references an unknown Project")
@@ -119,4 +200,16 @@ def supplemental_display_editions(bundle, survey, registry, timezone, cutoff):
         for pid, witness in witnesses.items():
             editions[pid].append({**edition, "display_announcement_scope": witness})
             publications[pid, edition["sha256"]] = temporal.publication_date
+    if bundle["schema"] == ARCHIVE_SCHEMA:
+        for reference in bundle["archived_publication_sha256s"]:
+            try:
+                restored = _archived_rns(reference, survey, registry, timezone, cutoff)
+            except (OSError, ValueError, DocumentError, KeyError):
+                continue
+            if restored:
+                pid, edition, temporal = restored
+                survey.editions[edition["sha256"]].append(edition)
+                eligible[reference] = temporal
+                editions[pid].append(edition)
+                publications[pid, edition["sha256"]] = temporal.publication_date
     return editions, eligible, publications

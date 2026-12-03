@@ -18,7 +18,9 @@ from au_ree_v3.census_display_recovery import (
     planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
     supplemental_forecasts,
 )
-from au_ree_v3.census_public_disclosures import SCHEMA, supplemental_display_editions
+from au_ree_v3.census_public_disclosures import (
+    SCHEMA, archived_rns_issuer_sites, archived_rns_tenements, archived_rns_witness, supplemental_display_editions,
+)
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
@@ -32,6 +34,40 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config/research_profiles"
 SHA = "a" * 64
 CAPTURE = "b" * 64
+
+
+class ArchivedRNSDisplayTests(unittest.TestCase):
+    def document(self, *lines):
+        return SimpleNamespace(fragments=tuple(SimpleNamespace(text=line, locator=f"fragment {i}")
+                                              for i, line in enumerate(lines, 1)))
+
+    def test_exchange_date_requires_matching_number_date_issuer_and_scope(self):
+        exchange = self.document("RNS Number", "4065A", "Released On", "07:00:10 26 October 2026", "Source", "RNS")
+        parts = ("RNS Number : 4065A", "Example Resources plc", "26 October 2026", "Fennel Rare Earth Project")
+        project = SimpleNamespace(name="Fennel Rare Earths Project", developer="Example Resources PLC")
+        witness = archived_rns_witness(exchange, self.document(*parts), project)
+        self.assertEqual((witness["day"], witness["rns_number"], witness["locator"]), ("2026-10-26", "4065A", "fragment 4"))
+        for i, replacement in enumerate(("RNS Number : 7182B", "Other Resources Plc", "27 October 2026", "Other Project")):
+            with self.subTest(replacement=replacement):
+                self.assertIsNone(archived_rns_witness(exchange, self.document(*parts[:i], replacement, *parts[i + 1:]), project))
+
+    def test_tenure_only_reads_located_deposits_inside_jorc_section(self):
+        heading = "Mineral tenement and land tenure status"
+        clause = "First Hill is located on EL7074 and Second Hill is located on EL6742."
+        article = self.document(heading, clause, "A royalty includes EL7075.", "Exploration done by other parties",
+                                "Another Hill is located on EL1234.")
+        self.assertEqual([(r["deposit"], r["title"]) for r in archived_rns_tenements(article)],
+                         [("First Hill", "EL7074"), ("Second Hill", "EL6742")])
+        self.assertEqual(archived_rns_tenements(self.document(heading, clause)), [])
+
+    def test_investor_site_requires_explicit_issuer_link_introduction(self):
+        link = "https://investors.example.com/"
+        article = self.document(link, "Navigate to our Interactive Investor hub here:", link,
+                                "Social media", "https://investors.another.example/",
+                                "Our investor hub here:", f"{link}auth/signup")
+        self.assertEqual([r["locator"] for r in archived_rns_issuer_sites(article)], ["fragment 3"])
+
+
 EDITION = {"sha256": SHA, "receipt_sha256": CAPTURE, "final_url": "https://issuer.example/original.pdf",
            "project_ids": ["AU-00000000000000000000"]}
 TEMPORAL = SimpleNamespace(publication_date="2025-02-01", decision_id="f" * 64)
