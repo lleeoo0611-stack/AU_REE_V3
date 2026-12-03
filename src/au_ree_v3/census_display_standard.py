@@ -358,7 +358,7 @@ def add_public_evidence(projects, inputs, registry, editions, survey, manifest):
         projects[pid]["entries"]["tenements"].append(entry(title, "ORIGINAL_TENEMENT_REFERENCE", proof))
     for pid, url, proof in configured_websites(inputs, registry):
         projects[pid]["entries"]["issuer_website"].append(entry(url, "CONFIGURED_ISSUER_REFERENCE", proof))
-    for pid, stage, day, role, scope, proof in study_facts(inputs, scoped, survey, timezone, manifest["cutoff"]):
+    for pid, stage, day, role, scope, proof in study_facts(inputs, scoped, registry, survey, timezone, manifest["cutoff"]):
         item = entry(f"{stage} · {day}", "PUBLISHED_MILESTONE", proof, statement_date=day, scope=scope,
                      date_basis=role, context={"stage": stage})
         if stage != "MRE":

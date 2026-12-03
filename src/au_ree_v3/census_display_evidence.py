@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
+from .census_historical_studies import historical_study_facts
 from .census_jorc_tenements import jorc_report_title_facts
 from .census_metadata import public_source_url
 from .contracts.temporal import archived_publication_metadata
@@ -80,7 +81,8 @@ ROW_CLASS = re.compile(
 def open_inputs(config, docs, *, source_manifest_sha=None):
     files = tuple(config / name for name in (
         "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
-        "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json", "resource_table_geometry_review_v13.json",
+        "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json",
+        "census_historical_study_releases_v1.json", "resource_table_geometry_review_v13.json",
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json",
@@ -91,6 +93,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
     if (named_studies["schema"] != "census-named-study-releases-v1" or source_manifest_sha is not None
             and named_studies["source_manifest_sha256"] != source_manifest_sha):
         raise ValueError("Named study bindings require the frozen source manifest")
+    if inputs["census_historical_study_releases_v1"]["schema"] != "census-historical-study-releases-v1":
+        raise ValueError("Unexpected historical study binding schema")
     pin = inputs["census_government_title_readback_v1"]
     if any(sha256(raw[key]).hexdigest() != pin[field] for key, field in (
             ("government_title_edition_receipt_v1", "frozen_verification_sha256"),
@@ -99,7 +103,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
     if sha256(raw["issuer_link_discovery_v1"]).hexdigest() != inputs["census_issuer_archive_bounds_v1"]["link_plan_sha256"]:
         raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
-    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py"):
+    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py",
+                 "census_historical_studies.py", "project_scope_evidence.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 
@@ -713,7 +718,7 @@ def configured_websites(inputs, registry):
                                            "metadata": {"issuer": row["issuer"], "role": "REGISTERED_ISSUER_REFERENCE"}}
 
 
-def study_facts(inputs, editions, survey, timezone, cutoff):
+def study_facts(inputs, editions, registry, survey, timezone, cutoff):
     spec = inputs["development_milestone_bindings_v16"]
     named = inputs.get("census_named_study_releases_v1", {})
     branches = (("bindings", spec["bindings"]), ("publication_milestone_bindings", spec["publication_milestone_bindings"]),
@@ -758,6 +763,14 @@ def study_facts(inputs, editions, survey, timezone, cutoff):
                     evidence["metadata"]["scope_anchor"] = anchors[1].to_dict()
                     evidence["metadata"]["announcement_anchor"] = anchors[2].to_dict()
                 yield pid, stage, event, date_role, row["scope"], evidence
+    for case, edition, scope, proof in historical_study_facts(
+        inputs["census_historical_study_releases_v1"]["bindings"], editions, registry, survey, timezone, cutoff,
+    ):
+        statement = proof["statement"]
+        rebound = {**edition, "display_recapture_sha256": case["notice"]["intake_sha256"]}
+        evidence = source_anchor(rebound, page=statement["page"], quote=statement["quote"], locator=statement["locator"],
+                                 published_at=proof["published_at"], **proof["metadata"])
+        yield case["project_id"], case["stage"], proof["published_at"], "PUBLICATION_UPPER_BOUND", scope, evidence
 
 
 def recovered_exploration_edition(edition, intake_sha, store, timezone):
