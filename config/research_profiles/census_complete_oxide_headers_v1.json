@@ -1,0 +1,141 @@
+{
+  "schema": "census-complete-oxide-headers-v1",
+  "records": [
+    {
+      "sha": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+      "page": 11,
+      "scope": "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off. Resource Estimate A summary of the current Resource of 29.98Mt @ 1.04% TREO is shown below. A series of TREO% cut-offs has",
+      "measurement": "PDF page 11, line 30, columns 43-47",
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "expected_numeric_columns": 5,
+      "caption": {
+        "line": 15,
+        "text": "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off."
+      },
+      "headers": [
+        {
+          "line": 16,
+          "text": "Resource                      Tonnes    TREO     NdPr:TREO      Contained      Contained"
+        },
+        {
+          "line": 17,
+          "text": "Geology"
+        },
+        {
+          "line": 18,
+          "text": "Classification                  (Mt)      (%)      Ratio (%)     TREO (t)     Nd2O3+Pr6O11 (t)"
+        }
+      ]
+    },
+    {
+      "sha": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+      "page": 9,
+      "scope": "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1",
+      "measurement": "PDF page 9, line 57, columns 53-55",
+      "project_id": "AU-af44c2bd1173b453953f",
+      "expected_numeric_columns": 7,
+      "caption": {
+        "line": 73,
+        "text": "Table 1 – Aileron Project Inferred Mineral Resource Estimate (April 2026)1"
+      },
+      "headers": [
+        {
+          "line": 48,
+          "text": "Deposit                 Tonnage                Nb2o5               Nb2o5                TREO                 TREO                  P2O5                P2O5"
+        },
+        {
+          "line": 49,
+          "text": "(Mt)                  (%)                 (kt)                 (%)                  (kt)                 (%)                  (kt)"
+        }
+      ]
+    },
+    {
+      "sha": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+      "page": 40,
+      "scope": "Table 3-1: 2026 Mineral Resource estimate The Luni MRE spans approximately 3.7 km east–west and 1.4 LUNI MRE DIMENSIONS",
+      "measurement": "PDF page 40, line 9, columns 54-56",
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "expected_numeric_columns": 5,
+      "caption": {
+        "line": 1,
+        "text": "Table 3-1: 2026 Mineral Resource estimate"
+      },
+      "headers": [
+        {
+          "line": 3,
+          "text": "Resource Category            Tonnes (Mt)           Nb2O5 (%)            Nb2O5 (kt)            P₂O₅ (%)             P₂O₅ (kt)"
+        }
+      ]
+    },
+    {
+      "sha": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+      "page": 7,
+      "scope": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025",
+      "measurement": "PDF page 7, line 45, columns 19-22",
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "expected_numeric_columns": 4,
+      "caption": {
+        "line": 41,
+        "text": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025"
+      },
+      "headers": [
+        {
+          "line": 43,
+          "text": "Tonnage (Mt)                    Ga2O3 (ppm)              TREO (ppm)                NdPr (ppm)"
+        }
+      ]
+    },
+    {
+      "sha": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+      "page": 7,
+      "scope": "Table 2: Charley Creek Resource Estimate. TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+      "measurement": "PDF page 7, line 26, columns 53-63",
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "expected_numeric_columns": 6,
+      "caption": {
+        "line": 14,
+        "text": "Table 2: Charley Creek Resource Estimate."
+      },
+      "headers": [
+        {
+          "line": 17,
+          "text": "Average           TREO           Xenotime         Monazite            Zircon"
+        },
+        {
+          "line": 18,
+          "text": "TREO"
+        },
+        {
+          "line": 19,
+          "text": "Tonnes           ppm              kg               kg               kg                 kg"
+        }
+      ]
+    },
+    {
+      "sha": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+      "page": 4,
+      "scope": "WIM150 Mineral Resources",
+      "measurement": "PDF page 4, line 57, columns 36-40",
+      "project_id": "AU-fb4e914f86102baa414a",
+      "expected_numeric_columns": 9,
+      "caption": {
+        "line": 21,
+        "text": "WIM150 Mineral Resources"
+      },
+      "headers": [
+        {
+          "line": 25,
+          "text": "Classification   Million   % total heavy   Slimes     Zircon     Rutile     Ilmenite    Leucoxene    Monazite*    Xenotime*"
+        },
+        {
+          "line": 26,
+          "text": "tonnes      minerals      (-20 µm)"
+        },
+        {
+          "line": 27,
+          "text": "(-75 +20 µm)"
+        }
+      ]
+    }
+  ]
+}

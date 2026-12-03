@@ -75,6 +75,35 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
         self.assertIsNone(self.native_disclosure("% NdPr", attached_scope=False))
         self.assertIsNone(self.native_disclosure("% NdPr", other_table=True))
 
+    def test_selected_non_total_mineral_resource_table_is_bound_by_exact_header(self):
+        heading = "Table 1: Example Inferred Mineral Resource estimate"
+        header = "Tonnage (Mt)    Ga2O3 (ppm)    TREO (ppm)    NdPr (ppm)"
+        sha = "a" * 64
+        row = "     7.23           102           538          104"
+        position = candidate_numeric_spans(row, 1, 4)[0].locator
+        context = {"scope": heading, "statement_id": "selected", "evidence": {"sha256": sha, "page": 1,
+                   "url": "https://example.com/original.pdf", "metadata": {"measurement_locator": position,
+                   "temporal_decision_id": "b" * 64, "rule": "reviewed-resource-statement-context-v1"}}}
+        pin = {"project_id": "example", "sha": sha, "page": 1, "scope": heading, "measurement": position,
+               "expected_numeric_columns": 4, "caption": {"line": 1, "text": heading},
+               "headers": [{"line": 2, "text": header}]}
+        key = "census_complete_oxide_headers_v1"
+        project = SimpleNamespace(project_id="example")
+
+        def disclose(printed, intervening="", *, columns=4):
+            document = PDFDocument(sha, ("\n".join((heading, printed, intervening, row)),), "native")
+            profile = {"schema": key.replace("_", "-"),
+                       "records": [{**pin, "expected_numeric_columns": columns, "headers": [{"line": 2, "text": printed}]}]}
+            return scoped_oxide_disclosure({"mre_scope": [context]}, SimpleNamespace(document=lambda _: document),
+                                           project, {key: profile})
+
+        proof = disclose(header)
+        self.assertEqual(proof["quote"], "Tonnage (Mt) Ga2O3 (ppm) TREO (ppm) NdPr (ppm)")
+        self.assertEqual(proof["selected_row_locator"], "PDF page 1, line 4")
+        self.assertIsNone(disclose(header.replace("NdPr", "Nd₂O₃")))
+        self.assertIsNone(disclose(header, "Table 2: Ore Reserve"))
+        self.assertIsNone(disclose(header, columns=3))
+
     def test_zero_count_requires_complete_scoped_review(self):
         fields = "la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3"
         cells = {f"el_{field}": {"status": "NOT_REPORTED", "status_reason": "SOURCE_NOT_DISCLOSED"}
