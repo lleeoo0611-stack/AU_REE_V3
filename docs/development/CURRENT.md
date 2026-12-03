@@ -307,3 +307,5 @@ R183 依選定資源表的印刷表號、相關段落和表尾註釋補入 Koppa
 R184 依 Cummins Range 的資源表題、Mons 與 WIM150 的相鄰原文補入三格截值。候選有值 1,451 格，Mons 的氧化鎵門檻只供原報情境展示。[原件、逐格差異與重播](../research/census_reported_cutoff_table_context_r184.md)
 
 R185 以六張選定資源表的完整欄頭補入六個個別氧化物揭露計數，另為 90 個濃度空格保存原表未列分項的證據。候選有值 1,457 格。[原表、逐格核對與重播](../research/census_complete_oxide_headers_r185.md)
+
+R186 核對 Gilberton 與 Aramac 的發行人報告，把專業人員編製歸屬文字與真正資源估算分開。候選有值 1,459 格。[原件查閱範圍、逐格比較與重播](../research/census_mre_window_attribution_r186.md)
