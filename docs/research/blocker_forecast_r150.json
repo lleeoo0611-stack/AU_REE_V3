@@ -291,10 +291,11 @@
       "projects": 1
     },
     {
-      "blocking_reason": "DATASET_VERSION_DATE_UNPROVEN",
+      "blocking_reason": "SOURCE_VERSION_UNBOUND",
       "category": "DATA_GAP",
       "cells": 11,
       "decision_questions": [],
+      "ledger_code": "DATASET_VERSION_DATE_UNPROVEN",
       "project_ids": [
         "AU-1103c5aa8bb63077ac61",
         "AU-1c907e00c797bf8b3ce1",
@@ -311,10 +312,11 @@
       "projects": 11
     },
     {
-      "blocking_reason": "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE",
+      "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
       "category": "DATA_GAP",
       "cells": 6,
       "decision_questions": [],
+      "ledger_code": "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE",
       "project_ids": [
         "AU-2fc429d0556dfa0b95c4",
         "AU-329908ab8d4c1d1d3e03",
