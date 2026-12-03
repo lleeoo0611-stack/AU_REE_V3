@@ -1,0 +1,72 @@
+{
+  "schema": "census-interpreted-deposits-v1",
+  "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+  "bindings": [
+    {
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "source_sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+      "archive_capture_sha256": "a2faad78d23d107b598c09f682ceb9a4d6775a8a1d621c3cc3ee2c3d65716bd4",
+      "recapture_intake_sha256": "e3e39ce1a15f26669840315a7dad7ded092a4303c92aa8498470c8b8d7865e63",
+      "native_claim": {
+        "page": 10,
+        "interpreted_code": "iac",
+        "statement": {
+          "page": 10,
+          "quote": "The Pt Kidman prospect area contains significant rare earth element (REE) mineralisation hosted by clay zones within weathered granite and granite-gneiss basement rocks."
+        },
+        "scope": {
+          "page": 10,
+          "quote": "Pt Kidman prospect area",
+          "context_quote": "The Pt Kidman prospect area contains significant rare earth element (REE) mineralisation hosted by clay zones within weathered granite and granite-gneiss basement rocks."
+        },
+        "synonym": {
+          "page": 10,
+          "quote": "clay zones",
+          "context_quote": "The Pt Kidman prospect area contains significant rare earth element (REE) mineralisation hosted by clay zones within weathered granite and granite-gneiss basement rocks."
+        },
+        "issuer": {
+          "page": 1,
+          "quote": "Mt Monger Resources Limited (ASX:MTM) (MTM or the Company)"
+        },
+        "publication": {
+          "page": 1,
+          "quote": "ASX Announcement ASX:MTM 28 April, 2023",
+          "date_token": "28 April, 2023"
+        }
+      }
+    },
+    {
+      "project_id": "AU-4ec1fb08563b42352d29",
+      "source_sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+      "archive_capture_sha256": "bc2112c5df39e07161b8df0a8c7d0c6e6afe8983d6f6b1256669feb532700e2f",
+      "recapture_intake_sha256": "059dae3afa91ad3def77024223031ff483c1dd0f9255fea15a18f152b5b6db6d",
+      "native_claim": {
+        "page": 19,
+        "interpreted_code": "iac",
+        "statement": {
+          "page": 19,
+          "quote": "HRE’s key exploration project is Cowalinya, near Esperance in Western Australia. This is a clay-hosted rare earth project"
+        },
+        "scope": {
+          "page": 19,
+          "quote": "Cowalinya",
+          "context_quote": "HRE’s key exploration project is Cowalinya, near Esperance in Western Australia. This is a clay-hosted rare earth project"
+        },
+        "synonym": {
+          "page": 19,
+          "quote": "clay-hosted",
+          "context_quote": "HRE’s key exploration project is Cowalinya, near Esperance in Western Australia. This is a clay-hosted rare earth project"
+        },
+        "issuer": {
+          "page": 1,
+          "quote": "Heavy Rare Earths Limited (ASX: HRE)"
+        },
+        "publication": {
+          "page": 1,
+          "quote": "ASX ANNOUNCEMENT Heavy Rare Earths Limited (ASX: HRE) 3 October 2023",
+          "date_token": "3 October 2023"
+        }
+      }
+    }
+  ]
+}

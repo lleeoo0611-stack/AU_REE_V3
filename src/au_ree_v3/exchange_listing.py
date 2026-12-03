@@ -49,6 +49,13 @@ def canonical_issuer_name(value):
     return " ".join(word for word in re.split(r"[\s,.]+", text) if word)
 
 
+def same_registered_issuer(legal_name, registered_name):
+    """Match a legal name to its registry spelling that can omit the Limited suffix."""
+    published = canonical_issuer_name(legal_name).removesuffix(" ltd")
+    registered = canonical_issuer_name(registered_name).removesuffix(" ltd")
+    return bool(published and published == registered)
+
+
 def _company_rows(text):
     reader = csv.reader(StringIO(text, newline=""), strict=True)
     rows = iter(reader)

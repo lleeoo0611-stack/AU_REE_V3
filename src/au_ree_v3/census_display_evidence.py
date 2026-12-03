@@ -20,7 +20,7 @@ from .development import (
     read_publication_milestone, reported_calendar_date,
 )
 from .documents import DocumentError
-from .exchange_listing import canonical_issuer_name
+from .exchange_listing import same_registered_issuer
 from .geography import review_tenement_representatives, tenement_publication_url
 from .issuer_publication import (
     PUBLICATION_SCHEMA, current_window_start, is_dated_asx_pdf, verify_publisher_edition,
@@ -82,7 +82,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
     files = tuple(config / name for name in (
         "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
         "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json",
-        "census_historical_study_releases_v1.json", "resource_table_geometry_review_v13.json", "census_interpreted_deposits_v1.json",
+        "census_historical_study_releases_v1.json", "resource_table_geometry_review_v13.json", "census_interpreted_deposits_v2.json",
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json",
@@ -95,7 +95,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         raise ValueError("Named study bindings require the frozen source manifest")
     if inputs["census_historical_study_releases_v1"]["schema"] != "census-historical-study-releases-v1":
         raise ValueError("Unexpected historical study binding schema")
-    if source_manifest_sha is not None and inputs["census_interpreted_deposits_v1"]["source_manifest_sha256"] != source_manifest_sha:
+    if source_manifest_sha is not None and inputs["census_interpreted_deposits_v2"]["source_manifest_sha256"] != source_manifest_sha:
         raise ValueError("Interpreted deposit bindings require the frozen source manifest")
     pin = inputs["census_government_title_readback_v1"]
     if any(sha256(raw[key]).hexdigest() != pin[field] for key, field in (
@@ -106,7 +106,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
     for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py",
-                 "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "project_scope_evidence.py"):
+                 "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "exchange_listing.py",
+                 "project_scope_evidence.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 
@@ -351,7 +352,7 @@ def _scoped_clay_evidence(pin, project, edition, document, temporal, cutoff):
     owner = re.fullmatch(r"(.+) \(ASX:\s*([A-Z0-9]{3,6})\)", issuer.quote)
     if not owner or owner[2] != project.listing_code:
         return None
-    if canonical_issuer_name(owner[1]).removesuffix(" ltd") != canonical_issuer_name(project.developer).removesuffix(" ltd"):
+    if not same_registered_issuer(owner[1], project.developer):
         return None
     publication = bind_native_quote(document, key, 1, pin["date_token"], "DEPOSIT_METHOD_PUBLICATION_DATE")
     day = reported_calendar_date(publication.quote)
