@@ -19,7 +19,8 @@ from au_ree_v3.census_display_recovery import (
     supplemental_forecasts,
 )
 from au_ree_v3.census_public_disclosures import (
-    SCHEMA, archived_rns_issuer_sites, archived_rns_tenements, archived_rns_witness, supplemental_display_editions,
+    SCHEMA, archived_rns_indicated_resource, archived_rns_issuer_sites, archived_rns_tenements, archived_rns_witness,
+    supplemental_display_editions,
 )
 from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import DocumentError, PDFDocument
@@ -66,6 +67,21 @@ class ArchivedRNSDisplayTests(unittest.TestCase):
                                 "Social media", "https://investors.another.example/",
                                 "Our investor hub here:", f"{link}auth/signup")
         self.assertEqual([r["locator"] for r in archived_rns_issuer_sites(article)], ["fragment 3"])
+
+    def test_indicated_total_retains_classification_and_distinct_mining_method_cutoffs(self):
+        project = SimpleNamespace(name="Fennel Rare Earths Project")
+        classes = "The Fennel Rare Earth Mineral Resource has been classified as Indicated and Inferred in accordance with the JORC Code (2012 Edition)."
+        reported = "Indicated Mineral Resource of 60 Mt at 572 ppm TREO representing 40% of the total inventory"
+        methods = ("The Mineral Resource is reported above a 200 ppm TREO-Ce for open pit method of mining and value "
+                   "of REO in individual operation ISR cell for covering of processing cost with zero profit cut-off.")
+        resource = archived_rns_indicated_resource(self.document(reported, classes, methods, classes), project)
+        self.assertEqual((resource["mass"], resource["grade"]), ("60", "572"))
+        self.assertEqual(resource["mining_methods"]["quote"], methods)
+        for declined in (self.document(reported, classes, classes.replace("Indicated and Inferred", "Measured, Indicated and Inferred"), methods),
+                         self.document(reported, classes, reported.replace("60 Mt", "70 Mt"), methods),
+                         self.document(reported, classes.replace("Fennel", "Other"), methods),
+                         self.document(reported, classes)):
+            self.assertIsNone(archived_rns_indicated_resource(declined, project))
 
 
 EDITION = {"sha256": SHA, "receipt_sha256": CAPTURE, "final_url": "https://issuer.example/original.pdf",

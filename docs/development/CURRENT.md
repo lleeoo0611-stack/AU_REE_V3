@@ -202,6 +202,8 @@ au-ree-v3 sources jorc --profile config/research_profiles/au_ree_census_evidence
 
 R136 以 A‑18 封存交易所原件與獨立發行人公告核對 Wudinna 的公告日、投資人網站及兩個礦床的礦權號。45 欄候選有值 1,283 格，仍有 2,219 格的欄義或證據綁定待處理。[逐格驗證與重播](../research/census_archived_rns_display_r136.md)
 
+R137 從 Wudinna 封存 RNS 的原生文字補回 Indicated 礦石量與 TREO 品位。45 欄候選有值 1,285 格，新增值保留原報類別及兩種採礦方法的 cutoff 角色。[原文與重播](../research/census_archived_rns_indicated_r137.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。

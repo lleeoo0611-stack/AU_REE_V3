@@ -686,8 +686,23 @@ def _native_qualifier_facts(document, row, caption, qualifiers, edition, tempora
         yield "mre_cutoff", "No cutoff applied", proof, context
 
 
+def archived_rns_indicated_facts(edition, temporal):
+    """Preserve the exact Indicated grade and mass with both native cutoff roles."""
+    if resource := edition.get("display_archived_rns_indicated_resource"):
+        scope = resource["scope"]
+        proof = source_anchor(edition, **resource["statement"], published_at=temporal.publication_date,
+                              temporal_decision_id=temporal.decision_id, rule="census-archived-rns-indicated-class-v1",
+                              strict_classes=resource["classes"], cutoff=None, method_cutoffs=resource["mining_methods"],
+                              material="WHOLE_ORE", table_scope=scope)
+        statement_id = sha256(canonical_json([edition["sha256"], resource["classes"]["locator"]]).encode()).hexdigest()
+        common = {"scope": scope, "statement_id": statement_id, "category": "INDICATED_ONLY"}
+        yield "mi_ore_mt", resource["mass"], proof, {**common, "unit": "Mt", "raw_unit": "Mt", "basis": "ORE"}
+        yield "mi_treo_grade", resource["grade"], proof, {**common, "unit": "ppm", "raw_unit": "ppm", "basis": "TREO"}
+
+
 def native_resource_facts(project, edition, survey, temporal):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
+    yield from archived_rns_indicated_facts(edition, temporal)
     digest = edition["sha256"]
     document = survey.document(digest)
     yield from heavy_mineral_context(project, edition, temporal, document)
