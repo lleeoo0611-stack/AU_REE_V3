@@ -12,13 +12,14 @@ from .documents import DocumentError, PDFDocument
 from .observations import NUMBER
 from .resource_statement_text import (
     CUTOFF_ANALYTE, CUTOFF_LITERAL, CUTOFF_TERM, cutoff_analyte_continues, cutoff_note_groups,
-    explicit_cutoff_literals, has_jorc_2012_statement, numbered_table_note, reported_treo_species, row_note_marker,
+    explicit_cutoff_literals, has_jorc_2012_statement, numbered_table_note, original_resource_quote, reported_treo_species, row_note_marker,
 )
 from .resource_table_binding import Span, layout_line_spans, original_line_span
 
 RULE_VERSION = "resource-statement-qualifiers-v1"
 _TABLE_ID = r"[A-Z]?\d+(?:[.\-−–]\d+)*"
 _TABLE = re.compile(rf"^\s*(?P<kind>table|figure|appendix)\s+(?P<id>{_TABLE_ID})\b", re.I)
+_PROJECT_TOTAL = re.compile(rf"^Table\s+(?P<id>{_TABLE_ID})\s*[:.\-–—]\s*Total\s+(?P<name>.+?)\s+Project\b", re.I)
 _CONTINUATION = re.compile(r"\s*[:.\-–—]?\s*\(?cont(?:inued|['’]?d)\)?\s*\.?\s*$", re.I)
 _DETACHED = re.compile(
     r"^\s*(?:Sensitivity\s+(?:to|analysis)\b|Cut[\s\-−–]?off\s+(?:grade\s+)?sensitivity\b|"
@@ -364,6 +365,21 @@ def qualify_table_class(document, row, caption, classification):
     if classification[0] == "TOTAL" and (witness := inferred_table_header(document, row, caption)):
         return ("INFERRED_ONLY", "inf"), {"classification_header": witness.to_dict()}
     return classification, {}
+
+
+def whole_project_resource_basis(document, caption):
+    """Prove project-wide reporting from a local publisher note naming the same table and project."""
+    if not caption or not (title := _PROJECT_TOTAL.match(caption[0].text)):
+        return {}
+    first = caption[0]
+    page = first.physical_page
+    prior = _flat(" ".join(document.locate(page).text.splitlines()[max(0, first.line - 30):first.line - 1]))
+    table, name = (re.escape(title[label]) for label in ("id", "name"))
+    note = re.compile(rf"\bThe Mineral Resources? shown in Table {table} are presented on a 100% {name} Project basis\.", re.I)
+    matches = note.findall(prior)
+    if len(matches) != 1 or not (proof := original_resource_quote(document, page, matches[0])):
+        return {}
+    return {"whole_project_basis": {"page": page, "quote": proof.text, "locator": proof.locator}}
 
 
 def _trailing_layout(document, caption, page, row_line, headers, marker, lines):
