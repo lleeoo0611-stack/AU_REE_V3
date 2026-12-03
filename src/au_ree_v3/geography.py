@@ -89,7 +89,7 @@ def _tenement_layer_edition(binding, editions, timezone):
                and edition["receipt_sha256"] == capture and edition["url"] == edition["final_url"]
                and tenement_publication_url(edition["url"], timezone) not in {None, "DIRECT"}]
     if len(matches) != 1:
-        raise DocumentError("EVIDENCE_INSUFFICIENT", "EXACT_EDITION_PROJECT_LINK_MISSING")
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "SOURCE_VERSION_UNBOUND")
     return matches[0]
 
 
