@@ -246,6 +246,8 @@ R157 重播同 SHA 原件的表格與收據血緣，補入 Yin 和 Luni 的資�
 
 R158 分開讀取 Goschen Central 原表的原地氧化物品位和旁欄 TREO 比例。展示有值 1,383 格。[原件、欄義清冊及重播](../research/census_paired_oxide_grades_r158.md)
 
+R159 重播 Nutgrove 的同 SHA 公告，從原報 JORC 勘探結果表補入礦權 EPM28000。展示有值 1,384 格。[原件、來源追溯及重播](../research/census_jorc_tenements_r159.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
