@@ -82,7 +82,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
     files = tuple(config / name for name in (
         "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
         "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json",
-        "census_historical_study_releases_v1.json", "resource_table_geometry_review_v13.json",
+        "census_historical_study_releases_v1.json", "resource_table_geometry_review_v13.json", "census_interpreted_deposits_v1.json",
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json",
@@ -95,6 +95,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         raise ValueError("Named study bindings require the frozen source manifest")
     if inputs["census_historical_study_releases_v1"]["schema"] != "census-historical-study-releases-v1":
         raise ValueError("Unexpected historical study binding schema")
+    if source_manifest_sha is not None and inputs["census_interpreted_deposits_v1"]["source_manifest_sha256"] != source_manifest_sha:
+        raise ValueError("Interpreted deposit bindings require the frozen source manifest")
     pin = inputs["census_government_title_readback_v1"]
     if any(sha256(raw[key]).hexdigest() != pin[field] for key, field in (
             ("government_title_edition_receipt_v1", "frozen_verification_sha256"),
@@ -104,7 +106,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
     for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py",
-                 "census_historical_studies.py", "project_scope_evidence.py"):
+                 "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "project_scope_evidence.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 
