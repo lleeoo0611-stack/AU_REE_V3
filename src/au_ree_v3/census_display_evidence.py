@@ -22,7 +22,7 @@ from .issuer_publication import (
 from .issuer_status import index_scope_aliases
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
-from .project_scope_evidence import read_scope_register, verify_registered_scope
+from .project_scope_evidence import bind_project_section, read_scope_register, verify_registered_scope
 from .resource_display_layout import reviewed_layout_records
 from .resource_statement_text import original_resource_quote, registered_resource_scope
 from .resource_table_binding import original_line_span
@@ -477,6 +477,41 @@ def _granted_project_titles(document, project, edition, temporal):
                     )
 
 
+_ISSUER_OWNED_TITLE = re.compile(rf"\b(?P<interest>\d+(?:\.\d+)?%)[ -]+owned\s+(?P<title>{_TITLE_TOKEN})\b", re.I)
+_ISSUER_SECTION_END = re.compile(r"^(?:.{3,100}\s+Project|Corporate|Financial Summary|Overview)$", re.I)
+
+
+def _issuer_section_titles(document, edition, temporal):
+    witness = edition.get("display_announcement_scope") or {}
+    start = witness.get("printed_section_name")
+    physical = witness.get("page")
+    if document is None or not start or not physical or not temporal.publication_date:
+        return
+    lines = tuple(line.strip() for line in document.pages[physical - 1].splitlines() if line.strip())
+    opening = [index for index, line in enumerate(lines) if " ".join(line.split()) == start]
+    if len(opening) != 1:
+        return
+    first, = opening
+    stop = next((i for i in range(first + 1, len(lines)) if _ISSUER_SECTION_END.fullmatch(lines[i])), None)
+    if stop is None:
+        return
+    section = " ".join(lines[first + 1:stop])
+    for match in _ISSUER_OWNED_TITLE.finditer(section):
+        quote = " ".join(match[0].split())
+        try:
+            anchors = bind_project_section(document, edition["source_key"], physical, start=start, end=lines[stop],
+                                           subject=start, quote=quote)
+        except DocumentError:
+            continue
+        title = match["title"]
+        yield title, source_anchor(edition, page=physical, quote=quote, locator=anchors[1].locator,
+                                   published_at=temporal.publication_date, role="ISSUER_REPORTED_TENEMENT",
+                                   native_title=_normal_title(title), temporal_decision_id=temporal.decision_id,
+                                   issuer_interest=match["interest"], registry_project_name=witness["registry_project_name"],
+                                   section_anchors=[anchor.to_dict() for anchor in anchors],
+                                   rule="census-issuer-named-section-title-v1")
+
+
 def tenement_references(project, editions, survey, qualified, *, state_names=()):
     """Read existing exact links, then explicit title clauses from eligible original pages."""
     checked = [(edition, time) for edition in editions.values()
@@ -506,6 +541,7 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
                                   rule="census-title-clause-v1")
             yield title, proof
         yield from _granted_project_titles(document, project, edition, time)
+        yield from _issuer_section_titles(document, edition, time)
         if state_names:
             for title, quote, day, status in _scheduled_title_literals(document, project, state_names, time.cutoff):
                 proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
