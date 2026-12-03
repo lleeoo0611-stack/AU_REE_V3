@@ -28,6 +28,7 @@ from .resource_statement_qualifiers import (
 )
 from .resource_statement_text import CUTOFF_ANALYTE, CUTOFF_TERM, cutoff_analyte_continues, original_resource_quote
 from .resource_table_binding import is_numbered_table_caption
+from .table_geometry import open_table_geometry, word_center_within
 
 _FIELDS = ("mre_scope", "mre_cutoff")
 _REVIEWED_FIELDS = ("mre_scope", "mre_status", "mre_cutoff", "mre_date")
@@ -38,6 +39,10 @@ _INFERRED_SCOPE = re.compile(r"\b(?:Inferred (?:Mineral Resources?|MRE)\b|Minera
 _OTHER_CLASS = re.compile(r"\b(?:Measured|Indicated|Ore Reserves?|Exploration Targets?|not)\b", re.I)
 _CUTOFF_REFERENCE_PROFILE = "census-explicit-cutoff-references-v1"
 _CUTOFF_TABLE_CONTEXT_PROFILE = "census-reported-cutoff-table-context-v1"
+_DATED_ABSENCE_PROFILE = "census-dated-absence-witnesses-v1"
+_EXPLORATION_NO_ESTIMATE = re.compile(
+    r"No mineral resource has been estimated as (?:the )?current program is at an early exploration stage\.?", re.I,
+)
 _NUMBERED_CAPTION = re.compile(r"^Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*)\b", re.I)
 _TABLE_REFERENCE = re.compile(r"\b(?:as shown in|presented below in) Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*)\b", re.I)
 _RESOURCE_NOTE_START = re.compile(r"^(?:[•*]\s*|\d+\.\s+)?The (?:Mineral )?Resources?\b", re.I)
@@ -445,6 +450,52 @@ def _reviewed_statement_context(entries, inputs, project, scoped, survey, qualif
     yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
 
 
+def _matching_exploration_notice(item, pin):
+    evidence = item["evidence"]
+    facts = evidence.get("metadata", {})
+    assertion = facts.get("assertion", {})
+    return (item["value"] == "A1" and assertion.get("scope_kind") == "PROJECT"
+            and facts.get("exploration_date_role") == "ISSUER_RESULTS_PUBLICATION_DATE"
+            and (assertion.get("project_id"), assertion.get("scope"), assertion.get("event_date"),
+                 assertion.get("source_sha256"), evidence.get("published_at"), evidence.get("sha256"))
+            == (pin["project_id"], pin["scope"], pin["reported_on"], pin["sha256"], pin["reported_on"], pin["sha256"]))
+
+
+def _read_dated_absence(survey, pin):
+    try:
+        with open_table_geometry(survey.cas.read(pin["sha256"]), "pymupdf") as reader:
+            words = [word.text for line in reader.word_lines(pin["physical_page"])
+                     for word in line if word_center_within(word, pin["bbox"])]
+    except (ImportError, OSError, ValueError):
+        return None
+    quote = " ".join(words)
+    return quote if _EXPLORATION_NO_ESTIMATE.fullmatch(quote) else None
+
+
+def reviewed_dated_resource_absence(entries, inputs, project, scoped, survey, qualified, cutoff):
+    """Display an issuer's exact, historical exploration statement with its date."""
+    profile = inputs.get(_DATED_ABSENCE_PROFILE.replace("-", "_"), {})
+    if not cutoff or profile.get("schema") != _DATED_ABSENCE_PROFILE or entries.get("mre_status") or entries.get("mre_scope"):
+        return None
+    pins = [pin for pin in profile["records"] if pin["project_id"] == project.project_id and pin["reported_on"] <= cutoff]
+    if len(pins) != 1:
+        return None
+    pin, = pins
+    edition = scoped.get(pin["sha256"])
+    when = display_temporal(qualified, edition) if edition else None
+    if not when or (when.status, when.source_sha256, when.cutoff) != ("ELIGIBLE", pin["sha256"], cutoff) or not any(
+            _matching_exploration_notice(item, pin) for item in entries.get("development_stage", ())):
+        return None
+    if quote := _read_dated_absence(survey, pin):
+        page = pin["physical_page"]
+        locator = f"PDF page {page}, top-left points [{', '.join(map(str, pin['bbox']))}]"
+        day = pin["reported_on"]
+        proof = source_anchor(edition, page=page, quote=quote, locator=locator, published_at=day, bbox=pin["bbox"],
+                              temporal_decision_id=when.decision_id, rule=_DATED_ABSENCE_PROFILE)
+        return f"{day} 原報尚未估算", proof, {"scope": pin["scope"], "statement_date": day}
+    return None
+
+
 def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified, *, cutoff=None):
     """Display reviewed context and replay group grades on already bound source rows."""
     yield from _reviewed_statement_context(entries, inputs, project, scoped, survey, qualified)
@@ -455,6 +506,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             yield "mre_date", *month
     if statement_cutoff := reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
         yield "mre_cutoff", *statement_cutoff
+    if absence := reviewed_dated_resource_absence(entries, inputs, project, scoped, survey, qualified, cutoff):
+        yield "mre_status", *absence
     yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
     yield from reported_group_lane_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
 
