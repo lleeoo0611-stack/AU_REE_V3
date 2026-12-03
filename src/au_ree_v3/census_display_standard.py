@@ -16,7 +16,7 @@ from .census_display_evidence import (
     evidence_timezone, exploration_facts, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
     native_formal_quote, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
 )
-from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
+from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
 from .census_display_recovery import (
@@ -472,6 +472,8 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
         entries[field].append(entry(value, origin, proof, **fields))
     for field, value, proof, fields in reported_mineral_assemblage(entries, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_MINERAL_COMPOSITION", proof, **fields))
+    for field, value, proof, fields in reported_ndpr_total(entries, registered, scoped, survey, qualified):
+        entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
 
 
 def add_legacy(projects, old, web, routes, statuses, publications, science_keys):

@@ -7,9 +7,8 @@ import json
 import re
 
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
-from .census_display_oxide_geometry import reported_ndpr_total
 from .census_display_recovery import display_reported_measurement, display_temporal
-from .census_estimate_dates import reviewed_archive_date
+from .census_estimate_dates import reviewed_archive_date, reviewed_estimate_label
 from .contracts import canonical_json
 from .documents import DocumentError
 from .normalization import reported_interval
@@ -18,7 +17,7 @@ from .resource_attribute_geometry import (
     reviewed_direct_magnet_oxide, reviewed_reaffirmed_oxides, reviewed_reported_oxide_groups, reviewed_total_magnet_oxide,
 )
 from .resource_statement_qualifiers import (
-    reported_cutoff_values, resource_area_caption_cutoff, resource_effective_by_cutoff, reviewed_resource_effective_date,
+    reported_cutoff_values, resource_area_caption_cutoff,
 )
 from .resource_statement_text import CUTOFF_ANALYTE, CUTOFF_TERM, cutoff_analyte_continues, original_resource_quote
 
@@ -184,8 +183,9 @@ def _reviewed_values(record, cutoff, missing):
                                         "locator": context["reported_cutoff_locator"]}, {"cutoff": value}
     if "mre_date" in missing:
         for anchor in anchors:
-            if (value := reviewed_resource_effective_date(anchor["text"])) and resource_effective_by_cutoff(value, cutoff):
-                yield "mre_date", value["date"], anchor, {"date": value}
+            if result := reviewed_estimate_label(anchor["text"], cutoff):
+                value, metadata = result
+                yield "mre_date", value, anchor, metadata
 
 
 def _reviewed_quantity(record, missing):
@@ -241,7 +241,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
         for field, value, witness, metadata, fields in chain(contexts, _reviewed_quantity(record, missing)):
             fields.update(scope=scope, statement_id=statement)
             if field == "mre_date":
-                fields.update(date_basis="ESTIMATE_EFFECTIVE_DATE", statement_date=value)
+                    fields.update(date_basis=metadata.get("role", "ESTIMATE_EFFECTIVE_DATE"),
+                                  statement_date=metadata["date"].get("date", ""))
             proof = source_anchor(edition, page=witness["physical_page"], quote=witness["text"],
                                   locator=witness["locator"], published_at=temporal.publication_date or "",
                                   temporal_decision_id=temporal.decision_id, scope_anchors=anchors,
@@ -267,7 +268,6 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     yield from reviewed_direct_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_reported_oxide_groups(entries, project, scoped, survey, qualified)
-    yield from reported_ndpr_total(entries, project, scoped, survey, qualified)
     yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
 
 
