@@ -24,7 +24,7 @@ _RNS_NUMBER = re.compile(r"[0-9]{4}[A-Z]")
 _RNS_CLOCK = re.compile(r"[0-9]{2}:[0-9]{2}:[0-9]{2} (\d{1,2} [A-Za-z]+ \d{4})")
 _LOCATED_ON = re.compile(r"(?:^|\band )(?P<deposit>[A-Z][\w–-]*(?: [A-Z][\w–-]*){0,4}) is located on (?P<title>EL\s*\d{1,6})\b")
 _RNS_RESOURCE_CLASSES = re.compile(
-    r"(?P<scope>.+?) has been classified as Indicated and Inferred in accordance with the JORC Code \(\d{4} Edition\)\.", re.I,
+    r"(?P<scope>.+?) has been classified as (?P<classes>[A-Za-z, &]+) in accordance with the JORC Code \(\d{4} Edition\)\.", re.I,
 )
 _RNS_INDICATED_RESOURCE = re.compile(
     r"^Indicated Mineral Resource of (?P<mass>\d+(?:\.\d+)?) Mt at (?P<grade>\d+(?:\.\d+)?) ppm TREO"
@@ -153,13 +153,17 @@ def archived_rns_indicated_resource(article, project):
     alias = re.escape(project.name.split(" Rare Earth")[0])
     names = re.compile(rf"^The {alias} (?:REE|Rare Earths?) Mineral Resource$", re.I)
     fragments = [(fragment, _fragment_text(fragment)) for fragment in article.fragments]
-    classifications = [(fragment, match["scope"]) for fragment, text in fragments
-                       if (match := _RNS_RESOURCE_CLASSES.fullmatch(text)) and names.fullmatch(match["scope"])]
+    classifications = {}
+    for fragment, text in fragments:
+        if (match := _RNS_RESOURCE_CLASSES.fullmatch(text)) and names.fullmatch(match["scope"]):
+            if match["classes"].casefold() != "indicated and inferred":
+                return None
+            classifications.setdefault(text.casefold(), (fragment, match["scope"]))
     observations = [(fragment, match) for fragment, text in fragments if (match := _RNS_INDICATED_RESOURCE.fullmatch(text))]
     methods = [fragment for fragment, text in fragments if _RNS_ESTIMATE_METHODS.fullmatch(text)]
     if len(classifications) != 1 or len(observations) != 1 or len(methods) != 1:
         return None
-    (classification, scope), = classifications
+    (classification, scope), = classifications.values()
     (observation, quantities), = observations
     method, = methods
     return {"scope": scope, "mass": quantities["mass"], "grade": quantities["grade"],

@@ -74,10 +74,10 @@ class ArchivedRNSDisplayTests(unittest.TestCase):
         reported = "Indicated Mineral Resource of 60 Mt at 572 ppm TREO representing 40% of the total inventory"
         methods = ("The Mineral Resource is reported above a 200 ppm TREO-Ce for open pit method of mining and value "
                    "of REO in individual operation ISR cell for covering of processing cost with zero profit cut-off.")
-        resource = archived_rns_indicated_resource(self.document(reported, classes, methods), project)
+        resource = archived_rns_indicated_resource(self.document(reported, classes, methods, classes), project)
         self.assertEqual((resource["mass"], resource["grade"]), ("60", "572"))
         self.assertEqual(resource["mining_methods"]["quote"], methods)
-        for declined in (self.document(reported, classes.replace("Indicated and Inferred", "Measured, Indicated and Inferred"), methods),
+        for declined in (self.document(reported, classes, classes.replace("Indicated and Inferred", "Measured, Indicated and Inferred"), methods),
                          self.document(reported, classes, reported.replace("60 Mt", "70 Mt"), methods),
                          self.document(reported, classes.replace("Fennel", "Other"), methods),
                          self.document(reported, classes)):
