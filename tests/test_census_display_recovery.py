@@ -146,6 +146,22 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         label = "Total       Inferred      122,546,251     889"
         self.assertEqual(classified_native_row(label, 6, 9), ("INFERRED_ONLY", "inf"))
 
+    def test_standalone_contained_treo_on_explicit_inferred_total_is_display_only(self):
+        text = "\n".join((
+            "Table 2: Example Inferred Mineral Resource Estimate",
+            "",
+            "Block Id       Resource Classification      TREO       HREO     LREO      MREO",
+            "                                            (t)        (t)      (t)       (t)",
+            "Block 1        Inferred                     260        100      160       68",
+            "Block 2        Inferred                     820        330      490       217",
+            "Total          Inferred                     1080       430      650       285",
+        ))
+        doc = PDFDocument(SHA, (text,), "synthetic")
+        self.assertFalse(discover_page_rows(doc, page=1))
+        (row,) = discover_page_rows(doc, page=1, include_classified=True)
+        self.assertEqual([(cell.variable, cell.value.text) for cell in row.cells if cell.variable],
+                         [("contained_treo_kt", "1080")])
+
     def test_coordinate_oxide_readback_requires_exact_scope_row_and_printed_units(self):
         caption = "Table 4 Example Inferred Mineral Resources"
         row = "All Inferred    400.0     145.8     238.5     43.4     170.5"
