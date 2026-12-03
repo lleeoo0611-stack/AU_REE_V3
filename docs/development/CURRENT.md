@@ -311,3 +311,5 @@ R185 以六張選定資源表的完整欄頭補入六個個別氧化物揭露計
 R186 核對 Gilberton 與 Aramac 的發行人報告，把專業人員編製歸屬文字與真正資源估算分開。候選有值 1,459 格。[原件查閱範圍、逐格比較與重播](../research/census_mre_window_attribution_r186.md)
 
 R187 回讀 Rankin Dome 資源估算原報聲明的實體欄位與日期，候選有值 1,460 格。所核驗的歷史陳述及原查閱窗口各自保留。[原件位置、逐格比較及重播](../research/census_dated_original_resource_absence_r187.md)
+
+R188 從同版 Browns Range DFS 公告的公布結果、Wolverine 範圍及計畫文字，新增 Wolverine 的 DFS 日期與計畫首產年。候選有值 1,462 格。[範圍證據、逐格比較及重播](../research/census_linked_study_scope_r188.md)
