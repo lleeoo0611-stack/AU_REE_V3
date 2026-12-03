@@ -373,6 +373,33 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(facts(text.replace("content from the reported Mineral", "from drillhole sample")))
         self.assertFalse(facts(text.replace("0.046", "n/a")))
 
+    def test_reviewed_classified_quantity_requires_the_printed_resource_category_and_whole_ore(self):
+        title = "Table 3: Example Project Mineral Resource estimate (Inferred)"
+        source = {"physical_page": 4, "locator": "PDF page 4, line 1", "text": title}
+        row = {"physical_page": 4, "locator": "PDF page 4, line 6", "text": "Total 192,000,000 0.09"}
+        record = {"physical_page": 4, "display_scope": title, "caption_anchors": [source], "row_anchor": row,
+                  "variable": "ore_mt", "chemical_basis": None, "native_unit": "t",
+                  "value_anchor": {**row, "text": "192,000,000", "locator": "PDF page 4, line 6, columns 10-20"},
+                  "header_anchor": {**source, "text": "Tonnes"}, "unit_anchor": {**source, "text": "(t)"},
+                  "display_context": {"material_basis": "WHOLE_ORE"}}
+        project = SimpleNamespace(project_id=EDITION["project_ids"][0])
+        time = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE", cutoff="2026-12-01")
+
+        def quantities(*records):
+            with patch("au_ree_v3.census_display_statement_context.reviewed_resource_layouts",
+                       return_value=[(EDITION, item) for item in records]):
+                return [(key, value, proof, fields) for key, value, proof, fields in reviewed_statement_context(
+                    {}, {}, project, {SHA: EDITION}, None, {CAPTURE: time}) if key.startswith(("mi_", "inf_"))]
+
+        (key, value, proof, fields), = quantities(record)
+        self.assertEqual((key, value, fields["unit"], fields["raw_value"]),
+                         ("inf_ore_mt", "192.000000", "Mt", "192,000,000"))
+        self.assertEqual(proof["metadata"]["unit_conversion"]["power_of_ten"], -6)
+        self.assertFalse(quantities({**record, "display_scope": title.replace("(Inferred)", "(Indicated and Inferred)")}))
+        self.assertFalse(quantities({**record, "display_context": {"material_basis": "CONCENTRATE"}}))
+        self.assertFalse(quantities({**record, "variable": "other_reported_quantity"}))
+        self.assertFalse(quantities(record, {**record, "value_anchor": {**record["value_anchor"], "text": "192,000,100"}}))
+
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):
             return f"{label:>10}  {category:>12}" + "".join(f"{item:>14}" for item in items)

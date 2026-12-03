@@ -500,13 +500,17 @@ def _measurement_items(row, tag, material):
 
 def display_measurement(item):
     """Render the named Census mass unit with an exact decimal shift and raw precision."""
-    target = _DISPLAY_MASS.get(item.variable, item.unit)
-    if target == item.unit:
-        return item.value.text, target, None
-    exponent = exact_unit_exponent(item.unit, target)
-    point, _, _ = reported_interval(item.value.text)
+    return display_reported_measurement(item.variable, item.unit, item.value.text)
+
+
+def display_reported_measurement(variable, source_unit, token):
+    target = _DISPLAY_MASS.get(variable, source_unit)
+    if target == source_unit:
+        return token, target, None
+    exponent = exact_unit_exponent(source_unit, target)
+    point, _, _ = reported_interval(token)
     return format(point.scaleb(exponent), "f"), target, {
-        "method": "exact-decimal-unit-transforms-v1", "from": item.unit, "to": target, "power_of_ten": exponent,
+        "method": "exact-decimal-unit-transforms-v1", "from": source_unit, "to": target, "power_of_ten": exponent,
     }
 
 
