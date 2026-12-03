@@ -9,16 +9,18 @@ import re
 import unicodedata
 
 from .documents import DocumentError, PDFDocument
+from .normalization import reported_interval
 from .observations import NUMBER
 from .resource_statement_text import (
     CUTOFF_ANALYTE, CUTOFF_LITERAL, CUTOFF_TERM, cutoff_analyte_continues, cutoff_note_groups,
     explicit_cutoff_literals, has_jorc_2012_statement, numbered_table_note, original_resource_quote, reported_treo_species, row_note_marker,
 )
-from .resource_table_binding import Span, layout_line_spans, original_line_span
+from .resource_table_binding import Span, column_spans_overlap, layout_line_spans, original_line_span
 
 RULE_VERSION = "resource-statement-qualifiers-v1"
 _TABLE_ID = r"[A-Z]?\d+(?:[.\-−–]\d+)*"
 _TABLE = re.compile(rf"^\s*(?P<kind>table|figure|appendix)\s+(?P<id>{_TABLE_ID})\b", re.I)
+_PARTITION_LABEL = re.compile(r"(Measured|Indicated|Inferred|Sub[- ]?totals?|Totals?)(?:\s*\(\d+\))?", re.I)
 _PROJECT_TOTAL = re.compile(rf"^Table\s+(?P<id>{_TABLE_ID})\s*[:.\-–—]\s*Total\s+(?P<name>.+?)\s+Project\b", re.I)
 _CONTINUATION = re.compile(r"\s*[:.\-–—]?\s*\(?cont(?:inued|['’]?d)\)?\s*\.?\s*$", re.I)
 _DETACHED = re.compile(
@@ -360,8 +362,42 @@ def inferred_table_header(document, row, caption):
     return None
 
 
+def indicated_resource_partition(document, row, caption):
+    """Verify an Indicated row from a complete local Indicated/Inferred tonnage partition."""
+    mass = next((cell for cell in row.cells if cell.variable == "ore_mt" and cell.header), None)
+    page = row.physical_page
+    if not mass or not caption or caption[-1].physical_page != page or mass.header.physical_page != page:
+        return {}
+    line = document.locate(page, line=row.row_line).text
+    _, _, header_end, end, native = _layout(document, caption, page, row.row_line, line)
+    if not header_end < mass.header.line < row.row_line:
+        return {}
+    witnesses = []
+    for n in range(mass.header.line + 1, end):
+        pieces = layout_line_spans(native[n - 1], page, n)
+        if not pieces or not (label := _PARTITION_LABEL.fullmatch(pieces[0].text)):
+            continue
+        values = [cell for cell in pieces[1:] if column_spans_overlap(cell, mass.header) and re.fullmatch(NUMBER, cell.text)]
+        if len(values) != 1:
+            return {}
+        witnesses.append((label[1].casefold().removesuffix("s"), values[0]))
+    if [label for label, _ in witnesses] != ["indicated", "inferred", "total"] or witnesses[0][1] != mass.value:
+        return {}
+    indicated, inferred, total = (reported_interval(part.text) for _, part in witnesses)
+    if max(total[1], indicated[1] + inferred[1]) > min(total[2], indicated[2] + inferred[2]):
+        return {}
+    return {"indicated_partition": {"unit": mass.unit, "mass_header": mass.header.to_dict(),
+                                     "rows": [{"category": label, **part.to_dict()} for label, part in witnesses]}}
+
+
 def qualify_table_class(document, row, caption, classification):
     """Keep a printed row class, or inherit an explicit class from its own table header."""
+    if classification is None:
+        return (None, None), {}
+    if classification[0] == "INDICATED_ONLY":
+        if witness := indicated_resource_partition(document, row, caption):
+            return classification, witness
+        return (None, None), {}
     if classification[0] == "TOTAL" and (witness := inferred_table_header(document, row, caption)):
         return ("INFERRED_ONLY", "inf"), {"classification_header": witness.to_dict()}
     return classification, {}

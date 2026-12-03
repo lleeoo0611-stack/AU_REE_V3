@@ -42,6 +42,7 @@ _START = re.compile(
     re.I,
 )
 _CLASSES = (
+    (re.compile(r"Indicated", re.I), "INDICATED_ONLY", "mi"),
     (re.compile(r"(?:(?:ALL|Total) )?Inferred", re.I), "INFERRED_ONLY", "inf"),
     (re.compile(r"(?:(?:Grand|Combined|Global) )?Totals?", re.I), "TOTAL", None),
 )
@@ -731,8 +732,6 @@ def native_resource_facts(project, edition, survey, temporal):
             continue
         line = document.locate(row.physical_page, line=row.row_line).text
         classification = ("INFERRED_ONLY", "inf") if area_scope else classified_native_row(line, row.physical_page, row.row_line)
-        if not classification:
-            continue
         panel = resource_subpanel(document, row, project, caption)
         if panel and row.row_line <= panel[0]:
             continue
@@ -741,6 +740,8 @@ def native_resource_facts(project, edition, survey, temporal):
             headers = tuple(item.header for item in row.cells if item.variable and item.header)
         try:
             (category, tag), class_metadata = qualify_table_class(document, row, caption, classification)
+            if not category:
+                continue
             class_metadata.update(whole_project_resource_basis(document, caption))
             qualifiers = bind_statement_qualifiers(document, caption, physical_page=row.physical_page, row_line=row.row_line,
                                                    row_text=line, reviewed=survey.date_candidates(digest),
