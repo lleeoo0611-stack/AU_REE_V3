@@ -16,6 +16,7 @@ from .census_display_evidence import (
     published_dates, resource_facts, study_facts, tenement_facts,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
+from .census_estimate_dates import display_estimate_dates
 from .census_display_recovery import (
     alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
@@ -471,6 +472,14 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
 
 
+def add_estimate_date_readback(project, registered, scoped, survey, qualified):
+    entries = project["entries"]
+    for day, proof, fields in display_estimate_dates(project, registered, scoped, survey, qualified):
+        entries["mre_date"].append(entry(day, "ESTIMATE_CONTEXT", proof, **fields))
+        if not entries["mre_scope"]:
+            entries["mre_scope"].append(entry(fields["scope"], "ESTIMATE_CONTEXT", proof, **fields))
+
+
 def add_disclosure_counts(project):
     groups = defaultdict(dict)
     for column, entries in project["entries"].items():
@@ -812,6 +821,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"])
+        add_estimate_date_readback(project, registered[pid], scoped, survey, qualified)
         add_disclosure_counts(project)
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
         project["mre_window_review"] = window
@@ -976,6 +986,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "display_evidence_sha256": digest(Path(__file__).with_name("census_display_evidence.py").read_bytes()),
         "display_recovery_sha256": digest(Path(__file__).with_name("census_display_recovery.py").read_bytes()),
         "heavy_mineral_context_sha256": digest(Path(__file__).with_name("census_heavy_mineral_context.py").read_bytes()),
+        "estimate_date_readback_sha256": digest(Path(__file__).with_name("census_estimate_dates.py").read_bytes()),
         "geometry_oxides": {"engine": oxide_geometry_runtime(),
                             "attribute_rows_sha256": digest(Path(__file__).with_name("resource_attribute_geometry.py").read_bytes()),
                             "sha256": digest(Path(__file__).with_name("census_display_oxide_geometry.py").read_bytes())},

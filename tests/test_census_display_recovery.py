@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_evidence import open_inputs
+from au_ree_v3.census_estimate_dates import display_estimate_dates
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
@@ -229,6 +230,40 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(read(note="2    Oxides are reported as a percentage of concentrate"))
         self.assertFalse(read(subtotal="Inferred"))
         self.assertFalse(read(last_value="          0.43"))
+
+    def test_registered_estimate_date_uses_the_local_header_before_the_original_row(self):
+        text = "\n".join((
+            "MINERAL RESOURCE STATEMENT – EXAMPLE", "As at 22 September 2026 1", "Total   100   150", "",
+            "As at 30 June 2025 2", "Total   90    130",
+        ))
+        document = PDFDocument(SHA, (text,), "synthetic")
+        name = SimpleNamespace(name="Example Rare Earths Project — As at 22 September 2026 resource scope")
+        qualified = {CAPTURE: SimpleNamespace(status="ELIGIBLE", publication_date="2026-10-01", decision_id="a" * 64)}
+        def get(line, quote, *, eligible=qualified):
+            detail = {"evidence": {"sha256": SHA, "page": 1, "quote": quote, "locator": f"PDF page 1, line {line}"}}
+            project = {"entries": {"mre_date": [], "mre_status": []}, "mre_details": [detail]}
+            return list(display_estimate_dates(project, name, {SHA: EDITION},
+                                               SimpleNamespace(document=lambda _: document), eligible))
+        (day, proof, fields), = get(3, "Total 100 150")
+        self.assertEqual(day, "2026-09-22")
+        self.assertEqual(proof["locator"], "PDF page 1, line 2")
+        self.assertEqual(fields["date_basis"], "ESTIMATE_EFFECTIVE_DATE")
+        self.assertFalse(get(6, "Total 90 130"))
+        self.assertFalse(get(6, "Total 100 150"))
+        self.assertFalse(get(3, "Total 100 150", eligible={}))
+
+    def test_existing_qualified_mre_release_is_only_an_upper_bound(self):
+        proof = {"published_at": "2023-06-01"}
+        mle = {"origin": "PUBLISHED_MILESTONE", "date_basis": "PUBLICATION_UPPER_BOUND",
+               "scope": "Example Project", "statement_date": "2023-06-01", "evidence": proof}
+        project = {"entries": {"mre_date": [], "mre_status": [mle]}, "mre_details": []}
+        (day, same_proof, fields), = display_estimate_dates(project, SimpleNamespace(), {}, None, {})
+        self.assertEqual(day, "2023-06-01")
+        self.assertEqual(same_proof, proof)
+        self.assertEqual(fields["context"]["effective_date_upper_bound"], day)
+        self.assertEqual(fields["date_basis"], "PUBLICATION_UPPER_BOUND")
+        project["entries"]["mre_date"].append({"value": "2023-05-01"})
+        self.assertFalse(list(display_estimate_dates(project, SimpleNamespace(), {}, None, {})))
 
     def test_heavy_mineral_resource_context_does_not_supply_treo_grades(self):
         text = "\n".join((
