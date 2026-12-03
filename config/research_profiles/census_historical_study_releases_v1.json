@@ -1,0 +1,51 @@
+{
+  "bindings": [
+    {
+      "alias": {
+        "intake_sha256": "4412e135f99647a54816fbc7c6230016ab41f403f3c413ab0a1a982bfa9cae4f",
+        "scope_witness": {
+          "name": "Hastings",
+          "original_project_name": "Brockmans",
+          "physical_page": 2,
+          "project_id": "AU-2a3a86a4d971e9f9838d",
+          "quote": "Brockmans (formerly Hastings) deposit",
+          "role": "FORMER_PROJECT_NAME",
+          "source_sha256": "e1f29ae331f6f752ee00a6f192e1328ce970fa39ab6a94cf118c78bc7b1605db"
+        },
+        "source_sha256": "e1f29ae331f6f752ee00a6f192e1328ce970fa39ab6a94cf118c78bc7b1605db",
+        "url": "https://announcements.asx.com.au/asxpdf/20141209/pdf/42vc0z8m9ll4vm.pdf"
+      },
+      "issuer_abn": "ABN 43 122 911 399",
+      "notice": {
+        "date_token": "5TH September 2012",
+        "frozen_receipt_sha256": "e7621a50b7ca38baf2af688cfdedc0c0137ae2c7e6067ef008042a769e35c490",
+        "historical_scope": "Hastings heavy rare earths project",
+        "intake_sha256": "986b31080e6d4fa2821f71d4f90c07fbcfa97e1dd5ac2efbfd177f722f9cfd14",
+        "physical_page": 1,
+        "source_sha256": "5fd9b7d443bb498f9d171bc5173d522f2038cbb0b686e9ff7020e87cc30a9c9e",
+        "statement": {
+          "bbox": [
+            192.47,
+            282.002,
+            569.765,
+            344.701
+          ],
+          "quote": "Hastings is pleased to announce that the Scoping Study undertaken by Jacobs Engineering Group confirms a strong business case for development of the Hastings heavy rare earths project. The Scoping Study incorporates the results of extensive testwork completed by the Australian Nuclear Science and Technology Organisation (‘ANSTO’)."
+        },
+        "title": {
+          "bbox": [
+            209.52,
+            87.687,
+            560.843,
+            125.034
+          ],
+          "quote": "SCOPING STUDY CONFIRMS STRONG BUSINESS CASE FOR HASTINGS HEAVY RARE EARTHS PROJECT"
+        },
+        "url": "https://announcements.asx.com.au/asxpdf/20120905/pdf/428j0z4l082xrz.pdf"
+      },
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "stage": "Scoping"
+    }
+  ],
+  "schema": "census-historical-study-releases-v1"
+}

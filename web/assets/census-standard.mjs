@@ -62,6 +62,16 @@ function evidenceItem(parent, item) {
     link.rel = "noopener noreferrer";
   }
   if (proof.locator) element("p", proof.locator, card);
+  const historicalAlias = proof.metadata?.historical_scope_alias;
+  const aliasURL = publicSourceURL(historicalAlias?.url, historicalAlias?.page);
+  if (aliasURL) {
+    element("blockquote", historicalAlias.quote, card);
+    element("p", `SHA-256 ${historicalAlias.sha256}`, card);
+    const link = element("a", `歷史名稱證據第 ${historicalAlias.page} 頁`, card);
+    link.href = aliasURL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
   if (proof.metadata?.formula) element("p", proof.metadata.formula, card);
   for (const operand of proof.metadata?.operands ?? []) {
     const source = operand.evidence;
