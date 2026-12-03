@@ -127,20 +127,22 @@ def exact_display_editions(editions, survey, timezone, cutoff):
 
 
 def recovered_display_editions(editions, survey, timezone, cutoff, qualified, intakes):
-    """Apply the Temporal Gate to restored copies without changing frozen editions."""
+    """Fill missing publisher-time evidence independently of exact capture eligibility."""
     checked = {}
     if not intakes:
         return checked
     for edition in (e for group in editions.values() for e in group):
         receipt, digest = edition["receipt_sha256"], edition["sha256"]
-        if receipt in qualified or receipt in checked or edition["kind"] != "pdf" or not survey.cas.path(digest).is_file():
+        if (getattr(qualified.get(receipt), "publication_date", None) or receipt in checked
+                or edition["kind"] != "pdf" or not survey.cas.path(digest).is_file()):
             continue
         try:
             restored, proofs = restored_display_edition(edition, intakes, survey.cas, timezone)
             if not restored:
                 continue
             temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff,
-                                         publication_date=edition["publication_date"] or proofs[0].public_on,
+                                         publication_date=proofs[0].public_on,
+                                         reported_publication_date=edition["publication_date"],
                                          observation_role="DOCUMENT", acquired_at=restored["acquired_at"], evidence=proofs)
         except (OSError, ValueError, TypeError):
             continue
@@ -355,7 +357,10 @@ def _distinct_readback(field, candidates):
             candidates = [item for item in candidates if item["category"] == "TOTAL"
                           or _oxide_grid_context(item) not in signatures]
         identity = lambda item: canonical_json([item["value"], item["unit"], item["basis"], item["category"]])
-    order = (lambda item: (item.get("statement_date", ""), canonical_json(item))) if field == "tenements" else canonical_json
+    if field == "tenements":
+        order = lambda item: (item.get("statement_date", ""), canonical_json(item))
+    else:
+        order = lambda item: (bool(item["evidence"].get("published_at")), canonical_json(item))
     distinct = {identity(item): item for item in sorted(candidates, key=order)}
     if field.startswith(("inf_", "mi_")) and len(distinct) > 1:
         return _more_complete_measurement(tuple(distinct.values()))
