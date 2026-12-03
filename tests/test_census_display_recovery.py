@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_evidence import open_inputs
+from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
     alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites, native_statement_scope,
@@ -228,6 +229,31 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(read(note="2    Oxides are reported as a percentage of concentrate"))
         self.assertFalse(read(subtotal="Inferred"))
         self.assertFalse(read(last_value="          0.43"))
+
+    def test_heavy_mineral_resource_context_does_not_supply_treo_grades(self):
+        text = "\n".join((
+            "Table 1: West Example Mineral Resource Estimate",
+            "Category     Material Tonnes       HM (%)",
+            "Measured     9.0                   40",
+            "Inferred     5.0                   12",
+            "Total        14.0                  30",
+            "Notes: Mineral Resources are reported at a cut-off grade of 3.0% HM",
+        ))
+        def facts(native, name="Example Mineral Sands Project"):
+            doc = PDFDocument(SHA, (native,), "synthetic")
+            return list(heavy_mineral_context(SimpleNamespace(name=name), EDITION, TEMPORAL, doc))
+
+        recovered = {key: (value, proof, fields) for key, value, proof, fields in facts(text)}
+        self.assertEqual(set(recovered), {"mre_status", "mre_scope", "mre_cutoff"})
+        self.assertEqual(recovered["mre_scope"][0], "West Example")
+        self.assertEqual(recovered["mre_cutoff"][0], "3.0 % HM")
+        self.assertIn("cut-off grade of 3.0% HM", recovered["mre_cutoff"][1]["quote"])
+        self.assertEqual(recovered["mre_cutoff"][2]["basis"], "HM")
+        self.assertFalse(facts(text.replace("Mineral Resource Estimate", "Ore Reserve Estimate")))
+        self.assertFalse(facts(text.replace("HM (%)", "HM (%) and TREO (ppm)")))
+        self.assertFalse(facts(text.replace("West Example", "West Other")))
+        self.assertFalse(facts(text, "Example — East resource scope"))
+        self.assertFalse(facts(text + "\nNotes: Mineral Resources are reported at a cut-off grade of 2.0% HM"))
 
     def test_transposed_oxide_table_replays_only_the_named_dated_total(self):
         summary = "Table 1: Parent Project/Named Deposit Mineral Resource estimate as at 12 December 2016"

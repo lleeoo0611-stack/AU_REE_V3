@@ -49,6 +49,8 @@ R114 使用同日具名範圍、分組註腳、印刷欄義與獨立含量表補
 
 R115 從直排氧化物表及具名 Inferred 子範圍回讀，展示候選累計 1,107 格。剩餘 2,344 格仍需區分證據綁定、欄義與真正缺件。[逐格處置與重播](../research/census_resource_attribute_rows_r115.md)
 
+R116 將 West Balranald 原件的重礦物資源聲明投影至 MRE 狀態、範圍和 HM cutoff，展示候選累計 1,110 格。[來源取件與重播](../research/census_heavy_mineral_context_r116.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
