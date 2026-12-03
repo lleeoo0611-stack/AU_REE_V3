@@ -315,3 +315,5 @@ R187 回讀 Rankin Dome 資源估算原報聲明的實體欄位與日期，候�
 R188 從同版 Browns Range DFS 公告的公布結果、Wolverine 範圍及計畫文字，新增 Wolverine 的 DFS 日期與計畫首產年。候選有值 1,462 格。[範圍證據、逐格比較及重播](../research/census_linked_study_scope_r188.md)
 
 R189 從 Cowalinya 同版資源表回讀帶編號的 MREO 品位欄與原報氧化物註腳，展示候選有值 1,463 格。[原件、逐格比較及雙離線重播](../research/census_numbered_magnet_notes_r189.md)
+
+R190 以同版已核驗品位與完整表頭，為 Circle Valley、Mt Clere — Tower 與 Narraburra 的 42 格個別氧化物核對原件未報。展示候選維持 1,463 格有值。[逐格證據及雙離線重播](../research/census_measurement_backed_oxide_disclosure_r190.md)
