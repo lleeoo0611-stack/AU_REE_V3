@@ -149,6 +149,14 @@ class CensusDisplayStandardTests(unittest.TestCase):
         self.assertEqual([entry["physical_page"] for entry in exclusions], [1, 2, 3, 4])
         self.assertEqual(exclusions[1]["quotes"], ["Mineral Resources Pte Ltd"])
 
+    def test_competent_person_attribution_does_not_hide_a_reported_estimate(self):
+        attribution = ("The information in the report above that relates to Exploration Results, Exploration Targets "
+                       "and Mineral Resources is based on information compiled by an external expert.")
+        pages = (attribution, attribution + "\nAn Inferred Mineral Resource estimate of 10 Mt is reported.")
+        matches, exclusions = resource_window_mentions(pages)
+        self.assertEqual(matches, [2])
+        self.assertEqual([page["physical_page"] for page in exclusions], [1, 2])
+
     def test_resource_window_keeps_partial_review_pages_visible(self):
         edition = {"kind": "pdf", "sha256": SHA}
         date = {(PROJECT, SHA): "2026-11-02"}

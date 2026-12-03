@@ -65,9 +65,9 @@ _NON_ESTIMATE_RESOURCE = re.compile(
     r"|exploration for and evaluation of mineral resources"
     r"|amortised in proportion to the depletion of the mineral resources"
     r"|acquisition,\s*identification and delineation of quality mineral resource projects"
-    r"|mineral resources? bulletin\s+\d+"
-    r"|mineral resource industry"
+    r"|mineral resources? bulletin\s+\d+|mineral resource industry"
     r"|reserve and resource estimates are expressions of judgement"
+    r"|exploration results,\s*exploration targets,?\s+and mineral resources?\s+is based on information compiled by"
     r"|mineral resources pte ltd"
     r")\b", re.I,
 )
