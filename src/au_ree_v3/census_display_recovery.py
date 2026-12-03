@@ -35,8 +35,8 @@ _CORPORATE_SITE = re.compile(r"(?:\b(?:company[’']s|our)\s+(?:corporate\s+)?we
                              r"\bfor further information on the company and its projects visit\b)", re.I)
 _DATE = r"(?:(?:Q[1-4]|H[12]|early|mid|late)[ -]?)?20\d{2}"
 _START = re.compile(
-    rf"\b(?:(?:first (?:commercial )?(?:production|products? produced)|"
-    rf"project production commencement)\s*(?:[:–—-]|(?:targeted|expected|scheduled|planned)(?:\s+(?:in|for))?)"
+    rf"\b(?:(?:(?:fi|ﬁ)rst (?:commercial )?(?:production|products? produced)|"
+    rf"project production commencement)\s*(?:[:–—-]|(?:targeted|expected|scheduled|planned)(?:\s+(?:in|for|from))?)"
     rf"\s*(?P<after>{_DATE}(?:\s*/\s*{_DATE})?)|(?P<before>{_DATE})\s*\(start of production\))\b",
     re.I,
 )
