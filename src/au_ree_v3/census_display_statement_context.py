@@ -21,7 +21,7 @@ from .observations import NUMBER, digest
 from .resource_attribute_geometry import (
     reviewed_direct_magnet_oxide, reviewed_reaffirmed_oxides, reviewed_reported_oxide_groups, reviewed_total_magnet_oxide,
 )
-from .resource_display_layout import reviewed_stacked_inferred_record
+from .resource_display_layout import reviewed_inferred_subtotal_records, reviewed_stacked_inferred_record
 from .resource_statement_qualifiers import (
     reported_cutoff_values, resource_area_caption_cutoff,
 )
@@ -231,6 +231,14 @@ def _reviewed_quantity(record, missing):
 
 def _reviewed_quantities(record, missing, entries, survey, cutoff):
     yield from _reviewed_quantity(record, missing)
+    if (survey and record.get("variable") == "ore_mt" and record["display_context"].get("reported_cutoff")
+            and reported_resource_row_category(record["row_anchor"]["text"]) == "TOTAL"
+            and any(field.startswith("inf_") for field in missing)):
+        if document := survey.document(record["source_sha256"]):
+            rows = survey.native_rows(record["source_sha256"], include_classified=True)
+            for subtotal in reviewed_inferred_subtotal_records(document, record, rows):
+                for field, value, witness, proof, fields in _reviewed_quantity(subtotal, missing):
+                    yield field, value, witness, {**proof, "classified_subtotal": subtotal["subtotal_scope"]}, fields
     quantity = _QUANTITY_FIELDS.get(record.get("variable"))
     if f"inf_{quantity}" not in missing or record["display_context"]["material_basis"] != "WHOLE_ORE":
         return

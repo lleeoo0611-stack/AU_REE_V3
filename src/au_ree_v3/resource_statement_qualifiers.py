@@ -440,7 +440,8 @@ def qualify_table_class(document, row, caption, classification):
     if classification is None:
         return (None, None), {}
     if classification[0] == "INDICATED_ONLY":
-        reader = _trailing_indicated_partition if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" else indicated_resource_partition
+        trailing = caption and caption[0].physical_page == row.physical_page and caption[0].line > row.row_line
+        reader = _trailing_indicated_partition if trailing else indicated_resource_partition
         if witness := reader(document, row, caption):
             return classification, witness
         return (None, None), {}
