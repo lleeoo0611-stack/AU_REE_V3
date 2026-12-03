@@ -442,12 +442,12 @@
       {
         "column": "issuer_website",
         "project_id": "AU-5ea2535a2de9a1a3327e",
-        "reason": "SOURCE_EVIDENCE_REFRESH"
+        "change": "Replaced display provenance with the newly verified public filing for the same value"
       },
       {
         "column": "issuer_website",
         "project_id": "AU-7157ac0201b7d1e93ff7",
-        "reason": "SOURCE_EVIDENCE_REFRESH"
+        "change": "Replaced display provenance with the newly verified public filing for the same value"
       }
     ],
     "unresolved_count": 2219
