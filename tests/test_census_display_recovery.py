@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_evidence import open_inputs
-from au_ree_v3.census_display_statement_context import source_bound_statement_context
+from au_ree_v3.census_display_statement_context import reviewed_statement_context, source_bound_statement_context
 from au_ree_v3.census_estimate_dates import display_estimate_dates
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
@@ -236,6 +236,41 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual(set(facts({"el_nd2o3": [item]})), {"mre_scope"})
         metadata["scope_anchor"] = {**scope, "text": "Unrelated scope"}
         self.assertEqual(facts({"el_nd2o3": [item]}), {})
+
+    def test_reviewed_annex_context_preserves_cutoff_basis_and_effective_month(self):
+        title = "Table 1 – Example Project Inferred Mineral Resource Estimate (April 2026)"
+        note = "Mineral resources reported at a cut-off grade of 325 ppm TREO-CeO2"
+        scope = {"physical_page": 4, "locator": "PDF page 4, line 1", "text": title}
+        record = {"physical_page": 4, "display_scope": title, "caption_anchors": [scope],
+                  "variable": "other_reported_quantity", "value_anchor": {"locator": "PDF page 4, line 6"},
+                  "display_context": {"material_basis": "WHOLE_ORE", "reported_cutoff": note,
+                                      "reported_cutoff_locator": "PDF page 4, line 9"}}
+        temporal = SimpleNamespace(status="ELIGIBLE", cutoff="2026-12-01", publication_date="2026-04-27",
+                                   decision_id=TEMPORAL.decision_id)
+        project = SimpleNamespace(project_id=EDITION["project_ids"][0])
+        entries = {key: [] for key in ("mre_scope", "mre_status", "mre_cutoff", "mre_date")}
+
+        def records(rows, qualified):
+            with patch("au_ree_v3.census_display_statement_context.reviewed_resource_layouts", return_value=rows):
+                return {field: (value, proof, fields) for field, value, proof, fields in reviewed_statement_context(
+                    entries, {}, project, {SHA: EDITION}, None, qualified)}
+
+        rows = [(EDITION, record)]
+        found = records(rows * 2, {CAPTURE: temporal})
+        self.assertEqual(set(found), set(entries))
+        self.assertEqual(found["mre_cutoff"][0], "325 ppm TREO-CeO2")
+        self.assertEqual(found["mre_cutoff"][1]["quote"], note)
+        self.assertEqual(found["mre_date"][0], "2026-04")
+        self.assertEqual(found["mre_date"][1]["metadata"]["date"]["precision"], "MONTH")
+        self.assertEqual(found["mre_status"][2]["statement_id"], found["mre_scope"][2]["statement_id"])
+        self.assertEqual(records(rows, {}), {})
+
+        entries["mre_scope"].append({"value": "existing scope"})
+        other = {**record, "display_context": {**record["display_context"],
+                 "reported_cutoff": note.replace("325", "400")}}
+        self.assertEqual(set(records(rows + [(EDITION, other)], {CAPTURE: temporal})), {"mre_status", "mre_date"})
+        temporal.cutoff = "2026-04-27"
+        self.assertNotIn("mre_date", records(rows, {CAPTURE: temporal}))
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):

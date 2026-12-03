@@ -1,11 +1,17 @@
 """Project already-bound Census resource statement metadata from exact sources."""
 
+from calendar import monthrange
 from collections import defaultdict
 
+from .census_display_evidence import reviewed_resource_layouts, source_anchor
+from .census_display_recovery import display_temporal
 from .documents import DocumentError
+from .observations import digest
+from .resource_statement_qualifiers import reported_cutoff_values, resource_table_effective_date
 from .resource_statement_text import original_resource_quote
 
 _FIELDS = ("mre_scope", "mre_cutoff")
+_REVIEWED_FIELDS = ("mre_scope", "mre_status", "mre_cutoff", "mre_date")
 
 
 def _measurements(entries):
@@ -108,6 +114,68 @@ def source_bound_statement_context(entries, survey):
             continue
         for value, proof, properties in records.values():
             yield field, value, proof, properties
+
+
+def _date_by_cutoff(value, cutoff):
+    day = value["date"]
+    if value["precision"] == "MONTH":
+        year, month = map(int, day.split("-"))
+        day = f"{day}-{monthrange(year, month)[1]}"
+    return day <= cutoff
+
+
+def _reviewed_values(record, cutoff, missing):
+    scope = record["display_scope"]
+    anchors = record["caption_anchors"]
+    head = anchors[0]
+    if "mre_scope" in missing:
+        yield "mre_scope", scope, head, {}
+    if "mre_status" in missing:
+        yield "mre_status", "有 MRE（展示證據）", head, {}
+    context = record["display_context"]
+    if "mre_cutoff" in missing and (quote := context.get("reported_cutoff")):
+        cutoffs = reported_cutoff_values(quote)
+        if len(cutoffs) == 1:
+            value = cutoffs[0]
+            label = " ".join(str(value[key]) for key in ("operator", "amount", "unit", "analyte") if value.get(key))
+            yield "mre_cutoff", label, {"physical_page": record["physical_page"], "text": quote,
+                                        "locator": context["reported_cutoff_locator"]}, {"cutoff": value}
+    if "mre_date" in missing:
+        for anchor in anchors:
+            if (value := resource_table_effective_date(anchor["text"])) and _date_by_cutoff(value, cutoff):
+                yield "mre_date", value["date"], anchor, {"date": value}
+
+
+def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
+    """Display verified context from reviewed layout, including annex-only measurements."""
+    missing = {field for field in _REVIEWED_FIELDS if not entries[field]}
+    if not missing:
+        return
+    records = defaultdict(dict)
+    for edition, record in reviewed_resource_layouts(inputs, project, scoped, survey):
+        temporal = display_temporal(qualified, edition)
+        if not temporal or temporal.status != "ELIGIBLE":
+            continue
+        anchors = record["caption_anchors"]
+        scope = record["display_scope"]
+        statement = digest([project.project_id, edition["sha256"], anchors])
+        for field, value, witness, metadata in _reviewed_values(record, temporal.cutoff, missing):
+            fields = {"scope": scope, "statement_id": statement}
+            if field == "mre_date":
+                fields.update(date_basis="ESTIMATE_EFFECTIVE_DATE", statement_date=value)
+            proof = source_anchor(edition, page=witness["physical_page"], quote=witness["text"],
+                                  locator=witness["locator"], published_at=temporal.publication_date or "",
+                                  temporal_decision_id=temporal.decision_id, scope_anchors=anchors,
+                                  measurement_locator=record["value_anchor"]["locator"],
+                                  material=record["display_context"]["material_basis"],
+                                  rule="reviewed-resource-statement-context-v1", **metadata)
+            records[field].setdefault((statement, value, witness["locator"]), (value, proof, fields))
+    for field in _REVIEWED_FIELDS:
+        candidates = records[field].values()
+        if field in {"mre_cutoff", "mre_date"} and len({item[0].casefold() for item in candidates}) != 1:
+            continue
+        for value, proof, fields in candidates:
+            yield field, value, proof, fields
 
 
 def oxide_disclosure_counts(entries):
