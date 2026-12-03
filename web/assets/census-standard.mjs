@@ -37,6 +37,10 @@ function evidenceItem(parent, item) {
   const proof = item.evidence;
   if (proof.metadata?.role === "OFFICIAL_ANNOUNCEMENT_INDEX_METADATA") element("p", "官方公告目錄 · 日期與標題", card);
   if (proof.metadata?.material?.denominator === "REPORTED_HEAVY_MINERAL_COMPONENT") element("p", "品位分母 · 原報總重礦物", card);
+  if (item.geometry_role === "REPRESENTATIVE_POINT_TENEMENT") {
+    const details = ["礦權邊界的代表點", proof.metadata?.dataset_version_date, proof.metadata?.native_id];
+    element("p", details.filter(Boolean).join(" · "), card);
+  }
   if (proof.quote) element("blockquote", proof.quote, card);
   if (proof.sha256) element("p", `SHA-256 ${proof.sha256}`, card);
   if (proof.reviewed_sha256) element("p", proof.reviewed_sha256.join(" · "), card);

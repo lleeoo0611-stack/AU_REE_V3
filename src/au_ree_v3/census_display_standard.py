@@ -13,7 +13,8 @@ import tarfile
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, audit_mre_window, checked_source_bytes, configured_websites, latest_announcement_evidence,
-    evidence_timezone, exploration_facts, open_inputs, published_dates, resource_facts, study_facts, tenement_facts, tenement_references,
+    evidence_timezone, exploration_facts, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
+    study_facts, tenement_facts, tenement_references,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_estimate_dates import display_estimate_dates
@@ -538,7 +539,7 @@ def add_geography(projects, geography, web, store, publications):
     for record in geography["cells"]:
         validate_government_point_cell(record)
         pid, legacy = record["project_id"], record["column_id"]
-        if web[pid][legacy] != record["value"]:
+        if web is not None and web[pid][legacy] != record["value"]:
             raise ValueError("Verified location differs from the pinned website")
         grouped[pid][legacy] = record
 
@@ -781,6 +782,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     carried = add_legacy(projects, old, web, routes, statuses, publications, formal)
     links.update({(pid, key, web[pid][key]): value for (pid, key), value in carried.items()})
     links.update(add_geography(projects, geography, web, survey.cas, publications))
+    recovered = recovered_tenement_geography(inputs.get("public_disclosure_bundle"), manifest, survey.cas, registry, projects)
+    links.update(add_geography(projects, recovered, None, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])
     add_alternative_studies(projects, registered, inputs, survey, timezone, manifest["cutoff"])
     for pid, (field, value, origin, proof, fields) in supplemental_forecasts(
@@ -950,6 +953,9 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         evidence_pins["census_public_disclosure_intakes"] = disclosure_bundle_sha256
         evidence_pins["census_public_disclosure_implementation"] = digest(Path(__file__).with_name("census_public_disclosures.py").read_bytes())
         evidence_pins["resource_statement_qualifiers"] = digest(Path(__file__).with_name("resource_statement_qualifiers.py").read_bytes())
+        if inputs["public_disclosure_bundle"].get("archived_tenement_plan_sha256"):
+            for name in ("geography.py", "official_geography.py"):
+                evidence_pins[name] = digest(Path(__file__).with_name(name).read_bytes())
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
     exception_policy = (config / POLICY_FILE).read_bytes()
