@@ -668,10 +668,12 @@ def validate(document, spec, authoritative, registered_reasons):
     return audit
 
 
-def finish_project(project, spec, reviewed, has_sources, routes, legacy_links):
+def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, class_review=None):
     pid = project["project_id"]
     entries = project.pop("entries")
     cells = project["cells"] = {}
+    if class_review:
+        project["inferred_class_review"] = class_review
     reverse = defaultdict(list)
     for route in routes:
         if route["target"]:
@@ -684,7 +686,7 @@ def finish_project(project, spec, reviewed, has_sources, routes, legacy_links):
             continue
         legacy = any((pid, field) in legacy_links for field in reverse[key])
         status, reason, shas = unpopulated_display_status(
-            col, entries, reviewed, has_sources, total_only, legacy, project.get("inferred_class_review"),
+            col, entries, reviewed, has_sources, total_only, legacy, class_review,
         )
         cells[key] = cell(status=status, reason=reason, reviewed=shas)
 
@@ -823,9 +825,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         pending_legacy = {(pid, route["legacy_id"]) for route in routes if route["target"]
                           and web[pid][route["legacy_id"]]
                           and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
-        if classification := inferred_only_evidence(project["entries"], registered[pid], survey):
-            project["inferred_class_review"] = classification
-        finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy)
+        finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
+                       inferred_only_evidence(project["entries"], registered[pid], survey))
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
