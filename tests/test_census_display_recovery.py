@@ -8,7 +8,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3.census_display_evidence import open_inputs
+from au_ree_v3.census_display_evidence import open_inputs, tenement_references
 from au_ree_v3.census_display_statement_context import reviewed_statement_context, source_bound_statement_context
 from au_ree_v3.census_estimate_dates import display_estimate_dates
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
@@ -103,6 +103,25 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual(proof["metadata"]["temporal_decision_id"], temporal.decision_id)
         temporal.status = "INELIGIBLE"
         self.assertFalse(tuple(issuer_backmatter_websites(entity, editions, survey, {CAPTURE: temporal})))
+
+    def test_title_links_replay_the_literal_project_clause_and_narrow_title(self):
+        day = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE")
+
+        def facts(name, text):
+            document = PDFDocument(SHA, (text,), "synthetic")
+            survey = SimpleNamespace(document=lambda _: document, pages=lambda _: document.pages)
+            return tuple(tenement_references(SimpleNamespace(name=name), {SHA: EDITION}, survey, {CAPTURE: day}))
+
+        titles = facts("Example Rare Earth Project", "Example Project comprises two adjacent granted exploration licences\n"
+                       "EL33101 and EL33194 that together cover 255 km2")
+        self.assertEqual([name for name, _ in titles], ["EL33101", "EL33194"])
+        self.assertEqual(titles[0][1]["locator"], "PDF page 1, lines 1-2")
+        self.assertEqual(titles[0][1]["metadata"]["temporal_decision_id"], day.decision_id)
+        self.assertFalse(facts("Example Project", "Another project is southwest of Example Project and is located on\n"
+                               "mining lease ML1724"))
+        scoped = facts("Example Project — MIN5532 resource scope", "Example Project tenements comprise\nMIN5532 and RL2002")
+        self.assertEqual([name for name, _ in scoped], ["MIN5532"])
+        self.assertFalse(facts("Example Project — North resource scope", "Example Project (EL33101)"))
 
     def test_only_one_explicit_start_window_within_a_scoped_study(self):
         annual = {"evidence": {"sha256": SHA}, "scope": "Example DFS", "statement_date": "2025-02-01"}

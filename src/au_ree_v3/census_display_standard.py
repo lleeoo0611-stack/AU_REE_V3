@@ -13,7 +13,7 @@ import tarfile
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, announcement_display_evidence, audit_mre_window, configured_websites, evidence_timezone, exploration_facts, open_inputs,
-    published_dates, resource_facts, study_facts, tenement_facts,
+    published_dates, resource_facts, study_facts, tenement_facts, tenement_references,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_estimate_dates import display_estimate_dates
@@ -21,7 +21,7 @@ from .census_display_statement_context import oxide_disclosure_counts, reviewed_
 from .census_display_recovery import (
     alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_backmatter_websites, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
-    shared_issuer_websites, supplemental_forecasts, tenement_references,
+    shared_issuer_websites, supplemental_forecasts,
 )
 from .census_metadata import public_source_url
 from .documents import DocumentError
@@ -449,14 +449,15 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
             continue
         for text, proof in issuer_websites(registered, edition, survey, temporal):
             grouped["issuer_website"].append(entry(text, "ORIGINAL_ISSUER_REFERENCE", proof))
-        for text, proof in tenement_references(registered, edition, survey, temporal):
-            grouped["tenements"].append(entry(text, "ORIGINAL_TENEMENT_REFERENCE", proof))
         for field, text, proof, extra in native_resource_facts(registered, edition, survey, temporal):
             grouped[field].append(entry(text, "AS_REPORTED_RESOURCE", proof, **extra))
         for stage, day, scope, proof in public_studies(registered, edition, survey, temporal):
             if not any(item["statement_date"] >= day for item in entries["latest_study"]):
                 entries["latest_study"].append(entry(f"{stage} · {day}", "PUBLISHED_MILESTONE", proof,
                     statement_date=day, scope=scope, date_basis="PUBLICATION_UPPER_BOUND", context={"stage": stage}))
+    if not entries["tenements"]:
+        for title, proof in tenement_references(registered, editions, survey, eligible):
+            grouped["tenements"].append(entry(title, "ORIGINAL_TENEMENT_REFERENCE", proof))
     for field, candidates in grouped.items():
         if not entries[field]:
             entries[field].extend(select_readback_items(field, candidates))
