@@ -387,7 +387,7 @@ def _same_literal(text, token, unit):
     return bool(re.search(r"(?<![\d,.])" + re.escape(token) + r"(?![\d,.])", text)) and bool(unit)
 
 
-def _native_category(line):
+def reported_resource_row_category(line):
     if match := ROW_CLASS.match(line):
         return {"mi": "MEASURED_INDICATED_TOTAL", "inf": "INFERRED_ONLY", "total": "TOTAL"}[match.lastgroup]
     return ""
@@ -429,7 +429,7 @@ def _reviewed_layout_facts(inputs, project, targets, scoped_editions, survey, pu
                               locator=record["value_anchor"]["locator"],
                               published_at=publications.get((project.project_id, edition["sha256"]), ""),
                               header=record["header_anchor"], material=record["display_context"]["material_basis"])
-        yield key, value, native, unit, _native_category(record["row_anchor"]["text"]), proof, record["display_scope"]
+        yield key, value, native, unit, reported_resource_row_category(record["row_anchor"]["text"]), proof, record["display_scope"]
 
 
 def resource_facts(inputs, pid, pending, scoped_editions, survey, project, publications):
@@ -458,7 +458,7 @@ def resource_facts(inputs, pid, pending, scoped_editions, survey, project, publi
             evidence = source_anchor(edition, page=page, quote=" ".join(line.split()), locator=claim["locator"],
                                      published_at=publications.get((pid, sha), ""), basis=claim.get("material", ""))
             yielded.add(legacy)
-            yield legacy, value, token, unit, _native_category(line), evidence, ""
+            yield legacy, value, token, unit, reported_resource_row_category(line), evidence, ""
     targets = {key: value for key, value in pending.items() if key not in yielded}
     for hit in _reviewed_layout_facts(inputs, project, targets, scoped_editions, survey, publications):
         if hit[0] not in yielded:
@@ -474,7 +474,7 @@ def resource_facts(inputs, pid, pending, scoped_editions, survey, project, publi
             continue
         for row in survey.native_rows(sha):
             quote = document.locate(row.physical_page, line=row.row_line).text
-            category = _native_category(quote)
+            category = reported_resource_row_category(quote)
             for legacy, (value, match) in targets.items():
                 if not match:
                     continue

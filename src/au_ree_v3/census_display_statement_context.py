@@ -2,18 +2,26 @@
 
 from calendar import monthrange
 from collections import defaultdict
+from itertools import chain
 import re
 
-from .census_display_evidence import reviewed_resource_layouts, source_anchor
-from .census_display_recovery import display_temporal
+from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
+from .census_display_recovery import display_reported_measurement, display_temporal
+from .contracts import canonical_json
 from .development import reported_calendar_date
 from .documents import DocumentError
+from .normalization import reported_interval
 from .observations import NUMBER, digest
 from .resource_statement_qualifiers import reported_cutoff_values, resource_area_caption_cutoff, resource_table_effective_date
 from .resource_statement_text import CUTOFF_ANALYTE, CUTOFF_TERM, cutoff_analyte_continues, original_resource_quote
 
 _FIELDS = ("mre_scope", "mre_cutoff")
 _REVIEWED_FIELDS = ("mre_scope", "mre_status", "mre_cutoff", "mre_date")
+_QUANTITY_FIELDS = {"ore_mt": "ore_mt", "grade": "treo_grade", "contained_treo_kt": "treo_kt"}
+_QUANTITY_CLASSES = {"INFERRED_ONLY": "inf", "MEASURED_INDICATED_TOTAL": "mi"}
+_QUANTITIES = tuple(f"{tag}_{field}" for tag in _QUANTITY_CLASSES.values() for field in _QUANTITY_FIELDS.values())
+_INFERRED_SCOPE = re.compile(r"\b(?:Inferred (?:Mineral Resources?|MRE)\b|Mineral Resource Estimates?\s*\(Inferred\))", re.I)
+_OTHER_CLASS = re.compile(r"\b(?:Measured|Indicated|Ore Reserves?|Exploration Targets?|not)\b", re.I)
 
 _REVIEWED_HM = re.compile(
     rf"\bMineral Resources?\s+(?:are\s+)?reported\s+(?P<relation>above|at)\s+(?:a\s+)?{CUTOFF_TERM}"
@@ -210,9 +218,41 @@ def _reviewed_values(record, cutoff, missing):
                 yield "mre_date", value["date"], anchor, {"date": value}
 
 
+def _reviewed_quantity(record, missing):
+    quantity = _QUANTITY_FIELDS.get(record.get("variable"))
+    if quantity is None or record["display_context"]["material_basis"] != "WHOLE_ORE":
+        return
+    row = record["row_anchor"]
+    category = reported_resource_row_category(row["text"])
+    scope = record["display_scope"]
+    if category in {"", "TOTAL"} and _INFERRED_SCOPE.search(scope) and not _OTHER_CLASS.search(scope):
+        category = "INFERRED_ONLY"
+    if not (tag := _QUANTITY_CLASSES.get(category)) or (field := f"{tag}_{quantity}") not in missing:
+        return
+    raw, raw_unit = record["value_anchor"]["text"], record["native_unit"]
+    unit = "Mt" if raw_unit.casefold() == "million tonnes" else raw_unit
+    value, target, transform = display_reported_measurement(record["variable"], unit, raw)
+    _, low, high = reported_interval(raw)
+    proof = {"header": record["header_anchor"], "unit_anchor": record["unit_anchor"]}
+    if transform:
+        proof["unit_conversion"] = transform
+    elif unit != raw_unit:
+        proof["unit_conversion"] = {"method": "exact-decimal-unit-transforms-v1", "from": raw_unit,
+                                    "to": unit, "power_of_ten": 0}
+    cutoffs = _reviewed_cutoffs(record["display_context"].get("reported_cutoff", ""))
+    if len(cutoffs) == 1:
+        proof["cutoff"] = cutoffs[0]
+        proof["cutoff_locator"] = record["display_context"]["reported_cutoff_locator"]
+    fields = {"category": category, "basis": record["chemical_basis"] or "", "material": "WHOLE_ORE",
+              "raw_value": raw, "raw_unit": raw_unit, "unit": target,
+              "native_precision": (format(low, "f"), format(high, "f"))}
+    yield field, value, {**row, "locator": record["value_anchor"]["locator"]}, proof, fields
+
+
 def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
     """Display verified context from reviewed layout, including annex-only measurements."""
-    missing = {field for field in _REVIEWED_FIELDS if not entries[field]}
+    wanted = (*_REVIEWED_FIELDS, *_QUANTITIES)
+    missing = {field for field in wanted if not entries.get(field)}
     if not missing:
         return
     records = defaultdict(dict)
@@ -223,8 +263,10 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
         anchors = record["caption_anchors"]
         scope = record["display_scope"]
         statement = digest([project.project_id, edition["sha256"], anchors])
-        for field, value, witness, metadata in _reviewed_values(record, temporal.cutoff, missing):
-            fields = {"scope": scope, "statement_id": statement}
+        contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
+                    _reviewed_values(record, temporal.cutoff, missing))
+        for field, value, witness, metadata, fields in chain(contexts, _reviewed_quantity(record, missing)):
+            fields.update(scope=scope, statement_id=statement)
             if field == "mre_date":
                 fields.update(date_basis="ESTIMATE_EFFECTIVE_DATE", statement_date=value)
             proof = source_anchor(edition, page=witness["physical_page"], quote=witness["text"],
@@ -234,9 +276,15 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
                                   material=record["display_context"]["material_basis"],
                                   rule="reviewed-resource-statement-context-v1", **metadata)
             records[field].setdefault((statement, value, witness["locator"]), (value, proof, fields))
-    for field in _REVIEWED_FIELDS:
+    for field in wanted:
         candidates = records[field].values()
         if field in {"mre_cutoff", "mre_date"} and len({item[0].casefold() for item in candidates}) != 1:
+            continue
+        if field in _QUANTITIES:
+            identities = {(val, attrs["unit"], attrs["basis"], attrs["scope"], canonical_json(ev["metadata"].get("cutoff")))
+                          for val, ev, attrs in candidates}
+            if len(identities) == 1:
+                yield field, *next(iter(candidates))
             continue
         for value, proof, fields in candidates:
             yield field, value, proof, fields
