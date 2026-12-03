@@ -11,7 +11,7 @@ from .census_display_evidence import reported_resource_row_category, reviewed_re
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_dates import (
     reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year, reviewed_resource_panel_date,
-    reviewed_resource_note_date,
+    reviewed_referenced_estimate_date, reviewed_resource_note_date,
 )
 from .census_native_magnet_groups import native_magnet_group_facts
 from .census_reported_group_lanes import reported_group_lane_facts
@@ -316,6 +316,9 @@ def _reviewed_statement_context(entries, inputs, project, scoped, survey, qualif
 def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified, *, cutoff=None):
     """Display reviewed context and replay group grades on already bound source rows."""
     yield from _reviewed_statement_context(entries, inputs, project, scoped, survey, qualified)
+    if timezone := getattr(survey, "research_timezone", None):
+        if review := reviewed_referenced_estimate_date(inputs, project, entries, scoped, survey, qualified, timezone):
+            yield "mre_date", *review
     yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
     yield from reported_group_lane_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
 
