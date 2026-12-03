@@ -40,6 +40,10 @@ function evidenceItem(parent, item) {
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
+  if (proof.metadata?.rule === "census-issuer-title-register-v1") {
+    const title = proof.metadata.role === "HISTORICAL_ISSUER_REPORTED_TENEMENT" ? "發行人歷史礦權紀錄" : "發行人季報持有紀錄";
+    element("p", [title, proof.metadata.schedule_date, proof.metadata.reported_status].filter(Boolean).join(" · "), card);
+  }
   if (proof.metadata?.role === "OFFICIAL_ANNOUNCEMENT_INDEX_METADATA") element("p", "官方公告目錄 · 日期與標題", card);
   if (proof.metadata?.material?.denominator === "REPORTED_HEAVY_MINERAL_COMPONENT") element("p", "品位分母 · 原報總重礦物", card);
   if (item.geometry_role === "REPRESENTATIVE_POINT_TENEMENT") {
