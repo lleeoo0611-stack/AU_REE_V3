@@ -1,0 +1,1072 @@
+{
+  "base_commit": "3dc1fb564a73955cba146051986483ec46e9fd1e",
+  "candidate_id": "fef0e2d6963b790df672b68a7cbca10c1463b741f77281a6ecfdbd7da0ff140c",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Compared all 93 projects and 45 columns against R159.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Tested served and standalone on desktop and mobile.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": 0,
+      "reason": "No display values or evidence qualifiers changed after replay.",
+      "status": "PASS"
+    },
+    "double_display_replay": {
+      "achieved": 6,
+      "reason": "Six candidate artifacts match across isolated offline builds.",
+      "status": "PASS"
+    },
+    "exact_originals_recovered": {
+      "achieved": 10,
+      "reason": "Ten originals match the frozen SHA and retain their original capture receipt in both CAS roots.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Exact formal dependencies and independent storage remain unavailable.",
+      "status": "BLOCKED"
+    },
+    "formal_value_preservation": {
+      "achieved": 91,
+      "reason": "Formal values and lineage CSV are byte-identical to R159.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 2127,
+      "reason": "Evidence and column attribution remain unresolved.",
+      "status": "BLOCKED"
+    },
+    "recovery_routes": {
+      "achieved": 36,
+      "reason": "The registered public endpoints were attempted by the existing intake pipeline.",
+      "status": "PASS"
+    },
+    "remaining_originals": {
+      "achieved": 28,
+      "reason": "The remaining frozen versions lack verified exact bytes.",
+      "status": "BLOCKED"
+    },
+    "remaining_worklist": {
+      "achieved": 2801,
+      "reason": "All remaining display keys retain the R159 evidence dispositions.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      963,
+      963
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      169,
+      169
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0878,
+    "src_python_loc": 0,
+    "tests_python_loc": 0,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "3dc1fb564a73955cba146051986483ec46e9fd1e",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_frozen_source_recapture_r160.json",
+      "docs/research/census_frozen_source_recovery_r160.md",
+      "docs/research/round_summary_r160.json",
+      "docs/research/blocker_forecast_r160.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse sums the two timed offline builds. Retrieval wall time was not measured. Full formal release validation remains blocked.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 214.336,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1384,
+    "all_key_count": 4185,
+    "artifacts_sha256": {
+      "census.csv": "b4754b1aa2428affbccb83bff80bd87f8b497c1de6d4de0781c94440bcb4ea42",
+      "census.json": "a3dc824e0493fb7a9d95efb5fa1c521e65f7623a4fedc104dd044cb486fd5140",
+      "census_long.csv": "d01a725166ccc4d40c567cc92cb76b5672150580d28a33033e47482af2009785",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "df830fe394392968e30d28ec5a295e31940b77990476f202fd304b2f50436b54",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "baseline_candidate_id": "709c8f824c98dff9c1bdeb84b7b79a6f9c19c52fafce0e13f8931505dce853c5",
+    "before": 1384,
+    "blocker_forecast_path": "docs/research/blocker_forecast_r160.json",
+    "blocker_forecast_sha256": "3ccb239a26bb7e4cd20e0f092746e5154a271ae5faa33f9319b1138a2b7a7a71",
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "mode": "online",
+        "projects": 93,
+        "status": "PASS",
+        "tenement_evidence_drawers": 1,
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "mode": "online",
+        "projects": 93,
+        "status": "PASS",
+        "tenement_evidence_drawers": 1,
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "tenement_evidence_drawers": 1,
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "tenement_evidence_drawers": 1,
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1700,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 427,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 203,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 191,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 134,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 93,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 37,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 10,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      }
+    ],
+    "changed_cells": 0,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 449488,
+        "seconds": 106.756,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 449368,
+        "seconds": 107.58,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "formal_values_exact": 91,
+    "gains": [],
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "4e2e34294f0a107cf456ad2a47fe0a58f91c3342b04e464a2230c2cf6db7cd51",
+      "display_recovery_sha256": "af508218d2931ada7c78ebfb1143a9dd45d73028dc8f05d908f17153e1c8e654",
+      "estimate_date_readback_sha256": "4de1c4fff276c0c59e6ba24ecd02883fac8a396a4580325e65cef591afc88256",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_estimate_year_bindings_v1.json": "a04e485cf1dcc05f17b30dd4075ec49ddbb6a7d576d76466d3e7c373be68ac07",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_issuer_archive_bounds_v1.json": "5bae4b8aac4153aa7dfcd2db15c6f571eb729772ed31cabb42db30d167b8cc00",
+        "census_jorc_tenements.py": "2014a9cac31e5b92aac224c493489375026b24016b1c4618191cf038ee5c7c40",
+        "census_public_disclosure_implementation": "cee9cfb1e7d8ad0f02fbfee5cce7427261db9ac443f6549e03e36d4b24219a1c",
+        "census_public_disclosure_intakes": "210a146f22389182bd10ca2bf4813f0dd95ad62d153f866cf7c0ae6750d20d9f",
+        "deposit_classification.py": "f4356f6fc3ab42a8aaef5c3a4f3131317e7f876c4b8fae3126e41f315012be00",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "785d41c00de572245478c370329dd41b992762652b1ae5aeb4ca39f47f3da937",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers": "cc91ccb944aa8b1b6e3641fce50e10b1c327f0791267d132467207bca1b62b45",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "f8edca57f8d9989f686b3146651a005d7b6605a9f81193b1ba33020b89d12f2d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "paired_oxide_grades_sha256": "83a6e61dde0b3ccb6a3a88761be85e899ef874e9885723721309ed8224dd278a",
+        "sha256": "f2584bd4dbf22394e57ca6374973f519f52e2b383c11c8320ced65d75f7bf20b"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "947c2dffd9e72de363ba89585e094af93f4fdea692417fbfa8e9773674bed4f2",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "6adabb0d7d1e3c2c17b59ac622b4a787ba49891bb8fa3e5bf9fe7a3486c56a94",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "previous_main_ci": [
+      {
+        "conclusion": "success",
+        "headSha": "3dc1fb564a73955cba146051986483ec46e9fd1e",
+        "jobs": [
+          {
+            "completedAt": "2026-12-03T16:45:28Z",
+            "conclusion": "success",
+            "name": "Browser interaction and release integrity",
+            "startedAt": "2026-12-03T16:44:22Z",
+            "status": "completed"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47154132562"
+      },
+      {
+        "conclusion": "success",
+        "headSha": "3dc1fb564a73955cba146051986483ec46e9fd1e",
+        "jobs": [
+          {
+            "completedAt": "2026-12-03T16:44:30Z",
+            "conclusion": "success",
+            "name": "Development governance",
+            "startedAt": "2026-12-03T16:44:02Z",
+            "status": "completed"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47154072068"
+      },
+      {
+        "conclusion": "success",
+        "headSha": "3dc1fb564a73955cba146051986483ec46e9fd1e",
+        "jobs": [
+          {
+            "completedAt": "2026-12-03T16:44:36Z",
+            "conclusion": "success",
+            "name": "Frozen reference integrity",
+            "startedAt": "2026-12-03T16:44:02Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-03T16:45:19Z",
+            "conclusion": "success",
+            "name": "Exact resource integration",
+            "startedAt": "2026-12-03T16:44:03Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-03T16:46:10Z",
+            "conclusion": "success",
+            "name": "Static and unit",
+            "startedAt": "2026-12-03T16:44:04Z",
+            "status": "completed"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47154072059"
+      }
+    ],
+    "processed_blank_keys": 2801,
+    "remaining_blank": 2801,
+    "remaining_ledger": {
+      "gzip_sha256": "aa2d2d37b78f72396ed629938824f6ff2054e04bfcded2d0b8060c530d9a51c3",
+      "path": "docs/research/census_remaining_cells_r159.json.gz"
+    },
+    "reused_test_scope": {
+      "baseline_commit": "3dc1fb564a73955cba146051986483ec46e9fd1e",
+      "verified_workflows": [
+        "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47154132562",
+        "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47154072068",
+        "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47154072059"
+      ]
+    },
+    "source_recovery": {
+      "attempts": [
+        {
+          "frozen_sha256s": [
+            "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c"
+          ],
+          "observed_sha256": "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154308-2A1706599"
+        },
+        {
+          "frozen_sha256s": [
+            "485f3b9f51cd1774330ac4da8744d1a0ecc863e85442612c148201f1336e6e8d"
+          ],
+          "observed_sha256": "4303ea06a60e483b74ca9bf2d8926ca4d186c0b05db45ff48d8ca8cab7966b80",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154920-3A705285"
+        },
+        {
+          "frozen_sha256s": [
+            "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0"
+          ],
+          "observed_sha256": "109035f1f83760d60ff0ee88c1d8d0078312223ad3c1e8f210a8649f45d9a034",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154959-2A1706851"
+        },
+        {
+          "frozen_sha256s": [
+            "5e093be98bb130378177d6d356e1f8e30b0229a6b615e1077f33e73710accd33"
+          ],
+          "observed_sha256": "5e093be98bb130378177d6d356e1f8e30b0229a6b615e1077f33e73710accd33",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155024-6A1352298"
+        },
+        {
+          "frozen_sha256s": [
+            "86dde00a596873ad998bba6b1fb1dbb3835aabacaa3e538df434159d531343e2"
+          ],
+          "observed_sha256": "86dde00a596873ad998bba6b1fb1dbb3835aabacaa3e538df434159d531343e2",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155851-2A1707210"
+        },
+        {
+          "frozen_sha256s": [
+            "c2fb971629b3404c4fd9ca4428cacfea0c961c295e1767a7f7d024ef32668e99"
+          ],
+          "observed_sha256": "c2fb971629b3404c4fd9ca4428cacfea0c961c295e1767a7f7d024ef32668e99",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156073-6A1352796"
+        },
+        {
+          "frozen_sha256s": [
+            "ccbbd1938e4c0f8e7ae6a78645be0c20a91af86070f3aaf2a19c6e1c26afaa4d"
+          ],
+          "observed_sha256": "ccbbd1938e4c0f8e7ae6a78645be0c20a91af86070f3aaf2a19c6e1c26afaa4d",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156323-6A1352914"
+        },
+        {
+          "frozen_sha256s": [
+            "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c"
+          ],
+          "observed_sha256": "62c239f16b00d9911f5cda551ff61b7192a01f264e995134cb5f8cb7afa7ca82",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157073-6A1353246"
+        },
+        {
+          "frozen_sha256s": [
+            "84d33b5f5c128cea17987044f5f04e16c2e996c29912f58e0fe9353b579b4046"
+          ],
+          "observed_sha256": "84d33b5f5c128cea17987044f5f04e16c2e996c29912f58e0fe9353b579b4046",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157383-2A1708008"
+        },
+        {
+          "frozen_sha256s": [
+            "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0"
+          ],
+          "observed_sha256": "2e0597cfbd90c502adbe9a1bde8040147c09d439ed2959abeb35c659f326d017",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03160964-2A1710225"
+        },
+        {
+          "frozen_sha256s": [
+            "71c889881136448241279808c2147852bdb57d3f7cccdb8e78811303829fba07"
+          ],
+          "observed_sha256": "71c889881136448241279808c2147852bdb57d3f7cccdb8e78811303829fba07",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03162937-2A1711144"
+        },
+        {
+          "frozen_sha256s": [
+            "114fb1802eb5ff3f6c1f0bccc092acc064e1270b1188fe6faa03a95bac8557b5"
+          ],
+          "observed_sha256": "114fb1802eb5ff3f6c1f0bccc092acc064e1270b1188fe6faa03a95bac8557b5",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03164858-6A1356316"
+        },
+        {
+          "frozen_sha256s": [
+            "f49e39a7de05fff6e9df8ffb4c984a8da0ff721de0b8695127da821c426db3c8"
+          ],
+          "observed_sha256": "f49e39a7de05fff6e9df8ffb4c984a8da0ff721de0b8695127da821c426db3c8",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03166227-6A1356854"
+        },
+        {
+          "frozen_sha256s": [
+            "8c210f088e692ac231ece84cc5df107de315e0e0df20727468dba0338d1aca50"
+          ],
+          "observed_sha256": "934ea1935c9d265a87381a41d7a95401685ba644bf4b519dab1a64112849b955",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02669486-6A1151580"
+        },
+        {
+          "frozen_sha256s": [
+            "960a2d39cbbf110443489e03750bf2feffa17392a493fbc50891a884398a7fca"
+          ],
+          "observed_sha256": "468e3f74da4a9c747a30923620129c980ee04a15df9f900e161d70b28f8a5856",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02696214-6A1162755"
+        },
+        {
+          "frozen_sha256s": [
+            "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd",
+            "dd2479fb850750d3cf0ddd3b6aef5608ada1f68f663ac6dbf13bae565e553e0a"
+          ],
+          "observed_sha256": "9d6180e0ecfe6059568c49c31bd72a07336d9bca62c27488c0e48357426060cd",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850"
+        },
+        {
+          "frozen_sha256s": [
+            "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+            "8300cd6ad041483e92ec9d155b14f0c4783ad50ce14fe2956eb6f2a296e0800e"
+          ],
+          "observed_sha256": "2aa2e8bb494dfc0961402cf575ff17c0d128e4da0b8d6a29d0c386de7578b0fe",
+          "status": "PDF_BYTES_DIFFER",
+          "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+        },
+        {
+          "frozen_sha256s": [
+            "97b15568b2a7b93be2ef354bb15f109edde7c873ec51fd680103e3fa600d0f16"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://company-announcements.afr.com/asx/ahk/27db1636-d419-11f1-b124-2a7de502550f.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/emu/09fdd0c2-fa8f-11ed-98c0-9270fe0ac238.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/emu/c9c664c6-f2b1-11ed-82f2-6e9c8c69ee5f.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "5cda0e1a4cabf309fb89d41649fd306adb09ed21711952b15d7bfeff0112806a"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/emu/d039faa6-7f07-11ef-8e7c-be773cd2d8da.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "cad9eef849d62a11d3eee3bc036d553f7860522502b7fa655f3755cbe5f8039b"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/enr/3d2fa808-7c80-11f0-a14a-aaf2b0bbb5d6.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "2b5aa789537b0e291490b265995312b8a9111c097f9b65a6ce5ac96d4def3c12"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/env/26c9f602-06ac-11ef-85a8-b29345b45cfb.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "83d558a6e132c3b280fa45449f07b5ac8ee1d27b5da603b7c0bf9876925adce5"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/has/6140bba0-faff-11f0-823d-aaf2f6c17b1e.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "ce906009372d81146577ceaea0c670ff082e277ebdd7b122b6b48de7ac299e66"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/mrd/eb7f361c-91f5-11ed-b701-befebebb5124.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "9e3227e2cfbc2c75259b78b5c8096d7fe02cc18629cf47d9ef1f2af49e0843eb"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://company-announcements.afr.com/asx/zmi/afd79334-2ac1-11ee-9e97-fef68616d084.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "31949313a2809151408ff4a141a93364c4b10904d619c1ce2851f0236cc24ca1"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/6553898.pdf?v=63941960415"
+        },
+        {
+          "frozen_sha256s": [
+            "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864"
+          ],
+          "observed_sha256": null,
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/lse/7804646.pdf?v=63960217384"
+        },
+        {
+          "frozen_sha256s": [
+            "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://investorpa.com/announcement-pdf/20251030/212822.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://investorpa.com/announcement-pdf/20260330/275183.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://newswire.iguana2.com/2fee0049d633f441/announcements/enr.asx/6A1329558/ENR_70_000m_Drill_Program_in_Full_Swing_at_Aileron.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095"
+          ],
+          "observed_sha256": null,
+          "status": "SOURCE_POLICY_RESTRICTED",
+          "url": "https://wcsecure.weblink.com.au/clients/goldarcresources/headline.aspx?headlineid=61318517"
+        },
+        {
+          "frozen_sha256s": [
+            "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://www.aspecthuntley.com.au/asxdata/20230518/pdf/02667313.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "efaafa511113d00eda8fbccd8e407a364ddad320df36452091277a0f63052fb4"
+          ],
+          "observed_sha256": null,
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://www.aspecthuntley.com.au/asxdata/20230801/pdf/02692965.pdf"
+        },
+        {
+          "frozen_sha256s": [
+            "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840"
+          ],
+          "observed_sha256": "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840",
+          "status": "EXACT_SOURCE_RESTORED",
+          "url": "https://www.igo.com.au/site/pdf/dc6e3c38-112d-405b-9d81-99087ec25b1e/FY25-Mineral-Resources-and-Ore-Reserves.pdf?Platform=ListPage"
+        }
+      ],
+      "initial_unique_frozen_missing_pdfs": 38,
+      "intake_path": "docs/research/census_frozen_source_recapture_r160.json",
+      "intake_sha256": "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5",
+      "pdf_preflight": {
+        "114fb1802eb5ff3f6c1f0bccc092acc064e1270b1188fe6faa03a95bac8557b5": {
+          "first_page_intro": [
+            "ASX ANNOUNCEMENT",
+            "ASX:BAK",
+            "23 November 2026",
+            "HIGHEST-GRADE INTERCEPT RECORDED YET",
+            "For personal use only",
+            "AT THE BARKLY RARE EARTHS PROJECT",
+            "4,537 ppm TREO over 2.5 m, including 18,086 ppm over 0.5 m"
+          ],
+          "pages": 22,
+          "projects": [
+            "Barkly Rare Earths Project"
+          ]
+        },
+        "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c": {
+          "first_page_intro": [
+            "Rule 5.5",
+            "Appendix 5B",
+            "Mining exploration entity or oil and gas exploration entity",
+            "quarterly cash flow report",
+            "For personal use only",
+            "Name of entity",
+            "ActivEX Limited"
+          ],
+          "pages": 24,
+          "projects": [
+            "Gilberton REE Exploration Project — ActivEX",
+            "Aramac Rare Earth Element Project — ActivEX"
+          ]
+        },
+        "5e093be98bb130378177d6d356e1f8e30b0229a6b615e1077f33e73710accd33": {
+          "first_page_intro": [
+            "ASX ANNOUNCEMENT",
+            "For personal use only",
+            "29 October 2026",
+            "Quarterly Activities Report for the Quarter Ended 30 September",
+            "2026",
+            "Marquee Resources Limited (Marquee or the Company) is pleased to report on its activities",
+            "for the quarter ended 30 September 2026 (the Quarter). The Company advanced priority"
+          ],
+          "pages": 19,
+          "projects": [
+            "Redlings Rare Earth Project"
+          ]
+        },
+        "71c889881136448241279808c2147852bdb57d3f7cccdb8e78811303829fba07": {
+          "first_page_intro": [
+            "ASX: AR3 | MARKET ANNOUNCEMENT ASX Release: 18 November",
+            "2026",
+            "AR3 Confirms 5km Rare Earths and Niobium",
+            "For personal use only",
+            "Carbonatite System at Overland",
+            "Highlights",
+            "• First assays from the recent drilling campaign at the 100%-owned Overland Project in"
+          ],
+          "pages": 26,
+          "projects": [
+            "Koppamurra Rare Earths Project"
+          ]
+        },
+        "84d33b5f5c128cea17987044f5f04e16c2e996c29912f58e0fe9353b579b4046": {
+          "first_page_intro": [
+            "For personal use only ENCOURAGING GEOCHEMICAL RESULTS - ARAMAC PROJECT | 3 November 2026",
+            "Geochemical Sampling Results Highlight Critical Metals and Rare",
+            "Earths potential at Aramac Project",
+            "HIGHLIGHTS",
+            "• The Company has completed an initial phase of grid based soil sampling analysis, comprising 99 soil",
+            "samples and seven rock samples collected across an initial 8km exploration trend at the Aramac project in",
+            "Central Queensland."
+          ],
+          "pages": 34,
+          "projects": [
+            "Aramac Rare Earth Element Project — ActivEX"
+          ]
+        },
+        "86dde00a596873ad998bba6b1fb1dbb3835aabacaa3e538df434159d531343e2": {
+          "first_page_intro": [
+            "ASX ANNOUNCEMENT",
+            "30 October 2026",
+            "Quarterly Activities Report for the",
+            "For personal use only",
+            "period ended 30 September 2026",
+            "Highlights",
+            "Muckanippie Project – Rosewood Titanium Project"
+          ],
+          "pages": 16,
+          "projects": [
+            "Comet REE Project"
+          ]
+        },
+        "c2fb971629b3404c4fd9ca4428cacfea0c961c295e1767a7f7d024ef32668e99": {
+          "first_page_intro": [
+            "ASX ANNOUNCEMENT",
+            "QUARTERLY ACTIVITIES REPORT AND APPENDIX 5B FOR PERIOD",
+            "ENDING 30 SEPTEMBER 2026",
+            "30 October 2026",
+            "For personal use only",
+            "Arafura Rare Earths Limited (ASX: ARU) (Arafura or the Company) is pleased to provide its Quarterly Activities",
+            "Report for the period ending 30 September 2026."
+          ],
+          "pages": 14,
+          "projects": [
+            "Nolans Project"
+          ]
+        },
+        "ccbbd1938e4c0f8e7ae6a78645be0c20a91af86070f3aaf2a19c6e1c26afaa4d": {
+          "first_page_intro": [
+            "ASX Announcement",
+            "30 October 2026",
+            "For personal use only",
+            "QUARTERLY ACTIVITIES REPORT:",
+            "SEPTEMBER 2026",
+            "This announcement is available to read on the Northern Minerals Investor Hub. Sign up to stay",
+            "connected to Northern Minerals and receive alerts when new announcements are released."
+          ],
+          "pages": 46,
+          "projects": [
+            "Browns Range Project — Wolverine scope"
+          ]
+        },
+        "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840": {
+          "first_page_intro": [],
+          "pages": 52,
+          "projects": [
+            "Lake Campion REE Exploration Project — IGO"
+          ]
+        },
+        "f49e39a7de05fff6e9df8ffb4c984a8da0ff721de0b8695127da821c426db3c8": {
+          "first_page_intro": [
+            "ASX:SFR",
+            "25 NOVEMBER 2026",
+            "KALKAROO COPPER-GOLD PROJECT SITE VISIT",
+            "For personal use only",
+            "Sandfire Resources Limited (Sandfire) will be hosting members of the financial community at the Kalkaroo",
+            "Copper-Gold Project (Kalkaroo), located in north-eastern South Australia approximately 90km west-north-",
+            "west of Broken Hill, on 25 November 2026."
+          ],
+          "pages": 37,
+          "projects": [
+            "Kalkaroo"
+          ]
+        }
+      },
+      "public_endpoint_count": 36,
+      "restored": {
+        "114fb1802eb5ff3f6c1f0bccc092acc064e1270b1188fe6faa03a95bac8557b5": {
+          "frozen_capture_sha256": "5c01474bc3918dc8c697d32f1a9bafa46b80c8c4a9929bee1d22e95d5eb1efc0",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03164858-6A1356316",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-ad64122c217f0dbfabc8"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03164858-6A1356316",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03164858-6A1356316"
+        },
+        "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c": {
+          "frozen_capture_sha256": "67973af54a954021ef08edd1c4f297e0afc7aa3fe27079d1246eb27f0c0f050c",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154308-2A1706599",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-88dfe58aac214c33e576"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154308-2A1706599",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154308-2A1706599"
+        },
+        "5e093be98bb130378177d6d356e1f8e30b0229a6b615e1077f33e73710accd33": {
+          "frozen_capture_sha256": "66006fd8b294e32435bac6896a29ec9c6e48a1fca8260fa6416f5c7eac22db50",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155024-6A1352298",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-12cc237ae66c7a6508ca"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155024-6A1352298",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155024-6A1352298"
+        },
+        "71c889881136448241279808c2147852bdb57d3f7cccdb8e78811303829fba07": {
+          "frozen_capture_sha256": "30bc0f2b857b6590d43e2748d2824f565764739753541035baefc19cb1514da2",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03162937-2A1711144",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-49b538453133bd968e8d"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03162937-2A1711144",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03162937-2A1711144"
+        },
+        "84d33b5f5c128cea17987044f5f04e16c2e996c29912f58e0fe9353b579b4046": {
+          "frozen_capture_sha256": "cf1e642af3d00685dd678a59a6a48b9f67925189c3c85335ce99fb1492411f57",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157383-2A1708008",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-88dfe58aac214c33e576"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157383-2A1708008",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157383-2A1708008"
+        },
+        "86dde00a596873ad998bba6b1fb1dbb3835aabacaa3e538df434159d531343e2": {
+          "frozen_capture_sha256": "cfa9fd937a8a0fc4c92fda26048c7dfe62fac34b70ab7721fc978f95f8eaaded",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155851-2A1707210",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-02d486d425ca0792bdc5"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155851-2A1707210",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03155851-2A1707210"
+        },
+        "c2fb971629b3404c4fd9ca4428cacfea0c961c295e1767a7f7d024ef32668e99": {
+          "frozen_capture_sha256": "46a0786e43c1498f3423261667d47d1965ef8fba0184e62ab0addd7b37f6a538",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156073-6A1352796",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-1345edd8165c10930e94"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156073-6A1352796",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156073-6A1352796"
+        },
+        "ccbbd1938e4c0f8e7ae6a78645be0c20a91af86070f3aaf2a19c6e1c26afaa4d": {
+          "frozen_capture_sha256": "e0f33ad74507e5390d41d8cc64ce8dd1b6e791c8146f3d28e4ca195e79766972",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156323-6A1352914",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-9bd8e5ed8408cd84d876"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156323-6A1352914",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156323-6A1352914"
+        },
+        "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840": {
+          "frozen_capture_sha256": "fc4a4a7fd2476dc5b455a9825f43e75c3a6bd8867a3b95db5ca58a0169820856",
+          "frozen_url": "https://www.igo.com.au/site/pdf/dc6e3c38-112d-405b-9d81-99087ec25b1e/FY25-Mineral-Resources-and-Ore-Reserves.pdf?Platform=ListPage",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-2af694147ae21c393820"
+          ],
+          "recaptured_url": "https://www.igo.com.au/site/pdf/dc6e3c38-112d-405b-9d81-99087ec25b1e/FY25-Mineral-Resources-and-Ore-Reserves.pdf?Platform=ListPage",
+          "requested_url": "https://www.igo.com.au/site/pdf/dc6e3c38-112d-405b-9d81-99087ec25b1e/FY25-Mineral-Resources-and-Ore-Reserves.pdf?Platform=ListPage"
+        },
+        "f49e39a7de05fff6e9df8ffb4c984a8da0ff721de0b8695127da821c426db3c8": {
+          "frozen_capture_sha256": "e7eb30284e5829af58851bc0c37e93de2ab0f1f96aec4c303b87c7d493d6f2fa",
+          "frozen_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03166227-6A1356854",
+          "missing_replay_sides": [
+            "a",
+            "b"
+          ],
+          "project_ids": [
+            "AU-f46f6d53e7196650495d"
+          ],
+          "recaptured_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03166227-6A1356854",
+          "requested_url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03166227-6A1356854"
+        }
+      },
+      "route_counts": {
+        "EXACT_SOURCE_RESTORED": 10,
+        "HOST_RESTRICTED_AFTER_RESPONSE": 9,
+        "PDF_BYTES_DIFFER": 8,
+        "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 8,
+        "SOURCE_POLICY_RESTRICTED": 1
+      },
+      "unrestored": [
+        "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126",
+        "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+        "2b5aa789537b0e291490b265995312b8a9111c097f9b65a6ce5ac96d4def3c12",
+        "31949313a2809151408ff4a141a93364c4b10904d619c1ce2851f0236cc24ca1",
+        "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+        "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+        "485f3b9f51cd1774330ac4da8744d1a0ecc863e85442612c148201f1336e6e8d",
+        "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0",
+        "5cda0e1a4cabf309fb89d41649fd306adb09ed21711952b15d7bfeff0112806a",
+        "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8",
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "8300cd6ad041483e92ec9d155b14f0c4783ad50ce14fe2956eb6f2a296e0800e",
+        "83d558a6e132c3b280fa45449f07b5ac8ee1d27b5da603b7c0bf9876925adce5",
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "8c210f088e692ac231ece84cc5df107de315e0e0df20727468dba0338d1aca50",
+        "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399",
+        "960a2d39cbbf110443489e03750bf2feffa17392a493fbc50891a884398a7fca",
+        "97b15568b2a7b93be2ef354bb15f109edde7c873ec51fd680103e3fa600d0f16",
+        "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0",
+        "9e3227e2cfbc2c75259b78b5c8096d7fe02cc18629cf47d9ef1f2af49e0843eb",
+        "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+        "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77",
+        "cad9eef849d62a11d3eee3bc036d553f7860522502b7fa655f3755cbe5f8039b",
+        "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd",
+        "ce906009372d81146577ceaea0c670ff082e277ebdd7b122b6b48de7ac299e66",
+        "dd2479fb850750d3cf0ddd3b6aef5608ada1f68f663ac6dbf13bae565e553e0a",
+        "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604",
+        "efaafa511113d00eda8fbccd8e407a364ddad320df36452091277a0f63052fb4"
+      ]
+    },
+    "unresolved_count": 2127
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
