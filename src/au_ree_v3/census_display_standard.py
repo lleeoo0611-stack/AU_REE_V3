@@ -17,6 +17,7 @@ from .census_display_evidence import (
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_estimate_dates import display_estimate_dates
+from .census_display_statement_context import oxide_disclosure_counts, source_bound_statement_context
 from .census_display_recovery import (
     alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
@@ -467,6 +468,8 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                 missing_oxides[field].append(entry(text, "AS_REPORTED_RESOURCE", proof, **extra))
     for field, candidates in missing_oxides.items():
         entries[field].extend(select_readback_items(field, candidates))
+    for field, value, proof, fields in source_bound_statement_context(entries, survey):
+        entries[field].append(entry(value, "ESTIMATE_CONTEXT", proof, **fields))
     for token, scope, day, proof in planned_production_dates(entries["forecast_annual_output"], editions, survey, eligible):
         entries["planned_start"].append(entry(token, "ENGINEERING_PLAN", proof, statement_date=day, scope=scope,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
@@ -478,26 +481,6 @@ def add_estimate_date_readback(project, registered, scoped, survey, qualified):
         entries["mre_date"].append(entry(day, "ESTIMATE_CONTEXT", proof, **fields))
         if not entries["mre_scope"]:
             entries["mre_scope"].append(entry(fields["scope"], "ESTIMATE_CONTEXT", proof, **fields))
-
-
-def add_disclosure_counts(project):
-    groups = defaultdict(dict)
-    for column, entries in project["entries"].items():
-        if column.startswith("el_"):
-            for item in entries:
-                if item["statement_id"]:
-                    groups[item["statement_id"]][column] = item
-    for statement, items in groups.items():
-        sample = next(iter(items.values()))
-        proof = {**sample["evidence"], "metadata": {
-            "element_fields": sorted(items), "source_lineage_ids": sorted(
-                item["lineage_id"] for item in items.values() if item.get("lineage_id")
-            ),
-        }}
-        project["entries"]["elements_reported"].append(entry(
-            f"{len(items)}/15", "DISPLAY_DERIVATION", proof, statement_id=statement,
-            scope=sample["scope"], statement_date=sample["statement_date"], badges=["CALCULATED"],
-        ))
 
 
 def add_legacy(projects, old, web, routes, statuses, publications, science_keys):
@@ -822,7 +805,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"])
         add_estimate_date_readback(project, registered[pid], scoped, survey, qualified)
-        add_disclosure_counts(project)
+        for count, proof, fields in oxide_disclosure_counts(project["entries"]):
+            project["entries"]["elements_reported"].append(entry(count, "DISPLAY_DERIVATION", proof, **fields))
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
         project["mre_window_review"] = window
         if web[pid]["has_treo_resource"] == "是" and not project["entries"]["mre_status"]:
@@ -987,6 +971,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "display_recovery_sha256": digest(Path(__file__).with_name("census_display_recovery.py").read_bytes()),
         "heavy_mineral_context_sha256": digest(Path(__file__).with_name("census_heavy_mineral_context.py").read_bytes()),
         "estimate_date_readback_sha256": digest(Path(__file__).with_name("census_estimate_dates.py").read_bytes()),
+        "source_bound_statement_context_sha256": digest(Path(__file__).with_name("census_display_statement_context.py").read_bytes()),
         "geometry_oxides": {"engine": oxide_geometry_runtime(),
                             "attribute_rows_sha256": digest(Path(__file__).with_name("resource_attribute_geometry.py").read_bytes()),
                             "sha256": digest(Path(__file__).with_name("census_display_oxide_geometry.py").read_bytes())},
