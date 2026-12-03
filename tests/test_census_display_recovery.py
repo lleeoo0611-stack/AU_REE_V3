@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_evidence import open_inputs
+from au_ree_v3.census_display_statement_context import source_bound_statement_context
 from au_ree_v3.census_estimate_dates import display_estimate_dates
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
@@ -195,6 +196,46 @@ class CensusDisplayReadbackTests(unittest.TestCase):
             self.assertFalse(tuple(coordinate_oxide_facts(other, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
             reader.page.return_value = (original, original)
             self.assertFalse(tuple(coordinate_oxide_facts(project, EDITION, survey, TEMPORAL, {"el_nd2o3"})))
+
+    def test_bound_statement_context_replays_scope_and_cutoff_from_the_same_original(self):
+        title = "Table 1: Example Inferred Mineral Resource Estimate"
+        note = "Mineral resources were reported at a cut-off of 1.75% THM"
+        doc = PDFDocument(SHA, ("\n".join((title, note, "Inferred 0.40%")),), "synthetic")
+        scope = {"physical_page": 1, "locator": "PDF page 1, line 1", "text": title}
+        bound_note = {"physical_page": 1, "locator": "PDF page 1, line 2", "text": note}
+        metadata = {
+            "temporal_decision_id": TEMPORAL.decision_id,
+            "scope_anchor": scope,
+            "cutoff_anchor": bound_note,
+            "cutoff": {"operator": "", "amount": "1.75", "unit": "%", "analyte": "THM"},
+        }
+        item = {
+            "statement_id": "example-inferred", "statement_date": "", "category": "INFERRED_ONLY",
+            "scope": title, "origin": "AS_REPORTED_RESOURCE", "evidence": {
+                "sha256": SHA, "page": 1, "locator": "PDF page 1, line 3", "metadata": metadata,
+            },
+        }
+        survey = SimpleNamespace(document=lambda _: doc)
+
+        def facts(entries):
+            return {field: (value, proof, fields)
+                    for field, value, proof, fields in source_bound_statement_context(entries, survey)}
+
+        records = facts({"el_nd2o3": [item], "el_sm2o3": [item]})
+        self.assertEqual(records["mre_scope"][1]["quote"], title)
+        self.assertEqual(records["mre_cutoff"][0], "1.75 % THM")
+        self.assertEqual(records["mre_cutoff"][1]["quote"], note)
+        self.assertEqual(records["mre_cutoff"][1]["metadata"]["measurement_locator"], "PDF page 1, line 3")
+        self.assertEqual(records["mre_cutoff"][2]["statement_id"], item["statement_id"])
+        self.assertEqual(set(facts({"el_nd2o3": [item], "mre_scope": [item]})), {"mre_cutoff"})
+
+        metadata["cutoff_anchor"] = {**bound_note, "locator": "PDF page 1, line 1"}
+        self.assertEqual(set(facts({"el_nd2o3": [item]})), {"mre_scope"})
+        metadata["cutoff_anchor"] = bound_note
+        metadata["roles"] = {"CUTOFF": {"status": "CONFLICT"}}
+        self.assertEqual(set(facts({"el_nd2o3": [item]})), {"mre_scope"})
+        metadata["scope_anchor"] = {**scope, "text": "Unrelated scope"}
+        self.assertEqual(facts({"el_nd2o3": [item]}), {})
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):
