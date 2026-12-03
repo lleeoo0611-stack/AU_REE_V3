@@ -29,6 +29,7 @@ from .census_metadata import public_source_url
 from .census_public_disclosures import official_announcement_index_facts
 from .documents import DocumentError
 from .census_input_diagnosis import CensusSourceSurvey
+from .census_interpreted_deposits import interpreted_deposit_facts
 from .census_legacy_exceptions import POLICY_FILE, apply_legacy_exceptions
 from .contracts import canonical_json
 from .development import exploration_code
@@ -760,9 +761,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         inputs.get("public_disclosure_bundle"),
     )
     add_public_evidence(projects, inputs, registered, sources, survey, manifest)
-    statuses = {(r["project_id"], r["column_id"]): r for r in csv.DictReader(
-        StringIO(files["census/cell_status.csv"].decode("utf-8-sig"))
-    )}
+    status_rows = csv.DictReader(StringIO(files["census/cell_status.csv"].decode("utf-8-sig")))
+    statuses = {(r["project_id"], r["column_id"]): r for r in status_rows}
     if set(statuses) != {(pid, key) for pid, row in old.items() for key in row}:
         raise ValueError("Formal Census status grid does not match the legacy contract")
     formal = {key: (r["value"], r["lineage_id"]) for key, r in statuses.items() if r["value_origin"].startswith("FORMAL_")}
@@ -786,6 +786,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     add_alternative_studies(projects, registered, inputs, survey, timezone, manifest["cutoff"])
     add_scoped_clay(projects, scoped_clay_facts(inputs.get("public_disclosure_bundle"), display_sources,
                                               registered, survey, qualified, manifest["cutoff"]))
+    add_scoped_clay(projects, interpreted_deposit_facts(
+        inputs["census_interpreted_deposits_v1"], sources, registered, survey, timezone, manifest["cutoff"]))
     for pid, (field, value, origin, proof, fields) in supplemental_forecasts(
             inputs["production_forecast_bindings_v12"]["cases"], display_sources, registered, survey, manifest["cutoff"]):
         items = projects[pid]["entries"][field]
@@ -935,8 +937,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     science = frozen_science(files, reference, pins)
     catalog = root / "web/assets/reason_codes_v2.json"
     reasons = json.loads(catalog.read_bytes())["codes"]
-    geography = None
-    geography_sha = None
+    geography = geography_sha = None
     if geography_path:
         geo_summary = json.loads((docs / "round_summary_r103.json").read_bytes())
         geography_sha = geo_summary["verification"]["output_sha256"]["geo_projection.json"]
@@ -953,10 +954,8 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         evidence_pins["census_public_disclosure_intakes"] = disclosure_bundle_sha256
         evidence_pins["census_public_disclosure_implementation"] = digest(Path(__file__).with_name("census_public_disclosures.py").read_bytes())
         evidence_pins["resource_statement_qualifiers"] = digest(Path(__file__).with_name("resource_statement_qualifiers.py").read_bytes())
-        for plan, modules in (("archived_tenement_plan_sha256", ("geography.py", "official_geography.py")),
-                              ("scoped_clay_plan_sha256", ("deposit_classification.py",))):
-            if inputs["public_disclosure_bundle"].get(plan):
-                evidence_pins.update({name: digest(Path(__file__).with_name(name).read_bytes()) for name in modules})
+        if inputs["public_disclosure_bundle"].get("archived_tenement_plan_sha256"):
+            evidence_pins.update({name: digest(Path(__file__).with_name(name).read_bytes()) for name in ("geography.py", "official_geography.py")})
     doc, audit, formal_audit = build_standard(spec, routes, files["census/census.csv"], web, files, manifest, display,
                                              assets, science, reasons, geography, inputs, registry)
     exception_policy = (config / POLICY_FILE).read_bytes()

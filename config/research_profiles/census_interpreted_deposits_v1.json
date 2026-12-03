@@ -1,0 +1,39 @@
+{
+  "schema": "census-interpreted-deposits-v1",
+  "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f",
+  "bindings": [
+    {
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "source_sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+      "archive_capture_sha256": "a2faad78d23d107b598c09f682ceb9a4d6775a8a1d621c3cc3ee2c3d65716bd4",
+      "recapture_intake_sha256": "e3e39ce1a15f26669840315a7dad7ded092a4303c92aa8498470c8b8d7865e63",
+      "native_claim": {
+        "page": 10,
+        "interpreted_code": "iac",
+        "statement": {
+          "page": 10,
+          "quote": "The Pt Kidman prospect area contains significant rare earth element (REE) mineralisation hosted by clay zones within weathered granite and granite-gneiss basement rocks."
+        },
+        "scope": {
+          "page": 10,
+          "quote": "Pt Kidman prospect area",
+          "context_quote": "The Pt Kidman prospect area contains significant rare earth element (REE) mineralisation hosted by clay zones within weathered granite and granite-gneiss basement rocks."
+        },
+        "synonym": {
+          "page": 10,
+          "quote": "clay zones",
+          "context_quote": "The Pt Kidman prospect area contains significant rare earth element (REE) mineralisation hosted by clay zones within weathered granite and granite-gneiss basement rocks."
+        },
+        "issuer": {
+          "page": 1,
+          "quote": "Mt Monger Resources Limited (ASX:MTM) (MTM or the Company)"
+        },
+        "publication": {
+          "page": 1,
+          "quote": "ASX Announcement ASX:MTM 28 April, 2023",
+          "date_token": "28 April, 2023"
+        }
+      }
+    }
+  ]
+}
