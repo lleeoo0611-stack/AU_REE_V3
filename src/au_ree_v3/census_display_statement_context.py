@@ -13,6 +13,7 @@ from .census_estimate_dates import (
     reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year, reviewed_resource_panel_date,
 )
 from .census_native_magnet_groups import native_magnet_group_facts
+from .census_reported_group_lanes import reported_group_lane_facts
 from .contracts import canonical_json
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
@@ -304,6 +305,7 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     """Display reviewed context and replay group grades on already bound source rows."""
     yield from _reviewed_statement_context(entries, inputs, project, scoped, survey, qualified)
     yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
+    yield from reported_group_lane_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
 
 
 def _reviewed_grade_for_row(grades, record):
