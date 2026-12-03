@@ -17,7 +17,7 @@ from .census_display_evidence import (
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_estimate_dates import display_estimate_dates
-from .census_display_statement_context import oxide_disclosure_counts, reviewed_statement_context, source_bound_statement_context
+from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
 from .census_display_recovery import (
     alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_backmatter_websites, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
@@ -809,8 +809,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"])
         add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs)
-        for count, proof, fields in oxide_disclosure_counts(project["entries"]):
-            project["entries"]["elements_reported"].append(entry(count, "DISPLAY_DERIVATION", proof, **fields))
+        for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
+            project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
         project["mre_window_review"] = window
         if web[pid]["has_treo_resource"] == "是" and not project["entries"]["mre_status"]:

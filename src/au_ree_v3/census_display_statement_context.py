@@ -2,7 +2,9 @@
 
 from calendar import monthrange
 from collections import defaultdict
+from decimal import Decimal, InvalidOperation, localcontext
 from itertools import chain
+import json
 import re
 
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
@@ -329,3 +331,78 @@ def oxide_disclosure_counts(entries):
             "statement_id": statement, "scope": sample["scope"],
             "statement_date": sample["statement_date"], "badges": ["CALCULATED"],
         }
+
+
+_DYTB_DISPLAY_SPEC = {
+    "id": "census-display-dytb-oxide-mass-v1",
+    "inputs": ["Dy2O3", "Tb4O7"], "unit": "kt",
+    "formula": "Dy2O3_kt + Tb4O7_kt",
+    "precision": "sum_replayed_printed_operand_bounds",
+}
+
+
+def _formal_oxide_mass(item, statuses):
+    if item["origin"] != "FORMAL_DERIVED" or "VERIFIED" not in item["badges"]:
+        return
+    row = statuses.get(tuple(item["formal_key"]), {})
+    if not row.get("precision") or not item.get("input_observation_ids") or not item.get("lineage_id"):
+        return
+    if (item["unit"], item.get("material"), row.get("denominator_basis")) != ("kt", "WHOLE_ORE", "ABSOLUTE_RESOURCE_MASS"):
+        return
+    try:
+        precision = json.loads(row["precision"])
+        low, high = map(Decimal, precision["rounding_interval"])
+        point = Decimal(item["value"])
+    except (InvalidOperation, KeyError, ValueError, TypeError):
+        return
+    if precision.get("unit") == "kt" and all(q.is_finite() for q in (point, low, high)) and 0 <= low <= point <= high:
+        return item, row, (point, low, high)
+
+
+def _matching_oxide_masses(entries, statuses):
+    operands = [entries.get("el_" + species.lower(), ()) for species in _DYTB_DISPLAY_SPEC["inputs"]]
+    if any(len(side) != 1 for side in operands):
+        return
+    pair = [_formal_oxide_mass(side[0], statuses) for side in operands]
+    if not all(pair):
+        return
+    (dy, left, _), (tb, right, _) = pair
+    if [dy["basis"], tb["basis"]] != _DYTB_DISPLAY_SPEC["inputs"]:
+        return
+    same = ("project_id", "scope_id", "statement_id", "source_sha256", "effective_date", "category",
+            "material_basis", "denominator_basis", "release_id", "temporal_decision_id")
+    if (not all(left.get(k) == right.get(k) for k in same)
+            or not all(left.get(k) for k in ("scope_id", "statement_id", "source_sha256"))
+            or left["formula_id"] != right["formula_id"]):
+        return
+    return pair
+
+
+def _dytb_display(entries, statuses, survey):
+    if entries.get("hree_dytb") or not (pair := _matching_oxide_masses(entries, statuses)):
+        return
+    (dy, row, first), (tb, _, second) = pair
+    if not survey.document(row["source_sha256"]):
+        return
+    with localcontext() as context:
+        context.prec = max(q.adjusted() for q in (*first, *second)) - min(q.as_tuple().exponent for q in (*first, *second)) + 3
+        value, low, high = (format(a + b, "f") for a, b in zip(first, second, strict=True))
+    operands = [dict(chemical_basis=i["basis"], value=i["value"], unit=i["unit"], evidence=i["evidence"],
+                     input_observation_ids=i["input_observation_ids"], derived_lineage_id=i["lineage_id"])
+                for i in (dy, tb)]
+    proof = {**dy["evidence"], "metadata": {
+        "formula": _DYTB_DISPLAY_SPEC["formula"], "rounding_interval": [low, high],
+        "formula_id": _DYTB_DISPLAY_SPEC["id"], "formula_sha256": digest(_DYTB_DISPLAY_SPEC),
+        "operands": operands, "resource_statement_id": dy["statement_id"],
+    }}
+    yield "hree_dytb", value, proof, {
+        **{name: dy[name] for name in ("unit", "statement_id", "scope", "statement_date", "category", "material")},
+        "basis": "Dy2O3+Tb4O7", "badges": ["CALCULATED"],
+        "input_observation_ids": sorted(set(dy["input_observation_ids"]) | set(tb["input_observation_ids"])),
+    }
+
+
+def oxide_display_summaries(entries, statuses, survey):
+    for value, proof, fields in oxide_disclosure_counts(entries):
+        yield "elements_reported", value, proof, fields
+    yield from _dytb_display(entries, statuses, survey)
