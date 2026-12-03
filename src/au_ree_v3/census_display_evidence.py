@@ -77,7 +77,7 @@ ROW_CLASS = re.compile(
 )
 
 
-def open_inputs(config, docs):
+def open_inputs(config, docs, *, source_manifest_sha=None):
     files = tuple(config / name for name in (
         "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
         "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json", "resource_table_geometry_review_v13.json",
@@ -87,6 +87,10 @@ def open_inputs(config, docs):
     )) + (docs / "round_summary_r100.json", docs / "government_title_edition_receipt_v1.json")
     raw = {p.stem: p.read_bytes() for p in files}
     inputs = {key: json.loads(body) for key, body in raw.items()}
+    named_studies = inputs["census_named_study_releases_v1"]
+    if (named_studies["schema"] != "census-named-study-releases-v1" or source_manifest_sha is not None
+            and named_studies["source_manifest_sha256"] != source_manifest_sha):
+        raise ValueError("Named study bindings require the frozen source manifest")
     pin = inputs["census_government_title_readback_v1"]
     if any(sha256(raw[key]).hexdigest() != pin[field] for key, field in (
             ("government_title_edition_receipt_v1", "frozen_verification_sha256"),

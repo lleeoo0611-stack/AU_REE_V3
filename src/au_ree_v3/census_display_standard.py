@@ -943,10 +943,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         geography = json.loads(checked_source_bytes(geography_path, geography_sha))
     source_profile = load_profile(config / "au_ree_census_evidence_fill_v16.json")
     registry = load_registry(source_profile.registry_path)
-    inputs, evidence_pins = open_inputs(config, docs)
-    named_studies = inputs["census_named_study_releases_v1"]
-    if named_studies["schema"] != "census-named-study-releases-v1" or named_studies["source_manifest_sha256"] != source_sha:
-        raise ValueError("Named study bindings require the frozen source manifest")
+    inputs, evidence_pins = open_inputs(config, docs, source_manifest_sha=source_sha)
     intakes = tuple(dict.fromkeys([recovery_intake] if isinstance(recovery_intake, str) else recovery_intake or ()))
     for intake in intakes:
         store.read(intake)
