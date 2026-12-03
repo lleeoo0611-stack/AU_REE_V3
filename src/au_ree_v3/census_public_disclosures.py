@@ -23,6 +23,17 @@ ARCHIVE_SCHEMA = "census-public-disclosure-intakes-v2"
 _RNS_NUMBER = re.compile(r"[0-9]{4}[A-Z]")
 _RNS_CLOCK = re.compile(r"[0-9]{2}:[0-9]{2}:[0-9]{2} (\d{1,2} [A-Za-z]+ \d{4})")
 _LOCATED_ON = re.compile(r"(?:^|\band )(?P<deposit>[A-Z][\w–-]*(?: [A-Z][\w–-]*){0,4}) is located on (?P<title>EL\s*\d{1,6})\b")
+_RNS_RESOURCE_CLASSES = re.compile(
+    r"(?P<scope>.+?) has been classified as Indicated and Inferred in accordance with the JORC Code \(\d{4} Edition\)\.", re.I,
+)
+_RNS_INDICATED_RESOURCE = re.compile(
+    r"^Indicated Mineral Resource of (?P<mass>\d+(?:\.\d+)?) Mt at (?P<grade>\d+(?:\.\d+)?) ppm TREO"
+    r"(?: representing \d+(?:\.\d+)?% of the total inventory)?\.?$", re.I,
+)
+_RNS_ESTIMATE_METHODS = re.compile(
+    r"^The Mineral Resource is reported above a \d+(?:\.\d+)? ppm TREO-Ce for open pit method of mining and value of REO "
+    r"in individual operation ISR cell for covering of processing cost with zero profit cut-off\.$", re.I,
+)
 
 
 def exact_public_response(store, captures, url, mime):
@@ -137,6 +148,26 @@ def archived_rns_issuer_sites(article):
                    "introduction": {"quote": introduction.text, "locator": introduction.locator}}
 
 
+def archived_rns_indicated_resource(article, project):
+    """Read an expressly reported Indicated aggregate with no Measured class in that statement."""
+    alias = re.escape(project.name.split(" Rare Earth")[0])
+    names = re.compile(rf"^The {alias} (?:REE|Rare Earths?) Mineral Resource$", re.I)
+    fragments = [(fragment, _fragment_text(fragment)) for fragment in article.fragments]
+    classifications = [(fragment, match["scope"]) for fragment, text in fragments
+                       if (match := _RNS_RESOURCE_CLASSES.fullmatch(text)) and names.fullmatch(match["scope"])]
+    observations = [(fragment, match) for fragment, text in fragments if (match := _RNS_INDICATED_RESOURCE.fullmatch(text))]
+    methods = [fragment for fragment, text in fragments if _RNS_ESTIMATE_METHODS.fullmatch(text)]
+    if len(classifications) != 1 or len(observations) != 1 or len(methods) != 1:
+        return None
+    (classification, scope), = classifications
+    (observation, quantities), = observations
+    method, = methods
+    return {"scope": scope, "mass": quantities["mass"], "grade": quantities["grade"],
+            "statement": {"quote": observation.text, "locator": observation.locator},
+            "classes": {"quote": classification.text, "locator": classification.locator},
+            "mining_methods": {"quote": method.text, "locator": method.locator}}
+
+
 def _archived_rns(reference, survey, registry, timezone, cutoff):
     record = json.loads(survey.cas.read(reference))
     digest = record["source_sha256"]
@@ -147,7 +178,8 @@ def _archived_rns(reference, survey, registry, timezone, cutoff):
         return None
     pid, = record["project_ids"]
     article = survey.cache.embedded_html(original, digest)
-    if not (witness := archived_rns_witness(survey.cache.html(original, digest), article, registry[pid])):
+    project = registry[pid]
+    if not (witness := archived_rns_witness(survey.cache.html(original, digest), article, project)):
         return None
     temporal = evaluate_temporal(source_sha256=digest, cutoff=cutoff, publication_date=witness["day"],
                                  acquired_at=record["acquired_at"], evidence=(proof,), observation_role="DOCUMENT")
@@ -160,7 +192,8 @@ def _archived_rns(reference, survey, registry, timezone, cutoff):
                "temporal_evidence": [asdict(proof)], "temporal_decision": temporal.to_dict(),
                "display_archived_publication_sha256": reference, "display_announcement_scope": witness,
                "display_archived_rns_tenements": archived_rns_tenements(article),
-               "display_archived_rns_issuer_sites": list(archived_rns_issuer_sites(article))}
+               "display_archived_rns_issuer_sites": list(archived_rns_issuer_sites(article)),
+               "display_archived_rns_indicated_resource": archived_rns_indicated_resource(article, project)}
     return pid, edition, temporal
 
 
