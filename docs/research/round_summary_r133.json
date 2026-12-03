@@ -1,0 +1,1551 @@
+{
+  "base_commit": "a5d12763934d5c23e01cba87a226352506e1af3d",
+  "candidate_id": "fbd65fd700897b87cba86a08bc19f582168cbb509eb569f1a8e8f4a16244b28f",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Reconciled every display cell to R132.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 2,
+      "reason": "Browser renders the source drawer in desktop and mobile layouts.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": 2,
+      "reason": "Two evidence-scoped status values and 56 more precise statuses for blank resource fields.",
+      "status": "PASS"
+    },
+    "double_display_replay": {
+      "achieved": 6,
+      "reason": "Six output artifacts exactly match across the two separate offline CAS roots.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Missing exact formal prerequisites and independent storage remain.",
+      "status": "BLOCKED"
+    },
+    "formal_value_preservation": {
+      "achieved": 91,
+      "reason": "Exact formal values and lineage CSV identical to R132.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 2221,
+      "reason": "Column attribution and evidence gaps persist.",
+      "status": "BLOCKED"
+    },
+    "remaining_worklist": {
+      "achieved": 2915,
+      "reason": "Updated every previous blank key with its existing or verified outcome.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      929,
+      929
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      165,
+      165
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0849,
+    "src_python_loc": 31,
+    "tests_python_loc": 25,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "d55a31c3db437d88c356dba86b31fd01bd9dea28",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_remaining_cells_r133.json.gz",
+      "docs/research/census_resource_window_review_r133.md",
+      "docs/research/round_summary_r133.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/census_display_evidence.py",
+      "tests/test_census_display_standard.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse sums the cold display replay wall times. The whole formal workflow was blocked by missing pinned CAS evidence.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 160.888,
+    "quick": 2.553750529001263,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1272,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "1a08d8f18981dd4603a596b812776ae87d45093dfa3cc6db76248e03c42a4d6a",
+    "before": 1270,
+    "browser": {
+      "browser": "156.0.8078.79",
+      "candidate": "fbd65fd700897b87cba86a08bc19f582168cbb509eb569f1a8e8f4a16244b28f",
+      "projects": [
+        "Central Gawler REE Exploration Project — Indiana",
+        "Kenny Li–REE Exploration Project — EverGreen"
+      ],
+      "status": "PASS",
+      "viewports": [
+        1366,
+        390
+      ]
+    },
+    "by_reason": [
+      {
+        "cells": 1758,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 463,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 203,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 197,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 145,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 93,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 37,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 11,
+        "classification": "DATA_GAP",
+        "reason": "DATASET_VERSION_DATE_UNPROVEN"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE"
+      },
+      {
+        "cells": 2,
+        "classification": "FILLED",
+        "reason": "CENSUS_VALUE_PRESENT"
+      }
+    ],
+    "changed_files_internal_state": {
+      "formal_verification_csv": "BYTE_IDENTICAL",
+      "new_source_pins_in_candidate": 0
+    },
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 437132,
+        "seconds": 80.425,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 437076,
+        "seconds": 80.463,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_output_sha256": {
+      "census.csv": "2b963fac97e28346e4c71dbc9988bd73310f8fab1e6f1f25f7949a2ad42579c2",
+      "census.json": "136b3076a1d79968c669ff92dc91c49001a37ecc23c212a17fe93233b67bfdf1",
+      "census_long.csv": "3ec5ec21c1b9e107234d026db4bbd4c3f6626225c09f1fb9f7909bb4943ec21d",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "e1d26b5086dc79bc1071f399930ac0fb6de25a5e4c961fd487201456e87e0a3b",
+      "migration.csv.gz": "d5b7f6848255c59e65263a27de52829b9bef81b53cbef4a8c461a7598cc493f0"
+    },
+    "formal_values_exact": 91,
+    "gains": [
+      {
+        "column": "mre_status",
+        "project": "Central Gawler REE Exploration Project — Indiana",
+        "project_id": "AU-14f7cb8ca1fcd58f536c",
+        "review": {
+          "cutoff": "2026-12-01",
+          "excluded": [
+            {
+              "outside_window": true,
+              "reason": null,
+              "source_sha256": "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1"
+            }
+          ],
+          "no_mre_in_reviewed_sources": true,
+          "non_estimate_mentions": [
+            {
+              "page_quotes": [
+                {
+                  "physical_page": 21,
+                  "quotes": [
+                    "Mineral Resources Pte Ltd"
+                  ]
+                }
+              ],
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+            }
+          ],
+          "resource_mentions": [],
+          "reviewed": [
+            {
+              "excluded_pages": [
+                1,
+                8,
+                9,
+                10,
+                11,
+                22,
+                23,
+                24
+              ],
+              "pages": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21
+              ],
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+            }
+          ],
+          "since": "2023-12-02"
+        },
+        "values": [
+          {
+            "reviewed_sha256": [
+              "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+            ],
+            "value": "已查原件未見 MRE"
+          }
+        ]
+      },
+      {
+        "column": "mre_status",
+        "project": "Kenny Li–REE Exploration Project — EverGreen",
+        "project_id": "AU-e6d859a831ed5954b440",
+        "review": {
+          "cutoff": "2026-12-01",
+          "excluded": [
+            {
+              "outside_window": true,
+              "reason": null,
+              "source_sha256": "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64"
+            },
+            {
+              "outside_window": false,
+              "reason": "PUBLICATION_DATE_UNBOUND",
+              "source_sha256": "8c210f088e692ac231ece84cc5df107de315e0e0df20727468dba0338d1aca50"
+            },
+            {
+              "outside_window": true,
+              "reason": null,
+              "source_sha256": "b90557ebc984274382c27236d71d9e941544c25a71b33e24476b615ee8616ac9"
+            }
+          ],
+          "no_mre_in_reviewed_sources": true,
+          "non_estimate_mentions": [
+            {
+              "page_quotes": [
+                {
+                  "physical_page": 6,
+                  "quotes": [
+                    "Reserve and resource estimates are expressions of judgement"
+                  ]
+                },
+                {
+                  "physical_page": 25,
+                  "quotes": [
+                    "amortised in proportion to the depletion of the mineral resources"
+                  ]
+                }
+              ],
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+            }
+          ],
+          "resource_mentions": [],
+          "reviewed": [
+            {
+              "excluded_pages": [
+                16,
+                17,
+                36,
+                37,
+                38,
+                39,
+                40
+              ],
+              "pages": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                41,
+                42,
+                43
+              ],
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+            }
+          ],
+          "since": "2023-12-02"
+        },
+        "values": [
+          {
+            "reviewed_sha256": [
+              "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+            ],
+            "value": "已查原件未見 MRE"
+          }
+        ]
+      }
+    ],
+    "independent_oracle": {
+      "poppler_exact_non_estimate_page_quotes": 2
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "b5d6981391ec6ff4c0550f8e422d7afebaae6b648636da16834a175e34481536",
+      "display_recovery_sha256": "0324940d5f3ea93baca7fdcb8dcca429d30a37d3b1c42d6ed9bd6ff3acc005d2",
+      "estimate_date_readback_sha256": "e7c3d41ad14fe7b3c956a032d095a2cd598311af0baf2eea97c6bc2ae778bb7f",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_issuer_archive_bounds_v1.json": "5bae4b8aac4153aa7dfcd2db15c6f571eb729772ed31cabb42db30d167b8cc00",
+        "census_public_disclosure_implementation": "1c93c6562bd25d6c4c2db099b8f4ca5443126a6f98d44d11794b84e76f8b601d",
+        "census_public_disclosure_intakes": "d91534c9ba4308696ab0050b0c9795d74b79165c6276b9ae100dbf3a408bfb5a",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "785d41c00de572245478c370329dd41b992762652b1ae5aeb4ca39f47f3da937",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers": "4c2839ce306035f0d8305a8f34dadd7e88b0330c6131c51ed8afd977fee65238",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "f8edca57f8d9989f686b3146651a005d7b6605a9f81193b1ba33020b89d12f2d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "b7567874da5d344fc4038121887f3f04ae2b1e72eefa3aed42f1e741947bbb3b",
+        "engine": "1.26.6",
+        "sha256": "3cf093618e975605f6df264ffad6f927cfdcac04b697c3897071ad8f17a74c4b"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "ad89f72e3b9581f04a741102b7fc4cfca7f64d0a51bb90b846dc26e21b2e86fd",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "81db8bc3090724c5cc9ef8ed2d9e840f0fe66120ed9866ea7a615118c71d671d",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "ledger_sha256": "766fc314908fe68f632a252d2ac734539d3b883069fe03e55db0bef6bdfaf4e9",
+    "local_suite": [
+      "Ran 985 tests in 21.654s",
+      "",
+      "OK (skipped=125)"
+    ],
+    "prior_merge": {
+      "fixture_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47088474236",
+      "governance_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47088474215",
+      "pr": "https://github.com/lleeoo0611-stack/AU_REE_V3/pull/132",
+      "sha": "a5d12763934d5c23e01cba87a226352506e1af3d"
+    },
+    "processed_blank_keys": 2915,
+    "raster_readback": {
+      "geometry": [
+        {
+          "physical_page": 1,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                136.89999389648438,
+                378.8699951171875,
+                397.6499938964844,
+                633.9199829101562
+              ],
+              "image": {
+                "area_fraction": 0.1326681,
+                "bbox": [
+                  136.89999389648438,
+                  378.8699951171875,
+                  397.6499938964844,
+                  633.9199829101562
+                ],
+                "pixel_digest": "1ddc1dd5caf1c77f9903c33ed6fec8e7",
+                "pixel_dimensions": [
+                  797,
+                  779
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "372f254f526e773b815792768633b7c5df3d9d44bb47cb56a4ebd2328661e029",
+              "low_confidence": 1,
+              "physical_page": 1,
+              "recognized_text_sha256": "c3641f8544d7c02f3580b07c0f9887f0c6a27ff5ab1d4a3e29caf197cfc299ae",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 1
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 8,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                110.18000030517578,
+                70.9000244140625,
+                717.6799926757812,
+                497.6500244140625
+              ],
+              "image": {
+                "area_fraction": 0.5171739,
+                "bbox": [
+                  110.18000030517578,
+                  70.9000244140625,
+                  717.6799926757812,
+                  497.6500244140625
+                ],
+                "pixel_digest": "1b13323ba6df45f2555c2fd6a489a9a9",
+                "pixel_dimensions": [
+                  1858,
+                  1304
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "b354a02010b20970f223ba11f58573736ef590e91b4fd26b0801e61f8e359e12",
+              "low_confidence": 141,
+              "physical_page": 8,
+              "recognized_text_sha256": "7c2a60632f713e0bacb8d71e602bc31792e5219bd2cc0904a6c772d72e32b6f0",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 284
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 9,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                77.92500305175781,
+                70.9000244140625,
+                749.9249877929688,
+                495.4000244140625
+              ],
+              "image": {
+                "area_fraction": 0.5690675,
+                "bbox": [
+                  77.92500305175781,
+                  70.9000244140625,
+                  749.9249877929688,
+                  495.4000244140625
+                ],
+                "pixel_digest": "c302bb2734298c895b9b10928eb88c1b",
+                "pixel_dimensions": [
+                  2054,
+                  1299
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "ef872281ba420cd36b844fa000ba66f62928c25374d6044f2e9ececa57b2ccb1",
+              "low_confidence": 143,
+              "physical_page": 9,
+              "recognized_text_sha256": "5e520584934db7a35d0afea737664ecb9ffe9b145b3c61f9f000822348b9974a",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 208
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 10,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                70.9000015258789,
+                517.8099365234375,
+                180.39999389648438,
+                547.8099365234375
+              ],
+              "image": {
+                "area_fraction": 0.0065532,
+                "bbox": [
+                  70.9000015258789,
+                  517.8099365234375,
+                  180.39999389648438,
+                  547.8099365234375
+                ],
+                "pixel_digest": "c1edaa10c64687294aaffa03c277e979",
+                "pixel_dimensions": [
+                  334,
+                  92
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "36c4381967ab4f8f5f23a24e8668f3a06e83a4f0e77e79fe3b374d50d75b2cd0",
+              "low_confidence": 2,
+              "physical_page": 10,
+              "recognized_text_sha256": "89ef810b0e10bcd7350814fe5b6cafa8a2499dbf72db884c3472c512129b20fc",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 2
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 11,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                36.447998046875,
+                29.927841186523438,
+                161.9759521484375,
+                78.78144836425781
+              ],
+              "image": {
+                "area_fraction": 0.0145596,
+                "bbox": [
+                  36.447998046875,
+                  29.927841186523438,
+                  161.9759521484375,
+                  78.78144836425781
+                ],
+                "pixel_digest": "f097c43022d6ccfd98c430248e625c72",
+                "pixel_dimensions": [
+                  348,
+                  135
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "e252f8762226484fc374286b7f90ae3084f164cc23ddf19dfe625c20669e5793",
+              "low_confidence": 1,
+              "physical_page": 11,
+              "recognized_text_sha256": "7308ed0bc35b1c1861bae10dfffb89d7796a4661b1bfeda84df9cd5a047dbd85",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 4
+            },
+            {
+              "clip": [
+                427.70001220703125,
+                28.830028533935547,
+                503.5500183105469,
+                78.780029296875
+              ],
+              "image": {
+                "area_fraction": 0.008995,
+                "bbox": [
+                  427.70001220703125,
+                  28.830028533935547,
+                  503.5500183105469,
+                  78.780029296875
+                ],
+                "pixel_digest": "5bf3ad08d671ae09a7101981c6ce4edc",
+                "pixel_dimensions": [
+                  210,
+                  138
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "ea55df5fd226e0492b7528ab5a2023b80b30670e7f6c849dcec0c031647478d6",
+              "low_confidence": 1,
+              "physical_page": 11,
+              "recognized_text_sha256": "9c8f10a0cf5d8ec75db9c5a7e32da3255746cb39653cbe4d1fee07def96979ee",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 2
+            },
+            {
+              "clip": [
+                36.448001861572266,
+                353.75,
+                128.44900512695312,
+                402.6000061035156
+              ],
+              "image": {
+                "area_fraction": 0.0106701,
+                "bbox": [
+                  36.448001861572266,
+                  353.75,
+                  128.44900512695312,
+                  402.6000061035156
+                ],
+                "pixel_digest": "9c977655cb5eea6987e9ea5a52e25906",
+                "pixel_dimensions": [
+                  311,
+                  165
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "4c83df7ad9e333c65ef79379d9f486afa8c75af77d849f6a3d58a41c23314501",
+              "low_confidence": 1,
+              "physical_page": 11,
+              "recognized_text_sha256": "9c09272bdf8456ce4d64e1567119a27bd51b23f2892a2ec14e78f6c64de06cbf",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 1
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 22,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                42.54999923706055,
+                390.0099792480469,
+                162.5500030517578,
+                423.0099792480469
+              ],
+              "image": {
+                "area_fraction": 0.0078997,
+                "bbox": [
+                  42.54999923706055,
+                  390.0099792480469,
+                  162.5500030517578,
+                  423.0099792480469
+                ],
+                "pixel_digest": "fc19fecc5c9dfb0909fce143d5c5d307",
+                "pixel_dimensions": [
+                  367,
+                  101
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "85e3b2d0a97f247ac4547b5732b5fb7913c1b942c670aa633b651938c4b421b2",
+              "low_confidence": 2,
+              "physical_page": 22,
+              "recognized_text_sha256": "2d9a22bf3a27ab8e31c2504d57489f550e277b4d33e4faf0cef94530113cc6e7",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 2
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 23,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                36.447998046875,
+                29.927841186523438,
+                161.9759521484375,
+                78.78144836425781
+              ],
+              "image": {
+                "area_fraction": 0.0145596,
+                "bbox": [
+                  36.447998046875,
+                  29.927841186523438,
+                  161.9759521484375,
+                  78.78144836425781
+                ],
+                "pixel_digest": "f097c43022d6ccfd98c430248e625c72",
+                "pixel_dimensions": [
+                  348,
+                  135
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "e252f8762226484fc374286b7f90ae3084f164cc23ddf19dfe625c20669e5793",
+              "low_confidence": 1,
+              "physical_page": 23,
+              "recognized_text_sha256": "7308ed0bc35b1c1861bae10dfffb89d7796a4661b1bfeda84df9cd5a047dbd85",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 4
+            },
+            {
+              "clip": [
+                427.70001220703125,
+                28.830028533935547,
+                503.5500183105469,
+                78.780029296875
+              ],
+              "image": {
+                "area_fraction": 0.008995,
+                "bbox": [
+                  427.70001220703125,
+                  28.830028533935547,
+                  503.5500183105469,
+                  78.780029296875
+                ],
+                "pixel_digest": "5bf3ad08d671ae09a7101981c6ce4edc",
+                "pixel_dimensions": [
+                  210,
+                  138
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "ea55df5fd226e0492b7528ab5a2023b80b30670e7f6c849dcec0c031647478d6",
+              "low_confidence": 1,
+              "physical_page": 23,
+              "recognized_text_sha256": "9c8f10a0cf5d8ec75db9c5a7e32da3255746cb39653cbe4d1fee07def96979ee",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 2
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 24,
+          "project": "Central Gawler REE Exploration Project — Indiana",
+          "raster_regions": [
+            {
+              "clip": [
+                36.447998046875,
+                29.927841186523438,
+                161.9759521484375,
+                78.78144836425781
+              ],
+              "image": {
+                "area_fraction": 0.0145596,
+                "bbox": [
+                  36.447998046875,
+                  29.927841186523438,
+                  161.9759521484375,
+                  78.78144836425781
+                ],
+                "pixel_digest": "f097c43022d6ccfd98c430248e625c72",
+                "pixel_dimensions": [
+                  348,
+                  135
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "e252f8762226484fc374286b7f90ae3084f164cc23ddf19dfe625c20669e5793",
+              "low_confidence": 1,
+              "physical_page": 24,
+              "recognized_text_sha256": "7308ed0bc35b1c1861bae10dfffb89d7796a4661b1bfeda84df9cd5a047dbd85",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 4
+            },
+            {
+              "clip": [
+                45.0880012512207,
+                459.1499938964844,
+                137.08900451660156,
+                508.0
+              ],
+              "image": {
+                "area_fraction": 0.0106701,
+                "bbox": [
+                  45.0880012512207,
+                  459.1499938964844,
+                  137.08900451660156,
+                  508.0
+                ],
+                "pixel_digest": "9c977655cb5eea6987e9ea5a52e25906",
+                "pixel_dimensions": [
+                  311,
+                  165
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "4c83df7ad9e333c65ef79379d9f486afa8c75af77d849f6a3d58a41c23314501",
+              "low_confidence": 1,
+              "physical_page": 24,
+              "recognized_text_sha256": "9c09272bdf8456ce4d64e1567119a27bd51b23f2892a2ec14e78f6c64de06cbf",
+              "signal_detected": false,
+              "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986",
+              "words": 1
+            }
+          ],
+          "source_sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "physical_page": 16,
+          "project": "Kenny Li–REE Exploration Project — EverGreen",
+          "raster_regions": [
+            {
+              "clip": [
+                59.864498138427734,
+                136.63157653808594,
+                110.11619567871094,
+                161.85797119140625
+              ],
+              "image": {
+                "area_fraction": 0.0026153,
+                "bbox": [
+                  59.864498138427734,
+                  136.63157653808594,
+                  110.11619567871094,
+                  161.85797119140625
+                ],
+                "pixel_digest": "7bbdb0967af8666134af61a43f774cfd",
+                "pixel_dimensions": [
+                  1000,
+                  502
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "a78d1cccd6d064e7b771bb57414cb6e22ec10e40e98d69ada3a29d0992b66a8f",
+              "low_confidence": 1,
+              "physical_page": 16,
+              "recognized_text_sha256": "6663103a3e47efc879ea31fa38458be23be0ce0895f3d8b27b7ea19a1120b3d4",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            },
+            {
+              "clip": [
+                306.3949890136719,
+                139.8199920654297,
+                368.4097900390625,
+                164.99798583984375
+              ],
+              "image": {
+                "area_fraction": 0.0032214,
+                "bbox": [
+                  306.3949890136719,
+                  139.8199920654297,
+                  368.4097900390625,
+                  164.99798583984375
+                ],
+                "pixel_digest": "160e225e5e50bb0d55c83825d219582d",
+                "pixel_dimensions": [
+                  1000,
+                  406
+                ],
+                "visible_vector_chars": 11
+              },
+              "image_sha256": "ca852a4d314d77fcaf913efdbad21eba4ab9d929a9a77939deb68d534bdb0448",
+              "low_confidence": 1,
+              "physical_page": 16,
+              "recognized_text_sha256": "ddb7a7558a670fb077501ff948e05d790f04ebf67b4e828037741cec3526a2a9",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            }
+          ],
+          "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        },
+        {
+          "physical_page": 17,
+          "project": "Kenny Li–REE Exploration Project — EverGreen",
+          "raster_regions": [
+            {
+              "clip": [
+                52.20000076293945,
+                24.000019073486328,
+                199.50599670410156,
+                62.52001953125
+              ],
+              "image": {
+                "area_fraction": 0.0117066,
+                "bbox": [
+                  52.20000076293945,
+                  24.000019073486328,
+                  199.50599670410156,
+                  62.52001953125
+                ],
+                "pixel_digest": "3235455f9fb5f22e183548ccf1ef2342",
+                "pixel_dimensions": [
+                  307,
+                  81
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "d79ff41454d43c464183638320c7e20ec3989a4e3b144fbcc3b946341f579d08",
+              "low_confidence": 0,
+              "physical_page": 17,
+              "recognized_text_sha256": "f2e2be1026385da1cdc1c7ccf8482b6f4637670468eb495cb331214a2cdc06fd",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 4
+            },
+            {
+              "clip": [
+                471.9599914550781,
+                723.8400268554688,
+                563.14599609375,
+                748.2000122070312
+              ],
+              "image": {
+                "area_fraction": 0.0045828,
+                "bbox": [
+                  471.9599914550781,
+                  723.8400268554688,
+                  563.14599609375,
+                  748.2000122070312
+                ],
+                "pixel_digest": "0e97f6a3d7093032f5c8cc9f6e447e09",
+                "pixel_dimensions": [
+                  190,
+                  51
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "daa847bf13149df3a02ef5c2113c2a07136000da0c5799735e6216ea1252ba7f",
+              "low_confidence": 0,
+              "physical_page": 17,
+              "recognized_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 0
+            },
+            {
+              "clip": [
+                73.44000244140625,
+                365.03997802734375,
+                168.0,
+                404.5199890136719
+              ],
+              "image": {
+                "area_fraction": 0.0077021,
+                "bbox": [
+                  73.44000244140625,
+                  365.03997802734375,
+                  168.0,
+                  404.5199890136719
+                ],
+                "pixel_digest": "9ccdf1aa44b873735843109f585f9bec",
+                "pixel_dimensions": [
+                  228,
+                  95
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "b4db6347a5be6aed2e55c3d44590955d1292030efa2af404eb5680972d146aaa",
+              "low_confidence": 1,
+              "physical_page": 17,
+              "recognized_text_sha256": "be284e0dba7c3dbe7a37a0f3a39548d94aeb9bad49554e1462a86e0ed266e551",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            },
+            {
+              "clip": [
+                81.0,
+                307.32000732421875,
+                206.27899169921875,
+                331.20001220703125
+              ],
+              "image": {
+                "area_fraction": 0.0061721,
+                "bbox": [
+                  81.0,
+                  307.32000732421875,
+                  206.27899169921875,
+                  331.20001220703125
+                ],
+                "pixel_digest": "11b5d1f3619548df59ef46136e215940",
+                "pixel_dimensions": [
+                  261,
+                  50
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "018a853266229a9f474597c7860c49b4ffda624a331d13a439382db88ae0b792",
+              "low_confidence": 2,
+              "physical_page": 17,
+              "recognized_text_sha256": "15a892045da8ecc44173239c6eb9a1a18d65218496c48b6e4b873bb40e73f432",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 2
+            }
+          ],
+          "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        },
+        {
+          "physical_page": 36,
+          "project": "Kenny Li–REE Exploration Project — EverGreen",
+          "raster_regions": [
+            {
+              "clip": [
+                302.71600341796875,
+                337.427001953125,
+                364.7308044433594,
+                362.6050109863281
+              ],
+              "image": {
+                "area_fraction": 0.0032214,
+                "bbox": [
+                  302.71600341796875,
+                  337.427001953125,
+                  364.7308044433594,
+                  362.6050109863281
+                ],
+                "pixel_digest": "160e225e5e50bb0d55c83825d219582d",
+                "pixel_dimensions": [
+                  1000,
+                  406
+                ],
+                "visible_vector_chars": 10
+              },
+              "image_sha256": "68dfcec5f761ce631fe9637de9ebb3aa1b19f89e96385811376b8541e6803255",
+              "low_confidence": 1,
+              "physical_page": 36,
+              "recognized_text_sha256": "96c7e1b2b2a77f7a3db610e7579dd6e01878e3104f63b1b5506532b5958820f7",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            },
+            {
+              "clip": [
+                59.48759841918945,
+                333.1985778808594,
+                109.73939514160156,
+                358.42498779296875
+              ],
+              "image": {
+                "area_fraction": 0.0026154,
+                "bbox": [
+                  59.48759841918945,
+                  333.1985778808594,
+                  109.73939514160156,
+                  358.42498779296875
+                ],
+                "pixel_digest": "7bbdb0967af8666134af61a43f774cfd",
+                "pixel_dimensions": [
+                  1000,
+                  502
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "a78d1cccd6d064e7b771bb57414cb6e22ec10e40e98d69ada3a29d0992b66a8f",
+              "low_confidence": 1,
+              "physical_page": 36,
+              "recognized_text_sha256": "6663103a3e47efc879ea31fa38458be23be0ce0895f3d8b27b7ea19a1120b3d4",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            }
+          ],
+          "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        },
+        {
+          "physical_page": 37,
+          "project": "Kenny Li–REE Exploration Project — EverGreen",
+          "raster_regions": [
+            {
+              "clip": [
+                52.20000076293945,
+                24.000019073486328,
+                199.50599670410156,
+                62.52001953125
+              ],
+              "image": {
+                "area_fraction": 0.0117066,
+                "bbox": [
+                  52.20000076293945,
+                  24.000019073486328,
+                  199.50599670410156,
+                  62.52001953125
+                ],
+                "pixel_digest": "3235455f9fb5f22e183548ccf1ef2342",
+                "pixel_dimensions": [
+                  307,
+                  81
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "d79ff41454d43c464183638320c7e20ec3989a4e3b144fbcc3b946341f579d08",
+              "low_confidence": 0,
+              "physical_page": 37,
+              "recognized_text_sha256": "f2e2be1026385da1cdc1c7ccf8482b6f4637670468eb495cb331214a2cdc06fd",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 4
+            },
+            {
+              "clip": [
+                471.9599914550781,
+                723.8400268554688,
+                563.14599609375,
+                748.2000122070312
+              ],
+              "image": {
+                "area_fraction": 0.0045828,
+                "bbox": [
+                  471.9599914550781,
+                  723.8400268554688,
+                  563.14599609375,
+                  748.2000122070312
+                ],
+                "pixel_digest": "0e97f6a3d7093032f5c8cc9f6e447e09",
+                "pixel_dimensions": [
+                  190,
+                  51
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "daa847bf13149df3a02ef5c2113c2a07136000da0c5799735e6216ea1252ba7f",
+              "low_confidence": 0,
+              "physical_page": 37,
+              "recognized_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 0
+            },
+            {
+              "clip": [
+                86.63999938964844,
+                188.63998413085938,
+                105.85499572753906,
+                208.79998779296875
+              ],
+              "image": {
+                "area_fraction": 0.0007992,
+                "bbox": [
+                  86.63999938964844,
+                  188.63998413085938,
+                  105.85499572753906,
+                  208.79998779296875
+                ],
+                "pixel_digest": "b92bdc4dcc0dfb11141fdc4825fef628",
+                "pixel_dimensions": [
+                  40,
+                  42
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "5c9e18d12d975aaada544eafb88e122c92e82b8dc7deafe144515cebb467c5c1",
+              "low_confidence": 1,
+              "physical_page": 37,
+              "recognized_text_sha256": "8fe38d28f1f4330db32c311cae6f8933dd0c042c331ea9cfe79ded4b00d9361e",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            }
+          ],
+          "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        },
+        {
+          "physical_page": 38,
+          "project": "Kenny Li–REE Exploration Project — EverGreen",
+          "raster_regions": [
+            {
+              "clip": [
+                52.20000076293945,
+                24.000019073486328,
+                199.50599670410156,
+                62.52001953125
+              ],
+              "image": {
+                "area_fraction": 0.0117066,
+                "bbox": [
+                  52.20000076293945,
+                  24.000019073486328,
+                  199.50599670410156,
+                  62.52001953125
+                ],
+                "pixel_digest": "3235455f9fb5f22e183548ccf1ef2342",
+                "pixel_dimensions": [
+                  307,
+                  81
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "d79ff41454d43c464183638320c7e20ec3989a4e3b144fbcc3b946341f579d08",
+              "low_confidence": 0,
+              "physical_page": 38,
+              "recognized_text_sha256": "f2e2be1026385da1cdc1c7ccf8482b6f4637670468eb495cb331214a2cdc06fd",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 4
+            }
+          ],
+          "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        },
+        {
+          "physical_page": 39,
+          "project": "Kenny Li–REE Exploration Project — EverGreen",
+          "raster_regions": [
+            {
+              "clip": [
+                52.20000076293945,
+                24.000019073486328,
+                199.50599670410156,
+                62.52001953125
+              ],
+              "image": {
+                "area_fraction": 0.0117066,
+                "bbox": [
+                  52.20000076293945,
+                  24.000019073486328,
+                  199.50599670410156,
+                  62.52001953125
+                ],
+                "pixel_digest": "3235455f9fb5f22e183548ccf1ef2342",
+                "pixel_dimensions": [
+                  307,
+                  81
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "d79ff41454d43c464183638320c7e20ec3989a4e3b144fbcc3b946341f579d08",
+              "low_confidence": 0,
+              "physical_page": 39,
+              "recognized_text_sha256": "f2e2be1026385da1cdc1c7ccf8482b6f4637670468eb495cb331214a2cdc06fd",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 4
+            }
+          ],
+          "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        },
+        {
+          "physical_page": 40,
+          "project": "Kenny Li–REE Exploration Project — EverGreen",
+          "raster_regions": [
+            {
+              "clip": [
+                52.20000076293945,
+                24.000019073486328,
+                199.50599670410156,
+                62.52001953125
+              ],
+              "image": {
+                "area_fraction": 0.0117066,
+                "bbox": [
+                  52.20000076293945,
+                  24.000019073486328,
+                  199.50599670410156,
+                  62.52001953125
+                ],
+                "pixel_digest": "3235455f9fb5f22e183548ccf1ef2342",
+                "pixel_dimensions": [
+                  307,
+                  81
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "d79ff41454d43c464183638320c7e20ec3989a4e3b144fbcc3b946341f579d08",
+              "low_confidence": 0,
+              "physical_page": 40,
+              "recognized_text_sha256": "f2e2be1026385da1cdc1c7ccf8482b6f4637670468eb495cb331214a2cdc06fd",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 4
+            },
+            {
+              "clip": [
+                74.16000366210938,
+                413.2799987792969,
+                168.72000122070312,
+                452.760009765625
+              ],
+              "image": {
+                "area_fraction": 0.0077021,
+                "bbox": [
+                  74.16000366210938,
+                  413.2799987792969,
+                  168.72000122070312,
+                  452.760009765625
+                ],
+                "pixel_digest": "9ccdf1aa44b873735843109f585f9bec",
+                "pixel_dimensions": [
+                  228,
+                  95
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "7d645097bc845e1a697a7472def4e051fa84523cfacd8b1f97ba7006843f732e",
+              "low_confidence": 1,
+              "physical_page": 40,
+              "recognized_text_sha256": "be284e0dba7c3dbe7a37a0f3a39548d94aeb9bad49554e1462a86e0ed266e551",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            },
+            {
+              "clip": [
+                87.12000274658203,
+                141.24002075195312,
+                106.83000183105469,
+                161.6400146484375
+              ],
+              "image": {
+                "area_fraction": 0.0008295,
+                "bbox": [
+                  87.12000274658203,
+                  141.24002075195312,
+                  106.83000183105469,
+                  161.6400146484375
+                ],
+                "pixel_digest": "8a27407639edc5d891b2e0187146e9aa",
+                "pixel_dimensions": [
+                  41,
+                  43
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "cd489ddad55ceb40fb7a968d3d3a59c7963a40d324af069ca3d393686873ef38",
+              "low_confidence": 1,
+              "physical_page": 40,
+              "recognized_text_sha256": "a31fe9656fc8d3a459e623dc8204e6d0268f8df56d734dac3ca3262edb5db883",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 1
+            },
+            {
+              "clip": [
+                80.4000015258789,
+                354.9599914550781,
+                205.55899047851562,
+                378.8399963378906
+              ],
+              "image": {
+                "area_fraction": 0.0061662,
+                "bbox": [
+                  80.4000015258789,
+                  354.9599914550781,
+                  205.55899047851562,
+                  378.8399963378906
+                ],
+                "pixel_digest": "15220aec8dfef8699aeef167b2e8484a",
+                "pixel_dimensions": [
+                  261,
+                  50
+                ],
+                "visible_vector_chars": 0
+              },
+              "image_sha256": "20f5929620f0705d3e20d235e59ff77eec514f755e92d9cbbf69d6a485484bcc",
+              "low_confidence": 1,
+              "physical_page": 40,
+              "recognized_text_sha256": "c52e84e4c61437f5e91f166274d33079a89601e39cfef61fc23176850dffa39b",
+              "signal_detected": false,
+              "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61",
+              "words": 2
+            }
+          ],
+          "source_sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        }
+      ],
+      "policy": {
+        "allowed_dpi": [
+          200,
+          400,
+          600
+        ],
+        "dpi": 200,
+        "engine": "tesseract 5.5.0",
+        "language": "eng",
+        "minimum_word_confidence": "80",
+        "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "page_segmentation_mode": 6,
+        "renderer": "PyMuPDF 1.26.6 / MuPDF 1.26.11",
+        "sha256": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a"
+      },
+      "receipt_sha256": "9b1c520ea6bdc91bee8aa0e07a6431078cb5f2e06e7d447d3e8a71453c8a3d67",
+      "stats": {
+        "low_confidence_words": 307,
+        "pages": 15,
+        "recognized_words": 547,
+        "regions": 29,
+        "resource_signals": 0
+      },
+      "status": "TRIAGE_ONLY"
+    },
+    "remaining_blank": 2913,
+    "remaining_ledger": {
+      "gzip_sha256": "37b55546c4099d3028dadec656ee96e102b3fc95237a66d84b3d32055cb71b88",
+      "path": "docs/research/census_remaining_cells_r133.json.gz"
+    },
+    "reviewed_source_only_transitions": 56,
+    "unresolved_count": 2221
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
