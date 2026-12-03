@@ -8,6 +8,7 @@ import json
 import re
 
 from .census_display_evidence import restored_display_edition, source_anchor
+from .census_heavy_mineral_context import heavy_mineral_context
 from .census_metadata import public_source_url
 from .census_public_disclosures import supplemental_display_editions
 from .contracts import ContractViolation, canonical_json
@@ -698,6 +699,7 @@ def native_resource_facts(project, edition, survey, temporal):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     digest = edition["sha256"]
     document = survey.document(digest)
+    yield from heavy_mineral_context(project, edition, temporal, document)
     for row in survey.native_rows(digest, include_classified=True):
         caption = row.cells[0].caption
         scope = native_statement_scope(document, row, caption, project)
