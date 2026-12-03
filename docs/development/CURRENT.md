@@ -77,6 +77,8 @@ R128 以發行人與 ASX 雙索引及同版原件證據補入 Kennedy 首次公�
 
 R129 回讀 Kennedy 原件年報所載同一截值的 15 種氧化物及公布計數，展示候選累計 1,254 格。[原件、逐格核對與重播](../research/census_reaffirmed_oxides_r129.md)
 
+R130 從 Kennedy 同版原件對齊截值、欄頭及註腳，補入磁性稀土氧化物原報品位，展示候選累計 1,255 格。[原件、缺口與重播](../research/census_magnet_display_r130.md)
+
 R85 封存研究截日為 **2026-11-30（Asia/Taipei）**。R85 候選為 `3dad316061de61ed05c1a6de00e9ff4fa0340c72116532324f6ad946f8564ec2`，封存程式提交為 `f7a93aa617e150bd36c9378f9a47df3f4ea061a4`。候選核心網站清冊 SHA-256 為 `3e11e0166ec443d1934a2d379d35d63c7d959a25aff77ee57959c1847c494271`。F0–F4 通過，F5 維持 BLOCKED，現行結果供候選研究與本機預覽。
 
 | 執行角色 | 固定版本 |
