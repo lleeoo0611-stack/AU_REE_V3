@@ -1,0 +1,26 @@
+{
+  "bindings": [
+    {
+      "case_id": "goschen-central-named-scoping-results",
+      "event_date_role": "STUDY_RESULTS_RELEASED",
+      "event_date_source": "SAME_ISSUER_NOTICE",
+      "event_policy": "census-dated-study-event-v2",
+      "page": 2,
+      "project_id": "AU-447261eed0e81eae88bf",
+      "publication": {
+        "date_token": "12 June 2025",
+        "page": 2,
+        "quote": "ASX Announcement: 12 June 2025"
+      },
+      "quote": "is pleased to announce the results of the “Goschen Central Scoping Study”",
+      "receipt_sha256": "567af8c7a873e3e37691662ff6df9e690e777dfe4e1315b4640659ed6b9359c2",
+      "scope": "Goschen Central Project",
+      "scope_context": "Goschen Central Scoping Study",
+      "scope_quote": "Goschen Central",
+      "source_sha256": "f1ce45037adea362e82497f6d1f8c73dbaa1dca6191873a92355b37ea28693a5",
+      "stage": "Scoping"
+    }
+  ],
+  "schema": "census-named-study-releases-v1",
+  "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+}

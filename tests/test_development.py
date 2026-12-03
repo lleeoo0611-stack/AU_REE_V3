@@ -30,6 +30,37 @@ BINDINGS = ROOT / "config/research_profiles/development_milestone_bindings_v1.js
 
 
 class DevelopmentMilestoneTests(unittest.TestCase):
+    def test_scoped_issuer_release_reads_a_named_study_from_the_same_notice(self):
+        digest = "a" * 64
+        edition = {"sha256": digest, "source_key": "fixture", "acquired_at": "2026-11-28T01:01:00+00:00",
+                   "reacquired_at": None}
+        proof = TemporalEvidence(digest, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-28", "fixture", "b" * 64)
+        notice = "ASX Announcement: 12 June 2025"
+        scope = "Central Quartz"
+        quote = f'Issuer Limited is pleased to announce the results of the “{scope} Scoping Study”.'
+        binding = {"stage": "Scoping", "page": 1, "quote": quote, "scope_quote": scope,
+                   "event_policy": DATED_STUDY_POLICY_V2, "event_date_role": "STUDY_RESULTS_RELEASED",
+                   "event_date_source": "SAME_ISSUER_NOTICE",
+                   "publication": {"page": 1, "quote": notice, "date_token": "12 June 2025"}}
+        document = PDFDocument(digest, (f"{notice}\n{quote}",), "fixture")
+        result = read_milestone_evidence(binding, edition, document, (proof,), "2026-12-01", named_study=True)
+        self.assertEqual((result[0], result[3], result[-1].status), ("STUDY_RESULTS_RELEASED", "2025-06-12", "ELIGIBLE"))
+        self.assertEqual(result[6][1].quote, scope)
+        with self.assertRaisesRegex(DocumentError, "ISSUER_STUDY_RESULTS_RELEASE_UNBOUND"):
+            read_milestone_evidence(binding, edition, document, (proof,), "2026-12-01")
+        for invalid in (
+            quote + " It has not been released.",
+            quote.replace("is pleased to announce", "expects to announce"),
+            quote.replace(f"{scope} Scoping", f"North {scope} Scoping"),
+        ):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(DocumentError, "ISSUER_STUDY_RESULTS_RELEASE_UNBOUND"):
+                read_milestone_evidence({**binding, "quote": invalid}, edition,
+                                        PDFDocument(digest, (f"{notice}\n{invalid}",), "fixture"),
+                                        (proof,), "2026-12-01", named_study=True)
+        with self.assertRaisesRegex(DocumentError, "STUDY_RESULTS_RELEASE_DATE_UNBOUND"):
+            read_milestone_evidence({**binding, "page": 2}, edition, PDFDocument(digest, (notice, quote), "fixture"),
+                                    (proof,), "2026-12-01", named_study=True)
+
     def test_native_repeat_can_be_located_in_a_unique_enclosing_statement(self):
         first = "Mica Project had drilling results in August 2025."
         second = "Quartz Project had drilling results in August 2025."

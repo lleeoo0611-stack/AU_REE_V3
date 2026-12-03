@@ -252,6 +252,8 @@ R160 找回十份封存 PDF 的同 SHA 原件，候選顯示維持 1,384 格。[
 
 R161 從 Nolans 原報跨頁連結讀回 15 種氧化物占 TREO 的 Total 比例與揭露計數。展示有值 1,400 格。[原件、逐格差異及重播](../research/census_linked_treo_proportions_r161.md)
 
+R162 以 Goschen Central 同版發行人公告補入一格 Scoping Study，展示候選累計 1,401 格。[來源、逐格差異及重播](../research/census_issuer_study_readback_r162.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
