@@ -26,7 +26,8 @@ function evidenceItem(parent, item) {
   element("strong", valueLabel(item), card);
   if (item.badges.length) element("p", item.badges.map(badge =>
     badge === "CALCULATED" && item.origin === "DISPLAY_DERIVATION" ? "候選展示計算值" : badges[badge]).join(" · "), card);
-  const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, item.date_basis,
+  const dateBasis = item.date_basis === "REPORTED_ESTIMATE_MONTH_ABBREVIATED" ? "原報估算年月（年份縮寫）" : item.date_basis;
+  const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, dateBasis,
     item.geometry_role, item.context?.period].filter(Boolean).join(" · ");
   if (metadata) element("p", metadata, card);
   if (item.origin === "ENGINEERING_PLAN") element("p", "工程計畫 · 依來源當時的情境", card);

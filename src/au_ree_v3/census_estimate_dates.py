@@ -13,6 +13,7 @@ from .issuer_publication import archive_index_url, parse_archive_index
 from .issuer_status import index_scope_aliases
 from .public_source_intake import RECEIPT_SCHEMA
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
+from .resource_statement_qualifiers import resource_effective_by_cutoff, reviewed_resource_effective_date
 from .resource_statement_text import original_resource_quote, registered_resource_scope
 from .resource_table_binding import original_line_span
 from .source_link_discovery import replay_pdf_link_pages
@@ -23,6 +24,23 @@ _DATE_ROLE = "ESTIMATE_EFFECTIVE_DATE"
 _PUBLICATION_ROLE = "PUBLICATION_UPPER_BOUND"
 _PUBLICATION_PROFILE = "census-issuer-archive-bounds-v1"
 _ISSUER_ARCHIVE_LABEL = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})\s+(.+)$")
+_ABBREVIATED_RESOURCE_MONTH = re.compile(
+    r"^Mineral Resources? as at (?P<month>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[-–]\d{2})"
+    r"(?=\s*(?:\(|:|[.]?$))", re.I,
+)
+
+
+def reviewed_estimate_label(quote, cutoff):
+    """Read a reviewed resource date with the calendar precision in its caption."""
+    if resolved := reviewed_resource_effective_date(quote):
+        if resource_effective_by_cutoff(resolved, cutoff):
+            return resolved["date"], {"date": resolved}
+        return None
+    if match := _ABBREVIATED_RESOURCE_MONTH.match(" ".join(quote.split())):
+        label = match["month"]
+        as_reported = {"as_reported": label, "precision": "MONTH", "calendar_year_resolved": False}
+        return label, {"date": as_reported, "role": "REPORTED_ESTIMATE_MONTH_ABBREVIATED"}
+    return None
 
 
 def _receipt_rows(store, digest):
