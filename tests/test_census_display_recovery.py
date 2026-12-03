@@ -238,7 +238,7 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         ))
         document = PDFDocument(SHA, (text,), "synthetic")
         name = SimpleNamespace(name="Example Rare Earths Project — As at 22 September 2026 resource scope")
-        qualified = {CAPTURE: SimpleNamespace(status="ELIGIBLE", publication_date="2026-10-01", decision_id="a" * 64)}
+        qualified = {CAPTURE: SimpleNamespace(status="ELIGIBLE", cutoff="2026-12-01", publication_date="2026-10-01", decision_id="a" * 64)}
         def get(line, quote, *, eligible=qualified):
             detail = {"evidence": {"sha256": SHA, "page": 1, "quote": quote, "locator": f"PDF page 1, line {line}"}}
             project = {"entries": {"mre_date": [], "mre_status": []}, "mre_details": [detail]}
@@ -251,6 +251,8 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(get(6, "Total 90 130"))
         self.assertFalse(get(6, "Total 100 150"))
         self.assertFalse(get(3, "Total 100 150", eligible={}))
+        premature = {CAPTURE: SimpleNamespace(status="ELIGIBLE", cutoff="2026-09-01")}
+        self.assertFalse(get(3, "Total 100 150", eligible=premature))
 
     def test_existing_qualified_mre_release_is_only_an_upper_bound(self):
         proof = {"published_at": "2023-06-01"}

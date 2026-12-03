@@ -74,7 +74,7 @@ def display_estimate_dates(project, registered, edition_by_sha, survey, qualifie
     for document, source, temporal, page, (scope, scope_line, line, text) in _dated_scope_facts(
         project["mre_details"], registered, edition_by_sha, survey, qualified,
     ):
-        if not (day := publication_calendar_date(text)):
+        if not (day := publication_calendar_date(text)) or day > temporal.cutoff:
             continue
         quote = document.locate(page, line=line).text.strip()
         proof = source_anchor(source, page=page, quote=quote, locator=f"PDF page {page}, line {line}",
