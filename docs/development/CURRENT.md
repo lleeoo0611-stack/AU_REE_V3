@@ -276,6 +276,8 @@ R172 核驗 Barkly、Yin 與 Yttria 的原報 NdPr 及 Dy＋Tb 欄，展示候�
 
 R173 回讀 Narraburra Indicated 及 Yin Inferred 分類小計，候選有值達 1,430 格。[原件定位、逐格差異及重播](../research/census_classified_subtotals_r173.md)
 
+R174 核驗 Yangibana 全案原報 Measured＋Indicated 小計，展示候選達 1,433 格。[原件、逐格差異及重播](../research/census_project_subtotals_r174.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
