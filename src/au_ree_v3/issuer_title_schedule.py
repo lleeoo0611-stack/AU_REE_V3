@@ -63,12 +63,12 @@ def _quarterly_panel(lines, project, latest):
 
 def quarterly_issuer_title_rows(document, project, temporal):
     """Return explicit positive holding rows, with the raw schedule date and wording."""
-    if not document or not temporal.earliest_proven_public_date:
+    if not document or not (proven := getattr(temporal, "earliest_proven_public_date", None)):
         return
     names = {value.casefold() for value in index_scope_aliases(project)}
     for page, body in enumerate(document.pages, 1):
         lines = body.splitlines()
-        panel = _quarterly_panel(lines, project, min(temporal.cutoff, temporal.earliest_proven_public_date))
+        panel = _quarterly_panel(lines, project, min(temporal.cutoff, proven))
         if not panel:
             continue
         header, date, date_anchor, heading = panel
@@ -133,11 +133,11 @@ def _withdrawn_title_rows(document, page, lines, start, project, states, names):
 
 def historical_issuer_title_rows(document, project, temporal, state_names):
     """Read dated holdings or explicit relinquishment, preserving the historical role."""
-    if not document or not temporal.earliest_proven_public_date or not state_names:
+    if not document or not state_names or not (proven := getattr(temporal, "earliest_proven_public_date", None)):
         return
     names = {name.casefold() for name in index_scope_aliases(project)}
     states = {state.casefold() for state in state_names}
-    latest = min(temporal.cutoff, temporal.earliest_proven_public_date)
+    latest = min(temporal.cutoff, proven)
     for page, body in enumerate(document.pages, 1):
         lines = body.splitlines()
         starts = [n for n, line in enumerate(lines) if _ANNUAL_LABEL.fullmatch(line.strip())]
