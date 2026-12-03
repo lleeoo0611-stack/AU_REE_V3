@@ -12,6 +12,7 @@ from .census_display_recovery import display_reported_measurement, display_tempo
 from .census_estimate_dates import (
     reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year, reviewed_resource_panel_date,
 )
+from .census_native_magnet_groups import native_magnet_group_facts
 from .contracts import canonical_json
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
@@ -243,8 +244,7 @@ def _reviewed_quantities(record, missing, entries, survey, cutoff):
                                      "estimate_date_anchor": date_proof}, fields
 
 
-def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
-    """Display verified context from reviewed layout, including annex-only measurements."""
+def _reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
     yield from reviewed_ore_oxide_percent_facts(entries, inputs, project, scoped, survey, qualified)
     wanted = (*_REVIEWED_FIELDS, *_QUANTITIES)
     missing = {field for field in wanted if not entries.get(field)}
@@ -298,6 +298,12 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     yield from reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_reported_oxide_groups(entries, project, scoped, survey, qualified)
     yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
+
+
+def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified, *, cutoff=None):
+    """Display reviewed context and replay group grades on already bound source rows."""
+    yield from _reviewed_statement_context(entries, inputs, project, scoped, survey, qualified)
+    yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
 
 
 def _reviewed_grade_for_row(grades, record):

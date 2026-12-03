@@ -1,0 +1,685 @@
+{
+  "base_commit": "32d88ddb7a52cb1563de679c8fa7223757773465",
+  "candidate_id": "9ce9442fd3ba050e9a24729be50f38ce62222850689867faae4f50697838652e",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Every R170 display field was compared.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Verified the four original magnet oxide readings on desktop and mobile in hosted and standalone previews.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": 3,
+      "reason": "Four original MREO grades are displayed in three cells with separate classes.",
+      "status": "PASS"
+    },
+    "double_display_replay": {
+      "achieved": 6,
+      "reason": "Six display artifacts match across both offline CAS runs.",
+      "status": "PASS"
+    },
+    "exact_public_capture_cutoff": {
+      "achieved": 1,
+      "reason": "Barkly exact public capture proves the original was public by 2026-11-30; the publisher day is not asserted.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Exact formal dependencies and independent storage remain unavailable.",
+      "status": "BLOCKED"
+    },
+    "formal_value_preservation": {
+      "achieved": 91,
+      "reason": "Formal values and lineage match R170.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 2096,
+      "reason": "Evidence and column attribution remain unresolved.",
+      "status": "BLOCKED"
+    },
+    "remaining_worklist": {
+      "achieved": 2767,
+      "reason": "All R170 blank fields were compared against the current display build.",
+      "status": "PASS"
+    },
+    "reviewed_magnet_groups": {
+      "achieved": 4,
+      "reason": "Each original ppm lane matches an already bound TREO row and a cited four-member magnet oxide definition.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      988,
+      998
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      172,
+      173
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0689,
+    "src_python_loc": 183,
+    "tests_python_loc": 70,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "6d9ef0a5898dc2a3ed7962737bebed6bd3d018ec",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_remaining_cells_r171.json.gz",
+      "docs/research/census_native_magnet_delta_r171.json.gz",
+      "docs/research/blocker_forecast_r171.json",
+      "docs/research/census_native_magnet_r171.md",
+      "docs/research/round_summary_r171.json",
+      "config/research_profiles/census_native_magnet_groups_v1.json",
+      "src/au_ree_v3/census_native_magnet_groups.py"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/census_display_statement_context.py",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_display_standard.py",
+      "tests/test_census_resource_composition.py",
+      "web/assets/census-standard.mjs",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse sums both offline candidate compiles. Fetch and complete formal release validation were not executed. Development and reporting elapsed time were not measured; their zero values are schema placeholders.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 220.966,
+    "quick": 3.721719551998831,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1421,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "da0ab792e53536e8ad7c9b847f2a3a161e33bbf0d5b1653225f595eb9e853489",
+    "before": 1418,
+    "blocker_forecast_sha256": "0f062c2d42192492f4cdd7faeec2cd63ecdc6c636ba9b5b3e814226aaf087073",
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "grade_entries": 4,
+        "mode": "online",
+        "projects": 93,
+        "resource_evidence_drawers": 3,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "grade_entries": 4,
+        "mode": "online",
+        "projects": 93,
+        "resource_evidence_drawers": 3,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "grade_entries": 4,
+        "mode": "offline",
+        "projects": 93,
+        "resource_evidence_drawers": 3,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "grade_entries": 4,
+        "mode": "offline",
+        "projects": 93,
+        "resource_evidence_drawers": 3,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1685,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 411,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 199,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 191,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 134,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 91,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 37,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 10,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      }
+    ],
+    "cell_transitions": [
+      {
+        "after": "NEEDS_VERIFICATION",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 2598
+      },
+      {
+        "after": "PRESENT",
+        "before": "PRESENT",
+        "cells": 1418
+      },
+      {
+        "after": "NOT_REPORTED",
+        "before": "NOT_REPORTED",
+        "cells": 110
+      },
+      {
+        "after": "NO_MRE_IN_REVIEWED_SOURCES",
+        "before": "NO_MRE_IN_REVIEWED_SOURCES",
+        "cells": 56
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 3
+      }
+    ],
+    "changed_cells": 3,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 467180,
+        "seconds": 110.535,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 467040,
+        "seconds": 110.431,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "delta_sha256": "bce40b2df7ffce81a559eacb3b339bcbed5bb0881c75f18e4c82010a1aec2c3e",
+    "display_output_sha256": {
+      "census.csv": "cfb3e83008b0d9c37c488cc8343c3f861252ae1441236318ea90e7a087dc0ec8",
+      "census.json": "75fbf897f8b898e76a6c50b930803318163c6de19c7a682faa33e8b8ffe99582",
+      "census_long.csv": "d18ef7a12ad87c0a4d1c906751bb3458d2971978ee38bba794cc7c5034797cde",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "83158b70b35ce32c21b998650c20c6db6202d6f2d8aca27d3deeefbc5fd17a63",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "documented_preflight": {
+      "eligible_documents": 209,
+      "eligible_project_pdf_pairs": 262,
+      "missing_projects": 89,
+      "possible_original_pages": 25
+    },
+    "formal_values_exact": 91,
+    "gains": [
+      {
+        "category": "INFERRED_ONLY",
+        "chemistry_mode": "PRINTED_OXIDE_FORMULAS",
+        "column_id": "magnet_reo",
+        "locator": "PDF page 20, line 39, columns 70-72",
+        "physical_page": 20,
+        "project_id": "AU-ad64122c217f0dbfabc8",
+        "purpose": "AS_REPORTED_RESOURCE",
+        "scope": "Barkly Inferred Mineral Resource Vanadis and Benmara at 570 ppm MREO",
+        "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+        "statement_id": "0348a08a9cee7d87a8b3e8cad338be44d589e674df50810cb9de6b0151da7360",
+        "unit": "ppm",
+        "value": "702"
+      },
+      {
+        "category": "INFERRED_ONLY",
+        "chemistry_mode": "PRINTED_OXIDE_FORMULAS",
+        "column_id": "magnet_reo",
+        "locator": "PDF page 94, line 26, columns 129-134",
+        "physical_page": 94,
+        "project_id": "AU-d28382dfa82f1664065e",
+        "purpose": "AS_REPORTED_RESOURCE",
+        "scope": "Table 1: Narraburra Mineral Resource Estimation figures",
+        "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+        "statement_id": "2ccb8e0a56b18cf87970b198da472fbddb5371b5870d776721d56f82522f8943",
+        "unit": "ppm",
+        "value": "135.34"
+      },
+      {
+        "category": "INFERRED_ONLY",
+        "chemistry_mode": "PRINTED_ELEMENT_DEFINITION_WITH_SAME_ROW_OXIDES",
+        "column_id": "magnet_reo",
+        "locator": "PDF page 14, line 12, columns 62-64",
+        "physical_page": 14,
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "purpose": "AS_REPORTED_RESOURCE",
+        "scope": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+        "source_sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+        "statement_id": "699b11c8fb55386065fcf542893433f644a933090e399b28fd8f66f2df170879",
+        "unit": "ppm",
+        "value": "110"
+      },
+      {
+        "category": "INDICATED_ONLY",
+        "chemistry_mode": "PRINTED_ELEMENT_DEFINITION_WITH_SAME_ROW_OXIDES",
+        "column_id": "magnet_reo",
+        "locator": "PDF page 14, line 11, columns 62-64",
+        "physical_page": 14,
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "purpose": "AS_REPORTED_RESOURCE",
+        "scope": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+        "source_sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+        "statement_id": "b85034bdc54bee72939b8ef3b52e7ded619575b9db4ac197dafe5904ff48c09d",
+        "unit": "ppm",
+        "value": "100"
+      }
+    ],
+    "independent_oracle": {
+      "engine": "1.26.6",
+      "method": "independent-pdf-bounding-box-v1",
+      "readings": [
+        {
+          "category": "INFERRED_ONLY",
+          "definition": "MREO (Nd2O3 + Pr6O11 + Tb4O7 + Dy2O3)",
+          "header_box": [
+            221.85000610351562,
+            475.38800048828125,
+            243.74600219726562,
+            485.156005859375,
+            "MREO"
+          ],
+          "physical_page": 20,
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+          "unit": "ppm",
+          "unit_box": [
+            222.10000610351562,
+            485.13800048828125,
+            243.1800079345703,
+            494.906005859375,
+            "(ppm)"
+          ],
+          "value": "702",
+          "value_box": [
+            226.35000610351562,
+            585.157958984375,
+            239.12200927734375,
+            594.9259643554688,
+            "702"
+          ]
+        },
+        {
+          "category": "INFERRED_ONLY",
+          "definition": "Total permanent magnet REOs (Pr6O11 + Nd2O3 + Tb4O7 + Dy2O3)",
+          "header_box": [
+            452.7489929199219,
+            212.33534240722656,
+            479.1309814453125,
+            224.8273468017578,
+            "MREO4"
+          ],
+          "physical_page": 94,
+          "project_id": "AU-d28382dfa82f1664065e",
+          "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+          "unit": "ppm",
+          "unit_box": [
+            456.64898681640625,
+            239.81520080566406,
+            479.239013671875,
+            252.3072052001953,
+            "(ppm)"
+          ],
+          "value": "135.34",
+          "value_box": [
+            454.1289978027344,
+            329.33221435546875,
+            479.2120361328125,
+            341.3742370605469,
+            "135.34"
+          ]
+        },
+        {
+          "category": "INFERRED_ONLY",
+          "definition": "Magnet Rare Earth Oxides (MREO) defined as Pr, Nd, Tb, Dy",
+          "header_box": [
+            216.1699981689453,
+            346.9399719238281,
+            239.63299560546875,
+            355.9399719238281,
+            "MREO"
+          ],
+          "physical_page": 14,
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "source_sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+          "unit": "ppm",
+          "unit_box": [
+            219.41000366210938,
+            358.219970703125,
+            236.32701110839844,
+            367.219970703125,
+            "ppm"
+          ],
+          "value": "110",
+          "value_box": [
+            220.25,
+            386.77996826171875,
+            235.37969970703125,
+            396.7399597167969,
+            "110"
+          ]
+        },
+        {
+          "category": "INDICATED_ONLY",
+          "definition": "Magnet Rare Earth Oxides (MREO) defined as Pr, Nd, Tb, Dy",
+          "header_box": [
+            216.1699981689453,
+            346.9399719238281,
+            239.63299560546875,
+            355.9399719238281,
+            "MREO"
+          ],
+          "physical_page": 14,
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "source_sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+          "unit": "ppm",
+          "unit_box": [
+            219.41000366210938,
+            358.219970703125,
+            236.32701110839844,
+            367.219970703125,
+            "ppm"
+          ],
+          "value": "100",
+          "value_box": [
+            220.25,
+            372.3799743652344,
+            235.37969970703125,
+            382.3399658203125,
+            "100"
+          ]
+        }
+      ]
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "f7cc7958c718b4bca94aacaba9756baf12cbc79e5235e6db00e3c8d16ba8129c",
+      "display_recovery_sha256": "0a3329af1e750fadb9feba17f4246785da38975fe423c472a00af12dfe538df8",
+      "estimate_date_readback_sha256": "779a71d47fd9f84985c31b68b204e14d0443175570f30f3fa036264db9993a89",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_estimate_year_bindings_v1.json": "a04e485cf1dcc05f17b30dd4075ec49ddbb6a7d576d76466d3e7c373be68ac07",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_historical_studies.py": "922ac10dd7dceae98520baaa82d8291e6aa5a76a7e7ba3b521c077dc7be3a593",
+        "census_historical_study_releases_v1.json": "6a0740d6004504ea5c8469839808b70fcf73fb71b5da8dc82f452b7aeeca95ab",
+        "census_interpreted_deposits.py": "be77f8510525a95cf5058f270ca900c268af1c311b91fa7e27cd62536b6d1dcd",
+        "census_interpreted_deposits_v2.json": "975e5baf7c9b0eb9ea2944239d4c1970106ba2ec1c62aad830175141e47009d1",
+        "census_issuer_archive_bounds_v1.json": "5bae4b8aac4153aa7dfcd2db15c6f571eb729772ed31cabb42db30d167b8cc00",
+        "census_jorc_tenements.py": "2014a9cac31e5b92aac224c493489375026b24016b1c4618191cf038ee5c7c40",
+        "census_named_study_releases_v1.json": "3352f899c733d1511e49edaba60b21346c73ad1f48606868a49fca289359ef08",
+        "census_native_magnet_groups.py": "57bfd2a04b9dbe7fc9dd037b953611eba6bbbdc13e095613d3eda176ec59408e",
+        "census_native_magnet_groups_v1.json": "7451e262a5354675dbda5829b482638fa38d26531dcf5bfa39bd8bd9ea64e1e9",
+        "census_public_disclosure_implementation": "cee9cfb1e7d8ad0f02fbfee5cce7427261db9ac443f6549e03e36d4b24219a1c",
+        "census_public_disclosure_intakes": "210a146f22389182bd10ca2bf4813f0dd95ad62d153f866cf7c0ae6750d20d9f",
+        "deposit_classification.py": "f4356f6fc3ab42a8aaef5c3a4f3131317e7f876c4b8fae3126e41f315012be00",
+        "development.py": "93af783950f7ae00fcbf612acb9ffd2c5b601b0cffdaf3473e914928bba6e4f8",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "exchange_listing.py": "e15cdf2cea170dd3461d261bf54df9f75097943e9c0ba253ef421727831273da",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "785d41c00de572245478c370329dd41b992762652b1ae5aeb4ca39f47f3da937",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_scope_evidence.py": "f89a662bab43d08844adde963526f42580c95534af6d70cd6596653151a2203f",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_display_layout.py": "56ca8b6ec161b973c5c7595f2aef57417a3915b959a78534807d33d24427f92f",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers.py": "999187472ba0f42f9fca3d72b5c3c55ee9913884f7835db605bdb96af50daa71",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "f8edca57f8d9989f686b3146651a005d7b6605a9f81193b1ba33020b89d12f2d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "linked_treo_proportions_sha256": "8f39acd66eeef4d94dfb4856c277bf09d37fb3ee99557c51fc218c2f7a7fb54f",
+        "paired_oxide_grades_sha256": "83a6e61dde0b3ccb6a3a88761be85e899ef874e9885723721309ed8224dd278a",
+        "sha256": "498892cf4348fe1da3c13c7d8c7c795442e669097acf62ecd62a0e92c9006536"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "0852570ee8e7f459ec258e92adc95519a0fc11e9af84721f61f9d053ad09b965",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "6d3c723192e9adb8472f558d0c7fc2939db3453e791d13e506cddb04f63961c8",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "----------------------------------------------------------------------",
+      "Ran 1052 tests in 29.706s",
+      "",
+      "OK (skipped=125)"
+    ],
+    "previous_main_ci": [
+      {
+        "conclusion": "success",
+        "databaseId": 47184075922,
+        "event": "push",
+        "headSha": "32d88ddb7a52cb1563de679c8fa7223757773465",
+        "jobs": [
+          {
+            "completedAt": "2026-12-03T19:21:55Z",
+            "conclusion": "success",
+            "name": "Development governance",
+            "startedAt": "2026-12-03T19:21:27Z",
+            "status": "completed"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47184075922"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 47184075974,
+        "event": "push",
+        "headSha": "32d88ddb7a52cb1563de679c8fa7223757773465",
+        "jobs": [
+          {
+            "completedAt": "2026-12-03T19:23:19Z",
+            "conclusion": "success",
+            "name": "Static and unit",
+            "startedAt": "2026-12-03T19:21:27Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-03T19:21:56Z",
+            "conclusion": "success",
+            "name": "Frozen reference integrity",
+            "startedAt": "2026-12-03T19:21:27Z",
+            "status": "completed"
+          },
+          {
+            "completedAt": "2026-12-03T19:24:52Z",
+            "conclusion": "success",
+            "name": "Exact resource integration",
+            "startedAt": "2026-12-03T19:21:27Z",
+            "status": "completed"
+          }
+        ],
+        "status": "completed",
+        "url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47184075974"
+      }
+    ],
+    "processed_blank_keys": 2767,
+    "reason_only_transitions": [],
+    "remaining_blank": 2764,
+    "remaining_ledger": {
+      "gzip_sha256": "699b548a58d793b4339a8f5dadc6057580cc35f259036e84305592b2faf989b4",
+      "path": "docs/research/census_remaining_cells_r171.json.gz"
+    },
+    "resolved_previous_gates": {
+      "EVIDENCE_UNBOUND": 3
+    },
+    "unresolved_count": 2096
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

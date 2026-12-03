@@ -463,13 +463,13 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
 
 
-def add_reviewed_estimate_context(project, registered, scoped, survey, qualified, inputs):
+def add_reviewed_estimate_context(project, registered, scoped, survey, qualified, inputs, *, cutoff=None):
     entries = project["entries"]
     for day, proof, fields in display_estimate_dates(project, registered, scoped, survey, qualified):
         entries["mre_date"].append(entry(day, "ESTIMATE_CONTEXT", proof, **fields))
         if not entries["mre_scope"]:
             entries["mre_scope"].append(entry(fields["scope"], "ESTIMATE_CONTEXT", proof, **fields))
-    for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified):
+    for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified, cutoff=cutoff):
         origin = "AS_REPORTED_RESOURCE" if "raw_value" in fields else "ESTIMATE_CONTEXT"
         entries[field].append(entry(value, origin, proof, **fields))
     for field, value, proof, fields in reported_mineral_assemblage(entries, scoped, survey, qualified):
@@ -807,7 +807,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"])
-        add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs)
+        add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
