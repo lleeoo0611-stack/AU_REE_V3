@@ -23,7 +23,7 @@ from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
-from au_ree_v3.resource_attribute_geometry import transposed_oxide_facts
+from au_ree_v3.resource_attribute_geometry import heavy_mineral_oxide_facts, transposed_oxide_facts
 from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers, resource_area_caption_cutoff
 from au_ree_v3.table_geometry import GeometryCell, GeometryRow
 
@@ -265,6 +265,11 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         metadata["cutoff_anchor"] = {**bound_note, "locator": "PDF page 1, line 1"}
         self.assertEqual(set(facts({"el_nd2o3": [item]})), {"mre_scope"})
         metadata["cutoff_anchor"] = bound_note
+        metadata["material"] = {"basis": "HEAVY_MINERAL", "denominator": "REPORTED_HEAVY_MINERAL_COMPONENT"}
+        self.assertEqual(facts({"el_nd2o3": [item]}), {})
+        self.assertEqual({field for field, *_ in source_bound_statement_context(
+            {"el_nd2o3": [item]}, survey, heavy_mineral=True)}, {"mre_scope", "mre_cutoff"})
+        metadata.pop("material")
         metadata["roles"] = {"CUTOFF": {"status": "CONFLICT"}}
         self.assertEqual(set(facts({"el_nd2o3": [item]})), {"mre_scope"})
         metadata["scope_anchor"] = {**scope, "text": "Unrelated scope"}
@@ -333,6 +338,40 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         outputs = records(title.replace("at 31", "published at 31"), "cut-off used 1.0%")
         self.assertNotIn("mre_date", outputs)
         self.assertNotIn("mre_cutoff", outputs)
+
+    def test_resource_oxide_panel_keeps_heavy_mineral_denominator_and_native_species(self):
+        def rail(label, *items):
+            return f"{label:>13}" + "".join(f"{item:>11}" for item in items)
+
+        notice = ("Table 2: REO content in the HM for ABC123 (an allowance for Y2O3 was", "made)")
+        section = (
+            *notice, "Rare Earth Element Oxide in HM2 (%)",
+            rail("Category", "CeO₂", "Nd2O3", "Pr2O3", "Dy2O3", "Y2O3"),
+            rail("Measured", "0.71", "0.32", "0.10", "0.052", "0.27"),
+            rail("Indicated", "0.79", "0.33", "0.11", "0.044", "0.28"),
+            rail("TOTAL3", "0.75", "0.34", "0.12", "0.046", "0.29"),
+            "Mineral Resources are reported at a cut-off grade of 1.0% HM.",
+            "The rare earth element oxide is reported as a percentage of the HM content from the reported Mineral",
+            "Resource.",
+        )
+
+        def facts(text, name="Example Mineral Sands Project — ABC Corp ABC123"):
+            document = PDFDocument(SHA, (text,), "synthetic")
+            needed = {"el_ceo2", "el_nd2o3", "el_pr6o11", "el_dy2o3", "el_y2o3"}
+            return {field: (value, proof, extra) for field, value, proof, extra in heavy_mineral_oxide_facts(
+                SimpleNamespace(name=name), EDITION, TEMPORAL, document, needed)}
+
+        text = "\n".join(section)
+        values = facts(text)
+        self.assertEqual(set(values), {"el_ceo2", "el_nd2o3", "el_dy2o3", "el_y2o3"})
+        value, proof, fields = values["el_dy2o3"]
+        self.assertEqual((value, fields["material"], fields["basis"], fields["unit"], fields["category"]),
+                         ("0.046", "HEAVY_MINERAL", "Dy2O3", "%", "TOTAL"))
+        self.assertEqual(proof["metadata"]["cutoff"]["analyte"], "HM")
+        self.assertIn("allowance for Y2O3 was made", fields["scope"])
+        self.assertFalse(facts(text, name="Example Mineral Sands Project — ABC Corp ABC124"))
+        self.assertFalse(facts(text.replace("content from the reported Mineral", "from drillhole sample")))
+        self.assertFalse(facts(text.replace("0.046", "n/a")))
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):

@@ -11,7 +11,7 @@ from .documents import DocumentError
 from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
-from .resource_attribute_geometry import transposed_oxide_facts
+from .resource_attribute_geometry import heavy_mineral_oxide_facts, transposed_oxide_facts
 from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values
 from .resource_statement_text import original_resource_quote, registered_resource_scope, reported_date_matches
 from .resource_table_binding import (
@@ -145,6 +145,7 @@ def coordinate_oxide_facts(project, edition, survey, temporal, needed):
     if not document or not needed:
         return
     yield from transposed_oxide_facts(project, edition, survey, temporal, document, needed)
+    yield from heavy_mineral_oxide_facts(project, edition, temporal, document, needed)
     yield from _inline_inferred_oxides(project, edition, temporal, document, needed)
     yield from _grouped_oxide_facts(project, edition, survey, temporal, document, needed)
     if not oxide_geometry_runtime():

@@ -111,7 +111,7 @@ def _record(value, original, item, evidence, field):
     return value, trace, properties
 
 
-def source_bound_statement_context(entries, survey):
+def source_bound_statement_context(entries, survey, *, heavy_mineral=False):
     """Expose verified scope and cutoff fields without changing a selected measurement."""
     missing = {field for field in _FIELDS if not entries.get(field)}
     if not missing:
@@ -119,10 +119,14 @@ def source_bound_statement_context(entries, survey):
     candidates = defaultdict(dict)
     for item in _measurements(entries):
         evidence = item["evidence"]
+        metadata = evidence["metadata"]
+        material = metadata.get("material") or {}
+        is_heavy_mineral = isinstance(material, dict) and material.get("denominator") == "REPORTED_HEAVY_MINERAL_COMPONENT"
+        if is_heavy_mineral != heavy_mineral:
+            continue
         document = survey.document(evidence["sha256"])
         if document is None:
             continue
-        metadata = evidence["metadata"]
         scope = _scope_witness(document, item, evidence, metadata)
         if scope is None:
             continue
@@ -236,6 +240,7 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             continue
         for value, proof, fields in candidates:
             yield field, value, proof, fields
+    yield from source_bound_statement_context(entries, survey, heavy_mineral=True)
 
 
 def oxide_disclosure_counts(entries):
