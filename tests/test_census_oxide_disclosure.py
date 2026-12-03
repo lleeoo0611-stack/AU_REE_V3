@@ -2,7 +2,7 @@ from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_class_disclosure import unpopulated_display_status
-from au_ree_v3.census_oxide_disclosure import scoped_oxide_disclosure
+from au_ree_v3.census_oxide_disclosure import scoped_oxide_disclosure, scoped_zero_oxide_count
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_table_binding import candidate_numeric_spans
 
@@ -74,3 +74,18 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
         self.assertIsNone(self.native_disclosure("% Nd2O3"))
         self.assertIsNone(self.native_disclosure("% NdPr", attached_scope=False))
         self.assertIsNone(self.native_disclosure("% NdPr", other_table=True))
+
+    def test_zero_count_requires_complete_scoped_review(self):
+        fields = "la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3"
+        cells = {f"el_{field}": {"status": "NOT_REPORTED", "status_reason": "SOURCE_NOT_DISCLOSED"}
+                 for field in fields.split()}
+        cells["elements_reported"] = {"entries": []}
+        original = self.native_disclosure("% Nd₂O₃+Pr₆O₁₁")
+        value, proof, context = scoped_zero_oxide_count(cells, original)
+        self.assertEqual(value, "0/15")
+        self.assertEqual(proof["locator"], original["locator"])
+        self.assertEqual(context["statement_id"], original["statement_id"])
+        self.assertEqual(proof["metadata"]["reviewed_fields"], sorted(set(cells) - {"elements_reported"}))
+        self.assertIsNone(scoped_zero_oxide_count(cells, None))
+        cells["el_nd2o3"] = {"status": "NEEDS_VERIFICATION", "status_reason": "EVIDENCE_UNBOUND"}
+        self.assertIsNone(scoped_zero_oxide_count(cells, original))

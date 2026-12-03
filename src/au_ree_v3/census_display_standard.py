@@ -21,6 +21,7 @@ from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometr
 from .census_display_paired_oxides import paired_original_oxide_grades
 from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
+from .census_oxide_disclosure import scoped_zero_oxide_count
 from .census_display_recovery import (
     alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_backmatter_websites, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
@@ -689,6 +690,9 @@ def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, d
             disclosures.get("oxide_table_review"),
         )
         cells[key] = cell(status=status, reason=reason, reviewed=shas)
+    if count := scoped_zero_oxide_count(cells, disclosures.get("oxide_table_review")):
+        value, proof, fields = count
+        cells["elements_reported"] = cell([entry(value, "REVIEWED_ORIGINALS", proof, **fields)])
 
 
 def pending_legacy_reason(legacy, current):
