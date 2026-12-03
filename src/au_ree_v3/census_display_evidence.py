@@ -277,7 +277,10 @@ def _title_clauses(name):
         rf"\s+(?:comprises?|consists? of|is (?:located|situated) (?:(?:predominantly|mostly|partly) )?(?:within|on))\s+{_TITLE_WORDS}{_TITLE_NOUN})"
         rf"\s+(?P<direct>{_TITLE_LIST})(?:\s+while\s+the\s+{_TITLE_EXTENT}(?:extremities|portions)\s+extend\s+in\s*to\s+"
         rf"(?P<extension>{_TITLE_LIST}))?"
-        rf"|(?P<host>{_TITLE_TOKEN})\s+which hosts\s+the\s+{entity}", re.I,
+        rf"|(?P<host>{_TITLE_TOKEN})\s+which hosts\s+the\s+{entity}"
+        rf"|\bthe company (?:announced that it had|has) acquired\s+{_TITLE_WORDS}{_TITLE_NOUN}\s+"
+        rf"(?P<acquired>{_TITLE_LIST})(?:\s+that (?:cover|are located) [^().;]{{1,110}})?\s*"
+        rf"\(\s*the\s+{entity}\s*\)", re.I,
     )
 
 
