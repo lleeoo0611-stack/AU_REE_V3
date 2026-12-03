@@ -53,8 +53,12 @@ def _row_group(rows):
                 and row.row_label and _AGGREGATE.fullmatch(row.row_label)):
             matches[row.caption_bbox, row.category].append(row)
     for group in matches.values():
-        if len(group) == 1:
-            yield group[0]
+        # Two grids may report complementary species under one caption.
+        # Repeated species under that caption could be unlabelled subgroups.
+        species = [{cell.chemical_basis for cell in row.cells if cell.chemical_basis
+                    and cell.unit == "ppm" and cell.role} & KNOWN_OXIDE_SPECIES for row in group]
+        if len(group) == 1 or all(species) and len(set.union(*species)) == sum(map(len, species)):
+            yield from group
 
 
 def _table_context(document, project, row, survey):
