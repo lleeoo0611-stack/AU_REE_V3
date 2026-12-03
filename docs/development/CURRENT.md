@@ -212,6 +212,8 @@ R140 由既有 ASX 原件及截日前的核驗收據補入三個公告日期並�
 
 R141 核對北領地 GEMIS 5 份歷史報告的固定 SHA，補回 Charley Creek 三個具名範圍的歷史礦權。45 欄候選增至 1,303 格。[原件證據與重播](../research/census_gemis_title_covers_r141.md)
 
+R142 從 Cummins Range 原報組成表補回 13 格氧化物占 TREO 的比例。候選有值 1,316 格。[原件分母、位置與雙 CAS](../research/census_treo_composition_r142.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。

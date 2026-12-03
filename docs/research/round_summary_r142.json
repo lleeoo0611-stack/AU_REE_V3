@@ -1,0 +1,645 @@
+{
+  "base_commit": "7ed52f2f02e0f17bb2c3d4419c55279eb66d93f9",
+  "candidate_id": "a52a355efc915438a5987d58e4d77501f8bc8c7fd816f20f7907d58f7d483ead",
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Reconciled every display cell to R141.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 2,
+      "reason": "Browser renders the source drawer in desktop and mobile layouts.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": 13,
+      "reason": "Thirteen distinct oxide shares were printed in the verified issuer resource-based composition table.",
+      "status": "PASS"
+    },
+    "double_display_replay": {
+      "achieved": 6,
+      "reason": "Six output artifacts exactly match across the two separate offline CAS roots.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Missing exact formal prerequisites and independent storage remain.",
+      "status": "BLOCKED"
+    },
+    "formal_value_preservation": {
+      "achieved": 91,
+      "reason": "Exact formal values and lineage CSV identical to R134.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 2194,
+      "reason": "Column attribution and evidence gaps persist.",
+      "status": "BLOCKED"
+    },
+    "remaining_worklist": {
+      "achieved": 2882,
+      "reason": "Updated every previous blank key with its existing or verified outcome.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      937,
+      937
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      166,
+      166
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0664,
+    "src_python_loc": 79,
+    "tests_python_loc": 42,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "9a49a66369c41c3113bf0edd69bbb8a8fb5594f4",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_remaining_cells_r142.json.gz",
+      "docs/research/census_treo_composition_r142.md",
+      "docs/research/round_summary_r142.json",
+      "docs/research/census_oxide_lead_recheck_r142.json.gz",
+      "docs/research/census_treo_composition_delta_r142.json.gz",
+      "tests/test_census_resource_composition.py"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/census_display_oxide_geometry.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse sums the cold display replay wall times. The whole formal workflow was blocked by missing pinned CAS evidence.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 169.044,
+    "quick": 2.973418475998187,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1316,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "30237dd1dfbc32784b4854a6016f9ac4d8ff686915c9b5707aba693d70b15df1",
+    "before": 1303,
+    "browser": {
+      "browser": "Chromium 156.0.8078.79",
+      "candidate": "a52a355efc915438a5987d58e4d77501f8bc8c7fd816f20f7907d58f7d483ead",
+      "columns": [
+        "el_la2o3",
+        "el_y2o3"
+      ],
+      "interaction": "keyboard evidence buttons",
+      "status": "PASS",
+      "widths": [
+        1366,
+        390
+      ]
+    },
+    "by_reason": [
+      {
+        "cells": 1744,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 450,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 203,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 191,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 134,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 93,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 37,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 13,
+        "classification": "FILLED",
+        "reason": "CENSUS_VALUE_PRESENT"
+      },
+      {
+        "cells": 11,
+        "classification": "DATA_GAP",
+        "reason": "DATASET_VERSION_DATE_UNPROVEN"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "OFFICIAL_SOURCE_OR_FEATURE_UNAVAILABLE"
+      }
+    ],
+    "cell_transitions": [
+      {
+        "after": "NEEDS_VERIFICATION",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 2694
+      },
+      {
+        "after": "PRESENT",
+        "before": "PRESENT",
+        "cells": 1303
+      },
+      {
+        "after": "NOT_REPORTED",
+        "before": "NOT_REPORTED",
+        "cells": 119
+      },
+      {
+        "after": "NO_MRE_IN_REVIEWED_SOURCES",
+        "before": "NO_MRE_IN_REVIEWED_SOURCES",
+        "cells": 56
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 13
+      }
+    ],
+    "changed_cells": 14,
+    "changed_files_internal_state": {
+      "formal_verification_csv": "BYTE_IDENTICAL",
+      "new_source_pins_in_candidate": 0
+    },
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 458108,
+        "seconds": 84.615,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 446236,
+        "seconds": 84.429,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_output_sha256": {
+      "census.csv": "05a2a8f8814900c3fc102ec4d52f632e082f1251c552e8fb496a76b293e7ef73",
+      "census.json": "b804f387f9ffcb62f7bb60b87e55ed4d7284d361588ec703a0766ccf0fbbc5e6",
+      "census_long.csv": "2598b47e848b73eda1e17e2f52bf8a7b79413059e32ed1871f3fe4407b0e7f44",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "9fbc9cc89e6f5e6d026e7814f2bf50ccc12ec02c11b38729aa07f24a1e669899",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "formal_values_exact": 91,
+    "gains": [
+      {
+        "column": "el_ceo2",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "CeO2",
+            "locator": "PDF page 2, line 41",
+            "page": 2,
+            "quote": "CeO2 1.1 45.5% 0.5 1.5%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "45.5"
+          }
+        ]
+      },
+      {
+        "column": "el_dy2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Dy2O3",
+            "locator": "PDF page 2, line 50",
+            "page": 2,
+            "quote": "Dy2O3 595.0 0.8% 4.5 13.2%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.8"
+          }
+        ]
+      },
+      {
+        "column": "el_er2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Er2O3",
+            "locator": "PDF page 2, line 52",
+            "page": 2,
+            "quote": "Er2O3 - 0.2% - 0.0%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.2"
+          }
+        ]
+      },
+      {
+        "column": "el_eu2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Eu2O3",
+            "locator": "PDF page 2, line 47",
+            "page": 2,
+            "quote": "Eu2O3 26.0 0.6% 0.2 0.4%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.6"
+          }
+        ]
+      },
+      {
+        "column": "el_gd2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Gd2O3",
+            "locator": "PDF page 2, line 48",
+            "page": 2,
+            "quote": "Gd2O3 36.0 1.5% 0.5 1.6%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "1.5"
+          }
+        ]
+      },
+      {
+        "column": "el_ho2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Ho2O3",
+            "locator": "PDF page 2, line 51",
+            "page": 2,
+            "quote": "Ho2O3 - 0.1% - 0.0%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.1"
+          }
+        ]
+      },
+      {
+        "column": "el_la2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "La2O3",
+            "locator": "PDF page 2, line 40",
+            "page": 2,
+            "quote": "La2O3 1.1 24.1% 0.3 0.8%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "24.1"
+          }
+        ]
+      },
+      {
+        "column": "el_lu2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Lu2O3",
+            "locator": "PDF page 3, line 4",
+            "page": 3,
+            "quote": "Lu2O3 - 0.02% - 0.0%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.02"
+          }
+        ]
+      },
+      {
+        "column": "el_sm2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Sm2O3",
+            "locator": "PDF page 2, line 46",
+            "page": 2,
+            "quote": "Sm2O3 2.5 2.4% 0.1 0.2%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "2.4"
+          }
+        ]
+      },
+      {
+        "column": "el_tb4o7",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Tb4O7",
+            "locator": "PDF page 2, line 49",
+            "page": 2,
+            "quote": "Tb4O7 2,300.0 0.2% 3.9 11.4%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.2"
+          }
+        ]
+      },
+      {
+        "column": "el_tm2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Tm2O3",
+            "locator": "PDF page 3, line 2",
+            "page": 3,
+            "quote": "Tm2O3 - 0.02% - 0.0%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.02"
+          }
+        ]
+      },
+      {
+        "column": "el_y2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Y2O3",
+            "locator": "PDF page 3, line 5",
+            "page": 3,
+            "quote": "Y2O3 10.0 2.7% 0.3 0.8%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "2.7"
+          }
+        ]
+      },
+      {
+        "column": "el_yb2o3",
+        "project": "Cummins Range Rare Earths-Phosphate Project",
+        "project_id": "AU-9b667066e6eb66753005",
+        "values": [
+          {
+            "basis": "Yb2O3",
+            "locator": "PDF page 3, line 3",
+            "page": 3,
+            "quote": "Yb2O3 - 0.1% - 0.0%",
+            "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+            "unit": "% of TREO",
+            "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf",
+            "value": "0.1"
+          }
+        ]
+      }
+    ],
+    "independent_oracle": {
+      "el_ceo2": 1,
+      "el_dy2o3": 1,
+      "el_er2o3": 1,
+      "el_eu2o3": 1,
+      "el_gd2o3": 1,
+      "el_ho2o3": 1,
+      "el_la2o3": 1,
+      "el_lu2o3": 1,
+      "el_sm2o3": 1,
+      "el_tb4o7": 1,
+      "el_tm2o3": 1,
+      "el_y2o3": 1,
+      "el_yb2o3": 1
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "f52dd23db64da888d60a80c7263dbf38adccbdd965a24a5b91f645c9bc606659",
+      "display_recovery_sha256": "3b2ca0f26f87c68ef9be582bb4587da6417b1465e71166e5afc99c7dd7327f92",
+      "estimate_date_readback_sha256": "e7c3d41ad14fe7b3c956a032d095a2cd598311af0baf2eea97c6bc2ae778bb7f",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_issuer_archive_bounds_v1.json": "5bae4b8aac4153aa7dfcd2db15c6f571eb729772ed31cabb42db30d167b8cc00",
+        "census_public_disclosure_implementation": "226e8c7e1bf48afd5f27b92668947494876e7e1f9bb06ca44642feeb76674d05",
+        "census_public_disclosure_intakes": "9a15a1265b4f1d98a8ed470c05935dccb8eb5da8562e28c463658393321b08a5",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "785d41c00de572245478c370329dd41b992762652b1ae5aeb4ca39f47f3da937",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers": "4c2839ce306035f0d8305a8f34dadd7e88b0330c6131c51ed8afd977fee65238",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "f8edca57f8d9989f686b3146651a005d7b6605a9f81193b1ba33020b89d12f2d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "b7567874da5d344fc4038121887f3f04ae2b1e72eefa3aed42f1e741947bbb3b",
+        "engine": "1.26.6",
+        "sha256": "f4cfd9b72d84587d3327e950af58b9ec9540613b249137a2238359f17890e348"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "4cd354afaed3a782b1401c43434c7575b7e04f79dc190dd3f002fcb3e679cfe3",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "81db8bc3090724c5cc9ef8ed2d9e840f0fe66120ed9866ea7a615118c71d671d",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "ledger_sha256": "e0ff40513ca92425684f7cd4ba630e942bf17606c80b203396aa9e51789bae91",
+    "local_suite": [
+      "Ran 1001 tests in 19.915s",
+      "",
+      "OK (skipped=125)"
+    ],
+    "printed_composition": {
+      "chemistry_definition_leads": 163,
+      "context_required_leads": 207,
+      "display_delta_gzip_sha256": "1fe5a22925533d46918b86f0adbd497afd2bec3fec483dd9b36943a168137b89",
+      "lead_receipt_gzip_sha256": "c9a6ef07a61f66d96eae3e128a0f3ac3819b8626c93e119c205d16f31368e3e8",
+      "leads_read": 463,
+      "near_sample_leads": 14,
+      "new_network_requests": 0,
+      "printed_oxide_values_added": 13,
+      "sample_header_leads": 79,
+      "source_pages": 64,
+      "sources": 39
+    },
+    "prior_merge": {
+      "fixture_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47104298747",
+      "governance_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47104298548",
+      "pr": "https://github.com/lleeoo0611-stack/AU_REE_V3/pull/141",
+      "sha": "7ed52f2f02e0f17bb2c3d4419c55279eb66d93f9"
+    },
+    "processed_blank_keys": 2882,
+    "remaining_blank": 2869,
+    "remaining_ledger": {
+      "gzip_sha256": "c936bd3b6fb3dbdd62e08fa01bc0e31d03d6db56b25ea38325c9843cff4599a2",
+      "path": "docs/research/census_remaining_cells_r142.json.gz"
+    },
+    "unresolved_count": 2194
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
