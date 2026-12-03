@@ -402,12 +402,12 @@ def _header_cells(raw: str, page: int, index: int) -> tuple[Span, ...]:
     return tuple(separated)
 
 
-def _header_rail(span, rails, unit_tier):
+def header_column_rail(span: Span, rails: tuple[Span, ...], unit_tier: bool) -> Span | None:
+    """Bind one header tier to a unique original column rail."""
     hits = tuple(rail for rail in rails if column_spans_overlap(span, rail))
     if not hits and unit_tier and (_UNIT.fullmatch(normalize_table_label(span.text).strip("()[] ")) or _scale_tier(span.text)):
-        nearby = tuple(rail for rail in rails if 0 < max(span.start_column - rail.end_column,
-                                                       rail.start_column - span.end_column) <= 2)
-        return nearby[0] if len(nearby) == 1 else None
+        hits = tuple(rail for rail in rails if 0 < max(span.start_column - rail.end_column,
+                                                     rail.start_column - span.end_column) <= 2)
     return hits[0] if len(hits) == 1 else None
 
 
@@ -480,7 +480,7 @@ def _layered_columns(lines, page, header_indices, *, notes=None, numbered_notes=
             continue
         unit_tier = sum(bool(_UNIT.fullmatch(normalize_table_label(span.text).strip("()[] ")) or _scale_tier(span.text)) for span in row) >= 2
         for span in row:
-            if rail := _header_rail(span, rails, unit_tier):
+            if rail := header_column_rail(span, rails, unit_tier):
                 stacks[rail].append(span)
     classified = any(_CLASSIFICATION.fullmatch(normalize_table_label(" ".join(span.text for span in sorted(group, key=lambda s: s.line))))
                      for group in stacks.values())

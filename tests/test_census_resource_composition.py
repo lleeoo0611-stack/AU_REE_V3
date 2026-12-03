@@ -129,15 +129,19 @@ class NativeMagnetGroupTests(unittest.TestCase):
         return "".join(column.ljust(16) for column in columns).rstrip()
 
     def read(self, *, header="MREO4", unit="(ppm)", definition=None, raw="110", rule_scope=None, proven_sha=SHA,
-             treo_locator="PDF page 1, line 4, columns 17-19"):
+             treo_locator="PDF page 1, line 4, columns 17-19", shifted_unit=False):
         definition = self.formula if definition is None else definition
-        data = self.row("Inferred", "500", raw, "16", "68", "23", "3.6")
+        pad = " " * 5 if shifted_unit else ""
+        data = self.row("Inferred", "500", pad + raw, "16", "68", "23", "3.6")
+        literal_definition = " ".join(definition.split())
         page = "\n".join((self.caption, self.row("Class", "TREO", header, "Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"),
-                          self.row("", "ppm", unit, "ppm", "ppm", "ppm", "ppm"), data, definition))
+                          self.row("", "ppm", pad + unit, "ppm", "ppm", "ppm", "ppm"), data, definition))
         case = {"source_sha256": SHA, "physical_page": 1, "scope": rule_scope or self.caption,
                 "caption": self.caption, "caption_locator": "PDF page 1, line 1",
                 "header_line": 2, "unit_line": 3, "data_rows": (4, 4),
-                "definition_line": 5, "definition": definition}
+                "definition_line": 5, "definition": literal_definition}
+        if "\n" in definition:
+            case["definition_locator"] = "PDF page 1, lines 5-6"
         grade = {"scope": self.caption, "basis": "TREO", "category": "INFERRED_ONLY", "material": "WHOLE_ORE",
                  "statement_id": "native-resource-statement", "raw_unit": "ppm", "raw_value": "500",
                  "evidence": {"sha256": proven_sha, "page": 1, "locator": treo_locator, "quote": " ".join(data.split())}}
@@ -148,6 +152,14 @@ class NativeMagnetGroupTests(unittest.TestCase):
         self.assertEqual((value.text, proof["unit_anchor"]["text"]), ("110", "(ppm)"))
         self.assertEqual(proof["group_definition"]["quote"], self.formula)
         self.assertEqual(proof["group_definition"]["mode"], "PRINTED_OXIDE_FORMULAS")
+
+    def test_numbered_oxide_definition_on_a_separate_line_uses_the_printed_unit_rail(self):
+        definition = "4\nTotal magnet REO (MREO) = (Pr6O11 + Nd2O3 + Tb4O7 + Dy2O3)"
+        value, proof = self.read(definition=definition, shifted_unit=True)
+        self.assertEqual(value.text, "110")
+        self.assertEqual(proof["group_definition"]["locator"], "PDF page 1, lines 5-6")
+        self.assertIsNone(self.read(definition=definition.replace("Dy2O3", "Eu2O3"), shifted_unit=True))
+        self.assertIsNone(self.read(definition=definition.replace("4\n", "3\n"), shifted_unit=True))
 
     def test_wrong_footnote_unit_scope_or_non_adjacent_grade_is_refused(self):
         for case in ({"header": "MREO3"}, {"header": "MREO ratio"}, {"unit": "%"},
