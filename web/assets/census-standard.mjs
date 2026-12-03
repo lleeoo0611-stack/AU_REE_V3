@@ -24,7 +24,8 @@ const valueLabel = item => [item.value, item.unit].filter(Boolean).join(" ");
 function evidenceItem(parent, item) {
   const card = element("article", null, parent);
   element("strong", valueLabel(item), card);
-  if (item.badges.length) element("p", item.badges.map(badge => badges[badge]).join(" · "), card);
+  if (item.badges.length) element("p", item.badges.map(badge =>
+    badge === "CALCULATED" && item.origin === "DISPLAY_DERIVATION" ? "候選展示計算值" : badges[badge]).join(" · "), card);
   const metadata = [item.category, item.basis, item.material, item.scope, item.statement_date, item.date_basis,
     item.geometry_role, item.context?.period].filter(Boolean).join(" · ");
   if (metadata) element("p", metadata, card);
@@ -46,6 +47,18 @@ function evidenceItem(parent, item) {
   }
   if (proof.locator) element("p", proof.locator, card);
   if (proof.metadata?.formula) element("p", proof.metadata.formula, card);
+  for (const operand of proof.metadata?.operands ?? []) {
+    const source = operand.evidence;
+    const line = element("p", `${operand.chemical_basis} · ${valueLabel(operand)} · ${source.locator}`, card);
+    if (source.quote) element("blockquote", source.quote, card);
+    const operandURL = publicSourceURL(source.url, source.page);
+    if (operandURL) {
+      const link = element("a", "輸入原件", line);
+      link.href = operandURL;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   if (item.input_observation_ids?.length) element("p", item.input_observation_ids.join(" · "), card);
 }
 
