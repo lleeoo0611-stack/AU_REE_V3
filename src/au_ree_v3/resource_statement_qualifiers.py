@@ -435,9 +435,43 @@ def _trailing_indicated_partition(document, row, caption):
                                               for kind, value, cutoff in witnesses]}}
 
 
+def _measured_indicated_subtotal(document, row, caption):
+    """Bind a printed subtotal to both preceding classes and the same grid's total."""
+    mass = next((cell for cell in row.cells if cell.variable == "ore_mt" and cell.header and cell.unit), None)
+    page = row.physical_page
+    if (not mass or not caption or caption[-1].physical_page != page or mass.header.physical_page != page
+            or not caption[-1].line < mass.header.line < row.row_line):
+        return {}
+    line = document.locate(page, line=row.row_line).text
+    _, _, _, end, native = _layout(document, caption, page, row.row_line, line)
+    witnesses = []
+    for number in range(mass.header.line + 1, end):
+        spans = layout_line_spans(native[number - 1], page, number)
+        if not spans or not any(re.fullmatch(NUMBER, span.text) for span in spans[1:]):
+            continue
+        label = _PARTITION_LABEL.fullmatch(spans[0].text)
+        values = [span for span in spans[1:] if column_spans_overlap(span, mass.value) and re.fullmatch(NUMBER, span.text)]
+        if not label or len(values) != 1:
+            return {}
+        witnesses.append((re.sub(r"[- ]", "", label[1].casefold()), values[0]))
+    if ([label for label, _ in witnesses] != ["measured", "indicated", "subtotal", "inferred", "total"]
+            or witnesses[2][1] != mass.value):
+        return {}
+    measured, indicated, subtotal, inferred, total = (reported_interval(span.text) for _, span in witnesses)
+    if (max(subtotal[1], measured[1] + indicated[1]) > min(subtotal[2], measured[2] + indicated[2])
+            or max(total[1], subtotal[1] + inferred[1]) > min(total[2], subtotal[2] + inferred[2])):
+        return {}
+    return {"measured_indicated_subtotal": {"unit": mass.unit, "mass_header": mass.header.to_dict(),
+            "rows": [{"category": label, **span.to_dict()} for label, span in witnesses]}}
+
+
 def qualify_table_class(document, row, caption, classification):
     """Keep a printed row class, or inherit an explicit class from its own table header."""
     if classification is None:
+        return (None, None), {}
+    if classification[0] == "UNASSIGNED_SUBTOTAL":
+        if proof := _measured_indicated_subtotal(document, row, caption):
+            return ("MEASURED_INDICATED_TOTAL", "mi"), proof
         return (None, None), {}
     if classification[0] == "INDICATED_ONLY":
         trailing = caption and caption[0].physical_page == row.physical_page and caption[0].line > row.row_line

@@ -42,6 +42,7 @@ _START = re.compile(
     re.I,
 )
 _CLASSES = (
+    (re.compile(r"Sub[- ]?total", re.I), "UNASSIGNED_SUBTOTAL", None),
     (re.compile(r"(?:ALL )?Indicated", re.I), "INDICATED_ONLY", "mi"),
     (re.compile(r"(?:(?:ALL|Total) )?Inferred", re.I), "INFERRED_ONLY", "inf"),
     (re.compile(r"(?:(?:Grand|Combined|Global) )?Totals?", re.I), "TOTAL", None),

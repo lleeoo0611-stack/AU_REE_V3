@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from au_ree_v3.census_display_recovery import classified_native_row
 from au_ree_v3.documents import PDFDocument
+from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.resource_display_layout import reviewed_inferred_subtotal_records
 from au_ree_v3.resource_statement_qualifiers import qualify_table_class
 from au_ree_v3.resource_table_binding import Span, layout_line_spans
@@ -79,3 +80,34 @@ class ReviewedInferredSubtotalTests(unittest.TestCase):
         for case in ({"subtotal": "3.90"}, {"component": "Oxide"}, {"parent_line": 7}):
             with self.subTest(case=case):
                 self.assertEqual(self.readings(**case), [])
+
+
+class MeasuredIndicatedSubtotalTests(unittest.TestCase):
+    def partition(self, *, subtotal="24.48", total="29.93", offset_header=False):
+        title = "Table 2: Total Example Project JORC Code (2012) Mineral Resource"
+        header = f"{'Category':20}{'M Tonnes':25}% TREO" if offset_header else f"{'Category':30}{'M Tonnes':15}% TREO"
+        lines = [title, header]
+        for label, mass, grade in (("Measured", "4.97", "0.96"), ("Indicated", "19.51", "0.88"),
+                                   ("Sub-total", subtotal, "0.90"), ("Inferred", "5.45", "1.05"),
+                                   ("Total", total, "0.93")):
+            lines.append(f"{label:30}{mass:15}{grade}")
+        document = PDFDocument("a" * 64, ("\n".join(lines),), "native-layout")
+        heading = layout_line_spans(lines[1], 1, 2)[1]
+        mass = layout_line_spans(lines[4], 1, 5)[1]
+        row = SimpleNamespace(physical_page=1, row_line=5,
+                              cells=(SimpleNamespace(variable="ore_mt", header=heading, value=mass, unit="Mt"),))
+        caption = (Span(1, 1, 1, len(title), title),)
+        classification = classified_native_row(lines[4], 1, 5)
+        self.assertNotIn(5, [row.row_line for row in discover_page_rows(document, page=1)])
+        return qualify_table_class(document, row, caption, classification)
+
+    def test_classifies_only_a_complete_and_consistent_partition(self):
+        category, proof = self.partition(offset_header=True)
+        self.assertEqual(category, ("MEASURED_INDICATED_TOTAL", "mi"))
+        witness = proof["measured_indicated_subtotal"]
+        self.assertEqual([row["text"] for row in witness["rows"]], ["4.97", "19.51", "24.48", "5.45", "29.93"])
+
+    def test_conflicting_subtotal_or_total_is_not_admitted(self):
+        for case in ({"subtotal": "23.90"}, {"total": "29.40"}):
+            with self.subTest(case=case):
+                self.assertEqual(self.partition(**case), ((None, None), {}))

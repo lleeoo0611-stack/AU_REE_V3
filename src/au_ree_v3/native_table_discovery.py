@@ -94,6 +94,8 @@ def _row_kind(raw: str, page: int, line: int, *, include_classified=False) -> st
         return "CLASSIFIED_AGGREGATE"
     if include_classified and is_measured_indicated_label(label) and tokens[0] == spans[1]:
         return "CLASSIFICATION"
+    if include_classified and re.fullmatch(r"sub[- ]?total", label, re.I) and tokens[0] == spans[1]:
+        return "CLASSIFIED_AGGREGATE"
     if _ROW_LABEL.fullmatch(label) and tokens[0] == spans[1]:
         return "TOTAL"
     if label.casefold() == "all" and _CLASS_LABEL.fullmatch(normalize_table_label(spans[1].text)):
