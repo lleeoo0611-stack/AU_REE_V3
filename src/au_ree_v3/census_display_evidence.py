@@ -26,6 +26,7 @@ from .issuer_publication import (
     PUBLICATION_SCHEMA, current_window_start, is_dated_asx_pdf, verify_publisher_edition,
 )
 from .issuer_status import bind_index_scope, index_scope_aliases
+from .issuer_title_schedule import historical_issuer_title_rows, quarterly_issuer_title_rows
 from .official_geography import government_point_cells
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
@@ -698,6 +699,11 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
                                        rule="census-jorc-exploration-tenure-v1")
         yield from _granted_project_titles(document, project, edition, time)
         yield from _issuer_section_titles(document, edition, time)
+        for title, day, quote, meta in (*quarterly_issuer_title_rows(document, project, time),
+                                        *historical_issuer_title_rows(document, project, time, state_names)):
+            yield title, source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
+                published_at=time.publication_date or "", native_title=_normal_title(title), schedule_date=day,
+                temporal_decision_id=time.decision_id, rule="census-issuer-title-register-v1", **meta)
         if state_names:
             for title, quote, day, status in _scheduled_title_literals(document, project, state_names, time.cutoff):
                 proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
