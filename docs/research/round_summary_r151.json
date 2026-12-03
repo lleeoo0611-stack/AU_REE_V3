@@ -159,8 +159,9 @@
       },
       "title_group_review": [
         {
+          "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
           "project_id": "AU-12cc237ae66c7a6508ca",
-          "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+          "reason": "PROJECT_SCOPE_UNBOUND",
           "state": "BLOCKED",
           "titles": [
             {
