@@ -3,10 +3,12 @@
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
-from au_ree_v3.census_native_magnet_groups import read_native_magnet_group
+from au_ree_v3.census_native_magnet_groups import _group_temporal, read_native_magnet_group
 from au_ree_v3.census_display_oxide_geometry import basket_oxide_facts
 from au_ree_v3.census_display_statement_context import reviewed_ore_oxide_percent_facts
+from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_attribute_geometry import _printed_group_panel, _printed_total_magnet, _reported_group_values
 from au_ree_v3.resource_table_binding import Span
@@ -162,6 +164,26 @@ class NativeMagnetGroupTests(unittest.TestCase):
         self.assertEqual(chemistry["mode"], "PRINTED_ELEMENT_DEFINITION_WITH_SAME_ROW_OXIDES")
         self.assertEqual({item[0]["text"] for item in chemistry["components"]}, {"Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"})
         self.assertIsNone(self.read(header="MREO", definition=self.elements, raw="170"))
+
+    def test_missing_publisher_record_uses_only_replayed_public_capture_time(self):
+        publisher = "c" * 64
+        claims = [{"kind": "ARCHIVED_PUBLIC_CAPTURE", "reference_sha256": CAPTURE},
+                  {"kind": "PUBLISHER_EDITION_RECORD", "reference_sha256": publisher}]
+        edition = {"sha256": SHA, "receipt_sha256": CAPTURE, "acquired_at": "2026-11-29T18:00:00+00:00",
+                   "reacquired_at": None, "temporal_evidence": claims}
+        cas = SimpleNamespace(path=lambda _: SimpleNamespace(is_file=lambda: False))
+        survey = SimpleNamespace(cas=cas, research_timezone=ZoneInfo("Asia/Taipei"))
+        capture = TemporalEvidence(SHA, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-30", f"sha256:{CAPTURE}", CAPTURE)
+        with patch("au_ree_v3.census_native_magnet_groups.validate_edition_proofs", return_value=(capture,)) as replay:
+            result, trace = _group_temporal(edition, survey, {}, "2026-12-01")
+            self.assertEqual((result.status, result.earliest_proven_public_date), ("ELIGIBLE", "2026-11-30"))
+            self.assertIsNone(result.publication_date)
+            self.assertEqual(trace["unavailable_publisher_evidence"], [publisher])
+            replay.assert_called_once_with(cas, {**edition, "temporal_evidence": claims[:1]}, survey.research_timezone)
+            early, _ = _group_temporal(edition, survey, {}, "2026-11-29")
+            self.assertNotEqual(early.status, "ELIGIBLE")
+            replay.side_effect = ValueError("Mismatched original receipt")
+            self.assertEqual(_group_temporal(edition, survey, {}, "2026-12-01"), (None, {}))
 
 
 class ReviewedOreOxideTests(unittest.TestCase):

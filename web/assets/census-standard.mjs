@@ -52,6 +52,8 @@ function evidenceItem(parent, item) {
     element("p", `原報氧化物組成定義 · ${groupDefinition.locator}`, card);
     element("blockquote", groupDefinition.quote, card);
   }
+  const confirmedPublicDay = proof.metadata?.replayed_temporal_decision?.earliest_proven_public_date;
+  if (confirmedPublicDay) element("p", `同版取得收據證明最遲已於 ${confirmedPublicDay} 公開`, card);
   const classHeader = proof.metadata?.classification_header;
   if (classHeader?.text && classHeader.locator) {
     element("p", `JORC 分類表頭 · ${classHeader.locator}`, card);

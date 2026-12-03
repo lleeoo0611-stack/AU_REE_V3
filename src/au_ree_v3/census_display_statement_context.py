@@ -300,10 +300,10 @@ def _reviewed_statement_context(entries, inputs, project, scoped, survey, qualif
     yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
 
 
-def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
+def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified, *, cutoff=None):
     """Display reviewed context and replay group grades on already bound source rows."""
     yield from _reviewed_statement_context(entries, inputs, project, scoped, survey, qualified)
-    yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified)
+    yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
 
 
 def _reviewed_grade_for_row(grades, record):

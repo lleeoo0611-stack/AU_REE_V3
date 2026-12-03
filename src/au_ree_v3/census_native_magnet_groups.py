@@ -5,11 +5,13 @@ import unicodedata
 
 from .census_display_evidence import display_temporal, source_anchor
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
+from .contracts.temporal import evaluate_temporal
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER
 from .resource_statement_text import original_resource_quote
 from .resource_table_binding import column_spans_overlap, layout_line_spans, normalize_table_label
+from .sources import validate_edition_proofs
 
 RULE = "census-native-magnet-groups-v1"
 _GROUP_HEADER = re.compile(r"MREO(?P<note>\d{1,2})?", re.I)
@@ -116,7 +118,29 @@ def read_native_magnet_group(document, binding, grade):
                                           "members": MAGNET_OXIDE_SPECIES, **chemistry}}
 
 
-def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified):
+def _group_temporal(edition, survey, qualified, cutoff):
+    if temporal := display_temporal(qualified, edition):
+        return temporal, {}
+    if cutoff is None or survey.research_timezone is None or edition.get("archived_publication_reference_sha256"):
+        return None, {}
+    claims = edition["temporal_evidence"]
+    missing = [claim["reference_sha256"] for claim in claims if claim["kind"] == "PUBLISHER_EDITION_RECORD"
+               and not survey.cas.path(claim["reference_sha256"]).is_file()]
+    if not missing:
+        return None, {}
+    # Replay surviving exact-byte public capture receipts. Unavailable publisher
+    # records cannot establish a publication day or override a verified receipt.
+    capture = {**edition, "temporal_evidence": [claim for claim in claims if claim["reference_sha256"] not in missing]}
+    try:
+        proofs = validate_edition_proofs(survey.cas, capture, survey.research_timezone)
+        decision = evaluate_temporal(source_sha256=edition["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
+                                     acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs)
+    except (OSError, TypeError, ValueError):
+        return None, {}
+    return decision, {"replayed_temporal_decision": decision.to_dict(), "unavailable_publisher_evidence": missing}
+
+
+def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff):
     spec = inputs.get("census_native_magnet_groups_v1")
     if entries.get("magnet_reo") or spec is None:
         return
@@ -126,7 +150,7 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
     for binding in spec["bindings"]:
         if binding["project_id"] != project.project_id or (edition := scoped.get(binding["source_sha256"])) is None:
             continue
-        temporal = display_temporal(qualified, edition)
+        temporal, timing = _group_temporal(edition, survey, qualified, cutoff)
         document = survey.document(edition["sha256"]) if temporal and temporal.status == "ELIGIBLE" else None
         if document is None:
             continue
@@ -142,11 +166,11 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
             if not 0 <= point <= 1_000_000:
                 continue
             evidence = grade["evidence"]
-            cutoff = evidence["metadata"].get("cutoff") or evidence["metadata"].get("reported_cutoff_evidence")
+            cutoff_evidence = evidence["metadata"].get("cutoff") or evidence["metadata"].get("reported_cutoff_evidence")
             proof = source_anchor(edition, page=reading.physical_page, quote=evidence["quote"], locator=reading.locator,
-                                  published_at=temporal.publication_date or evidence["published_at"],
-                                  temporal_decision_id=temporal.decision_id, rule=RULE, cutoff=cutoff,
-                                  linked_treo_grade_locator=evidence["locator"], **witnesses)
+                                  published_at=temporal.publication_date or "",
+                                  temporal_decision_id=temporal.decision_id, rule=RULE, cutoff=cutoff_evidence,
+                                  linked_treo_grade_locator=evidence["locator"], **witnesses, **timing)
             fields = {key: grade[key] for key in ("scope", "category", "statement_id", "statement_date", "material")}
             yield "magnet_reo", reading.text, proof, {**fields, "basis": MREO_BASIS, "unit": "ppm", "raw_unit": "ppm",
                 "raw_value": reading.text, "native_precision": (format(low, "f"), format(high, "f"))}
