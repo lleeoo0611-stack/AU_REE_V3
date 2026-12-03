@@ -31,6 +31,8 @@ from .sources import validate_edition_proofs
 _METHOD = "census-display-original-facts-v1"
 _STUDY_ROLES = {"COMPLETED", "STUDY_RESULTS_RELEASED"}
 _WEBSITE = re.compile(r"(?<![@.\w/])(?:https?://|www\.)[a-z\d.-]+\.[a-z]{2,}(?=\s|[/:.,;)\]]|$)", re.I)
+_CORPORATE_SITE = re.compile(r"(?:\b(?:company[’']s|our)\s+(?:corporate\s+)?website\b|\bwebsite\s*:|"
+                             r"\bfor further information on the company and its projects visit\b)", re.I)
 _TENEMENT = re.compile(r"\b(?:EL|E|ML|M|RL|PL|P|EPM|MDL|ELA|MPLA)\s*\d{1,5}(?:\s*/\s*\d{1,6})?\b")
 _TENEMENT_CLAUSE = re.compile(r"\b(?:tenements?|licen[cs]e[sd]?)\b", re.I)
 _DATE = r"(?:(?:Q[1-4]|H[12]|early|mid|late)[ -]?)?20\d{2}"
@@ -233,7 +235,7 @@ def public_studies(project, edition, survey, temporal):
             yield stage, day, witness["scope"], proof
 
 
-def issuer_websites(project, edition, survey, temporal):
+def issuer_websites(project, edition, survey, temporal, *, after_cover=False):
     """Bind a corporate domain printed by a matching legal entity in the issuer document."""
     name = canonical_issuer_name(project.developer)
     if not name or " & " in name:
@@ -243,13 +245,17 @@ def issuer_websites(project, edition, survey, temporal):
         return
     # Allow an omitted legal suffix; issuer name and corporate site must both be in the cover.
     pattern = re.compile(r"(?<!\w)" + r"[\s.,]+".join(map(re.escape, name.split())) + r"(?!\w)", re.I)
-    for page, native in enumerate(survey.pages(edition["sha256"])[:3], 1):
+    pages = survey.pages(edition["sha256"])
+    selected, first = (pages[3:], 4) if after_cover else (pages[:3], 1)
+    for page, native in enumerate(selected, first):
         lines = [_plain(line) for line in native.splitlines()]
         issuer = next((line for line in lines if pattern.search(line)), "")
         if not issuer:
             continue
         for line_no, line in enumerate(lines, 1):
             for match in _WEBSITE.finditer(line):
+                if after_cover and not (_CORPORATE_SITE.search(line[:match.start()]) or match[0] == line):
+                    continue
                 url = match[0] if "://" in match[0] else "https://" + match[0]
                 host = urlsplit(url).hostname
                 if not host or not public_source_url(url):
@@ -260,6 +266,13 @@ def issuer_websites(project, edition, survey, temporal):
                                       published_at=temporal.publication_date or "", issuer_quote=issuer,
                                       temporal_decision_id=temporal.decision_id, rule=_METHOD)
                 yield url, proof
+
+
+def issuer_backmatter_websites(project, editions, survey, eligible):
+    """Look beyond covers only for temporally eligible corporate contact references."""
+    for edition in editions.values():
+        if (temporal := display_temporal(eligible, edition)) and temporal.status == "ELIGIBLE":
+            yield from issuer_websites(project, edition, survey, temporal, after_cover=True)
 
 
 def shared_issuer_websites(projects, registered, registry_sha):
