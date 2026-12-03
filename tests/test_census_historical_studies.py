@@ -3,11 +3,24 @@
 from types import SimpleNamespace
 from unittest import TestCase
 
+from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_historical_studies import _named_release, _renaming, linked_study_release
 from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_filed_production_target_preserves_the_original_ligature_and_year(self):
+        digest = "a" * 64
+        annual = {"evidence": {"sha256": digest}, "scope": "Example DFS", "statement_date": "2025-02-01"}
+        edition = {"receipt_sha256": "capture", "sha256": digest, "project_ids": ["example"],
+                   "final_url": "https://example.org/study.pdf"}
+        temporal = SimpleNamespace(status="ELIGIBLE", decision_id="decision")
+        quote = "with ﬁrst production targeted from 2028 to meet a forecast shortfall."
+        survey = SimpleNamespace(pages=lambda _: (quote,))
+        (token, _, _, proof), = planned_production_dates([annual], {digest: edition}, survey, {"capture": temporal})
+        self.assertEqual(token, "2028")
+        self.assertEqual(proof["metadata"]["trigger"], "ﬁrst production targeted from 2028")
+
     def test_filed_release_needs_an_exclusive_same_edition_subarea_witness(self):
         digest = "a" * 64
         project = SimpleNamespace(project_id="pid", name="Example Project — Target scope")
