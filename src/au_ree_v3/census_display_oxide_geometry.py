@@ -45,6 +45,14 @@ _SCREENED_BASIS = re.compile(
 _SCREENED_SUBTITLE = re.compile(r"Rare Earth Oxide Resources?", re.I)
 _FOOTER_COMBINED = re.compile(r"\b(?:Indicated and Inferred|Inferred and Indicated)\s+TREO Mineral Resources?\b", re.I)
 _FOOTER_TREO = re.compile(r"^\*\s*TREO\s*=", re.I)
+_BASKET_CAPTION = re.compile(r"^\s*Table\s+\d+(?:[.-]\d+)*\s*[.:]\s*Mineral Resource[-– ]Based Basket Price\s*$", re.I)
+_BASKET_ESTIMATE = re.compile(r"^Table\s+\d+(?:[.-]\d+)*\s*[.:]\s*(?P<name>.+?)\s+Mineral Resource Estimate\b", re.I)
+_BASKET_HEADER = re.compile(r"^\s*Element\s{2,}Price US\$/kg\s{2,}% of TREO\s{2,}Basket Price US\$/kg\s{2,}% of Basket Price\s*$", re.I)
+_BASKET_ROW = re.compile(
+    rf"^\s*(?P<species>{_SPECIES.pattern})\s{{2,}}(?:{NUMBER}|[-–])\s{{2,}}(?P<share>{NUMBER})%"
+    rf"\s{{2,}}(?:{NUMBER}|[-–])\s{{2,}}{NUMBER}%\s*$", re.I,
+)
+_END_BASKET = re.compile(r"^\s*Total Basket Price(?:\s+US\$/kg)?\b", re.I)
 
 
 
@@ -147,11 +155,82 @@ def _reading(project, edition, survey, temporal, document, row, needed):
         }
 
 
+def _basket_scope(project, lines, table_index, page):
+    anchors = [original_line_span(lines, i, page) for i, line in enumerate(lines[:table_index], 1)
+               if is_numbered_table_caption(line)]
+    if not anchors or not (scope := registered_resource_scope({"caption_anchors": [anchors[-1].to_dict()]}, project)):
+        return None
+    front = " ".join(" ".join(line.split()) for line in lines[max(0, table_index - 5):table_index])
+    statement = _BASKET_ESTIMATE.match(scope.text)
+    link = statement and re.search(rf"\bcontent at {re.escape(statement['name'])}\b.{{1,260}}\bfor the Project as shown below", front, re.I)
+    if not link:
+        return None
+    return scope, link[0]
+
+
+def _basket_shares(document, page, lines, start, header):
+    following = (page + 1, document.pages[page].splitlines()) if page < len(document.pages) else None
+    blocks = [(page, lines, start, header)]
+    if following:
+        physical, remaining = following
+        headers = [n for n, line in enumerate(remaining[:8]) if _BASKET_HEADER.fullmatch(line)]
+        if len(headers) == 1:
+            blocks.append((physical, remaining, headers[0] + 1, remaining[headers[0]]))
+    found = {}
+    for physical, rows, first, printed_header in blocks:
+        heading = original_resource_quote(document, physical, " ".join(printed_header.split()))
+        for raw in rows[first:]:
+            if _END_BASKET.search(raw):
+                return found
+            if heading and (match := _BASKET_ROW.fullmatch(raw)):
+                field = "el_" + match["species"].lower()
+                quote = original_resource_quote(document, physical, " ".join(raw.split()))
+                if field in found or quote is None:
+                    return {}
+                found[field] = match["species"], match["share"], quote, heading
+    return {}
+
+
+def basket_oxide_facts(project, edition, temporal, document, needed):
+    """Show an expressly reported oxide share of TREO from a scoped resource composition table."""
+    for page, text in enumerate(document.pages, 1):
+        lines = text.splitlines()
+        for index, caption in enumerate(lines):
+            if not _BASKET_CAPTION.fullmatch(caption) or not (binding := _basket_scope(project, lines, index, page)):
+                continue
+            scope, link = binding
+            heading_index = index + 1
+            if heading_index >= len(lines) or not _BASKET_HEADER.fullmatch(header := lines[heading_index]):
+                continue
+            caption_quote = original_resource_quote(document, page, " ".join(caption.split()))
+            scope_quote = original_resource_quote(document, page, link)
+            if caption_quote is None or scope_quote is None:
+                continue
+            statement = digest([edition["sha256"], page, scope.locator, caption_quote.locator, "% of TREO"])
+            cutoffs = reported_cutoff_values(scope.text)
+            cutoff = cutoffs[0] if len(cutoffs) == 1 else None
+            for field, (species, value, row, header_witness) in _basket_shares(document, page, lines, heading_index + 1, header).items():
+                point, low, high = reported_interval(value)
+                if field not in needed or not 0 <= point <= 100:
+                    continue
+                proof = source_anchor(edition, page=row.page, quote=row.text, locator=row.locator,
+                    published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                    rule="census-original-resource-treo-share-v1", unit_label="% of TREO", material="REPORTED_TREO", cutoff=cutoff,
+                    estimate_anchor={"page":scope.page,"quote":scope.text,"locator":scope.locator},
+                    header_anchor={"page":header_witness.page,"quote":header_witness.text,"locator":header_witness.locator},
+                    interpretation_anchor={"page":scope_quote.page,"quote":scope_quote.text,"locator":scope_quote.locator},
+                    table_anchor={"page":caption_quote.page,"quote":caption_quote.text,"locator":caption_quote.locator})
+                yield field, value, proof, {"raw_value": value, "raw_unit": "%", "unit": "% of TREO", "basis": species,
+                    "category": "TOTAL_UNSPECIFIED", "scope": scope.text, "statement_id": statement, "material": "REPORTED_TREO",
+                    "native_precision": (format(low, "f"), format(high, "f"))}
+
+
 def coordinate_oxide_facts(project, edition, survey, temporal, needed):
     """Match both native engines and preserve the printed aggregate class and positions."""
     document = survey.document(edition["sha256"])
     if not document or not needed:
         return
+    yield from basket_oxide_facts(project, edition, temporal, document, needed)
     yield from transposed_oxide_facts(project, edition, survey, temporal, document, needed)
     yield from heavy_mineral_oxide_facts(project, edition, temporal, document, needed)
     yield from _inline_inferred_oxides(project, edition, temporal, document, needed)
