@@ -3,10 +3,12 @@
 from collections import defaultdict
 from importlib.metadata import PackageNotFoundError, version
 from itertools import pairwise
+from types import SimpleNamespace
 import re
 
 from .census_display_evidence import source_anchor
 from .documents import DocumentError
+from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
 from .resource_attribute_geometry import transposed_oxide_facts
@@ -31,6 +33,11 @@ _THM_NOTE = re.compile(r"\breported as a percentage of in[- ]situ (?:THM|total h
 _JOINED_RESOURCE = re.compile(r"(?<=\d)(?=mineral resources?\b)", re.I)
 _PANEL_ROW = re.compile(r"(?:Measured|Indicated|Inferred|Totals?)(?:\s*\(\d{1,2}\))?", re.I)
 _CLASSES = {"measured", "indicated", "inferred"}
+
+_INFERRED_HEADING = re.compile(r"^Table\s+\d+(?:[.-]\d+)*\s*:\s*(?P<scope>.+?)\s+Mineral Resource Estimate\s*\(Inferred\)\s*$", re.I)
+_INLINE_OXIDE_PANEL = re.compile(r"Rare Earth Oxides?", re.I)
+_TVHM_NOTE = re.compile(rf"\bcut[ -]?off\s+of\s+(?P<amount>{NUMBER})\s*%\s+TVHM\b", re.I)
+
 
 
 def oxide_geometry_runtime():
@@ -138,6 +145,7 @@ def coordinate_oxide_facts(project, edition, survey, temporal, needed):
     if not document or not needed:
         return
     yield from transposed_oxide_facts(project, edition, survey, temporal, document, needed)
+    yield from _inline_inferred_oxides(project, edition, temporal, document, needed)
     yield from _grouped_oxide_facts(project, edition, survey, temporal, document, needed)
     if not oxide_geometry_runtime():
         return
@@ -168,7 +176,15 @@ def _scope_relation(document, parent, area):
                 yield (original_line_span(lines, heading, page), original_line_span(lines, line, page))
 
 
-def _panel_lanes(lines, page, panel, stop):
+def _wrapped_treo_lane(lines, page, panel, line, unit):
+    """Match a wrapped trailing aggregate on the same physical rail."""
+    numerals = [part.text for row in range(panel + 1, line + 1)
+                for part in layout_line_spans(lines[row - 1], page, row, disjoint=True)
+                if max(part.start_column, unit.start_column) - min(part.end_column, unit.end_column) <= 2]
+    return bool(re.fullmatch(r"TREO\s*\+\s*Y2O3", " ".join(numerals), re.I))
+
+
+def _panel_lanes(lines, page, panel, stop, *, wrapped_aggregate=False):
     for line in range(panel + 1, min(panel + 7, stop)):
         spans = layout_line_spans(lines[line - 1], page, line, disjoint=True)
         lanes = tuple((index, span, species[0]) for index, span in enumerate(spans)
@@ -178,8 +194,11 @@ def _panel_lanes(lines, page, panel, stop):
         tier = spans[lanes[0][0]:]
         for unit_row in range(line + 1, min(line + 5, stop)):
             units = layout_line_spans(lines[unit_row - 1], page, unit_row, disjoint=True)
-            if len(units) == len(tier) and all(candidate_header_unit(unit.text) == "%" for unit in units):
-                return unit_row, tier, units, lanes, lanes[0][0]
+            rails = tier
+            if wrapped_aggregate and len(units) == len(tier) + 1 and _wrapped_treo_lane(lines, page, panel, line, units[-1]):
+                rails = (*tier, units[-1])
+            if len(units) == len(rails) and all(candidate_header_unit(unit.text) == "%" for unit in units):
+                return unit_row, rails, units, lanes, lanes[0][0]
     return None
 
 
@@ -209,7 +228,7 @@ def _panel_cells(page, lines, panel, stop, area):
     layout = _panel_lanes(lines, page, panel, stop)
     if layout is None:
         return None
-    start, rails, units, lanes, offset = layout
+    start, rails, _, _, _ = layout
     reading = _panel_total(lines, page, start, stop, area, len(rails))
     if reading is None:
         return None
@@ -217,12 +236,19 @@ def _panel_cells(page, lines, panel, stop, area):
     note = linked_panel_denominator(lines[:stop - 1], page, panel, start, row)
     if not note or note[0].line != panel or not _THM_NOTE.search(note[1].text):
         return None
+    cells = _bound_panel_values(layout, values)
+    return (row, note, cells) if cells else None
+
+
+def _bound_panel_values(layout, values, *, inline_percent=False):
+    _, rails, units, lanes, offset = layout
     for position, (header, unit, value) in enumerate(zip(rails, units, values, strict=True)):
         close = [i for i, rail in enumerate(rails)
                  if max(rail.start_column, value.start_column) - min(rail.end_column, value.end_column) <= 3]
-        if close != [position] or abs(unit.end_column - value.end_column) > 4 or not re.fullmatch(NUMBER, value.text):
+        token = value.text.removesuffix("%") if inline_percent else value.text
+        if close != [position] or abs(unit.end_column - value.end_column) > 4 or not re.fullmatch(NUMBER, token):
             return None
-    return row, note, [(role, header, units[index - offset], values[index - offset])
+    return [(role, header, units[index - offset], values[index - offset])
                        for index, header, role in lanes]
 
 
@@ -285,4 +311,91 @@ def _grouped_values(edition, temporal, document, caption, relations, case, neede
             "category": "TOTAL", "scope": caption.text, "statement_id": statement,
             "statement_date": estimate.get("date", ""),
             "material": "HEAVY_MINERAL · in situ THM", "native_precision": (format(lower, "f"), format(upper, "f")),
+        }
+
+
+def _inline_panel_note(lines, page, stop, scope):
+    note = re.compile(rf"\bthe {re.escape(scope)} mineral resource\b.*\boxide percentages? based on THM percentages?\b", re.I)
+    if stop > len(lines) or not re.match(rf"^Table\s+\d+\s*:\s*{re.escape(scope)}\b", lines[stop - 1].strip(), re.I):
+        return None
+    end = next((number for number in range(stop + 1, len(lines) + 1)
+                if is_numbered_table_caption(lines[number - 1])), len(lines) + 1)
+    text = [(number, lines[number - 1].strip()) for number in range(stop + 1, end)]
+    notes = [number for number, raw in text if note.search(raw)]
+    thresholds = [(number, found) for number, raw in text if (found := _TVHM_NOTE.search(raw))]
+    if len(notes) != 1 or len(thresholds) != 1:
+        return None
+    (cutoff_line, value), = thresholds
+    return original_line_span(lines, notes[0], page), original_line_span(lines, cutoff_line, page), {
+        "kind": "GRADE", "amount": value["amount"], "unit": "%", "analyte": "TVHM", "operator": "",
+    }
+
+
+def _inline_inferred_row(lines, page, start, stop, scope, count):
+    matches = []
+    for number in range(start + 1, min(start + 11, stop)):
+        spans = layout_line_spans(lines[number - 1], page, number, disjoint=True)
+        if (len(spans) == count + 2 and spans[0].text.casefold() == scope.casefold()
+                and spans[1].text.casefold() == "inferred"):
+            matches.append((number, spans[2:]))
+    return matches[0] if len(matches) == 1 else None
+
+
+def _inline_scoped_panels(document, project):
+    name, _, variant = project.name.partition(" — ")
+    if variant.casefold().endswith("scope"):
+        return
+    parent = SimpleNamespace(name=name)
+    aliases = {alias.casefold() for alias in index_scope_aliases(parent) if len(alias) > 4}
+    for page, text in enumerate(document.pages, 1):
+        if not _INLINE_OXIDE_PANEL.search(text):
+            continue
+        lines = text.splitlines()
+        tables = [i for i, line in enumerate(lines, 1) if is_numbered_table_caption(line)]
+        for first, stop in pairwise((*tables, len(lines) + 1)):
+            heading = original_line_span(lines, first, page)
+            named = _INFERRED_HEADING.fullmatch(" ".join(heading.text.split()))
+            if not named:
+                continue
+            if (named["scope"].casefold() not in aliases
+                    and not registered_resource_scope({"caption_anchors": [heading.to_dict()]}, parent)):
+                continue
+            panels = [i for i in range(first + 1, stop) if _INLINE_OXIDE_PANEL.fullmatch(lines[i - 1].strip())]
+            if len(panels) == 1 and (note := _inline_panel_note(lines, page, stop, named["scope"])):
+                yield heading, named["scope"], lines, panels[0], stop, note
+
+
+def _inline_inferred_oxides(project, edition, temporal, document, needed):
+    for caption, scope, lines, panel, stop, notes in _inline_scoped_panels(document, project):
+        page = caption.physical_page
+        if not (layout := _panel_lanes(lines, page, panel, stop, wrapped_aggregate=True)):
+            continue
+        start, rails, _, _, _ = layout
+        if not (reading := _inline_inferred_row(lines, page, start, stop, scope, len(rails))):
+            continue
+        line, values = reading
+        if cells := _bound_panel_values(layout, values, inline_percent=True):
+            row = original_line_span(lines, line, page)
+            yield from _inline_oxide_facts(edition, temporal, caption, row, notes, cells, needed)
+
+
+def _inline_oxide_facts(edition, temporal, caption, row, notes, cells, needed):
+    basis_note, cutoff_note, cutoff = notes
+    statement = digest([edition["sha256"], row.physical_page, caption.line, row.line])
+    material = {"basis": "HEAVY_MINERAL", "denominator": "THM"}
+    for role, header, unit, value in cells:
+        field = "el_" + role.removesuffix("_ppm")
+        if field not in needed:
+            continue
+        token = value.text.removesuffix("%")
+        _, low, high = reported_interval(token)
+        proof = source_anchor(edition, page=row.physical_page, quote=" ".join(row.text.split()), locator=value.locator,
+                              published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                              rule="census-inferred-oxide-panel-v1", material=material, cutoff=cutoff,
+                              header=header.to_dict(), unit_anchor=unit.to_dict(), value_anchor=value.to_dict(),
+                              scope_anchor=caption.to_dict(), denominator_anchor=basis_note.to_dict(), cutoff_anchor=cutoff_note.to_dict())
+        yield field, token, proof, {
+            "raw_value": token, "raw_unit": "%", "unit": "%", "basis": header.text,
+            "category": "INFERRED_ONLY", "scope": caption.text, "statement_id": statement, "statement_date": "",
+            "material": "HEAVY_MINERAL · THM", "native_precision": (format(low, "f"), format(high, "f")),
         }
