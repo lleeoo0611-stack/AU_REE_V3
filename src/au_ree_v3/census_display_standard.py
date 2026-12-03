@@ -33,6 +33,7 @@ from .contracts import canonical_json
 from .development import exploration_code
 from .official_geography import validate_government_point_cell
 from .registry import PROJECT_ID, SHA256, load_profile, load_registry
+from .resource_attribute_geometry import reported_mineral_assemblage
 from .sources import ContentStore
 
 SCHEMA = "census-display-standard-v1"
@@ -469,6 +470,8 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
     for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified):
         origin = "AS_REPORTED_RESOURCE" if "raw_value" in fields else "ESTIMATE_CONTEXT"
         entries[field].append(entry(value, origin, proof, **fields))
+    for field, value, proof, fields in reported_mineral_assemblage(entries, scoped, survey, qualified):
+        entries[field].append(entry(value, "AS_REPORTED_MINERAL_COMPOSITION", proof, **fields))
 
 
 def add_legacy(projects, old, web, routes, statuses, publications, science_keys):
