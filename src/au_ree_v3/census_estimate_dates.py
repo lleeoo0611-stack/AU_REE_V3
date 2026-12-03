@@ -5,7 +5,7 @@ import json
 import re
 from types import SimpleNamespace
 
-from .census_display_evidence import display_temporal, source_anchor
+from .census_display_evidence import display_temporal, reported_resource_row_category, source_anchor
 from .census_public_disclosures import exact_public_response
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
@@ -16,8 +16,8 @@ from .public_source_intake import RECEIPT_SCHEMA
 from .resource_display_layout import reviewed_resource_scope
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
 from .resource_statement_qualifiers import resource_effective_by_cutoff, reviewed_resource_effective_date
-from .resource_statement_text import original_resource_quote, registered_resource_scope
-from .resource_table_binding import original_line_span
+from .resource_statement_text import is_mineral_resource_statement, original_resource_quote, registered_resource_scope
+from .resource_table_binding import is_numbered_table_caption, original_line_span
 from .source_link_discovery import replay_pdf_link_pages
 
 _DATED_SCOPE = re.compile(r"^(As at .+?) resource scope$", re.I)
@@ -35,6 +35,9 @@ _YEAR_CAPTIONS = (
     re.compile(r"^Table \d+[:]? (?:Global )?Mineral Resource Estimate for .+? (?P<year>20\d{2})\s*:?$", re.I),
 )
 _OTHER_YEAR_ROLE = re.compile(r"\b(?:proposed|planned|expected|historical|target|reserves?|publication|published|announced|released)\b", re.I)
+_EFFECTIVE_RESOURCE_NOTE = re.compile(
+    r"\d+\.\s+The effective date of the Mineral Resource estimate is (\d{1,2} [A-Za-z]+ \d{4})\.", re.I,
+)
 
 
 def reported_estimate_year(caption, cutoff):
@@ -91,6 +94,48 @@ def reviewed_estimate_label(quote, cutoff):
         as_reported = {"as_reported": label, "precision": "MONTH", "calendar_year_resolved": False}
         return label, {"date": as_reported, "role": "REPORTED_ESTIMATE_MONTH_ABBREVIATED"}
     return None
+
+
+def _original_single_line(document, page, anchor):
+    if anchor["physical_page"] != page or (proof := original_resource_quote(document, page, anchor["text"])) is None:
+        return None
+    line = re.fullmatch(rf"PDF page {page}, line (\d+)", proof.locator)
+    return int(line[1]) if line and proof.locator == anchor["locator"] else None
+
+
+def reviewed_resource_note_date(document, record, cutoff):
+    """Read an explicitly dated note belonging to the reviewed table's resource total."""
+    heading, *_ = record["caption_anchors"]
+    row = record["row_anchor"]
+    if (reported_resource_row_category(row["text"]) != "TOTAL"
+            or not is_numbered_table_caption(heading["text"]) or not is_mineral_resource_statement(heading["text"])):
+        return None
+    page = record["physical_page"]
+    start, end = (_original_single_line(document, page, anchor) for anchor in (heading, row))
+    if start is None or end is None or start >= end:
+        return None
+    lines = document.locate(page).text.splitlines()
+    if any(is_numbered_table_caption(line) for line in lines[start:end - 1]):
+        return None
+    notes = [(number, " ".join(line.split())) for number, line in enumerate(lines[end:end + 14], end + 1) if line.strip()]
+    if not notes or notes[0][1].casefold() != "notes:":
+        return None
+    matches = []
+    for number, text in notes[1:]:
+        if is_numbered_table_caption(text) or text.casefold() == "notes:":
+            break
+        if match := _EFFECTIVE_RESOURCE_NOTE.fullmatch(text):
+            matches.append((number, text, match[1]))
+    if len(matches) != 1:
+        return None
+    (number, text, token), = matches
+    if not (day := publication_calendar_date(token)) or day > cutoff:
+        return None
+    return day, {"physical_page": page, "text": text, "locator": f"PDF page {page}, line {number}"}, {
+        "date": {"date": day, "precision": "DAY", "as_reported": token},
+        "table_note_heading": f"PDF page {page}, line {notes[0][0]}",
+        "table_total_locator": row["locator"],
+    }
 
 
 def reviewed_resource_panel_date(dates, record, cutoff):

@@ -5,7 +5,9 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
-from au_ree_v3.census_estimate_dates import reported_estimate_year, reviewed_original_estimate_year, reviewed_resource_panel_date
+from au_ree_v3.census_estimate_dates import (
+    reported_estimate_year, reviewed_original_estimate_year, reviewed_resource_note_date, reviewed_resource_panel_date,
+)
 from au_ree_v3.documents import PDFDocument
 
 
@@ -89,3 +91,24 @@ class CensusEstimateMonthTests(unittest.TestCase):
             self.assertIsNone(reviewed_resource_panel_date([date], {**record, **altered}, "2026-12-01"))
         self.assertIsNone(reviewed_resource_panel_date([date, date], record, "2026-12-01"))
         self.assertIsNone(reviewed_resource_panel_date([date], record, "2026-09-21"))
+
+    def test_table_note_effective_date_uses_original_resource_scope_only(self):
+        heading = "Table 3-1: 2026 Mineral Resource estimate"
+        total = "Total  220  1.0  2,200"
+        date_line = "2. The effective date of the Mineral Resource estimate is 13 May 2026."
+        record = {"physical_page": 1, "caption_anchors": [
+            {"physical_page": 1, "locator": "PDF page 1, line 1", "text": heading}],
+            "row_anchor": {"physical_page": 1, "locator": "PDF page 1, line 3", "text": total}}
+
+        def lookup(note=date_line, *, between="", next_table="", cutoff="2026-12-01"):
+            document = PDFDocument(SHA, ("\n".join((heading, between, total, "Notes:", next_table, note)),), "native")
+            return reviewed_resource_note_date(document, record, cutoff)
+
+        date, evidence, metadata = lookup()
+        self.assertEqual((date, evidence["locator"], evidence["text"]), ("2026-05-13", "PDF page 1, line 6", date_line))
+        self.assertEqual(metadata["table_total_locator"], "PDF page 1, line 3")
+        self.assertIsNone(lookup(date_line.replace("Mineral Resource estimate", "Ore Reserve")))
+        self.assertIsNone(lookup(between="Table 3-2: MRE high-grade subset"))
+        self.assertIsNone(lookup(next_table="Table 3-2: MRE high-grade subset"))
+        self.assertIsNone(lookup(next_table=date_line.replace("13 May", "14 May")))
+        self.assertIsNone(lookup(cutoff="2026-05-12"))
