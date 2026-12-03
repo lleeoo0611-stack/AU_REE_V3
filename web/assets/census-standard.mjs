@@ -45,6 +45,7 @@ function evidenceItem(parent, item) {
     element("p", [title, proof.metadata.schedule_date, proof.metadata.reported_status].filter(Boolean).join(" · "), card);
   }
   if (proof.metadata?.role === "OFFICIAL_ANNOUNCEMENT_INDEX_METADATA") element("p", "官方公告目錄 · 日期與標題", card);
+  if (proof.metadata?.role === "REVIEWED_INDIVIDUAL_OXIDE_COUNT") element("p", "僅計此資源估算表分列的氧化物欄位。", card);
   if (proof.metadata?.material?.denominator === "REPORTED_HEAVY_MINERAL_COMPONENT") element("p", "品位分母 · 原報總重礦物", card);
   if (item.geometry_role === "REPRESENTATIVE_POINT_TENEMENT") {
     const details = ["礦權邊界的代表點", proof.metadata?.dataset_version_date, proof.metadata?.native_id];

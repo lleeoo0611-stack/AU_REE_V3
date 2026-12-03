@@ -131,3 +131,20 @@ def scoped_oxide_disclosure(entries, survey):
             "statement_id": scope["statement_id"], "temporal_decision_id": meta["temporal_decision_id"],
             "locator": locator, "quote": quote,
             "table_caption": caption, "total_row_locator": f"PDF page {page}, line {end}"}
+
+
+def scoped_zero_oxide_count(cells, review):
+    """Count individually disclosed columns in a verified table with no individual oxide grades."""
+    if not review or cells["elements_reported"]["entries"]:
+        return None
+    fields = {key: item for key, item in cells.items() if key.startswith("el_")}
+    if len(fields) != 15 or any(
+        item["status"] != "NOT_REPORTED" or item["status_reason"] != "SOURCE_NOT_DISCLOSED"
+        for item in fields.values()
+    ):
+        return None
+    return f"0/{len(fields)}", {**review, "metadata": {"role": "REVIEWED_INDIVIDUAL_OXIDE_COUNT",
+                                                    "reviewed_fields": sorted(fields)}}, {
+        "scope": review["scope"], "statement_id": review["statement_id"],
+        "temporal_decision_id": review["temporal_decision_id"],
+    }
