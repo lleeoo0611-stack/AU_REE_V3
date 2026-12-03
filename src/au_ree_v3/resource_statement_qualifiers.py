@@ -390,12 +390,58 @@ def indicated_resource_partition(document, row, caption):
                                      "rows": [{"category": label, **part.to_dict()} for label, part in witnesses]}}
 
 
+def _cutoff_partition_header(native, page, start, end, value):
+    anchors = [span for number in range(start, end) for span in layout_line_spans(native[number - 1], page, number)
+               if column_spans_overlap(span, value) and value.start_column - 2 <= span.start_column
+               and span.end_column <= value.end_column + 2 and not re.fullmatch(NUMBER, span.text)]
+    text = " ".join(span.text for span in anchors)
+    if re.search(r"\bcut\s*[-–]?\s*off\b", text, re.I) and any(span.text.casefold().strip("()") in {"ppm", "%"} for span in anchors):
+        return [span.to_dict() for span in anchors]
+    return []
+
+
+def _trailing_indicated_partition(document, row, caption):
+    """Verify three same-cutoff ALL rows when their original caption follows the grid."""
+    mass = next((cell for cell in row.cells if cell.variable == "ore_mt" and cell.header and cell.unit), None)
+    page = row.physical_page
+    if (not mass or not caption or caption[0].physical_page != page or mass.header.physical_page != page
+            or not mass.header.line < row.row_line < caption[0].line):
+        return {}
+    native = document.locate(page).text.splitlines()
+    pattern = re.compile(r"^\s*ALL\s+(Indicated|Inferred|Ind\s*\+\s*Inf)\s{2,}", re.I)
+    witnesses = []
+    for number in range(mass.header.line + 1, caption[0].line):
+        line = native[number - 1]
+        if not (label := pattern.match(line)):
+            continue
+        spans = layout_line_spans(line, page, number)
+        values = [span for span in spans if column_spans_overlap(span, mass.header) and re.fullmatch(NUMBER, span.text)]
+        cutoffs = [span for span in spans if label.end() < span.end_column < mass.header.start_column
+                   and re.fullmatch(NUMBER, span.text)]
+        if len(values) != 1 or len(cutoffs) != 1:
+            return {}
+        witnesses.append((label[1].casefold().replace(" ", ""), values[0], cutoffs[0]))
+    if ([label for label, _, _ in witnesses] != ["indicated", "inferred", "ind+inf"]
+            or witnesses[0][1] != mass.value or len({span.text for _, _, span in witnesses}) != 1):
+        return {}
+    headers = _cutoff_partition_header(native, page, max(1, mass.header.line - 8), row.row_line, witnesses[0][2])
+    if not headers or not all(column_spans_overlap(witnesses[0][2], cutoff) for _, _, cutoff in witnesses):
+        return {}
+    indicated, inferred, total = (reported_interval(part.text) for _, part, _ in witnesses)
+    if max(total[1], indicated[1] + inferred[1]) > min(total[2], indicated[2] + inferred[2]):
+        return {}
+    return {"indicated_partition": {"unit": mass.unit, "mass_header": mass.header.to_dict(), "cutoff_header": headers,
+                                     "rows": [{"category": kind, "cutoff_anchor": cutoff.to_dict(), **value.to_dict()}
+                                              for kind, value, cutoff in witnesses]}}
+
+
 def qualify_table_class(document, row, caption, classification):
     """Keep a printed row class, or inherit an explicit class from its own table header."""
     if classification is None:
         return (None, None), {}
     if classification[0] == "INDICATED_ONLY":
-        if witness := indicated_resource_partition(document, row, caption):
+        reader = _trailing_indicated_partition if row.strategy == "RESOURCE_CAPTION_BELOW_GRID" else indicated_resource_partition
+        if witness := reader(document, row, caption):
             return classification, witness
         return (None, None), {}
     if classification[0] == "TOTAL" and (witness := inferred_table_header(document, row, caption)):
