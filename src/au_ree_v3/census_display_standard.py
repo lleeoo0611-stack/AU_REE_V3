@@ -976,6 +976,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "display_evidence_sha256": digest(Path(__file__).with_name("census_display_evidence.py").read_bytes()),
         "display_recovery_sha256": digest(Path(__file__).with_name("census_display_recovery.py").read_bytes()),
         "geometry_oxides": {"engine": oxide_geometry_runtime(),
+                            "attribute_rows_sha256": digest(Path(__file__).with_name("resource_attribute_geometry.py").read_bytes()),
                             "sha256": digest(Path(__file__).with_name("census_display_oxide_geometry.py").read_bytes())},
         "evidence_input_sha256": evidence_pins, "registry_sha256": registry.sha256,
     })
