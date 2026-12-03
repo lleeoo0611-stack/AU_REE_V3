@@ -19,7 +19,7 @@ from .census_display_evidence import (
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_display_paired_oxides import paired_original_oxide_grades
-from .census_estimate_dates import display_estimate_dates
+from .census_estimate_dates import display_estimate_dates, reviewed_referenced_estimate_date
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
 from .census_oxide_disclosure import scoped_zero_oxide_count
 from .census_display_recovery import (
@@ -465,7 +465,7 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
 
 
-def add_reviewed_estimate_context(project, registered, scoped, survey, qualified, inputs, *, cutoff=None):
+def add_reviewed_estimate_context(project, registered, scoped, survey, qualified, inputs, *, cutoff=None, timezone=None):
     entries = project["entries"]
     for day, proof, fields in display_estimate_dates(project, registered, scoped, survey, qualified):
         entries["mre_date"].append(entry(day, "ESTIMATE_CONTEXT", proof, **fields))
@@ -474,6 +474,9 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
     for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified, cutoff=cutoff):
         origin = "AS_REPORTED_RESOURCE" if "raw_value" in fields else "ESTIMATE_CONTEXT"
         entries[field].append(entry(value, origin, proof, **fields))
+    if timezone and (review := reviewed_referenced_estimate_date(inputs, registered, entries, scoped, survey, qualified, timezone)):
+        value, proof, fields = review
+        entries["mre_date"].append(entry(value, "ESTIMATE_CONTEXT", proof, **fields))
     for field, value, proof, fields in reported_mineral_assemblage(entries, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_MINERAL_COMPOSITION", proof, **fields))
     for field, value, proof, fields in reported_ndpr_total(entries, registered, scoped, survey, qualified):
@@ -811,7 +814,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"])
-        add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
+        add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs,
+                                      cutoff=manifest["cutoff"], timezone=timezone)
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])

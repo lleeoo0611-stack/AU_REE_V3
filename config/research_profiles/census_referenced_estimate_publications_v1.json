@@ -1,0 +1,30 @@
+{
+  "schema": "census-referenced-estimate-publications-v1",
+  "records": [
+    {
+      "project_id": "AU-908fd6f4461622e89548",
+      "report_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "report_table": {
+        "page": 14,
+        "heading": "Table 2: Total Yangibana Project JORC Code (2012) Mineral Resource, October 2023.",
+        "header": "Category M Tonnes % TREO % Nd2O3+Pr6O11 TREO t",
+        "total": "TOTAL 29.93 0.93 0.32 276,955"
+      },
+      "reference_page": 15,
+      "date_quote": "The Mineral Resources as of 11 October 2022 (ASX Announcement “Drilling along 8km long Bald Hill – Fraser’s trend Increases Indicated Mineral Resources by 50%”) is reported according to the Australian Code of Reporting of Exploration Results, Mineral Resources and Ore Reserves (JORC Code (2012)).",
+      "table_reference": "The current Mineral Resources for the Yangibana Project, including the Probable Ore Reserves, are as shown in Table 2.",
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20221011/pdf/45g43n16ywv3wf.pdf",
+        "source_sha256": "fac1ad3e47308a2f68e73e2a41951c7069de7e56d40d876ed90ad657b2c99c20",
+        "intake_sha256": "8395d23e72ec7e2b2fcca9b18562075db89b94987a305ab8b7ef64d2b131bb43",
+        "title": "Drilling along 8km long Bald Hill - Fraser's trend Increases Indicated Mineral Resources by 50%",
+        "table": {
+          "page": 2,
+          "heading": "Table 1: Total (all 10 deposits) JORC (2012) Mineral Resources October 2022",
+          "header": "Category M Tonnes %TREO %Nd2O3+Pr6O11 TREO t",
+          "total": "TOTAL 29.93 0.93 0.32 276,955"
+        }
+      }
+    }
+  ]
+}

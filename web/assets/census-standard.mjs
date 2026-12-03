@@ -23,6 +23,7 @@ const valueLabel = item => [item.value, item.unit].filter(Boolean).join(" ");
 const dateLabels = {
   REPORTED_ESTIMATE_MONTH_ABBREVIATED: "原報估算年月（年份縮寫）",
   REPORTED_ESTIMATE_YEAR: "原報估算年份",
+  PUBLICATION_UPPER_BOUND: "以公告日為時間上界",
 };
 
 function evidenceItem(parent, item) {
@@ -52,6 +53,19 @@ function evidenceItem(parent, item) {
     element("p", details.filter(Boolean).join(" · "), card);
   }
   if (proof.quote) element("blockquote", proof.quote, card);
+  const originalRelease = proof.metadata?.original_resource_release;
+  if (originalRelease) {
+    element("p", `後續報告表頭 · ${proof.metadata.table_caption}`, card);
+    element("blockquote", proof.metadata.table_reference.quote, card);
+    element("p", `原始公告 · ${originalRelease.published_at} · SHA-256 ${originalRelease.sha256}`, card);
+    const originalURL = publicSourceURL(originalRelease.url, originalRelease.page);
+    if (originalURL) {
+      const link = element("a", `原始公告第 ${originalRelease.page} 頁`, card);
+      link.href = originalURL;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   const groupDefinition = proof.metadata?.group_definition;
   if (groupDefinition?.quote && groupDefinition.locator) {
     element("p", `原報氧化物組成定義 · ${groupDefinition.locator}`, card);
