@@ -22,6 +22,7 @@ const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
 const valueLabel = item => [item.value, item.unit].filter(Boolean).join(" ");
 const dateLabels = {
   REPORTED_ESTIMATE_MONTH_ABBREVIATED: "原報估算年月（年份縮寫）",
+  REPORTED_ESTIMATE_MONTH: "原報估算年月",
   REPORTED_ESTIMATE_YEAR: "原報估算年份",
   PUBLICATION_UPPER_BOUND: "以公告日為時間上界",
 };

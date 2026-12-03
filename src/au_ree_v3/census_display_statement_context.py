@@ -11,7 +11,7 @@ from .census_display_evidence import reported_resource_row_category, reviewed_re
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_dates import (
     reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year, reviewed_resource_panel_date,
-    reviewed_referenced_estimate_date, reviewed_resource_note_date,
+    reviewed_footer_table_month, reviewed_referenced_estimate_date, reviewed_resource_note_date,
 )
 from .census_native_magnet_groups import native_magnet_group_facts
 from .census_reported_group_lanes import reported_group_lane_facts
@@ -319,6 +319,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     if timezone := getattr(survey, "research_timezone", None):
         if review := reviewed_referenced_estimate_date(inputs, project, entries, scoped, survey, qualified, timezone):
             yield "mre_date", *review
+        elif month := reviewed_footer_table_month(entries, project, scoped, survey, qualified):
+            yield "mre_date", *month
     yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
     yield from reported_group_lane_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
 

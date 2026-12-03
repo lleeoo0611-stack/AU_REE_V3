@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
 from au_ree_v3.census_estimate_dates import (
-    reported_estimate_year, reviewed_original_estimate_year, reviewed_referenced_estimate_date,
+    reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_year, reviewed_referenced_estimate_date,
     reviewed_resource_note_date, reviewed_resource_panel_date,
 )
 from au_ree_v3.documents import PDFDocument
@@ -163,3 +163,30 @@ class CensusEstimateMonthTests(unittest.TestCase):
                 container[key] = change
                 self.assertIsNone(lookup())
             container[key] = before
+
+    def test_footer_month_requires_a_measurement_in_the_same_registered_panel(self):
+        project = SimpleNamespace(name="Example Rare Earths Project", project_id=EDITION["project_ids"][0])
+        title = "Example Rare Earth Oxide Mineral Resources - 4/2023"
+        footer = "Table 1: Example Mineral Resource Estimation figures"
+        marker = {"sha256": SHA, "page": 1, "metadata": {"rule": "census-display-original-facts-v1",
+                                                         "temporal_decision_id": "eligible"}}
+        item = {"scope": footer, "statement_id": "", "evidence": {**marker, "quote": footer, "locator": "PDF page 1, line 5, columns 1-51"}}
+
+        def lookup(*, caption=title, separator="", source=SHA, cutoff="2026-12-01"):
+            lines = (caption, separator, "Indicated   47.6", "", footer)
+            measurement = {"scope": footer, "evidence": {**marker, "sha256": source, "locator": "PDF page 1, line 3, columns 13-16"}}
+            survey = SimpleNamespace(document=lambda _: PDFDocument(SHA, ("\n".join(lines),), "native-pdf-layout"))
+            temporal = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE", cutoff=cutoff)
+            return reviewed_footer_table_month({"mre_scope": [item], "mi_ore_mt": [measurement]}, project,
+                                              {SHA: EDITION}, survey, {CAPTURE: temporal})
+
+        value, proof, fields = lookup()
+        self.assertEqual((value, proof["locator"], fields["date_basis"]), ("2023-04", "PDF page 1, line 1", "REPORTED_ESTIMATE_MONTH"))
+        self.assertEqual(proof["metadata"]["date"]["as_reported"], "4/2023")
+        self.assertTrue(fields["statement_id"])
+        self.assertNotIn("statement_date", fields)
+        self.assertIsNone(lookup(caption=title.replace("Example", "Separate")))
+        self.assertIsNone(lookup(caption=title.replace("4/2023", "14/2023")))
+        self.assertIsNone(lookup(separator="Table 8: Other Mineral Resource"))
+        self.assertIsNone(lookup(source=CAPTURE))
+        self.assertIsNone(lookup(cutoff="2023-04-13"))
