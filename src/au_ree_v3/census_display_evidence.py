@@ -41,6 +41,8 @@ _ANNUAL_TITLES = re.compile(r"^\(\w\) Schedule of interests in mining tenements$
 _ANNUAL_TITLE_COLUMNS = re.compile(r"^Location\s+Tenement\s+Percentage held\s*/\s*earning\*?$", re.I)
 _ANNUAL_DATE = re.compile(r"\bThe information is current as at (\d{1,2} [A-Za-z]+ \d{4})\.", re.I)
 _TITLE_REGION = re.compile(r"^(?:West(?:ern)? Australia|South Australia|New South Wales|Northern Territory|Queensland|Tasmania|Victoria)$", re.I)
+_NT_GEMIS_PDF = re.compile(r"https://geoscience\.nt\.gov\.au/gemis/server/api/core/bitstreams/[a-f0-9-]{36}/content")
+_NT_TITLE_REPORT = re.compile(r"(?:Partial Relinquishment Report|Group Annual Report|Combined Group Annual and Final Report)", re.I)
 RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
 QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
 RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
@@ -314,6 +316,30 @@ def _scoped_tenement_literals(document, project):
                             yield title[0], quote
 
 
+def filed_report_title_cover(document, project, edition):
+    """Read the historical title list named on an authenticated government report cover."""
+    if document is None or not _NT_GEMIS_PDF.fullmatch(edition["final_url"]):
+        return
+    name, _, qualifier = project.name.partition(" — ")
+    registry_titles = {_normal_title(token[0]) for token in _TITLE_ID.finditer(qualifier)}
+    if not registry_titles:
+        return
+    for page, native in enumerate(document.pages[:2], 1):
+        lines = [" ".join(line.split()) for line in native.splitlines() if line.strip()]
+        holders = [line for line in lines if line.startswith("Title Holder:") and
+                   _normal_title(line.partition(":")[2]) == _normal_title(project.developer)]
+        if len(holders) != 1 or not (holder := original_resource_quote(document, page, holders[0])):
+            continue
+        for title, report_type, raw in zip(lines, lines[1:], lines[2:]):
+            if (title.casefold() != name.casefold() or not _NT_TITLE_REPORT.fullmatch(report_type)
+                    or not re.fullmatch(_TITLE_LIST, raw, re.I)):
+                continue
+            ids = {_normal_title(m[0]): m[0] for m in _TITLE_ID.finditer(raw)}
+            if ids.keys() == registry_titles and (quote := original_resource_quote(document, page, f"{title} {report_type} {raw}")):
+                for identity, literal in sorted(ids.items()):
+                    yield identity, literal, quote, holder
+
+
 def _title_schedule_date(text, cutoff):
     if found := _TITLE_SCHEDULE.fullmatch(" ".join(text.split())):
         try:
@@ -430,6 +456,12 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
                 deposit_scope=item["deposit"], schedule_date=time.publication_date, temporal_decision_id=time.decision_id,
                 rule="census-archived-rns-jorc-tenure-v1")
         document = survey.document(edition["sha256"])
+        for identity, title, quote, holder in filed_report_title_cover(document, project, edition):
+            proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
+                                  published_at=time.publication_date or "", role="HISTORICAL_ISSUER_REPORTED_TENEMENT",
+                                  native_title=identity, holder_anchor={"quote": holder.text, "locator": holder.locator},
+                                  temporal_decision_id=time.decision_id, rule="census-nt-filed-title-cover-v1")
+            yield title, proof
         for title, quote in _scoped_tenement_literals(document, project):
             proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
                                   published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
