@@ -23,9 +23,9 @@ from au_ree_v3.census_input_diagnosis import CensusSourceSurvey
 from au_ree_v3.documents import DocumentError, PDFDocument
 from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
-from au_ree_v3.resource_attribute_geometry import heavy_mineral_oxide_facts, transposed_oxide_facts
+from au_ree_v3.resource_attribute_geometry import _physical_panel_geometry, heavy_mineral_oxide_facts, transposed_oxide_facts
 from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers, resource_area_caption_cutoff
-from au_ree_v3.table_geometry import GeometryCell, GeometryRow
+from au_ree_v3.table_geometry import GeometryCell, GeometryRow, PositionedText
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -441,6 +441,18 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertIsNone(bound(cutoff="2024-07-03"))
         row["archive_day"] = "2024-07-05"
         self.assertIsNone(bound())
+
+    def test_reaffirmed_panel_rejects_shifted_original_number_lanes(self):
+        text = (("CeO2", "Tonnes", "La2O3", "CeO2"),
+                ("(ppm)", "(Mt)", "(ppm)", "(ppm)"),
+                ("325", "150", "93", "530"))
+        lines = tuple(tuple(PositionedText(token, (i * 20, n * 10, i * 20 + 10, n * 10 + 5))
+                            for i, token in enumerate(row)) for n, row in enumerate(text))
+        reader = SimpleNamespace(word_lines=lambda _: lines)
+        self.assertEqual(_physical_panel_geometry(reader, 1, *lines), lines)
+        shifted = (*lines[2][:2], PositionedText("93", (65, 20, 72, 25)), lines[2][3])
+        reader.word_lines = lambda _: (*lines[:2], shifted)
+        self.assertIsNone(_physical_panel_geometry(reader, 1, *lines))
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):

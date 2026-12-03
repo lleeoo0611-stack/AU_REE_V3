@@ -61,7 +61,7 @@ def open_inputs(config, docs):
     if sha256(raw["issuer_link_discovery_v1"]).hexdigest() != inputs["census_issuer_archive_bounds_v1"]["link_plan_sha256"]:
         raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
-    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py"):
+    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 

@@ -3,9 +3,11 @@
 from importlib.util import find_spec
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 
 from au_ree_v3.documents import DocumentError
+from au_ree_v3.pdf_parse_cache import using_pdf_parse_cache
 from au_ree_v3.table_geometry import METHODS, open_table_geometry
 
 
@@ -98,3 +100,17 @@ class TableGeometryTest(TestCase):
                 scandium, = (cell for cell in total.cells if cell.text == "25")
                 self.assertEqual(scandium.unit, "g/t")
                 self.assertIsNone(scandium.role)
+
+    def test_physical_word_lines_round_trip_in_geometry_cache(self):
+        body = self._example()
+        with open_table_geometry(body, "pymupdf") as raw:
+            expected = raw.word_lines(1)
+        with TemporaryDirectory() as temp:
+            with using_pdf_parse_cache(Path(temp)):
+                with open_table_geometry(body, "pymupdf") as cold:
+                    self.assertEqual(cold.word_lines(1), expected)
+                with open_table_geometry(body, "pymupdf") as warm:
+                    self.assertEqual(warm.word_lines(1), expected)
+                    with self.assertRaisesRegex(DocumentError, "PHYSICAL_PAGE_MISSING"):
+                        warm.word_lines(2)
+        self.assertTrue(any([word.text for word in line] == ["Total", "76", "850", "787", "25"] for line in expected))
