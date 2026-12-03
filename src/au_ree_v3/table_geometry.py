@@ -158,6 +158,21 @@ def mupdf_words(page):
             yield PositionedText(entry[4], box)
 
 
+def mupdf_vertical_labels(page):
+    """Read intact vertical glyph runs, retaining their native orientation and location."""
+    import pymupdf
+
+    text = page.get_textpage(flags=pymupdf.TEXTFLAGS_WORDS)
+    for block in text.extractDICT()["blocks"]:
+        for line in block.get("lines", ()):
+            if abs(line["dir"][0]) >= .01 or abs(line["dir"][1]) <= .99:
+                continue
+            label = "".join(span["text"] for span in line["spans"]).strip()
+            box = _box(line["bbox"])
+            if label and all(isfinite(part) for part in box) and box[0] < box[2] and box[1] < box[3]:
+                yield PositionedText(label, box)
+
+
 def _plumber_fragments(page):
     for word in page.extract_words():
         box = _box((word["x0"], word["top"], word["x1"], word["bottom"]))
@@ -380,6 +395,7 @@ class GeometryReader:
     page_count: int
     cached_page: Callable[[int], tuple[GeometryRow, ...]] | None = None
     cached_word_lines: Callable[[int], tuple[tuple[PositionedText, ...], ...]] | None = None
+    cached_vertical_labels: Callable[[int], tuple[PositionedText, ...]] | None = None
 
     def _check_number(self, number):
         if type(number) is not int or not 1 <= number <= self.page_count:
@@ -397,6 +413,15 @@ class GeometryReader:
             return group_words_by_line(_plumber_fragments(page))
         finally:
             page.close()
+
+    def vertical_labels(self, number: int) -> tuple[PositionedText, ...]:
+        """Read vertical native labels without changing the horizontal word API."""
+        self._check_number(number)
+        if self.cached_vertical_labels is not None:
+            return self.cached_vertical_labels(number)
+        if self.method != "pymupdf":
+            return ()
+        return tuple(mupdf_vertical_labels(self.document[number - 1]))
 
     def page(self, number: int) -> tuple[GeometryRow, ...]:
         self._check_number(number)
@@ -497,8 +522,13 @@ def open_table_geometry(body: bytes, method: str) -> Iterator[GeometryReader]:
             return lookup({"word_lines": number}, lambda: reader().word_lines(number),
                           lambda lines: [[asdict(word) for word in line] for line in lines], _restored_word_lines)
 
+        def cached_vertical_labels(number):
+            return lookup({"vertical_labels": number}, lambda: (reader().vertical_labels(number),),
+                          lambda lines: [[asdict(word) for word in row] for row in lines],
+                          lambda payload: _restored_word_lines(payload)[0])
+
         page_count = lookup({"page_count": True}, lambda: reader().page_count, int, _cached_count)
-        yield GeometryReader(method, None, page_count, cached_page, cached_word_lines)
+        yield GeometryReader(method, None, page_count, cached_page, cached_word_lines, cached_vertical_labels)
 
 
 # Original spellings used by the column-role experiment and geometry tests.

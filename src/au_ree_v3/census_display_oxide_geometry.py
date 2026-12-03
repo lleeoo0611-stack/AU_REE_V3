@@ -18,7 +18,7 @@ from .resource_table_binding import (
     candidate_header_role, candidate_header_unit, is_numbered_table_caption, layout_line_spans,
     column_spans_overlap, linked_panel_denominator, original_line_span,
 )
-from .table_geometry import open_table_geometry
+from .table_geometry import join_positioned_text, open_table_geometry
 
 _AGGREGATE = re.compile(r"(?:all\s+inferred|totals?(?:\s+inferred)?)", re.I)
 _ROW = re.compile(r"^\s*" + _AGGREGATE.pattern + r"\s{2,}\d", re.I | re.M)
@@ -37,6 +37,13 @@ _CLASSES = {"measured", "indicated", "inferred"}
 _INFERRED_HEADING = re.compile(r"^Table\s+\d+(?:[.-]\d+)*\s*:\s*(?P<scope>.+?)\s+Mineral Resource Estimate\s*\(Inferred\)\s*$", re.I)
 _INLINE_OXIDE_PANEL = re.compile(r"Rare Earth Oxides?", re.I)
 _TVHM_NOTE = re.compile(rf"\bcut[ -]?off\s+of\s+(?P<amount>{NUMBER})\s*%\s+TVHM\b", re.I)
+_SCREENED_CAPTION = re.compile(r"\bInferred Mineral Resources?(?: Estimate)? of (?:Rare Earth Oxides?|REO)\b", re.I)
+_SCREENED_BASIS = re.compile(
+    rf"\b(?:REE|rare earth|REO) content reported in this resource only reflects the "
+    rf"(?P<fraction>[-−]\s*{NUMBER}\s*[μµųu]m) size fraction\b", re.I,
+)
+_SCREENED_SUBTITLE = re.compile(r"Rare Earth Oxide Resources?", re.I)
+_VERTICAL_PPM = re.compile(r"\(\s*ppm\s*\)", re.I)
 
 
 
@@ -150,6 +157,7 @@ def coordinate_oxide_facts(project, edition, survey, temporal, needed):
     yield from _grouped_oxide_facts(project, edition, survey, temporal, document, needed)
     if not oxide_geometry_runtime():
         return
+    yield from _screened_fraction_oxides(project, edition, survey, temporal, document, needed)
     if not (pages := tuple(_candidate_pages(document))):
         return
     try:
@@ -159,6 +167,116 @@ def coordinate_oxide_facts(project, edition, survey, temporal, needed):
                     yield from _reading(project, edition, survey, temporal, document, row, needed)
     except DocumentError:
         return
+
+
+def _screened_source_basis(document):
+    witnesses = []
+    for page, text in enumerate(document.pages, 1):
+        joined = " ".join(text.split())
+        for match in _SCREENED_BASIS.finditer(joined):
+            if original := original_resource_quote(document, page, match[0]):
+                # Preserve the publisher's typography in the quote independently
+                # of the normalized size-fraction label used for comparison.
+                fraction = re.search(NUMBER, match["fraction"])[0]
+                witnesses.append((f"−{fraction} µm", original))
+    return witnesses[0] if len(witnesses) == 1 else None
+
+
+def _screened_tables(document, project):
+    for page, text in enumerate(document.pages, 1):
+        for n, line in enumerate(lines := tuple(text.splitlines()), 1):
+            if not (is_numbered_table_caption(line) and _SCREENED_CAPTION.search(line)):
+                continue
+            caption = original_line_span(lines, n, page)
+            if not registered_resource_scope({"caption_anchors": [caption.to_dict()]}, project):
+                continue
+            cutoff = reported_cutoff_values(caption.text)
+            if len(cutoff) == 1 and cutoff[0]["analyte"].casefold() == "treo":
+                yield caption, cutoff[0]
+
+
+def _same_pdf_lane(first, second):
+    return min(first.bbox[2], second.bbox[2]) > max(first.bbox[0], second.bbox[0])
+
+
+def _screened_tiers(reader, caption):
+    found = []
+    page = caption.physical_page
+    rows = reader.word_lines(page)
+    printed = [" ".join(word.text for word in row) for row in rows]
+    for i, text in enumerate(printed[:-3]):
+        if text != caption.text or not _SCREENED_SUBTITLE.fullmatch(printed[i + 1]):
+            continue
+        units, values = rows[i + 2], rows[i + 3]
+        if len(units) != len(values) or not all(re.fullmatch(NUMBER, value.text) for value in values):
+            continue
+        # The panel is a one-row whole-deposit Inferred summary. A second
+        # numeric line would make the unlabeled first row ambiguous.
+        following = rows[i + 4] if i + 4 < len(rows) else ()
+        if len(following) == len(values) and any(re.fullmatch(NUMBER, word.text) for word in following):
+            continue
+        low = min(word.bbox[3] for word in rows[i + 1])
+        high = min(word.bbox[1] for word in units)
+        labels = tuple(word for word in reader.vertical_labels(page) if low <= word.bbox[1] < word.bbox[3] <= high)
+        if len(labels) == len(units):
+            found.append((labels, units, values))
+    return found[0] if len(found) == 1 else None
+
+
+def _screened_species(tiers, needed):
+    labels, units, values = tiers
+    for unit, value in zip(units, values, strict=True):
+        if not _VERTICAL_PPM.fullmatch(unit.text):
+            continue
+        headers = [label for label in labels if _same_pdf_lane(label, unit)]
+        if len(headers) != 1 or [label for label in labels if _same_pdf_lane(label, value)] != headers:
+            continue
+        header, = headers
+        if (role := candidate_header_role(header.text, "ppm")) and role[1] in KNOWN_OXIDE_SPECIES:
+            key = f"el_{role[1].casefold()}"
+            if key in needed:
+                yield key, role[1], header, unit, value
+
+
+def _screened_fraction_oxides(project, edition, survey, temporal, document, needed):
+    panels = tuple(_screened_tables(document, project))
+    if len(panels) != 1 or temporal.status != "ELIGIBLE" or not (basis := _screened_source_basis(document)):
+        return
+    fraction, note = basis
+    material = {"basis": "SCREENED_SIZE_FRACTION", "size_fraction": fraction}
+    try:
+        with open_table_geometry(survey.cas.read(edition["sha256"]), "pymupdf") as reader:
+            for caption, cutoff in panels:
+                if not (tiers := _screened_tiers(reader, caption)):
+                    continue
+                page = caption.physical_page
+                native = join_positioned_text(tiers[-1])
+                row = original_resource_quote(document, page, native.text)
+                if row is None:
+                    continue
+                yield from _screened_facts(edition, temporal, caption, cutoff, note, material, row, tiers, needed)
+    except (DocumentError, OSError, ValueError):
+        return
+
+
+def _screened_facts(edition, temporal, caption, cutoff, note, material, row, tiers, needed):
+    statement = digest([edition["sha256"], row.page, caption.line, row.locator, material])
+    for field, species, header, unit, value in _screened_species(tiers, needed):
+        _, low, high = reported_interval(value.text)
+        proof = source_anchor(edition, page=row.page, quote=row.text, locator=row.locator,
+                              published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                              first_proven_public_by=temporal.earliest_proven_public_date,
+                              cutoff=cutoff, cutoff_anchor=caption.to_dict(), scope_anchor=caption.to_dict(),
+                              material=material, denominator_anchor={"physical_page": note.page, "quote": note.text, "locator": note.locator},
+                              header=header.text, unit_anchor=unit.text,
+                              physical_boxes={kind: part.bbox for kind, part in (("header", header), ("unit", unit), ("value", value))},
+                              rule="census-screened-fraction-oxide-columns-v1")
+        yield field, value.text, proof, {
+            "raw_value": value.text, "raw_unit": "ppm", "unit": "ppm", "basis": species,
+            "category": "INFERRED_ONLY", "scope": caption.text, "statement_id": statement,
+            "material": f"{material['basis']} · {material['size_fraction']}",
+            "native_precision": (format(low, "f"), format(high, "f")),
+        }
 
 
 def _scope_relation(document, parent, area):
