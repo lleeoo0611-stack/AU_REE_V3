@@ -104,6 +104,13 @@ class RestoredDisclosureDateTests(unittest.TestCase):
             self.assertEqual(recovered_display_editions(editions, survey, None, "2026-12-01", qualified, (CAPTURE,)), {})
             self.assertEqual(read.call_count, 2)
 
+    def test_identical_oxide_display_uses_witness_with_bound_publication_date(self):
+        cell = {"value": "257", "unit": "ppm", "basis": "CeO2", "category": "TOTAL", "scope": "Global mineral resource"}
+        dated = {**cell, "evidence": {"sha256": "a" * 64, "published_at": "2026-06-25"}}
+        undated = {**cell, "evidence": {"sha256": "f" * 64, "published_at": ""}}
+        self.assertEqual(select_readback_items("el_ceo2", (undated, dated)), (dated,))
+        self.assertEqual(select_readback_items("el_ceo2", (dated, undated)), (dated,))
+
 
 EDITION = {"sha256": SHA, "receipt_sha256": CAPTURE, "final_url": "https://issuer.example/original.pdf",
            "project_ids": ["AU-00000000000000000000"]}
