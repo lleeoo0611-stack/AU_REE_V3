@@ -47,6 +47,11 @@ function evidenceItem(parent, item) {
     element("p", details.filter(Boolean).join(" · "), card);
   }
   if (proof.quote) element("blockquote", proof.quote, card);
+  const confidence = proof.metadata?.oxide_estimate_confidence;
+  if (confidence?.quote) {
+    element("p", `原報的組成估算信心 · ${confidence.locator}`, card);
+    element("blockquote", confidence.quote, card);
+  }
   if (proof.sha256) element("p", `SHA-256 ${proof.sha256}`, card);
   if (proof.reviewed_sha256) element("p", proof.reviewed_sha256.join(" · "), card);
   const url = publicSourceURL(proof.url, proof.page);
