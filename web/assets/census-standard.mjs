@@ -35,6 +35,7 @@ function evidenceItem(parent, item) {
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
+  if (proof.metadata?.role === "OFFICIAL_ANNOUNCEMENT_INDEX_METADATA") element("p", "官方公告目錄 · 日期與標題", card);
   if (proof.quote) element("blockquote", proof.quote, card);
   if (proof.sha256) element("p", `SHA-256 ${proof.sha256}`, card);
   if (proof.reviewed_sha256) element("p", proof.reviewed_sha256.join(" · "), card);

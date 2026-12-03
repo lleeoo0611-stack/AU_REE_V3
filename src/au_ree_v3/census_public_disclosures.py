@@ -6,15 +6,18 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 import re
+from urllib.parse import parse_qs, urlsplit
 
 from .archived_publication import verify_archived_publication
-from .contracts.temporal import evaluate_temporal
+from .contracts import canonical_json
+from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .development import reported_calendar_date
 from .documents import DocumentError
 from .issuer_publication import (
-    PUBLICATION_SCHEMA, file_url, index_url, is_dated_asx_pdf, verify_publisher_edition,
+    PUBLICATION_SCHEMA, archive_index_url, file_url, index_url, is_dated_asx_pdf, parse_archive_index,
+    verify_publisher_edition,
 )
-from .issuer_status import bind_index_scope, discover_named_project_witnesses
+from .issuer_status import bind_index_scope, discover_named_project_witnesses, index_scope_aliases
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
 from .sources import validate_edition_proofs
@@ -47,6 +50,87 @@ def exact_public_response(store, captures, url, mime):
         raise ValueError("Public disclosure changed its locator or response type")
     verify_intake_objects(store, row)
     return response
+
+
+_FAMILY_SCOPE = re.compile(r"(?:Area|Block|Phase|Stage)\s+\w+", re.I)
+_REGISTERED_AREA = re.compile(r"(?:\b(?:area|blocks?|phase|stage)\b)", re.I)
+_OTHER_COMMODITY = re.compile(r"^\s+(?:gold|nickel|lithium|copper|uranium)\b", re.I)
+
+
+def _archive_scope_alias(headline, project):
+    parent, _, detail = project.name.partition(" — ")
+    if _REGISTERED_AREA.search(detail):
+        area = re.sub(r"\s+area$", "", detail, flags=re.I)
+        if not re.search(rf"(?<!\w){re.escape(area)}(?!\w)", headline, re.I):
+            return None
+    for name in sorted(index_scope_aliases(project), key=len, reverse=True):
+        if _FAMILY_SCOPE.fullmatch(name) and parent.removesuffix(" Project").casefold() not in headline.casefold():
+            continue
+        if any(not _OTHER_COMMODITY.match(headline[match.end():])
+               for match in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", headline, re.I)):
+            return name
+    return None
+
+
+def _archive_index_project(headline, projects):
+    matches = [(project, alias) for project in projects if (alias := _archive_scope_alias(headline, project))]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _annual_index_rows(record, store, cutoff):
+    url = record.get("url", "")
+    params = parse_qs(urlsplit(url).query)
+    try:
+        code, year = params["asxCode"][0], int(params["year"][0])
+        if url != archive_index_url(code, year):
+            return
+        response = exact_public_response(store, (record,), url, "text/html")
+        raw = store.read(response["sha256"])
+        rows = parse_archive_index(raw, code, year)
+    except (IndexError, KeyError, ValueError, OSError, TypeError):
+        return
+    for row in rows:
+        if row["archive_day"] <= cutoff:
+            yield code, year, row, response
+
+
+def official_announcement_index_facts(bundle, registry, store, cutoff):
+    """Use dated originals of publisher metadata for the display announcement field."""
+    if bundle is None:
+        return {}
+    by_issuer = defaultdict(list)
+    for project in registry.values():
+        if project.listing_code:
+            by_issuer[project.listing_code].append(project)
+    latest = {}
+    for receipt_sha in bundle.get("annual_asx_archive_intakes", ()):
+        capture = json.loads(store.read(receipt_sha))
+        if capture["schema"] != RECEIPT_SCHEMA:
+            raise ValueError("Unknown ASX annual index capture receipt")
+        for record in capture["entries"]:
+            for code, year, row, response in _annual_index_rows(record, store, cutoff):
+                if not (witness := _archive_index_project(row["headline"], by_issuer[code])):
+                    continue
+                project, scope = witness
+                day = row["archive_day"]
+                if day <= latest.get(project.project_id, {}).get("published_at", ""):
+                    continue
+                source = response["sha256"]
+                url = archive_index_url(code, year)
+                subject = sha256(canonical_json({"issuer": code, **row}).encode()).hexdigest()
+                locator = f"ASX annual announcement table, {code} {year}, row {row['document_id']}"
+                proof = TemporalEvidence(subject, "PUBLISHER_EDITION_RECORD", day, f"{url}#{row['document_id']}", source)
+                decision = evaluate_temporal(source_sha256=subject, cutoff=cutoff, publication_date=day,
+                                             acquired_at=response["at"], evidence=(proof,), observation_role="DOCUMENT")
+                if decision.status == "ELIGIBLE":
+                    latest[project.project_id] = {"sha256": source, "page": None, "quote": row["headline"],
+                        "url": url, "locator": locator, "published_at": day, "metadata": {
+                            "role": "OFFICIAL_ANNOUNCEMENT_INDEX_METADATA", "scope_witness": scope,
+                            "subject_sha256": subject, "intake_sha256": receipt_sha, "captured_at": response["at"],
+                            "temporal_decision_id": decision.decision_id, "archive_document_id": row["document_id"],
+                            "date_basis": "ASX_ARCHIVE_MARKET_CALENDAR_DAY",
+                        }}
+    return latest
 
 
 def _publisher_witness(store, captures, pin, url):
