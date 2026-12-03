@@ -9,7 +9,7 @@ from au_ree_v3.census_display_standard import (
 )
 
 
-from au_ree_v3.census_display_evidence import audit_mre_window
+from au_ree_v3.census_display_evidence import audit_mre_window, resource_window_mentions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,6 +135,31 @@ class CensusDisplayStandardTests(unittest.TestCase):
                                      readable_pages=lambda sha: (1,) if sha == SHA else ())
             result = audit_mre_window([one, two], dates, survey, PROJECT, "2026-12-01")
             self.assertFalse(result["no_mre_in_reviewed_sources"])
+
+    def test_resource_window_separates_reported_resources_from_standard_wording(self):
+        pages = (
+            "JORC Code for Reporting of Exploration Results, Mineral Resources and Ore Reserves.\n"
+            "Exploration for and Evaluation of Mineral Resources.",
+            "Member entities\nExample Mineral Resources Pte Ltd\n12 shares",
+            "Reporting of Exploration Results, Mineral Resources and Ore Reserves. The Mineral Resource Estimate is 10 Mt.",
+            "Example Mineral Resources Pte Ltd reported a JORC Mineral\nResource of 15 Mt.",
+        )
+        possible, exclusions = resource_window_mentions(pages)
+        self.assertEqual(possible, [3, 4])
+        self.assertEqual([entry["physical_page"] for entry in exclusions], [1, 2, 3, 4])
+        self.assertEqual(exclusions[1]["quotes"], ["Mineral Resources Pte Ltd"])
+
+    def test_resource_window_keeps_partial_review_pages_visible(self):
+        edition = {"kind": "pdf", "sha256": SHA}
+        date = {(PROJECT, SHA): "2026-11-02"}
+        survey = SimpleNamespace(
+            pages=lambda _: ("Noble Mineral Resources Pte Ltd", "Raster with no native words"),
+            readable_pages=lambda _: (1,),
+        )
+        review = audit_mre_window([edition], date, survey, PROJECT, "2026-12-01")
+        self.assertTrue(review["no_mre_in_reviewed_sources"])
+        self.assertEqual(review["reviewed"][0]["excluded_pages"], [2])
+        self.assertEqual(review["non_estimate_mentions"][0]["source_sha256"], SHA)
 
     def test_legacy_exchange_identifier_does_not_assert_current_listing(self):
         project = {"project_id": PROJECT, "entries": {"listing": [], "developer": []}}

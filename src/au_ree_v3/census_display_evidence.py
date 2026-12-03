@@ -35,6 +35,20 @@ _TITLE_WORDS = r"(?:(?:one|two|three|four|adjacent|contiguous|granted|exploratio
 RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
 QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
 RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
+_NON_ESTIMATE_RESOURCE = re.compile(
+    r"\b(?:"
+    r"(?:for )?reporting of exploration results,\s*(?:exploration targets,\s*)?mineral resources? and ore reserves"
+    r"|(?:exploration results,\s*|results,\s*)?mineral resources? and ore reserves[’”'\x22]\s*\(?(?:the\s+)?(?:2012\s+)?JORC"
+    r"|of exploration results,\s*exploration targets,\s*mineral resources and ore reserves"
+    r"|exploration for and evaluation of mineral resources"
+    r"|amortised in proportion to the depletion of the mineral resources"
+    r"|acquisition,\s*identification and delineation of quality mineral resource projects"
+    r"|mineral resources? bulletin\s+\d+"
+    r"|mineral resource industry"
+    r"|reserve and resource estimates are expressions of judgement"
+    r"|mineral resources pte ltd"
+    r")\b", re.I,
+)
 RESOURCE_CELL = re.compile(r"([\d,.]+)\s*(Mt|kt|t|ppm|%|million tonnes)", re.I)
 # These labels identify an actual row. Class names elsewhere on a page are not sufficient.
 ROW_CLASS = re.compile(
@@ -136,9 +150,11 @@ def audit_mre_window(editions, publications, survey, pid, cutoff):
             incomplete = True
             result["excluded"].append({"source_sha256": sha, "reason": "SOURCE_NOT_ACQUIRED"})
             continue
-        matches = [number for number, body in enumerate(pages, 1) if RESOURCE_SIGNAL.search(body)]
+        matches, non_estimates = resource_window_mentions(pages)
         if matches:
             result["resource_mentions"].append({"source_sha256": sha, "pages": matches})
+        if non_estimates:
+            result.setdefault("non_estimate_mentions", []).append({"source_sha256": sha, "page_quotes": non_estimates})
         readable = list(survey.readable_pages(sha))
         excluded = sorted(set(range(1, len(pages) + 1)) - set(readable))
         if readable:
@@ -148,6 +164,21 @@ def audit_mre_window(editions, publications, survey, pid, cutoff):
                                        "pages": excluded})
     result["no_mre_in_reviewed_sources"] = bool(result["reviewed"]) and not incomplete and not result["resource_mentions"]
     return result
+
+
+def resource_window_mentions(pages):
+    """Retain substantive signals and separately audit exact non-estimate phrases."""
+    possible, excluded = [], []
+    for number, body in enumerate(pages, 1):
+        flat = " ".join(body.split())
+        if not RESOURCE_SIGNAL.search(flat):
+            continue
+        quotes = list(dict.fromkeys(match[0] for match in _NON_ESTIMATE_RESOURCE.finditer(flat)))
+        if quotes:
+            excluded.append({"physical_page": number, "quotes": quotes})
+        if RESOURCE_SIGNAL.search(_NON_ESTIMATE_RESOURCE.sub(" ", flat)):
+            possible.append(number)
+    return possible, excluded
 
 
 def _normal_title(text):
