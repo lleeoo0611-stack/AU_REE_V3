@@ -123,6 +123,43 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual([name for name, _ in scoped], ["MIN5532"])
         self.assertFalse(facts("Example Project — North resource scope", "Example Project (EL33101)"))
 
+        boundaries = facts("Example Project", "West Example Deposit is located predominantly within tenement ML1736 while the\n"
+                           "northern and southern extremities extend in to EL7450.")
+        self.assertEqual([title for title, _ in boundaries], ["ML1736", "EL7450"])
+        self.assertTrue(boundaries[0][1]["quote"].startswith("West Example Deposit"))
+        hosting = facts("Example Rare Earths Project", "The separate area is adjacent to\n"
+                        "EL8420 which hosts the Example Rare Earths Project.")
+        self.assertEqual([title for title, _ in hosting], ["EL8420"])
+        self.assertFalse(facts("Example Rare Earths Project", "EL8420 may host the Example Project."))
+
+    def test_title_schedule_binds_exact_jurisdiction_and_scoped_date(self):
+        pattern = "Summary of Tenements for Quarter Ended {day} (ASX Listing Rule 5.3.3)"
+        headers = "Location        Project Name        Tenement NTenement Name     Registered Owner¹   % Interest  Status"
+        native = "\n".join((pattern.format(day="31 October 2026"), "", headers,
+                            "South Australia   Example    ML6498  Site     Owner  100   Current",
+                            "South Australia   Example    MC3828  Site     Owner  100   Current",
+                            "South Australia   Example    MPL158  Site     Owner  100   Current",
+                            "Western Australia   Example   ML9988  Site    Owner  100   Current",
+                            "South Australia   Example    ML6499  Site     Owner  100   Pending"))
+
+        def facts(body=native, cutoff="2026-12-01", name="Example Project"):
+            document = PDFDocument(SHA, (body,), "synthetic")
+            survey = SimpleNamespace(document=lambda _: document, pages=lambda _: document.pages)
+            temporal = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE", cutoff=cutoff)
+            return list(tenement_references(SimpleNamespace(name=name), {SHA: EDITION}, survey, {CAPTURE: temporal},
+                                            state_names={"South Australia"}))
+
+        titles = facts()
+        self.assertEqual([key for key, _ in titles], ["ML6498", "MC3828", "MPL158"])
+        self.assertEqual(titles[0][1]["metadata"]["schedule_date"], "2026-10-31")
+        title, proof = titles[0]
+        old = {"value": title, "statement_date": "2026-04-30", "evidence": proof}
+        new = {**old, "statement_date": "2026-10-31"}
+        self.assertEqual(select_readback_items("tenements", [old, new]), (new,))
+        self.assertFalse(facts(cutoff="2026-10-30"))
+        self.assertFalse(facts(body=native.replace("Project Name", "Location Name")))
+        self.assertFalse(facts(name="Example Project — North resource scope"))
+
     def test_only_one_explicit_start_window_within_a_scoped_study(self):
         annual = {"evidence": {"sha256": SHA}, "scope": "Example DFS", "statement_date": "2025-02-01"}
         def facts(text, edition=EDITION):

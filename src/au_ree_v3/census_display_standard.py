@@ -12,8 +12,8 @@ import tarfile
 
 from .census_display import display_csv, verify_display_document
 from .census_display_evidence import (
-    QUALIFIED_STOCK_CODE, announcement_display_evidence, audit_mre_window, configured_websites, evidence_timezone, exploration_facts, open_inputs,
-    published_dates, resource_facts, study_facts, tenement_facts, tenement_references,
+    QUALIFIED_STOCK_CODE, announcement_display_evidence, audit_mre_window, checked_source_bytes, configured_websites,
+    evidence_timezone, exploration_facts, open_inputs, published_dates, resource_facts, study_facts, tenement_facts, tenement_references,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime
 from .census_estimate_dates import display_estimate_dates
@@ -59,13 +59,6 @@ FORECAST_FIELDS = {
 
 def digest(data):
     return sha256(data).hexdigest()
-
-
-def checked(path, expected):
-    body = path.read_bytes()
-    if digest(body) != expected:
-        raise ValueError(f"Input fingerprint mismatch: {path}")
-    return body
 
 
 def csv_bytes(rows):
@@ -456,8 +449,10 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                 entries["latest_study"].append(entry(f"{stage} · {day}", "PUBLISHED_MILESTONE", proof,
                     statement_date=day, scope=scope, date_basis="PUBLICATION_UPPER_BOUND", context={"stage": stage}))
     if not entries["tenements"]:
-        for title, proof in tenement_references(registered, editions, survey, eligible):
-            grouped["tenements"].append(entry(title, "ORIGINAL_TENEMENT_REFERENCE", proof))
+        state_names = {value["value"] for value in entries["location"] if value["origin"] == "REGISTRY_MAPPING"}
+        for title, proof in tenement_references(registered, editions, survey, eligible, state_names=state_names):
+            grouped["tenements"].append(entry(title, "ORIGINAL_TENEMENT_REFERENCE", proof,
+                                             statement_date=proof["metadata"].get("schedule_date", "")))
     for field, candidates in grouped.items():
         if not entries[field]:
             entries[field].extend(select_readback_items(field, candidates))
@@ -922,10 +917,10 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     files, reference = frozen_inputs(docs / "census_original_attribute_coverage_v1.tar.gz", archived["candidate_id"], pins)
     source_sha = latest["verification"]["source_manifest_sha256"]
     web_sha = current["verification"]["offline_replay_files"]["census_93x51_preview.csv"]
-    web = checked(website, web_sha)
-    manifest = json.loads(checked(sources, source_sha))
+    web = checked_source_bytes(website, web_sha)
+    manifest = json.loads(checked_source_bytes(sources, source_sha))
     previous_sha = next_display["verification"]["output_sha256"]["census_display.json"]
-    display_doc = json.loads(checked(previous_display, previous_sha))
+    display_doc = json.loads(checked_source_bytes(previous_display, previous_sha))
     display = verify_display_document(display_doc, display_csv(display_doc), release_id=latest["candidate_id"],
                                       project_ids=tuple(legacy_grid(web, routes)))
     latest_files = {}
@@ -946,7 +941,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     if geography_path:
         geo_summary = json.loads((docs / "round_summary_r103.json").read_bytes())
         geography_sha = geo_summary["verification"]["output_sha256"]["geo_projection.json"]
-        geography = json.loads(checked(geography_path, geography_sha))
+        geography = json.loads(checked_source_bytes(geography_path, geography_sha))
     source_profile = load_profile(config / "au_ree_census_evidence_fill_v16.json")
     registry = load_registry(source_profile.registry_path)
     inputs, evidence_pins = open_inputs(config, docs)
