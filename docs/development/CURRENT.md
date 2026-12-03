@@ -272,6 +272,8 @@ R170 從同版已核驗估算日與原報跨列標籤補入 Sandy Mitchell Infer
 
 R171 由三案同列的原報 MREO 和成分定義補入四筆展示讀值，展示候選為 1,421 格。[原件、逐格差異及重播](../research/census_native_magnet_r171.md)
 
+R172 核驗 Barkly、Yin 與 Yttria 的原報 NdPr 及 Dy＋Tb 欄，展示候選有值達 1,425 格。[原件、逐格差異及重播](../research/census_reported_group_r172.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
