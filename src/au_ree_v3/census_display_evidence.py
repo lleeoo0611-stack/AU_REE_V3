@@ -5,6 +5,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
+from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
@@ -48,6 +49,7 @@ def open_inputs(config, docs):
         "development_milestone_bindings_v16.json", "resource_table_geometry_review_v13.json",
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
+        "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json",
     )) + (docs / "round_summary_r100.json", docs / "government_title_edition_receipt_v1.json")
     raw = {p.stem: p.read_bytes() for p in files}
     inputs = {key: json.loads(body) for key, body in raw.items()}
@@ -56,7 +58,12 @@ def open_inputs(config, docs):
             ("government_title_edition_receipt_v1", "frozen_verification_sha256"),
             ("government_title_editions_v1", "frozen_binding_sha256"))):
         raise ValueError("Government title evidence differs from the frozen verification")
-    return inputs, {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
+    if sha256(raw["issuer_link_discovery_v1"]).hexdigest() != inputs["census_issuer_archive_bounds_v1"]["link_plan_sha256"]:
+        raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
+    pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
+    for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py"):
+        pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+    return inputs, pins
 
 
 def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):

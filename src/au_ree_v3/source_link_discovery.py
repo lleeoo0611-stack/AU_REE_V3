@@ -99,16 +99,22 @@ def _page(entry, captured, content, policy):
             "leads": leads[:limit], "truncated": len(leads) > limit}
 
 
-def discover_pdf_links(plan, store, out, *, intake_sha256):
-    """Read the existing intake receipt and record candidate locators with exact HTML provenance."""
-    entries, plan_sha = load_public_intake_plan(plan)
-    content = ContentStore(store)
+def replay_pdf_link_pages(entries, content, intake_sha256, plan_sha):
+    """Reparse the exact captured publisher HTML against the registered selectors."""
     intake = read_public_intake(content, intake_sha256, entries, plan_sha)
     pages = [_page(entry, captured, content, policy)
              for entry, captured in zip(entries, intake["entries"], strict=True)
              if (policy := _rules(entry)) is not None]
     if not pages:
         raise ValueError("Source intake plan has no link discovery policies")
+    return pages
+
+
+def discover_pdf_links(plan, store, out, *, intake_sha256):
+    """Read the existing intake receipt and record candidate locators with exact HTML provenance."""
+    entries, plan_sha = load_public_intake_plan(plan)
+    content = ContentStore(store)
+    pages = replay_pdf_link_pages(entries, content, intake_sha256, plan_sha)
     parsed = sum(page["status"] == "PARSED" for page in pages)
     receipt = {"schema": SCHEMA, "use": "SOURCE_DISCOVERY_ONLY", "intake_sha256": intake_sha256,
                "plan_sha256": plan_sha, "parser": {"name": "Scrapling", "version": version("scrapling")} if parsed else None,
