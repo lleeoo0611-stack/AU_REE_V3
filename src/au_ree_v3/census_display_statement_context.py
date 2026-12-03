@@ -109,6 +109,10 @@ def _record(value, original, item, evidence, field):
     if field == "mre_cutoff":
         trace["metadata"]["cutoff"] = evidence["metadata"]["cutoff"]
     properties = {k: item[k] for k in ("category", "scope", "statement_date", "statement_id")}
+    if field == "mre_scope" and (project_basis := evidence["metadata"].get("whole_project_basis")):
+        trace["metadata"]["whole_project_basis"] = project_basis
+        properties.update(category="", statement_id=digest([evidence["sha256"], original.page, original.locator,
+                                                           "whole_project_resource_scope"]))
     return value, trace, properties
 
 
