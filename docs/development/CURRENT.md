@@ -305,3 +305,5 @@ R182 核對 Narraburra 資源表的原報估算年月 2023-04，展示候選累�
 R183 依選定資源表的印刷表號、相關段落和表尾註釋補入 Koppamurra、Yangibana 與 Aileron 的原報截值，候選有值 1,448 格。[截值、逐格差異與重播](../research/census_explicit_cutoff_references_r183.md)
 
 R184 依 Cummins Range 的資源表題、Mons 與 WIM150 的相鄰原文補入三格截值。候選有值 1,451 格，Mons 的氧化鎵門檻只供原報情境展示。[原件、逐格差異與重播](../research/census_reported_cutoff_table_context_r184.md)
+
+R185 以六張選定資源表的完整欄頭補入六個個別氧化物揭露計數，另為 90 個濃度空格保存原表未列分項的證據。候選有值 1,457 格。[原表、逐格核對與重播](../research/census_complete_oxide_headers_r185.md)
