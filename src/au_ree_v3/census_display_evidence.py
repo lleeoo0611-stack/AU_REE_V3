@@ -87,7 +87,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json",
-        "census_native_magnet_groups_v1.json", "census_reported_group_lanes_v1.json", "census_referenced_estimate_publications_v1.json",
+        "census_native_magnet_groups_v1.json", "census_reported_group_lanes_v1.json", "census_referenced_estimate_publications_v1.json", "census_explicit_cutoff_references_v1.json",
     )) + (docs / "round_summary_r100.json", docs / "government_title_edition_receipt_v1.json")
     raw = {p.stem: p.read_bytes() for p in files}
     inputs = {key: json.loads(body) for key, body in raw.items()}

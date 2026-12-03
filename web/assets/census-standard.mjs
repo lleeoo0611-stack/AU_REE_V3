@@ -54,6 +54,17 @@ function evidenceItem(parent, item) {
     element("p", details.filter(Boolean).join(" · "), card);
   }
   if (proof.quote) element("blockquote", proof.quote, card);
+  const cutoffTable = proof.metadata?.rule === "census-explicit-cutoff-references-v1" ? proof.metadata.table_reference : null;
+  if (cutoffTable) {
+    element("p", `資源表 · ${cutoffTable.quote}`, card);
+    const tableURL = publicSourceURL(proof.url, cutoffTable.page);
+    if (tableURL) {
+      const link = element("a", `資源表第 ${cutoffTable.page} 頁`, card);
+      link.href = tableURL;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   const originalRelease = proof.metadata?.original_resource_release;
   if (originalRelease) {
     element("p", `後續報告表頭 · ${proof.metadata.table_caption}`, card);
