@@ -670,6 +670,30 @@ def unapplied_resource_cutoff(document, row):
     return None
 
 
+def _native_qualifier_facts(document, row, caption, qualifiers, edition, temporal, context,
+                            estimate, cutoff, area_cutoff, area_caption):
+    if estimate:
+        witness = qualifiers["ESTIMATE_EFFECTIVE_DATE"]["witnesses"][0]
+        proof = source_anchor(edition, page=witness["physical_page"], quote=witness["quote"],
+                              locator=witness["locator"], temporal_decision_id=temporal.decision_id, rule=_METHOD)
+        yield "mre_date", estimate["date"], proof, {**context, "date_basis": "ESTIMATE_EFFECTIVE_DATE"}
+    if cutoff and qualifiers["CUTOFF"]["witnesses"]:
+        witness = qualifiers["CUTOFF"]["witnesses"][0]
+        proof = source_anchor(edition, page=witness["physical_page"], quote=witness["quote"],
+                              locator=witness["locator"], temporal_decision_id=temporal.decision_id, rule=_METHOD)
+        value = " ".join(x for x in (cutoff["operator"], cutoff["amount"], cutoff["unit"], cutoff["analyte"]) if x)
+        yield "mre_cutoff", value, proof, context
+    elif area_cutoff:
+        proof = source_anchor(edition, page=caption[0].physical_page, quote=_plain(area_caption),
+                              locator="; ".join(part.locator for part in caption),
+                              temporal_decision_id=temporal.decision_id, rule=_METHOD)
+        yield "mre_cutoff", f"> {area_cutoff['amount']} {area_cutoff['unit']} {area_cutoff['analyte']}", proof, context
+    elif not cutoff and (witness := unapplied_resource_cutoff(document, row)):
+        proof = source_anchor(edition, page=witness.page, quote=witness.text, locator=witness.locator,
+                              temporal_decision_id=temporal.decision_id, rule=_METHOD)
+        yield "mre_cutoff", "No cutoff applied", proof, context
+
+
 def native_resource_facts(project, edition, survey, temporal):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     digest = edition["sha256"]
@@ -722,26 +746,8 @@ def native_resource_facts(project, edition, survey, temporal):
                                     temporal_decision_id=temporal.decision_id, rule=_METHOD)
         yield "mre_status", "有 MRE（展示證據）", scope_proof, context
         yield "mre_scope", scope.text, scope_proof, context
-        if estimate:
-            witness = qualifiers["ESTIMATE_EFFECTIVE_DATE"]["witnesses"][0]
-            proof = source_anchor(edition, page=witness["physical_page"], quote=witness["quote"],
-                                  locator=witness["locator"], temporal_decision_id=temporal.decision_id, rule=_METHOD)
-            yield "mre_date", estimate["date"], proof, {**context, "date_basis": "ESTIMATE_EFFECTIVE_DATE"}
-        if cutoff and qualifiers["CUTOFF"]["witnesses"]:
-            witness = qualifiers["CUTOFF"]["witnesses"][0]
-            proof = source_anchor(edition, page=witness["physical_page"], quote=witness["quote"],
-                                  locator=witness["locator"], temporal_decision_id=temporal.decision_id, rule=_METHOD)
-            value = " ".join(x for x in (cutoff["operator"], cutoff["amount"], cutoff["unit"], cutoff["analyte"]) if x)
-            yield "mre_cutoff", value, proof, context
-        elif area_cutoff:
-            proof = source_anchor(edition, page=caption[0].physical_page, quote=_plain(area_caption),
-                                  locator="; ".join(part.locator for part in caption),
-                                  temporal_decision_id=temporal.decision_id, rule=_METHOD)
-            yield "mre_cutoff", f"> {area_cutoff['amount']} {area_cutoff['unit']} {area_cutoff['analyte']}", proof, context
-        elif not cutoff and (witness := unapplied_resource_cutoff(document, row)):
-            proof = source_anchor(edition, page=witness.page, quote=witness.text, locator=witness.locator,
-                                  temporal_decision_id=temporal.decision_id, rule=_METHOD)
-            yield "mre_cutoff", "No cutoff applied", proof, context
+        yield from _native_qualifier_facts(document, row, caption, qualifiers, edition, temporal, context,
+                                           estimate, cutoff, area_cutoff, area_caption)
         for field, item in measurement:
             value, unit, conversion = display_measurement(item)
             proof = source_anchor(edition, page=row.physical_page, quote=_plain(line), locator=item.value.locator,
