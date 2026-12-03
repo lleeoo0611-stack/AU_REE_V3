@@ -9,7 +9,9 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_evidence import open_inputs, tenement_references
-from au_ree_v3.census_display_statement_context import reviewed_statement_context, source_bound_statement_context
+from au_ree_v3.census_display_statement_context import (
+    reviewed_ore_oxide_percent_facts, reviewed_statement_context, source_bound_statement_context,
+)
 from au_ree_v3.census_estimate_dates import display_estimate_dates, reviewed_archive_date
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, _trailing_caption_oxides, coordinate_oxide_facts
@@ -29,6 +31,7 @@ from au_ree_v3.native_table_discovery import discover_page_rows
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.resource_attribute_geometry import _direct_magnet_records, _physical_panel_geometry, heavy_mineral_oxide_facts, transposed_oxide_facts
 from au_ree_v3.resource_statement_qualifiers import bind_statement_qualifiers, resource_area_caption_cutoff
+from au_ree_v3.resource_table_binding import Span
 from au_ree_v3.table_geometry import GeometryCell, GeometryRow, PositionedText
 
 
@@ -36,6 +39,44 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config/research_profiles"
 SHA = "a" * 64
 CAPTURE = "b" * 64
+
+
+class ReviewedOreOxideTests(unittest.TestCase):
+    def test_requires_an_exact_whole_ore_row_and_literal_oxide_grade(self):
+        edition = {"sha256": SHA, "receipt_sha256": CAPTURE}
+        scope = "Table 1: Example Project Mineral Resource"
+        row = {"physical_page": 1, "locator": "PDF page 1, line 3", "text": "Total 40 0.20 0.11"}
+        value = {"text": "0.20", "locator": "PDF page 1, line 3, columns 20-23"}
+        record = {"source_sha256": SHA, "variable": "grade", "chemical_basis": "TREO", "native_unit": "%",
+                  "display_context": {"material_basis": "WHOLE_ORE"}, "display_scope": scope,
+                  "row_anchor": row, "value_anchor": value, "candidate_id": "layout-review", "caption_anchors": ()}
+        fact = {"origin": "AS_REPORTED_RESOURCE", "basis": "TREO", "raw_unit": "%", "raw_value": "0.20",
+                "statement_id": "resource-row", "scope": scope, "category": "INFERRED_ONLY", "statement_date": "",
+                "evidence": {**row, "sha256": SHA, "page": 1, "quote": row["text"], "locator": value["locator"],
+                             "metadata": {"temporal_decision_id": "decision"}}}
+        for header, material, fact_locator, allowed in (
+            ("% Y2O3", "WHOLE_ORE", value["locator"], True),
+            ("Y2O3 % of TREO", "WHOLE_ORE", value["locator"], False),
+            ("% Y2O3", "CONCENTRATE", value["locator"], False),
+            ("% Y2O3", "WHOLE_ORE", "PDF page 1, line 5, columns 20-23", False),
+        ):
+            with self.subTest(header=header, material=material, fact_locator=fact_locator):
+                record["display_context"]["material_basis"] = material
+                fact["evidence"]["locator"] = fact_locator
+                part = SimpleNamespace(chemical_basis="Y2O3", variable="y2o3_ppm", unit="%",
+                                       header=Span(1, 2, 32, 41, header), value=Span(1, 3, 33, 36, "0.11"),
+                                       raw_rounding_interval=("0.105", "0.115"))
+                native = SimpleNamespace(physical_page=1, row_line=3, cells=(part,))
+                survey = SimpleNamespace(document=lambda _: object(), native_rows=lambda *args, **kwargs: (native,))
+                with patch("au_ree_v3.census_display_statement_context.reviewed_resource_layouts",
+                           return_value=((edition, record),)):
+                    found = list(reviewed_ore_oxide_percent_facts(
+                        {"inf_treo_grade": [fact]}, {}, None, {}, survey, {CAPTURE: SimpleNamespace(status="ELIGIBLE")}))
+                self.assertEqual(bool(found), allowed)
+                if found:
+                    (field, number, proof, cells), = found
+                    self.assertEqual((field, number, cells["unit"], cells["material"]), ("el_y2o3", "0.11", "%", "WHOLE_ORE"))
+                    self.assertEqual(proof["metadata"]["reviewed_material_witness"]["candidate_id"], "layout-review")
 
 
 class ArchivedRNSDisplayTests(unittest.TestCase):

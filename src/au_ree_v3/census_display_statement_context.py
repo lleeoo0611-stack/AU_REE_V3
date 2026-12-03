@@ -5,13 +5,14 @@ from decimal import Decimal, InvalidOperation, localcontext
 from itertools import chain
 import json
 import re
+import unicodedata
 
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_dates import reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year
 from .contracts import canonical_json
 from .documents import DocumentError
-from .normalization import reported_interval
+from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
 from .resource_attribute_geometry import (
     reviewed_direct_magnet_oxide, reviewed_reaffirmed_oxides, reviewed_reported_oxide_groups, reviewed_total_magnet_oxide,
@@ -225,6 +226,7 @@ def _reviewed_quantity(record, missing):
 
 def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
     """Display verified context from reviewed layout, including annex-only measurements."""
+    yield from reviewed_ore_oxide_percent_facts(entries, inputs, project, scoped, survey, qualified)
     wanted = (*_REVIEWED_FIELDS, *_QUANTITIES)
     missing = {field for field in wanted if not entries.get(field)}
     if not missing:
@@ -276,6 +278,70 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     yield from reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_reported_oxide_groups(entries, project, scoped, survey, qualified)
     yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
+
+
+def _reviewed_grade_for_row(grades, record):
+    if (record.get("variable") != "grade" or record.get("chemical_basis") != "TREO"
+            or record.get("native_unit") != "%" or record["display_context"]["material_basis"] != "WHOLE_ORE"):
+        return None
+    row, value = record["row_anchor"], record["value_anchor"]
+    matches = [item for item in grades if item["raw_value"] == value["text"] and item["scope"] == record["display_scope"]
+               and (item["evidence"]["sha256"], item["evidence"]["page"], item["evidence"]["locator"],
+                    item["evidence"]["quote"]) == (record["source_sha256"], row["physical_page"], value["locator"], row["text"])]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _literal_oxide_percent(cell):
+    species = cell.chemical_basis
+    if species not in KNOWN_OXIDE_SPECIES or cell.unit != "%" or cell.variable != f"{species.lower()}_ppm" or not cell.header:
+        return None
+    header = " ".join(unicodedata.normalize("NFKC", cell.header.text).split()).casefold()
+    if header in {f"% {species.lower()}", f"{species.lower()} %"}:
+        return species
+    return None
+
+
+def _reviewed_percent_readings(entries, edition, record, survey, grade):
+    sha, source = edition["sha256"], grade["evidence"]
+    document = survey.document(sha)
+    if document is None:
+        return
+    page, table_row = source["page"], record["row_anchor"]
+    for row in survey.native_rows(sha, include_classified=True):
+        if row.physical_page != page or f"PDF page {page}, line {row.row_line}" != table_row["locator"]:
+            continue
+        for cell in row.cells:
+            if not (species := _literal_oxide_percent(cell)) or entries.get(field := f"el_{species.lower()}"):
+                continue
+            proof = {**source, "locator": cell.value.locator, "metadata": {
+                **source["metadata"], "header": cell.header.to_dict(), "unit_label": "%",
+                "material": {"basis": "WHOLE_ORE"},
+                "reviewed_material_witness": {"candidate_id": record["candidate_id"], "source_sha256": sha,
+                                             "scope_anchors": record["caption_anchors"], "row_anchor": table_row},
+                "rule": "census-reviewed-ore-oxide-percent-v1",
+            }}
+            fields = {key: grade[key] for key in ("scope", "category", "statement_date", "statement_id")}
+            yield field, cell.value.text, proof, {**fields, "unit": "%", "raw_value": cell.value.text, "raw_unit": "%",
+                                                "basis": species, "material": "WHOLE_ORE",
+                                                "native_precision": cell.raw_rounding_interval}
+
+
+def reviewed_ore_oxide_percent_facts(entries, inputs, project, scoped, survey, qualified):
+    """Read an exact oxide lane with the existing, independently bound whole-ore statement."""
+    grades = [item for item in _measurements(entries) if item["basis"] == "TREO" and item["raw_unit"] == "%"]
+    if not grades:
+        return
+    candidates = defaultdict(dict)
+    for edition, record in reviewed_resource_layouts(inputs, project, scoped, survey):
+        temporal = display_temporal(qualified, edition)
+        if not temporal or temporal.status != "ELIGIBLE" or not (grade := _reviewed_grade_for_row(grades, record)):
+            continue
+        for field, value, proof, fields in _reviewed_percent_readings(entries, edition, record, survey, grade):
+            key = (proof["sha256"], proof["page"], proof["locator"], fields["statement_id"])
+            candidates[field][key] = value, proof, fields
+    for field, readings in candidates.items():
+        if len(readings) == 1:
+            yield field, *next(iter(readings.values()))
 
 
 def oxide_disclosure_counts(entries):
