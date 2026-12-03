@@ -359,6 +359,13 @@ def inferred_table_header(document, row, caption):
     return None
 
 
+def qualify_table_class(document, row, caption, classification):
+    """Keep a printed row class, or inherit an explicit class from its own table header."""
+    if classification[0] == "TOTAL" and (witness := inferred_table_header(document, row, caption)):
+        return ("INFERRED_ONLY", "inf"), {"classification_header": witness.to_dict()}
+    return classification, {}
+
+
 def _trailing_layout(document, caption, page, row_line, headers, marker, lines):
     """Bound a same-page native panel whose verified caption follows its aggregate row."""
     first = caption[0]
