@@ -19,11 +19,13 @@ from .documents import DocumentError
 from .issuer_publication import (
     PUBLICATION_SCHEMA, current_window_start, is_dated_asx_pdf, verify_publisher_edition,
 )
+from .issuer_status import index_scope_aliases
 from .public_intake_schedule import verify_intake_objects
 from .public_source_intake import RECEIPT_SCHEMA
 from .project_scope_evidence import read_scope_register, verify_registered_scope
 from .resource_display_layout import reviewed_layout_records
 from .resource_statement_text import original_resource_quote, registered_resource_scope
+from .resource_table_binding import original_line_span
 from .sources import validate_edition_proofs
 
 _TENEMENT = re.compile(r"\b(?:EL|E|ML|M|RL|PL|P|EPM|MDL|ELA|MPLA)\s*\d{1,5}(?:\s*/\s*\d{1,6})?\b")
@@ -31,6 +33,7 @@ _TENEMENT_CLAUSE = re.compile(r"\b(?:tenements?|licen[cs]e[sd]?)\b", re.I)
 _TITLE_TOKEN = r"(?:MIN|EL|ML|RL|EPM|MDL|MPLA|ELA)\s*\d{1,6}(?:\s*/\s*\d{1,6})?|[EMP]\s*\d{1,3}\s*/\s*\d{1,6}"
 _TITLE_ID = re.compile(rf"(?:{_TITLE_TOKEN})(?![\w/])", re.I)
 _TITLE_LIST = rf"(?:{_TITLE_TOKEN})(?![\w/])(?:\s*(?:,|&|\band\b)\s*(?:{_TITLE_TOKEN})(?![\w/]))*"
+_ISSUER_PROJECT_SCHEDULE = re.compile(r"^Project Holder Status Granted Ownership$", re.I)
 _TITLE_NOUN = r"(?:licen[cs]es?|tenements?|leases?|permits?)"
 _TITLE_WORDS = r"(?:(?:one|two|three|four|adjacent|contiguous|granted|exploration|mining|retention)\s+){0,6}"
 _TITLE_EXTENT = r"(?:(?:northern|southern|eastern|western|northeastern|northwestern|southeastern|southwestern)(?: and )?\s*){0,2}"
@@ -440,6 +443,40 @@ def _annual_title_literals(document, project, state_names, temporal):
                 yield title, quote, day, status["status"], date_proof
 
 
+def _granted_project_titles(document, project, edition, temporal):
+    if document is None or not temporal.publication_date:
+        return
+    names = {name.casefold() for name in index_scope_aliases(project)}
+    for page, native in enumerate(document.pages, 1):
+        lines = tuple(native.splitlines())
+        for index, text in enumerate(lines[1:-1], 1):
+            if (not _ISSUER_PROJECT_SCHEDULE.fullmatch(" ".join(text.split()))
+                    or lines[index - 1].strip().casefold() != "tenement"
+                    or lines[index + 1].strip().casefold() != "number"):
+                continue
+            heading = tuple(original_line_span(lines, n + 1, page).to_dict() for n in (index - 1, index, index + 1))
+            for line in lines[index + 2:]:
+                if not line.strip():
+                    continue
+                columns = re.split(r"\s{2,}", line.strip())
+                if len(columns) != 6:
+                    break
+                project_name, title, holder, status, printed_date, interest = columns
+                if (project_name.casefold() not in names or not _TITLE_ID.fullmatch(title)
+                        or status.casefold() != "granted" or not re.fullmatch(r"\d+(?:\.\d+)?%", interest)
+                        or not re.fullmatch(r"\d{1,2}\s+[A-Za-z]{3,9}\s+(?:\d{2}|\d{4})", printed_date)):
+                    continue
+                quote = original_resource_quote(document, page, " ".join(columns))
+                if quote:
+                    yield title, source_anchor(
+                        edition, page=page, quote=quote.text, locator=quote.locator, header_anchors=heading,
+                        published_at=temporal.publication_date, role="ISSUER_REPORTED_TENEMENT_AS_OF_SCHEDULE",
+                        native_title=_normal_title(title), temporal_decision_id=temporal.decision_id,
+                        binding_publisher_scope=project_name, holder=holder, reported_status=status,
+                        raw_grant_date=printed_date, issuer_interest=interest, rule="census-issuer-granted-title-schedule-v1",
+                    )
+
+
 def tenement_references(project, editions, survey, qualified, *, state_names=()):
     """Read existing exact links, then explicit title clauses from eligible original pages."""
     checked = [(edition, time) for edition in editions.values()
@@ -468,6 +505,7 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
                                   native_title=_normal_title(title), temporal_decision_id=time.decision_id,
                                   rule="census-title-clause-v1")
             yield title, proof
+        yield from _granted_project_titles(document, project, edition, time)
         if state_names:
             for title, quote, day, status in _scheduled_title_literals(document, project, state_names, time.cutoff):
                 proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,

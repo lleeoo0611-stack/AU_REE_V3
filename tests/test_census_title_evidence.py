@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_display_evidence import filed_report_title_cover, tenement_references
+from au_ree_v3.census_display_evidence import _granted_project_titles, filed_report_title_cover, tenement_references
 from au_ree_v3.documents import PDFDocument
 
 
@@ -45,3 +45,23 @@ class CensusTitleEvidenceTests(unittest.TestCase):
         self.assertFalse(facts(cover.replace("Title Holder: Example Pty Ltd", "Title Holder: Third Party Ltd")))
         edition["final_url"] = "https://issuer.example/report.pdf"
         self.assertFalse(facts(cover))
+
+    def test_issuer_schedule_keeps_only_scoped_granted_titles(self):
+        native = "\n".join((
+            "          TENEMENT",
+            "Project           Holder           Status           Granted    Ownership",
+            "           NUMBER",
+            "Example    E 63/2185    Example Pty Ltd    Granted    1 Mar 22    100%",
+            "Example    E 63/2153    Example Pty Ltd    Withdrawn    8 Aug 24    100%",
+            "Another    E 63/2154    Example Pty Ltd    Granted    3 Dec 21    100%",
+        ))
+        document = PDFDocument("a" * 64, (native,), "synthetic")
+        project = SimpleNamespace(name="Example REE Project — Issuer", listing_code="EXM")
+        edition = {"sha256": document.source_sha256, "final_url": "https://issuer.example/report.pdf"}
+        temporal = SimpleNamespace(publication_date="2024-09-10", decision_id="d" * 64)
+        (title, anchor), = _granted_project_titles(document, project, edition, temporal)
+        self.assertEqual(title, "E 63/2185")
+        self.assertEqual(anchor["metadata"]["raw_grant_date"], "1 Mar 22")
+        self.assertEqual(anchor["metadata"]["binding_publisher_scope"], "Example")
+        temporal.publication_date = None
+        self.assertFalse(tuple(_granted_project_titles(document, project, edition, temporal)))
