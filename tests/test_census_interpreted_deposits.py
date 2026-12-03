@@ -18,16 +18,15 @@ URL = "https://announcements.asx.com.au/asxpdf/20230428/pdf/45p5s75djkxgp7.pdf"
 
 
 class CensusInterpretedDepositsTests(unittest.TestCase):
-    def run_binding(self, *, scope="Pt Kidman area", cutoff="2026-12-01", signed_publisher=True,
-                    affirmed=True, exact_response=True):
+    def run_binding(self, *, scope="Pt Kidman area", cutoff="2026-12-01", registered_developer="Mt Monger Resources Limited",
+                    affirmed=True, exact_response=True, registered_code="MTM"):
         spec = json.loads(CONFIG.read_bytes())
         binding, = spec["bindings"]
         native = binding["native_claim"]
         pid = binding["project_id"]
         project = SimpleNamespace(
             name=f"East Laverton REE Exploration Project — {scope}",
-            developer="Mt Monger Resources Limited" if signed_publisher else "Different Minerals Limited",
-            listing_code="MTM",
+            developer=registered_developer, listing_code=registered_code,
         )
         with TemporaryDirectory() as directory:
             store = ContentStore(Path(directory))
@@ -64,8 +63,12 @@ class CensusInterpretedDepositsTests(unittest.TestCase):
         self.assertEqual(proof["metadata"]["temporal_decision"]["status"], "ELIGIBLE")
         self.assertEqual(len(proof["metadata"]["anchors"]), 5)
 
+    def test_accepts_registry_name_without_legal_suffix_for_same_ticker(self):
+        self.assertEqual(self.run_binding(registered_developer="Mt Monger Resources"), self.run_binding())
+
     def test_rejects_wrong_subscope_issuer_edition_and_post_cutoff(self):
-        for kwargs in ({"scope": "Different prospect area"}, {"signed_publisher": False},
+        for kwargs in ({"scope": "Different prospect area"}, {"registered_developer": "Different Minerals Limited"},
+                       {"registered_developer": "Mt Monger Resources", "registered_code": "HRE"},
                        {"exact_response": False}, {"cutoff": "2023-04-27"}, {"affirmed": False}):
             with self.subTest(kwargs=kwargs):
                 self.assertEqual(self.run_binding(**kwargs), [])

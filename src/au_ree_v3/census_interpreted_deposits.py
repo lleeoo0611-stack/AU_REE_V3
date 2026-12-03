@@ -7,7 +7,7 @@ from .census_display_evidence import recovered_exploration_edition, source_ancho
 from .contracts.temporal import evaluate_temporal
 from .deposit_classification import APPROVED_LABELS, read_interpreted_deposit
 from .documents import DocumentError
-from .exchange_listing import canonical_issuer_name
+from .exchange_listing import same_registered_issuer
 from .issuer_status import index_scope_aliases
 
 SCHEMA = "census-interpreted-deposits-v1"
@@ -27,7 +27,7 @@ def registered_interpretation(claim, project):
         return False
     issuer = _ISSUER.match(claim.anchors[3].quote)
     return bool(issuer and issuer[2] == project.listing_code and
-                canonical_issuer_name(issuer[1]) == canonical_issuer_name(project.developer))
+                same_registered_issuer(issuer[1], project.developer))
 
 
 def interpreted_deposit_facts(spec, editions, registry, survey, timezone, cutoff):

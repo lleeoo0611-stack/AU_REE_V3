@@ -258,6 +258,8 @@ R163 核驗同一發行人的歷史改名公告及 2012 年 Scoping Study，補�
 
 R164 依 F-19 驗證 Pt Kidman 的原報黏土賦存解釋，展示候選為 1,403 格。[原件、逐格差異及重播](../research/census_interpreted_deposits_r164.md)
 
+R165 依 F-19 驗證 Cowalinya 的黏土賦存原報，展示候選為 1,404 格。[原件、逐格差異及重播](../research/census_interpreted_deposits_r165.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。
