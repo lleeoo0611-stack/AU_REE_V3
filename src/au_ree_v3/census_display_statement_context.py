@@ -11,6 +11,7 @@ from .census_display_evidence import reported_resource_row_category, reviewed_re
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_dates import (
     reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year, reviewed_resource_panel_date,
+    reviewed_resource_note_date,
 )
 from .census_native_magnet_groups import native_magnet_group_facts
 from .census_reported_group_lanes import reported_group_lane_facts
@@ -175,7 +176,7 @@ def _reviewed_cutoffs(quote):
     )
 
 
-def _reviewed_values(record, cutoff, missing):
+def _reviewed_values(record, cutoff, missing, document=None):
     scope = record["display_scope"]
     anchors = record["caption_anchors"]
     head = anchors[0]
@@ -196,6 +197,8 @@ def _reviewed_values(record, cutoff, missing):
             if result := reviewed_estimate_label(anchor["text"], cutoff):
                 value, metadata = result
                 yield "mre_date", value, anchor, metadata
+        if document and (note := reviewed_resource_note_date(document, record, cutoff)):
+            yield "mre_date", *note
 
 
 def _reviewed_quantity(record, missing):
@@ -270,8 +273,9 @@ def _reviewed_statement_context(entries, inputs, project, scoped, survey, qualif
         statement = digest([project.project_id, edition["sha256"], anchors])
         if "mre_date" in missing and (archive := reviewed_archive_date(inputs, project, edition, record, survey, temporal.cutoff)):
             archive_dates.setdefault((edition["sha256"], archive[0]), archive)
+        document = survey.document(edition["sha256"]) if survey and "mre_date" in missing else None
         contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
-                    _reviewed_values(record, temporal.cutoff, missing))
+                    _reviewed_values(record, temporal.cutoff, missing, document))
         quantities = _reviewed_quantities(record, missing, entries, survey, temporal.cutoff)
         for field, value, witness, metadata, fields in chain(contexts, quantities):
             fields.update(scope=scope, statement_id=statement)
