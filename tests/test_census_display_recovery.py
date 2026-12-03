@@ -12,7 +12,7 @@ from au_ree_v3.census_display_evidence import open_inputs, tenement_references
 from au_ree_v3.census_display_statement_context import reviewed_statement_context, source_bound_statement_context
 from au_ree_v3.census_estimate_dates import display_estimate_dates, reviewed_archive_date
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
-from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
+from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
     alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
     planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
@@ -269,6 +269,8 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertEqual(facts({"el_nd2o3": [item]}), {})
         self.assertEqual({field for field, *_ in source_bound_statement_context(
             {"el_nd2o3": [item]}, survey, heavy_mineral=True)}, {"mre_scope", "mre_cutoff"})
+        metadata["material"] = {"basis": "SCREENED_SIZE_FRACTION", "size_fraction": "−45 µm"}
+        self.assertEqual(facts({"el_nd2o3": [item]}), {})
         metadata.pop("material")
         metadata["roles"] = {"CUTOFF": {"status": "CONFLICT"}}
         self.assertEqual(set(facts({"el_nd2o3": [item]})), {"mre_scope"})
@@ -488,6 +490,42 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(records(entity=SimpleNamespace(name="Other Project", aliases=())))
         displaced = (*lines[5][:3], PositionedText("180", (80, 50, 90, 55)))
         self.assertFalse(records(physical=(*lines[:5], displaced, *lines[6:])))
+
+    def test_screened_oxide_columns_preserve_the_evidenced_particle_fraction(self):
+        caption = "Table 1. Example Inferred Mineral Resource Estimate of Rare Earth Oxides using a cut-off of 400ppm TREO"
+        subtitle = "Rare Earth Oxide Resource"
+        note = "The REE content reported in this resource only reflects the -45µm size fraction."
+        native = "\n".join((caption, subtitle, "TREO      La2O3      CeO2", "(ppm)     (ppm)      (ppm)", "1000      250.1      350.2"))
+
+        def physical(tokens, top):
+            return tuple(PositionedText(word, (i * 20, top, i * 20 + 10, top + 5)) for i, word in enumerate(tokens.split()))
+
+        original = (physical(caption, 0), physical(subtitle, 10), physical("(ppm) (ppm) (ppm)", 30), physical("1000 250.1 350.2", 40))
+        labels = physical("TREO La2O3 CeO2", 20)
+        project = SimpleNamespace(name="Example Project")
+        when = SimpleNamespace(status="ELIGIBLE", publication_date=None, decision_id="f" * 64,
+                               earliest_proven_public_date="2025-02-01")
+        survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"mock"))
+
+        def extract(basis=note, headings=labels, temporal=when, rows=original):
+            reader = SimpleNamespace(word_lines=lambda _: rows, vertical_labels=lambda _: headings)
+            document = PDFDocument(SHA, (native, basis), "synthetic")
+            with patch("au_ree_v3.census_display_oxide_geometry.open_table_geometry") as open_geometry:
+                open_geometry.return_value.__enter__.return_value = reader
+                return list(_screened_fraction_oxides(project, EDITION, survey, temporal, document, {"el_la2o3", "el_ceo2"}))
+
+        values = extract()
+        self.assertEqual({key: value for key, value, _, _ in values}, {"el_la2o3": "250.1", "el_ceo2": "350.2"})
+        for _, _, proof, fields in values:
+            self.assertEqual(fields["material"], "SCREENED_SIZE_FRACTION · −45 µm")
+            self.assertEqual(proof["metadata"]["denominator_anchor"]["physical_page"], 2)
+            self.assertEqual(proof["metadata"]["cutoff"]["amount"], "400")
+            self.assertEqual(proof["metadata"]["first_proven_public_by"], "2025-02-01")
+        self.assertEqual(extract(basis="The sample was screened to -45 µm."), [])
+        self.assertEqual(extract(temporal=SimpleNamespace(status="CANDIDATE")), [])
+        self.assertEqual(extract(rows=(*original, physical("1100 300.2 500.1", 50))), [])
+        misplaced = (*labels[:2], PositionedText("CeO2", labels[1].bbox))
+        self.assertEqual(extract(headings=misplaced), [])
 
     def test_centered_project_oxide_panel_retains_raw_unknown_component_denominator(self):
         def rail(label, category, *items):

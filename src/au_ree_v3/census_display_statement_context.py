@@ -131,7 +131,13 @@ def source_bound_statement_context(entries, survey, *, heavy_mineral=False):
         evidence = item["evidence"]
         metadata = evidence["metadata"]
         material = metadata.get("material") or {}
-        is_heavy_mineral = isinstance(material, dict) and material.get("denominator") == "REPORTED_HEAVY_MINERAL_COMPONENT"
+        if not isinstance(material, dict):
+            material = {}
+        # A screened fraction describes the displayed grades only. Preserve
+        # independently bound project-level scope and cutoff fields.
+        if material.get("basis") == "SCREENED_SIZE_FRACTION":
+            continue
+        is_heavy_mineral = material.get("denominator") == "REPORTED_HEAVY_MINERAL_COMPONENT"
         if is_heavy_mineral != heavy_mineral:
             continue
         document = survey.document(evidence["sha256"])
