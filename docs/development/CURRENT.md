@@ -238,6 +238,8 @@ R153 回讀 West Balranald 原報的獨居石與磷釔礦氧化物分布，加�
 
 R154 從已核驗的資源總列分別回讀 Nolans 的 NdPr 占 TREO 比例，以及 Circle Valley、Yangibana 的 NdPr 氧化物品位。展示有值 1,372 格。[原件分母、逐格差異及重播](../research/census_reported_ndpr_r154.md)
 
+R155 保留 Avonbank 與 Fingerboards 原版資源表的縮寫估算年月，並將 NdPr 回讀接到已核驗範圍的投影入口。展示有值 1,374 格。[原件、逐格差異及重播](../research/census_reported_estimate_months_r155.md)
+
 ## 每輪固定流程
 
 1. 開工時固定研究截日、封存候選、工作格主鍵及輸入 SHA。根據上一輪阻礙預報集中處理研究方法授權。按現行決定自動採納可核驗證據，逐格保存最終狀態、阻礙關卡和實際原因。

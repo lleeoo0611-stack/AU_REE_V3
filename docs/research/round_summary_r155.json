@@ -1,0 +1,499 @@
+{
+  "base_commit": "cbb6543e308d87cc477f3e30f39fb46820492261",
+  "candidate_id": "c4fa52e1097876d6cdad8c342bd7abc0af075e84d8de7eaa2c54e8ee2aecfe82",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Reconciled every display cell to R154.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Desktop and mobile online and offline evidence drawers.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": 2,
+      "reason": "Two original resource estimate-month labels with abbreviated years.",
+      "status": "PASS"
+    },
+    "double_display_replay": {
+      "achieved": 6,
+      "reason": "Six artifacts byte-identical from two offline CAS roots.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Missing exact formal prerequisites and independent storage remain.",
+      "status": "BLOCKED"
+    },
+    "formal_value_preservation": {
+      "achieved": 91,
+      "reason": "Reference values and lineage CSV identical to R154.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 2137,
+      "reason": "Unresolved source binding and column attribution remain.",
+      "status": "BLOCKED"
+    },
+    "remaining_worklist": {
+      "achieved": 2813,
+      "reason": "Reconciled every previous blank key.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      950,
+      950
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      167,
+      167
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0668,
+    "src_python_loc": 20,
+    "tests_python_loc": 44,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "a9ebf20dffee0783234a35f4ea90c089bd64b391",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_remaining_cells_r155.json.gz",
+      "docs/research/census_reported_estimate_months_delta_r155.json.gz",
+      "docs/research/blocker_forecast_r155.json",
+      "docs/research/census_reported_estimate_months_r155.md",
+      "docs/research/census_austrade_edition_intake_r155.json",
+      "docs/research/round_summary_r155.json",
+      "tests/test_census_estimate_months.py"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/census_display_standard.py",
+      "src/au_ree_v3/census_display_statement_context.py",
+      "src/au_ree_v3/census_estimate_dates.py",
+      "web/assets/census-standard.mjs"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is the sum of two offline display compilations. Full formal release validation remained blocked by fixed CAS dependencies.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 185.213,
+    "quick": 4.276152115002333,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1374,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "7d03cdf77b51f472f0833f6736f9ea04cea16a7a72fee032130e9368fb32041d",
+    "before": 1372,
+    "blocker_forecast_sha256": "db33c4db1ccab42a0f090f0cf9418a1666912665d7e7224ef41099957d4f3ff3",
+    "browser": [
+      {
+        "abbreviated_estimate_months": 2,
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "online",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "abbreviated_estimate_months": 2,
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "online",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "abbreviated_estimate_months": 2,
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "abbreviated_estimate_months": 2,
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1708,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 429,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 203,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 191,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 134,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 93,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 37,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 10,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 2,
+        "classification": "FILLED",
+        "reason": "CENSUS_VALUE_PRESENT"
+      }
+    ],
+    "cell_transitions": [
+      {
+        "after": "NEEDS_VERIFICATION",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 2636
+      },
+      {
+        "after": "PRESENT",
+        "before": "PRESENT",
+        "cells": 1372
+      },
+      {
+        "after": "NOT_REPORTED",
+        "before": "NOT_REPORTED",
+        "cells": 119
+      },
+      {
+        "after": "NO_MRE_IN_REVIEWED_SOURCES",
+        "before": "NO_MRE_IN_REVIEWED_SOURCES",
+        "cells": 56
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 2
+      }
+    ],
+    "changed_cells": 2,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 448200,
+        "seconds": 92.226,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 442940,
+        "seconds": 92.987,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_output_sha256": {
+      "census.csv": "21e6889721cf8c2668225cc0cb7c3fd332b901d05349f8f9378a129670384dbe",
+      "census.json": "1fd1c6f5ecc6b88e4914afde35a441085450cd5cdcd4a9f0a173ab5a46fbfd7e",
+      "census_long.csv": "b7dc94c35d70f031f737fccf990954c6a596a9a9420beb93deccea1770fb2585",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "662675f5f3408c38c4762700909bcb45fa2b2ef97f56f0272f5cea3e1f9e9e4a",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "formal_values_exact": 91,
+    "gains": {
+      "AU-329908ab8d4c1d1d3e03": {
+        "locator": "PDF page 46, line 34",
+        "physical_page": 46,
+        "role": "REPORTED_ESTIMATE_MONTH_ABBREVIATED",
+        "scope": "Avonbank is a Tier 1 world-class zircon-rich heavy mineral sands Mineral Resources as at Dec-17 (1% THM cut-off):",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "statement_id": "5ac6f1270104527394eded55c26cc9c389a009064897f70deddfe5226ec620f2",
+        "value": "Dec-17"
+      },
+      "AU-7537d9555628040fab40": {
+        "locator": "PDF page 36, line 37",
+        "physical_page": 36,
+        "role": "REPORTED_ESTIMATE_MONTH_ABBREVIATED",
+        "scope": "The Fingerboards Project located in East Gippsland has a very large resource with exceptionally high REE Mineral Resources as at Aug-22 (economic cut-off of A$5/t mine gate value):",
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "statement_id": "a0e2ffaae0e8ea3d7dfd9ee23cd6da72755277501e092664d9a4fae57cd0a9ab",
+        "value": "Aug-22"
+      }
+    },
+    "independent_oracle": {
+      "parser": "PyMuPDF 1.26.6",
+      "projects": {
+        "AU-329908ab8d4c1d1d3e03": {
+          "abbreviated_month": "Dec-17",
+          "current_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "name": "Avonbank Mineral Sands Project",
+          "original_token_box_points": [
+            155.80995178222656,
+            413.273193359375,
+            183.9027557373047,
+            425.4571838378906
+          ],
+          "page": 46,
+          "supplemental_month": "December 2017",
+          "supplemental_page": 67,
+          "supplemental_sha256": "b4a6dab8986c33b71972340e9571daa9a8cc2a8d453a189ecc7a8bd1de3be202",
+          "supplemental_used_in_candidate": false
+        },
+        "AU-7537d9555628040fab40": {
+          "abbreviated_month": "Aug-22",
+          "current_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+          "name": "Fingerboards",
+          "original_token_box_points": [
+            155.81053161621094,
+            429.61102294921875,
+            185.91372680664062,
+            441.7950134277344
+          ],
+          "page": 36,
+          "supplemental_month": "April 2026",
+          "supplemental_page": 36,
+          "supplemental_sha256": "b4a6dab8986c33b71972340e9571daa9a8cc2a8d453a189ecc7a8bd1de3be202",
+          "supplemental_used_in_candidate": false
+        }
+      }
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "e995820bde052d637406e8e211b39f6b926c0370a72169de11e8dbb8509f1336",
+      "display_recovery_sha256": "af508218d2931ada7c78ebfb1143a9dd45d73028dc8f05d908f17153e1c8e654",
+      "estimate_date_readback_sha256": "9adb186bfe90a6544536ead908a31511dab3373c02442e9aed4cf061287f0df8",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_issuer_archive_bounds_v1.json": "5bae4b8aac4153aa7dfcd2db15c6f571eb729772ed31cabb42db30d167b8cc00",
+        "census_public_disclosure_implementation": "cee9cfb1e7d8ad0f02fbfee5cce7427261db9ac443f6549e03e36d4b24219a1c",
+        "census_public_disclosure_intakes": "210a146f22389182bd10ca2bf4813f0dd95ad62d153f866cf7c0ae6750d20d9f",
+        "deposit_classification.py": "f4356f6fc3ab42a8aaef5c3a4f3131317e7f876c4b8fae3126e41f315012be00",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "785d41c00de572245478c370329dd41b992762652b1ae5aeb4ca39f47f3da937",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers": "cc91ccb944aa8b1b6e3641fce50e10b1c327f0791267d132467207bca1b62b45",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "f8edca57f8d9989f686b3146651a005d7b6605a9f81193b1ba33020b89d12f2d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "sha256": "f2584bd4dbf22394e57ca6374973f519f52e2b383c11c8320ced65d75f7bf20b"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "06b87f2a2c87df8f2c1e9fb5ef416199be9d09de53a468ff4e76a032154199a3",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "e8a6728c82b8e631442a48974c1912914c5669ec39726cdf064d3eb401f092ef",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "Ran 1025 tests in 19.887s",
+      "",
+      "OK (skipped=125)"
+    ],
+    "prior_merge": {
+      "fixture_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47135983361",
+      "governance_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47135983312",
+      "pr": "https://github.com/lleeoo0611-stack/AU_REE_V3/pull/154",
+      "sha": "cbb6543e308d87cc477f3e30f39fb46820492261",
+      "web_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47135982691"
+    },
+    "processed_blank_keys": 2813,
+    "remaining_blank": 2811,
+    "remaining_ledger": {
+      "gzip_sha256": "768193cc4a31c028131c694b7f1cd2dbeb6a9f9a94e230dd2943f03718cb69c2",
+      "path": "docs/research/census_remaining_cells_r155.json.gz"
+    },
+    "reported_estimate_months": {
+      "added_normalised_estimate_dates": 0,
+      "austrade_discovery_sha256": "c425e035f0545ec672ff6cdaf0dbe57eca38c64b0b3b5d81705b86f3a5cb6c78",
+      "delta_sha256": "158fcb023aaeb318a1fd9f2da49b8fd15cc75cdf7e7eba696113e36e5e0bccef",
+      "first_publication_preflight": {
+        "NO_FIRST_PUBLICATION_WITNESS": 10,
+        "UNDATED_SOURCE": 14
+      },
+      "ndpr_replay": "IDENTICAL_TO_R154",
+      "reported_abbreviated_months": 2,
+      "scope": "CENSUS_DISPLAY_ONLY",
+      "scoped_originals_preflight": {
+        "HAS_SCOPED_SOURCE": 21,
+        "NO_SCOPED_SOURCE": 53
+      }
+    },
+    "resolved_previous_gates": {
+      "EVIDENCE_UNBOUND": 2
+    },
+    "unresolved_count": 2137
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

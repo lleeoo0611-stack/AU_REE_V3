@@ -1,0 +1,96 @@
+{
+  "intake_receipts": {
+    "archive_availability": {
+      "receipt_sha256": "6e09cf2887ace55731ac567bf8b9458dc7fa867f1afc3c22446385c3c025ebeb",
+      "responses": [
+        {
+          "archive_snapshots": {},
+          "body_sha256": "cffffe73b713ff92143cf328338720e4db3a125b6318b461e74e1680b7319b29",
+          "capture_at": "2026-12-03T15:23:44.187434+00:00",
+          "http_status": 200,
+          "requested_url": "https://archive.org/wayback/available?url=https%3A%2F%2Finternational.austrade.gov.au%2Fcontent%2Fdam%2Faustrade-assets%2Finternational%2Fdocuments%2Freports%2Fcritical-minerals%2Faustralian-critical-minerals-prospectus-november-2026.pdf&timestamp=20261201155959",
+          "response_url": "https://archive.org/wayback/available?url=https%3A%2F%2Finternational.austrade.gov.au%2Fcontent%2Fdam%2Faustrade-assets%2Finternational%2Fdocuments%2Freports%2Fcritical-minerals%2Faustralian-critical-minerals-prospectus-november-2026.pdf&timestamp=20261201155959",
+          "status": "FETCHED"
+        },
+        {
+          "archive_snapshots": {
+            "closest": {
+              "available": true,
+              "status": "200",
+              "timestamp": "20260616143528",
+              "url": "http://web.archive.org/web/20260616143528/https://international.austrade.gov.au/en/do-business-with-australia/sectors/energy-and-resources/critical-minerals/prospectus"
+            }
+          },
+          "body_sha256": "aca10291636294014c2072dbe76f063365838907e9ed51ee93700574e2a98802",
+          "capture_at": "2026-12-03T15:23:46.804577+00:00",
+          "http_status": 200,
+          "requested_url": "https://archive.org/wayback/available?url=https%3A%2F%2Finternational.austrade.gov.au%2Fen%2Fdo-business-with-australia%2Fsectors%2Fenergy-and-resources%2Fcritical-minerals%2Fprospectus&timestamp=20261201155959",
+          "response_url": "https://archive.org/wayback/available?url=https%3A%2F%2Finternational.austrade.gov.au%2Fen%2Fdo-business-with-australia%2Fsectors%2Fenergy-and-resources%2Fcritical-minerals%2Fprospectus&timestamp=20261201155959",
+          "status": "FETCHED"
+        },
+        {
+          "archive_snapshots": {},
+          "body_sha256": "7b05af5ae68535630812fa6d6a2f1d8e7c89baf6f4a5734cd5cc7792eb9bf684",
+          "capture_at": "2026-12-03T15:23:47.334611+00:00",
+          "http_status": 200,
+          "requested_url": "https://archive.org/wayback/available?url=https%3A%2F%2Finternational.austrade.gov.au%2Fen%2Fnews-and-analysis%2Fnews%2Flatest-australian-critical-minerals-prospectus-released1&timestamp=20261201155959",
+          "response_url": "https://archive.org/wayback/available?url=https%3A%2F%2Finternational.austrade.gov.au%2Fen%2Fnews-and-analysis%2Fnews%2Flatest-australian-critical-minerals-prospectus-released1&timestamp=20261201155959",
+          "status": "FETCHED"
+        }
+      ]
+    },
+    "catalogue_detail": {
+      "receipt_sha256": "227f09a66e6dc0fc6c468c784d094c80a0b1e2d86def714ad9948ffb57cb090d",
+      "responses": [
+        {
+          "body_sha256": null,
+          "capture_at": "2026-12-03T15:20:21.799511+00:00",
+          "http_status": 302,
+          "requested_url": "https://international.austrade.gov.au/en/news-and-analysis/publications-and-reports/critical-minerals-prospectus",
+          "response_url": "https://international.austrade.gov.au/en/do-business-with-australia/sectors/energy-and-resources/critical-minerals/prospectus.html",
+          "status": "SOURCE_POLICY_RESTRICTED"
+        }
+      ]
+    },
+    "edition": {
+      "receipt_sha256": "f8d9e0765557a70f0db3364b9bed2b04c41e091997cd13532864e4581c1c14ee",
+      "responses": [
+        {
+          "body_sha256": "b4a6dab8986c33b71972340e9571daa9a8cc2a8d453a189ecc7a8bd1de3be202",
+          "capture_at": "2026-12-03T15:19:39.859800+00:00",
+          "http_status": 200,
+          "requested_url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-november-2026.pdf",
+          "response_url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-november-2026.pdf",
+          "status": "FETCHED"
+        },
+        {
+          "body_sha256": "751b17535d67421e0c3ab023c926ba0b2a28e791012e62d48cea95adb474aad4",
+          "capture_at": "2026-12-03T15:19:41.442886+00:00",
+          "http_status": 200,
+          "requested_url": "https://international.austrade.gov.au/en/do-business-with-australia/sectors/energy-and-resources/critical-minerals/prospectus",
+          "response_url": "https://international.austrade.gov.au/en/do-business-with-australia/sectors/energy-and-resources/critical-minerals/prospectus",
+          "status": "FETCHED"
+        },
+        {
+          "body_sha256": "7dfee79fa05f5030d09f9d62e9b9cac1d8a9729561a0e4433184acf594d0770a",
+          "capture_at": "2026-12-03T15:19:43.009110+00:00",
+          "http_status": 200,
+          "requested_url": "https://international.austrade.gov.au/en/news-and-analysis/news/latest-australian-critical-minerals-prospectus-released1",
+          "response_url": "https://international.austrade.gov.au/en/news-and-analysis/news/latest-australian-critical-minerals-prospectus-released1",
+          "status": "FETCHED"
+        },
+        {
+          "body_sha256": "31bfa249da3304239fe1e2a4d0c7040947e27caef59b228110104614ea2d1d17",
+          "capture_at": "2026-12-03T15:19:44.472067+00:00",
+          "http_status": 200,
+          "requested_url": "https://international.austrade.gov.au/en/news-and-analysis/publications-and-reports",
+          "response_url": "https://international.austrade.gov.au/en/news-and-analysis/publications-and-reports",
+          "status": "FETCHED"
+        }
+      ]
+    }
+  },
+  "published_candidate_includes_supplemental_edition": false,
+  "scope": "SUPPLEMENTAL_PUBLIC_DISCOVERY",
+  "temporal_resolution": "DIRECT_LINK_CAPTURED_AFTER_CUTOFF_WITHOUT_EXACT_HISTORICAL_ARCHIVE"
+}
