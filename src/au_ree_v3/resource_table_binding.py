@@ -712,7 +712,7 @@ def _latest_header_panel(lines, page, first_header, first_data, row_line):
     return latest
 
 
-def _scope_notes(lines, page, start, header_end, row_line):
+def linked_panel_denominator(lines, page, start, header_end, row_line):
     contexts = []
     for line in range(start, header_end):
         parent = _DENOMINATOR_PARENT.fullmatch(lines[line - 1])
@@ -858,7 +858,7 @@ def bind_page_row(document: PDFDocument, *, page: int, row_line: int, caption_li
     notes = _printed_unit_notes(document, lines, page, row_line, caption, marked_header)
     cells = classify_source_row(lines, page, row_line, first_header, first_data, caption,
                                  continued=continued, continuation=continuation, notes=notes)
-    if scope := _scope_notes(lines, page, panel_start, first_data, row_line):
+    if scope := linked_panel_denominator(lines, page, panel_start, first_data, row_line):
         return _scope_hold(cells, scope)
     return _companion_grade(document, page, lines, row_line, first_header, first_data, caption, cells)
 
