@@ -102,10 +102,14 @@ def _mentions(line, name):
 
 
 class CensusSourceSurvey:
-    def __init__(self, editions, cas):
+    def __init__(self, editions, cas, *, research_timezone=None):
         self.editions = defaultdict(list)
+        self.editions_by_capture = {}
         for edition in editions:
             self.editions[edition["sha256"]].append(edition)
+            if capture := edition.get("receipt_sha256"):
+                self.editions_by_capture[capture] = edition
+        self.research_timezone = research_timezone
         self.cache = DocumentCache()
         self.cas = ContentStore(cas)
 

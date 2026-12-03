@@ -150,6 +150,8 @@ def _recovered_tenement_intakes(plan, store):
 
 
 def source_anchor(edition, *, page=None, quote="", locator="", published_at="", **metadata):
+    if layout_capture := edition.get("display_layout_capture_sha256"):
+        metadata.update(layout_capture_sha256=layout_capture, display_capture_sha256=edition["receipt_sha256"])
     if recapture := edition.get("display_recapture_sha256"):
         metadata.update(recovered_source_intake_sha256=recapture, historical_capture_sha256=edition["receipt_sha256"])
     if intake := edition.get("display_disclosure_capture_sha256"):
@@ -828,17 +830,40 @@ def _reviewed_resource_rows(inputs):
             for row in case.get("core_display", ()) if row["column_id"] in RESOURCE_FIELDS}
 
 
+def _reviewed_layout_edition(case, by_capture, scoped_editions, survey):
+    capture = case["capture_sha256"]
+    if edition := by_capture.get(capture):
+        return edition, edition
+    frozen = survey.editions_by_capture.get(capture)
+    if not frozen or not survey.research_timezone:
+        return None, None
+    current = scoped_editions.get(frozen["sha256"])
+    if (not current or current["sha256"] != frozen["sha256"] or current["final_url"] != frozen["final_url"]
+            or current["temporal_decision"]["status"] != "ELIGIBLE"
+            or case["project_id"] not in current["project_ids"]):
+        return None, None
+    try:
+        proven = validate_edition_proofs(survey.cas, frozen, survey.research_timezone)
+    except (OSError, ValueError):
+        return None, None
+    if not proven:
+        return None, None
+    return frozen, {**current, "display_layout_capture_sha256": capture}
+
+
 def reviewed_resource_layouts(inputs, project, scoped_editions, survey):
     """Replay the frozen Project-to-table bindings against the available original editions."""
     by_capture = {e["receipt_sha256"]: e for e in scoped_editions.values()}
     source_spec = inputs["resource_table_geometry_review_v13"]
     for case in source_spec["layout_cases"]:
-        edition = by_capture.get(case["capture_sha256"])
-        if case["project_id"] != project.project_id or not edition or not survey.cas.path(edition["sha256"]).is_file():
+        if case["project_id"] != project.project_id:
+            continue
+        original, edition = _reviewed_layout_edition(case, by_capture, scoped_editions, survey)
+        if not original or not survey.cas.path(original["sha256"]).is_file():
             continue
         try:
-            records = reviewed_layout_records([case], editions=by_capture, projects={project.project_id: project},
-                                              content=survey.cas, cache=survey.cache)
+            records = reviewed_layout_records([case], editions={case["capture_sha256"]: original},
+                                              projects={project.project_id: project}, content=survey.cas, cache=survey.cache)
         except (OSError, ValueError):
             continue
         for record in records:

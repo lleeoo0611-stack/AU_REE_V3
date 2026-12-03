@@ -748,8 +748,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     projects = {pid: {"project_id": pid, "name": web[pid]["project_name"], "entries": defaultdict(list),
                       "mre_details": [], "review": [], "legacy_review": []} for pid in old}
     sources, publications = edition_index(manifest)
-    survey = CensusSourceSurvey(manifest["editions"], assets)
     timezone = evidence_timezone(manifest)
+    survey = CensusSourceSurvey(manifest["editions"], assets, research_timezone=timezone)
     publications.update(published_dates(sources, survey, timezone, manifest["cutoff"]))
     registered = {project.project_id: project for project in registry.projects}
     display_sources, qualified = display_editions(
