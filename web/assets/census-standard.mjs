@@ -47,6 +47,11 @@ function evidenceItem(parent, item) {
     element("p", details.filter(Boolean).join(" · "), card);
   }
   if (proof.quote) element("blockquote", proof.quote, card);
+  const classHeader = proof.metadata?.classification_header;
+  if (classHeader?.text && classHeader.locator) {
+    element("p", `JORC 分類表頭 · ${classHeader.locator}`, card);
+    element("blockquote", classHeader.text, card);
+  }
   const confidence = proof.metadata?.oxide_estimate_confidence;
   if (confidence?.quote) {
     element("p", `原報的組成估算信心 · ${confidence.locator}`, card);
