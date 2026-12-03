@@ -681,3 +681,113 @@ def reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified):
         "scope": date["scope"], "statement_id": date["statement_id"], "material": "WHOLE_ORE",
         "category": date["category"], "native_precision": (format(low, "f"), format(high, "f")),
     }
+
+
+def _heading_words(line, phrase):
+    terms = tuple(phrase.casefold().split())
+    text = tuple(word.text.casefold() for word in line)
+    hits = [line[n:n + len(terms)] for n in range(len(text) - len(terms) + 1) if text[n:n + len(terms)] == terms]
+    return hits[0] if len(hits) == 1 else ()
+
+
+def _lane_words(line, heading):
+    left, right = heading[0].bbox[0], heading[-1].bbox[2]
+    return tuple(word for word in line if min(right, word.bbox[2]) > max(left, word.bbox[0]))
+
+
+def _printed_group_panel(reader, page, scope):
+    lines = reader.word_lines(page)
+    starts = [i for i, words in enumerate(lines) if " ".join(w.text for w in words) == scope.text]
+    if len(starts) != 1:
+        return
+    first = starts[0] + 1
+    for i in range(first + 1, min(first + 6, len(lines) - 3)):
+        labels = lines[i]
+        prior = lines[first:i]
+        groups = tuple(group for words in prior if (group := _heading_words(words, "Permanent Magnet REOs")))
+        members = tuple(_heading_words(labels, name) for name in MAGNET_OXIDE_SPECIES)
+        if len(groups) != 1 or not all(members):
+            continue
+        unit_tier = next((words for words in lines[i + 1:i + 4] if _heading_words(words, "Category")), ())
+        if not all(_heading_words(_lane_words(unit_tier, part), "ppm") for part in members):
+            continue
+        tail = lines[i + 4:i + 8]
+        categories = [words[0].text.casefold() for words in tail if words]
+        if (len(categories) == 4 and set(categories[:3]) == {"measured", "indicated", "inferred"}
+                and categories[-1] in {"total", "totals"}):
+            return labels, lines[i - 1], lines[i + 1], unit_tier, lines[i + 3], tail[-1], groups[0]
+
+
+def _reported_group_values(panel):
+    labels, top, lower, ratio_units, grade_units, row, definition = panel
+    ratio = _heading_words(labels, "Tb+Dy") or _heading_words(labels, "Dy+Tb")
+    if ratio and (unit := _lane_words(ratio_units, ratio)) and _heading_words(unit, "TREO %"):
+        cells = _lane_words(row, ratio)
+        if len(cells) == 1 and re.fullmatch(rf"{NUMBER}%", cells[0].text):
+            yield "hree_dytb", cells[0].text.removesuffix("%"), "% of TREO", "%", "Dy2O3+Tb4O7", ratio, unit, cells[0], definition
+    prefix, suffix = _heading_words(top, "Perm"), _heading_words(lower, "Mag")
+    if prefix and suffix and _lane_words(suffix, prefix) == suffix:
+        unit = _lane_words(grade_units, suffix)
+        cells = _lane_words(row, suffix)
+        if len(cells) == 1 and _heading_words(unit, "ppm") and re.fullmatch(NUMBER, cells[0].text):
+            yield "magnet_reo", cells[0].text, "ppm", "ppm", MREO_BASIS, (*prefix, *suffix), unit, cells[0], definition
+
+
+def reviewed_reported_oxide_groups(entries, project, scoped, survey, qualified):
+    """Read native group measurements under their exact published, already scoped total."""
+    wanted = {field for field in ("magnet_reo", "hree_dytb") if not entries.get(field)}
+    parents = entries.get("mre_scope", ())
+    if not wanted or len(parents) != 1:
+        return
+    parent, = parents
+    anchor = parent.get("evidence", {})
+    edition = scoped.get(anchor.get("sha256"))
+    temporal = display_temporal(qualified, edition) if edition else None
+    if not (temporal and temporal.status == "ELIGIBLE"):
+        return
+    key = edition["sha256"]
+    document = survey.document(key)
+    page = anchor.get("page")
+    if document is None or not page or not 1 <= page <= len(document.pages):
+        return
+    lines = tuple(document.locate(page).text.splitlines())
+    captions = tuple(original_line_span(lines, i, page) for i, line in enumerate(lines, 1)
+                     if is_numbered_table_caption(line) and line.strip() == anchor["quote"])
+    if len(captions) != 1 or not registered_resource_scope({"caption_anchors": [captions[0].to_dict()]}, project):
+        return
+    caption, = captions
+    try:
+        with open_table_geometry(survey.cas.read(key), "pymupdf") as reader:
+            panel = _printed_group_panel(reader, page, caption)
+    except (DocumentError, ImportError, OSError, ValueError):
+        return
+    if panel is None:
+        return
+    raw_row = " ".join(word.text for word in panel[-2])
+    candidates = [i for i, line in enumerate(lines, 1) if " ".join(line.split()) == raw_row]
+    if len(candidates) != 1:
+        return
+    row_line, = candidates
+    try:
+        roles = bind_statement_qualifiers(document, (caption,), physical_page=page, row_line=row_line,
+                                         row_text=lines[row_line - 1], reviewed=survey.date_candidates(key))["roles"]
+    except DocumentError:
+        return
+    if any(roles[name]["status"] == "CONFLICT" for name in ("CUTOFF", "MATERIAL_BASIS")) or not roles["CUTOFF"]["value"]:
+        return
+    scope_id = parent["statement_id"] or digest([key, page, caption.line, row_line])
+    for field, value, unit, raw_unit, basis, heading, units, native, group in _reported_group_values(panel):
+        if field not in wanted:
+            continue
+        _, low, high = reported_interval(value)
+        proof = source_anchor(edition, page=page, quote=raw_row, locator=f"PDF page {page}, line {row_line}",
+                              published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                              scope_anchor=caption.to_dict(), group_label=" ".join(w.text for w in group),
+                              header=" ".join(w.text for w in heading), unit_anchor=" ".join(w.text for w in units),
+                              physical_box=native.bbox, audited_roles=roles, rule="census-reported-oxide-group-v1")
+        yield field, value, proof, {
+            "raw_value": value, "raw_unit": raw_unit, "unit": unit, "basis": basis,
+            "scope": parent["scope"], "statement_id": scope_id, "category": "TOTAL",
+            "material": "REPORTED_TREO" if raw_unit == "%" else "資源表原報 · 材料未另註",
+            "native_precision": (format(low, "f"), format(high, "f")),
+        }

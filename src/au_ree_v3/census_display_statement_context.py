@@ -13,7 +13,9 @@ from .development import reported_calendar_date
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER, digest
-from .resource_attribute_geometry import reviewed_direct_magnet_oxide, reviewed_reaffirmed_oxides, reviewed_total_magnet_oxide
+from .resource_attribute_geometry import (
+    reviewed_direct_magnet_oxide, reviewed_reaffirmed_oxides, reviewed_reported_oxide_groups, reviewed_total_magnet_oxide,
+)
 from .resource_statement_qualifiers import reported_cutoff_values, resource_area_caption_cutoff, resource_table_effective_date
 from .resource_statement_text import CUTOFF_ANALYTE, CUTOFF_TERM, cutoff_analyte_continues, original_resource_quote
 
@@ -304,6 +306,7 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     yield from source_bound_statement_context(entries, survey, heavy_mineral=True)
     yield from reviewed_direct_magnet_oxide(entries, project, scoped, survey, qualified)
     yield from reviewed_total_magnet_oxide(entries, project, scoped, survey, qualified)
+    yield from reviewed_reported_oxide_groups(entries, project, scoped, survey, qualified)
     yield from reviewed_reaffirmed_oxides(entries, project, scoped, survey, qualified)
 
 

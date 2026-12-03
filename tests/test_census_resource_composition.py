@@ -5,7 +5,8 @@ import unittest
 
 from au_ree_v3.census_display_oxide_geometry import basket_oxide_facts
 from au_ree_v3.documents import PDFDocument
-from au_ree_v3.resource_attribute_geometry import _printed_total_magnet
+from au_ree_v3.resource_attribute_geometry import _printed_group_panel, _printed_total_magnet, _reported_group_values
+from au_ree_v3.table_geometry import PositionedText
 
 
 class ResourceCompositionTests(unittest.TestCase):
@@ -74,3 +75,35 @@ class ResourceCompositionTests(unittest.TestCase):
                 self.assertIsNone(readback([line.replace(old, new) for line in lines]))
         self.assertIsNone(readback(proof={**reference, "quote": "Total 682 1,338 308 22.9%"}))
         self.assertIsNone(readback(scope=SimpleNamespace(name="Other Project", aliases=())))
+
+    def test_scope_table_distinguishes_direct_dytb_share_from_magnet_grade(self):
+        caption = SimpleNamespace(text="Table 1: Example Mineral Resources")
+        panel = (
+            ((0, "Table"), (1, "1:"), (2, "Example"), (3, "Mineral"), (4, "Resources")),
+            ((4, "Permanent"), (5, "Magnet"), (6, "REOs")),
+            ((3, "Perm"),),
+            ((0, "Resource"), (1, "Tonnes"), (2, "TREO"), (4, "Nd2O3"), (5, "Pr6O11"), (6, "Tb4O7"),
+             (7, "Dy2O3"), (8, "PermMag"), (9, "Tb+Dy")),
+            ((3, "Mag"),),
+            ((0, "Category"), (2, "ppm"), (4, "ppm"), (5, "ppm"), (6, "ppm"), (7, "ppm"),
+             (8, "TREO"), (8.42, "%"), (9, "TREO"), (9.42, "%")),
+            ((3, "ppm"),),
+            ((0, "Inferred"), (3, "201"), (8, "26%"), (9, "4.3%")),
+            ((0, "Indicated"), (3, "225"), (8, "26%"), (9, "4.2%")),
+            ((0, "Measured"), (3, "263"), (8, "26%"), (9, "4.6%")),
+            ((0, "Totals"), (3, "221"), (8, "26%"), (9, "4.3%")),
+        )
+
+        def read(raw):
+            words = tuple(tuple(PositionedText(term, (x * 20, i * 14, x * 20 + 9, i * 14 + 8))
+                                for x, term in row) for i, row in enumerate(raw))
+            reader = SimpleNamespace(word_lines=lambda _: words)
+            reading = _printed_group_panel(reader, 1, caption)
+            return {field: (value, units) for field, value, units, *_ in _reported_group_values(reading)} if reading else {}
+
+        self.assertEqual(read(panel), {"magnet_reo": ("221", "ppm"), "hree_dytb": ("4.3", "% of TREO")})
+        self.assertFalse(read((*panel[:8], ((0, "Partial"),), *panel[9:])))
+        moved = (*panel[:-1], ((0, "Totals"), (3, "221"), (8, "26%"), (10, "4.3%")))
+        self.assertEqual(read(moved), {"magnet_reo": ("221", "ppm")})
+        wrong_lane = (*panel[:5], (*panel[5][:-2], (9, "ORE"), (9.42, "%")), *panel[6:])
+        self.assertEqual(read(wrong_lane), {"magnet_reo": ("221", "ppm")})
