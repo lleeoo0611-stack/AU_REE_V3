@@ -1,0 +1,13 @@
+{
+  "schema": "census-dated-absence-witnesses-v1",
+  "records": [
+    {
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "sha256": "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3",
+      "scope": "Rankin Dome",
+      "reported_on": "2023-12-04",
+      "physical_page": 12,
+      "bbox": [327.31, 724.675, 534.337, 745.026]
+    }
+  ]
+}
