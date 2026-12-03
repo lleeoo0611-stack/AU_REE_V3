@@ -37,9 +37,22 @@ _QUANTITIES = tuple(f"{tag}_{field}" for tag in _QUANTITY_CLASSES.values() for f
 _INFERRED_SCOPE = re.compile(r"\b(?:Inferred (?:Mineral Resources?|MRE)\b|Mineral Resource Estimates?\s*\(Inferred\))", re.I)
 _OTHER_CLASS = re.compile(r"\b(?:Measured|Indicated|Ore Reserves?|Exploration Targets?|not)\b", re.I)
 _CUTOFF_REFERENCE_PROFILE = "census-explicit-cutoff-references-v1"
+_CUTOFF_TABLE_CONTEXT_PROFILE = "census-reported-cutoff-table-context-v1"
 _NUMBERED_CAPTION = re.compile(r"^Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*)\b", re.I)
 _TABLE_REFERENCE = re.compile(r"\b(?:as shown in|presented below in) Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*)\b", re.I)
 _RESOURCE_NOTE_START = re.compile(r"^(?:[•*]\s*|\d+\.\s+)?The (?:Mineral )?Resources?\b", re.I)
+_CAPTION_THRESHOLD = re.compile(
+    rf"^Table\s+\S+\s+.*\bMineral Resource Estimate\b[^()]*\("
+    rf"(?P<analyte>{CUTOFF_ANALYTE})\s*(?P<operator>[<>]=?|[≥≤])\s*(?P<amount>{NUMBER})\s*(?P<unit>%|ppm)\)$",
+    re.I,
+)
+_TABLE_BELOW = re.compile(r"\bare present in Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*) below\b", re.I)
+_CUTOFF_PROSE = (
+    re.compile(rf"\bsize fraction reported (?P<operator>above) a (?P<amount>{NUMBER})(?P<unit>%) "
+               rf"(?P<analyte>total heavy minerals?) {CUTOFF_TERM}", re.I),
+    re.compile(rf"\bestimates are based on a (?P<analyte>Ga2O3) {CUTOFF_TERM} of "
+               rf"(?P<amount>{NUMBER})\s*(?P<unit>g/t)\b", re.I),
+)
 
 _REVIEWED_HM = re.compile(
     rf"\bMineral Resources?\s+(?:are\s+)?reported\s+(?P<relation>above|at)\s+(?:a\s+)?{CUTOFF_TERM}"
@@ -213,17 +226,69 @@ def _first_cutoff_table_note(document, heading, note, cutoff):
     return all(not _reviewed_cutoffs(line) or _cutoff_subset_note(line, cutoff) for _, line in section[2:])
 
 
-def reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
-    """Read cutoff prose that explicitly refers to the selected resource table or its primary note."""
-    profile = inputs.get("census_explicit_cutoff_references_v1", {})
-    if entries.get("mre_cutoff") or profile.get("schema") != _CUTOFF_REFERENCE_PROFILE:
+def _table_context_grade(match):
+    fields = match.groupdict()
+    operator = fields.get("operator", "")
+    fields["operator"] = ">" if operator.casefold() == "above" else operator
+    return {"kind": "GRADE", **fields}
+
+
+def _preceding_resource_cutoff(document, heading, note):
+    if heading.page != note.page or len(re.findall(CUTOFF_TERM, note.text, re.I)) != 1:
         return None
-    matches = [(scope, pin) for pin in profile["records"] if pin["project_id"] == project.project_id
+    start = re.fullmatch(r"PDF page \d+, lines? (\d+)(?:-(\d+))?", note.locator)
+    finish = re.fullmatch(r"PDF page \d+, line (\d+)", heading.locator)
+    if not start or not finish or not 0 < int(finish[1]) - int(start[2] or start[1]) <= 5:
+        return None
+    intervening = document.locate(heading.page).text.splitlines()[int(start[2] or start[1]):int(finish[1]) - 1]
+    if any(line.strip() for line in intervening):
+        return None
+    if number := _NUMBERED_CAPTION.match(heading.text):
+        references = {match["number"].casefold() for match in _TABLE_BELOW.finditer(note.text)}
+        matches_resource = references == {number["number"].casefold()}
+    else:
+        name, marker, trailing = heading.text.rpartition(" Mineral Resources")
+        matches_resource = bool(name and marker and not trailing and
+                                re.search(rf"\b{re.escape(name)}[’']s Mineral Resources are tabulated below\.$", note.text, re.I))
+    if matches_resource:
+        matches = [match for grammar in _CUTOFF_PROSE for match in grammar.finditer(note.text)]
+        if len(matches) == 1:
+            return _table_context_grade(matches[0])
+    return None
+
+
+def _cutoff_reference_grade(document, heading, note, binding):
+    if binding == "CAPTION_THRESHOLD":
+        match = _CAPTION_THRESHOLD.fullmatch(heading.text) if heading == note else None
+        return _table_context_grade(match) if match else None
+    if binding == "PRECEDING_RESOURCE_TEXT":
+        return _preceding_resource_cutoff(document, heading, note)
+    number = _NUMBERED_CAPTION.match(heading.text)
+    references = {match["number"].casefold() for match in _TABLE_REFERENCE.finditer(note.text)}
+    cutoffs = _reviewed_cutoffs(note.text)
+    if not number or len(cutoffs) != 1:
+        return None
+    cutoff, = cutoffs
+    if binding == "FIRST_TABLE_NOTE":
+        return cutoff if not references and _first_cutoff_table_note(document, heading, note, cutoff) else None
+    if not binding and references == {number["number"].casefold()} and re.search(r"\b(?:Global|current) Mineral Resources?\b", note.text, re.I):
+        return cutoff
+    return None
+
+
+def reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
+    """Read original cutoff context anchored to the selected resource table."""
+    if entries.get("mre_cutoff"):
+        return None
+    profiles = ((rule, inputs.get(rule.replace("-", "_"), {})) for rule in (_CUTOFF_REFERENCE_PROFILE, _CUTOFF_TABLE_CONTEXT_PROFILE))
+    pins = ((rule, pin) for rule, profile in profiles if profile.get("schema") == rule
+            for pin in profile["records"] if pin["project_id"] == project.project_id)
+    matches = [(scope, rule, pin) for rule, pin in pins
                for scope in entries.get("mre_scope", ())
                if (scope["evidence"].get("sha256"), scope["evidence"].get("quote")) == (pin["sha256"], pin["table_caption"])]
     if len(matches) != 1:
         return None
-    (scope, pin), = matches
+    (scope, rule, pin), = matches
     provenance = scope["evidence"]
     edition = scoped.get(pin["sha256"])
     temporal = display_temporal(qualified, edition) if edition else None
@@ -233,22 +298,12 @@ def reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualifie
         return None
     heading = _native_quote(document, provenance.get("page"), pin["table_caption"], provenance["locator"])
     note = _native_quote(document, pin["physical_page"], pin["quote"])
-    if not heading or not note or not (number := _NUMBERED_CAPTION.match(heading.text)):
-        return None
-    references = {match["number"].casefold() for match in _TABLE_REFERENCE.finditer(note.text)}
-    cutoffs = _reviewed_cutoffs(note.text)
-    if len(cutoffs) != 1:
-        return None
-    cutoff, = cutoffs
-    if pin.get("binding") == "FIRST_TABLE_NOTE":
-        if references or not _first_cutoff_table_note(document, heading, note, cutoff):
-            return None
-    elif references != {number["number"].casefold()} or not re.search(r"\b(?:Global|current) Mineral Resources?\b", note.text, re.I):
+    if not heading or not note or not (cutoff := _cutoff_reference_grade(document, heading, note, pin.get("binding"))):
         return None
     display = " ".join(str(cutoff[key]) for key in ("operator", "amount", "unit", "analyte") if cutoff.get(key))
     proof = source_anchor(edition, page=note.page, quote=note.text, locator=note.locator,
                           published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
-                          rule=_CUTOFF_REFERENCE_PROFILE, cutoff=cutoff,
+                          rule=rule, cutoff=cutoff,
                           table_reference={"quote": heading.text, "locator": heading.locator, "page": heading.page})
     return display, proof, {"scope": scope["scope"], "statement_id": scope["statement_id"]}
 

@@ -8,23 +8,24 @@ from au_ree_v3.documents import PDFDocument
 
 
 class CensusCutoffReferenceTests(unittest.TestCase):
-    def lookup(self, page, quote, *, footer=False, timing="eligible", existing=False):
+    def lookup(self, page, quote, *, binding=None, timing="eligible", existing=False, preceding=(),
+               title="Table 3: Example Global Mineral Resource estimate"):
         sha, capture = "a" * 64, "b" * 64
-        title = "Table 3: Example Global Mineral Resource estimate"
         project = SimpleNamespace(project_id="project")
         pin = {"project_id": project.project_id, "sha256": sha, "table_caption": title,
                "physical_page": 1, "quote": quote}
-        if footer:
-            pin["binding"] = "FIRST_TABLE_NOTE"
-        key = "census_explicit_cutoff_references_v1"
-        source = {"sha256": sha, "quote": title, "locator": "PDF page 1, line 1", "page": 1,
+        if binding:
+            pin["binding"] = binding
+        key = ("census_reported_cutoff_table_context_v1" if binding in {"CAPTION_THRESHOLD", "PRECEDING_RESOURCE_TEXT"}
+               else "census_explicit_cutoff_references_v1")
+        source = {"sha256": sha, "quote": title, "locator": f"PDF page 1, line {len(preceding) + 1}", "page": 1,
                   "metadata": {"temporal_decision_id": timing}}
         entries = {"mre_scope": [{"evidence": source, "scope": title, "statement_id": "verified-statement"}]}
         if existing:
             entries["mre_cutoff"] = ["existing"]
         edition = {"sha256": sha, "receipt_sha256": capture, "final_url": "https://example.org/resource.pdf"}
         temporal = SimpleNamespace(status="ELIGIBLE", decision_id="eligible", publication_date="2026-10-01")
-        pdf = PDFDocument(sha, ("\n".join((title, *page)),), "native")
+        pdf = PDFDocument(sha, ("\n".join((*preceding, title, *page)),), "native")
         return reviewed_cutoff_reference(entries, {key: {"schema": key.replace("_", "-"), "records": [pin]}},
                                          project, {sha: edition}, SimpleNamespace(document=lambda _: pdf), {capture: temporal})
 
@@ -42,8 +43,39 @@ class CensusCutoffReferenceTests(unittest.TestCase):
     def test_following_subset_cannot_replace_a_primary_table_note(self):
         base = "The Mineral Resource is reported above a 0.25% Nb2O5 cut-off grade."
         subset = "The resource reported above a 1% Nb2O5 cut-off grade is a subset of the 0.25% Nb2O5 cut-off grade."
-        result = self.lookup(("Notes", base, subset), base, footer=True)
+        options = {"binding": "FIRST_TABLE_NOTE"}
+        result = self.lookup(("Notes", base, subset), base, **options)
         self.assertEqual(result[0], "> 0.25 % Nb2O5")
-        self.assertIsNone(self.lookup(("Notes", base, subset.replace("0.25%", "0.50%")), base, footer=True))
-        self.assertIsNone(self.lookup(("Notes", base, base.replace("0.25%", "0.50%")), base, footer=True))
-        self.assertIsNone(self.lookup(("Table 4: Ore Reserve", "Notes", base), base, footer=True))
+        self.assertIsNone(self.lookup(("Notes", base, subset.replace("0.25%", "0.50%")), base, **options))
+        self.assertIsNone(self.lookup(("Notes", base, base.replace("0.25%", "0.50%")), base, **options))
+        self.assertIsNone(self.lookup(("Table 4: Ore Reserve", "Notes", base), base, **options))
+
+    def test_caption_threshold_retains_its_comparator_and_resource_scope(self):
+        title = "Table 7-1: Example Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)"
+        result = self.lookup((), title, title=title, binding="CAPTION_THRESHOLD")
+        self.assertEqual(result[0], "≥ 2.5 % P2O5")
+        self.assertEqual(result[1]["quote"], title)
+        for unrelated in (title.replace("Mineral Resource Estimate", "Ore Reserve Estimate"),
+                          title.replace("(P2O5 ≥ 2.5%)", "(P2O5 2.5%)")):
+            self.assertIsNone(self.lookup((), unrelated, title=unrelated, binding="CAPTION_THRESHOLD"))
+
+    def test_unnumbered_resource_intro_requires_adjacent_named_table(self):
+        text = ("The mineral resource is in the 20 µm to 75 µm size fraction reported above a 1% total heavy mineral cut off. "
+                "Example’s Mineral Resources are tabulated below.")
+        options = {"binding": "PRECEDING_RESOURCE_TEXT", "title": "Example Mineral Resources"}
+        result = self.lookup((), text, preceding=(text, ""), **options)
+        self.assertEqual(result[0], "> 1 % total heavy mineral")
+        self.assertIn("20 µm to 75 µm", result[1]["quote"])
+        self.assertIsNone(self.lookup((), text, preceding=(text, "Ore Reserves"), **options))
+        self.assertIsNone(self.lookup((), text, preceding=(text,), **{**options, "title": "Other Mineral Resources"}))
+        conflicting = text.replace(" Example’s", " A second cut-off grade is 0.3% THM. Example’s")
+        self.assertIsNone(self.lookup((), conflicting, preceding=(conflicting,), **options))
+
+    def test_numbered_intro_keeps_gallium_unit_and_does_not_transfer_it_to_other_tables(self):
+        text = ("The estimates are based on a Ga2O3 cut-off grade of 70g/t. The Mineral Resource "
+                "estimates for the deposit are present in Table 3 below.")
+        options = {"binding": "PRECEDING_RESOURCE_TEXT", "preceding": (text, "", "")}
+        result = self.lookup((), text, **options)
+        self.assertEqual(result[0], "70 g/t Ga2O3")
+        self.assertEqual(result[1]["metadata"]["cutoff"]["operator"], "")
+        self.assertIsNone(self.lookup((), text, title="Table 4: Example Ore Reserves", **options))

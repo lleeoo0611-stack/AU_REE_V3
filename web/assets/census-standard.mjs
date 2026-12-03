@@ -54,7 +54,7 @@ function evidenceItem(parent, item) {
     element("p", details.filter(Boolean).join(" · "), card);
   }
   if (proof.quote) element("blockquote", proof.quote, card);
-  const cutoffTable = proof.metadata?.rule === "census-explicit-cutoff-references-v1" ? proof.metadata.table_reference : null;
+  const cutoffTable = proof.metadata?.cutoff ? proof.metadata.table_reference : null;
   if (cutoffTable) {
     element("p", `資源表 · ${cutoffTable.quote}`, card);
     const tableURL = publicSourceURL(proof.url, cutoffTable.page);
