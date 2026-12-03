@@ -1,0 +1,45 @@
+{
+  "records": [
+    {
+      "date_token": "8 OCTOBER 2024",
+      "issuer_page": 1,
+      "issuer_quote": "West Cobar Metals Limited (ASX: WC1)",
+      "page": 7,
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "quote": "The Mineral Resource estimate JORC (2012) of the Salazar Project now comprises 230Mt of 1178 ppm TREO (total rare earth oxide) comprising of Indicated and Inferred Resources at the Newmont and O’Connor clay hosted Rare Earth Element (REE) deposits (Table 1).",
+      "scope": "Salazar",
+      "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+    },
+    {
+      "date_token": "8 August 2023",
+      "issuer_page": 2,
+      "issuer_quote": "Krakatoa Resources Limited (ASX: KTA)",
+      "page": 2,
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "quote": "The Mt Clere project covers an area of more than 2,400km2 and contains one of the largest clay-hosted REE resource in Western Australia with a Mineral Resource Estimate of 101MT @ 840ppm TREO (Tower deposit).",
+      "scope": "Tower",
+      "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+    },
+    {
+      "date_token": "20 June 2023",
+      "issuer_page": 2,
+      "issuer_quote": "Cygnus Metals Limited (ASX:CY5)",
+      "page": 1,
+      "project_id": "AU-630885ed0d74d8641d6c",
+      "quote": "• Latest assays from the Bencubbin Rare Earths Project reveal more thick, high-grade intersections from near surface including: o 23m @ 1,862ppm TREO from 12m, including 12m @ 2,405ppm TREO; and o 34m @ 1,276ppm TREO from 8m, including 4m @ 2,112ppm TREO • Mineralisation is hosted in a well-developed clay profile over a rare earth element (REE) enriched granite.",
+      "scope": "Bencubbin",
+      "source_sha256": "5b999ae823ae66a2d6fe0742a8378ed9c118b845758a8fe0ceaa02ed633e3781"
+    },
+    {
+      "date_token": "4 May 2023",
+      "issuer_page": 1,
+      "issuer_quote": "EMU NL (ASX: EMU)",
+      "page": 4,
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "quote": "EMU's Condingup REE Project is represented by the discovery of clay hosted rare-earths in an For personal use only exploration location which has been previously overlooked by past explorers whose primary focus was exploration for industrial minerals.",
+      "scope": "Condingup",
+      "source_sha256": "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1"
+    }
+  ],
+  "schema": "census-scoped-clay-host-v1"
+}

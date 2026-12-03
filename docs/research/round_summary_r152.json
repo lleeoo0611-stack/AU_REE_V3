@@ -1,0 +1,712 @@
+{
+  "base_commit": "b17f00cb898e7a06b829c342cda195fc24476f81",
+  "candidate_id": "ed06f32e075e5c95ae178d9ea2ffdb6e079e619c0d46804c2420139983592aa3",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Reconciled every display cell to R151.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Desktop and mobile online and offline evidence drawers.",
+      "status": "PASS"
+    },
+    "display_gain": {
+      "achieved": 3,
+      "reason": "Three source-bound clay host statements fill three project type cells.",
+      "status": "PASS"
+    },
+    "double_display_replay": {
+      "achieved": 6,
+      "reason": "Six artifacts byte-identical from two offline CAS roots.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Missing exact formal prerequisites and independent storage remain.",
+      "status": "BLOCKED"
+    },
+    "formal_value_preservation": {
+      "achieved": 91,
+      "reason": "Reference values and lineage CSV identical to R151.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 2158,
+      "reason": "Unresolved source binding and column attribution remain.",
+      "status": "BLOCKED"
+    },
+    "remaining_worklist": {
+      "achieved": 2835,
+      "reason": "Reconciled every previous blank key.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      946,
+      948
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      167,
+      167
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0886,
+    "src_python_loc": 87,
+    "tests_python_loc": 59,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "1bb98a5cbbdffa264c3f97ff0aae57879d79be35",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_remaining_cells_r152.json.gz",
+      "docs/research/census_scoped_clay_delta_r152.json.gz",
+      "docs/research/census_scoped_clay_plan_r152.json",
+      "docs/research/census_bencubbin_source_receipt_r152.json",
+      "docs/research/census_public_disclosure_intakes_r152.json",
+      "docs/research/blocker_forecast_r152.json",
+      "docs/research/census_scoped_clay_r152.md",
+      "docs/research/round_summary_r152.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/census_display_standard.py",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/deposit_classification.py",
+      "tests/test_deposit_classification.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is the sum of two offline display compilations. Full formal release validation remained blocked by fixed CAS dependencies.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 189.643,
+    "quick": 4.386302189999697,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1353,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "0194fe329a7e559f07a1f4eb4cdc12077ba8c3f1d1b60c8bf6565e8c4658f304",
+    "before": 1350,
+    "blocker_forecast_sha256": "2d8fc039145f256973f2ffef41a8ba6f951ae1afff243bf4111dca8f4347a4e4",
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 3,
+        "mode": "online",
+        "network_requests": null,
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 3,
+        "mode": "online",
+        "network_requests": null,
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 3,
+        "mode": "offline",
+        "network_requests": 1,
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 3,
+        "mode": "offline",
+        "network_requests": 1,
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1714,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 444,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 203,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 191,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 134,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 93,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 37,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 10,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 3,
+        "classification": "FILLED",
+        "reason": "CENSUS_VALUE_PRESENT"
+      }
+    ],
+    "cell_transitions": [
+      {
+        "after": "NEEDS_VERIFICATION",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 2657
+      },
+      {
+        "after": "PRESENT",
+        "before": "PRESENT",
+        "cells": 1350
+      },
+      {
+        "after": "NOT_REPORTED",
+        "before": "NOT_REPORTED",
+        "cells": 119
+      },
+      {
+        "after": "NO_MRE_IN_REVIEWED_SOURCES",
+        "before": "NO_MRE_IN_REVIEWED_SOURCES",
+        "cells": 56
+      },
+      {
+        "after": "PRESENT",
+        "before": "NEEDS_VERIFICATION",
+        "cells": 3
+      }
+    ],
+    "changed_cells": 4,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 459496,
+        "seconds": 98.106,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 448004,
+        "seconds": 91.537,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_output_sha256": {
+      "census.csv": "1b6146ef15ddf41f936a43e490d4821107f0d75554703b36d81f09a80e6430d0",
+      "census.json": "d0a979a2fe9d5600e4fe1e1c487a8184a9f1987914d7f0f1e926a65276ae03ba",
+      "census_long.csv": "cc9c906d50522412038b9c9e6a030a737cef2c21e8608bef1a111c943602d1e5",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "6bb9ab0076f4948a4be405372d490539b27b5bdcf9875f090cb54d6e88da2972",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "formal_values_exact": 91,
+    "gains": {
+      "AU-630885ed0d74d8641d6c": {
+        "locator": "PDF page 1, native whitespace-folded characters 315-679",
+        "page": 1,
+        "reported_date": "2023-06-20",
+        "role": "INTERPRETED_DEPOSIT_STYLE",
+        "scope": "Bencubbin",
+        "source_sha256": "5b999ae823ae66a2d6fe0742a8378ed9c118b845758a8fe0ceaa02ed633e3781",
+        "temporal_decision_id": "7e390a15ed0a9efbb0d243eebb5a207d6a1ce7eec0b24372cd455645792bea74",
+        "value": "黏土賦存型（離子吸附未確認）"
+      },
+      "AU-a8258e4989c7bd95b7af": {
+        "locator": "PDF page 2, native whitespace-folded characters 253-461",
+        "page": 2,
+        "reported_date": "2023-08-08",
+        "role": "INTERPRETED_DEPOSIT_STYLE",
+        "scope": "Tower",
+        "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+        "temporal_decision_id": "dafffef772cf5aa07671c3270f357851e8b8a7e3f8184b775c11adad024c868b",
+        "value": "黏土賦存型（離子吸附未確認）"
+      },
+      "AU-bb565f5348679a46d4a0": {
+        "locator": "PDF page 7, native whitespace-folded characters 107-365",
+        "page": 7,
+        "reported_date": "2024-10-08",
+        "role": "INTERPRETED_DEPOSIT_STYLE",
+        "scope": "Salazar",
+        "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+        "temporal_decision_id": "2f685bee6c6d6994cb7d7e3da4af279e3a6512d4f90294c9a6361d76657c50dd",
+        "value": "黏土賦存型（離子吸附未確認）"
+      }
+    },
+    "independent_oracle": {
+      "editions": [
+        {
+          "context": {},
+          "native_cover_date": "8 OCTOBER 2024",
+          "native_issuer": "West Cobar Metals Limited (ASX: WC1)",
+          "native_witnesses": [
+            {
+              "boxes_points": [
+                [
+                  93.36000061035156,
+                  142.0999755859375,
+                  396.3480224609375,
+                  154.0999755859375
+                ]
+              ],
+              "phrase": "Mineral Resource estimate JORC (2012) of the Salazar Project"
+            },
+            {
+              "boxes_points": [
+                [
+                  72.02400207519531,
+                  175.70001220703125,
+                  418.10400390625,
+                  187.70001220703125
+                ]
+              ],
+              "phrase": "Newmont and O’Connor clay hosted Rare Earth Element (REE) deposits"
+            }
+          ],
+          "physical_page": 7,
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "scope": "Salazar",
+          "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+        },
+        {
+          "context": {},
+          "native_cover_date": "8 August 2023",
+          "native_issuer": "Krakatoa Resources Limited (ASX: KTA)",
+          "native_witnesses": [
+            {
+              "boxes_points": [
+                [
+                  343.79217529296875,
+                  121.20813751220703,
+                  541.4446411132812,
+                  135.33934020996094
+                ]
+              ],
+              "phrase": "contains one of the largest clay-hosted REE"
+            },
+            {
+              "boxes_points": [
+                [
+                  398.9158630371094,
+                  135.6043243408203,
+                  538.825927734375,
+                  149.7355194091797
+                ]
+              ],
+              "phrase": "840ppm TREO (Tower deposit)"
+            }
+          ],
+          "physical_page": 2,
+          "project_id": "AU-a8258e4989c7bd95b7af",
+          "scope": "Tower",
+          "source_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+        },
+        {
+          "context": {},
+          "native_cover_date": "20 June 2023",
+          "native_issuer": "Cygnus Metals Limited (ASX:CY5)",
+          "native_witnesses": [
+            {
+              "boxes_points": [
+                [
+                  70.91699981689453,
+                  289.031982421875,
+                  104.72175598144531,
+                  304.0679931640625
+                ],
+                [
+                  109.0057601928711,
+                  289.031982421875,
+                  146.8897705078125,
+                  304.0679931640625
+                ],
+                [
+                  151.1737518310547,
+                  289.031982421875,
+                  177.427978515625,
+                  304.0679931640625
+                ],
+                [
+                  181.7119598388672,
+                  289.031982421875,
+                  200.4072265625,
+                  304.0679931640625
+                ],
+                [
+                  204.718505859375,
+                  289.031982421875,
+                  261.9309387207031,
+                  304.0679931640625
+                ],
+                [
+                  266.2149353027344,
+                  289.031982421875,
+                  292.4082336425781,
+                  304.0679931640625
+                ],
+                [
+                  296.6922302246094,
+                  289.031982421875,
+                  332.2420959472656,
+                  304.0679931640625
+                ],
+                [
+                  336.5260925292969,
+                  289.031982421875,
+                  372.1788330078125,
+                  304.0679931640625
+                ]
+              ],
+              "phrase": "Latest assays from the Bencubbin Rare Earths Project"
+            },
+            {
+              "boxes_points": [
+                [
+                  70.91699981689453,
+                  362.1119689941406,
+                  144.4401397705078,
+                  377.1479797363281
+                ],
+                [
+                  146.86563110351562,
+                  362.1119689941406,
+                  158.54164123535156,
+                  377.1479797363281
+                ],
+                [
+                  160.96713256835938,
+                  362.1119689941406,
+                  198.25579833984375,
+                  377.1479797363281
+                ],
+                [
+                  200.68128967285156,
+                  362.1119689941406,
+                  212.9600067138672,
+                  377.1479797363281
+                ],
+                [
+                  215.385498046875,
+                  362.1119689941406,
+                  224.1215057373047,
+                  377.1479797363281
+                ],
+                [
+                  226.5469970703125,
+                  362.1119689941406,
+                  304.6427917480469,
+                  377.1479797363281
+                ],
+                [
+                  307.06829833984375,
+                  362.1119689941406,
+                  330.3782653808594,
+                  377.1479797363281
+                ],
+                [
+                  332.79852294921875,
+                  362.1119689941406,
+                  364.91278076171875,
+                  377.1479797363281
+                ]
+              ],
+              "phrase": "Mineralisation is hosted in a well-developed clay profile"
+            }
+          ],
+          "physical_page": 1,
+          "project_id": "AU-630885ed0d74d8641d6c",
+          "scope": "Bencubbin",
+          "source_sha256": "5b999ae823ae66a2d6fe0742a8378ed9c118b845758a8fe0ceaa02ed633e3781"
+        },
+        {
+          "context": {
+            "cover_clay_language": [
+              "planning a maiden aircore drilling programme",
+              "potential to host"
+            ]
+          },
+          "native_cover_date": "4 May 2023",
+          "native_issuer": "EMU NL (ASX: EMU)",
+          "native_witnesses": [
+            {
+              "boxes_points": [
+                [
+                  72.00003051757812,
+                  108.41973876953125,
+                  183.28799438476562,
+                  120.41973876953125
+                ]
+              ],
+              "phrase": "Conceptual Mineralisa"
+            },
+            {
+              "boxes_points": [
+                [
+                  384.3480224609375,
+                  137.69976806640625,
+                  501.69598388671875,
+                  149.69976806640625
+                ]
+              ],
+              "phrase": "EMU expects to identify"
+            },
+            {
+              "boxes_points": [
+                [
+                  323.6400146484375,
+                  269.5198974609375,
+                  496.9079895019531,
+                  281.5198974609375
+                ]
+              ],
+              "phrase": "discovery of clay hosted rare-earths"
+            }
+          ],
+          "physical_page": 4,
+          "project_id": "AU-d1394abdef4c8d971c78",
+          "scope": "Condingup",
+          "source_sha256": "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1"
+        }
+      ],
+      "parser_version": "1.26.6"
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "e995820bde052d637406e8e211b39f6b926c0370a72169de11e8dbb8509f1336",
+      "display_recovery_sha256": "af508218d2931ada7c78ebfb1143a9dd45d73028dc8f05d908f17153e1c8e654",
+      "estimate_date_readback_sha256": "e7c3d41ad14fe7b3c956a032d095a2cd598311af0baf2eea97c6bc2ae778bb7f",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_issuer_archive_bounds_v1.json": "5bae4b8aac4153aa7dfcd2db15c6f571eb729772ed31cabb42db30d167b8cc00",
+        "census_public_disclosure_implementation": "cee9cfb1e7d8ad0f02fbfee5cce7427261db9ac443f6549e03e36d4b24219a1c",
+        "census_public_disclosure_intakes": "210a146f22389182bd10ca2bf4813f0dd95ad62d153f866cf7c0ae6750d20d9f",
+        "deposit_classification.py": "f4356f6fc3ab42a8aaef5c3a4f3131317e7f876c4b8fae3126e41f315012be00",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "785d41c00de572245478c370329dd41b992762652b1ae5aeb4ca39f47f3da937",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers": "cc91ccb944aa8b1b6e3641fce50e10b1c327f0791267d132467207bca1b62b45",
+        "resource_table_geometry_review_v13.json": "9fa0baaf7626ddee85b44e7d9ddca4eec3778c22e578eb7a647b247b4aa4bcb2",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "f8edca57f8d9989f686b3146651a005d7b6605a9f81193b1ba33020b89d12f2d",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "5aa392fbdf44192b35f68d421a9d96b6353befdc5dcecf59547131f9e4b86a6b",
+        "engine": "1.26.6",
+        "sha256": "f4cfd9b72d84587d3327e950af58b9ec9540613b249137a2238359f17890e348"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "03dbebe87b2bd2e795662776531e892be7c64f5af21c861c52e800468d279e90",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "e8ff4cf05774d718daedebcd10f206087b17d644f51a85dc83ece304337aa5e4",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "Ran 1021 tests in 22.545s",
+      "",
+      "OK (skipped=125)"
+    ],
+    "native_clay_host_binding": {
+      "capture_receipt_sha256": "565235827d07484b2565829aa1087a8365af75b624999561cdb2c4cca5b4718f",
+      "delta_sha256": "20ccaaec642aaa122a80e7ba3b111dab1c565acde92456be619d6ddd145fed5d",
+      "disclosure_bundle_sha256": "210a146f22389182bd10ca2bf4813f0dd95ad62d153f866cf7c0ae6750d20d9f",
+      "explicit_pin_trials": 4,
+      "fixed_natural_language_plan_sha256": "406588979869920c6bc962c5108097e64e35aa3ca892f427ed4bd72f8d5a2514",
+      "initial_review": {
+        "hint_projects": 12,
+        "native_hints": 24,
+        "original_pdf_editions": 145,
+        "unfilled_projects": 76
+      },
+      "project_host_type_admitted": 3,
+      "recovered_originals": 1,
+      "scope": "CENSUS_DISPLAY_ONLY"
+    },
+    "prior_merge": {
+      "fixture_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47124954088",
+      "governance_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47124954176",
+      "pr": "https://github.com/lleeoo0611-stack/AU_REE_V3/pull/151",
+      "sha": "b17f00cb898e7a06b829c342cda195fc24476f81",
+      "web_workflow": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47124954184"
+    },
+    "processed_blank_keys": 2835,
+    "remaining_blank": 2832,
+    "remaining_ledger": {
+      "gzip_sha256": "ec16a8cd9c76fb1eff0c54e1e8e6df126ec43b4afc3ef0efc8c0f52b20d2f356",
+      "path": "docs/research/census_remaining_cells_r152.json.gz"
+    },
+    "unadmitted_cases": [
+      "AU-d1394abdef4c8d971c78"
+    ],
+    "unresolved_count": 2158
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
