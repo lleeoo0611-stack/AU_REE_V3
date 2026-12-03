@@ -9,7 +9,9 @@ import unicodedata
 
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
-from .census_estimate_dates import reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year
+from .census_estimate_dates import (
+    reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year, reviewed_resource_panel_date,
+)
 from .contracts import canonical_json
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
@@ -17,6 +19,7 @@ from .observations import NUMBER, digest
 from .resource_attribute_geometry import (
     reviewed_direct_magnet_oxide, reviewed_reaffirmed_oxides, reviewed_reported_oxide_groups, reviewed_total_magnet_oxide,
 )
+from .resource_display_layout import reviewed_stacked_inferred_record
 from .resource_statement_qualifiers import (
     reported_cutoff_values, resource_area_caption_cutoff,
 )
@@ -224,6 +227,22 @@ def _reviewed_quantity(record, missing):
     yield field, value, {**row, "locator": record["value_anchor"]["locator"]}, proof, fields
 
 
+def _reviewed_quantities(record, missing, entries, survey, cutoff):
+    yield from _reviewed_quantity(record, missing)
+    quantity = _QUANTITY_FIELDS.get(record.get("variable"))
+    if f"inf_{quantity}" not in missing or record["display_context"]["material_basis"] != "WHOLE_ORE":
+        return
+    if (not (dated := reviewed_resource_panel_date(entries.get("mre_date", ()), record, cutoff))
+            or not (document := survey.document(record["source_sha256"]))
+            or not (inferred := reviewed_stacked_inferred_record(document, record))):
+        return
+    for field, value, witness, proof, fields in _reviewed_quantity(inferred, missing):
+        day, date_proof = dated
+        fields.update(statement_date=day, date_basis="ESTIMATE_EFFECTIVE_DATE")
+        yield field, value, witness, {**proof, "classification_band": inferred["inferred_band"],
+                                     "estimate_date_anchor": date_proof}, fields
+
+
 def reviewed_statement_context(entries, inputs, project, scoped, survey, qualified):
     """Display verified context from reviewed layout, including annex-only measurements."""
     yield from reviewed_ore_oxide_percent_facts(entries, inputs, project, scoped, survey, qualified)
@@ -244,7 +263,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             archive_dates.setdefault((edition["sha256"], archive[0]), archive)
         contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
                     _reviewed_values(record, temporal.cutoff, missing))
-        for field, value, witness, metadata, fields in chain(contexts, _reviewed_quantity(record, missing)):
+        quantities = _reviewed_quantities(record, missing, entries, survey, temporal.cutoff)
+        for field, value, witness, metadata, fields in chain(contexts, quantities):
             fields.update(scope=scope, statement_id=statement)
             if field == "mre_date":
                     fields.update(date_basis=metadata.get("role", "ESTIMATE_EFFECTIVE_DATE"),

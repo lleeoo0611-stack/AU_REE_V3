@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
-from au_ree_v3.census_estimate_dates import reported_estimate_year, reviewed_original_estimate_year
+from au_ree_v3.census_estimate_dates import reported_estimate_year, reviewed_original_estimate_year, reviewed_resource_panel_date
 from au_ree_v3.documents import PDFDocument
 
 
@@ -75,3 +75,17 @@ class CensusEstimateMonthTests(unittest.TestCase):
         self.assertIsNone(reported_estimate_year("2026 Planned Example Mineral Resource estimate", cutoff))
         self.assertIsNone(reported_estimate_year("2026 Example Ore Reserve estimate", cutoff))
         self.assertIsNone(reported_estimate_year(f"{table} published 2026", cutoff))
+
+    def test_wrapped_panel_date_requires_the_same_statement_page_and_edition(self):
+        title = "MINERAL RESOURCE STATEMENT – EXAMPLE"
+        proof = {"sha256": SHA, "page": 4, "quote": "As at 22 September 2026 1", "metadata": {
+            "rule": "census-dated-resource-panel-v1", "scope_witness": title,
+        }}
+        date = {"statement_date": "2026-09-22", "date_basis": "ESTIMATE_EFFECTIVE_DATE", "evidence": proof}
+        record = {"source_sha256": SHA, "physical_page": 4, "display_scope": f"{title} As at 22 September 2026"}
+        self.assertEqual(reviewed_resource_panel_date([date], record, "2026-12-01"), ("2026-09-22", proof))
+        for altered in ({"source_sha256": CAPTURE}, {"physical_page": 5},
+                        {"display_scope": f"{title} As at 30 June 2025"}):
+            self.assertIsNone(reviewed_resource_panel_date([date], {**record, **altered}, "2026-12-01"))
+        self.assertIsNone(reviewed_resource_panel_date([date, date], record, "2026-12-01"))
+        self.assertIsNone(reviewed_resource_panel_date([date], record, "2026-09-21"))

@@ -93,6 +93,25 @@ def reviewed_estimate_label(quote, cutoff):
     return None
 
 
+def reviewed_resource_panel_date(dates, record, cutoff):
+    """Reuse the date already bound to the same original reviewed table caption."""
+    eligible = []
+    for item in dates:
+        proof = item["evidence"]
+        metadata = proof.get("metadata", {})
+        if (item["date_basis"] != _DATE_ROLE or metadata.get("rule") != "census-dated-resource-panel-v1"
+                or (proof.get("sha256"), proof.get("page")) != (record["source_sha256"], record["physical_page"])):
+            continue
+        if not (printed := _LOCAL_DATE.fullmatch(proof["quote"])):
+            continue
+        caption = f"{metadata['scope_witness']} As at {printed[1]}"
+        day = item["statement_date"]
+        if (caption.casefold() == record["display_scope"].casefold() and day
+                and day == publication_calendar_date(printed[1]) and day <= cutoff):
+            eligible.append((day, proof))
+    return eligible[0] if len(eligible) == 1 else None
+
+
 def _receipt_rows(store, digest):
     result = json.loads(store.read(digest))
     if result["schema"] != RECEIPT_SCHEMA:

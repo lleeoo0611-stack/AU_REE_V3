@@ -6,7 +6,7 @@ import re
 
 from .observations import NUMBER, digest
 from .resource_statement_text import flatten_report_text, original_resource_quote, registered_resource_scope
-from .resource_table_binding import candidate_header_role, candidate_header_unit, layout_line_spans
+from .resource_table_binding import candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans
 
 SCHEMA = "resource-display-layout-v1"
 _CORE_MASS = frozenset({"ore_mt", "contained_treo_kt"})
@@ -19,6 +19,7 @@ _PAIR = re.compile(rf"(?P<ore>{NUMBER})\s*(?P<ore_unit>Mt|million tonnes)\s*(?:@
 _ALLOWED_UNITS = frozenset({"t", "kt", "Mt", "%", "ppm", "kg"})
 _TABLE_NOTE = re.compile(r"\b(Tonnes|Tonnage|Mt|kt|ppm)(?:[1-9]|\([1-9]\))(?=\s|$)", re.I)
 _MATERIAL_HEADER = re.compile(r"^(?:in[ -]?situ\s+)?(?:resource|material)(?:\s+tonnes?)?\s*(?:\(?(?:Mt|kt|t)\)?)$", re.I)
+_LAYOUT_LINE = re.compile(r"PDF page \d+, line (\d+)(?:, columns \d+-\d+)?$")
 
 
 def _fold(text):
@@ -160,6 +161,57 @@ def _quote_from_lines(lines, page, line):
 
 def _quote_from_line(page, line, text):
     return {"physical_page": page, "locator": f"PDF page {page}, line {line}", "text": text}
+
+
+def _stacked_partitions(lines, page, unit_line, total_line, category_column, width):
+    band = [layout_line_spans(raw, page, number, disjoint=True)
+            for number, raw in enumerate(lines[unit_line:total_line - 1], unit_line + 1)
+            if raw.strip() and raw.strip().casefold() != "for personal use only"]
+    if len(band) != 9:
+        return None
+    for offset, category in enumerate(("measured", "indicated", "inferred")):
+        label, values, kind = band[3 * offset:3 * offset + 3]
+        if (len(label) != 1 or label[0].text.casefold() != category
+                or len(kind) != 1 or kind[0].text.casefold() != "resource"
+                or label[0].start_column != category_column or kind[0].start_column != category_column
+                or len(values) != width or not all(re.fullmatch(NUMBER, part.text) for part in values)):
+            return None
+    return band[-3][0], band[-2], band[-1][0]
+
+
+def reviewed_stacked_inferred_record(document, record):
+    """Rebind an original split Inferred Resource row within the reviewed Total table."""
+    if (record["variable"] not in {"ore_mt", "grade"} or record["display_context"]["material_basis"] != "WHOLE_ORE"
+            or document.source_sha256 != record["source_sha256"]):
+        return None
+    anchors = [record[name] for name in ("header_anchor", "unit_anchor", "row_anchor")]
+    page = record["physical_page"]
+    matches = [_LAYOUT_LINE.fullmatch(anchor["locator"]) for anchor in anchors]
+    if not all(matches) or any(anchor["physical_page"] != page for anchor in anchors):
+        return None
+    head, units, end = (int(match[1]) for match in matches)
+    lines = document.locate(page).text.splitlines()
+    if not 1 <= head <= units < end <= len(lines):
+        return None
+    spans = layout_line_spans(lines[end - 1], page, end, disjoint=True)
+    if len(spans) < 2 or spans[0].text.casefold() != "total":
+        return None
+    label, *total = spans
+    if not all(re.fullmatch(NUMBER, part.text) for part in total):
+        return None
+    positions = [index for index, part in enumerate(total) if _anchor(part) == record["value_anchor"]]
+    if len(positions) != 1 or not (band := _stacked_partitions(lines, page, units, end, label.start_column, len(total))):
+        return None
+    upper, values, lower = band
+    if not all(column_spans_overlap(a, b) for a, b in zip(values, total, strict=True)):
+        return None
+    quote = original_resource_quote(document, page, " ".join(lines[upper.line - 1:lower.line]))
+    if quote is None:
+        return None
+    value = _anchor(values[positions[0]])
+    scope = {"upper": _anchor(upper), "lower": _anchor(lower), "reviewed_total_row": record["row_anchor"]}
+    return {**record, "value_anchor": value, "row_anchor": {"physical_page": page, "locator": quote.locator, "text": quote.text},
+            "inferred_band": scope}
 
 
 def _narrative_records(pdf, case, source, scope, qualifiers):
