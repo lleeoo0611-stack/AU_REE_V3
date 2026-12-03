@@ -301,3 +301,5 @@ R182 核對 Narraburra 資源表的原報估算年月 2023-04，展示候選累�
 3. 開發中執行受影響的單元及原件測試。重用已驗證的中間產物時記錄其輸入與輸出指紋。準備合併時集中執行一次 F0–F4、雙 CAS 冷重播、完整測試、獨立 Oracle 和 Chromium 版本回歸。記錄執行次數、經過時間、驗證結果及提交；後續變更按影響範圍補驗。
 4. 保存 `docs/research/round_summary_rNN.json`。平行工作單元以小寫字母標識，例如 `round_summary_r84a.json`。CI 檢查固定欄位及狀態；已執行的 CI 結論附受驗提交和實際 Actions 連結。主線合併後的 CI 以 GitHub 紀錄核對實際合併提交。
 5. 依 v3.4 檢查完整阻礙清冊。剩餘阻礙全部屬於資料缺口（`DATA_GAP`）或主機阻擋（`ACCESS_BLOCK`）時才結束本輪的持續解鎖流程。用途相符且已有可採納證據的項目繼續處理，規則限制與工程阻礙繼續列入待處理清單。
+
+R183 依選定資源表的印刷表號、相關段落和表尾註釋補入 Koppamurra、Yangibana 與 Aileron 的原報截值，候選有值 1,448 格。[截值、逐格差異與重播](../research/census_explicit_cutoff_references_r183.md)
