@@ -88,7 +88,7 @@
     "tests_python_loc": 49,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "a27950b4f0fa696b4bfbbfb0a3b52e1857383dc8",
+  "examined_code_commit": "302ed9301c577e97734baefa8a4dcb9cdd42bd27",
   "file_lifecycle": {
     "added": [
       "docs/research/census_remaining_cells_r183.json.gz",
