@@ -19,7 +19,7 @@ from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometr
 from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_disclosure_counts, reviewed_statement_context, source_bound_statement_context
 from .census_display_recovery import (
-    alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_websites,
+    alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_backmatter_websites, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
     shared_issuer_websites, supplemental_forecasts, tenement_references,
 )
@@ -460,6 +460,9 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
     for field, candidates in grouped.items():
         if not entries[field]:
             entries[field].extend(select_readback_items(field, candidates))
+    if not (entries["issuer_website"] or grouped["issuer_website"]):
+        sites = (entry(site, "ORIGINAL_ISSUER_REFERENCE", proof) for site, proof in issuer_backmatter_websites(registered, editions, survey, eligible))
+        entries["issuer_website"].extend(select_readback_items("issuer_website", sites))
     needed = {col["id"] for col in columns if col["expanded"] and not entries.get(col["id"])}
     missing_oxides = defaultdict(list)
     for edition in editions.values() if needed else ():

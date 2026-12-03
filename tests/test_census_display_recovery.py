@@ -14,7 +14,7 @@ from au_ree_v3.census_estimate_dates import display_estimate_dates
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
-    alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_websites, native_statement_scope,
+    alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
     planned_production_dates, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
     supplemental_forecasts,
 )
@@ -89,6 +89,20 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         (pid, item), = shared_issuer_websites(projects, registry, SHA)
         self.assertEqual(pid, "matched")
         self.assertEqual(item["evidence"]["metadata"]["issuer_reference_project_id"], "source")
+
+    def test_issuer_backmatter_requires_an_eligible_edition_and_corporate_reference(self):
+        entity = SimpleNamespace(developer="Example Metals Limited")
+        survey = SimpleNamespace(pages=lambda _: ("cover", "second", "third", "Example Metals Ltd\n"
+                                 "Study appendix https://examplemetals.com.au/source.pdf\n"
+                                 "The Company's website is www.examplemetals.com.au."))
+        temporal = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE")
+        editions = {SHA: EDITION}
+        (url, proof), = issuer_backmatter_websites(entity, editions, survey, {CAPTURE: temporal})
+        self.assertEqual((url, proof["page"], proof["locator"]),
+                         ("https://www.examplemetals.com.au", 4, "PDF page 4, line 3"))
+        self.assertEqual(proof["metadata"]["temporal_decision_id"], temporal.decision_id)
+        temporal.status = "INELIGIBLE"
+        self.assertFalse(tuple(issuer_backmatter_websites(entity, editions, survey, {CAPTURE: temporal})))
 
     def test_only_one_explicit_start_window_within_a_scoped_study(self):
         annual = {"evidence": {"sha256": SHA}, "scope": "Example DFS", "statement_date": "2025-02-01"}
