@@ -36,6 +36,10 @@ _TITLE_EXTENT = r"(?:(?:northern|southern|eastern|western|northeastern|northwest
 _TITLE_SCHEDULE = re.compile(r"^Summary of Tenements for Quarter Ended (\d{1,2} [A-Za-z]+ \d{4}) \(ASX Listing Rule 5\.3\.3\)$", re.I)
 _SCHEDULE_ID = re.compile(rf"(?:{_TITLE_TOKEN}|(?:MC|MPL)\s*\d{{1,6}})", re.I)
 _SCHEDULE_HEADERS = re.compile(r"^Location\s+Project Name\s+Tenement.*Registered Owner\S*\s+%\s*Interest\s+Status$", re.I)
+_ANNUAL_TITLES = re.compile(r"^\(\w\) Schedule of interests in mining tenements$", re.I)
+_ANNUAL_TITLE_COLUMNS = re.compile(r"^Location\s+Tenement\s+Percentage held\s*/\s*earning\*?$", re.I)
+_ANNUAL_DATE = re.compile(r"\bThe information is current as at (\d{1,2} [A-Za-z]+ \d{4})\.", re.I)
+_TITLE_REGION = re.compile(r"^(?:West(?:ern)? Australia|South Australia|New South Wales|Northern Territory|Queensland|Tasmania|Victoria)$", re.I)
 RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
 QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
 RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
@@ -337,6 +341,67 @@ def _title_schedule_rows(document, page, lines, name, states, day):
             yield title, quote, day, status
 
 
+def _annual_title_date(document, latest):
+    matches = []
+    for page, native in enumerate(document.pages, 1):
+        if "ASX ADDITIONAL INFORMATION" not in native.upper():
+            continue
+        for found in _ANNUAL_DATE.finditer(" ".join(native.split())):
+            try:
+                day = reported_calendar_date(found[1])
+            except ValueError:
+                continue
+            if len(day) == 10 and day <= latest and (original := original_resource_quote(document, page, found[0])):
+                matches.append((day, original))
+    return matches[0] if len(matches) == 1 else None
+
+
+def _annual_section_rows(document, date_page):
+    for page in range(date_page, len(document.pages) + 1):
+        visible = document.pages[page - 1]
+        if "ASX ADDITIONAL INFORMATION" not in visible.upper():
+            continue
+        lines = tuple(visible.splitlines())
+        for i, text in enumerate(lines):
+            if not _ANNUAL_TITLES.fullmatch(text.strip()):
+                continue
+            header = next((j for j in range(i + 1, min(i + 6, len(lines)))
+                           if _ANNUAL_TITLE_COLUMNS.fullmatch(" ".join(lines[j].split()))), None)
+            if header is not None:
+                yield page, lines[header + 1:]
+
+
+def _annual_rows_by_region(rows, states):
+    active = False
+    for text in rows:
+        raw = text.strip()
+        if _TITLE_REGION.fullmatch(raw):
+            state = raw.casefold().replace("west australia", "western australia")
+            active = state in states
+        elif active and (fields := re.split(r"\s{2,}", raw)) and len(fields) == 3:
+            yield raw, fields
+
+
+def _annual_title_literals(document, project, state_names, temporal):
+    code = project.listing_code or ""
+    detail = project.name.partition(" — ")[2]
+    if not document or not code or detail and detail.casefold() != code.casefold():
+        return
+    limit = min(temporal.cutoff, temporal.publication_date or temporal.cutoff)
+    if not (dated := _annual_title_date(document, limit)):
+        return
+    day, date_proof = dated
+    issuer = re.compile(rf"^{re.escape(code)}\s+\d+(?:\.\d+)?%\s*[-–]\s*(?P<status>Granted|Current|Live)$", re.I)
+    name = _project_name(project).casefold()
+    for page, rows in _annual_section_rows(document, date_proof.page):
+        for raw, (title_name, printed_project, ownership) in _annual_rows_by_region(rows, {s.casefold() for s in state_names}):
+            title = re.split(r"\s+[-–]\s+", title_name, maxsplit=1)[0]
+            status = issuer.fullmatch(ownership)
+            if (printed_project.casefold() == name and _TITLE_ID.fullmatch(title) and status
+                    and (quote := original_resource_quote(document, page, raw))):
+                yield title, quote, day, status["status"], date_proof
+
+
 def tenement_references(project, editions, survey, qualified, *, state_names=()):
     """Read existing exact links, then explicit title clauses from eligible original pages."""
     checked = [(edition, time) for edition in editions.values()
@@ -359,6 +424,13 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
                                       published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT_AS_OF_SCHEDULE",
                                       native_title=_normal_title(title), temporal_decision_id=time.decision_id,
                                       schedule_date=day, reported_status=status, rule="census-quarterly-title-schedule-v1")
+                yield title, proof
+            for title, quote, day, status, date_proof in _annual_title_literals(document, project, state_names, time):
+                proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
+                                      published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT_AS_OF_SCHEDULE",
+                                      native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                      schedule_date=day, date_anchor={"page":date_proof.page,"quote":date_proof.text,"locator":date_proof.locator},
+                                      reported_status=status, rule="census-annual-listed-title-schedule-v1")
                 yield title, proof
 
 

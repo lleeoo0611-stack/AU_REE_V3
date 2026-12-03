@@ -146,7 +146,7 @@ class CensusDisplayReadbackTests(unittest.TestCase):
             document = PDFDocument(SHA, (body,), "synthetic")
             survey = SimpleNamespace(document=lambda _: document, pages=lambda _: document.pages)
             temporal = SimpleNamespace(**vars(TEMPORAL), status="ELIGIBLE", cutoff=cutoff)
-            return list(tenement_references(SimpleNamespace(name=name), {SHA: EDITION}, survey, {CAPTURE: temporal},
+            return list(tenement_references(SimpleNamespace(name=name, listing_code="EXM"), {SHA: EDITION}, survey, {CAPTURE: temporal},
                                             state_names={"South Australia"}))
 
         titles = facts()
@@ -159,6 +159,31 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(facts(cutoff="2026-10-30"))
         self.assertFalse(facts(body=native.replace("Project Name", "Location Name")))
         self.assertFalse(facts(name="Example Project — North resource scope"))
+
+    def test_filed_annual_title_schedule_uses_the_appendix_as_of_date(self):
+        cover = "Financial statements for the year ended 30 June 2023"
+        appendix = "ASX ADDITIONAL INFORMATION\nThe information is current as at 15 September 2023."
+        register = "\n".join(("ASX ADDITIONAL INFORMATION", "(g) Schedule of interests in mining tenements",
+                              "Location         Tenement            Percentage held / earning*", "WEST AUSTRALIA",
+                              "E70/5603 – Roe             Example            EXM 100% - Granted",
+                              "E70/5604 – Roe             Example            ZZ 100% - Granted",
+                              "E70/5605 – Roe             Example            EXM 100% - Pending",
+                              "E70/5606 – Roe             Other              EXM 100% - Granted",
+                              "South Australia", "E70/5607 – Roe             Example            EXM 100% - Granted"))
+        temporal = SimpleNamespace(**{**vars(TEMPORAL), "publication_date": "2023-09-29"}, cutoff="2026-12-01", status="ELIGIBLE")
+
+        def facts(title_page=appendix, table=register, name="Example Project — EXM"):
+            document = PDFDocument(SHA, (cover, title_page, table), "synthetic")
+            survey = SimpleNamespace(document=lambda _: document, pages=lambda _: document.pages)
+            return list(tenement_references(SimpleNamespace(name=name, listing_code="EXM"), {SHA: EDITION},
+                                            survey, {CAPTURE: temporal}, state_names={"Western Australia"}))
+
+        (title, proof), = facts()
+        self.assertEqual((title, proof["page"], proof["metadata"]["schedule_date"]), ("E70/5603", 3, "2023-09-15"))
+        self.assertEqual(proof["metadata"]["date_anchor"]["page"], 2)
+        self.assertFalse(facts(title_page=cover))
+        self.assertFalse(facts(title_page=appendix.replace("15 September", "30 September")))
+        self.assertFalse(facts(name="Example Project — Northern Resource Scope"))
 
     def test_only_one_explicit_start_window_within_a_scoped_study(self):
         annual = {"evidence": {"sha256": SHA}, "scope": "Example DFS", "statement_date": "2025-02-01"}
