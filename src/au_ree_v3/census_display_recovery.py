@@ -19,6 +19,7 @@ from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, study_results_rele
 from .documents import DocumentError
 from .exchange_listing import canonical_issuer_name
 from .issuer_status import discover_named_project_witnesses, index_scope_aliases
+from .issuer_publication import PUBLICATION_SCHEMA, verify_publisher_edition
 from .native_table_discovery import is_measured_indicated_label
 from .normalization import exact_unit_exponent, reported_interval
 from .resource_statement_qualifiers import bind_statement_qualifiers, qualify_table_class, reported_cutoff_values, resource_area_caption_cutoff, whole_project_resource_basis
@@ -887,21 +888,42 @@ def _forecast_display_rows(edition, case, verified, day, **metadata):
     }
 
 
-def supplemental_forecasts(cases, editions, registry, survey, cutoff):
+def _scoped_forecast_proofs(edition, document, project, survey, qualified, profile):
+    temporal = display_temporal(qualified, edition)
+    if not temporal or not linked_study_release(project, edition, document, temporal, profile):
+        return ()
+    if edition.get("display_disclosure_capture_sha256"):
+        return tuple(TemporalEvidence(**value) for value in edition["temporal_evidence"])
+    capture, sha = edition["receipt_sha256"], edition["sha256"]
+    if edition.get("display_dated_capture_sha256") != capture:
+        return ()
+    return (verify_publisher_edition({"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
+                                     "source_sha256": sha, "capture_sha256": capture},
+                                     receipt=json.loads(survey.cas.read(capture)), edition=edition,
+                                     timezone=survey.research_timezone, reference_sha=capture),)
+
+
+def supplemental_forecasts(cases, editions, registry, survey, cutoff, *, qualified=None, study_profile=None):
     """Re-use the exact-source production bindings for newly verified disclosures."""
     from .forecast import review_bound_production_scenario
 
     by_case = {(pid, e["sha256"]): e for pid, sources in editions.items() for e in sources
                if e.get("display_disclosure_capture_sha256")}
-    for case in cases:
+    first_editions = {(pid, e["sha256"]): e for pid, sources in editions.items() for e in sources
+                      if e.get("display_dated_capture_sha256")}
+    for case in (*cases, *(study_profile or {}).get("forecast_bindings", ())):
         key = case["project_id"], case["source_sha256"]
-        edition = by_case.get(key)
+        scoped = case.get("requires_scoped_study")
+        edition = by_case.get(key) or (first_editions.get(key) if scoped else None)
         if not edition or not (document := survey.document(edition["sha256"])):
             continue
-        proofs = tuple(TemporalEvidence(**r) for r in edition["temporal_evidence"])
         try:
+            proofs = (_scoped_forecast_proofs(edition, document, registry[key[0]], survey, qualified, study_profile)
+                      if scoped else tuple(TemporalEvidence(**r) for r in edition["temporal_evidence"]))
+            if not proofs:
+                continue
             result = review_bound_production_scenario(document, edition, case, proofs, cutoff, registry[key[0]].name)
-        except (DocumentError, ValueError):
+        except (DocumentError, OSError, ValueError):
             continue
         if result["status"] == "VERIFIED_SHADOW":
             for fact in _forecast_display_rows(edition, case, result, proofs[0].public_on):

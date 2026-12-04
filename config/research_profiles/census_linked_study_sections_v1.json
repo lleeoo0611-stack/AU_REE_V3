@@ -9,6 +9,104 @@
       "scope_page": 5,
       "scope_quote": "The Definitive Feasibility Study referred to in this announcement has been undertaken to determine the viability of Northern Minerals' Browns Range Heavy Rare Earth Project based solely on the development of the Wolverine deposit via open pit and underground mining methods (the Project).",
       "stage": "DFS"
+    },
+    {
+      "project_id": "AU-908fd6f4461622e89548",
+      "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+      "stage": "DFS",
+      "published_scope": true,
+      "publication_page": 1,
+      "publication_quote": "13 July 2026",
+      "release_page": 2,
+      "release_quote": "Hastings Technology Metals Ltd (ASX: HAS) (“Hastings” or the “Company”) is pleased to provide an updated Deﬁnitive Feasibility Study (DFS) for Stage 1 of the Yangibana Rare Earths and Niobium Project (“Yangibana” or the “Project”), comprising open pit mining and a mineral beneﬁciation plant that produces a rare earth concentrate for sale (“Stage 1”). The Project is held",
+      "scope_page": 2,
+      "scope_quote": "The Executive Summary of the DFS is attached to this announcement and is also available on the Company’s website at www.hastingstechmetals.com."
+    },
+    {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "source_sha256": "9976b3edf18cfcca78d849be1ec54d3d1b164a25a680a9b448f5acc7d773ea76",
+      "stage": "Scoping",
+      "published_scope": true,
+      "publication_page": 1,
+      "publication_quote": "29 October 2026",
+      "release_page": 2,
+      "release_quote": "Ark Mines Limited (ASX: AHK) (‘AHK’ or the ‘Company’) reports the outcomes of an updated Scoping Study for its 100%-owned Sandy Mitchell Rare Earths and Heavy Minerals Project in Far North Queensland.",
+      "scope_page": 2,
+      "scope_quote": "and is based on the Mineral Resource Estimate announced on 22 September 2026."
+    }
+  ],
+  "forecast_bindings": [
+    {
+      "case_id": "yangibana-stage1-peak-concentrate-display",
+      "project_id": "AU-908fd6f4461622e89548",
+      "source_sha256": "99233befa81a1e193848122f00dfaa25079d0b2adbc2f19ef96326ca63c38f2a",
+      "requires_scoped_study": true,
+      "role": "FORECAST",
+      "study": "Yangibana Stage 1 DFS Update (2026)",
+      "scenario": "DFS_PEAK_ANNUAL_CONCENTRATE",
+      "project_identity": {
+        "marker": "Yangibana",
+        "page": 1,
+        "quote": "Yangibana Stage 1 Production"
+      },
+      "publication": {
+        "date_token": "13 July 2026",
+        "page": 1,
+        "quote": "13 July 2026"
+      },
+      "statement": {
+        "page": 7,
+        "quote": "Mining and Processing Mining will be by conventional open pit methods (drill, blast, load and haul) across the six deposits, under an owner-operator mining model. Ore will be processed through a beneﬁciation plant with a nameplate capacity of up to 1.2 million tonnes per annum (Mtpa), using a conventional ﬂotation process with an ore-sorting circuit applied selectively to lower-grade or more diluted feed. The plant is forecast to produce up to 37,000 tonnes per annum of rare earth concentrate at an average grade of 27% TREO, with an average whole-of-re metallurgical recovery of 85.7%.",
+        "scope_quote": "Mining and Processing"
+      }
+    },
+    {
+      "case_id": "sandy-mitchell-average-monazite-in-remc-display",
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "source_sha256": "9976b3edf18cfcca78d849be1ec54d3d1b164a25a680a9b448f5acc7d773ea76",
+      "requires_scoped_study": true,
+      "role": "FORECAST",
+      "study": "Sandy Mitchell Scoping Study Update (2026)",
+      "scenario": "SCOPING_FULL_PRODUCTION_MONAZITE_IN_REMC",
+      "project_identity": {
+        "marker": "Sandy Mitchell",
+        "page": 1,
+        "quote": "SANDY MITCHELL SCOPING STUDY: POST-TAX NPV₈"
+      },
+      "publication": {
+        "date_token": "29 October 2026",
+        "page": 1,
+        "quote": "29 October 2026"
+      },
+      "statement": {
+        "page": 7,
+        "quote": "Table 4: Recoveries and saleable production assumed in the Study. Recovery to Average annual Product LOM saleable (kt) Testwork basis product (%) (ktpa) Monazite (in REMC) 42 169 7.0 MT 2023; IHC 2025–26 For personal use only Xenotime (in REMC) 40 6 0.2 MT 2023; IHC 2025–26 Zircon 56 112 4.7 IHC 2025–26 QEMSCAN; recovery to Rutile, leucoxene, ilmenite 50 149 6.2 be confirmed Garnet (blasting and IHC 2025–26; flowsheet 57 4,704 195 waterjet/polishing) additions Muscovite 50 1,682 70 IHC 2025–26 Biotite (agricultural and 55 3,676 153 IHC 2025–26 industrial) Recoveries are from ore to saleable product. Average annual figures are over approximately 24 years of full production.",
+        "scope_quote": "Recoveries and saleable production assumed in the Study."
+      }
+    },
+    {
+      "case_id": "sandy-mitchell-average-xenotime-in-remc-display",
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "source_sha256": "9976b3edf18cfcca78d849be1ec54d3d1b164a25a680a9b448f5acc7d773ea76",
+      "requires_scoped_study": true,
+      "role": "FORECAST",
+      "study": "Sandy Mitchell Scoping Study Update (2026)",
+      "scenario": "SCOPING_FULL_PRODUCTION_XENOTIME_IN_REMC",
+      "project_identity": {
+        "marker": "Sandy Mitchell",
+        "page": 1,
+        "quote": "SANDY MITCHELL SCOPING STUDY: POST-TAX NPV₈"
+      },
+      "publication": {
+        "date_token": "29 October 2026",
+        "page": 1,
+        "quote": "29 October 2026"
+      },
+      "statement": {
+        "page": 7,
+        "quote": "Table 4: Recoveries and saleable production assumed in the Study. Recovery to Average annual Product LOM saleable (kt) Testwork basis product (%) (ktpa) Monazite (in REMC) 42 169 7.0 MT 2023; IHC 2025–26 For personal use only Xenotime (in REMC) 40 6 0.2 MT 2023; IHC 2025–26 Zircon 56 112 4.7 IHC 2025–26 QEMSCAN; recovery to Rutile, leucoxene, ilmenite 50 149 6.2 be confirmed Garnet (blasting and IHC 2025–26; flowsheet 57 4,704 195 waterjet/polishing) additions Muscovite 50 1,682 70 IHC 2025–26 Biotite (agricultural and 55 3,676 153 IHC 2025–26 industrial) Recoveries are from ore to saleable product. Average annual figures are over approximately 24 years of full production.",
+        "scope_quote": "Recoveries and saleable production assumed in the Study."
+      }
     }
   ]
 }

@@ -11,6 +11,28 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_attached_dfs_preserves_stage_scope_and_requires_exact_capture(self):
+        sha, cutoff = "a" * 64, "2026-12-01"
+        project = SimpleNamespace(project_id="pid", name="Quartz Sands Project", listing_code="QSP")
+        release = ("Quartz Sands Ltd (ASX: QSP) is pleased to provide an updated Definitive Feasibility Study (DFS) "
+                   "for Stage 1 of the Quartz Sands Project.")
+        attachment = "The Executive Summary of the DFS is attached to this announcement."
+        pin = {"project_id": "pid", "source_sha256": sha, "stage": "DFS", "published_scope": True,
+               "release_page": 2, "release_quote": release, "scope_page": 2, "scope_quote": attachment,
+               "publication_page": 1, "publication_quote": "13 July 2026"}
+        decision = {"status": "ELIGIBLE", "source_sha256": sha, "cutoff": cutoff,
+                    "publication_date": "2026-07-13", "decision_id": "decision"}
+        filed = {"sha256": sha, "project_ids": ["pid"], "receipt_sha256": "capture",
+                 "display_dated_capture_sha256": "capture", "display_announcement_temporal_decision": decision}
+        pdf = PDFDocument(sha, ("13 July 2026", "\n".join((release, attachment))), "fixture")
+        temporal = SimpleNamespace(status="ELIGIBLE", cutoff=cutoff)
+        profile = {"schema": "census-linked-study-sections-v1", "records": [pin]}
+        stage, date, scope, proof = linked_study_release(project, filed, pdf, temporal, profile)
+        self.assertEqual((stage, date, scope), ("DFS", "2026-07-13", "Quartz Sands Project · Stage 1"))
+        self.assertEqual(proof["study_date_basis"], "RESULTS_RELEASE_DATE")
+        self.assertIsNone(linked_study_release(project, {**filed, "project_ids": ["pid", "other"]}, pdf, temporal, profile))
+        self.assertIsNone(linked_study_release(project, {**filed, "display_dated_capture_sha256": "other"}, pdf, temporal, profile))
+
     def test_cited_bankable_study_uses_exchange_release_day_and_original_stage(self):
         module = "au_ree_v3.census_historical_studies"
         sha, cutoff = "a" * 64, "2026-12-01"

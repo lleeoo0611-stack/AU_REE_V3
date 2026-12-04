@@ -424,7 +424,8 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
         for stage, day, scope, proof in public_studies(registered, edition, survey, temporal, inputs.get("census_linked_study_sections_v1")):
             if not any(item["statement_date"] >= day for item in entries["latest_study"]):
                 entries["latest_study"].append(entry(f"{stage} · {day}", "PUBLISHED_MILESTONE", proof,
-                    statement_date=day, scope=scope, date_basis="PUBLICATION_UPPER_BOUND", context={"stage": stage}))
+                    statement_date=day, scope=scope,
+                    date_basis=proof["metadata"].get("study_date_basis", "PUBLICATION_UPPER_BOUND"), context={"stage": stage}))
     if not entries["tenements"]:
         state_names = {value["value"] for value in entries["location"] if value["origin"] == "REGISTRY_MAPPING"}
         for title, proof in tenement_references(registered, editions, survey, eligible, state_names=state_names):
@@ -781,7 +782,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     add_scoped_clay(projects, interpreted_deposit_facts(
         inputs["census_interpreted_deposits_v2"], sources, registered, survey, timezone, manifest["cutoff"]))
     for pid, (field, value, origin, proof, fields) in supplemental_forecasts(
-            inputs["production_forecast_bindings_v12"]["cases"], display_sources, registered, survey, manifest["cutoff"]):
+            inputs["production_forecast_bindings_v12"]["cases"], display_sources, registered, survey, manifest["cutoff"],
+            qualified=qualified, study_profile=inputs["census_linked_study_sections_v1"]):
         items = projects[pid]["entries"][field]
         if not any(i["scope"] == fields["scope"] and i["origin"] == origin and
                    (i["value"] == value or (i["raw_value"], i["raw_unit"]) ==
