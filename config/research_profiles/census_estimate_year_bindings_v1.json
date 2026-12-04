@@ -15,5 +15,145 @@
       "scope_name": "WIM100",
       "scope_quotes": ["2026 WIM100 Mineral Resource estimate"]
     }
+  ],
+  "linked_periods": [
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "report_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "subject": "Brockman",
+      "role": "PREPARED_MONTH",
+      "report_table": {
+        "caption": {
+          "page": 14,
+          "quote": "Table 4: Updated JORC Code (2012) Brockman Project Mineral Resources. Lower cut-off grade is 700 ppm Nb2O5.",
+          "locator": "PDF page 14, lines 47-48"
+        },
+        "rows": [
+          52,
+          52
+        ],
+        "cutoff": {
+          "page": 14,
+          "quote": "Table 4: Updated JORC Code (2012) Brockman Project Mineral Resources. Lower cut-off grade is 700 ppm Nb2O5.",
+          "locator": "PDF page 14, lines 47-48"
+        },
+        "header": {
+          "page": 14,
+          "quote": "Inferred M Tonnes % TREO % HREO % Nb2O5 % Ta2O5 % Y2O3 % ZrO2",
+          "locator": "PDF page 14, line 50"
+        }
+      },
+      "date": {
+        "page": 21,
+        "quote": "The JORC 2012 Mineral Resource estimate for the Brockman main deposit was prepared in January 2021.",
+        "locator": "PDF page 21, line 43"
+      },
+      "original": {
+        "source_sha256": "c0722b9007dc4fa2609529cc1bfe37db94723441b0ed5ee98bd35fe18c8b53ff",
+        "url": "https://announcements.asx.com.au/asxpdf/20220930/pdf/45fpvmbglzvk83.pdf",
+        "intake_sha256": "ae83278a9e4bbd19a15e8103ed6c46eb695c5327022e664ee4321a9076c33c5f",
+        "table": {
+          "caption": {
+            "page": 21,
+            "quote": "Table 21 – Updated JORC 2012 Brockman Project Mineral Resources. Lower cut-off grade is 700ppm Nb2O5",
+            "locator": "PDF page 21, line 45"
+          },
+          "rows": [
+            48,
+            48
+          ],
+          "cutoff": {
+            "page": 21,
+            "quote": "Table 21 – Updated JORC 2012 Brockman Project Mineral Resources. Lower cut-off grade is 700ppm Nb2O5",
+            "locator": "PDF page 21, line 45"
+          },
+          "header": {
+            "page": 21,
+            "quote": "Inferred M tonnes TREO % HREO % Nb2O5 % Ta2O5 % Y2O3 % ZrO2 %",
+            "locator": "PDF page 21, line 47"
+          }
+        }
+      }
+    },
+    {
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "report_sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+      "subject": "Coburn",
+      "role": "CAPTION_MONTH",
+      "report_table": {
+        "caption": {
+          "page": 85,
+          "quote": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North",
+          "locator": "PDF page 85, line 16"
+        },
+        "rows": [
+          25,
+          28
+        ],
+        "header": {
+          "page": 85,
+          "quote": "Resource Material In situ THM Ilmenite Rutile Zircon Leucoxene Slimes Oversize Category (Mt) THM (Mt) (%) (%) (%) (%) (%) (%) (%)",
+          "locator": "PDF page 85, lines 23-24"
+        }
+      },
+      "date": {
+        "page": 4,
+        "quote": "Table 1 JORC 2012 Global Mineral Resource Estimate for the Coburn Project, at November 2018",
+        "locator": "PDF page 4, line 20"
+      },
+      "original": {
+        "source_sha256": "ef9c73be51da266e20076c708a524c6fba545504a06d9c21cde9d9dc1eaa7fb0",
+        "url": "https://announcements.asx.com.au/asxpdf/20181114/pdf/44087hz8ff7zs3.pdf",
+        "intake_sha256": "ae83278a9e4bbd19a15e8103ed6c46eb695c5327022e664ee4321a9076c33c5f",
+        "table": {
+          "caption": {
+            "page": 4,
+            "quote": "Table 1 JORC 2012 Global Mineral Resource Estimate for the Coburn Project, at November 2018",
+            "locator": "PDF page 4, line 20"
+          },
+          "rows": [
+            30,
+            33
+          ],
+          "cutoff": {
+            "page": 4,
+            "quote": "(1) Mineral Resources reported at a cut-off grade of 0.8% THM",
+            "locator": "PDF page 4, line 34"
+          },
+          "header": {
+            "page": 4,
+            "quote": "Deposit Resource Tonnage THM Ilmenite Rutile Zircon Leucoxene Slimes Oversize THM Category (Mt) (Mt) (%) (%) (%) (%) (%) (%) (%)",
+            "locator": "PDF page 4, lines 26-29"
+          }
+        }
+      }
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "report_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+      "subject": "Copi",
+      "role": "LINKED_ESTIMATE_YEAR",
+      "report_table": {
+        "caption": {
+          "page": 13,
+          "quote": "Table 2 JORC Compliant Mineral Resource",
+          "locator": "PDF page 13, line 5"
+        },
+        "rows": [
+          21,
+          21
+        ],
+        "header": {
+          "page": 13,
+          "quote": "Million Heavy Oversize Classification Domain Description tonnes Mineral % Slimes % % Ilmenite Leucoxene Rutile Zircon Monazite Xenotime",
+          "locator": "PDF page 13, lines 7-8"
+        }
+      },
+      "date": {
+        "page": 11,
+        "quote": "Table 2 presents a JORC compliant Mineral Resource for the current Copi orebodies that was undertaken by Optiro Pty Ltd in 2021 (Optiro, 2021). Optiro estimated that the deposit contained a total Mineral Resource of 818Mt at 1% total heavy mineral within the 80% revenue factor optimised mine plan pit shell. The deposit is characterised by low slimes (<5%) and",
+        "locator": "PDF page 11, lines 39-42"
+      }
+    }
   ]
 }
