@@ -322,7 +322,50 @@
           50,
           "Grand Total"
         ]
-      ]
+      ],
+      "dytb_approximation": {
+        "approximation": {
+          "page": 7,
+          "locator": "PDF page 7, line 30",
+          "quote": "dysprosium and terbium (approximately 3% of TREO combined)"
+        },
+        "estimate_summary": {
+          "page": 7,
+          "locator": "PDF page 7, lines 34-36",
+          "quote": "The total Mineral Resource estimate of 243 Mt at 751 ppm TREO is a large ionic clay REE resources and is supported by drilling programs totalling ~65,000m. Approximately 47% of the Mineral Resource is categorised as Measured or Indicated. The Mineral Resource estimate was updated in 2026 and is summarised in Table 2."
+        },
+        "total_rows": [
+          9,
+          24,
+          "Total"
+        ],
+        "panels": [
+          {
+            "anchor": {
+              "page": 8,
+              "locator": "PDF page 8, line 1",
+              "quote": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)"
+            },
+            "anchor_end": 1,
+            "tiers": [
+              2,
+              5
+            ]
+          },
+          {
+            "anchor": {
+              "page": 8,
+              "locator": "PDF page 8, line 12",
+              "quote": "Summary of Global Mineral Resources continued"
+            },
+            "anchor_end": 12,
+            "tiers": [
+              13,
+              15
+            ]
+          }
+        ]
+      }
     }
   ],
   "class_subtotals": [
