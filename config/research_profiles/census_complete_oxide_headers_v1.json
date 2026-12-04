@@ -2,6 +2,42 @@
   "schema": "census-complete-oxide-headers-v1",
   "records": [
     {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "sha": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "page": 55,
+      "scope": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL",
+      "measurement_field": "inf_ore_mt",
+      "measurement": "PDF page 55, line 24, columns 46-50",
+      "expected_numeric_columns": 19,
+      "caption": {
+        "line": 1,
+        "text": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL"
+      },
+      "headers": [
+        {
+          "line": 6,
+          "text": "Altered                High Ti                     Low Ti"
+        },
+        {
+          "line": 7,
+          "text": "Sandy"
+        },
+        {
+          "line": 8,
+          "text": "Tonnes       Mzeq        Ilmenite       CREO Leucoxene          Ilmenite Leucoxene        Magreo       Monazite       Rutile     TREO   TREO + Y   Xenotime   Zircon   Garnet Muscovite    Biotite   TCM      THM"
+        },
+        {
+          "line": 9,
+          "text": "Mitchell"
+        },
+        {
+          "line": 10,
+          "text": "(000)      (ppm)        (ppm)         (ppm)       (ppm)        (ppm)        (ppm)        (ppm)         (ppm)        (ppm)     (ppm)     (ppm)      (ppm)    (ppm)        %         %         %       %        %"
+        }
+      ],
+      "dated_resource_panel": true
+    },
+    {
       "sha": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
       "page": 11,
       "scope": "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off. Resource Estimate A summary of the current Resource of 29.98Mt @ 1.04% TREO is shown below. A series of TREO% cut-offs has",
