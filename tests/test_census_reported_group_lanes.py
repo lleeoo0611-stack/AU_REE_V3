@@ -1,6 +1,7 @@
 import copy
 import unittest
 
+from au_ree_v3.census_combined_resource_grid import read_published_indicated_grade
 from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
@@ -78,7 +79,11 @@ class ReportedGroupLanesTests(unittest.TestCase):
     def test_ndpr_share_rejects_different_estimate_rows_cutoffs_dates_and_oxide_bases(self):
         original_title = "Table 1. Example Mineral Resource Estimate, P2O5≥2.5%"
         selected_title = "Table 7-1: Example Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)"
-        denominator = "2. TREO (ppm) includes: La2O3, Pr6O11, Nd2O3; + Y2O3"
+        denominator = (
+            "2. TREO (ppm) includes: Light Rare Earth Oxides (LREO): La2O3, CeO2, Pr6O11, Nd2O3; "
+            "and Heavy Rare Oxides (HREO): Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, "
+            "Tm2O3, Yb2O3, Lu2O3; + Y2O3"
+        )
         claim = "High-value NdPr content represents an excellent 22% of total contained TREO."
         context = "The amount of contained TREO is 1.6Mt with 360Kt of contained NdPr oxide."
         declaration = "ASX Release 1 May 2023"
@@ -102,14 +107,23 @@ class ReportedGroupLanesTests(unittest.TestCase):
         selected = PDFDocument("c" * 64, (selected_grid,), "native-layout")
         result = _read_ndpr_share(original, selected, pins, "2023-05-01")
         self.assertEqual((result[0], result[2]), ("22", ("21.5", "22.5")))
+        grade, mass, evidence = read_published_indicated_grade(original, selected, pins, "2023-05-01")
+        self.assertEqual((grade["text"], mass["text"], len(evidence["treo_members"])), ("5010", "66.6", 15))
+        self.assertEqual(evidence["classification_rows"], ["Indicated", "Inferred", "Total"])
         for before, after in (("452.7", "452.8"), ("Y2O3 (ppm)", "Y2O3 (%)"), ("≥ 2.5%", "≥ 3.5%"),
                               ("1 May 2023", "25 January 2024")):
             with self.subTest(after=after), self.assertRaises(ValueError):
                 changed = PDFDocument("c" * 64, (selected_grid.replace(before, after),), "native-layout")
                 _read_ndpr_share(original, changed, pins, "2023-05-01")
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                read_published_indicated_grade(original, changed, pins, "2023-05-01")
         with self.assertRaises(ValueError):
             wrong_source = PDFDocument(SHA, (report, original_grid.replace("+ Y2O3", "excluding Y2O3")), "native-layout")
             _read_ndpr_share(wrong_source, selected, pins, "2023-05-01")
+        mixed_definition = denominator.replace("La2O3", "Sc2O3")
+        mixture = PDFDocument(SHA, (report, original_grid.replace(denominator, mixed_definition)), "native-layout")
+        with self.assertRaises(ValueError):
+            read_published_indicated_grade(mixture, selected, {**pins, "treo_basis": ref(2, 7, mixed_definition)}, "2023-05-01")
 
     def test_parallel_magnet_lanes_require_each_oxide_and_their_original_units(self):
         caption = "Table 2: Example Magnet Rare Earth assemblage at 1% Cut-off; for full results refer to Appendix 1."

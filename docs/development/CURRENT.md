@@ -441,3 +441,5 @@ R250 以環評原件及公開索引補列 Nolans 礦址座標，候選展示有�
 R251 以同版 JORC 分類小計補入 Yin 的 M&I TREO 含量 284.7 kt，候選展示有值達 1,568 格。[逐格原件與雙 CAS 重播](../research/census_classified_contained_treo_r251.md)
 
 R252 核對政府原報與兩份發行人表格，補入 Brockman 的 Inferred TREO 含量 83 kt，候選展示有值達 1,569 格。[逐格證據與雙 CAS 重播](../research/census_inferred_contained_treo_r252.md)
+
+R253 核對 Cummins Range 同版品位口徑，補入 Indicated TREO 品位 5,010 ppm，候選展示有值達 1,570 格。[逐格證據與雙 CAS 重播](../research/census_indicated_treo_basis_r253.md)

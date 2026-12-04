@@ -26,6 +26,7 @@
   "published_ndpr_shares": [
     {
       "project_id": "AU-9b667066e6eb66753005",
+      "display_indicated_treo_grade": true,
       "source_sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
       "original_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
       "parent_field": "mre_scope",
