@@ -409,3 +409,5 @@ R234 批次核查 69 格磁性氧化物缺值並補入 Sandy Mitchell 和 Gosche
 R235 批次核查 68 格 NdPr 缺值並補入 Cummins Range 2023 年原報比例，展示增至 1,541 格。 [逐格核驗](../research/census_reported_ndpr_readback_r235.md)
 
 R236 核驗 69 格最近完成研究，新增 3 格並將 9 格改判為證據待綁，候選展示增至 1,544 格。[逐格核驗](../research/census_published_study_results_r236.md)
+
+R237 批次核驗 49 格工程展示欄，新增 Brockman 產品與年產及 Wimmera WIM100 產品共 3 格，展示增至 1,547 格。[逐格核驗](../research/census_study_engineering_recovery_r237.md)

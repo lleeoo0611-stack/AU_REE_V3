@@ -9,6 +9,7 @@ from .contracts import ContractViolation
 from .contracts.temporal import evaluate_temporal
 from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, bind_native_quote, publication_calendar_date, study_results_released
 from .documents import DocumentError
+from .forecast import review_bound_production_scenario
 from .issuer_publication import PUBLICATION_SCHEMA, archive_index_url, parse_archive_index, verify_publisher_edition
 from .issuer_status import index_scope_aliases
 from .project_attributes import validate_attribute_cell
@@ -50,7 +51,7 @@ _STUDY_OUTCOME = re.compile(
 _NARROW_STUDY_ID = re.compile(r"\b[A-Z]{2,10}\d{1,5}$")
 
 
-def _official_capture(pin, store, timezone, cutoff):
+def _official_capture_proof(pin, store, timezone):
     key, url, sha = (pin[field] for field in ("intake_sha256", "url", "source_sha256"))
     intake = json.loads(store.read(key))
     if intake["schema"] != RECEIPT_SCHEMA:
@@ -62,7 +63,12 @@ def _official_capture(pin, store, timezone, cutoff):
     record = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH", "source_sha256": sha, "capture_sha256": key}
     proof = verify_publisher_edition(record, receipt={"requested_url": url, "final_url": url},
                                     edition=edition, timezone=timezone, reference_sha=key)
-    return evaluate_temporal(source_sha256=sha, cutoff=cutoff, observation_role="DOCUMENT",
+    return response, proof
+
+
+def _official_capture(pin, store, timezone, cutoff):
+    response, proof = _official_capture_proof(pin, store, timezone)
+    return evaluate_temporal(source_sha256=pin["source_sha256"], cutoff=cutoff, observation_role="DOCUMENT",
                              publication_date=proof.public_on, acquired_at=response["at"], evidence=(proof,))
 
 
@@ -153,6 +159,29 @@ def historical_study_facts(cases, editions, registry, survey, timezone, cutoff):
             continue
         if evidence:
             yield case, edition, project.name, evidence
+
+
+def historical_forecast_cases(cases, editions, registry, survey, timezone, cutoff):
+    """Attach annual rates to previously revalidated historical asset identities."""
+    rated = (case for case in cases if case.get("annual_production"))
+    for study, edition, _, evidence in historical_study_facts(rated, editions, registry, survey, timezone, cutoff):
+        notice = study["notice"]
+        digest = edition["sha256"]
+        response, publication = _official_capture_proof(notice, survey.cas, timezone)
+        document = survey.cache.pdf(survey.cas.read(digest), digest)
+        restored = {**edition, "acquired_at": response["at"], "reacquired_at": None,
+                    "display_recapture_sha256": notice["intake_sha256"]}
+        for scenario in study["annual_production"]["scenarios"]:
+            case = {**study["annual_production"]["binding"], "project_id": study["project_id"],
+                    "scenario": scenario, "role": "FORECAST"}
+            try:
+                result = review_bound_production_scenario(
+                    document, restored, case, (publication,), cutoff, notice["historical_scope"],
+                )
+            except (ValueError, DocumentError):
+                continue
+            if result["status"] == "VERIFIED_SHADOW":
+                yield study["project_id"], restored, case, result, publication.public_on, evidence["metadata"]
 
 
 def _read_study_citation(case, project, survey, timezone, cutoff):

@@ -44,7 +44,32 @@
         "url": "https://announcements.asx.com.au/asxpdf/20120905/pdf/428j0z4l082xrz.pdf"
       },
       "project_id": "AU-2a3a86a4d971e9f9838d",
-      "stage": "Scoping"
+      "stage": "Scoping",
+      "annual_production": {
+        "binding": {
+          "study": "Hastings heavy rare earths project · 2012 Scoping Study",
+          "statement": {
+            "page": 7,
+            "quote": "At 1.0mtpa, annual production from the Hastings Project is expected to be: • 140 tonnes of Dysprosium oxide • 830 tonnes of Yttrium oxide • 590 tonnes of a mixed rare earths oxide",
+            "scope_quote": "At 1.0mtpa, annual production from the Hastings Project is expected to be:"
+          },
+          "publication": {
+            "page": 1,
+            "quote": "5TH September 2012",
+            "date_token": "5TH September 2012"
+          },
+          "project_identity": {
+            "page": 1,
+            "quote": "HASTINGS HEAVY RARE EARTHS PROJECT",
+            "marker": "Hastings"
+          }
+        },
+        "scenarios": [
+          "SCOPING_ANNUAL_PRODUCT_DY_OXIDE",
+          "SCOPING_ANNUAL_PRODUCT_Y_OXIDE",
+          "SCOPING_ANNUAL_PRODUCT_MIXED_REO"
+        ]
+      }
     }
   ],
   "cited_releases": [
@@ -132,6 +157,11 @@
           "quote": "The PFS outcomes have confirmed the economic viability of the Wimmera Project"
         },
         "issuer_cover": "ILUKA RESOURCES LIMITED (ASX:ILU)"
+      },
+      "sold_products": {
+        "page": 17,
+        "heading": "Table 7: Key Physicals Measure Unit Ore Reserve Physicals1",
+        "end": "The Ore Reserve was estimated using internal Iluka long-term price forecasts"
       }
     }
   ]

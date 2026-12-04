@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 from .contracts import RawObservation, canonical_json
 from .contracts.temporal import evaluate_temporal
-from .development import bind_native_quote, reported_calendar_date
+from .development import bind_native_quote, publication_calendar_date
 from .documents import DocumentCache, DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER
@@ -43,6 +43,16 @@ _PRODUCT_TABLE_PERIOD = rf" \* {re.escape(_PRODUCT_AVERAGE_NOTE)}\."
 _REMC_RATE_TABLE = (r"Table \d+: Recoveries and saleable production assumed in the Study\. "
                     r"Recovery to Average annual Product LOM saleable \(kt\) Testwork basis product \(%\) \(ktpa\) ")
 _REMC_RATE_PERIOD = r".{0,1200}?Average annual figures are over approximately \d+ years of full production\."
+_STUDY_ANNUAL_PRODUCT_ROWS = {
+    "DY_OXIDE": ("Dysprosium oxide", "Dysprosium oxide", "DY_OXIDE_AS_REPORTED"),
+    "Y_OXIDE": ("Yttrium oxide", "Yttrium oxide", "Y_OXIDE_AS_REPORTED"),
+    "MIXED_REO": ("a mixed rare earths oxide", "Mixed rare earth oxide, as reported", None),
+}
+_STUDY_ANNUAL_ROWS_HEADING = (
+    rf"\bAt (?P<ore_throughput>{NUMBER})\s*Mtpa, annual production from the "
+    r"[\w .’'-]+ Project is expected to be:"
+)
+_STUDY_ANNUAL_ROWS = rf"(?: • {NUMBER} tonnes of [A-Za-z ]+?(?= •|$)){{0,8}}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,6 +174,13 @@ _SCENARIOS = {
         re.compile(rf"\bof HMC and (?P<qualifier>about )?(?P<token>{NUMBER}) tonnes per annum "
                    rf"\(t/a\) of REEC for the 40-year project life\b"),
     ),
+    **{
+        f"SCOPING_ANNUAL_PRODUCT_{key}": StudyScenario(
+            "FORECAST", f"annual_{key.lower()}_product", key, "tonnes per annum", key, chemistry,
+            re.compile(_STUDY_ANNUAL_ROWS_HEADING + _STUDY_ANNUAL_ROWS +
+                       rf" • (?P<token>{NUMBER}) tonnes of {re.escape(native)}(?= •|$)", re.I),
+        ) for key, (native, _, chemistry) in _STUDY_ANNUAL_PRODUCT_ROWS.items()
+    },
 }
 _LIFETIME = re.compile(r"\blife-of-mine MREC production tonnes (?:" + NUMBER + r")\b", re.I)
 
@@ -214,7 +231,7 @@ def review_bound_production_scenario(document, edition, binding, proofs, cutoff,
     point, low, high = reported_interval(token)
     if point <= 0:
         raise DocumentError("SCIENTIFIC_CONFLICT", "ANNUAL_PRODUCTION_RATE_MUST_BE_POSITIVE")
-    publication_date = reported_calendar_date(binding["publication"]["date_token"])
+    publication_date = publication_calendar_date(binding["publication"]["date_token"].casefold())
     decision = evaluate_temporal(
         source_sha256=digest, cutoff=cutoff, observation_role=scenario.role, publication_date=publication_date,
         acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
@@ -229,6 +246,8 @@ def review_bound_production_scenario(document, edition, binding, proofs, cutoff,
         "scope_anchor_id": scope.anchor_id, "publication_anchor_id": publication.anchor_id,
         "project_anchor_id": project.anchor_id, "statement_anchor_id": statement.anchor_id,
     }
+    if throughput := match.groupdict().get("ore_throughput"):
+        context["reported_ore_throughput"] = {"value": throughput, "unit": "Mtpa"}
     scope_id = _fingerprint([SCHEMA, binding["project_id"], binding["study"], binding["scenario"], scenario.product])
     observation = RawObservation(
         observation_id=_fingerprint([SCHEMA, scope_id, rate_anchor.anchor_id, scenario.role, token]),
@@ -478,6 +497,8 @@ _DISPLAY_PRODUCT = {
     "LIFE_OF_MINE_NDPR_IN_CONCENTRATE": ("NdPr (in concentrate)", "NdPr in rare earth mineral concentrate, as reported"),
     "SCOPING_ANNUAL_TREO_IN_MIXED_CARBONATE": ("REO Contained in Mixed Carbonate", "Contained TREO in mixed rare earth carbonate"),
     "COMBINED_PHASE_LIFE_OF_MINE_REEC": ("REEC", "Rare earth element concentrate (REEC)"),
+    **{f"SCOPING_ANNUAL_PRODUCT_{key}": (native, label)
+       for key, (native, label, _) in _STUDY_ANNUAL_PRODUCT_ROWS.items()},
 }
 _DISPLAY_PERIOD = {
     "DFS_PEAK_ANNUAL_CONCENTRATE": ("peak", "Peak annual production in the Stage 1 plan"),
@@ -490,6 +511,8 @@ _DISPLAY_PERIOD = {
         "nominal 8.0 Mtpa processing rate", "Nominal design rate at 8.0 Mtpa processing capacity",
     ),
     "BASE_CASE_WET_FLOTATION_CONCENTRATE": ("selected base case", "PFS base case, averaging window unspecified"),
+    **{f"SCOPING_ANNUAL_PRODUCT_{key}": ("annual production", "Annual forecast in the reported ore-throughput scenario")
+       for key in _STUDY_ANNUAL_PRODUCT_ROWS},
 }
 
 

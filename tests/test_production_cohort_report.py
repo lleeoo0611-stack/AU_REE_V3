@@ -18,6 +18,35 @@ def _fixture(name):
 
 
 class ProductionCohortReportTest(unittest.TestCase):
+    def test_native_study_annual_list_keeps_distinct_products_and_ore_throughput(self):
+        sha = "a" * 64
+        title, day = "Quartz Scoping Study", "5TH September 2012"
+        header = "At 1.0mtpa, annual production from the Quartz Project is expected to be:"
+        rows = " • 10 tonnes of Dysprosium oxide • 20 tonnes of Yttrium oxide • 30 tonnes of a mixed rare earths oxide"
+        edition = {"source_key": "file", "sha256": sha, "edition_id": "version", "url": "https://example.org/report.pdf",
+                   "acquired_at": "2026-11-30T03:00:00Z", "reacquired_at": None}
+        proof = TemporalEvidence(sha, "PUBLISHER_EDITION_RECORD", "2012-09-05", edition["url"], "b" * 64)
+
+        def review(product, scope=header):
+            statement = scope + rows
+            binding = {"project_id": "AU-" + "a" * 20, "study": title, "role": "FORECAST",
+                       "scenario": f"SCOPING_ANNUAL_PRODUCT_{product}",
+                       "statement": {"page": 2, "quote": statement, "scope_quote": scope},
+                       "publication": {"page": 1, "quote": day, "date_token": day},
+                       "project_identity": {"page": 1, "quote": title, "marker": "Quartz"}}
+            pdf = PDFDocument(sha, (f"{title}\n{day}", statement), "fixture")
+            return review_bound_production_scenario(pdf, edition, binding, (proof,), "2026-12-01", "Quartz Project")
+
+        for name, token in (("DY_OXIDE", "10"), ("Y_OXIDE", "20"), ("MIXED_REO", "30")):
+            with self.subTest(product=name):
+                result = review(name)
+                self.assertEqual(result["status"], "VERIFIED_SHADOW")
+                self.assertEqual(result["raw_observation"]["raw_value"], token)
+                self.assertEqual(result["scenario_context"]["reported_ore_throughput"], {"value": "1.0", "unit": "Mtpa"})
+        self.assertIsNone(review("MIXED_REO")["raw_observation"]["chemical_basis"])
+        self.assertEqual(review("DY_OXIDE", header.replace("annual production", "life-of-mine production"))["status"],
+                         "REJECTED")
+
     def test_remc_components_read_the_annual_column_and_require_full_production_context(self):
         sha = "a" * 64
         title, day = "Quartz Scoping Study", "29 October 2026"

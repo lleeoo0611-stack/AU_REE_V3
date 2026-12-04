@@ -1,0 +1,177 @@
+"""Project verified engineering study evidence into Census forecast and product fields."""
+
+from hashlib import sha256
+import json
+import re
+
+from .census_display_evidence import source_anchor
+from .census_historical_studies import historical_forecast_cases, reported_study_facts
+from .development import bind_native_quote
+from .documents import DocumentError
+from .observations import NUMBER
+
+_METHOD = "census-display-original-facts-v1"
+_SOLD_REE_OXIDES = re.compile(
+    r"\bProduct Sold [–—-] (?P<label>Neodymium \+ Praseodymium oxide \(combined\)|"
+    r"(?:Lanthanum|Cerium|Praseodymium|Neodymium|Samarium|Europium|Gadolinium|Terbium|Dysprosium|"
+    r"Holmium|Erbium|Thulium|Ytterbium|Lutetium|Yttrium) oxide) "
+    rf"(?:kt|t) {NUMBER}(?=\s|$)", re.I,
+)
+
+
+def read_alternative_edition(pin, survey, timezone):
+    """Replay a separately pinned ASX edition and its own immutable announcement date."""
+    from .issuer_publication import PUBLICATION_SCHEMA, is_dated_asx_pdf, verify_publisher_edition
+    from .public_intake_schedule import verify_intake_objects
+    from .public_source_intake import RECEIPT_SCHEMA
+
+    intake, digest, url = (pin[key] for key in ("intake_sha256", "source_sha256", "url"))
+    if not is_dated_asx_pdf(url) or digest == pin["original_expected_sha256"]:
+        raise ValueError("An alternative study edition requires its own dated ASX source")
+    receipt = json.loads(survey.cas.read(intake))
+    if receipt["schema"] != RECEIPT_SCHEMA:
+        raise ValueError("An alternative study edition requires an exact public intake receipt")
+    matches = [r for r in receipt["entries"] if r["url"] == url and r["status"] == "FETCHED"]
+    if len(matches) != 1:
+        raise ValueError("The alternative ASX edition has an ambiguous receipt")
+    row, = matches
+    capture = row["response"]
+    if (capture["sha256"], capture["final_url"], capture["http_status"], capture["response_mime"]) != (
+            digest, url, 200, "application/pdf"):
+        raise ValueError("The alternative ASX edition differs from its capture")
+    verify_intake_objects(survey.cas, row)
+    edition = {"sha256": digest, "source_key": f"display-asx-{digest[:24]}", "receipt_sha256": intake,
+               "edition_id": sha256(f"{url}\n{digest}".encode()).hexdigest(), "url": url, "final_url": url,
+               "acquired_at": capture["at"], "reacquired_at": None}
+    witness = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
+               "source_sha256": digest, "capture_sha256": intake}
+    proof = verify_publisher_edition(witness, receipt={"requested_url": url, "final_url": url},
+                                    edition=edition, timezone=timezone, reference_sha=intake)
+    if proof.public_on != pin["release_day"]:
+        raise ValueError("The alternative ASX edition disagrees with the pinned publication clock")
+    return edition, proof
+
+
+def alternative_study_facts(pin, cases, project, survey, timezone, cutoff):
+    """Revalidate stage and rate bindings from a separately acquired source edition."""
+    from .development import DATED_STUDY_POLICY_V2, bind_native_quote, study_results_released
+    from .forecast import review_bound_production_scenario
+
+    edition, proof = read_alternative_edition(pin, survey, timezone)
+    digest, day = edition["sha256"], proof.public_on
+    document = survey.cache.pdf(survey.cas.read(digest), digest)
+    release = pin["release_claim"]
+    anchor = bind_native_quote(document, edition["source_key"], release["page"], release["quote"],
+                               "DEVELOPMENT_STAGE_CLAIM")
+    stage = pin["study_stage"]
+    if day > cutoff or not study_results_released(stage, anchor.quote, policy=DATED_STUDY_POLICY_V2):
+        return
+    checked = []
+    for case in cases:
+        if case["case_id"] not in pin["cases"]:
+            continue
+        if (case["project_id"], case["source_sha256"]) != (project.project_id, pin["original_expected_sha256"]):
+            raise ValueError("Alternative source and the registered study binding differ")
+        result = review_bound_production_scenario(document, edition, case, (proof,), cutoff, project.name)
+        if result["status"] == "VERIFIED_SHADOW":
+            checked.append((case, result))
+    if not checked:
+        return
+    case, _ = checked[0]
+    witness = source_anchor(edition, page=anchor.page, quote=anchor.quote, locator=anchor.locator,
+                            published_at=day, former_source_sha256=pin["original_expected_sha256"],
+                            intake_sha256=edition["receipt_sha256"], rule=_METHOD)
+    yield "latest_study", f"{stage} · {day}", "PUBLISHED_MILESTONE", witness, {
+        "statement_date": day, "scope": case["study"], "date_basis": "RESULTS_RELEASE_DATE",
+    }
+    for case, verified in checked:
+        yield from forecast_display_rows(edition, case, verified, day,
+                                          former_source_sha256=pin["original_expected_sha256"],
+                                          intake_sha256=edition["receipt_sha256"])
+
+
+def forecast_display_rows(edition, case, verified, day, **metadata):
+    from .forecast import forecast_display_labels
+
+    raw = verified["raw_observation"]
+    rate = verified["evidence"][0]
+    context = verified["scenario_context"]
+    product, period = forecast_display_labels(case["scenario"])
+    if throughput := context.get("reported_ore_throughput"):
+        period = f'{period} · {throughput["value"]} {throughput["unit"]} ore throughput'
+    witness = source_anchor(edition, page=rate["page"], quote=rate["quote"], locator=rate["locator"],
+                            published_at=day, rule=_METHOD, **metadata)
+    fields = {"statement_date": day, "scope": case["study"], "basis": context["chemical_basis"],
+              "statement_id": raw["scope_id"], "context": {**context, "period": period}}
+    yield "product", product, case["role"], witness, fields
+    amount = " ".join(v for v in (context.get("precision_qualifier"), raw["raw_value"]) if v)
+    if throughput:
+        fields = {**fields, "context": {**fields["context"], "product_label": product}}
+    yield "forecast_annual_output", amount, case["role"], witness, {
+        **fields, "raw_value": raw["raw_value"], "raw_unit": raw["raw_unit"], "unit": raw["raw_unit"],
+    }
+
+
+def sold_product_rows(document, study, scope, day, table):
+    """Read product identities inside a verified physicals table without projecting its masses."""
+    source = study["sha256"]
+    page = table["page"]
+    if page != study["metadata"]["study_outcome"]["page"]:
+        return
+    heading, end = (
+        bind_native_quote(document, source, page, table[side], "STUDY_PRODUCT_SCHEDULE") for side in ("heading", "end")
+    )
+    text = " ".join(document.locate(page).text.split())
+    if heading.text_span["end"] >= end.text_span["start"]:
+        return
+    panel = text[heading.text_span["end"]:end.text_span["start"]]
+    products = list(_SOLD_REE_OXIDES.finditer(panel))
+    labels = [product["label"] for product in products]
+    if len({label.casefold() for label in labels}) != len(labels):
+        return
+    for product in products:
+        anchor = bind_native_quote(document, source, page, product[0], "STUDY_SALEABLE_PRODUCT")
+        proof = {**study, "page": page, "quote": anchor.quote, "locator": anchor.locator,
+                 "metadata": {**study["metadata"], "table_heading": heading.to_dict(), "product_role": "SALEABLE_PRODUCT"}}
+        yield "product", product["label"], "FORECAST", proof, {
+            "scope": scope, "statement_date": day,
+            "context": {"role": "FORECAST", "basis": "Study saleable product", "product_basis": product["label"]},
+        }
+
+
+def configured_study_projections(inputs, sources, registry, survey, timezone, cutoff):
+    """Project separately verified study editions and their engineering evidence."""
+    configured = inputs.get("census_alternative_study_editions_v1")
+    if configured is not None:
+        if configured["schema"] != "census-alternative-study-editions-v1":
+            raise ValueError("Unsupported alternative Census study edition schema")
+        cases = inputs["production_forecast_bindings_v12"]["cases"]
+        for pin in configured["records"]:
+            pid = pin["project_id"]
+            try:
+                facts = tuple(alternative_study_facts(pin, cases, registry[pid], survey, timezone, cutoff))
+            except (FileNotFoundError, DocumentError):
+                continue
+            for fact in facts:
+                yield pid, fact
+    historical = inputs["census_historical_study_releases_v1"]
+    scoped = {(pid, e["sha256"]): e for pid, editions in sources.items() for e in editions}
+    for pid, edition, case, result, day, links in historical_forecast_cases(
+        historical["bindings"], scoped, registry, survey, timezone, cutoff,
+    ):
+        for fact in forecast_display_rows(
+            edition, case, result, day, historical_scope_alias=links["historical_scope_alias"],
+            temporal_decision_id=result["temporal_decision"]["decision_id"],
+        ):
+            yield pid, fact
+    products = {(pin["project_id"], pin["report"]["source_sha256"]): pin
+                for pin in historical.get("reported_results", ()) if "sold_products" in pin}
+    for pid, _, day, _, scope, study in reported_study_facts(products.values(), registry, survey, timezone, cutoff):
+        sha = study["sha256"]
+        try:
+            document = survey.cache.pdf(survey.cas.read(sha), sha)
+            facts = tuple(sold_product_rows(document, study, scope, day, products[pid, sha]["sold_products"]))
+        except (OSError, ValueError, DocumentError):
+            continue
+        for fact in facts:
+            yield pid, fact

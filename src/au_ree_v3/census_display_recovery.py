@@ -8,6 +8,7 @@ import json
 import re
 
 from .census_display_evidence import display_temporal, restored_display_edition, source_anchor
+from .census_forecast_display import forecast_display_rows
 from .census_heavy_mineral_context import heavy_mineral_context
 from .census_historical_studies import linked_study_release, selected_study
 from .census_issuer_contacts import published_contact_websites
@@ -799,95 +800,6 @@ def native_resource_facts(project, edition, survey, temporal):
                 }
 
 
-def read_alternative_edition(pin, survey, timezone):
-    """Replay a separately pinned ASX edition and its own immutable announcement date."""
-    from .issuer_publication import PUBLICATION_SCHEMA, is_dated_asx_pdf, verify_publisher_edition
-    from .public_intake_schedule import verify_intake_objects
-    from .public_source_intake import RECEIPT_SCHEMA
-
-    intake, digest, url = (pin[key] for key in ("intake_sha256", "source_sha256", "url"))
-    if not is_dated_asx_pdf(url) or digest == pin["original_expected_sha256"]:
-        raise ValueError("An alternative study edition requires its own dated ASX source")
-    receipt = json.loads(survey.cas.read(intake))
-    if receipt["schema"] != RECEIPT_SCHEMA:
-        raise ValueError("An alternative study edition requires an exact public intake receipt")
-    matches = [r for r in receipt["entries"] if r["url"] == url and r["status"] == "FETCHED"]
-    if len(matches) != 1:
-        raise ValueError("The alternative ASX edition has an ambiguous receipt")
-    row, = matches
-    capture = row["response"]
-    if (capture["sha256"], capture["final_url"], capture["http_status"], capture["response_mime"]) != (
-            digest, url, 200, "application/pdf"):
-        raise ValueError("The alternative ASX edition differs from its capture")
-    verify_intake_objects(survey.cas, row)
-    edition = {"sha256": digest, "source_key": f"display-asx-{digest[:24]}", "receipt_sha256": intake,
-               "edition_id": sha256(f"{url}\n{digest}".encode()).hexdigest(), "url": url, "final_url": url,
-               "acquired_at": capture["at"], "reacquired_at": None}
-    witness = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
-               "source_sha256": digest, "capture_sha256": intake}
-    proof = verify_publisher_edition(witness, receipt={"requested_url": url, "final_url": url},
-                                    edition=edition, timezone=timezone, reference_sha=intake)
-    if proof.public_on != pin["release_day"]:
-        raise ValueError("The alternative ASX edition disagrees with the pinned publication clock")
-    return edition, proof
-
-
-def alternative_study_facts(pin, cases, project, survey, timezone, cutoff):
-    """Revalidate stage and rate bindings from a separately acquired source edition."""
-    from .development import DATED_STUDY_POLICY_V2, bind_native_quote, study_results_released
-    from .forecast import review_bound_production_scenario
-
-    edition, proof = read_alternative_edition(pin, survey, timezone)
-    digest, day = edition["sha256"], proof.public_on
-    document = survey.cache.pdf(survey.cas.read(digest), digest)
-    release = pin["release_claim"]
-    anchor = bind_native_quote(document, edition["source_key"], release["page"], release["quote"],
-                               "DEVELOPMENT_STAGE_CLAIM")
-    stage = pin["study_stage"]
-    if day > cutoff or not study_results_released(stage, anchor.quote, policy=DATED_STUDY_POLICY_V2):
-        return
-    checked = []
-    for case in cases:
-        if case["case_id"] not in pin["cases"]:
-            continue
-        if (case["project_id"], case["source_sha256"]) != (project.project_id, pin["original_expected_sha256"]):
-            raise ValueError("Alternative source and the registered study binding differ")
-        result = review_bound_production_scenario(document, edition, case, (proof,), cutoff, project.name)
-        if result["status"] == "VERIFIED_SHADOW":
-            checked.append((case, result))
-    if not checked:
-        return
-    case, _ = checked[0]
-    witness = source_anchor(edition, page=anchor.page, quote=anchor.quote, locator=anchor.locator,
-                            published_at=day, former_source_sha256=pin["original_expected_sha256"],
-                            intake_sha256=edition["receipt_sha256"], rule=_METHOD)
-    yield "latest_study", f"{stage} · {day}", "PUBLISHED_MILESTONE", witness, {
-        "statement_date": day, "scope": case["study"], "date_basis": "RESULTS_RELEASE_DATE",
-    }
-    for case, verified in checked:
-        yield from _forecast_display_rows(edition, case, verified, day,
-                                          former_source_sha256=pin["original_expected_sha256"],
-                                          intake_sha256=edition["receipt_sha256"])
-
-
-def _forecast_display_rows(edition, case, verified, day, **metadata):
-    from .forecast import forecast_display_labels
-
-    raw = verified["raw_observation"]
-    rate = verified["evidence"][0]
-    context = verified["scenario_context"]
-    product, period = forecast_display_labels(case["scenario"])
-    witness = source_anchor(edition, page=rate["page"], quote=rate["quote"], locator=rate["locator"],
-                            published_at=day, rule=_METHOD, **metadata)
-    fields = {"statement_date": day, "scope": case["study"], "basis": context["chemical_basis"],
-              "statement_id": raw["scope_id"], "context": {**context, "period": period}}
-    yield "product", product, case["role"], witness, fields
-    amount = " ".join(v for v in (context.get("precision_qualifier"), raw["raw_value"]) if v)
-    yield "forecast_annual_output", amount, case["role"], witness, {
-        **fields, "raw_value": raw["raw_value"], "raw_unit": raw["raw_unit"], "unit": raw["raw_unit"],
-    }
-
-
 def _scoped_forecast_proofs(edition, document, project, survey, qualified, profile):
     temporal = display_temporal(qualified, edition)
     if not temporal or not linked_study_release(project, edition, document, temporal, profile):
@@ -926,7 +838,7 @@ def supplemental_forecasts(cases, editions, registry, survey, cutoff, *, qualifi
         except (DocumentError, OSError, ValueError):
             continue
         if result["status"] == "VERIFIED_SHADOW":
-            for fact in _forecast_display_rows(edition, case, result, proofs[0].public_on):
+            for fact in forecast_display_rows(edition, case, result, proofs[0].public_on):
                 yield key[0], fact
 
 

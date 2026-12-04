@@ -6,6 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
+from au_ree_v3.census_forecast_display import sold_product_rows
 from au_ree_v3.census_historical_studies import (
     _named_release, _renaming, cited_study_facts, linked_study_release, reported_study_facts,
 )
@@ -13,6 +14,22 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_scoped_study_table_exposes_only_sold_product_labels(self):
+        sha = "a" * 64
+        heading = "Table 7: Key Physicals Measure Unit Ore Reserve Physicals1"
+        end = "Pricing assumptions"
+        panel = "\n".join((heading, "Product Sold – Terbium oxide kt 0.4",
+                            "Rare Earth Concentrate – Internally processed kt 280",
+                            "Product Sold – Zircon kt 3", end, "Product Sold – Yttrium oxide kt 2"))
+        pdf = PDFDocument(sha, ("Cover", panel), "fixture")
+        evidence = {"sha256": sha, "metadata": {"study_outcome": {"page": 2}}}
+        table = {"page": 2, "heading": heading, "end": end}
+        row, = sold_product_rows(pdf, evidence, "Quartz deposit", "2026-11-01", table)
+        self.assertEqual(row[:3], ("product", "Terbium oxide", "FORECAST"))
+        self.assertNotIn("unit", row[4])
+        self.assertIn("0.4", row[3]["quote"])
+        self.assertEqual(list(sold_product_rows(pdf, evidence, "Quartz deposit", "2026-11-01", {**table, "page": 1})), [])
+
     def test_issuer_results_keep_the_previous_results_day_and_require_exact_scope(self):
         sha = "a" * 64
         project = SimpleNamespace(project_id="pid", name="Quartz Sands Project", listing_code="QSP",
