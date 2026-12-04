@@ -1,5 +1,6 @@
 """Display a verified estimate-month label at the precision printed in the source."""
 
+from decimal import Decimal
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -7,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
 from au_ree_v3.census_estimate_dates import (
-    reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_citation,
+    _cited_maiden_table, reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_citation,
     reviewed_original_estimate_year, reviewed_referenced_estimate_date, reviewed_resource_note_date, reviewed_resource_panel_date,
 )
 from au_ree_v3.documents import PDFDocument
@@ -67,6 +68,22 @@ class CensusCitedOriginalEstimateTests(unittest.TestCase):
                           {"grade": "4.0"}, {"category": "Indicated"}, {"existing_date": True}, {"citation_eligible": False}):
             with self.subTest(overrides=overrides):
                 self.assertIsNone(self.read(**overrides))
+
+    def test_direct_maiden_reference_requires_the_named_table_and_unit_columns(self):
+        caption = "Table 3: Example Mineral Resource estimate (Inferred)"
+        row = "Inferred    192         3.1"
+        cases = {"matching": ("Table 3", "(%)", "", True), "wrong table": ("Table 4", "(%)", "", False),
+                 "wrong units": ("Table 3", "ppm", "", False), "other table": ("Table 3", "(%)", "Table 4: Ore Reserve", False)}
+        pin = {"unit_line": 3, "headers": [{"line": 2, "text": "Material", "unit": "(Mt)"},
+                                              {"line": 2, "text": "(THM)", "unit": "(%)"}]}
+        for label, (cited_table, units, boundary, expected) in cases.items():
+            with self.subTest(label=label):
+                text = "\n".join((caption, "            Material    (THM)", f"            (Mt)        {units}", boundary, row))
+                original = PDFDocument(SHA, (text,), "original-layout")
+                anchors = {"caption": SimpleNamespace(page=1, locator="PDF page 1, line 1", text=caption),
+                           "resource_row": SimpleNamespace(page=1, locator="PDF page 1, line 5", text=row),
+                           "maiden": SimpleNamespace(text=f"Example Maiden Mineral Resource estimate, {cited_table}.")}
+                self.assertEqual(_cited_maiden_table(original, anchors, (Decimal("192"), Decimal("3.1")), pin), expected)
 
 
 class CensusEstimateMonthTests(unittest.TestCase):
@@ -239,3 +256,60 @@ class CensusEstimateMonthTests(unittest.TestCase):
         self.assertIsNone(lookup(separator="Table 8: Other Mineral Resource"))
         self.assertIsNone(lookup(source=CAPTURE))
         self.assertIsNone(lookup(cutoff="2023-04-13"))
+
+    def test_classified_restatement_requires_the_same_panel_and_publication(self):
+        day = "2023-05-01"
+        project = SimpleNamespace(project_id=EDITION["project_ids"][0])
+        original = {**EDITION, "sha256": "c" * 64, "receipt_sha256": "d" * 64}
+        report_heading = "Table 7-1: Example Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)"
+        original_heading = "Table 1. Example Mineral Resource Estimate, P2O5≥2.5%"
+        title = "Example Resource rises to 50Mt at 0.25% TREO"
+        dated = "The updated Mineral Resource Estimate was announced by Example on 1 May 2023 and included both deposits 25."
+        unchanged = ("All material assumptions and technical parameters underpinning the estimates in "
+                     "that announcement continue to apply and have not materially changed.")
+        linkage = "Summaries of the MRE are presented in Table 7-1 and Table 7-2."
+        footnote = "25\nASX Announcement 01 May 2023: Example Resource rises to 50Mt 0.25% TREO"
+        scope = {"scope": report_heading, "statement_id": "scope", "evidence": {
+            "sha256": SHA, "page": 1, "quote": report_heading, "locator": "PDF page 1, line 4, columns 1-71",
+            "metadata": {"temporal_decision_id": "eligible"},
+        }}
+        pin = {"project_id": project.project_id, "report_sha256": SHA, "kind": "CLASSIFIED_GLOBAL_PANEL",
+               "report_table": {"page": 1, "heading": report_heading, "header_line": 5, "first_data_line": 8},
+               "date_quote": dated, "stability_quote": unchanged, "table_reference": linkage, "release_note": footnote,
+               "original": {"source_sha256": original["sha256"], "capture_sha256": original["receipt_sha256"], "title": title,
+                            "table": {"page": 2, "heading": original_heading, "header_line": 2, "first_data_line": 4}}}
+        inputs = {"census_referenced_estimate_publications_v1": {"schema": "census-referenced-estimate-publications-v1",
+                                                                "records": [pin]}}
+        validity = SimpleNamespace(status="ELIGIBLE", cutoff="2026-12-01", publication_date="2023-08-22",
+                                   decision_id="eligible")
+
+        def rails(*cells):
+            return "".join(f"{cell:<18}" for cell in cells).rstrip()
+
+        rows = (rails("Indicated", "10", "3.0", "3000"), rails("Inferred", "40", "4.0", "2350"),
+                rails("Total", "50", "3.8", "2480"))
+        original_panel = "\n".join((original_heading, rails("COMBINED", "Tonnes", "P2O5", "TREO + Y2O3"),
+                                    rails("Classification", "(Mt)", "(%)", "(ppm)"), *rows))
+        staged = "\n".join((dated, unchanged, linkage, report_heading, rails("", "Tonnes", "P2O5", "TREO +"),
+                            "Classification", rails("", "(Mt)", "(%)", "Y2O3 (ppm)"), *rows, footnote))
+        def lookup(panel=original_panel, restatement=staged, eligible="ELIGIBLE"):
+            docs = {SHA: PDFDocument(SHA, (restatement,), "native-pdf-layout"),
+                    original["sha256"]: PDFDocument(original["sha256"], (title, panel), "native-pdf-layout")}
+            timing = SimpleNamespace(status=eligible, publication_date=day, to_dict=lambda: {"effective_date": None})
+            with patch("au_ree_v3.census_estimate_dates._original_asx_publication", return_value=timing):
+                return reviewed_referenced_estimate_date(inputs, project, {"mre_scope": [scope]},
+                    {SHA: EDITION, original["sha256"]: original}, SimpleNamespace(document=docs.get),
+                    {CAPTURE: validity}, ZoneInfo("Asia/Taipei"))
+
+        value, proof, fields = lookup()
+        self.assertEqual((value, fields["date_basis"]), (f"≤ {day}", "PUBLICATION_UPPER_BOUND"))
+        self.assertEqual(proof["metadata"]["original_resource_release"]["sha256"], original["sha256"])
+        for source, replacement in (("3000", "3100"), ("(ppm)", "(%)"), ("TREO + Y2O3", "TREO"),
+                                    ("COMBINED", "RARE DYKE"), ("Inferred", "Measured")):
+            with self.subTest(source=source):
+                self.assertIsNone(lookup(panel=original_panel.replace(source, replacement)))
+        for source, replacement in (("included both deposits 25.", "included both deposits 26."),
+                                    ("and Table 7-2.", "and Table 7-2.\nTable 7-3: Separate Mineral Resource Estimate")):
+            with self.subTest(source=source):
+                self.assertIsNone(lookup(restatement=staged.replace(source, replacement)))
+        self.assertIsNone(lookup(eligible="INELIGIBLE"))
