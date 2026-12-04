@@ -413,3 +413,5 @@ R236 核驗 69 格最近完成研究，新增 3 格並將 9 格改判為證據�
 R237 批次核驗 49 格工程展示欄，新增 Brockman 產品與年產及 Wimmera WIM100 產品共 3 格，展示增至 1,547 格。[逐格核驗](../research/census_study_engineering_recovery_r237.md)
 
 R238 核驗 61 格礦床類型，新增 5 格、候選展示增至 1,552 格。[逐格核驗](../research/census_reported_host_readback_r238.md)
+
+R239 核驗 296 格 M&I／Inferred 缺值，原報新增 1 格，候選展示增至 1,553 格。[逐格核驗](../research/census_classified_resource_readback_r239.md)
