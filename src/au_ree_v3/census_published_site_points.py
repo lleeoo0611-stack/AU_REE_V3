@@ -1,8 +1,10 @@
-"""Reopen public environmental assessment dossiers for display-only mine positions."""
+"""Reopen published mine positions and representative tenement points for Census."""
 
+from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
 from hashlib import sha256
+import json
 import re
 from subprocess import SubprocessError
 from urllib.parse import urlsplit
@@ -11,9 +13,13 @@ from .census_public_disclosures import exact_public_response, public_intake_rows
 from .contracts import canonical_json
 from .contracts.temporal import TemporalEvidence, date_bounds, evaluate_temporal
 from .development import bind_native_quote, reported_calendar_date
-from .geography import official_point_role, transform_site_to_wgs84
+from .geography import (
+    official_point_role, review_tenement_representatives, tenement_publication_url, transform_site_to_wgs84,
+)
 from .issuer_status import index_scope_aliases
 from .official_geography import government_point_cells, selected_government_point
+from .public_intake_schedule import verify_intake_objects
+from .public_source_intake import RECEIPT_SCHEMA
 
 
 SCHEMA = "census-published-mine-site-points-v1"
@@ -174,7 +180,8 @@ def published_mine_site_geography(profile, registry, survey, cutoff, projects):
     case_ids = [pin["project_id"] for pin in profile["bindings"]]
     if len(set(case_ids)) != len(case_ids):
         raise ValueError("Published mine site profile repeats a project")
-    release_id = sha256(canonical_json(profile).encode()).hexdigest()
+    site_profile = {"schema": profile["schema"], "bindings": profile["bindings"]}
+    release_id = sha256(canonical_json(site_profile).encode()).hexdigest()
     selected = {}
     for pin in profile["bindings"]:
         project = pin["project_id"]
@@ -188,3 +195,54 @@ def published_mine_site_geography(profile, registry, survey, cutoff, projects):
             selected[project] = point
     rows = government_point_cells({"selected": selected})
     return {"cells": [{**row, "project_id": pid, "column_id": field} for (pid, field), row in rows.items()]}
+
+
+def _recovered_tenement_intakes(plan, store):
+    observed = set()
+    for pin in plan["intake_sha256s"]:
+        try:
+            receipt = json.loads(store.read(pin))
+        except FileNotFoundError:
+            continue
+        if receipt.get("schema") != RECEIPT_SCHEMA or len(receipt["entries"]) != 1:
+            raise ValueError("Expected one archived tenement acquisition per receipt")
+        row, = receipt["entries"]
+        response = row.get("response") or {}
+        if (row["status"] != "FETCHED" or response.get("http_status") != 200
+                or response.get("final_url") != row["url"]
+                or tenement_publication_url(row["url"]) in {None, "DIRECT"}
+                or response.get("sha256") not in plan["bindings"]["layers"]):
+            raise ValueError("Unexpected original in the recovered WA archive plan")
+        try:
+            verify_intake_objects(store, row)
+        except FileNotFoundError:
+            continue
+        observed.add(response["sha256"])
+    return observed
+
+
+def recovered_tenement_geography(bundle, manifest, store, registry, projects, *, additional=()):
+    """Replay the archived plan and keep newly bound cases in a separate selection identity."""
+    if not bundle or not (pin := bundle.get("archived_tenement_plan_sha256")):
+        return None
+    plan = json.loads(store.read(pin))
+    spec = plan["bindings"]
+    if plan["schema"] != "census-archived-tenement-plan-v1":
+        raise ValueError("Recovered WA archive inputs do not match the pinned tenement plan")
+    opened = _recovered_tenement_intakes(plan, store)
+    editions = defaultdict(list)
+    for edition in manifest["editions"]:
+        editions[edition["sha256"]].append(edition)
+    occupied = {key for key, project in projects.items() if project["entries"].get("coordinates")}
+    plans = [(pin, spec["bindings"])]
+    if additional:
+        fingerprint = sha256(canonical_json({"archive_plan_sha256": pin, "bindings": additional}).encode())
+        plans.append((fingerprint.hexdigest(), additional))
+    selected = {}
+    for release_id, bindings in plans:
+        inputs = {**spec, "bindings": [row for row in bindings if row["layer_sha256"] in opened]}
+        found, _ = review_tenement_representatives(inputs, manifest, editions, store, registry, occupied, release_id)
+        occupied.update(found)
+        selected.update(found)
+    return {"cells": [{**row, "project_id": pid, "column_id": axis}
+                      for (pid, axis), row in government_point_cells({"selected": selected}).items()]}

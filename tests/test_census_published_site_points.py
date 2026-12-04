@@ -66,6 +66,8 @@ class PublishedMineSitePointTests(TestCase):
         self.assertEqual(latitude["value"], "-22.5817")
         self.assertEqual(latitude["comparable"], "NO")
         self.assertEqual(latitude["geometry_role"], "OFFICIAL_MINE_POINT")
+        site_only = {key: self.profile[key] for key in ("schema", "bindings")}
+        self.assertEqual(review(edition=site_only), review())
         self.assertEqual(review(cutoff="2022-08-02"), [])
         self.assertEqual(review(projects={project_id: {"entries": {"coordinates": ["already verified"]}}}), [])
         changed = deepcopy(self.profile)

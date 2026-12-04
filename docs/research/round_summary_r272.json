@@ -1,0 +1,1228 @@
+{
+  "base_commit": "d5b9a25f31a75ae759d0e077cc6bbc5722b14471",
+  "candidate_id": "8eaec5ff5ae4615cf2bc08a78cb219524a9864de2a52ae089b2f85d5ae63d272",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "browser": {
+      "achieved": 4,
+      "reason": "Two coordinate drawers validated online and offline at two viewport widths.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 72,
+      "reason": "All 72 coordinate gaps have retained original readback or an explicit unresolved evidence gate.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "Two previously empty coordinate cells now carry representative title points.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both offline builds produced identical fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Archived science and an independent failure domain remain unverified.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "The formal export is byte-identical and MCDA fingerprint comparison passed.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1556,
+      "reason": "Additional evidence blockers remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 2,
+      "reason": "Two cells were populated, 48 below target.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1182,
+      1182
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      190,
+      190
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.18703,
+    "src_python_loc": 28,
+    "tests_python_loc": 41,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "9897d76ae9792bcee3dff0cca94bd87612f5ddc6",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r272.json",
+      "docs/research/census_archived_coordinate_scopes_r272.md",
+      "docs/research/census_native_coordinate_review_r272.json.gz",
+      "docs/research/census_remaining_cells_r272.json.gz"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "config/research_profiles/census_published_mine_site_points_v1.json",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_display_standard.py",
+      "src/au_ree_v3/census_published_site_points.py",
+      "src/au_ree_v3/geography.py",
+      "tests/test_census_archived_tenements.py",
+      "tests/test_census_published_site_points.py",
+      "tests/test_geography.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Cohort locators and offline build timings were measured. Final uses two already frozen WA archives; exploratory public acquisition timings were unmeasured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 17.365,
+    "parse": 315.819,
+    "quick": 3.874,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1607,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "1d3cc835957c90aa8fc6ae9fa572d069840d1a8ec85dc969c8abc8136f23837e",
+    "before": 1605,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1554,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 335,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_DISCLOSED"
+      },
+      {
+        "cells": 312,
+        "classification": "DATA_GAP",
+        "reason": "NO_SELECTED_MRE"
+      },
+      {
+        "cells": 177,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 77,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 71,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 35,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 9,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "RULE_USE_UNSUPPORTED"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "CHEMICAL_BASIS_MISMATCH"
+      }
+    ],
+    "changed_cells": 2,
+    "cold_replays": [
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "8eaec5ff5ae4615cf2bc08a78cb219524a9864de2a52ae089b2f85d5ae63d272",
+        "content_store": "/workspace/au-ree-r231/cas-a",
+        "exit_code": 2,
+        "network": "process audit denies network calls",
+        "peak_rss_kib": 484120,
+        "seconds": 114.305,
+        "side": "a"
+      },
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "8eaec5ff5ae4615cf2bc08a78cb219524a9864de2a52ae089b2f85d5ae63d272",
+        "content_store": "/workspace/au-ree-r231/cas-b",
+        "exit_code": 2,
+        "network": "process audit denies network calls",
+        "peak_rss_kib": 502192,
+        "seconds": 115.35,
+        "side": "b"
+      }
+    ],
+    "confirmed_v3_coverage_delta": 2,
+    "coordinate_audit": {
+      "blocking_gate_counts": {
+        "CUTOFF": 2,
+        "EVIDENCE": 23,
+        "LOCATOR": 41,
+        "PRESENT": 2,
+        "PROJECT_SCOPE": 4
+      },
+      "cells": 72,
+      "exact_native_scan_sha256": "2b6750c9019878a0391099f22217430448059b2ae80ba8f3097e4d174f790da5",
+      "gzip_sha256": "99170ae2dd2f29833e9b15f9d10fd1946797934f3296d24465019196ec7fa998",
+      "native_cold_replay_exact": true,
+      "new_populated_cells": 2,
+      "pages": 8630,
+      "path": "docs/research/census_native_coordinate_review_r272.json.gz",
+      "pdfs": 188,
+      "point_role_evidence_holds": 14
+    },
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_cell_differences": [
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [
+                "LOCATION_METHOD"
+              ],
+              "basis": "",
+              "category": "",
+              "coordinates": [
+                "-33.089477",
+                "123.100804"
+              ],
+              "evidence": {
+                "locator": "CurrentTenements.shp, FMT_TENID=E 63/2115, E 69/3893, E 69/3894, E 69/3904, E 69/3905, E 69/3907",
+                "metadata": {
+                  "anchor_id": "9984f57e3fc24040a8796317e3da3533f89c2b454f1444c2fc1963458de8cc66",
+                  "calculation_coordinates": [
+                    "-824293.657457",
+                    "-3637846.572245"
+                  ],
+                  "calculation_crs": "EPSG:3577",
+                  "coordinate_method": "UNION_AREA_CENTROID_AUSTRALIAN_ALBERS_TO_WGS84",
+                  "coordinates": [
+                    "123.100804",
+                    "-33.089477"
+                  ],
+                  "crs": "EPSG:4326",
+                  "dataset": "WA_CURRENT_MINING_TENEMENTS",
+                  "dataset_version_date": "2025-07-25",
+                  "dataset_version_id": "WA_CURRENT_MINING_TENEMENTS_2025-07-25",
+                  "display_only": true,
+                  "evidence_type": "REPRESENTATIVE_POINT_TENEMENT",
+                  "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+                  "locator": "CurrentTenements.shp, FMT_TENID=E 63/2115, E 69/3893, E 69/3894, E 69/3904, E 69/3905, E 69/3907",
+                  "native_crs": "EPSG:4283",
+                  "native_id": "E 63/2115, E 69/3893, E 69/3894, E 69/3904, E 69/3905, E 69/3907",
+                  "native_name": "Splinter Rock",
+                  "policy": "wa-tenement-representative-point-v1",
+                  "project_id": "AU-2262a37ca19531f08da3",
+                  "publisher_evidence_id": "3c12fa9711b8674e5fb171dbbd6f02867a6d9eaeadb718041586f5b500b84553",
+                  "release_id": "72265c4f529cb9c2b9d4102770bef8645f87057dec8975bee6043c7d7dbadcd1",
+                  "scope_id": "411b51a1c47461ede5c49be0f9daa1e3a2c9e29ea4bc5e990731be0fa2089d86",
+                  "selection_id": "6eeb1b2aecc385f001eed97d5ad827381e29aab789df69e679a92b3641b7ff79",
+                  "source_capture_sha256": "6f67d3bc8fa87a1a1be79a71f4a52e6cecbfad17df88095565531ac1c3e1b8ea",
+                  "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+                  "source_url": "https://web.archive.org/web/20250727065548id_/https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_shp.zip",
+                  "temporal_decision": {
+                    "acquired_at": "2026-11-27T21:28:51.801469+00:00",
+                    "archived_publication_upper_bound": null,
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "f5f61308dee7801222f02c158aa0eb81746b8cf53306dc19bfc614cec5e89348",
+                    "earliest_proven_public_date": "2025-07-27",
+                    "effective_date": "2025-07-25",
+                    "event_date": null,
+                    "evidence_ids": [
+                      "3c12fa9711b8674e5fb171dbbd6f02867a6d9eaeadb718041586f5b500b84553",
+                      "55111c5392dffb832738606973e4fc46769b1d63222070a5cca1cc46ff7c5ee7"
+                    ],
+                    "historical_bound_origin_decision_id": null,
+                    "historical_bound_publication_rule": null,
+                    "historical_date_upper_bound": null,
+                    "matching_evidence_ids": [
+                      "3c12fa9711b8674e5fb171dbbd6f02867a6d9eaeadb718041586f5b500b84553",
+                      "55111c5392dffb832738606973e4fc46769b1d63222070a5cca1cc46ff7c5ee7"
+                    ],
+                    "observation_role": "HISTORICAL_MEASUREMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": null,
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "relies_on_archived_publication": null,
+                    "reported_publication_date": null,
+                    "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+                    "status": "ELIGIBLE"
+                  },
+                  "tenements": [
+                    {
+                      "geometry_sha256": "fb70e94fe0ccfb7d890234ada050e9eacde7724a50a1ee690a512559b9f8d593",
+                      "licence": "E 63/2115",
+                      "licence_status": "LIVE",
+                      "locator": {
+                        "feature_id": 7893,
+                        "member": "CurrentTenements.shp",
+                        "native_id": "E  6302115",
+                        "native_id_field": "TENID"
+                      },
+                      "precision": {
+                        "positional_accuracy_m": null,
+                        "survey_status": "UNSURVEYED"
+                      },
+                      "project_link": {
+                        "locator": "PDF page 42, lines 12-12",
+                        "quote": "Splinter Rock E 63/2115 362.3 Odette Six Pty Ltd Granted 4 Feb 22 100%",
+                        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                        "temporal_decision": {
+                          "acquired_at": "2026-11-27T22:00:38.626028+00:00",
+                          "archived_publication_upper_bound": null,
+                          "availability_role": "UNCLASSIFIED",
+                          "available_date": null,
+                          "cutoff": "2026-12-01",
+                          "decision_id": "be2523f99ba3475cacad39d17217a7b3f2dd5cd319da727af22ce8710765a2c0",
+                          "earliest_proven_public_date": "2024-05-29",
+                          "effective_date": null,
+                          "event_date": null,
+                          "evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "historical_bound_origin_decision_id": null,
+                          "historical_bound_publication_rule": null,
+                          "historical_date_upper_bound": null,
+                          "matching_evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "observation_role": "DOCUMENT",
+                          "policy_version": "temporal-evidence-v1",
+                          "publication_date": null,
+                          "reacquired_at": null,
+                          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                          "relies_on_archived_publication": null,
+                          "reported_publication_date": null,
+                          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                          "status": "ELIGIBLE"
+                        },
+                        "url": "https://announcements.asx.com.au/asxpdf/20240529/pdf/06417k4y9k396s.pdf"
+                      }
+                    },
+                    {
+                      "geometry_sha256": "31166772af202687f9aa6130bfc5823ab04b74c83bf11f4402bb1bbf18298787",
+                      "licence": "E 69/3893",
+                      "licence_status": "LIVE",
+                      "locator": {
+                        "feature_id": 8178,
+                        "member": "CurrentTenements.shp",
+                        "native_id": "E  6903893",
+                        "native_id_field": "TENID"
+                      },
+                      "precision": {
+                        "positional_accuracy_m": null,
+                        "survey_status": "UNSURVEYED"
+                      },
+                      "project_link": {
+                        "locator": "PDF page 42, lines 24-24",
+                        "quote": "Splinter Rock E 69/3893 575.1 Odette Six Pty Ltd Granted 20 Jan 22 100%",
+                        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                        "temporal_decision": {
+                          "acquired_at": "2026-11-27T22:00:38.626028+00:00",
+                          "archived_publication_upper_bound": null,
+                          "availability_role": "UNCLASSIFIED",
+                          "available_date": null,
+                          "cutoff": "2026-12-01",
+                          "decision_id": "be2523f99ba3475cacad39d17217a7b3f2dd5cd319da727af22ce8710765a2c0",
+                          "earliest_proven_public_date": "2024-05-29",
+                          "effective_date": null,
+                          "event_date": null,
+                          "evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "historical_bound_origin_decision_id": null,
+                          "historical_bound_publication_rule": null,
+                          "historical_date_upper_bound": null,
+                          "matching_evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "observation_role": "DOCUMENT",
+                          "policy_version": "temporal-evidence-v1",
+                          "publication_date": null,
+                          "reacquired_at": null,
+                          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                          "relies_on_archived_publication": null,
+                          "reported_publication_date": null,
+                          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                          "status": "ELIGIBLE"
+                        },
+                        "url": "https://announcements.asx.com.au/asxpdf/20240529/pdf/06417k4y9k396s.pdf"
+                      }
+                    },
+                    {
+                      "geometry_sha256": "f5504b5aea1b93a921dd2ec6b5e91a7fc04247e07d55b3940893f9a9579ca21a",
+                      "licence": "E 69/3894",
+                      "licence_status": "LIVE",
+                      "locator": {
+                        "feature_id": 8179,
+                        "member": "CurrentTenements.shp",
+                        "native_id": "E  6903894",
+                        "native_id_field": "TENID"
+                      },
+                      "precision": {
+                        "positional_accuracy_m": null,
+                        "survey_status": "UNSURVEYED"
+                      },
+                      "project_link": {
+                        "locator": "PDF page 42, lines 26-26",
+                        "quote": "Splinter Rock E 69/3894 575.1 Odette Six Pty Ltd Granted 20 Jan 22 100%",
+                        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                        "temporal_decision": {
+                          "acquired_at": "2026-11-27T22:00:38.626028+00:00",
+                          "archived_publication_upper_bound": null,
+                          "availability_role": "UNCLASSIFIED",
+                          "available_date": null,
+                          "cutoff": "2026-12-01",
+                          "decision_id": "be2523f99ba3475cacad39d17217a7b3f2dd5cd319da727af22ce8710765a2c0",
+                          "earliest_proven_public_date": "2024-05-29",
+                          "effective_date": null,
+                          "event_date": null,
+                          "evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "historical_bound_origin_decision_id": null,
+                          "historical_bound_publication_rule": null,
+                          "historical_date_upper_bound": null,
+                          "matching_evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "observation_role": "DOCUMENT",
+                          "policy_version": "temporal-evidence-v1",
+                          "publication_date": null,
+                          "reacquired_at": null,
+                          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                          "relies_on_archived_publication": null,
+                          "reported_publication_date": null,
+                          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                          "status": "ELIGIBLE"
+                        },
+                        "url": "https://announcements.asx.com.au/asxpdf/20240529/pdf/06417k4y9k396s.pdf"
+                      }
+                    },
+                    {
+                      "geometry_sha256": "77f715d283b8d0462ab3a86ed78d702ca9759e2bfbbf7c7fa0ca17fe37be7a13",
+                      "licence": "E 69/3904",
+                      "licence_status": "LIVE",
+                      "locator": {
+                        "feature_id": 8181,
+                        "member": "CurrentTenements.shp",
+                        "native_id": "E  6903904",
+                        "native_id_field": "TENID"
+                      },
+                      "precision": {
+                        "positional_accuracy_m": null,
+                        "survey_status": "UNSURVEYED"
+                      },
+                      "project_link": {
+                        "locator": "PDF page 42, lines 14-14",
+                        "quote": "Splinter Rock E 69/3904 483.1 Odette Six Pty Ltd Granted 15 Feb 22 100%",
+                        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                        "temporal_decision": {
+                          "acquired_at": "2026-11-27T22:00:38.626028+00:00",
+                          "archived_publication_upper_bound": null,
+                          "availability_role": "UNCLASSIFIED",
+                          "available_date": null,
+                          "cutoff": "2026-12-01",
+                          "decision_id": "be2523f99ba3475cacad39d17217a7b3f2dd5cd319da727af22ce8710765a2c0",
+                          "earliest_proven_public_date": "2024-05-29",
+                          "effective_date": null,
+                          "event_date": null,
+                          "evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "historical_bound_origin_decision_id": null,
+                          "historical_bound_publication_rule": null,
+                          "historical_date_upper_bound": null,
+                          "matching_evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "observation_role": "DOCUMENT",
+                          "policy_version": "temporal-evidence-v1",
+                          "publication_date": null,
+                          "reacquired_at": null,
+                          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                          "relies_on_archived_publication": null,
+                          "reported_publication_date": null,
+                          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                          "status": "ELIGIBLE"
+                        },
+                        "url": "https://announcements.asx.com.au/asxpdf/20240529/pdf/06417k4y9k396s.pdf"
+                      }
+                    },
+                    {
+                      "geometry_sha256": "c6b0c2c079243b38f686df67fd7f13618fc9850ec22b9a7e144860a206fe92c0",
+                      "licence": "E 69/3905",
+                      "licence_status": "LIVE",
+                      "locator": {
+                        "feature_id": 8182,
+                        "member": "CurrentTenements.shp",
+                        "native_id": "E  6903905",
+                        "native_id_field": "TENID"
+                      },
+                      "precision": {
+                        "positional_accuracy_m": null,
+                        "survey_status": "UNSURVEYED"
+                      },
+                      "project_link": {
+                        "locator": "PDF page 42, lines 20-20",
+                        "quote": "Splinter Rock E 69/3905 575.1 Odette Six Pty Ltd Granted 15 Feb 22 100%",
+                        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                        "temporal_decision": {
+                          "acquired_at": "2026-11-27T22:00:38.626028+00:00",
+                          "archived_publication_upper_bound": null,
+                          "availability_role": "UNCLASSIFIED",
+                          "available_date": null,
+                          "cutoff": "2026-12-01",
+                          "decision_id": "be2523f99ba3475cacad39d17217a7b3f2dd5cd319da727af22ce8710765a2c0",
+                          "earliest_proven_public_date": "2024-05-29",
+                          "effective_date": null,
+                          "event_date": null,
+                          "evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "historical_bound_origin_decision_id": null,
+                          "historical_bound_publication_rule": null,
+                          "historical_date_upper_bound": null,
+                          "matching_evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "observation_role": "DOCUMENT",
+                          "policy_version": "temporal-evidence-v1",
+                          "publication_date": null,
+                          "reacquired_at": null,
+                          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                          "relies_on_archived_publication": null,
+                          "reported_publication_date": null,
+                          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                          "status": "ELIGIBLE"
+                        },
+                        "url": "https://announcements.asx.com.au/asxpdf/20240529/pdf/06417k4y9k396s.pdf"
+                      }
+                    },
+                    {
+                      "geometry_sha256": "57163385aa649e2e47a968c78eda2f9582c388cc5d071cb945a2b4828f61f0a6",
+                      "licence": "E 69/3907",
+                      "licence_status": "LIVE",
+                      "locator": {
+                        "feature_id": 8183,
+                        "member": "CurrentTenements.shp",
+                        "native_id": "E  6903907",
+                        "native_id_field": "TENID"
+                      },
+                      "precision": {
+                        "positional_accuracy_m": null,
+                        "survey_status": "UNSURVEYED"
+                      },
+                      "project_link": {
+                        "locator": "PDF page 42, lines 22-22",
+                        "quote": "Splinter Rock E 69/3907 8.6 Odette Six Pty Ltd Granted 14 Feb 22 100%",
+                        "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                        "temporal_decision": {
+                          "acquired_at": "2026-11-27T22:00:38.626028+00:00",
+                          "archived_publication_upper_bound": null,
+                          "availability_role": "UNCLASSIFIED",
+                          "available_date": null,
+                          "cutoff": "2026-12-01",
+                          "decision_id": "be2523f99ba3475cacad39d17217a7b3f2dd5cd319da727af22ce8710765a2c0",
+                          "earliest_proven_public_date": "2024-05-29",
+                          "effective_date": null,
+                          "event_date": null,
+                          "evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "historical_bound_origin_decision_id": null,
+                          "historical_bound_publication_rule": null,
+                          "historical_date_upper_bound": null,
+                          "matching_evidence_ids": [
+                            "7026183da5c94ad33860730211d475852e3b9ed1a9da7d90fcb93c5207a07473",
+                            "ae2989327f7c1e9761faaf909168041b6495399ba2dfe68caae9c9a967a9f673"
+                          ],
+                          "observation_role": "DOCUMENT",
+                          "policy_version": "temporal-evidence-v1",
+                          "publication_date": null,
+                          "reacquired_at": null,
+                          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                          "relies_on_archived_publication": null,
+                          "reported_publication_date": null,
+                          "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+                          "status": "ELIGIBLE"
+                        },
+                        "url": "https://announcements.asx.com.au/asxpdf/20240529/pdf/06417k4y9k396s.pdf"
+                      }
+                    }
+                  ],
+                  "validation_id": "51cb300906d3a1539e627afec10e69f09b7ee1b3bc5feca92964b2669b9ee719",
+                  "version_reference_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+                  "version_witness": {
+                    "field": "EXTRACT_DA",
+                    "member": "CurrentTenements_DataDictionary.pdf",
+                    "page": 3,
+                    "sha256": "bea220fb11a9aebce1344febf6fa0e1f9075b7f8e969da96c048454520cde7d2"
+                  }
+                },
+                "page": null,
+                "published_at": "",
+                "quote": "",
+                "sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+                "url": "https://web.archive.org/web/20250727065548id_/https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_shp.zip"
+              },
+              "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+              "origin": "VERIFIED_GEOGRAPHY",
+              "raw_unit": "",
+              "raw_value": "-33.089477, 123.100804",
+              "scope": "",
+              "statement_date": "",
+              "statement_id": "",
+              "unit": "",
+              "value": "-33.089477, 123.100804"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "column_id": "coordinates",
+        "project_id": "AU-2262a37ca19531f08da3"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [
+                "LOCATION_METHOD"
+              ],
+              "basis": "",
+              "category": "",
+              "coordinates": [
+                "-19.25",
+                "127.191669"
+              ],
+              "evidence": {
+                "locator": "CurrentTenements.shp, FMT_TENID=E 80/5092",
+                "metadata": {
+                  "anchor_id": "1442f1616d55178dc9ada9b1afc606d5e2e5440837cf185d0b2b100784593fc6",
+                  "calculation_coordinates": [
+                    "-503891.807693",
+                    "-2070241.49407"
+                  ],
+                  "calculation_crs": "EPSG:3577",
+                  "coordinate_method": "UNION_AREA_CENTROID_AUSTRALIAN_ALBERS_TO_WGS84",
+                  "coordinates": [
+                    "127.191669",
+                    "-19.25"
+                  ],
+                  "crs": "EPSG:4326",
+                  "dataset": "WA_CURRENT_MINING_TENEMENTS",
+                  "dataset_version_date": "2026-09-10",
+                  "dataset_version_id": "WA_CURRENT_MINING_TENEMENTS_2026-09-10",
+                  "display_only": true,
+                  "evidence_type": "REPRESENTATIVE_POINT_TENEMENT",
+                  "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+                  "locator": "CurrentTenements.shp, FMT_TENID=E 80/5092",
+                  "native_crs": "EPSG:7844",
+                  "native_id": "E 80/5092",
+                  "native_name": "Cummins Range",
+                  "policy": "wa-tenement-representative-point-v1",
+                  "project_id": "AU-9b667066e6eb66753005",
+                  "publisher_evidence_id": "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5",
+                  "release_id": "72265c4f529cb9c2b9d4102770bef8645f87057dec8975bee6043c7d7dbadcd1",
+                  "scope_id": "6557e03f4deb0df14e125367363eab7cf49ab5061dbbb1335da4b9aaa89bf73c",
+                  "selection_id": "15b2a208082537cc11d8190d4edf1a40385e46aa4f87d4c09b313fcf2e0ad271",
+                  "source_capture_sha256": "54a30ff0c97991d34dc34e2d903021d1181f34db90c271407ef5b7633f4c07a1",
+                  "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+                  "source_url": "https://web.archive.org/web/20260911005540id_/https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_GDA2020_shp.zip?ts=20260911085537",
+                  "temporal_decision": {
+                    "acquired_at": "2026-11-27T21:28:59.224696+00:00",
+                    "archived_publication_upper_bound": null,
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "8fcc19f2771b8b3ef2482660dd5bd4f560d84db1c9a9a911a6f66906d31aa0ad",
+                    "earliest_proven_public_date": "2026-09-11",
+                    "effective_date": "2026-09-10",
+                    "event_date": null,
+                    "evidence_ids": [
+                      "4875270feb835faa08dc0297c23d4e0a44632b89f8270438befccf89d9d23322",
+                      "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5"
+                    ],
+                    "historical_bound_origin_decision_id": null,
+                    "historical_bound_publication_rule": null,
+                    "historical_date_upper_bound": null,
+                    "matching_evidence_ids": [
+                      "4875270feb835faa08dc0297c23d4e0a44632b89f8270438befccf89d9d23322",
+                      "f76867f5643273c4c27e0d09145da32edae9c3da2b8f36d1cda67fc6cba1c2c5"
+                    ],
+                    "observation_role": "HISTORICAL_MEASUREMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": null,
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "relies_on_archived_publication": null,
+                    "reported_publication_date": null,
+                    "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+                    "status": "ELIGIBLE"
+                  },
+                  "tenements": [
+                    {
+                      "geometry_sha256": "0a756b2818703a31cbc0e51d2fe378cb8c3b15a01f345fd26f7ba7b9e0a267ae",
+                      "licence": "E 80/5092",
+                      "licence_status": "LIVE",
+                      "locator": {
+                        "feature_id": 9884,
+                        "member": "CurrentTenements.shp",
+                        "native_id": "E  8005092",
+                        "native_id_field": "TENID"
+                      },
+                      "precision": {
+                        "positional_accuracy_m": null,
+                        "survey_status": "UNSURVEYED"
+                      },
+                      "project_link": {
+                        "locator": "PDF page 3, lines 30-35",
+                        "quote": "RareX is pleased to present an updated Mineral Resource Estimate (MRE) for its 100%-owned Cummins Range Rare Earths-Phosphate Project in Western Australia. The Rare Earths and Phosphate MRE is based on the Cummins Range Carbonatite Pipe at the Cummins Range Project, located 130km south-west of Halls Creek in the Kimberley region of Western Australia. The 2km x 2km carbonatite pipe is entirely contained in tenement E80/5092, which also contains multiple geochemical and geophysical anomalies that have not been tested.",
+                        "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+                        "temporal_decision": {
+                          "acquired_at": "2026-11-27T21:28:49.899692+00:00",
+                          "archived_publication_upper_bound": null,
+                          "availability_role": "UNCLASSIFIED",
+                          "available_date": null,
+                          "cutoff": "2026-12-01",
+                          "decision_id": "2295c9b4d4384f9e79b1ab6cec1a4a4a8ed1ea0f8908248481945cec9e56f6e8",
+                          "earliest_proven_public_date": "2026-11-28",
+                          "effective_date": null,
+                          "event_date": null,
+                          "evidence_ids": [
+                            "fab93f20f6692402aad290f193477426f835b3addeaaf6b1575c98aeb1e40df0"
+                          ],
+                          "historical_bound_origin_decision_id": null,
+                          "historical_bound_publication_rule": null,
+                          "historical_date_upper_bound": null,
+                          "matching_evidence_ids": [
+                            "fab93f20f6692402aad290f193477426f835b3addeaaf6b1575c98aeb1e40df0"
+                          ],
+                          "observation_role": "DOCUMENT",
+                          "policy_version": "temporal-evidence-v1",
+                          "publication_date": null,
+                          "reacquired_at": null,
+                          "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                          "relies_on_archived_publication": null,
+                          "reported_publication_date": null,
+                          "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+                          "status": "ELIGIBLE"
+                        },
+                        "url": "https://announcements.asx.com.au/asxpdf/20230501/pdf/05p7grkh7l8j7v.pdf"
+                      }
+                    }
+                  ],
+                  "validation_id": "65ba5165db1f793a24e802304941bd141686e8b73b6f700762cca1863ebfa617",
+                  "version_reference_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+                  "version_witness": {
+                    "field": "EXTRACT_DA",
+                    "member": "CurrentTenements_DataDictionary.pdf",
+                    "page": 3,
+                    "sha256": "266ed2974b2d85de9999cfd0a272b2215c2a3be2ea4a4f0f58dd6aac357b58f8"
+                  }
+                },
+                "page": null,
+                "published_at": "",
+                "quote": "",
+                "sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+                "url": "https://web.archive.org/web/20260911005540id_/https://warsydprdstadasc.blob.core.windows.net/downloads/dasc/Dynamic/Tenements/CurrentTenements_GDA2020_shp.zip?ts=20260911085537"
+              },
+              "geometry_role": "REPRESENTATIVE_POINT_TENEMENT",
+              "origin": "VERIFIED_GEOGRAPHY",
+              "raw_unit": "",
+              "raw_value": "-19.25, 127.191669",
+              "scope": "",
+              "statement_date": "",
+              "statement_id": "",
+              "unit": "",
+              "value": "-19.25, 127.191669"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "column_id": "coordinates",
+        "project_id": "AU-9b667066e6eb66753005"
+      }
+    ],
+    "display_output_sha256": {
+      "census.csv": "f7709ea56b4e35083085504d508fbde4e73f7ec29fc9bb0471375c256504bd3a",
+      "census.json": "fa6a6662af982127458fc92a38fbf29fdfab9d0c780a1ac75809ddd96973153a",
+      "census_long.csv": "040993c4ecee159ced1fe78f2a2ffdee09695745705c36d37b62a469ca9af9ee",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "4f564be715204b008a45a02a7c52e0cbce3228a884bc04d0f1eaee81f986fced",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "formal_values_exact": 91,
+    "increment_shortfall": 48,
+    "independent_polygon_oracle": {
+      "both_cas": true,
+      "method": "Independent DBF, SHP and SHX binary scan; pyproj transform and explicit ring grouping, geometric union and independent signed-area centroid",
+      "projects": {
+        "AU-2262a37ca19531f08da3": {
+          "coordinates": [
+            "123.100804",
+            "-33.089477"
+          ],
+          "integrated_union_area_verified": true,
+          "layer_date": "2025-07-25",
+          "polygon_rings": 5,
+          "records": 6,
+          "source_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+          "titles": {
+            "E 63/2115": "E  6302115",
+            "E 69/3893": "E  6903893",
+            "E 69/3894": "E  6903894",
+            "E 69/3904": "E  6903904",
+            "E 69/3905": "E  6903905",
+            "E 69/3907": "E  6903907"
+          }
+        },
+        "AU-9b667066e6eb66753005": {
+          "coordinates": [
+            "127.191669",
+            "-19.250000"
+          ],
+          "integrated_union_area_verified": true,
+          "layer_date": "2026-09-10",
+          "polygon_rings": 1,
+          "records": 1,
+          "source_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+          "titles": {
+            "E 80/5092": "E  8005092"
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5",
+        "8a0c5ecde05ce203e894406006451e57124cb405eaa6fe375c9bcd3fd8bdc13c",
+        "9be0be02dee77858ad98d99fa791e929cb8640b8dbedbcc83f0d0d90926650ea",
+        "82089f02d755904c28db24a6597c13fae8af49c09f223ec733952b7f8c8ec566",
+        "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "6c1add2c68faefec5de39a23e3de2514836b65d8342b7121500f3169dfc9218b",
+      "display_recovery_sha256": "a1ff203bcd595b0cbf7eebf749d75c673f30522207416f14a2027f112a2674ea",
+      "estimate_date_readback_sha256": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+      "evidence_input_sha256": {
+        "attribute_batches.py": "0e918d76be428d355107792a878563128e355d321b9d7f307faab127198dc1a3",
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_archived_feasibility_results_v1.json": "c69923dee16cc65c08148c910b2a9b40f199e8de405b6ea5a0aa8bebe6f61314",
+        "census_class_section_resources.py": "e8288a54d61bf0bb1bf00b2db667fcd11a0170b9ad601a355055f726a19903cf",
+        "census_combined_resource_grid.py": "7aec781818031254434b4f32da58c43ee1844f82f96aba66a8348ee44a5b9c26",
+        "census_complete_oxide_headers_v1.json": "b0af9569051d6a5d617d0d8c4c28fbc4fb1f1609322091d2672e281284539c8c",
+        "census_composition_formulas.py": "4d4bee424f2f778cce03eaafd1acb463c918a08425b66a5e6397578851f798bf",
+        "census_dated_absence_witnesses_v1.json": "cfede8f233a29d503ed2d62a33a98ccdab9f8c0683b328a23b63e6477d729eae",
+        "census_display.py": "17be3d8952d56254920b0062f2e2073ac28ffdc6b0c142170a8680eaa24ca5ae",
+        "census_display_development.py": "0e90b6a88f36352e6ca6059e87cfde2b1d093c8b168142fb907f4e33aeb695b3",
+        "census_display_oxide_geometry.py": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0",
+        "census_display_standard.py": "b5040df19181440ac876602f7e8f9fa87caebbf5c15cfa575ba2113b17265a75",
+        "census_estimate_dates.py": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+        "census_estimate_editions.py": "6a8a3e964e1a20b35e553595d4e47341244d7ebebace0f919aed20b044f29b50",
+        "census_estimate_year_bindings_v1.json": "5f12c6107d77178aeed86ad32f2de632b5c95af062e1949d0b2a47eebb72fac4",
+        "census_explicit_cutoff_references_v1.json": "54a502827c11569f0a2e044c070d3b0c0287f1e4f5a236573c8ce51d8000993a",
+        "census_forecast_display.py": "2606317ce25cbe20075519484377e038fc6f5a9da479435e6bc269d0f1b80fb5",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_historical_studies.py": "b65e0645c07260e550e65199757646521536da93c2c8ffd809eec4760827d39a",
+        "census_historical_study_releases_v1.json": "9d9acf47a02fb3f5304da6093a86c3547616da6edceb8f7753812685c551e43c",
+        "census_interpreted_deposits.py": "3a86c993fd24f81b8f100b51456d422f4f514bd9d95803cf062508e1369af7d4",
+        "census_interpreted_deposits_v2.json": "c8a5df5f9c4547a76a75dbc66a4879e1c675234e2ae1ea7b0c95bdbd0378262d",
+        "census_issuer_archive_bounds_v1.json": "8d8f548b70c522e72359bec6e4961dd91a8ca682996070feb56a552967236c9b",
+        "census_jorc_tenements.py": "8ceb1bf056bbc2171fb5a41e9194437a60c9cd01f8ce228936987ae5da0392f6",
+        "census_linked_study_sections_v1.json": "71c8fd5651b1d26f2ec4e81cc9e0bbd06589b1d32b948847d41c08b2ec532fdc",
+        "census_magnet_resource_summaries_v1.json": "e269a5ab192fbb25e891be8085614e3d1fe835fb06c4e3be434e4b06b979ccca",
+        "census_named_sedimentary_hosts_v1.json": "f8832ca337445116df548c41da071e8042c94ff48c6bf1e35ffc9ae56f36ff89",
+        "census_named_study_releases_v1.json": "3352f899c733d1511e49edaba60b21346c73ad1f48606868a49fca289359ef08",
+        "census_native_magnet_groups.py": "40420babf5edadb24787d96393f8e44f9e63c18f0c2ca9343eeef6f62a185aa0",
+        "census_native_magnet_groups_v1.json": "4410e2bdce7fc67cdd72ef8ea8aca5a4e0f45d87f6ff680dd73423275e11d49e",
+        "census_original_estimate_citations_v1.json": "4c7c007348bde65117bf522db258147c5070ad04aa8d66f097e74a384bb4dce1",
+        "census_oxide_label_roles.py": "bf17884d971f2b62e0c137c9159e20ec4bb230a2c374d0ec492993014db1ad1d",
+        "census_oxide_label_roles_v1.json": "e4035550a1ec479190dcc16c232836cdf082959b478fdf25b185fef6164a3fce",
+        "census_paired_cerium_mass_v1.json": "3d36bea2e832a29849342a87c182da577719da5ca9845b50e91dff761f95b563",
+        "census_positioned_exploration_v1.json": "11bc576e8c6c6ab0b3a7853212c44ef5b5aed5f0193839d3b6503a52a3c5c7f6",
+        "census_public_disclosure_implementation": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_public_disclosure_intakes": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+        "census_public_disclosures.py": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_published_mine_site_points_v1.json": "ad4967cb811b7f1067558fc6b12bd436bbfcb2bed355c444b0515b12ba16a1df",
+        "census_published_site_points.py": "e27da3714ceaa9d0c904856441d4efdada63e3144eb51516800acc2560e1827b",
+        "census_raster_oxide_classes_v1.json": "aaca97b6c67c55de16b794f7bfe6fdbe1a2417eea44e8f25daf652eadbe00e84",
+        "census_raster_resources.py": "727c1839c73e392d2c9c5375dbbd66811ce58f9e247c8f7371e47af4b9fdae81",
+        "census_raster_resources_v1.json": "b8ed68bded332dcbea27d23c63f887a3a98c5edb719c445c48ebe65193f8ba9a",
+        "census_referenced_estimate_publications_v1.json": "dbdcd8cd7994c603b289d78afd1f5d3c3681cc8bd7a8463caf57dccc6212e0a9",
+        "census_reported_cutoff_table_context_v1.json": "fa14065fff572603f3d11e2cd943d627c2edd5e0f938d650f6d694b3ecf6f572",
+        "census_reported_dytb_endowments_v1.json": "6c21830a6ff3557e9162ef0c75c311fcf107ca25f2ceba77e1f19ba3e51dccfd",
+        "census_reported_group_lanes.py": "2308038168d2c5464c4658cbddc66bcad56d1f6b5b07b02157f3aa9b9b20a363",
+        "census_reported_group_lanes_v1.json": "de84bb84fa47d237ade325f35f273d2ed58dd44cbb1f59046db985ddaec18549",
+        "census_reported_product_shipments_v1.json": "b8263f515b02c48ea6b815047eef655963941ddf70371d5beb7a285e2987b2e1",
+        "census_reported_production_envelopes_v1.json": "c7a13c919946422423d4f3ebd82e4aafe5781c749e394d9be8791bf95c188e27",
+        "census_resource_compilation.py": "4fe08a80836aa779b3e43c3ce63f99be0a51045cca094055e96e58d8a74e0ab3",
+        "census_resource_scope_sections_v1.json": "35b2ca8535adf0ade44910d2399f52379fb62bce50c574f189f74edf8ec90a13",
+        "census_resource_window.py": "f85559ec11f6fa99c2a86541f7dd8ea409403951f1c6550d9117413bdeaacc91",
+        "census_scoped_restatements.py": "a87d2119915a92419e52b6bacc9cee4f6bcb532663df4481949a1735b9a85009",
+        "classified_oxide_mass.py": "25c46e1f4cf46db4a838b0f089dd5dc46d3414fc695699a71182cf0918cce3f9",
+        "deposit_classification.py": "9c60a649a9da52fd11d42adc8b55993d7f6919fb290eadd3aa8f589e69a59dad",
+        "derivation_math.py": "08c47ed8fa82481690bde800d2c67c3d2f562c901cb231241852bc352a5bd91e",
+        "development.py": "8d0f7381765845843e4ff129f47af663f6e5fe33c55a4a0e1e1202927ee020db",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "documents.py": "e35d960517499fc6954685b9db2fd79fbc7784eac912258abe19348e584a304f",
+        "exchange_listing.py": "e15cdf2cea170dd3461d261bf54df9f75097943e9c0ba253ef421727831273da",
+        "forecast.py": "d06a3bfed83c8f7fbe7a80ab3ea5da35ef0bdb64c9692ba75afec380ce6feb4c",
+        "geography.py": "e1effa7f5d0e1ba950aec0c7a91f1739f0d829c0005c26106ac40e77751c87db",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "4658293476d2bc0165d981abb98e53dcb8c70c91799b8392620d98a8cd7a4e2b",
+        "official_geography.py": "f5a95570599b80755cb04d983749d87152c0f7be1bf8cda5c10ec04b70876be0",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_scope_evidence.py": "d6487ec10b46f6704359129dd201bbc10d1a21879a6929ef2a7691971cfed2a9",
+        "project_tenement_anchors_v1.json": "6b67ce6853666dd7f0f79a0a8d72c70c56612be6acdfdf159dd00fb225798a56",
+        "region_ocr_v1.json": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a",
+        "resource_basis.py": "14443487cedc394fdd6b4f06eaa9b8008092d6d5bab52ae2d3a1d92047b1a6b8",
+        "resource_display_layout.py": "d32d8b1ef57af8a4e3eafe90f4dd94d7ebe3bfaf493150a5944e3f94c90650cb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers.py": "1223bde6e4f7d31d6accda20e4c333d912ee5c2e41e4b9a7fdeb2ed615aa806a",
+        "resource_statement_text.py": "eb19625a8bd75f2bd81989e83a004f788ed28cd738477175058d002472193fae",
+        "resource_table_geometry_review_v13.json": "5f9d7efb85982193ca15e9c08c552698c509d1d4666cc610a43b7d173cdc14b9",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "81309900e57c7fbb5b41f17068e0b88a3314d9e3e4fd6214e19259f9e7df2d82",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "linked_treo_proportions_sha256": "8f39acd66eeef4d94dfb4856c277bf09d37fb3ee99557c51fc218c2f7a7fb54f",
+        "paired_oxide_grades_sha256": "c864104d5382fe50b6b7e5c68010c23b62d9a8355bc4920e4b6b2a8345771d44",
+        "sha256": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "b5040df19181440ac876602f7e8f9fa87caebbf5c15cfa575ba2113b17265a75",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "resource_quantity_lanes_sha256": "6234c14875325f6ec653e4f2d3154eb05db9e7177ee663bff96e50930b6df83d",
+      "source_bound_statement_context_sha256": "75df2f768fff62c2839c56851bae921c6929eda563a9dd7857014b27edc7e969",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": {
+      "seconds": 17.365,
+      "skipped": 125,
+      "total": 1199
+    },
+    "new_populated_cells": 2,
+    "non_data_or_access_blocker_count": 1556,
+    "prior_main_ci": {
+      "checks": {
+        "Browser interaction and release integrity": {
+          "completed_at": "2026-12-04T20:55:18Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47423260074/job/145357056689",
+          "name": "Browser interaction and release integrity",
+          "started_at": "2026-12-04T20:54:16Z"
+        },
+        "Development governance": {
+          "completed_at": "2026-12-04T20:54:39Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47423257933/job/145357041176",
+          "name": "Development governance",
+          "started_at": "2026-12-04T20:54:14Z"
+        },
+        "Exact resource integration": {
+          "completed_at": "2026-12-04T20:55:38Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47423257774/job/145357040693",
+          "name": "Exact resource integration",
+          "started_at": "2026-12-04T20:54:14Z"
+        },
+        "Frozen reference integrity": {
+          "completed_at": "2026-12-04T20:54:51Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47423257774/job/145357041029",
+          "name": "Frozen reference integrity",
+          "started_at": "2026-12-04T20:54:15Z"
+        },
+        "Static and unit": {
+          "completed_at": "2026-12-04T20:55:42Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47423257774/job/145357041080",
+          "name": "Static and unit",
+          "started_at": "2026-12-04T20:54:14Z"
+        },
+        "verify": {
+          "completed_at": "2026-12-04T20:54:36Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47423265471/job/145357075392",
+          "name": "verify",
+          "started_at": "2026-12-04T20:54:18Z"
+        }
+      },
+      "commit": "d5b9a25f31a75ae759d0e077cc6bbc5722b14471",
+      "passed_count": 6
+    },
+    "reclassified_without_value": 0,
+    "remaining_blank": 2578,
+    "remaining_ledger": {
+      "gzip_sha256": "dc335a0f737e449f5b5158f6e38a492b2e663752293ebb4f04b6f28fb833ef23",
+      "path": "docs/research/census_remaining_cells_r272.json.gz"
+    },
+    "replay_inputs": {
+      "additional_recovery_intake_sha256": "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5",
+      "archived_tenement_plan_sha256": "f62b4e678d5a5945e1f80db603dabbe6a1383cbc56928836555728d4d1df203f",
+      "disclosure_bundle_sha256": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+      "geological_host_captures": [
+        {
+          "capture_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85"
+        },
+        {
+          "capture_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+          "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd"
+        },
+        {
+          "capture_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+          "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750"
+        }
+      ],
+      "manifest_path": "docs/research/census_wa_title_replay_inputs_r225.json",
+      "study_captures": [
+        {
+          "intake_sha256": "cb0f92d9e699f569bd0dd0ca3a8420c65a3fd6c4d9908156cb67b6264ed85e46",
+          "source_sha256": "50e5d10ceec3bdf2155dd43fd08570a66d7994e035f224e785e659f874aebcdf"
+        },
+        {
+          "intake_sha256": "dd8f73258d3d96e66bd13ae6b667478ac51a4b6fbb39535b280964d6b3c19da0",
+          "source_sha256": "3a2fa16834724d4f660b064d587afc7ed2b731c927aa3f91f79a637e662b84f0"
+        },
+        {
+          "intake_sha256": "7122d1b29f9a3034f8c59703ace4915ad33f683e1c8171d1d84a469cc4c708b5",
+          "source_sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f"
+        }
+      ]
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

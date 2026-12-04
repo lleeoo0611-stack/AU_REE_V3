@@ -8,8 +8,27 @@ import unittest
 from zipfile import ZipFile
 from zoneinfo import ZoneInfo
 
-from au_ree_v3.geography import ROLE, _read_layer, _tenement_centroid, inventory_tenements, tenement_publication_url
+from au_ree_v3.geography import (
+    ROLE, _complete_licence_list_quote, _read_layer, _tenement_centroid, inventory_tenements, tenement_publication_url,
+)
 from au_ree_v3.sources import IntegrityError
+
+
+class TenementScopeTest(unittest.TestCase):
+    def test_narrative_title_list_must_include_the_following_line(self):
+        continuations = (
+            ("Quartz project comprises exploration licences E37/100,", "E37/101 and E37/103."),
+            ("Quartz project comprises two granted exploration licences E63/100", "and E63/101."),
+        )
+        for first, following in continuations:
+            with self.subTest(first=first):
+                lines = [first, "", following, "The project is north of town."]
+                self.assertEqual(_complete_licence_list_quote(lines, 1, 1), "")
+                self.assertEqual(_complete_licence_list_quote(lines, 1, 3), f"{first} {following}")
+
+    def test_independent_title_schedule_rows_remain_separate(self):
+        lines = ["Quartz Ridge  E37/100", "E37/101  Other Project"]
+        self.assertEqual(_complete_licence_list_quote(lines, 1, 1), "Quartz Ridge E37/100")
 
 
 @unittest.skipUnless(shutil.which("ogrinfo") and shutil.which("ogr2ogr"), "GDAL tools unavailable")
