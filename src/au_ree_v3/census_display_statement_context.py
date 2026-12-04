@@ -18,6 +18,7 @@ from .census_native_magnet_groups import native_magnet_group_facts, summarized_m
 from .census_reported_group_lanes import reported_group_lane_facts
 from .census_scoped_restatements import reviewed_classified_publication_date, reviewed_scoped_restatement_date
 from .contracts import canonical_json
+from .development import publication_calendar_date
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
 from .observations import NUMBER, digest
@@ -68,6 +69,17 @@ _REVIEWED_HM = re.compile(
 _REVIEWED_POSTFIX = re.compile(
     rf"\bMineral Resources?\s+(?:were|are)\s+reported\s+by\s+using\s+a\s+(?P<amount>{NUMBER})\s*"
     rf"(?P<unit>ppm\b|%)\s+{CUTOFF_TERM}\s+based\s+on\s+(?P<analyte>{CUTOFF_ANALYTE})(?!\w)", re.I,
+)
+_DATED_SUMMARY = re.compile(
+    rf"^On (?P<day>\d{{1,2}} [A-Za-z]+ \d{{4}}) the Company announced an updated JORC \(\d{{4}}\) "
+    rf"Mineral Resource Estimate for (?P<subject>.+?) of {NUMBER} Mt at {NUMBER} ppm "
+    rf"Monazite Equivalent \([“\"]MzEq[”\"]\), reported at a (?P<amount>{NUMBER})\s*"
+    rf"(?P<unit>ppm) (?P<analyte>MzEq) lower {CUTOFF_TERM}(?=\W|$)", re.I,
+)
+_DATED_PANEL = re.compile(r"^As at (?P<day>\d{1,2} [A-Za-z]+ \d{4}) (?P<note>\d{1,2})$", re.I)
+_DATED_PANEL_FOOTNOTE = re.compile(
+    r"^(?P<note>\d{1,2})\. As the Company announced a mineral resource upgrade on "
+    r"(?P<day>\d{1,2} [A-Za-z]+ \d{4}), the Mineral Resource Statement has been presented as at this date\.", re.I,
 )
 
 
@@ -283,6 +295,28 @@ def _cutoff_reference_grade(document, heading, note, binding):
     return None
 
 
+def _dated_summary_cutoff(document, heading, summary, scope, pin):
+    metadata = scope["evidence"]["metadata"]
+    if metadata.get("rule") != "census-dated-resource-panel-v1":
+        return None
+    title = _native_quote(document, heading.page, metadata.get("scope_witness"), metadata.get("scope_locator", ""))
+    footnote = _native_quote(document, heading.page, pin["panel_footnote"])
+    declaration = _DATED_SUMMARY.match(summary.text)
+    date_heading = _DATED_PANEL.fullmatch(heading.text)
+    link = _DATED_PANEL_FOOTNOTE.match(footnote.text) if footnote else None
+    if not title or not declaration or not date_heading or not link or not summary.page < heading.page:
+        return None
+    subject = re.fullmatch(r"MINERAL RESOURCE STATEMENT\s*[-–—]\s*(.+)", title.text, re.I)
+    dates = (publication_calendar_date(term["day"]) for term in (declaration, date_heading, link))
+    if (not subject or subject[1].casefold() != declaration["subject"].casefold()
+            or date_heading["note"] != link["note"] or set(dates) != {scope["statement_date"]}):
+        return None
+    cutoff = {"kind": "GRADE", "amount": declaration["amount"], "unit": declaration["unit"].casefold(),
+              "analyte": declaration["analyte"], "operator": ""}
+    return cutoff, {"scope_reference": {"page": title.page, "quote": title.text, "locator": title.locator},
+                    "dated_panel_footnote": {"page": footnote.page, "quote": footnote.text, "locator": footnote.locator}}
+
+
 def reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
     """Read original cutoff context anchored to the selected resource table."""
     if entries.get("mre_cutoff"):
@@ -305,13 +339,21 @@ def reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualifie
         return None
     heading = _native_quote(document, provenance.get("page"), pin["table_caption"], provenance["locator"])
     note = _native_quote(document, pin["physical_page"], pin["quote"])
-    if not heading or not note or not (cutoff := _cutoff_reference_grade(document, heading, note, pin.get("binding"))):
+    if not heading or not note:
+        return None
+    detail = {}
+    binding = pin.get("binding")
+    if binding == "DATED_ESTIMATE_SUMMARY":
+        if not (bound := _dated_summary_cutoff(document, heading, note, scope, pin)):
+            return None
+        cutoff, detail = bound
+    elif not (cutoff := _cutoff_reference_grade(document, heading, note, binding)):
         return None
     display = " ".join(str(cutoff[key]) for key in ("operator", "amount", "unit", "analyte") if cutoff.get(key))
     proof = source_anchor(edition, page=note.page, quote=note.text, locator=note.locator,
                           published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
                           rule=rule, cutoff=cutoff,
-                          table_reference={"quote": heading.text, "locator": heading.locator, "page": heading.page})
+                          table_reference={"quote": heading.text, "locator": heading.locator, "page": heading.page}, **detail)
     return display, proof, {"scope": scope["scope"], "statement_id": scope["statement_id"]}
 
 

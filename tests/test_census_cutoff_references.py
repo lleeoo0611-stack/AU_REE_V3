@@ -79,3 +79,36 @@ class CensusCutoffReferenceTests(unittest.TestCase):
         self.assertEqual(result[0], "70 g/t Ga2O3")
         self.assertEqual(result[1]["metadata"]["cutoff"]["operator"], "")
         self.assertIsNone(self.lookup((), text, title="Table 4: Example Ore Reserves", **options))
+
+    def test_dated_summary_cutoff_requires_matching_subject_date_and_footnote(self):
+        sha, capture = "a" * 64, "b" * 64
+        quote = ('On 22 September 2026 the Company announced an updated JORC (2012) Mineral Resource Estimate '
+                 'for Example of 379.4 Mt at 5,430 ppm Monazite Equivalent (“MzEq”), reported at a 1,957 ppm '
+                 'MzEq lower cut-off grade.')
+        title, heading = "MINERAL RESOURCE STATEMENT – EXAMPLE", "As at 22 September 2026 1"
+        footnote = ("1. As the Company announced a mineral resource upgrade on 22 September 2026, "
+                    "the Mineral Resource Statement has been presented as at this date.")
+        day = "2026-09-22"
+        project = SimpleNamespace(project_id="example")
+        edition = {"sha256": sha, "receipt_sha256": capture, "final_url": "https://example.org/resource.pdf"}
+        temporal = SimpleNamespace(status="ELIGIBLE", decision_id="verified-date", publication_date="2026-09-30")
+        meta = {"rule": "census-dated-resource-panel-v1", "scope_witness": title, "scope_locator": "PDF page 2, line 1",
+                "temporal_decision_id": temporal.decision_id}
+        source = {"sha256": sha, "quote": heading, "locator": "PDF page 2, line 2", "page": 2, "metadata": meta}
+        entries = {"mre_scope": [{"evidence": source, "scope": title, "statement_id": "", "statement_date": day}]}
+        key = "census_reported_cutoff_table_context_v1"
+
+        def lookup(words=quote, panel_footnote=footnote):
+            pdf = PDFDocument(sha, (words, "\n".join((title, heading, panel_footnote))), "native")
+            pin = {"project_id": project.project_id, "sha256": sha, "table_caption": heading, "physical_page": 1,
+                   "quote": words, "panel_footnote": panel_footnote, "binding": "DATED_ESTIMATE_SUMMARY"}
+            return reviewed_cutoff_reference(entries, {key: {"schema": key.replace("_", "-"), "records": [pin]}},
+                                             project, {sha: edition}, SimpleNamespace(document=lambda _: pdf), {capture: temporal})
+
+        value, proof, _ = lookup()
+        self.assertEqual(value, "1,957 ppm MzEq")
+        self.assertEqual(proof["metadata"]["dated_panel_footnote"]["locator"], "PDF page 2, line 3")
+        self.assertIsNone(lookup(quote.replace("September", "August")))
+        self.assertIsNone(lookup(quote.replace("for Example", "for Other")))
+        self.assertIsNone(lookup(quote.replace("ppm MzEq lower", "ppm TREO lower")))
+        self.assertIsNone(lookup(panel_footnote=footnote.replace("1.", "2.", 1)))

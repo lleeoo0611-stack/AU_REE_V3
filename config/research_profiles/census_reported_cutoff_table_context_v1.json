@@ -2,6 +2,15 @@
   "schema": "census-reported-cutoff-table-context-v1",
   "records": [
     {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "physical_page": 21,
+      "table_caption": "As at 22 September 2026 1",
+      "binding": "DATED_ESTIMATE_SUMMARY",
+      "quote": "On 22 September 2026 the Company announced an updated JORC (2012) Mineral Resource Estimate for Sandy Mitchell of 379.4 Mt at 5,430 ppm Monazite Equivalent (“MzEq”), reported at a 1,957 ppm MzEq lower cut-off grade.",
+      "panel_footnote": "1. As the Company announced a mineral resource upgrade on 22 September 2026, the Mineral Resource Statement has been presented as at this date."
+    },
+    {
       "project_id": "AU-9b667066e6eb66753005",
       "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
       "physical_page": 39,
