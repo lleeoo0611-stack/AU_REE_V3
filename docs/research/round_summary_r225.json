@@ -2267,143 +2267,169 @@
         "layer": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
         "rows": [
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-5ea2535a2de9a1a3327e",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5155",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5602",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6430",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-630885ed0d74d8641d6c",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 70/4988",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-645024d708baf5b52bc2",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 74/690",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 74/691",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-7157ac0201b7d1e93ff7",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5146",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5603",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6066",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
             "project_id": "AU-81b21bdd06796fa2217d",
-            "reason": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
+            "reason": "SOURCE_VERSION_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/6300",
-                "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "native_diagnostic": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "reason": "SOURCE_VERSION_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-c4391f8d2a6690076436",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 80/5031",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5032",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5362",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5897",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4820",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4987",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5846",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5898",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5899",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5938",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
@@ -2415,143 +2441,169 @@
         "layer": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
         "rows": [
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-5ea2535a2de9a1a3327e",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5155",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5602",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6430",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-630885ed0d74d8641d6c",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 70/4988",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-645024d708baf5b52bc2",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 74/690",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 74/691",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-7157ac0201b7d1e93ff7",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5146",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5603",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6066",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
             "project_id": "AU-81b21bdd06796fa2217d",
-            "reason": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
+            "reason": "SOURCE_VERSION_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/6300",
-                "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "native_diagnostic": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "reason": "SOURCE_VERSION_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-c4391f8d2a6690076436",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 80/5031",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5032",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5362",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5897",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4820",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4987",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5846",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5898",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5899",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5938",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
@@ -2563,143 +2615,169 @@
         "layer": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
         "rows": [
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-5ea2535a2de9a1a3327e",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5155",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5602",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6430",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-630885ed0d74d8641d6c",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 70/4988",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-645024d708baf5b52bc2",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 74/690",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 74/691",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-7157ac0201b7d1e93ff7",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5146",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5603",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6066",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
             "project_id": "AU-81b21bdd06796fa2217d",
-            "reason": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
+            "reason": "SOURCE_VERSION_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/6300",
-                "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "native_diagnostic": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "reason": "SOURCE_VERSION_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-c4391f8d2a6690076436",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 80/5031",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5032",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5362",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5897",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4820",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4987",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5846",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5898",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5899",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5938",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
@@ -2711,143 +2789,169 @@
         "layer": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
         "rows": [
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-5ea2535a2de9a1a3327e",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5155",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5602",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6430",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-630885ed0d74d8641d6c",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 70/4988",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-645024d708baf5b52bc2",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 74/690",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 74/691",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
             "project_id": "AU-7157ac0201b7d1e93ff7",
-            "reason": "PROJECT_TENEMENT_LIST_NOT_VERIFIED",
+            "reason": "PROJECT_SCOPE_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/5146",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/5603",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               },
               {
                 "licence": "E 70/6066",
-                "reason": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "native_diagnostic": "EXACT_EDITION_PROJECT_LINK_MISSING",
+                "reason": "PROJECT_SCOPE_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
             "project_id": "AU-81b21bdd06796fa2217d",
-            "reason": "PROJECT_TENEMENT_LIST_ABSENT_OR_AMBIGUOUS_IN_EDITION",
+            "reason": "SOURCE_VERSION_UNBOUND",
             "state": "BLOCKED",
             "titles": [
               {
                 "licence": "E 70/6300",
-                "reason": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "native_diagnostic": "LICENCE_ABSENT_OR_AMBIGUOUS_IN_LAYER",
+                "reason": "SOURCE_VERSION_UNBOUND",
                 "state": "CANDIDATE"
               }
             ]
           },
           {
+            "native_diagnostic": "REPRESENTATIVE_POINT_TENEMENT",
             "project_id": "AU-c4391f8d2a6690076436",
-            "reason": "REPRESENTATIVE_POINT_TENEMENT",
+            "reason": "SOURCE_EVIDENCE_VERIFIED",
             "state": "PASS",
             "titles": [
               {
                 "licence": "E 80/5031",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5032",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5362",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5897",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4820",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/4987",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5846",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5898",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5899",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               },
               {
                 "licence": "E 80/5938",
-                "reason": "SITE_LOCATION_EVIDENCE_MISSING",
+                "native_diagnostic": "SITE_LOCATION_EVIDENCE_MISSING",
+                "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
                 "state": "VERIFIED_BOUNDARY"
               }
             ]
