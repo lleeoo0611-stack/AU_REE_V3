@@ -78,7 +78,7 @@
       190
     ],
     "private_references": 0,
-    "receipt_mb": 0.20406,
+    "receipt_mb": 0.20404,
     "src_python_loc": 96,
     "tests_python_loc": 35,
     "tools_python_loc": 0
@@ -246,7 +246,7 @@
       },
       "cells": 88,
       "exact_native_scan_sha256": "e461087f6bf9a7661687a14d07e23d669e7262ada3cac2004ac17705c28c4e89",
-      "gzip_sha256": "f367dad0055817a2bb1c88cb4c1d45331efa003c92af8c49d72a72cf3d3219fd",
+      "gzip_sha256": "5beb907e8e9f213953acdc48b1c967593214225218d15937f33f0b8cc1f88eaf",
       "independent_oracle": {
         "arithmetic_sum_all_classes_kt": "4390",
         "both_cas_exact": true,
