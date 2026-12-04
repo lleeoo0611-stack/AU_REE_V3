@@ -272,6 +272,98 @@
         "page": 1,
         "quote": "20 April 2023"
       }
+    },
+    {
+      "project_id": "AU-c4391f8d2a6690076436",
+      "scope": "Arunta West",
+      "page": 1,
+      "source_sha256": "efaafa511113d00eda8fbccd8e407a364ddad320df36452091277a0f63052fb4",
+      "capture_sha256": "41b5c935957e78ae52c7b1f87c26f883e7d656b21889feb14ba62ed947ab1841",
+      "issuer": {
+        "page": 1,
+        "quote": "Norwest Minerals Limited",
+        "context": "Norwest Minerals Limited (‘’Norwest’’ or ‘’the Company’’) (ASX: NWM) is pleased to announce it has"
+      },
+      "ticker": {
+        "page": 1,
+        "quote": "ASX: NWM",
+        "context": "Norwest Minerals Limited (‘’Norwest’’ or ‘’the Company’’) (ASX: NWM) is pleased to announce it has"
+      },
+      "quote": "Arunta West drillhole assays confirm significant clay hosted REE",
+      "publication": {
+        "page": 1,
+        "quote": "1 August 2023",
+        "context": "ASX: NWM 1 August 2023"
+      },
+      "issuer_qualifier": "Norwest"
+    },
+    {
+      "project_id": "AU-7157ac0201b7d1e93ff7",
+      "scope": "Graceland",
+      "page": 1,
+      "source_sha256": "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226",
+      "capture_sha256": "f542ee3e7402cbb76ae083a13d0502f81a9e1565edf95c5cee61cdafb600b80b",
+      "issuer": {
+        "page": 1,
+        "quote": "EMU NL",
+        "context": "EMU NL (ASX: EMU) (“EMU” or “the Company”) is pleased to announce yet another"
+      },
+      "ticker": {
+        "page": 1,
+        "quote": "ASX: EMU",
+        "context": "EMU NL (ASX: EMU) (“EMU” or “the Company”) is pleased to announce yet another"
+      },
+      "quote": "EMU’s maiden RC drilling program at Graceland has confirmed REE mineralisation hosted within Clay Saprolite/Granitoid and adjacent weathered zones.",
+      "publication": {
+        "page": 1,
+        "quote": "25 May 2023"
+      },
+      "issuer_qualifier": "EMU"
+    },
+    {
+      "project_id": "AU-b2dadf9c8046c3c68a02",
+      "scope": "Cascade",
+      "page": 1,
+      "source_sha256": "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d",
+      "capture_sha256": "170be0ec6c5ee4415d07a81aedfd001668f7ddf57d26830858080614676a7c8c",
+      "issuer": {
+        "page": 2,
+        "quote": "Meeka Gold Limited",
+        "context": "Meeka Gold Limited (ASX:MEK) (“Meeka” or “the Company”) is pleased to report"
+      },
+      "ticker": {
+        "page": 2,
+        "quote": "ASX:MEK",
+        "context": "Meeka Gold Limited (ASX:MEK) (“Meeka” or “the Company”) is pleased to report"
+      },
+      "quote": " Shallow, broad, high-grade intersections in saprolitic clays now identified over a significant area (1,143km2) at the Cascade REE Project",
+      "publication": {
+        "page": 1,
+        "quote": "30 May 2022"
+      },
+      "issuer_qualifier": "Meeka"
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "scope": "Aileron",
+      "page": 2,
+      "source_sha256": "8d7bccde81833376b0484383d781b43a3fa42a2eae664a205702afe6b2dddaab",
+      "capture_sha256": "c25b485e5aeb7697ddabdf43af4d11449edbe35480106bd7c56c57d29310dc9f",
+      "issuer": {
+        "page": 1,
+        "quote": "Encounter Resources Limited",
+        "context": "Encounter Resources Limited (ASX: ENR) (‘Encounter’ or ‘the Company’) is pleased to report"
+      },
+      "ticker": {
+        "page": 1,
+        "quote": "ASX: ENR",
+        "context": "Encounter Resources Limited (ASX: ENR) (‘Encounter’ or ‘the Company’) is pleased to report"
+      },
+      "quote": "Drilling at Aileron has defined multiple carbonatite complexes hosting niobium-dominant mineralisation with strong rare earth element (REE) anomalism. The May 2025 Inferred Mineral Resource Estimate confirmed a significant REE endowment alongside high-grade niobium, reported as Total Rare Earth Oxides (TREO).",
+      "publication": {
+        "page": 1,
+        "quote": "19 August 2025"
+      }
     }
   ]
 }

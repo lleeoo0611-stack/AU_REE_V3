@@ -247,6 +247,18 @@ _REPORTED_CLAY_RELATIONS = (
     r"hosted within the clay weathering profile, extending over a [\d.]+ km by [\d,]+ metre area\.",
     r"[^.;]{1,350}\bassay results have been received[^.;]{1,220}"
     r"\bconfirm the presence of clay-hosted rare earth elements \(REE\) mineralisation\.",
+    r"[A-Za-z][\w -]{1,60} drillhole assays confirm significant clay[- ]hosted REE",
+    r"[A-Za-z][\w -]{1,45}[’']s maiden RC drilling program at [A-Za-z][\w -]{1,65} has confirmed "
+    r"REE mineralisation hosted within clay saprolite(?:/granitoid and adjacent weathered zones)?\.",
+    r"(?:[•] )?Shallow, broad, high-grade intersections in saprolitic clays now identified over a "
+    r"significant area \([\d,]+ ?km[2²]\) at the [A-Za-z][\w -]{1,70} REE Project",
+)
+_REPORTED_CARBONATITE_RELATION = re.compile(
+    r"Drilling at [A-Za-z][\w -]{1,70} has defined multiple carbonatite complexes hosting niobium[- ]dominant "
+    r"mineralisation with strong rare earth element \(REE\) anomalism\. The "
+    r"(?P<month>(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}) "
+    r"(?:Measured|Indicated|Inferred) Mineral Resource Estimate confirmed a significant REE endowment alongside "
+    r"high-grade niobium, reported as Total Rare Earth Oxides \(TREO\)\.", re.I,
 )
 _REPORTED_JORC_SAND = re.compile(
     r"(?:• )?(?:[A-Z]{2,6} style, )?fine-grained heavy mineral sands? deposit within [A-Za-z][A-Za-z -]{1,80}\.",
@@ -256,12 +268,20 @@ _REPORTED_JORC_SAND = re.compile(
 
 def reported_geological_host(quote, *, jorc_commentary=False):
     """Read a geological relation without inferring an adsorption mechanism."""
-    if _NON_ASSERTION.search(quote) or _TENTATIVE.search(quote):
+    carbonatite = None if jorc_commentary else _REPORTED_CARBONATITE_RELATION.fullmatch(quote)
+    # A validated calendar month in a resource title is not a modal verb.
+    wording = quote
+    if carbonatite:
+        start, end = carbonatite.span("month")
+        wording = quote[:start] + quote[end:]
+    if _NON_ASSERTION.search(wording) or _TENTATIVE.search(wording):
         return None
     if jorc_commentary:
         return "HEAVY_MINERAL_SANDS" if _REPORTED_JORC_SAND.fullmatch(quote) else None
     if any(re.fullmatch(pattern, quote, re.I) for pattern in _REPORTED_CLAY_RELATIONS):
         return "iac"
+    if carbonatite:
+        return "CARBONATITE_HOSTED_REO"
     return None
 
 
