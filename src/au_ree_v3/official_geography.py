@@ -19,7 +19,7 @@ from .documents import DocumentCache, DocumentError
 from .geography import (
     SITE_ROLES, TENEMENT_DATASET, TENEMENT_POINT_METHOD, TENEMENT_POINT_POLICY, TENEMENT_POINT_ROLE,
     evaluate_geography_edition, infrastructure_site_compatibility, linked_geography_edition, official_point_role,
-    review_tenement_representatives, tenement_publication_url,
+    review_tenement_representatives, tenement_publication_url, transform_site_to_wgs84,
 )
 from .sources import (
     CAPTURE_SCHEMA, ContentStore, IntegrityError, fetch_public, public_response_record, validate_capture_proof,
@@ -632,10 +632,9 @@ def _wgs84_point(properties, geometry, crs):
         if Decimal(str(original)).quantize(value) != value:
             raise IntegrityError("Native coordinate attributes disagree with the source geometry")
     tokens = [format(value, "f") for value in native]
-    result = subprocess.run(["gdaltransform", "-s_srs", crs, "-t_srs", "EPSG:4326"],
-                            input=" ".join(tokens) + "\n", text=True, capture_output=True, check=True, timeout=15)
-    coordinates = [format(Decimal(value).quantize(native_value), "f")
-                   for value, native_value in zip(result.stdout.split()[:2], native, strict=True)]
+    values = transform_site_to_wgs84(*tokens, crs)
+    coordinates = [format(value.quantize(native_value), "f")
+                   for value, native_value in zip(values, native, strict=True)]
     if not (Decimal(110) <= Decimal(coordinates[0]) <= Decimal(156)
             and Decimal(-45) <= Decimal(coordinates[1]) <= Decimal(-10)):
         raise IntegrityError("Transformed coordinates are outside the research geography")
@@ -721,7 +720,8 @@ def _dataset_point(case, spec, store, timezone, editions, cache, views):
     return result
 
 
-def _selected_government_point(project, point, release_id):
+def selected_government_point(project, point, release_id, *, source_context=None):
+    """Build the common provenance and selection identity for a verified site."""
     version = point["checks"]["CUTOFF"]
     evidence = {key: point[key] for key in ("dataset", "native_id", "native_name", "native_role", "native_crs", "crs",
                                             "source_sha256", "source_capture_sha256", "source_url", "locator",
@@ -731,6 +731,9 @@ def _selected_government_point(project, point, release_id):
                                                    "publisher_evidence_id", "publisher_registry", "temporal_decision")})
     evidence.update(evidence_type=GOVERNMENT_POINT_ORIGIN, policy=GOVERNMENT_EDITION_POLICY, display_only=True,
                     project_id=project, release_id=release_id)
+    if source_context:
+        evidence["source_context"] = source_context
+        evidence["anchors"] = source_context["anchors"]
     identity = {key: evidence[key] for key in ("project_id", "dataset", "native_id", "source_sha256")}
     evidence["scope_id"] = sha256(canonical_json(identity).encode()).hexdigest()
     evidence["anchor_id"] = sha256(canonical_json({**identity, "locator": evidence["locator"]}).encode()).hexdigest()
@@ -784,7 +787,7 @@ def review_government_dataset_points(bindings_path, manifest, manifest_sha, asse
     for project in sorted(projects):
         point, reason = _unique_government_point(candidates[project])
         if point is not None:
-            picked[project] = _selected_government_point(project, point, release_id)
+            picked[project] = selected_government_point(project, point, release_id)
         if point is not None or reason == "MULTIPLE_SITES":
             verified_sites.add(project)
         for column in ("latitude", "longitude"):
@@ -825,6 +828,8 @@ def government_point_cells(receipt):
                       source_key=evidence["dataset"], scope=evidence["native_name"], comparable="NO",
                       unit="decimal_degrees", raw_unit="metre" if representative else "decimal_degrees",
                       metadata_evidence=canonical_json(evidence))
+        if context := evidence.get("source_context"):
+            common.update(physical_page=str(context["physical_page"]), raw_unit=context["native_unit"])
         for column, axis in _COORDINATE_AXES.items():
             raw = (evidence["calculation_coordinates"] if representative else evidence["native_coordinates"])[axis]
             cells[project, column] = {**common, "value": evidence["coordinates"][axis], "raw_value": raw,

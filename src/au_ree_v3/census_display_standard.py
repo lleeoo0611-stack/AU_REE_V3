@@ -32,6 +32,7 @@ from .census_display_recovery import (
 )
 from .census_metadata import public_source_url
 from .census_public_disclosures import official_announcement_index_facts
+from .census_published_site_points import published_mine_site_geography
 from .census_raster_resources import raster_resource_facts
 from .documents import DocumentError
 from .census_input_diagnosis import CensusSourceSurvey
@@ -766,6 +767,9 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     carried = add_legacy(projects, old, web, routes, statuses, publications, formal)
     links.update({(pid, key, web[pid][key]): value for (pid, key), value in carried.items()})
     links.update(add_geography(projects, geography, web, survey.cas, publications))
+    mine_points = published_mine_site_geography(inputs["census_published_mine_site_points_v1"], registered, survey,
+                                              manifest["cutoff"], {pid for pid in projects if projects[pid]["entries"].get("coordinates")})
+    links.update(add_geography(projects, mine_points, None, survey.cas, publications))
     recovered = recovered_tenement_geography(inputs.get("public_disclosure_bundle"), manifest, survey.cas, registry, projects)
     links.update(add_geography(projects, recovered, None, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])

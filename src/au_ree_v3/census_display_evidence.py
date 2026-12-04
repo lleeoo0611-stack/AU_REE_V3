@@ -71,7 +71,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         "census_historical_study_releases_v1.json", "census_archived_feasibility_results_v1.json",
         "resource_table_geometry_review_v13.json", "census_interpreted_deposits_v2.json", "census_named_sedimentary_hosts_v1.json",
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json", "census_reported_production_envelopes_v1.json",
-        "census_reported_product_shipments_v1.json",
+        "census_reported_product_shipments_v1.json", "census_published_mine_site_points_v1.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json", "census_native_magnet_groups_v1.json",
         "census_reported_group_lanes_v1.json", "census_referenced_estimate_publications_v1.json", "census_explicit_cutoff_references_v1.json", "census_magnet_resource_summaries_v1.json", "census_original_estimate_citations_v1.json",
@@ -103,7 +103,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
                  "census_class_section_resources.py", "census_oxide_label_roles.py",
                  "census_display_development.py", "census_estimate_dates.py", "census_resource_window.py", "census_scoped_restatements.py",
                  "census_public_disclosures.py", "census_estimate_editions.py", "census_display_oxide_geometry.py",
-                 "census_raster_resources.py", "documents.py", "forecast.py", "census_forecast_display.py", "resource_basis.py"):
+                 "census_raster_resources.py", "documents.py", "forecast.py", "census_forecast_display.py", "resource_basis.py",
+                 "census_published_site_points.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 

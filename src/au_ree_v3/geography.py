@@ -63,6 +63,14 @@ def official_point_role(label: str | None) -> str:
     return _POINT_ROLES.get((label or "").casefold(), "OTHER_OFFICIAL_LOCATION")
 
 
+def transform_site_to_wgs84(easting, northing, crs):
+    """Transform original x/y coordinates in traditional GIS axis order."""
+    result = subprocess.run(["gdaltransform", "-s_srs", crs, "-t_srs", "EPSG:4326"],
+                            input=f"{easting} {northing}\n", text=True, capture_output=True, check=True, timeout=15)
+    longitude, latitude = map(Decimal, result.stdout.split()[:2])
+    return longitude, latitude
+
+
 def evaluate_geography_edition(edition, manifest, proofs, effective_date=None):
     """Evaluate the capture and feature date under the shared temporal policy."""
     return evaluate_temporal(
