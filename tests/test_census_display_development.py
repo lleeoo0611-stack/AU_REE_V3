@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_display_development import positioned_exploration_entry, positioned_exploration_quote
+from au_ree_v3.census_display_development import completed_filed_sampling, positioned_exploration_entry, positioned_exploration_quote
 from au_ree_v3.documents import PDFDocument
 
 
@@ -47,3 +47,12 @@ class PositionedExplorationTests(unittest.TestCase):
         display = {"entries": {"development_stage": [current]}}
         positioned_exploration_entry(display, self.project, None, None, None, None, None, None)
         self.assertEqual(display["entries"]["development_stage"], [current])
+
+    def test_filed_report_distinguishes_substitute_sampling_from_cancelled_work(self):
+        dated = "A detailed grid soil sampling program was initially designed for the first field campaign in September 2022."
+        completed = dated + " However, due to challenging terrain, field sampling was instead conducted along pre- existing tracks."
+        cancelled = dated + " Field work was attempted during reconnaissance. However, no field sampling could be conducted."
+        self.assertTrue(completed_filed_sampling(completed, "September 2022"))
+        self.assertFalse(completed_filed_sampling(cancelled, "September 2022"))
+        self.assertFalse(completed_filed_sampling(dated, "September 2022"))
+        self.assertFalse(completed_filed_sampling(completed, "October 2022"))

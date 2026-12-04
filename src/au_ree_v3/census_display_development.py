@@ -2,15 +2,49 @@
 
 import re
 
-from .census_display_evidence import display_edition_proofs, evidence_timezone, exploration_facts, source_anchor
-from .development import explicit_exploration_event, exploration_code, exploration_event_timing
+from .census_display_evidence import display_edition_proofs, evidence_timezone, exploration_facts, filed_report_title_cover, source_anchor
+from .development import explicit_exploration_event, exploration_code, exploration_event_timing, read_exploration_evidence
 from .documents import DocumentError
 from .issuer_status import index_scope_aliases
 from .resource_table_binding import layout_line_spans, normalize_table_label
 
 SCHEMA = "census-positioned-exploration-v1"
+FILED_ACTIVITY = "census-filed-exploration-sampling-v1"
 _FIGURE = re.compile(r"\bFigure (?P<number>[1-9][0-9]*)\.$", re.I)
 _COMPLETION = re.compile(r"\bcompleted in (?P<date>(?:[1-9][0-9]? )?[A-Za-z]+ 20[0-9]{2})\b", re.I)
+_REPLACEMENT_SAMPLING = re.compile(
+    r"A detailed grid soil sampling program was initially designed for the first field campaign in "
+    r"(?P<date>[A-Za-z]+ 20[0-9]{2})\. However, due to [A-Za-z ]{1,60}, "
+    r"field sampling was instead conducted along pre-\s*existing tracks\.",
+    re.I,
+)
+
+
+def completed_filed_sampling(quote, token):
+    """Require completed substitute sampling in the same dated campaign."""
+    match = _REPLACEMENT_SAMPLING.fullmatch(" ".join(quote.split()))
+    return bool(match and match["date"] == token)
+
+
+def _filed_exploration_fact(binding, edition, project, survey, inputs, timezone, cutoff):
+    document = survey.document(edition["sha256"])
+    covers = {quote for _, _, quote, _ in filed_report_title_cover(document, project, edition)}
+    if len(covers) != 1 or not completed_filed_sampling(binding["quote"], binding["event_date_token"]):
+        return None
+    cover, = covers
+    recovered, proofs = display_edition_proofs(edition, inputs, survey, timezone)
+    if not recovered:
+        return None
+    event, token, public_by, anchors, decision = read_exploration_evidence(binding, recovered, document, proofs, cutoff)
+    if decision.status != "ELIGIBLE":
+        return None
+    statement = anchors[0]
+    proof = source_anchor(recovered, page=statement.page, quote=statement.quote, locator=statement.locator,
+                          published_at=decision.publication_date or "", rule=FILED_ACTIVITY, display_only=True,
+                          role="DATED_EXPLORATION_ACTIVITY", temporal_decision_id=decision.decision_id,
+                          exact_public_by=public_by, title_cover={"page": cover.page, "locator": cover.locator, "quote": cover.text},
+                          native_anchors=[anchor.to_dict() for anchor in anchors])
+    return event, token, proof
 
 
 def link_legacy_exploration(projects, web, selected, inputs, editions, survey, manifest, links, entry):
@@ -109,3 +143,20 @@ def positioned_exploration_entry(display, project, scoped, selected, inputs, sur
         values.append(entry(f"探勘（{token} · {scope}）", "PUBLISHED_EXPLORATION", proof, scope=scope,
                             statement_date=event, date_basis="EXPLORATION_ACTIVITY_DATE"))
         return
+    for binding in profile.get("filed_bindings", ()):
+        if binding["project_id"] != project.project_id:
+            continue
+        edition = scoped.get(binding["source_sha256"])
+        if (not edition or edition["receipt_sha256"] != binding["receipt_sha256"]
+                or edition["project_ids"] != [project.project_id]):
+            continue
+        try:
+            fact = _filed_exploration_fact(binding, edition, project, survey, inputs, timezone, cutoff)
+        except (DocumentError, OSError, ValueError):
+            continue
+        if fact:
+            event, token, proof = fact
+            proof["metadata"]["exploration_code"] = exploration_code(bool(selected))
+            values.append(entry(f"探勘（{token} · {project.name}）", "PUBLISHED_EXPLORATION", proof, scope=project.name,
+                                statement_date=event, date_basis="EXPLORATION_ACTIVITY_DATE"))
+            return
