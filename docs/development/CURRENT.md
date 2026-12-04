@@ -419,3 +419,5 @@ R239 核驗 296 格 M&I／Inferred 缺值，原報新增 1 格，候選展示增
 R240 核驗 114 格分類資源表定位，新增 Charley Creek 4 格，候選展示增至 1,557 格。[逐格核驗](../research/census_scoped_resource_table_r240.md)
 
 R241 核驗 163 格資源定位，新增 Mons Block 3 East 原報 TREO 含量 1 格，候選展示增至 1,558 格。[逐格核驗](../research/census_positioned_resource_ocr_r241.md)
+
+R242 核驗 74 格 Dy₂O₃＋Tb₄O₇ 缺值，重播確認候選展示維持 1,558 格。[逐格核驗](../research/census_dytb_evidence_readback_r242.md)
