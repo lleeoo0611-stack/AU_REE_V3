@@ -871,9 +871,14 @@ def _cited_class_mass_facts(entries, bindings, project, scoped, survey, qualifie
         try:
             document = survey.document(sha)
             date = _one(item for item in entries.get("mre_date", ()) if item["statement_id"] == parent["statement_id"]
-                        and item["date_basis"] == "PUBLICATION_UPPER_BOUND" and item["evidence"].get("sha256") == sha)
+                        and item["date_basis"] == "PUBLICATION_UPPER_BOUND")
             if (not document or not date or not date["statement_date"] <= cutoff
                     or not _line_anchor(document, binding["parent"])):
+                continue
+            date_proof = date["evidence"]
+            matching = date_proof["metadata"].get("matching_rendition", date_proof)
+            if (matching.get("sha256"), matching.get("locator"), matching.get("quote")) != (
+                    sha, caption["locator"], caption["quote"]):
                 continue
             literal, precision, witnesses = read_cited_class_mass(document, binding, date["statement_date"])
         except (DocumentError, IndexError, KeyError, OSError, ValueError):
