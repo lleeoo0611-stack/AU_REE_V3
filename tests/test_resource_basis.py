@@ -9,8 +9,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-from au_ree_v3.census_display_statement_context import _reviewed_quantities
+from au_ree_v3.census_display_statement_context import _reviewed_quantities, _reviewed_statement_context
 from au_ree_v3.comparability import TOTAL_REO_15
 from au_ree_v3.contracts import Entity, Source
 from au_ree_v3.contracts.temporal import TemporalEvidence
@@ -86,6 +87,7 @@ class ResourceBasisTests(unittest.TestCase):
         second = "2026 Example Mineral Resource estimate"
         header, unit, quantity = "Category        Tonnes", "                  Mt", "Inferred          60"
         source = {"kind": "pdf", "sha256": "a" * 64, "url": "https://example.com/estimates.pdf",
+                  "final_url": "https://example.com/estimates.pdf",
                   "project_ids": ["example"], "receipt_sha256": "receipt", "edition_id": "example-edition",
                   "temporal_decision": {"status": "ELIGIBLE", "decision_id": "temporal"}}
         content = "\n".join((first, header, unit, quantity, second, header, unit, quantity, "Notes:"))
@@ -94,7 +96,7 @@ class ResourceBasisTests(unittest.TestCase):
                 "scope_name": "Example", "scope_quotes": [second], "row_quote": "Inferred 60",
                 "material": "WHOLE_ORE", "columns": [{"use": "CORE", "rail": [17, 23],
                                                     "headers": [[6, "Tonnes"], [7, "Mt"]]}],
-                "table_panel": {"start": [5, second], "end": [9, "Notes:"]}}
+                "table_panel": {"start": [5, second], "end": [9, "Notes:"]}, "quantity_only": True}
         project = SimpleNamespace(project_id="example", name="Example Project")
         inputs = {"editions": {"receipt": source}, "projects": {"example": project},
                   "content": SimpleNamespace(read=lambda _: b"original"),
@@ -104,6 +106,12 @@ class ResourceBasisTests(unittest.TestCase):
         self.assertEqual(record["display_context"]["table_panel"]["start"]["line"], 5)
         with self.assertRaisesRegex(ValueError, "outside the original selected panel"):
             reviewed_layout_records([{**case, "row_line": 4}], **inputs)
+        temporal = SimpleNamespace(status="ELIGIBLE", cutoff="2026-12-01", publication_date="",
+                                   decision_id="temporal")
+        with patch("au_ree_v3.census_display_statement_context.reviewed_resource_layouts",
+                   return_value=((source, record),)):
+            projected = list(_reviewed_statement_context({}, {}, project, {}, None, {"receipt": temporal}))
+        self.assertEqual([(field, value) for field, value, *_ in projected], [("inf_ore_mt", "60")])
 
     def test_reviewed_display_keeps_mass_when_an_hm_denominator_cannot_be_verified(self):
         sha = "a" * 64
