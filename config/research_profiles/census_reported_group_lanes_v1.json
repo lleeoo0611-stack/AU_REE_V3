@@ -143,5 +143,130 @@
         "unit": "ppm"
       }
     }
+  ],
+  "crossfoot_bindings": [
+    {
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "parent_field": "mre_scope",
+      "scope": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off) Resource Density Tonnage Average Grade Average Grade Average Grade Average Grade Block Id Classification (SG) (t) (TREO ppm) (HREO ppm) (LREO ppm) (MREO ppm) Block 1 Inferred 1.89 35,366,009 746 305 441 193 Block 2 Inferred 1.79 87,180,242 947 388 560 249 Total Inferred 1.82 122,546,251 889 364 525 233",
+      "category": "INFERRED_ONLY",
+      "parent": {
+        "page": 6,
+        "quote": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)",
+        "locator": "PDF page 6, lines 1-2",
+        "entry_locator": "PDF page 6, lines 1-9"
+      },
+      "field": "ndpr",
+      "definition": {
+        "page": 1,
+        "quote": "• Strong magnet rare earth grades, including 192 ppm combined neodymium (Nd2O3) and praseodymium (Pr6O11), equating to approximately 23,500 tonnes of contained NdPr",
+        "locator": "PDF page 1, lines 29-30"
+      },
+      "panels": [
+        {
+          "anchor": {
+            "page": 6,
+            "quote": "Table 3 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by individual Rare Earth Oxide grades (using a >300 ppm TREO cut-off)",
+            "locator": "PDF page 6, lines 28-29"
+          },
+          "anchor_end": 29,
+          "tiers": [
+            31,
+            32
+          ]
+        }
+      ],
+      "rows": [
+        [
+          35,
+          "Total"
+        ]
+      ],
+      "control_anchors": [
+        {
+          "page": 6,
+          "quote": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)",
+          "locator": "PDF page 6, lines 1-2"
+        },
+        {
+          "page": 1,
+          "quote": "• Inferred Mineral Resource of 122.56Mt @ 889 ppm TREO for 108,954 tonnes of contained TREO metal For personal use only with 44,610t contained HREO reported at a 300 ppm TREO cut-off.",
+          "locator": "PDF page 1, lines 13-19"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-49b538453133bd968e8d",
+      "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+      "parent_field": "mre_scope",
+      "scope": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+      "category": "TOTAL",
+      "parent": {
+        "page": 28,
+        "quote": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+        "locator": "PDF page 28, line 32",
+        "entry_locator": "PDF page 28, line 32"
+      },
+      "field": "magnet_reo",
+      "definition": {
+        "page": 36,
+        "quote": "The deposit contains valuable magnet REEs; neodymium (Nd), praseodymium (Pr), dysprosium (Dy) and terbium (Tb),",
+        "locator": "PDF page 36, line 21"
+      },
+      "cutoff": {
+        "page": 28,
+        "quote": "The Global Mineral Resource reported above a 325 ppm TREO-CeO2 (TREO minus cerium oxide) cut-off grade for the Project is presented below in Table 3. This table conforms to guidelines set out in JORC Code (2012). The Koppamurra",
+        "locator": "PDF page 28, lines 24-25"
+      },
+      "panels": [
+        {
+          "anchor": {
+            "page": 28,
+            "quote": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+            "locator": "PDF page 28, line 32"
+          },
+          "anchor_end": 32,
+          "tiers": [
+            33,
+            36
+          ]
+        },
+        {
+          "anchor": {
+            "page": 28,
+            "quote": "Summary of Global Mineral Resources continued",
+            "locator": "PDF page 28, line 43"
+          },
+          "anchor_end": 43,
+          "tiers": [
+            44,
+            46
+          ]
+        }
+      ],
+      "rows": [
+        [
+          37,
+          47,
+          "Measured"
+        ],
+        [
+          38,
+          48,
+          "Indicated"
+        ],
+        [
+          39,
+          49,
+          "Inferred"
+        ],
+        [
+          40,
+          50,
+          "Grand Total"
+        ]
+      ]
+    }
   ]
 }
