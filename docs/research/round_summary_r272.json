@@ -78,7 +78,7 @@
       190
     ],
     "private_references": 0,
-    "receipt_mb": 0.18688,
+    "receipt_mb": 0.18703,
     "src_python_loc": 28,
     "tests_python_loc": 41,
     "tools_python_loc": 0
@@ -270,20 +270,20 @@
     "coordinate_audit": {
       "blocking_gate_counts": {
         "CUTOFF": 2,
-        "EVIDENCE": 9,
-        "LOCATION_ROLE": 14,
+        "EVIDENCE": 23,
         "LOCATOR": 41,
         "PRESENT": 2,
         "PROJECT_SCOPE": 4
       },
       "cells": 72,
       "exact_native_scan_sha256": "2b6750c9019878a0391099f22217430448059b2ae80ba8f3097e4d174f790da5",
-      "gzip_sha256": "35c4e9bd55ec9e6bf1a5c16e24e23689dfb9abd7059aed9bf8620268ead8adfa",
+      "gzip_sha256": "99170ae2dd2f29833e9b15f9d10fd1946797934f3296d24465019196ec7fa998",
       "native_cold_replay_exact": true,
       "new_populated_cells": 2,
       "pages": 8630,
       "path": "docs/research/census_native_coordinate_review_r272.json.gz",
-      "pdfs": 188
+      "pdfs": 188,
+      "point_role_evidence_holds": 14
     },
     "current_formal_replay": {
       "comparable_project_criteria": 9,
