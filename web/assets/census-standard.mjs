@@ -36,6 +36,7 @@ const oxideLeadLabels = {
   OXIDE_CONVERSION_FACTOR: "元素轉氧化物係數",
   PROCESS_COMPOSITE: "冶金試驗混合樣品",
   ESTIMATE_CUTOFF: "資源估算報告門檻",
+  ESTIMATION_TOP_CUT: "估算模型的截尾上限",
   COMBINED_GRADE: "合併品位欄",
 };
 
@@ -257,6 +258,7 @@ function showEvidence(project, column) {
   const oxideLead = project.oxide_label_reviews?.[column.id];
   if (oxideLead && oxideLeadLabels[oxideLead.role]) {
     element("p", `線索原件角色 · ${oxideLeadLabels[oxideLead.role]}`, panel);
+    if (oxideLead.role === "ESTIMATION_TOP_CUT") element("p", oxideLead.role_witness, panel);
     element("blockquote", oxideLead.quote, panel);
     element("p", `SHA-256 ${oxideLead.sha256} · ${oxideLead.locator}`, panel);
     const url = publicSourceURL(oxideLead.url, oxideLead.page);

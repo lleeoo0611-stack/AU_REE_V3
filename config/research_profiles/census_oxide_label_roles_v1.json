@@ -2,6 +2,29 @@
   "schema": "census-oxide-label-roles-v1",
   "panels": [
     {
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+      "page": 10,
+      "lines": [
+        6,
+        24
+      ],
+      "leads": [
+        [
+          "Ho2O3 8 ppm 8 ppm",
+          [
+            "el_ho2o3"
+          ]
+        ],
+        [
+          "Lu2O3 2.6 ppm 2.6 ppm",
+          [
+            "el_lu2o3"
+          ]
+        ]
+      ]
+    },
+    {
       "project_id": "AU-0832169526bb5ec07626",
       "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
       "page": 3,

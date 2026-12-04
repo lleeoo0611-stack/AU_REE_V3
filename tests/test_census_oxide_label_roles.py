@@ -50,6 +50,26 @@ class OxideLabelTests(unittest.TestCase):
             with self.subTest(role=role):
                 self.assertEqual(oxide_label_role(label, context)[0], role)
 
+    def test_top_cut_requires_a_local_table_caption_and_an_oxide_limit_row(self):
+        layout = ("Table 2:Top cuts applied to the mineral resource model\n"
+                  "Rare Earth oxide   Domain A   Domain B\nHo2O3   8 ppm   8 ppm\nLu2O3   2.6 ppm   2.6 ppm")
+        pin = {**self.pin, "lines": [1, 4], "leads": [
+            ["Ho2O3 8 ppm 8 ppm", ["el_ho2o3"]], ["Lu2O3 2.6 ppm 2.6 ppm", ["el_lu2o3"]],
+        ]}
+        results = read_oxide_label_panel(self.document(layout), pin)
+        self.assertEqual({k: v["role"] for k, v in results.items()}, {
+            "el_ho2o3": "ESTIMATION_TOP_CUT", "el_lu2o3": "ESTIMATION_TOP_CUT",
+        })
+        for incomplete in (
+            layout.replace("Table 2:Top cuts applied to the mineral resource model", "Table 2:Mineral Resource Estimate"),
+            layout.replace("Rare Earth oxide   Domain A   Domain B", "Table 3:Mineral Resource Estimate"),
+            layout.replace(" ppm", " grade"),
+            layout.replace("Ho2O3   8 ppm   8 ppm", "Ho2O3   8 ppm   8 ppm   9 ppm")
+                  .replace("Lu2O3   2.6 ppm   2.6 ppm", "Lu2O3   2.6 ppm   2.6 ppm   3 ppm"),
+        ):
+            with self.subTest(layout=incomplete):
+                self.assertEqual(read_oxide_label_panel(self.document(incomplete), pin), {})
+
     def test_missing_pdf_unbound_project_and_populated_field_do_not_publish_a_lead(self):
         edition = {"final_url": "https://example.org/resource.pdf", "project_ids": [self.project.project_id]}
         survey = SimpleNamespace(editions={self.sha: [edition]}, document=lambda _: self.document())
