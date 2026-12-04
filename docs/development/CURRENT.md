@@ -371,3 +371,5 @@ R215 核驗三項估算原報日期與 Salazar 截品位，展示有值增至 1,
 R216 核驗 ABx 同範圍估算原報日期並回查 188 格氧化物欄義，展示有值增至 1,497 格。 [逐格收據與離線重播](../research/census_classified_restatement_r216.md)
 
 R217 核驗 Sandy Mitchell 同範圍 MzEq 截品位，展示有值增至 1,498 格。 [逐格收據與離線重播](../research/census_sandy_cutoff_r217.md)
+
+R218 核驗 WIM150 資源估算上界與 BFS 原報結果發布日，展示有值增至 1,500 格。 [逐格收據與離線重播](../research/census_wim150_historical_release_r218.md)
