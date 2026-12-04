@@ -75,6 +75,15 @@ function evidenceItem(parent, item) {
     element("p", details.filter(Boolean).join(" · "), card);
   }
   if (proof.quote) element("blockquote", proof.quote, card);
+  if (proof.metadata?.reported_context_witness) {
+    element("blockquote", proof.metadata.reported_context_witness.quote, card);
+    if (proof.metadata.reported_cutoff_witness) {
+      element("blockquote", proof.metadata.reported_cutoff_witness.quote, card);
+    }
+  }
+  if (proof.metadata?.classification_group) {
+    element("p", `原報分類小計 · ${proof.metadata.classification_group.classification.text}`, card);
+  }
   const cutoffTable = proof.metadata?.cutoff ? proof.metadata.table_reference : null;
   if (cutoffTable) {
     element("p", `資源表 · ${cutoffTable.quote}`, card);

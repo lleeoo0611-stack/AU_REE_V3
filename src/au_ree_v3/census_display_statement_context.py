@@ -384,10 +384,12 @@ def _reviewed_values(record, cutoff, missing, document=None):
 
 def _reviewed_quantity(record, missing):
     quantity = _QUANTITY_FIELDS.get(record.get("variable"))
-    if quantity is None or record["display_context"]["material_basis"] != "WHOLE_ORE":
+    context = record["display_context"]
+    if quantity is None or context["material_basis"] != "WHOLE_ORE":
         return
     row = record["row_anchor"]
-    category = reported_resource_row_category(row["text"])
+    group = context.get("classification_group")
+    category = reported_resource_row_category(group["classification"]["text"] if group else row["text"])
     scope = record["display_scope"]
     if category in {"", "TOTAL"} and _INFERRED_SCOPE.search(scope) and not _OTHER_CLASS.search(scope):
         category = "INFERRED_ONLY"
@@ -398,11 +400,14 @@ def _reviewed_quantity(record, missing):
     value, target, transform = display_reported_measurement(record["variable"], unit, raw)
     _, low, high = reported_interval(raw)
     proof = {"header": record["header_anchor"], "unit_anchor": record["unit_anchor"]}
-    context = record["display_context"]
+    if group:
+        proof["classification_group"] = group
     if panel := context.get("table_panel"):
         proof["table_panel"] = panel
-        if note := context.get("reported_cutoff"):
-            proof["reported_cutoff_witness"] = {"quote": note, "locator": context["reported_cutoff_locator"]}
+    if panel or context.get("quantity_only"):
+        for role in ("reported_cutoff", "reported_context"):
+            if note := context.get(role):
+                proof[f"{role}_witness"] = {"quote": note, "locator": context[f"{role}_locator"]}
     if transform:
         proof["unit_conversion"] = transform
     elif unit != raw_unit:
