@@ -17,7 +17,7 @@ from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.deposit_classification import (
     ADAPTER, APPROVED_LABELS, CLAY_ROLE, POLICY_SHA, SCOPED_CLAY_VERSION, SPECULATIVE_ROLE, V2_BLOBS, V2_REF,
     deposit_description_reviews, legacy_deposit_match, load_deposit_routes, matches_reported_mineral_sands,
-    matches_scoped_clay_host,
+    matches_scoped_clay_host, reported_geological_host,
 )
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.fresh_research import verify_source_manifest
@@ -44,6 +44,15 @@ class ScopedClayHostTests(unittest.TestCase):
         "The Mineral Resource estimate JORC (2012) of the Example Project comprises 10 Mt of "
         "Inferred Resources at the clay hosted Rare Earth Element (REE) deposits (Table 1)."
     )
+
+    def test_reported_host_preserves_clay_and_geology_row_roles(self):
+        clay = "The mineralisation is hosted in weathered residual saprolitic clays derived from the rocks of the Example Zone."
+        self.assertEqual(reported_geological_host(clay), "iac")
+        self.assertIsNone(reported_geological_host(clay.replace("is hosted", "could be hosted")))
+        self.assertIsNone(reported_geological_host(clay.replace("The mineralisation", "Comparable mineralisation")))
+        sand = "• WIM style, fine-grained heavy mineral sand deposit within the Loxton Sand."
+        self.assertIsNone(reported_geological_host(sand))
+        self.assertEqual(reported_geological_host(sand, jorc_commentary=True), "HEAVY_MINERAL_SANDS")
 
     def test_mineral_sand_classification_requires_a_direct_claim(self):
         host = "The zircon and rare earth minerals (REM) of the Example deposit are hosted in HMS deposits."

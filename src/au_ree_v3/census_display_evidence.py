@@ -95,7 +95,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         raise ValueError("Publisher discovery plan differs from the frozen estimate-date verification")
     pins = {p.name: sha256(raw[p.stem]).hexdigest() for p in files}
     for name in ("source_link_discovery.py", "issuer_publication.py", "resource_statement_binding.py", "table_geometry.py", "census_jorc_tenements.py", "development.py",
-                 "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "exchange_listing.py",
+                 "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "attribute_batches.py", "exchange_listing.py",
                  "project_scope_evidence.py", "resource_statement_qualifiers.py", "resource_display_layout.py",
                  "census_native_magnet_groups.py", "classified_oxide_mass.py", "census_reported_group_lanes.py",
                  "census_class_section_resources.py", "census_oxide_label_roles.py",

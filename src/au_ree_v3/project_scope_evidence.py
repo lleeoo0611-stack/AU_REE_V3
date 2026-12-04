@@ -82,17 +82,27 @@ def discover_original_scope_aliases(document, edition, project, current_names):
             yield entry
 
 
-def bind_project_section(document, source_key, page, *, start, end, subject, quote, neighboring_subjects=()):
+def bind_project_section(document, source_key, page, *, start, end, subject, quote, neighboring_subjects=(), region=None):
     """Pin a claim to a bounded original section with an exclusive subject anchor."""
     if not _literal_in(subject, start):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
-    open_anchor = bind_native_quote(document, source_key, page, start, "PROJECT_SECTION_START")
-    close_anchor = bind_native_quote(document, source_key, page, end, "PROJECT_SECTION_BOUNDARY")
-    claim = bind_native_quote(document, source_key, page, quote, "PROJECT_SECTION_CLAIM")
+    citations = ((start, "PROJECT_SECTION_START"), (end, "PROJECT_SECTION_BOUNDARY"), (quote, "PROJECT_SECTION_CLAIM"))
+    if region is None:
+        view = _words(document.locate(page).text)
+        open_anchor, close_anchor, claim = (
+            bind_native_quote(document, source_key, page, text, role) for text, role in citations
+        )
+    else:
+        if region.page != page:
+            raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
+        view = region.text(document)
+        open_anchor, close_anchor, claim = (
+            region.anchor(document, source_key, text, role) for text, role in citations
+        )
     if not (open_anchor.text_span["end"] <= claim.text_span["start"]
             and claim.text_span["end"] <= close_anchor.text_span["start"]):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
-    window = _words(document.locate(page).text)[open_anchor.text_span["start"]:close_anchor.text_span["start"]]
+    window = view[open_anchor.text_span["start"]:close_anchor.text_span["start"]]
     if any(other.casefold() != subject.casefold() and _literal_in(other, window) for other in neighboring_subjects):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
     return open_anchor, claim, close_anchor

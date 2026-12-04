@@ -6,6 +6,7 @@ from shutil import which
 import unittest
 from decimal import Decimal
 
+from au_ree_v3.attribute_batches import NativeRegion
 from au_ree_v3.census import COLUMNS
 from au_ree_v3.census_input_diagnosis import disclosure_absence, frozen_data_gap_rows
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
@@ -94,6 +95,21 @@ class SourceScopedInputsTest(unittest.TestCase):
         sections = list(discover_project_sections(document, "s", ("North Hill Project",), ("South Hill Project",)))
         self.assertEqual(len(sections), 1)
         self.assertEqual(sections[0][1]["quote"], claim.quote)
+
+    def test_layout_section_requires_the_same_column_and_keeps_the_boundary(self):
+        text = ("                         North Hill Project\n"
+                "                         This drilling confirmed\n"
+                "For personal use only\n"
+                "                         clay-hosted mineralisation.\n"
+                "                         South Hill Project\n"
+                "                         Mineralisation is hosted in carbonate.\n")
+        doc = PDFDocument("a" * 64, (text,), "native-pdf-layout")
+        scope = {"start": "North Hill Project", "end": "South Hill Project", "subject": "North Hill",
+                 "region": NativeRegion(1, 1, 6, 26)}
+        quote = "This drilling confirmed clay-hosted mineralisation."
+        self.assertEqual(bind_project_section(doc, "s", 1, quote=quote, **scope)[1].quote, quote)
+        with self.assertRaises(DocumentError):
+            bind_project_section(doc, "s", 1, quote="Mineralisation is hosted in carbonate.", **scope)
 
     def test_alias_requires_the_same_edition_and_original_relation(self):
         source = "b" * 64

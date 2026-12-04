@@ -181,6 +181,13 @@ def _project_history(region, document, key, local):
     return region.anchor(document, key, " ".join(heading.split()), "ATTRIBUTE_HISTORY_HEADING")
 
 
+def bind_jorc_geology_row(document, source_key, region, quote):
+    """Verify the original Geology criterion and its aligned Commentary quote."""
+    criterion = _table_anchor({"adapter": "JORC_CLASSIFICATION", "row_line": region.start_line},
+                              document, source_key, region)
+    return region.anchor(document, source_key, quote, "DEPOSIT_TYPE_CLAIM", row="Geology"), criterion
+
+
 def _geology(view):
     classified = [(term, match.group()) for term, (_, pattern) in DEPOSIT_TYPES.items()
                   for match in re.finditer(pattern, view, re.I)]
