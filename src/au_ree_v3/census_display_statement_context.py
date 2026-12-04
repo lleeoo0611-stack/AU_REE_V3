@@ -7,6 +7,7 @@ import json
 import re
 import unicodedata
 
+from .census_composition_formulas import BY_GROUP, REGISTRY_V2_SHA256, registered_formula
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_editions import reviewed_estimate_edition_facts
@@ -17,6 +18,7 @@ from .census_estimate_dates import (
 from .census_native_magnet_groups import native_magnet_group_facts, summarized_magnet_group_facts
 from .census_reported_group_lanes import reported_group_lane_facts
 from .census_scoped_restatements import reviewed_classified_publication_date, reviewed_scoped_restatement_date
+from .comparability import MAGNET_OXIDE_SPECIES
 from .contracts import canonical_json
 from .development import publication_calendar_date
 from .documents import DocumentError
@@ -680,6 +682,9 @@ _DYTB_DISPLAY_SPEC = {
     "formula": "Dy2O3_kt + Tb4O7_kt",
     "precision": "sum_replayed_printed_operand_bounds",
 }
+_MASS_SCOPE = ("project_id", "scope_id", "statement_id", "source_sha256", "effective_date", "category",
+               "material_basis", "denominator_basis", "release_id", "temporal_decision_id")
+_MAGNET_MASS = BY_GROUP["COMPLETE_MAGNET4_MASS"]
 
 
 def _formal_oxide_mass(item, statuses):
@@ -700,50 +705,83 @@ def _formal_oxide_mass(item, statuses):
         return item, row, (point, low, high)
 
 
-def _matching_oxide_masses(entries, statuses):
-    operands = [entries.get("el_" + species.lower(), ()) for species in _DYTB_DISPLAY_SPEC["inputs"]]
+def _same_mass_scope(left, right):
+    return all(left.get(key) == right.get(key) for key in _MASS_SCOPE)
+
+
+def _matching_oxide_masses(entries, statuses, species):
+    operands = [entries.get("el_" + member.lower(), ()) for member in species]
     if any(len(side) != 1 for side in operands):
         return
-    pair = [_formal_oxide_mass(side[0], statuses) for side in operands]
-    if not all(pair):
+    matches = [_formal_oxide_mass(side[0], statuses) for side in operands]
+    if not all(matches) or [item["basis"] for item, _, _ in matches] != list(species):
         return
-    (dy, left, _), (tb, right, _) = pair
-    if [dy["basis"], tb["basis"]] != _DYTB_DISPLAY_SPEC["inputs"]:
+    _, base, _ = matches[0]
+    if (not all(base.get(key) for key in ("scope_id", "statement_id", "source_sha256"))
+            or any(not _same_mass_scope(base, row) or row["formula_id"] != base["formula_id"]
+                   for _, row, _ in matches[1:])):
         return
-    same = ("project_id", "scope_id", "statement_id", "source_sha256", "effective_date", "category",
-            "material_basis", "denominator_basis", "release_id", "temporal_decision_id")
-    if (not all(left.get(k) == right.get(k) for k in same)
-            or not all(left.get(k) for k in ("scope_id", "statement_id", "source_sha256"))
-            or left["formula_id"] != right["formula_id"]):
-        return
-    return pair
+    return matches
 
 
-def _dytb_display(entries, statuses, survey):
-    if entries.get("hree_dytb") or not (pair := _matching_oxide_masses(entries, statuses)):
-        return
-    (dy, row, first), (tb, _, second) = pair
-    if not survey.document(row["source_sha256"]):
-        return
+def _sum_mass_intervals(matches):
+    intervals = [interval for _, _, interval in matches]
+    quantities = tuple(chain.from_iterable(intervals))
     with localcontext() as context:
-        context.prec = max(q.adjusted() for q in (*first, *second)) - min(q.as_tuple().exponent for q in (*first, *second)) + 3
-        value, low, high = (format(a + b, "f") for a, b in zip(first, second, strict=True))
+        context.prec = max(q.adjusted() for q in quantities) - min(q.as_tuple().exponent for q in quantities) + 3
+        return tuple(sum(bounds) for bounds in zip(*intervals, strict=True))
+
+
+def _mass_display(matches, formula):
+    first, _, _ = matches[0]
+    value, low, high = map(lambda q: format(q, "f"), _sum_mass_intervals(matches))
     operands = [dict(chemical_basis=i["basis"], value=i["value"], unit=i["unit"], evidence=i["evidence"],
                      input_observation_ids=i["input_observation_ids"], derived_lineage_id=i["lineage_id"])
-                for i in (dy, tb)]
-    proof = {**dy["evidence"], "metadata": {
-        "formula": _DYTB_DISPLAY_SPEC["formula"], "rounding_interval": [low, high],
-        "formula_id": _DYTB_DISPLAY_SPEC["id"], "formula_sha256": digest(_DYTB_DISPLAY_SPEC),
-        "operands": operands, "resource_statement_id": dy["statement_id"],
+                for i, _, _ in matches]
+    proof = {**first["evidence"], "metadata": {
+        **formula, "rounding_interval": [low, high], "operands": operands,
+        "resource_statement_id": first["statement_id"],
     }}
-    yield "hree_dytb", value, proof, {
-        **{name: dy[name] for name in ("unit", "statement_id", "scope", "statement_date", "category", "material")},
-        "basis": "Dy2O3+Tb4O7", "badges": ["CALCULATED"],
-        "input_observation_ids": sorted(set(dy["input_observation_ids"]) | set(tb["input_observation_ids"])),
+    fields = {
+        **{name: first[name] for name in ("unit", "statement_id", "scope", "statement_date", "category", "material")},
+        "basis": "+".join(operand["chemical_basis"] for operand in operands), "badges": ["CALCULATED"],
+        "input_observation_ids": sorted({obs for operand in operands for obs in operand["input_observation_ids"]}),
     }
+    return value, proof, fields
+
+
+def _magnet_mass_formula(matches, statuses):
+    """Project the existing D-7 derivation only when all four operands reconcile."""
+    _, base, _ = matches[0]
+    output, = _MAGNET_MASS.outputs
+    row = statuses.get((base["project_id"], output), {})
+    rule = registered_formula(row.get("column"), _MAGNET_MASS.id, registry=REGISTRY_V2_SHA256)
+    if (not rule or row.get("formula_id") != rule["id"] or row.get("formula_sha256") != rule["sha256"]
+            or row.get("value_origin") != "FORMAL_DERIVED" or not row.get("lineage_id") or row.get("unit") != "kt"
+            or row.get("chemical_basis") != "+".join(MAGNET_OXIDE_SPECIES) or not _same_mass_scope(base, row)):
+        return
+    try:
+        precision = json.loads(row["precision"])
+        frozen_bounds = (Decimal(row["value"]), *map(Decimal, precision["rounding_interval"]))
+        frozen_inputs = set(json.loads(row["input_observation_ids"]))
+    except (InvalidOperation, KeyError, ValueError, TypeError):
+        return
+    if (precision.get("unit") == "kt" and all(bound.is_finite() for bound in frozen_bounds)
+            and frozen_bounds == _sum_mass_intervals(matches)
+            and frozen_inputs == {obs for item, _, _ in matches for obs in item["input_observation_ids"]}):
+        return {"formula": rule["expression"], "formula_id": rule["id"], "formula_sha256": rule["sha256"],
+                "derived_lineage_id": row["lineage_id"]}
 
 
 def oxide_display_summaries(entries, statuses, survey):
     for value, proof, fields in oxide_disclosure_counts(entries):
         yield "elements_reported", value, proof, fields
-    yield from _dytb_display(entries, statuses, survey)
+    if not entries.get("hree_dytb") and (pair := _matching_oxide_masses(entries, statuses, _DYTB_DISPLAY_SPEC["inputs"])):
+        if survey.document(pair[0][1]["source_sha256"]):
+            yield "hree_dytb", *_mass_display(pair, {
+                "formula": _DYTB_DISPLAY_SPEC["formula"], "formula_id": _DYTB_DISPLAY_SPEC["id"],
+                "formula_sha256": digest(_DYTB_DISPLAY_SPEC),
+            })
+    if not entries.get("magnet_reo") and (group := _matching_oxide_masses(entries, statuses, MAGNET_OXIDE_SPECIES)):
+        if (formula := _magnet_mass_formula(group, statuses)) and survey.document(group[0][1]["source_sha256"]):
+            yield "magnet_reo", *_mass_display(group, formula)
