@@ -9,13 +9,26 @@ from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_forecast_display import sold_product_rows
 from au_ree_v3.census_historical_studies import (
     _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
-    linked_study_release, reported_study_facts,
+    linked_study_release, original_study_locations, reported_study_facts,
 )
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_native_locations_keep_study_mentions_separate_from_verified_results(self):
+        document = PDFDocument("a" * 64, (
+            "The issuer released the Scoping Study for Quartz Sands.\nNPV and IRR are presented below.",
+            "The issuer plans to release the DFS for Quartz Sands.\nA later study will follow.\n",
+            "The annual report refers to results from several feasibility studies.",
+            "Prospect inventory without project development studies.",
+        ), "fixture")
+        locations = list(original_study_locations(document))
+        self.assertEqual([(row["page"], row["line"], row["recognized_stage_roles"]) for row in locations],
+                         [(1, 1, ["Scoping"]), (2, 1, []), (3, 1, [])])
+        self.assertEqual(locations[0]["quote"], "The issuer released the Scoping Study for Quartz Sands.")
+        self.assertIn("NPV and IRR", locations[0]["context"])
+
     def test_archived_feasibility_keeps_issuer_label_and_requires_completed_scoped_results(self):
         sha = "a" * 64
         notice = {

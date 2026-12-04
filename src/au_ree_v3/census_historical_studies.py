@@ -7,7 +7,10 @@ import unicodedata
 from .census_public_disclosures import exact_public_response, public_intake_rows
 from .contracts import ContractViolation
 from .contracts.temporal import TemporalEvidence, evaluate_temporal
-from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, bind_native_quote, publication_calendar_date, study_results_released
+from .development import (
+    DATED_STUDY_POLICY_V2, STUDY_STAGES, bind_native_quote, dated_study_policy_definition,
+    publication_calendar_date, study_results_released,
+)
 from .documents import DocumentError
 from .forecast import review_bound_production_scenario
 from .issuer_publication import PUBLICATION_SCHEMA, archive_index_url, parse_archive_index, verify_publisher_edition
@@ -51,6 +54,34 @@ _STUDY_OUTCOME = re.compile(
 _NARROW_STUDY_ID = re.compile(r"\b[A-Z]{2,10}\d{1,5}$")
 _ARCHIVED_FEASIBILITY = "census-archived-feasibility-results-v1"
 _MINE_PROPOSAL = r"\b(?:mine|mining)\b[^.!?]{{0,125}}\bat {asset}(?!\w)"
+_STUDY_LOCATOR_POLICY = dated_study_policy_definition(DATED_STUDY_POLICY_V2)
+_STUDY_LOCATION = re.compile(
+    r"\b(?:bankable feasibility stud(?:y|ies)|feasibility stud(?:y|ies)|BFS|"
+    + "|".join(_STUDY_LOCATOR_POLICY["stage_patterns"].values()) + r")\b", re.I,
+)
+_STUDY_LOCATION_CUE = re.compile(
+    r"\b(?:publish\w*|releas\w*|complet\w*|result\w*|delivers?|confirm\w*|NPV|IRR|outcomes?)\b", re.I,
+)
+
+
+def original_study_locations(document):
+    """Locate native study mentions for review, including past and prospective roles."""
+    for page, text in enumerate(document.pages, 1):
+        lines = [" ".join(line.split()) for line in text.splitlines()]
+        for index, line in enumerate(lines):
+            if not _STUDY_LOCATION.search(unicodedata.normalize("NFKC", line)):
+                continue
+            window = " ".join(part for part in lines[max(0, index - 1):index + 3] if part)
+            normalized = unicodedata.normalize("NFKC", window)
+            if not _STUDY_LOCATION_CUE.search(normalized):
+                continue
+            yield {
+                "page": page, "line": index + 1, "quote": line, "context": window,
+                "recognized_stage_roles": [
+                    stage for stage in sorted(STUDY_STAGES)
+                    if study_results_released(stage, normalized, policy=DATED_STUDY_POLICY_V2)
+                ],
+            }
 
 
 def _official_capture_proof(pin, store, timezone):
