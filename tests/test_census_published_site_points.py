@@ -51,7 +51,7 @@ class PublishedMineSitePointTests(TestCase):
         witness = SimpleNamespace(to_dict=lambda: {"page": 2, "role": "PUBLICATION_DATE"})
         chronology = ("2016-05-27", "2022-08-03", witness)
 
-        def review(edition=self.profile, cutoff="2026-12-01", occupied=()):
+        def review(edition=self.profile, cutoff="2026-12-01", projects=None):
             def capture(record, _, mime):
                 return {"at": "2026-12-04T00:00:00Z"}, record["sha256"].encode()
             with (
@@ -59,7 +59,7 @@ class PublishedMineSitePointTests(TestCase):
                 patch("au_ree_v3.census_published_site_points._public_dossier", return_value=chronology),
                 patch("au_ree_v3.census_published_site_points.transform_site_to_wgs84", return_value=TRANSFORMED),
             ):
-                return published_mine_site_geography(edition, registry, survey, cutoff, occupied)["cells"]
+                return published_mine_site_geography(edition, registry, survey, cutoff, projects or {})["cells"]
 
         latitude = next(row for row in review() if row["column_id"] == "latitude")
         validate_government_point_cell(latitude)
@@ -67,7 +67,7 @@ class PublishedMineSitePointTests(TestCase):
         self.assertEqual(latitude["comparable"], "NO")
         self.assertEqual(latitude["geometry_role"], "OFFICIAL_MINE_POINT")
         self.assertEqual(review(cutoff="2022-08-02"), [])
-        self.assertEqual(review(occupied={project_id}), [])
+        self.assertEqual(review(projects={project_id: {"entries": {"coordinates": ["already verified"]}}}), [])
         changed = deepcopy(self.profile)
         changed["bindings"][0]["publisher_copy"]["sha256"] = "0" * 64
         self.assertEqual(review(edition=changed), [])

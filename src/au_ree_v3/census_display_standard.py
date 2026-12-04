@@ -768,7 +768,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     links.update({(pid, key, web[pid][key]): value for (pid, key), value in carried.items()})
     links.update(add_geography(projects, geography, web, survey.cas, publications))
     mine_points = published_mine_site_geography(inputs["census_published_mine_site_points_v1"], registered, survey,
-                                              manifest["cutoff"], {pid for pid in projects if projects[pid]["entries"].get("coordinates")})
+                                              manifest["cutoff"], projects)
     links.update(add_geography(projects, mine_points, None, survey.cas, publications))
     recovered = recovered_tenement_geography(inputs.get("public_disclosure_bundle"), manifest, survey.cas, registry, projects)
     links.update(add_geography(projects, recovered, None, survey.cas, publications))

@@ -167,7 +167,7 @@ def _publication_point(pin, project, survey, cutoff, release_id):
     return selected_government_point(project.project_id, record, release_id, source_context=witnesses)
 
 
-def published_mine_site_geography(profile, registry, survey, cutoff, occupied):
+def published_mine_site_geography(profile, registry, survey, cutoff, projects):
     """Reuse the government coordinate contract while projecting supplemental native sites."""
     if profile["schema"] != SCHEMA:
         raise ValueError("Unsupported published mine site profile")
@@ -178,7 +178,7 @@ def published_mine_site_geography(profile, registry, survey, cutoff, occupied):
     selected = {}
     for pin in profile["bindings"]:
         project = pin["project_id"]
-        if project in occupied:
+        if projects.get(project, {}).get("entries", {}).get("coordinates"):
             continue
         try:
             point = _publication_point(pin, registry[project], survey, cutoff, release_id)
