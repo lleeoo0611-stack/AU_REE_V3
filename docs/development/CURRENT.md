@@ -497,3 +497,5 @@ R280 從 Luni 同版 PFS 核驗穩態年產 20,000 t FeNb／年及產品，候�
 R281 從已公布研究核驗 Mt Weld、Kalkaroo 與 WIM150 的原報產品，候選展示增至 1,620 格。[證據、逐格分流與雙 CAS 驗證](../research/census_archived_study_products_r281.md)
 
 R282 從已公布研究核驗 Mt Weld、Kalkaroo 與 WIM150 的原報年產預測，候選展示增至 1,623 格。[證據、逐格分流與雙 CAS 驗證](../research/census_archived_annual_rates_r282.md)
+
+R283 從兩份 CAS 回讀 Dy＋Tb 同表欄位與空白原生頁，候選維持 1,623 格。[逐格原件與雙 CAS 驗證](../research/census_paired_oxide_panels_r283.md)
