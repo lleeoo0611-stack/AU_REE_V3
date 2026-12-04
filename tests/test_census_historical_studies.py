@@ -6,7 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
-from au_ree_v3.census_forecast_display import sold_product_rows
+from au_ree_v3.census_forecast_display import annual_product_rows, sold_product_rows
 from au_ree_v3.census_historical_studies import (
     _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
     linked_study_release, original_study_locations, reported_study_facts,
@@ -16,6 +16,52 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_average_annual_production_uses_the_scope_and_production_lane(self):
+        sha = "a" * 64
+        subject = "Quartz products will be sold as concentrates."
+        caption = "Quartz indicative shipping schedule"
+        panel = (
+            subject,
+            " " * 26 + "Average Annual  Size of",
+            "Product",
+            " " * 27 + "Production (t)  Shipment (t)",
+            f"{'Zircon':32}1,234           222",
+            f"{'Zircon Concentrate':32}2,345           111",
+            caption,
+        )
+        table = {
+            "page": 1, "asset": "Quartz", "subject_line": 1, "header_lines": [2, 3, 4], "body_lines": [5, 6],
+            "subject": {"page": 1, "quote": subject, "locator": "PDF page 1, line 1"},
+            "caption": {"page": 1, "quote": caption, "locator": "PDF page 1, line 7"},
+        }
+        study = {"sha256": sha, "published_at": "2020-06-10", "metadata": {"temporal_decision_id": "decision"}}
+
+        def replay(lines=panel, fingerprint=sha, scope="Quartz Sands Project"):
+            document = PDFDocument(fingerprint, ("\n".join(lines),), "fixture")
+            return list(annual_product_rows(document, study, scope, "2020-06-04", table))
+
+        rows = replay()
+        self.assertEqual([(f, v, fields["unit"], fields["context"]["product_basis"])
+                          for f, v, _, _, fields in rows if f == "forecast_annual_output"],
+                         [("forecast_annual_output", "1,234", "t/yr", "Zircon"),
+                          ("forecast_annual_output", "2,345", "t/yr", "Zircon Concentrate")])
+        proof = rows[1][3]
+        self.assertEqual(proof["published_at"], "2020-06-10")
+        self.assertEqual(rows[1][4]["statement_date"], "2020-06-04")
+        self.assertEqual(proof["metadata"]["rate_value"]["text"], "1,234")
+        for invalid in (
+            {1: panel[1].replace("Average Annual", "Life of Mine  ")},
+            {1: " " * 43 + "Average Annual"},
+            {5: panel[5].replace("Zircon Concentrate", "Zircon            ")},
+            {5: panel[5].replace("2,345", "     ")},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                replay(tuple(invalid.get(i, v) for i, v in enumerate(panel)))
+        with self.assertRaises(ValueError):
+            replay(fingerprint="b" * 64)
+        with self.assertRaises(ValueError):
+            replay(scope="Another Sands Project")
+
     def test_native_locations_keep_study_mentions_separate_from_verified_results(self):
         document = PDFDocument("a" * 64, (
             "The issuer released the Scoping Study for Quartz Sands.\nNPV and IRR are presented below.",

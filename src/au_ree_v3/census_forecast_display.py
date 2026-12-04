@@ -7,18 +7,22 @@ import re
 
 from .census_display_evidence import source_anchor
 from .census_historical_studies import historical_forecast_cases, reported_study_facts, study_region
+from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_quantity_lane, unique_match
 from .contracts.temporal import evaluate_temporal
 from .development import bind_native_quote
 from .documents import DocumentError
 from .exchange_listing import same_registered_issuer
 from .forecast import forecast_display_labels, review_captured_production_scenario
+from .normalization import reported_interval
 from .observations import NUMBER
+from .resource_table_binding import column_spans_overlap
 from .sources import IntegrityError, validate_edition_proofs
 from .table_geometry import open_table_geometry
 
 _METHOD = "census-display-original-facts-v1"
 _REPORTED_ENVELOPES = "census-reported-production-envelopes-v1"
 _REPORTED_SHIPMENTS = "census-reported-product-shipments-v1"
+_ANNUAL_PRODUCT_TABLE = "census-native-annual-product-table-v1"
 _OUTBOUND_PROCESSING = re.compile(
     r"The (?P<material>[A-Z][A-Z0-9]{1,9}) (?:is|will be) transported by (?:freight|rail|road|truck|ship) "
     r"to [\w .’'-]+ (?:port|terminal) for further processing", re.I,
@@ -150,6 +154,68 @@ def sold_product_rows(document, study, scope, day, table):
         yield "product", product["label"], "FORECAST", proof, {
             "scope": scope, "statement_date": day,
             "context": {"role": "FORECAST", "basis": "Study saleable product", "product_basis": product["label"]},
+        }
+
+
+def _annual_product_table_headers(document, scope, table):
+    page = table["page"]
+    asset = re.escape(table["asset"])
+    subject, caption = (bound_line_anchor(document, table[name]) for name in ("subject", "caption"))
+    period_line, product_line, rate_line = table["header_lines"]
+    first_row, last_row = table["body_lines"]
+    if not (subject and caption and subject["page"] == caption["page"] == page
+            and re.match(rf"^{asset}\b", scope, re.I)
+            and re.match(rf"^{asset}\b", subject["quote"], re.I)
+            and re.search(rf"\b{asset}\b", caption["quote"], re.I)
+            and period_line < product_line < rate_line < first_row <= last_row
+            and subject["locator"] == f"PDF page {page}, line {table['subject_line']}"
+            and caption["locator"] == f"PDF page {page}, line {last_row + 1}"
+            and table["subject_line"] < period_line):
+        raise ValueError("Annual products must be inside the named original study table")
+    period = unique_match(span for span in read_line_spans(document, page, period_line) if span.text == "Average Annual")
+    product = unique_match(span for span in read_line_spans(document, page, product_line) if span.text == "Product")
+    rate = unique_match(span for span in read_line_spans(document, page, rate_line) if span.text == "Production (t)")
+    if not (period and product and rate and column_spans_overlap(period, rate)
+            and not column_spans_overlap(product, rate)):
+        raise ValueError("The source does not bind average annual production to the printed tonnes column")
+    return subject, caption, period, product, rate
+
+
+def annual_product_rows(document, study, scope, day, table):
+    """Read an explicit average-annual product column separately from nearby shipment sizes."""
+    if document.source_sha256 != study["sha256"]:
+        raise ValueError("Annual product rows require the same edition as the verified study")
+    subject, caption, period, product, rate = _annual_product_table_headers(document, scope, table)
+    page = table["page"]
+    first, last = table["body_lines"]
+    labels = set()
+    for row in range(first, last + 1):
+        label = unique_match(span for span in read_line_spans(document, page, row) if column_spans_overlap(product, span))
+        reading = read_quantity_lane(document, page, {"heading": (rate.line, rate.text), "unit": "t", "row": row})
+        if (not label or not reading or not re.fullmatch(r"[A-Za-z][A-Za-z -]+", label.text)
+                or label.text.casefold() in labels | {"total", "subtotal"}):
+            raise ValueError("The source must identify one individual product and one annual rate per row")
+        labels.add(label.text.casefold())
+        token, _, _, anchor = reading
+        point, low, high = reported_interval(token)
+        if point <= 0:
+            raise ValueError("The source must report a positive annual product rate")
+        proof = {
+            **study, "page": page, "quote": " ".join(document.locate(page, line=row).text.split()),
+            "locator": anchor.to_dict()["locator"],
+            "metadata": {
+                **study["metadata"], "rule": _ANNUAL_PRODUCT_TABLE, "project_scope": subject,
+                "table_caption": caption, "period_heading": period.to_dict(), "rate_heading": rate.to_dict(),
+                "product_label": label.to_dict(), "rate_value": anchor.to_dict(),
+                "printed_decimal_interval": [format(low, "f"), format(high, "f")],
+            },
+        }
+        fields = {"scope": scope, "statement_date": day, "material": "SALEABLE_PRODUCT",
+                  "context": {"role": "FORECAST", "period": "Average annual production", "product_basis": label.text}}
+        yield "product", label.text, "FORECAST", proof, fields
+        yield "forecast_annual_output", token, "FORECAST", proof, {
+            **fields, "raw_value": token, "raw_unit": "t", "unit": "t/yr",
+            "context": {**fields["context"], "product_label": label.text},
         }
 
 
@@ -315,13 +381,16 @@ def configured_study_projections(inputs, sources, registry, survey, timezone, cu
             temporal_decision_id=result["temporal_decision"]["decision_id"],
         ):
             yield pid, fact
+    layouts = {"sold_products": sold_product_rows, "annual_product_table": annual_product_rows}
     products = {(pin["project_id"], pin["report"]["source_sha256"]): pin
-                for pin in historical.get("reported_results", ()) if "sold_products" in pin}
+                for pin in historical.get("reported_results", ()) if layouts.keys() & pin.keys()}
     for pid, _, day, _, scope, study in reported_study_facts(products.values(), registry, survey, timezone, cutoff):
         sha = study["sha256"]
         try:
             document = survey.cache.pdf(survey.cas.read(sha), sha)
-            facts = tuple(sold_product_rows(document, study, scope, day, products[pid, sha]["sold_products"]))
+            pin = products[pid, sha]
+            facts = tuple(fact for key, read in layouts.items() if key in pin
+                          for fact in read(document, study, scope, day, pin[key]))
         except (OSError, ValueError, DocumentError):
             continue
         for fact in facts:

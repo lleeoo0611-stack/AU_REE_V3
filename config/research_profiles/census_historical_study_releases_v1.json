@@ -121,6 +121,23 @@
           "quote": "DFS shows Coburn will generate strong financial returns with a Pre-Tax NPV8 of A$705m and an IRR of 37%"
         },
         "issuer_cover": "STRANDLINE RESOURCES LIMITED (ASX: STA)"
+      },
+      "annual_product_table": {
+        "page": 17,
+        "asset": "Coburn",
+        "subject_line": 7,
+        "subject": {
+          "page": 17,
+          "locator": "PDF page 17, line 7",
+          "quote": "Coburn products will be sold in bulk cargo form to global mineral sands customers."
+        },
+        "caption": {
+          "page": 17,
+          "locator": "PDF page 17, line 36",
+          "quote": "Image: Coburn’s Indicative Shipping Schedule Per Product"
+        },
+        "header_lines": [29, 30, 31],
+        "body_lines": [32, 35]
       }
     },
     {
