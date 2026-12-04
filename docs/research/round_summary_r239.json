@@ -83,7 +83,7 @@
       185
     ],
     "private_references": 0,
-    "receipt_mb": 0.18224,
+    "receipt_mb": 0.18234,
     "src_python_loc": 78,
     "tests_python_loc": 21,
     "tools_python_loc": 0
@@ -622,7 +622,7 @@
         "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70"
       },
       "receipt": {
-        "gzip_sha256": "8aa3766d8e1366f9ef12a091242417a833db41688216e136671b4cc6a43bc975",
+        "gzip_sha256": "9406def4a0820077adab918127aa2ab2f7d1339e5c2d4e5dfd0bebc61c0c21cf",
         "path": "docs/research/census_classified_resource_funnel_r239.json.gz"
       }
     },
