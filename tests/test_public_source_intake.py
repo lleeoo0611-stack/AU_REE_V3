@@ -72,6 +72,21 @@ class PublicIntakeTests(unittest.TestCase):
         self.assertEqual(fetch.call_args.kwargs, {"allow_redirects": False})
         pause.assert_called_once_with(1)
 
+    def test_extended_download_timeout_is_bounded_and_recorded_for_replay(self):
+        self.write_plan(self.http(PAGE))
+        fetch = Mock(return_value=response(PAGE, body=HTML))
+        captured = self.capture(timeout=120, fetcher=fetch)
+        raw = json.loads(self.store.read(captured["receipt_sha256"]))
+        self.assertEqual(raw["execution"]["timeout_seconds"], 120)
+        self.assertEqual(fetch.call_args.args[2], 120)
+        self.assertEqual(self.store.read(raw["entries"][0]["response"]["sha256"]), HTML)
+        offline = Mock(side_effect=AssertionError("Replay must be offline"))
+        self.assertEqual(self.capture("replay", replay=captured["receipt_sha256"], fetcher=offline), captured)
+        for invalid in (0, 181):
+            with self.assertRaisesRegex(ValueError, "Source intake timeout"):
+                self.capture("invalid", timeout=invalid, fetcher=offline)
+        offline.assert_not_called()
+
     def test_replay_validates_source_bytes_and_keeps_browser_output_separate(self):
         self.write_plan(self.browser(resources=[SCRIPT]))
         fetch = Mock(side_effect=[response(PAGE, body=HTML),
