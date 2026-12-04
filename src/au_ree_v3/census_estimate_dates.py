@@ -6,14 +6,13 @@ import re
 from types import SimpleNamespace
 
 from .census_display_evidence import display_temporal, reported_resource_row_category, source_anchor
-from .census_public_disclosures import exact_public_response
+from .census_public_disclosures import exact_public_response, public_intake_rows as _receipt_rows, replay_weblink_publication
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
 from .documents import DocumentError
 from .issuer_publication import PUBLICATION_SCHEMA, archive_index_url, parse_archive_index, verify_publisher_edition
 from .issuer_status import index_scope_aliases
 from .observations import NUMBER, digest, exact_value
-from .public_source_intake import RECEIPT_SCHEMA
 from .resource_display_layout import reviewed_resource_scope
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
 from .resource_statement_qualifiers import (
@@ -246,13 +245,6 @@ def reviewed_footer_table_month(entries, registered, scoped, survey, qualified):
                           date={"as_reported": raw, "precision": "MONTH", "date": value})
     statement = scope["statement_id"] or digest([registered.project_id, edition["sha256"], witness, footer.locator])
     return value, proof, {"scope": scope["scope"], "statement_id": statement, "date_basis": "REPORTED_ESTIMATE_MONTH"}
-
-
-def _receipt_rows(store, digest):
-    result = json.loads(store.read(digest))
-    if result["schema"] != RECEIPT_SCHEMA:
-        raise ValueError("Publication bound requires an exact public intake receipt")
-    return result["entries"]
 
 
 def _referenced_total(document, table):
@@ -668,6 +660,9 @@ def reviewed_original_estimate_citation(inputs, project, entries, scoped, survey
         return None
     if linked := _linked_original_asx_bound(profile, project, scopes, scoped, survey, qualified, cutoff):
         return linked
+    archive = inputs.get(_PUBLICATION_PROFILE.replace("-", "_"), {})
+    if update := _issuer_feed_update_bound(archive, project, scopes, scoped, survey, qualified, cutoff):
+        return update
     if len(scopes) != 1:
         return None
     scope, = scopes
@@ -694,6 +689,73 @@ def reviewed_original_estimate_citation(inputs, project, entries, scoped, survey
         return _read_original_citation(survey, document, source, later, cited, pin, scope, ore, cutoff)
     except (DocumentError, OSError, ValueError, ImportError):
         return None
+
+
+def _issuer_update_witness(document, pin, scope, project, day, reviewed):
+    anchors = {name: original_resource_quote(document, spec["page"], spec["quote"]) for name, spec in pin["anchors"].items()}
+    if any(not item or item.locator != pin["anchors"][name]["locator"] for name, item in anchors.items()):
+        return None
+    cover = anchors["date"].text.removeprefix("ASX Announcement: ")
+    scope_name = pin["scope_reference"]
+    caption = anchors["caption"]
+    earlier = re.search(r"\bthe (\d{4}) Maiden resource estimate, and provide input to the (\d{4}) update\b", anchors["earlier"].text)
+    if (not project.listing_code or not re.search(rf"\bASX:\s*{re.escape(project.listing_code)}\b", anchors["issuer"].text)
+            or not (anchors["date"].page == anchors["issuer"].page == anchors["declaration"].page == caption.page == 1)
+            or publication_calendar_date(cover) != day or not earlier or not int(earlier[1]) < int(earlier[2]) == int(day[:4])
+            or len(scope_name) < 5 or not project.name.casefold().startswith(scope_name.casefold() + " ")
+            or not all(scope_name.casefold() in item.text.casefold() for item in (caption, anchors["declaration"]))
+            or "an updated Mineral Resource Estimate" not in anchors["declaration"].text
+            or (caption.text, caption.locator) != (scope["evidence"]["quote"], scope["evidence"]["locator"])):
+        return None
+    page = caption.page
+    total = anchors["total"]
+    start, end = (_original_single_line(document, page, {"physical_page": page, "locator": item.locator, "text": item.text})
+                  for item in (caption, total))
+    if (start is None or end is None or start >= end or reported_resource_row_category(total.text) != "TOTAL"
+            or anchors["appendix"].page != anchors["appendix_total"].page or anchors["appendix"].page <= page):
+        return None
+    numbers = re.findall(NUMBER, anchors["appendix_total"].text)
+    if (len(numbers) != 10 or numbers[:2] + numbers[4:] != re.findall(NUMBER, total.text)
+            or "outlined in Table 1" not in anchors["table_reference"].text or "refer to Appendix 1" not in caption.text):
+        return None
+    lines = document.locate(page).text.splitlines()
+    roles = bind_statement_qualifiers(document, (original_line_span(lines, start, page),), physical_page=page,
+                                      row_line=end, row_text=lines[end - 1], reviewed=reviewed)["roles"]
+    return anchors if roles["ESTIMATE_EFFECTIVE_DATE"]["status"] == "UNBOUND" else None
+
+
+def _issuer_feed_update_bound(profile, project, scopes, scoped, survey, qualified, cutoff):
+    pins = [pin for pin in profile.get("weblink_updates", ()) if pin["project_id"] == project.project_id]
+    if profile.get("schema") != _PUBLICATION_PROFILE or len(pins) != 1 or not survey.research_timezone:
+        return None
+    pin, = pins
+    sha = pin["source_sha256"]
+    matching = [item for item in scopes if item["evidence"].get("sha256") == sha and item["statement_id"]
+                and item["evidence"].get("locator") == pin["anchors"]["caption"]["locator"]]
+    edition = scoped.get(sha)
+    eligible = display_temporal(qualified, edition) if edition else None
+    if not eligible or eligible.status != "ELIGIBLE" or eligible.cutoff != cutoff or len(matching) != 1:
+        return None
+    scope, = matching
+    try:
+        publisher, captures, trace = replay_weblink_publication(survey.cas, pin, edition, project.listing_code, survey.research_timezone)
+        day = publisher.public_on
+        document = survey.document(sha)
+        anchors = _issuer_update_witness(document, pin, scope, project, day, survey.date_candidates(sha)) if document else None
+        if not anchors:
+            return None
+        decision = evaluate_temporal(source_sha256=sha, cutoff=cutoff, publication_date=day, acquired_at=edition["acquired_at"],
+                                     historical_date_upper_bound=day, evidence=(*captures, publisher),
+                                     historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
+    except (DocumentError, KeyError, OSError, TypeError, ValueError):
+        return None
+    if decision.status != "ELIGIBLE":
+        return None
+    evidence = {role: {"page": witness.page, "locator": witness.locator, "quote": witness.text} for role, witness in anchors.items()}
+    proof = source_anchor(edition, **evidence["date"], published_at=day, temporal_decision=decision.to_dict(),
+                          temporal_decision_id=decision.decision_id, rule=_PUBLICATION_PROFILE,
+                          first_publication=evidence, publication_archive=trace)
+    return _referenced_estimate_bound(day, proof, scope)
 
 
 def new_inferred_table_link(declaration, caption, scope_text, project_scope, cutoff):

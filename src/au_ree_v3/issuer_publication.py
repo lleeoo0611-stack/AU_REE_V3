@@ -1,7 +1,7 @@
 """Replay official announcement order and exact-edition publication dates."""
 
 from calendar import monthrange
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
 from html import unescape
 from html.parser import HTMLParser
@@ -17,6 +17,8 @@ ARCHIVE_ROOT = "https://www.asx.com.au/asx/v2/statistics/announcements.do"
 _CODE = re.compile(r"[A-Z0-9]{3,6}")
 _DOCUMENT = re.compile(r"[0-9]+-[0-9]+-[A-Za-z0-9]+")
 _DATED_OFFICIAL_PDF = re.compile(r"https://announcements\.asx\.com\.au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+\.pdf")
+_WEBLINK_FRAME = re.compile(r"(https://wcsecure\.weblink\.com\.au/Clients/([a-z0-9-]+))/headlineContents\.aspx\?", re.I)
+_WEBLINK_CLOCK = re.compile(r"/Date\((\d{13})\)/")
 NSW_PUBLIC_ATTACHMENT = "NSW_PLANNING_PORTAL_PUBLIC_ATTACHMENT"
 _NSW_INDEX = re.compile(r"https://www\.planningportal\.nsw\.gov\.au/[a-z0-9-]+")
 _NSW_ATTACHMENT = re.compile(
@@ -115,6 +117,54 @@ def parse_archive_index(raw, code, year):
             raise ValueError("Official historical index lacks a unique in-year announcement")
         records[row["key"]] = {"document_id": row["key"], "archive_day": published.isoformat(), "headline": headline}
     return sorted(records.values(), key=lambda row: (row["archive_day"], row["document_id"]), reverse=True)
+
+
+class _IssuerFrames(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.sources = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "iframe":
+            self.sources.append(dict(attrs).get("src", ""))
+
+
+def weblink_archive_feed(issuer_html, frame_url, year):
+    """Find the issuer's public archive account from its captured embedding page."""
+    frames = _IssuerFrames()
+    frames.feed(issuer_html.decode("utf-8"))
+    match = _WEBLINK_FRAME.fullmatch(frame_url)
+    if not match or frames.sources.count(frame_url) != 1 or type(year) is not int or not 2000 <= year <= 9999:
+        raise ValueError("The issuer page does not uniquely embed the claimed archive account")
+    return f"{match[1]}/HeadlineJsonP.aspx?numberHdPerPage=20&pageNumber=1&hdGroup=0&year={year}&searchWord=", match[2]
+
+
+def parse_weblink_archive(raw, code, account, year, timezone):
+    """Read the two JSON arguments of the public issuer feed without executing JavaScript."""
+    wrapper = re.fullmatch(r"\s*wl_headlinesFunction\((.+)\)\s*;?\s*", raw.decode("utf-8-sig"), re.S)
+    if not wrapper:
+        raise ValueError("Unexpected issuer archive feed envelope")
+    arguments = json.loads("[" + wrapper[1] + "]")
+    if (len(arguments) != 2 or any(not isinstance(item, dict) for item in arguments)
+            or not isinstance(arguments[0].get("headlines"), list)):
+        raise ValueError("Unexpected issuer archive feed arguments")
+    locator = re.compile(rf"https://wcsecure\.weblink\.com\.au/clients/{re.escape(account)}/headline\.aspx\?headlineid=\d+", re.I)
+    records = []
+    for row in arguments[0]["headlines"]:
+        if not isinstance(row, dict) or row.get("Symbol") != code:
+            continue
+        timestamp, url, title = (row.get(key) for key in ("datetime", "pdfLink", "HeadlineText"))
+        if not all(isinstance(value, str) for value in (timestamp, url, title)):
+            continue
+        clock = _WEBLINK_CLOCK.fullmatch(timestamp)
+        if not clock or not locator.fullmatch(url):
+            continue
+        day = datetime.fromtimestamp(int(clock[1]) // 1000, UTC).astimezone(timezone).date()
+        title = " ".join(title.split())
+        size = row.get("fileSize")
+        if day.year == year and title and type(size) is int and size > 0:
+            records.append({"url": url, "headline": title, "archive_day": day.isoformat(), "bytes": size})
+    return records
 
 
 def file_url(document_key):
