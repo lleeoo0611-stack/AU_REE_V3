@@ -18,6 +18,11 @@ from .table_geometry import open_table_geometry
 
 _METHOD = "census-display-original-facts-v1"
 _REPORTED_ENVELOPES = "census-reported-production-envelopes-v1"
+_REPORTED_SHIPMENTS = "census-reported-product-shipments-v1"
+_OUTBOUND_PROCESSING = re.compile(
+    r"The (?P<material>[A-Z][A-Z0-9]{1,9}) (?:is|will be) transported by (?:freight|rail|road|truck|ship) "
+    r"to [\w .’'-]+ (?:port|terminal) for further processing", re.I,
+)
 _ENVELOPE_DIMENSIONS = (
     (rf"MINING RATE ({NUMBER})m tonnes per annum \(Mtpa\)", rf"({NUMBER}) Mtpa\b"),
     (rf"MINE LIFE ({NUMBER})yrs Estimated mine life", rf"Min Mine Life \(Years\) ({NUMBER})$"),
@@ -194,7 +199,24 @@ def _same_envelope_dimensions(guide, report):
     return True
 
 
-def reported_production_envelope(pin, editions, project, survey, timezone, cutoff):
+def reported_shipment_anchor(document, edition, shipment, annual, product):
+    """Bind the annual scenario's named product to an outbound processing route."""
+    if shipment["page"] != annual["page"]:
+        return None
+    movement = _OUTBOUND_PROCESSING.fullmatch(shipment["quote"])
+    abbreviation = re.search(r"\(([A-Z][A-Z0-9]{1,9})\)$", product)
+    if not movement or not abbreviation or movement["material"] != abbreviation[1]:
+        return None
+    if not re.search(rf"\({re.escape(abbreviation[1])}\)$", annual["quote"]):
+        return None
+    try:
+        return bind_native_quote(document, edition["source_key"], shipment["page"], shipment["quote"],
+                                 "STUDY_OUTBOUND_PRODUCT")
+    except DocumentError:
+        return None
+
+
+def reported_production_envelope(pin, editions, project, survey, timezone, cutoff, *, shipment=None):
     """Read a separately reported annual limit while preserving its study and time roles."""
     guide, study = pin["guide"], pin["study_context"]
     if (guide["source_sha256"] == study["source_sha256"] or guide["project_id"] != project.project_id
@@ -216,18 +238,38 @@ def reported_production_envelope(pin, editions, project, survey, timezone, cutof
     temporal = result["temporal_decision"]
     day = temporal["earliest_proven_public_date"]
     for field, value, origin, source, fields in forecast_display_rows(upper_edition, guide, result, day):
-        if field != "forecast_annual_output":
-            continue
         proof = {**source, "published_at": "", "metadata": {
             **source["metadata"], "rule": _REPORTED_ENVELOPES, "capture_sha256": upper_edition["receipt_sha256"],
             "temporal_decision_id": temporal["decision_id"], "public_by": day,
             "study_context": context, "guide_throughput": throughput, "guide_mine_life": life,
         }}
-        label, _ = forecast_display_labels(guide["scenario"])
-        yield field, value, origin, proof, {
-            **fields, "date_basis": "ARCHIVED_CAPTURE_UPPER_BOUND",
-            "context": {**fields["context"], "product_label": label},
-        }
+        if field == "product":
+            anchor = reported_shipment_anchor(report, upper_edition, shipment, source, value) if shipment else None
+            if anchor:
+                proof.update(page=anchor.page, locator=anchor.locator, quote=anchor.quote)
+                proof["metadata"].update(rule=_REPORTED_SHIPMENTS, annual_product_anchor=result["evidence"][0])
+                yield field, value, origin, proof, {
+                    **fields, "date_basis": "ARCHIVED_CAPTURE_UPPER_BOUND",
+                    "context": {**fields["context"], "period": "Planned concentrate shipment for further processing"},
+                }
+        else:
+            label, _ = forecast_display_labels(guide["scenario"])
+            yield field, value, origin, proof, {
+                **fields, "date_basis": "ARCHIVED_CAPTURE_UPPER_BOUND",
+                "context": {**fields["context"], "product_label": label},
+            }
+
+
+def _configured_shipments(profile):
+    if profile is None:
+        return {}
+    if profile["schema"] != _REPORTED_SHIPMENTS:
+        raise ValueError("Unsupported reported product shipment schema")
+    records = profile["records"]
+    index = {(pin["project_id"], pin["source_sha256"]): pin["shipment"] for pin in records}
+    if len(index) != len(records):
+        raise ValueError("Duplicate reported product shipment source")
+    return index
 
 
 def configured_study_projections(inputs, sources, registry, survey, timezone, cutoff):
@@ -249,11 +291,16 @@ def configured_study_projections(inputs, sources, registry, survey, timezone, cu
     if envelopes is not None:
         if envelopes["schema"] != _REPORTED_ENVELOPES:
             raise ValueError("Unsupported reported production envelope schema")
+        shipments = _configured_shipments(inputs.get("census_reported_product_shipments_v1"))
         for pin in envelopes["cases"]:
-            pid = pin["guide"]["project_id"]
+            guide = pin["guide"]
+            pid = guide["project_id"]
             editions = {edition["sha256"]: edition for edition in sources.get(pid, ())}
             try:
-                facts = tuple(reported_production_envelope(pin, editions, registry[pid], survey, timezone, cutoff))
+                facts = tuple(reported_production_envelope(
+                    pin, editions, registry[pid], survey, timezone, cutoff,
+                    shipment=shipments.get((pid, guide["source_sha256"])),
+                ))
             except (OSError, DocumentError, IntegrityError, ValueError):
                 continue
             for fact in facts:

@@ -1,0 +1,13 @@
+{
+  "schema": "census-reported-product-shipments-v1",
+  "records": [
+    {
+      "project_id": "AU-7537d9555628040fab40",
+      "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+      "shipment": {
+        "page": 5,
+        "quote": "The HMC is transported by freight to Melbourne Port for further processing"
+      }
+    }
+  ]
+}
