@@ -2,13 +2,16 @@
 
 from copy import deepcopy
 from decimal import Decimal
+import json
 from pathlib import Path
+from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_composition_formulas import (
     CLASSIFIED_FORMULA, Quantity, REGISTRY_SHA256, REGISTRY_V2_SHA256, evaluate_formula, load_policy, registered_formula,
 )
 from au_ree_v3.classified_oxide_mass import CLASSIFIED_OXIDE_EVIDENCE, GROUP, JUPITER_REVIEW, read_original, selected_operand_evidence
+from au_ree_v3.census_display_statement_context import oxide_display_summaries
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_measurements import ResourceCell, ResourceStatement
 
@@ -35,6 +38,48 @@ def _q(*args):
 
 
 class ClassifiedOxideMassTests(unittest.TestCase):
+    def test_ndpr_display_replays_both_formal_components_and_the_exact_original(self):
+        review = JUPITER_REVIEW
+        project, source = review["project_id"], review["source_sha256"]
+        base = {"project_id": project, "source_sha256": source, "scope": review["scope"], "scope_id": "scope",
+                "statement_id": "statement", "category": review["category"], "effective_date": review["effective_date"],
+                "material_basis": "WHOLE_ORE", "release_id": "frozen", "temporal_decision_id": "gate",
+                "temporal_status": "ELIGIBLE"}
+        statuses, entries = {}, {}
+        for key, token, unit, target, value in (("ore_mt", "1.7", "Bt", "Mt", "1700"),
+                                                ("treo_grade_pct", "1,700", "ppm", "%", "0.17")):
+            statuses[project, key] = {**base, "value_origin": "FORMAL_SELECTION", "observation_id": key, "value": value,
+                                       "unit": target, "raw_value": token, "raw_unit": unit, "chemical_basis": "TREO",
+                                       "precision": json.dumps({"significant_figures": 2})}
+        for species, column, value, low, high in (("Nd2O3", "Nd2O3_氧化釹_kt", "469.600", "446.025", "493.725"),
+                                                 ("Pr6O11", "Pr6O11_氧化鐠_kt", "136.440", "131.1175", "141.8175")):
+            field = "el_" + species.lower()
+            formula = registered_formula(column, CLASSIFIED_FORMULA.id, REGISTRY_V2_SHA256)
+            statuses[project, field] = {**base, "column": column, "denominator_basis": "ABSOLUTE_RESOURCE_MASS",
+                                        "formula_id": formula["id"], "formula_sha256": formula["sha256"],
+                                        "precision": json.dumps({"unit": "kt", "rounding_interval": [low, high]})}
+            entries[field] = [{"origin": "FORMAL_DERIVED", "badges": ["VERIFIED"], "formal_key": [project, field],
+                               "lineage_id": field, "basis": species, "value": value, "unit": "kt", "material": "WHOLE_ORE",
+                               "statement_id": "statement", "scope": review["scope"], "category": review["category"],
+                               "statement_date": review["effective_date"], "input_observation_ids": ["ore_mt", "treo_grade_pct"],
+                               "evidence": {"sha256": source, "metadata": {}}}]
+
+        def displayed(document):
+            survey = SimpleNamespace(document=lambda sha: document if sha == source else None)
+            return [row for row in oxide_display_summaries(entries, statuses, survey) if row[0] == "ndpr"]
+
+        (_, value, proof, fields), = displayed(_fixture())
+        self.assertEqual((value, fields["unit"], fields["badges"]), ("606.040", "kt", ["CALCULATED"]))
+        self.assertEqual(proof["metadata"]["rounding_interval"], ["577.1425", "635.5425"])
+        self.assertEqual(proof["metadata"]["classified_source_rows"]["physical_page"], 19)
+        self.assertFalse(displayed(None))
+        self.assertFalse(displayed(_fixture(inferred=_INFERRED.replace("82 280", "82 281"))))
+        statuses[project, "treo_grade_pct"]["temporal_status"] = "CANDIDATE"
+        self.assertFalse(displayed(_fixture()))
+        statuses[project, "treo_grade_pct"]["temporal_status"] = "ELIGIBLE"
+        entries["ndpr"] = [{"value": "22", "unit": "% of TREO"}]
+        self.assertFalse(displayed(_fixture()))
+
     def test_published_rows_round_to_the_selected_total_and_can_be_evaluated(self):
         evidence = read_original(_fixture(), JUPITER_REVIEW)
         ore = _q(1700, 1650, 1750)
