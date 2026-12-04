@@ -369,3 +369,5 @@ R214 核驗 Tower 和 Yin 原始公告與分類表，估算日期展示有值增
 R215 核驗三項估算原報日期與 Salazar 截品位，展示有值增至 1,496 格。 [逐格差異、原件核對及離線重播](../research/census_scoped_estimate_editions_r215.md)
 
 R216 核驗 ABx 同範圍估算原報日期並回查 188 格氧化物欄義，展示有值增至 1,497 格。 [逐格收據與離線重播](../research/census_classified_restatement_r216.md)
+
+R217 核驗 Sandy Mitchell 同範圍 MzEq 截品位，展示有值增至 1,498 格。 [逐格收據與離線重播](../research/census_sandy_cutoff_r217.md)
