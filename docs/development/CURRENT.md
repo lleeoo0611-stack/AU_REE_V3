@@ -469,3 +469,5 @@ R264 補列 Mount Ridley 同估算的原報 Dy＋Tb 約 5,000 噸，候選展示
 R267 從選定資源原表補列 North Stanmore M&I 乾礦石量約 154.758 Mt，候選展示有值 1,599 格。[逐格原件與雙 CAS 重播](../research/census_native_mi_subtotal_r267.md)
 
 R268 回讀 65 格最近完成研究，定位原件語句及研究範圍，候選維持 1,599 格。[逐格定位與雙 CAS 重播](../research/census_study_result_locator_r268.md)
+
+R269 從 Koppamurra 同版 PFS 補列原報投產目標 by 2029，候選展示有值 1,600 格。[逐格定位與雙 CAS 重播](../research/census_planned_start_bound_r269.md)
