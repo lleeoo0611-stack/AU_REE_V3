@@ -1,5 +1,4 @@
 """Display readback must preserve the original row, purpose, and scope."""
-
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -8,16 +7,16 @@ import os
 import unittest
 from unittest.mock import patch
 
+from au_ree_v3.census_forecast_display import alternative_study_facts
 from au_ree_v3.census_display_evidence import open_inputs, tenement_references
 from au_ree_v3.census_display_statement_context import reviewed_statement_context, source_bound_statement_context
 from au_ree_v3.census_estimate_dates import display_estimate_dates, reviewed_archive_date
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, _trailing_caption_oxides, coordinate_oxide_facts
-from au_ree_v3.census_forecast_display import alternative_study_facts
 from au_ree_v3.census_display_recovery import (
     classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
-    planned_production_dates, recovered_display_editions, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
-    supplemental_forecasts,
+    planned_production_dates, recovered_display_editions, resource_subpanel, select_readback_items,
+    shared_issuer_websites, stacked_inferred_area, supplemental_forecasts,
 )
 from au_ree_v3.census_public_disclosures import (
     SCHEMA, archived_rns_indicated_resource, archived_rns_issuer_sites, archived_rns_tenements, archived_rns_witness,

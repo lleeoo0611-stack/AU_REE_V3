@@ -386,6 +386,11 @@ def add_scoped_clay(projects, facts):
             projects[pid]["entries"]["deposit_type"].append(entry(value, "INTERPRETED_DEPOSIT_STYLE", proof, **fields))
 
 
+def add_study_projections(projects, facts):
+    for pid, (field, value, origin, proof, fields) in facts:
+        projects[pid]["entries"][field].append(entry(value, origin, proof, **fields))
+
+
 def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns, inputs):
     entries = project["entries"]
     for field, value, origin, proof, fields in nested_deposit_facts(registered, editions, survey, eligible, inputs.get("census_resource_scope_sections_v1", {})):
@@ -764,10 +769,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     recovered = recovered_tenement_geography(inputs.get("public_disclosure_bundle"), manifest, survey.cas, registry, projects)
     links.update(add_geography(projects, recovered, None, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])
-    for pid, (field, value, origin, proof, fields) in configured_study_projections(
-        inputs, sources, registered, survey, timezone, manifest["cutoff"],
-    ):
-        projects[pid]["entries"][field].append(entry(value, origin, proof, **fields))
+    add_study_projections(projects, configured_study_projections(
+        inputs, sources, registered, survey, timezone, manifest["cutoff"]))
     add_scoped_clay(projects, scoped_clay_facts(inputs.get("public_disclosure_bundle"), display_sources,
                                               registered, survey, qualified, manifest["cutoff"]))
     add_scoped_clay(projects, interpreted_deposit_facts(
