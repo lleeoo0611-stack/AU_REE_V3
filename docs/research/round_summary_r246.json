@@ -78,12 +78,12 @@
       185
     ],
     "private_references": 0,
-    "receipt_mb": 0.14542,
+    "receipt_mb": 0.14588,
     "src_python_loc": 0,
     "tests_python_loc": 15,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "d211eb53874983361e504cf300fe12dd156cc33b",
+  "examined_code_commit": "572cbfba4fc2e643f56a08c5ecda93e4291d52f9",
   "file_lifecycle": {
     "added": [
       "docs/research/round_summary_r246.json",
@@ -2612,9 +2612,15 @@
       "increment_shortfall": 50,
       "native_empty_pages": 4,
       "next_likely_actionable_cohort": {
+        "candidate_physical_page": 5,
+        "candidate_source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
         "cas_bound_keys": 59,
         "column_id": "forecast_annual_output",
-        "unlockable_estimate": "UNMEASURED. The documents include some forecast dates for different phases, materials, or facilities."
+        "estimate_basis": "135 previously registered PDFs returned raw location hits for five projects. Four first-pass hits belong to other projects or facilities. One named issuer document remains a potentially eligible case, pending date and study scope.",
+        "unlockable_estimate": [
+          0,
+          1
+        ]
       },
       "originals": 141,
       "pages": 5763,
