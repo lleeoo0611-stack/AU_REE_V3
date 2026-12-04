@@ -365,3 +365,5 @@ R212 透過雙索引與凍結原件核驗 Goschen Central 估算上界，展示�
 R213 透過原始公告與同範圍重述核驗 Lyons 12&13 估算上界，展示有值增至 1,490 格。 [逐格差異、原件核對及離線重播](../research/census_scoped_lyons_restatement_r213.md)
 
 R214 核驗 Tower 和 Yin 原始公告與分類表，估算日期展示有值增至 1,492 格。 [逐格差異、原件核對及離線重播](../research/census_classified_asx_estimates_r214.md)
+
+R215 核驗三項估算原報日期與 Salazar 截品位，展示有值增至 1,496 格。 [逐格差異、原件核對及離線重播](../research/census_scoped_estimate_editions_r215.md)
