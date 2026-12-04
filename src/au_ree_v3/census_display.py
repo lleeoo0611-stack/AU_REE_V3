@@ -230,6 +230,30 @@ def display_document(*, release_id: str, columns: list[dict], project_ids: tuple
     }
 
 
+def standard_coverage(projects, columns):
+    """Count the standard display grid under its two resource applicability denominators."""
+    rows = [(p["project_id"], c, p["cells"][c["id"]]) for p in projects for c in columns]
+    result = {}
+    for algorithm, exclude in (("exclude_reviewed_no_mre", True), ("include_reviewed_no_mre", False)):
+        applicable = {"NOT_APPLICABLE"} | ({"NO_MRE_IN_REVIEWED_SOURCES"} if exclude else set())
+        decided = {"PRESENT", "NOT_REPORTED"} | applicable
+        core = [r for r in rows if r[1]["coverage"] and not r[1]["expanded"]]
+        expanded = [r for r in rows if r[1]["coverage"]]
+        present = lambda group: sum(r[2]["status"] == "PRESENT" for r in group)
+        denom = lambda group: sum(r[2]["status"] not in applicable for r in group)
+        result[algorithm] = {
+            "core_present": [present(core), denom(core)],
+            "core_determined": [sum(r[2]["status"] in decided for r in core), len(core)],
+            "expanded_present": [present(expanded), denom(expanded)],
+            "full_grid_present": [present(rows), len(rows)],
+            "by_column": {c["id"]: [present(selected), denom(selected)] for c in columns
+                          if (selected := [r for r in rows if r[1]["id"] == c["id"]])},
+            "by_project": {p["project_id"]: [present(selected), denom(selected)] for p in projects
+                           if (selected := [r for r in expanded if r[0] == p["project_id"]])},
+        }
+    return result
+
+
 def display_csv(document: dict) -> bytes:
     sink = io.StringIO(newline="")
     writer = csv.writer(sink, lineterminator="\r\n")

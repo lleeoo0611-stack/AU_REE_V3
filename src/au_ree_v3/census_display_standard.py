@@ -11,7 +11,7 @@ import re
 import tarfile
 
 from .census_class_disclosure import resource_disclosure_reviews, unpopulated_display_status
-from .census_display import display_csv, verify_display_document
+from .census_display import display_csv, standard_coverage as coverage, verify_display_document
 from .census_display_development import link_legacy_exploration, positioned_exploration_entry
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, checked_source_bytes, configured_websites, latest_announcement_evidence,
@@ -392,15 +392,16 @@ def add_study_projections(projects, facts):
         projects[pid]["entries"][field].append(entry(value, origin, proof, **fields))
 
 
-def add_study_product_readback(project, registered, scoped, survey, timezone, cutoff, bindings):
+def add_study_product_readback(project, registered, scoped, survey, timezone, cutoff, bindings, frozen, links):
     entries = project["entries"]
     if entries["product"]:
-        return False
+        return
     for field, value, origin, proof, fields in configured_product_descriptions(
         bindings, scoped, registered, survey, timezone, cutoff, entries["latest_study"],
     ):
         entries[field].append(entry(value, origin, proof, **fields))
-    return bool(entries["product"])
+    if entries["product"]:
+        link_legacy_forecasts(project, frozen, links)
 
 
 def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns, inputs):
@@ -557,29 +558,6 @@ def add_geography(projects, geography, web, store, publications):
             geometry_role=lat["geometry_role"], coordinates=coordinates))
         mapped.update({(pid, legacy, record["value"]): "coordinates" for legacy, record in pair.items()})
     return mapped
-
-
-def coverage(projects, columns):
-    rows = [(p["project_id"], c, p["cells"][c["id"]]) for p in projects for c in columns]
-    result = {}
-    for algorithm, exclude in (("exclude_reviewed_no_mre", True), ("include_reviewed_no_mre", False)):
-        applicable = {"NOT_APPLICABLE"} | ({"NO_MRE_IN_REVIEWED_SOURCES"} if exclude else set())
-        decided = {"PRESENT", "NOT_REPORTED"} | applicable
-        core = [r for r in rows if r[1]["coverage"] and not r[1]["expanded"]]
-        expanded = [r for r in rows if r[1]["coverage"]]
-        present = lambda group: sum(r[2]["status"] == "PRESENT" for r in group)
-        denom = lambda group: sum(r[2]["status"] not in applicable for r in group)
-        result[algorithm] = {
-            "core_present": [present(core), denom(core)],
-            "core_determined": [sum(r[2]["status"] in decided for r in core), len(core)],
-            "expanded_present": [present(expanded), denom(expanded)],
-            "full_grid_present": [present(rows), len(rows)],
-            "by_column": {c["id"]: [present(selected), denom(selected)] for c in columns
-                          if (selected := [r for r in rows if r[1]["id"] == c["id"]])},
-            "by_project": {p["project_id"]: [present(selected), denom(selected)] for p in projects
-                           if (selected := [r for r in expanded if r[0] == p["project_id"]])},
-        }
-    return result
 
 
 FORMAL_VALUE_COUNT = 91
@@ -819,8 +797,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"], inputs)
-        if add_study_product_readback(project, registered[pid], scoped, survey, timezone, manifest["cutoff"], product_descriptions):
-            link_legacy_forecasts(project, web[pid], links)
+        add_study_product_readback(project, registered[pid], scoped, survey, timezone, manifest["cutoff"],
+                                   product_descriptions, web[pid], links)
         positioned_exploration_entry(project, registered[pid], scoped, by_project[pid], inputs, survey, manifest, entry)
         add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
@@ -963,6 +941,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     source_profile = load_profile(config / "au_ree_census_evidence_fill_v16.json")
     registry = load_registry(source_profile.registry_path)
     inputs, evidence_pins = open_inputs(config, docs, source_manifest_sha=source_sha)
+    evidence_pins.update({name: digest(Path(__file__).with_name(name).read_bytes()) for name in ("census_display.py", Path(__file__).name)})
     intakes = tuple(dict.fromkeys([recovery_intake] if isinstance(recovery_intake, str) else recovery_intake or ()))
     for intake in intakes:
         store.read(intake)
