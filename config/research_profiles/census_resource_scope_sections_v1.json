@@ -25,5 +25,33 @@
       "subject_project_id": "AU-cae6c11543b0da5f840d",
       "quote": "1 WA1 ASX announcement dated 1 July 2024: West Arunta Project - Luni MRE."
     }
+  ],
+  "study_scope_records": [
+    {
+      "project_id": "AU-c4391f8d2a6690076436",
+      "source_sha256": "4a754bb8a75ed34774cafd5d90346f6bf3a825e764e6951cecb4948df1827c37",
+      "subject_scope": "Bulgera Gold Project",
+      "tenement": "M52/1085",
+      "physical_pages": [
+        2,
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "cover": {
+        "quote": "The Bulgera Gold Heap Leach Project"
+      },
+      "ownership": {
+        "physical_page": 5,
+        "quote": "heap leach operation at the 100%-owned Bulgera Gold Project (M52/1085) is technically and"
+      },
+      "portfolio": {
+        "physical_page": 11,
+        "subject_quote": "BULGERA GOLD",
+        "target_quote": "ARUNTA WEST SILVER- BASE METALS, REE"
+      }
+    }
   ]
 }

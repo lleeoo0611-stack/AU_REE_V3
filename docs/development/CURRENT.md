@@ -341,3 +341,5 @@ R200 核對 Cannie 與 Cummins Range 首次公開日上界，展示候選有值 
 R201 從五案部分揭露的原始資源表證明 56 格未列該個別氧化物，展示有值維持 1,474 格。 [原表、逐格差異及雙離線重播](../research/census_partial_oxide_disclosure_r201.md)
 
 R202 依原件切分他案估算及計畫文字，三案新增已查原件未見 MRE，另 84 格取得缺值依據。展示有值 1,477 格。 [原件、逐格差異及雙離線重播](../research/census_resource_scope_attribution_r202.md)
+
+R203 以 Norwest 同版研究報告及資產清單區分 Arunta West 與 Bulgera，新增一格查閱狀態並細化 28 格缺值原因。展示有值 1,478 格。 [原件、逐格差異及雙離線重播](../research/census_named_study_scope_r203.md)

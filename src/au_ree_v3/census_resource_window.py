@@ -45,6 +45,66 @@ _ADJACENT_CITATION = re.compile(
 _PROFILE_SCHEMA = "census-resource-scope-sections-v1"
 
 
+def _study_scope_proof(document, source_key, project, record):
+    """Confirm a dated study's named asset and its separation in the issuer's portfolio."""
+    subject = record["subject_scope"]
+    cover, owner, portfolio = (record[key] for key in ("cover", "ownership", "portfolio"))
+    title_words = " ".join(subject.split()[:-1])
+    cover_pattern = rf"(?:The )?{re.escape(title_words)}(?: [\w -]{{2,45}})? Project"
+    owner_phrase = re.escape(f"{subject} ({record['tenement']})")
+    if (not subject.endswith(" Project") or not re.fullmatch(cover_pattern, cover["quote"], re.I)
+            or not re.search(rf"\b(?:\d{{1,3}}%-owned|owned)\s+{owner_phrase}", owner["quote"], re.I)
+            or _has_project_name(owner["quote"], project)
+            or portfolio["subject_quote"].casefold() != title_words.casefold()
+            or not _has_project_name(portfolio["target_quote"], project)):
+        return None
+    if not re.fullmatch(r"M\d{1,4}/\d{1,8}", record["tenement"]):
+        return None
+    anchors = {
+        "study_title": (1, cover["quote"]), "study_type": (1, "Scoping Study Results"),
+        "study_ownership": (owner["physical_page"], owner["quote"]),
+        "issuer_listing": (portfolio["physical_page"], f"ASX Code {project.listing_code}"),
+        "portfolio_subject": (portfolio["physical_page"], portfolio["subject_quote"]),
+        "portfolio_target": (portfolio["physical_page"], portfolio["target_quote"]),
+    }
+    try:
+        return {key: bind_native_quote(document, source_key, page, quote, key).to_dict()
+                for key, (page, quote) in anchors.items()}
+    except DocumentError:
+        return None
+
+
+def _study_attribution(document, source_key, project, record):
+    """Replay only pages bearing the exact study heading and no target scope reference."""
+    if not (study := _study_scope_proof(document, source_key, project, record)):
+        return {}
+    heading = record["subject_scope"].upper()
+    sections = {}
+    for page in record["physical_pages"]:
+        if not 1 <= page <= len(document.pages):
+            continue
+        raw = document.locate(page).text
+        lines = [" ".join(line.split()) for line in raw.splitlines() if line.strip()]
+        if heading not in lines[:8] or _has_project_name(raw, project):
+            continue
+        flat = " ".join(raw.split())
+        hits = tuple(RESOURCE_SIGNAL.finditer(flat))
+        if not hits:
+            continue
+        try:
+            title = bind_native_quote(document, source_key, page, heading, "STUDY_PAGE_HEADING")
+        except DocumentError:
+            continue
+        first, last = hits[0], hits[-1]
+        start, end = first.start(), last.end()
+        sections[page] = [{
+            "subject_scope": record["subject_scope"], "subject_tenement": record["tenement"],
+            "kind": "NAMED_STUDY_PAGE", "locator": title.locator, "display_quote": title.quote,
+            "quote": flat[start:end], "start": start, "end": end, "study_scope_evidence": study,
+        }]
+    return sections
+
+
 def _has_project_name(text, project):
     normalized = " " + re.sub(r"[\W_]+", " ", text.casefold()).strip() + " "
     names = (re.sub(r"[\W_]+", " ", name.casefold()).strip() for name in index_scope_aliases(project))
@@ -82,18 +142,21 @@ def _other_project_quotes(edition, survey, pid, scope_profile, registry):
     sha = edition["sha256"]
     records = [record for record in scope_profile["records"]
                if (record["project_id"], record["source_sha256"]) == (pid, sha)]
-    if not records or pid not in edition["project_ids"] or not (document := survey.document(sha)):
+    studies = [record for record in scope_profile.get("study_scope_records", ())
+               if (record["project_id"], record["source_sha256"]) == (pid, sha)]
+    if not (records or studies) or pid not in edition["project_ids"] or not (document := survey.document(sha)):
         return {}
     if document.source_sha256 != sha:
         return {}
-    by_page = {}
+    source_key = edition["source_key"]
+    by_page = _study_attribution(document, source_key, registry[pid], studies[0]) if len(studies) == 1 else {}
     for record in records:
         page, quote, kind = (record[k] for k in ("physical_page", "quote", "kind"))
         other = registry.get(record["subject_project_id"])
         if other is None or not _scope_reference(quote, registry[pid], other, kind):
             continue
         try:
-            anchor = bind_native_quote(document, edition["source_key"], page, quote, kind)
+            anchor = bind_native_quote(document, source_key, page, quote, kind)
         except DocumentError:
             continue
         by_page.setdefault(page, []).append({

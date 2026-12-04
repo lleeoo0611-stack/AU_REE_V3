@@ -214,6 +214,39 @@ class CensusDisplayStandardTests(unittest.TestCase):
         self.assertEqual(review["reviewed"][0]["excluded_pages"], [2])
         self.assertEqual(review["non_estimate_mentions"][0]["source_sha256"], SHA)
 
+    def test_study_page_needs_a_distinct_asset_and_a_page_heading(self):
+        focus = SimpleNamespace(project_id=PROJECT, name="Focus Project", listing_code="EXM")
+        subject = "Neighbor Gold Project"
+        cover = "The Neighbor Gold Heap Leach Project\nScoping Study Results"
+        ownership = "Processing ore at the 100%-owned Neighbor Gold Project (M52/101) is technically viable."
+        portfolio = "ASX Code EXM\nNEIGHBOR GOLD\nFOCUS BASE METALS"
+        standard_page = "ISSUER INC\nNEIGHBOR GOLD PROJECT\nThe Mineral Resource Estimate is 50 Mt."
+        edition = {"kind": "pdf", "source_key": "native", "sha256": SHA, "project_ids": [PROJECT],
+                   "url": "https://example.com/report.pdf"}
+        dates = {(PROJECT, SHA): "2026-11-02"}
+        record = {"project_id": PROJECT, "source_sha256": SHA, "subject_scope": subject, "tenement": "M52/101",
+                  "physical_pages": [2], "cover": {"quote": cover.splitlines()[0]},
+                  "ownership": {"physical_page": 3, "quote": ownership},
+                  "portfolio": {"physical_page": 4, "subject_quote": "NEIGHBOR GOLD",
+                                "target_quote": "FOCUS BASE METALS"}}
+
+        def review(page=standard_page, named_portfolio=portfolio):
+            document = PDFDocument(SHA, (cover, page, ownership, named_portfolio), "native")
+            survey = SimpleNamespace(pages=lambda _: document.pages, document=lambda _: document,
+                                     readable_pages=lambda _: (1, 2, 3, 4))
+            profile = {"schema": "census-resource-scope-sections-v1", "records": [], "study_scope_records": [record]}
+            return audit_mre_window([edition], dates, survey, PROJECT, "2026-12-01",
+                                    registry={PROJECT: focus}, scope_profile=profile)
+
+        accepted = review()
+        self.assertTrue(accepted["no_mre_in_reviewed_sources"])
+        binding = accepted["other_project_mentions"][0]["pages"][0]["bindings"][0]
+        self.assertEqual((binding["subject_scope"], binding["subject_tenement"]), (subject, "M52/101"))
+        self.assertEqual(binding["study_scope_evidence"]["portfolio_target"]["quote"], "FOCUS BASE METALS")
+        self.assertFalse(review(standard_page.replace("NEIGHBOR GOLD PROJECT", "ISSUER OVERVIEW"))["no_mre_in_reviewed_sources"])
+        self.assertFalse(review(standard_page + "\nThe Focus Project has a new Mineral Resource Estimate.")["no_mre_in_reviewed_sources"])
+        self.assertFalse(review(named_portfolio=portfolio.replace("ASX Code EXM", "ASX Code OTH"))["no_mre_in_reviewed_sources"])
+
     def test_legacy_exchange_identifier_does_not_assert_current_listing(self):
         project = {"project_id": PROJECT, "entries": {"listing": [], "developer": []}}
         registry = SimpleNamespace(listing_code="OLD", developer=None)
