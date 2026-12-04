@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
 from au_ree_v3.census_estimate_dates import (
-    _cited_maiden_table, reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_citation,
+    _cited_maiden_table, new_inferred_table_link, reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_citation,
     reviewed_original_estimate_year, reviewed_referenced_estimate_date, reviewed_resource_note_date, reviewed_resource_panel_date,
 )
 from au_ree_v3.documents import PDFDocument
@@ -25,6 +25,23 @@ class CensusCitedOriginalEstimateTests(unittest.TestCase):
     profile = "census-original-estimate-citations-v1"
     cutoff = "2026-12-01"
     day = "2024-01-24"
+
+    def test_new_estimate_citation_requires_same_table_scope_and_cutoff(self):
+        declaration = "Table 1 presents the new JORC 2012 Resource Estimate (JORC 2012) for the Inferred category, applying a >300 ppm TREO cut-off."
+        caption = "Table 1 - Example Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)"
+        scope = "The Mineral Resource areas known as Blocks 1and 2 are within Example."
+        reference = "Blocks 1 and 2 resource scope"
+        cutoff = {"kind": "GRADE", "amount": "300", "unit": "ppm", "analyte": "TREO", "operator": ">"}
+        self.assertTrue(new_inferred_table_link(declaration, caption, scope, reference, cutoff))
+        for change, arguments in (
+            ("reissue", (declaration.replace("the new", "the previously announced"), caption, scope, reference, cutoff)),
+            ("nearby table", (declaration, caption.replace("Table 1", "Table 2"), scope, reference, cutoff)),
+            ("different block", (declaration, caption, scope.replace("and 2", "and 3"), reference, cutoff)),
+            ("different assay basis", (declaration, caption.replace("300 ppm TREO", "300 ppm TREO-CeO2"), scope, reference, cutoff)),
+            ("different comparator", (declaration, caption.replace(">300", ">=300"), scope, reference, cutoff)),
+        ):
+            with self.subTest(change=change):
+                self.assertFalse(new_inferred_table_link(*arguments))
 
     def read(self, *, scope="Example Mineral Resource", title="Quarterly Activities Report for period ended 31 December 2023",
              date="24 January 2024", grade="3.8", category="Inferred", existing_date=False, citation_eligible=True):
