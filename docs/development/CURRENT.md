@@ -321,3 +321,5 @@ R190 以同版已核驗品位與完整表頭，為 Circle Valley、Mt Clere — 
 R191 以現有公開取件流程找回五份同 SHA 的凍結原件，並從 GoldArc 年報補入 Mt Stirling — Yttria 發行人網站。展示候選有值 1,464 格。[逐網址收據、逐格差異及重播](../research/census_frozen_source_readback_r191.md)
 
 R192 以 GA8 的 ASX 年度原始索引及具名 Yttria 公告補回最新公告日，展示候選有值 1,465 格。[原始索引、逐格差異及雙離線重播](../research/census_scoped_asx_announcement_r192.md)
+
+R193 從 North Stanmore 和 Mt Weld 正式資源總量表增加兩格逐項氧化物揭露計數，另有 30 格附原件未報證據，展示候選有值 1,467 格。[原件範圍、逐格差異及雙離線重播](../research/census_formal_total_oxide_disclosure_r193.md)
