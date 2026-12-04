@@ -471,11 +471,13 @@ def _reviewed_statement_context(entries, inputs, project, scoped, survey, qualif
         anchors = record["caption_anchors"]
         scope = record["display_scope"]
         statement = digest([project.project_id, edition["sha256"], anchors])
-        if "mre_date" in missing and (archive := reviewed_archive_date(inputs, project, edition, record, survey, temporal.cutoff)):
-            archive_dates.setdefault((edition["sha256"], archive[0]), archive)
-        document = survey.document(edition["sha256"]) if survey and "mre_date" in missing else None
-        contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
-                    _reviewed_values(record, temporal.cutoff, missing, document))
+        contexts = ()
+        if not record["display_context"].get("quantity_only"):
+            if "mre_date" in missing and (archive := reviewed_archive_date(inputs, project, edition, record, survey, temporal.cutoff)):
+                archive_dates.setdefault((edition["sha256"], archive[0]), archive)
+            document = survey.document(edition["sha256"]) if survey and "mre_date" in missing else None
+            contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
+                        _reviewed_values(record, temporal.cutoff, missing, document))
         quantities = _reviewed_quantities(record, missing, entries, survey, temporal.cutoff)
         for field, value, witness, metadata, fields in chain(contexts, quantities):
             fields.update(scope=scope, statement_id=statement)

@@ -1777,7 +1777,8 @@
       },
       "qualifiers": {
         "reported_cutoff": "Mineral Resources are reported at a cut-off grade of 1.0% HM."
-      }
+      },
+      "quantity_only": true
     },
     {
       "capture_sha256": "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e",
@@ -1821,7 +1822,8 @@
       },
       "qualifiers": {
         "reported_cutoff": "in the 20 µm to 75 µm size fraction reported above a 1% total heavy mineral cut off."
-      }
+      },
+      "quantity_only": true
     },
     {
       "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
@@ -1865,7 +1867,8 @@
       },
       "qualifiers": {
         "reported_cutoff": "Mineralisation reported above a cut-off grade of 1.0% total heavy minerals (HM)."
-      }
+      },
+      "quantity_only": true
     },
     {
       "capture_sha256": "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b",
@@ -1906,7 +1909,8 @@
           30,
           "Table B Coburn Project JORC 2012 Ore Reserve Statement April 2019"
         ]
-      }
+      },
+      "quantity_only": true
     }
   ]
 }

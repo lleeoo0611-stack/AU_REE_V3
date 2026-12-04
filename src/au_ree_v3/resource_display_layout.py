@@ -359,6 +359,8 @@ def _case_records(pdf, case, source, project):
         raise ValueError("Reviewed resource row differs from the frozen PDF")
     if panel := case.get("table_panel"):
         qualifiers["table_panel"] = _reviewed_panel(lines, page, line, panel)
+    if case.get("quantity_only") is True:
+        qualifiers["quantity_only"] = True
     row_spans = layout_line_spans(lines[line - 1], page, line, disjoint=True)
     for column in case["columns"]:
         record = _column_record(case, column, source, lines, row_spans, scope)
