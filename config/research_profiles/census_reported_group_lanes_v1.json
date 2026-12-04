@@ -314,6 +314,30 @@
       }
     }
   ],
+  "reported_contained_partitions": [
+    {
+      "project_id": "AU-efff91a06cf344122d88",
+      "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+      "scope": "Mt Weld Mineral Resource",
+      "caption": {
+        "page": 2,
+        "locator": "PDF page 2, line 38",
+        "quote": "Table 1: Mt Weld Rare Earth Deposit Mineral Resource summary June 2024 at 2.5% TREO cut-off grade"
+      },
+      "caption_line": 38,
+      "rows": [41, 42, 43, 44],
+      "chemistry": {
+        "page": 2,
+        "locator": "PDF page 2, lines 46-47",
+        "quote": "*TREO = total Rare Earth Oxides (La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3) + Yttrium (Y2O3)."
+      },
+      "material": {
+        "page": 45,
+        "locator": "PDF page 45, lines 14-15",
+        "quote": "Therefore, tonnages have been estimated on a dry, in situ basis."
+      }
+    }
+  ],
   "bindings": [
     {
       "project_id": "AU-ad64122c217f0dbfabc8",

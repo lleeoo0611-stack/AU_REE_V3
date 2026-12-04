@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_class_section_resources import class_section_resource_facts
+from au_ree_v3.census_class_section_resources import class_section_resource_facts, read_reported_contained_partition
 from au_ree_v3.classified_oxide_mass import HEADER, JUPITER_REVIEW, UNITS
 from au_ree_v3.documents import PDFDocument
 
@@ -103,3 +103,38 @@ class ClassSectionResourceTests(unittest.TestCase):
     def test_projection_retains_existing_display_entry(self):
         self.entries["inf_ore_mt"] = [{"value": "existing"}]
         self.assertEqual(tuple(field for field, *_ in self.facts()), tuple(field for field in FIELDS if field != "inf_ore_mt"))
+
+
+class ReportedContainedPartitionTests(unittest.TestCase):
+    def setUp(self):
+        self.pin, = json.loads(PROFILE.read_bytes())["reported_contained_partitions"]
+        self.parent = {"page": 2, "quote": "The resource is summarised in Table 1."}
+
+    def reading(self, *, indicated="660", total="4,389", header="TREO* (‘000 tonnes)", label="Indicated",
+                cut=("2.5", "%", "TREO")):
+        pages = [""] * 45
+        page = [""] * 47
+        page[30] = self.parent["quote"]
+        page[37] = self.pin["caption"]["quote"]
+        page[39] = f" JORC Classification                Million Tonnes            TREO* (%)           {header}"
+        rows = (("Measured", "20.0", "7.2", "1,435"), (label, "15.5", "4.3", indicated),
+                ("Inferred", "71.1", "3.2", "2,295"), ("Total", "106.6", "4.1", total))
+        for line, (name, ore, grade, mass) in enumerate(rows, 40):
+            page[line] = " " * 10 + f"{name:<32}{ore:<24}{grade:<25}{mass}"
+        first, second = self.pin["chemistry"]["quote"].split("Ho2O3", 1)
+        page[45:47] = [first.strip(), f"Ho2O3{second}"]
+        pages[1] = "\n".join(page)
+        pages[44] = "\n" * 13 + "Therefore, tonnages have been estimated on a\ndry, in situ basis."
+        document = PDFDocument(self.pin["source_sha256"], tuple(pages), "layout-fixture")
+        return read_reported_contained_partition(document, self.pin, self.parent, cut)
+
+    def test_uses_only_measured_and_indicated_with_reported_precision(self):
+        subtotal, precision, _, evidence = self.reading()
+        self.assertEqual((subtotal, precision), ("2095", ("2089.5", "2100.5")))
+        self.assertEqual(evidence["class_rows"]["Measured"]["quantities"]["contained_treo_kt"]["value"]["text"], "1,435")
+
+    def test_rejects_unbalanced_partitions_and_mismatched_scope(self):
+        for changes in ({"indicated": "450"}, {"total": "4,350"}, {"header": "NdPr (kt)"},
+                        {"label": "Inferred"}, {"cut": ("2.0", "%", "TREO")}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.reading(**changes)

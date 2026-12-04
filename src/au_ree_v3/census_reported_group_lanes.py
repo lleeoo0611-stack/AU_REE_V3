@@ -5,7 +5,7 @@ import unicodedata
 from datetime import datetime
 from decimal import Decimal
 
-from .census_class_section_resources import class_section_resource_facts, native_class_subtotal_facts
+from .census_class_section_resources import class_section_resource_facts, native_class_subtotal_facts, reported_contained_partition_facts
 from .census_combined_resource_grid import read_matching_combined_estimate, read_published_class_grade
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
@@ -13,8 +13,8 @@ from .census_public_disclosures import replay_public_disclosure
 from .census_raster_resources import verify_resource_raster_precision
 from .census_resource_compilation import resource_compilation_facts
 from .census_resource_quantity_lanes import (
-    REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, read_classification_mass_lanes,
-    read_line_spans, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group,
+    CLASSIFIED_TREO_SUM, REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, classified_treo_subtotal,
+    read_classification_mass_lanes, read_line_spans, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group,
 )
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .development import publication_calendar_date
@@ -62,11 +62,6 @@ _MAGNET_MEMBERS = re.compile(
 )
 _ESTIMATE_CITATION = re.compile(r"\d+ Refer ASX Announcement dated (\d{1,2} [A-Za-z]+ \d{4})\.", re.I)
 _SUBTOTAL_CAPTION = re.compile(r"Table \d+: Updated (?P<subject>.+?) Mineral Resource Estimate by classification (?P<cutoff>.+)", re.I)
-_CLASSIFIED_TREO_SUM = {
-    "id": "census-display-classified-treo-tonnes-v1",
-    "expression": "(Measured contained TREO tonnes + Indicated contained TREO tonnes) / 1000",
-    "unit": "kt", "precision": "integer trailing zeros treated as unreported precision",
-}
 _CITED_CLASS_MASS = re.compile(
     rf"\bResource for (?P<subject>.+?) of (?P<total>{NUMBER})\s*Mt\s*@\s*(?P<grade>{NUMBER})% TREO"
     rf".{{0,160}}?[–—-]\s*including a Measured and Indicated Resource of (?P<mass>{NUMBER})\s*Mt"
@@ -781,12 +776,8 @@ def _classified_contained_fact(document, binding, date_proof, survey, cutoff):
     if any(before[0][name]["literal"] != current[label][0][name]["literal"]
            for label, before in previous.items() for name in before[0]):
         return None
-    total = current["Total"][1]
-    parts = [current[label][1] for label in RESOURCE_MASS_CLASSES[:-1]]
-    if max(total[1], sum(v[1] for v in parts)) > min(total[2], sum(v[2] for v in parts)):
-        return None
-    point, low, high = (format((a + b).scaleb(-3).normalize(), "f") for a, b in zip(*parts[:2], strict=True))
-    details = {"display_formula": _CLASSIFIED_TREO_SUM, "formula_sha256": digest(_CLASSIFIED_TREO_SUM),
+    point, low, high = classified_treo_subtotal([current[label][1] for label in RESOURCE_MASS_CLASSES])
+    details = {"display_formula": CLASSIFIED_TREO_SUM, "formula_sha256": digest(CLASSIFIED_TREO_SUM),
                "original_source_sha256": source, "original": {k: v[0] for k, v in previous.items()},
                "matching_rendition": {k: v[0] for k, v in current.items()}, "rounding_interval": [low, high]}
     return point, (low, high), details
@@ -911,6 +902,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
     yield from _reported_class_subtotal_facts(entries, spec.get("class_subtotals", ()), registered, scoped, survey, qualified, cutoff)
     yield from native_class_subtotal_facts(entries, spec.get("native_class_subtotals", ()),
                                           registered.project_id, scoped, survey, qualified, cutoff)
+    yield from reported_contained_partition_facts(entries, spec.get("reported_contained_partitions", ()),
+                                                 registered.project_id, scoped, survey, qualified, cutoff)
     yield from class_section_resource_facts(entries, spec.get("class_section_restatements", ()),
                                             registered.project_id, scoped, survey, qualified, cutoff)
     yield from _crossfoot_group_facts(entries, spec.get("crossfoot_bindings", ()), registered, scoped, survey, qualified, cutoff)

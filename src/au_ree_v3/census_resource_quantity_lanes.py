@@ -9,6 +9,11 @@ from .resource_table_binding import Span, column_spans_overlap, is_numbered_tabl
 
 _NUMBER_UNIT = re.compile(rf"(?P<number>{NUMBER})\s*(?P<unit>ppm|kg/t)?", re.I)
 RESOURCE_MASS_CLASSES = ("Measured", "Indicated", "Inferred", "Total")
+CLASSIFIED_TREO_SUM = {
+    "id": "census-display-classified-treo-tonnes-v1",
+    "expression": "(Measured contained TREO tonnes + Indicated contained TREO tonnes) / 1000",
+    "unit": "kt", "precision": "integer trailing zeros treated as unreported precision",
+}
 REPORTED_MI_MASS = re.compile(
     rf"Measured and Indicated (?:Mineral )?Resources total (?P<approximate>approximately )?"
     rf"(?P<mass>{NUMBER})\s*Mt(?=\s+@|[.,]|$)", re.I,
@@ -136,6 +141,16 @@ def verify_printed_group(number, components, denominator=None, *, ceiling=1_000_
     if point <= 0 or (ceiling is not None and point > ceiling) or max(amin, low) > min(amax, high):
         raise ValueError("The printed aggregate is inconsistent with its component quantities")
     return format(low, "f"), format(high, "f")
+
+
+def classified_treo_subtotal(bounds):
+    """Validate an exclusive four-class mass partition in tonnes before summing M&I."""
+    measured, indicated, inferred, total = bounds
+    parts = measured, indicated, inferred
+    if max(total[1], sum(item[1] for item in parts)) > min(total[2], sum(item[2] for item in parts)):
+        raise ValueError("Contained mass classification rows do not reconcile to Total")
+    return tuple(format((a + b).scaleb(-3).normalize(), "f")
+                 for a, b in zip(measured, indicated, strict=True))
 
 
 def read_classification_mass_lanes(document, caption, header, rows, summary):
