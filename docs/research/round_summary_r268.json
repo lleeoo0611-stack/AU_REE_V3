@@ -78,7 +78,7 @@
       190
     ],
     "private_references": 0,
-    "receipt_mb": 0.0782,
+    "receipt_mb": 0.07822,
     "src_python_loc": 31,
     "tests_python_loc": 13,
     "tools_python_loc": 0
@@ -599,11 +599,11 @@
     "study_audit": {
       "cohort": 65,
       "first_unverified": {
-        "NATIVE_LOCATION": 33,
-        "PROJECT_SCOPE": 8,
-        "STUDY_RESULT_LANGUAGE": 24
+        "EVIDENCE": 24,
+        "LOCATOR": 33,
+        "PROJECT_SCOPE": 8
       },
-      "gzip_sha256": "c73c01b2152d33c9d991da756fd27fe23129d44b2dbd6dbfc6a1cda611fbfaa4",
+      "gzip_sha256": "e21ca7462e70132cea856cf481dfdb263cd776fc7cfd27e667ece04f278d58d2",
       "native_empty_pages": 4,
       "native_replay_sha256": "7cba9266c7de830f4febadfac486e2a74e2e5c28c73714dca2fc26cbaa9cc449",
       "original_pdf_count": 145,
@@ -614,8 +614,8 @@
           "cells": 65,
           "documents": 145,
           "gates": {
-            "NATIVE_LOCATION": 33,
-            "RESULTS_AND_PROJECT_SCOPE": 32
+            "EVIDENCE": 32,
+            "LOCATOR": 33
           },
           "pages": 5673,
           "seconds": 33.87
@@ -624,8 +624,8 @@
           "cells": 65,
           "documents": 145,
           "gates": {
-            "NATIVE_LOCATION": 33,
-            "RESULTS_AND_PROJECT_SCOPE": 32
+            "EVIDENCE": 32,
+            "LOCATOR": 33
           },
           "pages": 5673,
           "seconds": 34.383
