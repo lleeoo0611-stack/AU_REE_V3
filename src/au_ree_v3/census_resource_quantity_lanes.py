@@ -110,3 +110,56 @@ def verify_printed_group(number, components, denominator=None, *, ceiling=1_000_
     return format(low, "f"), format(high, "f")
 
 
+_ORE_UNITS = (("Tonnes", "(Mt)"), ("Million", "Tonnes"))
+_ORE_CLASSES = {"measured": "Measured", "indicated": "Indicated", "inferred": "Inferred",
+                "total": "Total", "totals": "Total"}
+
+
+def _ore_heading(document, page, line, label):
+    """Find the right-hand unit word even when layout joins it to the row heading."""
+    spans = read_line_spans(document, page, line)
+    match = unique_match(span for span in spans if span.text.split()[-1].casefold() == label.casefold())
+    if match:
+        return Span(page, line, match.end_column - len(label) + 1, match.end_column, label)
+    return None
+
+
+def read_ore_mass_partition(document, caption, panel):
+    """Read all four ore rows in a single printed resource mass column."""
+    page = caption["page"]
+    lines = document.locate(page).text.splitlines()
+    header, unit = panel["header"]
+    start, end = panel["rows"]
+    cutoff_line = panel["cutoff_line"]
+    title = re.fullmatch(r"PDF page \d+, line (\d+)", caption["locator"])
+    if (not title or end - start != 3 or not int(title[1]) < header < unit < start < end < cutoff_line <= len(lines)
+            or any(is_numbered_table_caption(line) for line in lines[int(title[1]):cutoff_line])):
+        raise ValueError("The ore partition must belong to one resource table")
+    rails = unique_match((heading, units) for a, b in _ORE_UNITS
+                         if (heading := _ore_heading(document, page, header, a))
+                         and (units := _ore_heading(document, page, unit, b))
+                         and column_spans_overlap(heading, units))
+    if not rails:
+        raise ValueError("The resource mass header does not prove million tonnes")
+    left = min(rail.start_column for rail in rails)
+    right_edge = max(rail.end_column for rail in rails)
+    adjacent = [span for line in range(header, min(unit + 2, start)) for span in read_line_spans(document, page, line)
+                if span.start_column > right_edge]
+    if not adjacent:
+        raise ValueError("The ore column needs a distinct neighboring header")
+    right = min(adjacent, key=lambda span: (span.start_column, span.line))
+    rows = {}
+    for line in range(start, end + 1):
+        labels = read_line_spans(document, page, line)
+        category = _ORE_CLASSES.get(labels[0].text.casefold()) if labels else None
+        value = unique_match(span for span in labels[1:] if re.fullmatch(NUMBER, span.text)
+                             and left <= span.start_column <= span.end_column < right.start_column)
+        if not category or category in rows or not value or reported_interval(value.text)[1] <= 0:
+            raise ValueError("The ore partition must have a unique positive tonnage for each class")
+        rows[category] = value
+    if next(reversed(rows)) != "Total" or set(rows) != set(_ORE_CLASSES.values()):
+        raise ValueError("The ore partition requires Measured, Indicated, Inferred, and a closing Total")
+    verify_printed_group(rows["Total"].text, [item.text for label, item in rows.items() if label != "Total"], ceiling=None)
+    return {k: v.to_dict() for k, v in rows.items()}, [rail.to_dict() for rail in (*rails, right)]
+
+

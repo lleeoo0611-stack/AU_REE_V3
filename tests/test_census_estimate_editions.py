@@ -5,12 +5,34 @@ import unittest
 from au_ree_v3.census_estimate_editions import (
     read_classified_restatement, read_outline_cutoff, read_reordered_panel, read_scoped_indicated_total,
 )
+from au_ree_v3.census_resource_quantity_lanes import read_ore_mass_partition
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_statement_text import original_resource_quote
 from au_ree_v3.table_geometry import PositionedText
 
 
 class EstimateEditionTest(unittest.TestCase):
+    def test_ore_partition_aligns_million_tonnes_and_validates_the_printed_total(self):
+        title = "Table 1: Example Mineral Resource"
+        lines = [title, f"{'Resource':14}{'Million':14}TREO", f"{'Category':14}{'Tonnes':14}ppm",
+                 f"{'Inferred':15}{'41.4':13}811", f"{'Indicated':15}{'41.6':13}856",
+                 f"{'Measured':16}{'5.6':12}998", f"{'Totals':18}{'89':10}844", "Block cut-off grade (cog) = US$30/t"]
+        caption = {"page": 1, "locator": "PDF page 1, line 1", "quote": title}
+        panel = {"header": [2, 3], "rows": [4, 7], "cutoff_line": 8}
+
+        def read(text):
+            document = PDFDocument("a" * 64, ("\n".join(text),), "fixture")
+            return read_ore_mass_partition(document, caption, panel)
+
+        rows, headers = read(lines)
+        self.assertEqual([rows[key]["text"] for key in ("Measured", "Indicated", "Inferred", "Total")],
+                         ["5.6", "41.6", "41.4", "89"])
+        self.assertEqual([rail["text"] for rail in headers], ["Million", "Tonnes", "TREO"])
+        for index, bad in ((1, lines[1].replace("Million", "Billion")), (4, "Indicated                  856"),
+                           (5, lines[5].replace("Measured", "Inferred")), (6, lines[6].replace("89", "85"))):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                read([*lines[:index], bad, *lines[index + 1:]])
+
     def test_outline_cutoff_requires_applied_monetary_model_and_exact_locator(self):
         quote = ('A cut-off “reference value” of US$4.30/ Tonnes was used as a boundary between '
                  'mineralised and non-mineralised mineable alluvium.')

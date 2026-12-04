@@ -477,6 +477,10 @@
       "restatement_model": {
         "page": 6,
         "quote": "29% of the mineralised outline, and included the Wind Break deposit for the first time. (see Table 1)"
+      },
+      "ore_mass_partition": {
+        "original": {"header": [42, 44], "rows": [46, 49], "cutoff_line": 58},
+        "restatement": {"header": [33, 35], "rows": [37, 40], "cutoff_line": 49}
       }
     },
     {
