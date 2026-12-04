@@ -1,0 +1,146 @@
+"""Display original class rows corroborated by a dated restatement of the same estimate."""
+
+from decimal import Decimal
+
+from .census_display_evidence import source_anchor
+from .census_native_magnet_groups import resource_group_temporal
+from .classified_oxide_mass import REVIEWS, classified_cutoff_rows, read_original
+from .development import publication_calendar_date
+from .documents import DocumentError
+from .normalization import reported_interval
+from .resource_statement_qualifiers import reported_cutoff_values
+from .resource_statement_text import original_resource_quote
+from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, layout_line_spans
+
+_FIELDS = {"INDICATED": ("mi", "INDICATED_ONLY"), "INFERRED": ("inf", "INFERRED_ONLY")}
+_MEASURES = (("ore_mt", "Mt", "ORE"), ("treo_grade", "ppm", "TREO"))
+_RULE = "census-class-section-restatements-v1"
+
+
+def _anchor(document, page, text):
+    found = original_resource_quote(document, page, text)
+    if not found:
+        raise ValueError("Class section source witness is missing or ambiguous")
+    return {"page": found.page, "quote": found.text, "locator": found.locator}
+
+
+def _edition(survey, scoped, qualified, cutoff, pin, project_id):
+    edition = scoped[pin["sha256"]]
+    if edition["project_ids"] != [project_id] or edition["receipt_sha256"] != pin["capture_sha256"]:
+        raise ValueError("Class section edition is not bound to this project")
+    temporal, context = resource_group_temporal(edition, survey, qualified, cutoff)
+    document = survey.document(edition["sha256"])
+    if (document is None or temporal is None or temporal.status != "ELIGIBLE"
+            or temporal.publication_date != pin["publication_date"]):
+        raise ValueError("Class section edition lacks exact temporal eligibility")
+    proof = source_anchor(edition, rule=_RULE, published_at=temporal.publication_date,
+                          temporal_decision_id=temporal.decision_id, capture_sha256=edition["receipt_sha256"], **context)
+    return document, proof
+
+
+def _reviewed_cutoff(entries, proof, review):
+    required = (review["scope"], review["category"], review["effective_date"])
+    parents = [item for item in entries.get("mre_scope", ()) if item["evidence"].get("sha256") == review["source_sha256"]
+               and (item["scope"], item["category"], item["statement_date"]) == required and item["statement_id"]]
+    parent, = parents
+    cutoffs = [item["evidence"] for item in entries.get("mre_cutoff", ()) if item["statement_id"] == parent["statement_id"]
+               and item["evidence"].get("sha256") == proof["sha256"]]
+    evidence, = cutoffs
+    binding = evidence["metadata"]["reported_base_cutoff_evidence"]
+    if (binding["scope"] != parent["scope"] or binding["source_sha256"] != proof["sha256"]
+            or [binding[key] for key in ("amount", "unit", "analyte")] != review["cutoff"]):
+        raise ValueError("Class sections use a different cutoff than the selected estimate")
+    return parent, evidence
+
+
+def _study_rows(document, pin, review, original_date):
+    page = pin["page"]
+    citation = _anchor(document, page, pin["citation"])
+    caption = _anchor(document, page, pin["caption"])
+    threshold = _anchor(document, page, pin["threshold"])
+    precision = _anchor(document, page, pin["precision"])
+    reported, = reported_cutoff_values(threshold["quote"])
+    if ([reported["amount"].replace(",", ""), reported["unit"], reported["analyte"]] != review["cutoff"]
+            or publication_calendar_date(pin["original_date_text"]) != original_date
+            or f"announced on {pin['original_date_text']}" not in citation["quote"]):
+        raise ValueError("The study does not cite the original estimate and its headline cutoff")
+    lines = document.pages[page - 1].splitlines()
+    header, units, end = pin["header_line"], pin["unit_line"], pin["end_line"]
+    if (not caption["locator"].endswith(f"line {pin['caption_line']}")
+            or not precision["locator"].endswith(f"line {end}")
+            or not pin["caption_line"] < header < units < end <= len(lines)
+            or any(is_numbered_table_caption(line) for line in lines[pin["caption_line"]:end])):
+        raise ValueError("The study class rows cross the original table boundary")
+    rows = classified_cutoff_rows(lines[units:end - 1], review, column_count=len(lines[header - 1].split()), first_line=units + 1)
+    return rows, {"table_caption": caption, "original_citation": citation, "headline_cutoff": threshold,
+                  "precision_witness": precision}, header, units
+
+
+def _section_lanes(document, page, row, header, units):
+    def spans(index):
+        return layout_line_spans(document.locate(page, line=index).text, page, index, disjoint=True)
+
+    headings, suffixes, values = (spans(index) for index in (header, units, row["line"]))
+    if tuple(span.text for span in values) != tuple(row["tokens"]):
+        raise ValueError("The parsed category values must match native column spans")
+    if ((headings[0].text, suffixes[0].text) not in {("Cut-", "off"), ("Cut-off", "TREO")}
+            or not all(column_spans_overlap(values[0], span) for span in (headings[0], suffixes[0]))):
+        raise ValueError("Class section cutoff is outside the native cutoff lane")
+    reading = {}
+    for index, labels in enumerate((("Million", "Tonnes"), ("TREO", "ppm")), start=1):
+        heading, unit, value = headings[index], suffixes[index], values[index]
+        if ((heading.text, unit.text) != labels or not column_spans_overlap(value, heading)
+                or not column_spans_overlap(value, unit)):
+            raise ValueError("Class section number lacks a matching native quantity header and unit")
+        reading[index] = {"header": heading.to_dict(), "unit_anchor": unit.to_dict(), "value_anchor": value.to_dict()}
+    return reading
+
+
+def _verified_sections(pin, project_id, entries, scoped, survey, qualified, cutoff):
+    primary, primary_proof = _edition(survey, scoped, qualified, cutoff, pin["original"], project_id)
+    study, study_proof = _edition(survey, scoped, qualified, cutoff, pin["study"], project_id)
+    review = REVIEWS[primary.source_sha256]
+    if review["project_id"] != project_id or review["source_capture_sha256"] != pin["original"]["capture_sha256"]:
+        raise ValueError("Source is outside the reviewed resource classification")
+    parent, selected_cutoff = _reviewed_cutoff(entries, primary_proof, review)
+    original = read_original(primary, review)
+    study_rows, study_context, header, units = _study_rows(study, pin["study"], review, primary_proof["published_at"])
+    corroborating = {row["category"]: row for row in study_rows}
+    for row in original["rows"]:
+        other = corroborating[row["category"]]
+        first = _section_lanes(primary, original["physical_page"], row, original["header"]["line"], original["units"]["line"])
+        second = _section_lanes(study, pin["study"]["page"], other, header, units)
+        if any(Decimal(row["tokens"][i].replace(",", "")) != Decimal(other["tokens"][i].replace(",", "")) for i in first):
+            raise ValueError("The original and restatement disagree about the reported class quantities")
+        tag, classification = _FIELDS[row["category"]]
+        for index, (suffix, unit, basis) in enumerate(_MEASURES, start=1):
+            locus = first[index]["value_anchor"]
+            _, low, high = reported_interval(locus["text"], significant_figures=original["significant_figures"])
+            proof = {**primary_proof, "page": original["physical_page"], "locator": locus["locator"], "quote": row["quote"],
+                     "metadata": {**primary_proof["metadata"], **first[index], "display_only": True,
+                                  "publisher_significant_figures": original["significant_figures"],
+                                  "class_heading": row["category_heading"], "parent_scope": parent["evidence"],
+                                  "dry_basis_witness": review["dry_basis_witness"],
+                                  "selected_cutoff": selected_cutoff,
+                                  "restatement": {**study_proof, **study_context, **second[index], "quote": other["quote"],
+                                                  "page": pin["study"]["page"],
+                                                  "locator": second[index]["value_anchor"]["locator"]}}}
+            yield f"{tag}_{suffix}", locus["text"], proof, {
+                "raw_value": locus["text"], "raw_unit": unit, "unit": unit, "basis": basis, "material": "WHOLE_ORE",
+                "category": classification, "scope": parent["scope"], "statement_date": parent["statement_date"],
+                "statement_id": parent["statement_id"], "native_precision": (format(low, "f"), format(high, "f")),
+            }
+
+
+def class_section_resource_facts(entries, spec, project_id, scoped, survey, qualified, cutoff):
+    if not cutoff:
+        return
+    for pin in spec:
+        if pin["project_id"] != project_id:
+            continue
+        try:
+            # Verify the complete set before exposing any individual value.
+            facts = tuple(_verified_sections(pin, project_id, entries, scoped, survey, qualified, cutoff))
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        yield from (fact for fact in facts if not entries.get(fact[0]))

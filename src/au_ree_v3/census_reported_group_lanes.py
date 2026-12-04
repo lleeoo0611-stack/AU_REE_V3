@@ -2,6 +2,7 @@
 
 import re
 
+from .census_class_section_resources import class_section_resource_facts
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
@@ -394,6 +395,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
     if spec["schema"] != RULE:
         raise ValueError("Unsupported resource group lane schema")
     yield from _reported_class_subtotal_facts(entries, spec.get("class_subtotals", ()), registered, scoped, survey, qualified, cutoff)
+    yield from class_section_resource_facts(entries, spec.get("class_section_restatements", ()),
+                                            registered.project_id, scoped, survey, qualified, cutoff)
     yield from _crossfoot_group_facts(entries, spec.get("crossfoot_bindings", ()), registered, scoped, survey, qualified, cutoff)
     for binding in spec["bindings"]:
         field, sha = binding["field"], binding["source_sha256"]

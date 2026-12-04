@@ -140,6 +140,20 @@ function evidenceItem(parent, item) {
     link.rel = "noopener noreferrer";
   }
   if (proof.locator) element("p", proof.locator, card);
+  const restatement = proof.metadata?.restatement;
+  if (restatement?.headline_cutoff?.quote) {
+    const linkText = `同一估算的後續報告第 ${restatement.page} 頁`;
+    element("p", [restatement.published_at, restatement.locator, `SHA-256 ${restatement.sha256}`].join(" · "), card);
+    element("blockquote", restatement.headline_cutoff.quote, card);
+    element("blockquote", restatement.quote, card);
+    const restatementURL = publicSourceURL(restatement.url, restatement.page);
+    if (restatementURL) {
+      const link = element("a", linkText, card);
+      link.href = restatementURL;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   const studyScope = proof.metadata?.study_scope_witness;
   const scopeURL = publicSourceURL(proof.url, studyScope?.page);
   if (studyScope?.quote && scopeURL) {

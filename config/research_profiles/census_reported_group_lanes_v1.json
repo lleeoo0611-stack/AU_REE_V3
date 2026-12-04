@@ -1,5 +1,30 @@
 {
   "schema": "census-reported-group-lanes-v1",
+  "class_section_restatements": [
+    {
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "original": {
+        "sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+        "capture_sha256": "3df5436d06eafadbddcfd59b12401b47f19de724394f19bedb9245c9ecb4e9d2",
+        "publication_date": "2026-10-12"
+      },
+      "study": {
+        "sha256": "5e88f8aaf0d5da1a9de7f64ec7628ffea48e1a22a7daf296b563e5ee5aa65328",
+        "capture_sha256": "76aefb007cc2c5e2226a7e5e9e4b99d5fd0096f1caf5369ea2a33aaf6bc9c80a",
+        "publication_date": "2026-10-20",
+        "page": 27,
+        "citation": "The Scoping Study is underpinned by the JORC 2012 compliant Jupiter Mineral Resource Estimate announced on 12 October 2026.",
+        "original_date_text": "12 October 2026",
+        "caption": "Table 8 | Jupiter Mineral Resource by TREO lower cut-off grade",
+        "caption_line": 13,
+        "header_line": 15,
+        "unit_line": 16,
+        "end_line": 39,
+        "precision": "Mineral Resources are rounded to two significant figures and totals may not sum",
+        "threshold": "The 1,000 ppm TREO lower cut-off is used for headline Mineral Resource reporting."
+      }
+    }
+  ],
   "bindings": [
     {
       "project_id": "AU-ad64122c217f0dbfabc8",
