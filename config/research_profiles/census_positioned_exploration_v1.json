@@ -14,5 +14,40 @@
       "column_start": 64,
       "caption_line": 26
     }
+  ],
+  "filed_bindings": [
+    {
+      "page": 8,
+      "source_sha256": "e37750161e156498c0462ab537117037e61d77295243037a0be0fbf720be2757",
+      "scope_quote": "EL33006",
+      "scope_section_quote": "Most of the office studies for the relinquished area of EL33006 focused on past work and the geology of the area to understand the potential prospectivity and mineral systems. Likewise, preparation for fieldwork began with a comprehensive review of regional geology, deposit types, and prior exploration efforts within the project area. New equipment, including Thermo Scientific PRD4 “RadEye” handheld scintillometers and SciAps X555 portable X-ray fluorescence (pXRF) analyser, were tested in the office to ensure efficient sample analysis in the field. A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. However, due to the challenging scrubby terrain, field sampling was instead conducted along pre-existing tracks.",
+      "scope_context": "Most of the office studies for the relinquished area of EL33006 focused on past work and the geology of the area to understand the potential prospectivity and mineral systems. Likewise, preparation for fieldwork began with a comprehensive review of regional geology, deposit types, and prior exploration efforts within the project area. New equipment, including Thermo Scientific PRD4 “RadEye” handheld scintillometers and SciAps X555 portable X-ray fluorescence (pXRF) analyser, were tested in the office to ensure efficient sample analysis in the field. A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. However, due to the challenging scrubby terrain, field sampling was instead conducted along pre-existing tracks.",
+      "quote": "A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. However, due to the challenging scrubby terrain, field sampling was instead conducted along pre-existing tracks.",
+      "event_date_token": "September 2022",
+      "project_id": "AU-430f216ca620b69af5f9",
+      "receipt_sha256": "273107ee5d04b33c2fc67f6d5fc91fdbb006866210cd3a9c1c9dbfa20d7769c0"
+    },
+    {
+      "page": 9,
+      "source_sha256": "06916f0c5d2b6e1c52d38f04cfcab7f17d95d23f77bf5d12389d351a37b2205a",
+      "scope_quote": "EL33000",
+      "scope_section_quote": "Most of the office studies for EL33000 focused on past work and the geology of the area to understand the potential prospectivity and mineral systems. Likewise, preparation for fieldwork began with a comprehensive review of regional geology, deposit types, and prior exploration efforts within the project area. A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. Field work was attempted during the reconnaissance potion of the campaign. However, due to challenging terrain, no field sampling could be conducted.",
+      "scope_context": "Most of the office studies for EL33000 focused on past work and the geology of the area to understand the potential prospectivity and mineral systems. Likewise, preparation for fieldwork began with a comprehensive review of regional geology, deposit types, and prior exploration efforts within the project area. A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. Field work was attempted during the reconnaissance potion of the campaign. However, due to challenging terrain, no field sampling could be conducted.",
+      "quote": "A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. Field work was attempted during the reconnaissance potion of the campaign. However, due to challenging terrain, no field sampling could be conducted.",
+      "event_date_token": "September 2022",
+      "project_id": "AU-70fc8a7de18ad8209c32",
+      "receipt_sha256": "e250cea2644630aec89ecf83eaf4def5e503c994ba4a70c250279a743c4cefeb"
+    },
+    {
+      "page": 10,
+      "source_sha256": "e6bed25382926c6dc85a982e9f8831d70f681fe64782283f4825b00947f650e0",
+      "scope_quote": "EL33004",
+      "scope_section_quote": "Most of the office studies for EL33004 focused on past work and the geology of the area to understand the potential prospectivity and mineral systems. Likewise, preparation for fieldwork began with a comprehensive review of regional geology, deposit types, and prior exploration efforts within the project area. New equipment, including Thermo Scientific PRD4 “RadEye” handheld scintillometers and SciApps X555 portable X-ray fluorescence (pXRF) analyser, were tested in the office to ensure efficient sample analysis in the field. A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. However, due to challenging terrain, field sampling was instead conducted along pre- existing tracks.",
+      "scope_context": "Most of the office studies for EL33004 focused on past work and the geology of the area to understand the potential prospectivity and mineral systems. Likewise, preparation for fieldwork began with a comprehensive review of regional geology, deposit types, and prior exploration efforts within the project area. New equipment, including Thermo Scientific PRD4 “RadEye” handheld scintillometers and SciApps X555 portable X-ray fluorescence (pXRF) analyser, were tested in the office to ensure efficient sample analysis in the field. A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. However, due to challenging terrain, field sampling was instead conducted along pre- existing tracks.",
+      "quote": "A detailed grid soil sampling program was initially designed for the first field campaign in September 2022. However, due to challenging terrain, field sampling was instead conducted along pre- existing tracks.",
+      "event_date_token": "September 2022",
+      "project_id": "AU-97137ef07af49e3607b2",
+      "receipt_sha256": "3fe4a7222723ebb28b7b5e34d0136271841ed282f230d49b352cd093545dc166"
+    }
   ]
 }
