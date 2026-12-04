@@ -6,22 +6,26 @@ import re
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_resource_quantity_lanes import (
-    REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, read_classification_mass_lanes,
-    unique_match, verify_printed_group,
+    CLASSIFIED_TREO_SUM, REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, classified_treo_subtotal,
+    read_classification_mass_lanes, read_line_spans, unique_match, verify_printed_group,
 )
 from .classified_oxide_mass import REVIEWS, classified_cutoff_rows, read_original
+from .comparability import TOTAL_REO_15
 from .development import publication_calendar_date
 from .documents import DocumentError
-from .normalization import reported_interval
+from .normalization import exact_unit_exponent, reported_interval
+from .observations import digest
 from .resource_statement_qualifiers import reported_cutoff_values
-from .resource_statement_text import original_resource_quote
-from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, layout_line_spans
+from .resource_statement_text import original_resource_quote, reported_treo_species
+from .resource_table_binding import bind_page_row, column_spans_overlap, is_numbered_table_caption, layout_line_spans
 
 _FIELDS = {"INDICATED": ("mi", "INDICATED_ONLY"), "INFERRED": ("inf", "INFERRED_ONLY")}
 _MEASURES = (("ore_mt", "Mt", "ORE"), ("treo_grade", "ppm", "TREO"))
 _RULE = "census-class-section-restatements-v1"
 _NATIVE_SUBTOTAL_RULE = "census-native-class-subtotal-v1"
 _DRY_BASIS = re.compile(r"Mineral Resource tonnages (?:are|were) (?:estimated and )?reported on a dry basis\.", re.I)
+_DRY_RESOURCE = re.compile(r"\btonnages have been estimated on a dry, in situ basis\.", re.I)
+_CONTAINED_FIELDS = ("ore_mt", "grade", "contained_treo_kt")
 
 
 def read_native_class_subtotal(document, pin, selected_total, cutoff):
@@ -95,6 +99,90 @@ def native_class_subtotal_facts(entries, bindings, project_id, scoped, survey, q
             "basis": "ORE", "material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL",
             "scope": parent["scope"], "statement_date": parent["statement_date"], "statement_id": parent["statement_id"],
             "native_precision": precision,
+        }
+
+
+def _native_contained_row(document, caption, page, row, category):
+    label, *_ = read_line_spans(document, page, row)
+    if label.text != category:
+        raise ValueError("The printed JORC category does not match the partition")
+    columns = bind_page_row(document, page=page, row_line=row, caption_line=caption)
+    cells = {key: unique_match(cell for cell in columns if cell.variable == key) for key in _CONTAINED_FIELDS}
+    if any(cell is None or cell.header is None or cell.unit_label is None for cell in cells.values()):
+        raise ValueError("The resource row lacks one or more named quantity columns")
+    ore, grade, mass = (cells[key] for key in _CONTAINED_FIELDS)
+    if ore.unit != "Mt" or grade.unit not in ("%", "ppm") or grade.chemical_basis != "TREO" or mass.chemical_basis != "TREO":
+        raise ValueError("Expected bulk ore tonnes, TREO grade and contained TREO mass")
+    integral = mass.value.text.replace(",", "")
+    if not integral.isdecimal() or int(integral) <= 0:
+        raise ValueError("Expected a positive original integer mass")
+    exponent = exact_unit_exponent(mass.unit, "t")
+    bounds = tuple(a.scaleb(exponent) for a in reported_interval(integral, significant_figures=len(integral.rstrip("0"))))
+    _, ore_low, ore_high = reported_interval(ore.value.text)
+    _, grade_low, grade_high = reported_interval(grade.value.text)
+    scale = 10_000 if grade.unit == "%" else 1
+    if max(bounds[1], ore_low * grade_low * scale) > min(bounds[2], ore_high * grade_high * scale):
+        raise ValueError("Contained TREO does not reconcile with the original ore mass and grade")
+    evidence = {name: {"value": cell.value.to_dict(), "unit": cell.unit, "header": cell.header.to_dict(),
+                       "unit_anchor": cell.unit_label.to_dict()} for name, cell in cells.items()}
+    return bounds, {"label": label.to_dict(), "quantities": evidence,
+                    "mass_precision_tonnes": [format(value, "f") for value in bounds[1:]]}
+
+
+def read_reported_contained_partition(document, profile, parent, selected_cutoff):
+    """Use only a caption-linked, whole-ore partition from the selected estimate."""
+    caption, chemistry, material = (bound_line_anchor(document, profile[key]) for key in ("caption", "chemistry", "material"))
+    if not all((caption, chemistry, material)) or not _DRY_RESOURCE.search(material["quote"]):
+        raise ValueError("Missing original table, dry material or TREO definition")
+    definition = re.sub(r"\)\s*\+\s*Yttrium \(Y2O3\)\.?$", ", Y2O3)", chemistry["quote"].lstrip("* "), flags=re.I)
+    if set(reported_treo_species([definition])) != set(TOTAL_REO_15):
+        raise ValueError("The resource table does not define the canonical TREO species")
+    page, first, rows = caption["page"], profile["caption_line"], profile["rows"]
+    before = original_resource_quote(document, page, parent["quote"])
+    threshold = unique_match(reported_cutoff_values(caption["quote"]))
+    table = re.match(r"Table (\d+): .+\bMineral Resource\b", caption["quote"], re.I)
+    if (not before or parent["page"] != page or not table or caption["locator"] != f"PDF page {page}, line {first}"
+            or not re.search(rf"\bsummari[sz]ed in Table {table[1]}\b", before.text, re.I)
+            or not threshold or tuple(threshold[k] for k in ("amount", "unit", "analyte")) != tuple(selected_cutoff)
+            or tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(RESOURCE_MASS_CLASSES) or rows[0] <= first
+            or any(is_numbered_table_caption(text) for text in document.pages[page - 1].splitlines()[first:rows[-1]])):
+        raise ValueError("The contained rows do not belong to the selected resource table")
+    classified = [_native_contained_row(document, first, page, row, category)
+                  for row, category in zip(rows, RESOURCE_MASS_CLASSES, strict=True)]
+    value, low, high = classified_treo_subtotal([row[0] for row in classified])
+    return value, (low, high), caption, {
+        "class_rows": {label: reading[1] for label, reading in zip(RESOURCE_MASS_CLASSES, classified, strict=True)},
+        "material_witness": material, "treo_definition": chemistry, "cutoff": threshold,
+        "display_formula": CLASSIFIED_TREO_SUM, "formula_sha256": digest(CLASSIFIED_TREO_SUM), "rounding_interval": [low, high],
+    }
+
+
+def reported_contained_partition_facts(entries, bindings, project_id, scoped, survey, qualified, cutoff):
+    if not cutoff or entries.get("mi_treo_kt"):
+        return
+    for profile in bindings:
+        if profile["project_id"] != project_id or not (edition := scoped.get(profile["source_sha256"])):
+            continue
+        if edition["project_ids"] != [project_id]:
+            continue
+        try:
+            bound = _native_subtotal_scope(entries, profile, edition["sha256"])
+            temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+            if not bound or not temporal or temporal.status != "ELIGIBLE" or not (document := survey.document(edition["sha256"])):
+                continue
+            parent, threshold, selected_cutoff = bound
+            value, precision, caption, derivation = read_reported_contained_partition(
+                document, profile, parent["evidence"], selected_cutoff,
+            )
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        proof = source_anchor(edition, **caption, rule="census-reported-group-lanes-v1", display_only=True,
+                              temporal_decision_id=temporal.decision_id, published_at=temporal.publication_date,
+                              selected_cutoff=threshold, parent_scope=parent["evidence"], **derivation, **timing)
+        yield "mi_treo_kt", value, proof, {
+            "unit": "kt", "basis": "TREO", "material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL",
+            "scope": parent["scope"], "statement_date": parent["statement_date"], "statement_id": parent["statement_id"],
+            "native_precision": precision, "badges": ["CALCULATED"],
         }
 
 
