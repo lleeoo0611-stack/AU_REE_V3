@@ -14,7 +14,7 @@ from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
 from .census_raster_resources import verify_resource_raster_precision
-from .census_resource_compilation import resource_compilation_facts
+from .census_resource_compilation import resource_compilation_facts, stated_contained_summary_facts
 from .census_resource_quantity_lanes import (
     CLASSIFIED_TREO_SUM, REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, classified_treo_subtotal,
     read_classification_mass_lanes, read_line_spans, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group,
@@ -900,6 +900,7 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
     if spec["schema"] != RULE:
         raise ValueError("Unsupported resource group lane schema")
     yield from resource_compilation_facts(entries, spec.get("resource_compilations", ()), registered, scoped, survey, qualified, cutoff)
+    yield from stated_contained_summary_facts(entries, spec.get("stated_contained_summaries", ()), registered, scoped, survey, qualified, cutoff)
     yield from _contained_byproduct_facts(entries, spec.get("contained_byproducts", ()), registered, scoped, survey, qualified, cutoff)
     yield from _cited_class_mass_facts(entries, spec.get("cited_class_masses", ()), registered, scoped, survey, qualified, cutoff)
     yield from _reported_class_subtotal_facts(entries, spec.get("class_subtotals", ()), registered, scoped, survey, qualified, cutoff)

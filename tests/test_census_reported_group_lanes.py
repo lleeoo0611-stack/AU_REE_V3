@@ -7,7 +7,7 @@ from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
-from au_ree_v3.census_resource_compilation import read_compilation_row, read_original_inferred_row
+from au_ree_v3.census_resource_compilation import read_compilation_row, read_original_inferred_row, read_stated_contained_summary
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -83,6 +83,51 @@ class ReportedGroupLanesTests(unittest.TestCase):
         for incorrect in (grid.replace("Inferred", "Indicated"), grid.replace("700ppm", "400ppm")):
             with self.assertRaises(ValueError):
                 read_original_inferred_row(PDFDocument(SHA, (incorrect,), "fixture"), spec)
+
+    def test_stated_summary_reconciles_quantity_precision_scope_and_species(self):
+        original = "Table 2: Example Mineral Resource as at 12 December 2016"
+        summary = "Table 5: Stated Mineral Resources and specialist rounding"
+        cutoff = "No cut-off grade has been applied to the estimate."
+        basis = "TREO is the sum of all rare earth oxides excluding Y2O3."
+        attribution = "Source: Specialist analysis"
+        scope = "Table 5 summarises the Mineral Resource stated above."
+        rounding = "Rounding errors may occur."
+        first = "\n".join((original, row("Classification", "Tonnes", "TREO"), row("", "(Mt)", "(%)"),
+                           row("Measured", "42.81", "0.74"), row("Indicated", "0"),
+                           row("Inferred", "32.37", "0.74"), row("Total", "75.18", "0.74"), cutoff, basis))
+        second = "\n".join((scope, summary, row("Mineral Resource", "Tonnage", "TREO1", "Contained"),
+                            row("Category", "(Mt)", "(ppm)", "TREO (t)"),
+                            row("Measured", "42.8", "7,400", "316,720"), "Indicated",
+                            row("Inferred", "32.4", "7,400", "239,760"), row("Total", "75.2", "7,400", "556,480"),
+                            attribution, rounding, basis))
+        spec = {
+            "source_sha256": SHA, "statement_date": "2016-12-12", "indicated_lines": [5, 6],
+            "original": {"anchor": ref(1, 1, original), "anchor_end": 1, "tiers": [2, 3], "rows": [4, 6, 7]},
+            "summary": {"anchor": ref(2, 2, summary), "anchor_end": 2, "tiers": [3, 4], "rows": [5, 7, 8],
+                        "unit_labels": {"Contained": "TREO (t)"}},
+            "witnesses": {"asset": ref(2, 1, scope), "reporter": ref(2, 9, attribution), "rounding": ref(2, 10, rounding),
+                          "cutoff": ref(1, 8, cutoff), "source_definition": ref(1, 9, basis),
+                          "summary_definition": ref(2, 11, basis)},
+        }
+
+        def read(before=first, after=second, pin=spec):
+            return read_stated_contained_summary(PDFDocument(SHA, (before, after), "fixture"), pin)
+
+        classes, witnesses = read()
+        self.assertEqual(classes["Inferred"][1]["Contained"]["literal"], "239,760")
+        self.assertEqual(witnesses["summary_definition"]["quote"], basis)
+        for changed in (second.replace("239,760", "239,770"), second.replace("32.4", "32.5"),
+                        second.replace("TREO (t)", "TREO (kt)"), second.replace("Inferred", "Indicated"),
+                        second.replace("556,480", "556,481"), second.replace(attribution, "Unexpected publisher")):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                read(after=changed)
+        incompatible = basis.replace("Y2O3", "CeO2")
+        different_basis = copy.deepcopy(spec)
+        different_basis["witnesses"]["summary_definition"]["quote"] = incompatible
+        with self.assertRaises(ValueError):
+            read(after=second.replace(basis, incompatible), pin=different_basis)
+        with self.assertRaises(ValueError):
+            read(pin={**spec, "statement_date": "2017-12-12"})
 
     def test_contained_byproduct_requires_native_cutoff_grade_class_and_mass(self):
         scope = "Example oxide resource"
