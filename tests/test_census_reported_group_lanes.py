@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from au_ree_v3.census_reported_group_lanes import _read_group
+from au_ree_v3.census_reported_group_lanes import _print_cells, _read_group, verify_printed_group
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -22,6 +22,30 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_share_uses_treo_denominator_and_propagates_reported_precision(self):
+        self.assertEqual(verify_printed_group("25.3", ["35", "132", "19", "4"], "751"), ("25.25", "25.35"))
+        self.assertEqual(verify_printed_group("192", ["154.7", "37.4"]), ("191.5", "192.5"))
+        for number, values, treo in (("25.3", ["35", "132", "19", "4"], "493"),
+                                     ("233", ["13.3", "154.7", "34.9", "5.9"], None),
+                                     ("25.3", ["35", "132", "19", "4"], "0"),
+                                     ("25.3", ["35", "132", "19", "-4"], "751")):
+            with self.subTest(number=number, values=values, treo=treo), self.assertRaises(ValueError):
+                verify_printed_group(number, values, treo)
+
+    def test_continued_panel_rejects_reserve_boundary_and_other_jorc_rows(self):
+        caption = "Summary of Global Mineral Resources continued"
+        grid = "\n".join((caption, row("Category", "Dy2O3", "Tb4O7"), row("", "ppm", "ppm"),
+                          "", row("Grand Total", "19", "4")))
+        pin = {"anchor": ref(1, 1, caption), "anchor_end": 1, "tiers": (2, 3)}
+        required = (("Dy2O3", "ppm"), ("Tb4O7", "ppm"))
+        doc = PDFDocument(SHA, (grid,), "native-layout")
+        self.assertEqual(_print_cells(doc, pin, "Grand Total", 5, required)["Dy2O3"]["literal"], "19")
+        with self.assertRaises(ValueError):
+            _print_cells(doc, pin, "Inferred", 5, required)
+        for changed in (grid.replace("\n\n", "\nTable 3: Ore Reserve\n"), grid.replace("ppm", "t")):
+            with self.assertRaises(ValueError):
+                _print_cells(PDFDocument(SHA, (changed,), "native-layout"), pin, "Grand Total", 5, required)
+
     def test_merged_inline_headers_keep_reported_base_case_separate(self):
         caption = "Table 5: Example Inferred Mineral Resource sensitivity"
         printed = "570 (reported) 671 2,058"
