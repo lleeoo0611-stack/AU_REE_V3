@@ -335,3 +335,5 @@ R197 從 Jupiter 原報 1,000 ppm TREO 截值的同一估算回讀 Indicated 與
 R198 核對 Dubbo 同版資源摘要與具日期的 Toongi 資源表，新增兩筆分類磁鐵氧化物品位、同一展示格。Census 有值 1,471 格。 [原件、逐格差異與線索查核](../research/census_wrapped_magnet_r198.md)
 
 R199 從 Nowie 原始估算公告及年報索引核對 ≤ 2024-01-24 為估算有效日上界，展示候選有值 1,472 格。 [同版原件、逐格差異及離線重播](../research/census_cited_original_estimate_r199.md)
+
+R200 核對 Cannie 與 Cummins Range 首次公開日上界，展示候選有值 1,474 格。 [原件、逐格差異及離線重播](../research/census_resource_publication_dates_r200.md)
