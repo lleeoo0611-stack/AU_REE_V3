@@ -6,10 +6,12 @@ import os
 from pathlib import Path
 import runpy
 import tempfile
+from types import SimpleNamespace
 import unittest
 from zipfile import ZipFile
 
 from au_ree_v3.census_display import display_csv, display_document, load_display_columns, verify_display_document
+from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.forecast import forecast_display_facts, verify_forecast_context
 from au_ree_v3.official_geography import official_geography_evidence
 from au_ree_v3.registry import load_profile, load_registry
@@ -101,6 +103,31 @@ class CensusContextDisplayTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Original forecast project, study, scenario or edition disagrees"):
                 forecast_display_facts(PROFILE, sources, assets, bindings,
                                        oracle_path=FIXTURES / "production_forecast_context_oracle_v2.json")
+
+
+class ProductionScheduleDisplayTest(unittest.TestCase):
+    def test_only_one_explicit_start_window_within_a_scoped_study(self):
+        source = "a" * 64
+        receipt = "b" * 64
+        edition = {"sha256": source, "project_ids": ["one"], "receipt_sha256": receipt,
+                   "final_url": "https://issuer.example/study.pdf"}
+        temporal = SimpleNamespace(status="ELIGIBLE", decision_id="forecast-fixture")
+        annual = {"evidence": {"sha256": source}, "scope": "Example DFS", "statement_date": "2025-02-01"}
+
+        def facts(text, source_edition=edition):
+            survey = SimpleNamespace(pages=lambda _: (text,))
+            return list(planned_production_dates([annual], {source: source_edition}, survey, {receipt: temporal}))
+        self.assertFalse(facts("First production shipped in Q4 2028"))
+        self.assertFalse(facts("Processing commencement expected in Q3 2028"))
+        self.assertFalse(facts("First production planned for the second half of 2026\nFirst production expected in 2029"))
+        self.assertFalse(facts("First production expected in Q4 2028\nFirst production expected in 2029"))
+        self.assertFalse(facts("First production expected in Q4 2028", {**edition, "project_ids": ["one", "two"]}))
+        token, scope, day, proof = facts("First production expected in Q4 2028")[0]
+        self.assertEqual((token, scope, day, proof["metadata"]["role"]),
+                         ("Q4 2028", "Example DFS", "2025-02-01", "ENGINEERING_PLAN"))
+        clause = "First production planned for the second half of 2026"
+        (token, _, _, proof), = facts(clause)
+        self.assertEqual((token, proof["quote"]), ("the second half of 2026", clause))
 
 
 class ForecastAvailabilityTest(unittest.TestCase):
