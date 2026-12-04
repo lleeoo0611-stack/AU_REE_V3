@@ -329,3 +329,5 @@ R194 將 Sandy Mitchell 的個別氧化物查核限定在 2026 年 9 月 22 日�
 R195 的 `sources intake-public --timeout 180` 成功取得兩份大型 Lake Campion 議事原件。展示候選維持 1,468 格有值。[取件、證據用途及雙離線驗證](../research/census_large_public_documents_r195.md)
 
 R196 以 IGO 原報同一欄的正文與具名圖說，補入 Lake Campion 2024 年 6 月已完成的探勘活動。展示候選有值 1,469 格。[原件、逐格差異及雙離線重播](../research/census_positioned_exploration_r196.md)
+
+R197 從 Jupiter 原報 1,000 ppm TREO 截值的同一估算回讀 Indicated 與 Inferred 磁鐵稀土氧化物品位。展示候選有值 1,470 格。[原件、差異及雙離線重播](../research/census_classified_magnet_r197.md)
