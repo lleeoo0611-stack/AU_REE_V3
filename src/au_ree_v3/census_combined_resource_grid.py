@@ -80,7 +80,7 @@ _TREO_15_NOTE = re.compile(
 )
 
 
-def read_published_indicated_grade(original, selected, binding, day):
+def read_published_class_grade(original, selected, binding, day, classification):
     """Keep the printed ppm when the adjacent definition names the canonical oxide basket."""
     note = bound_line_anchor(original, binding["treo_basis"])
     definition = _TREO_15_NOTE.fullmatch(note["quote"]) if note else None
@@ -99,9 +99,9 @@ def read_published_indicated_grade(original, selected, binding, day):
     last_row = original_panel["rows"][-1]
     if not 0 < note_start - last_row <= 6 or any(is_numbered_table_caption(line) for line in lines[last_row:note_start]):
         raise ValueError("The original definition lies across a table boundary")
-    indicated = rows["Indicated"]
+    row = rows[classification]
     proof = {"table_reference": headings[0], "selected_estimate_table": headings[1],
              "original_day": original_date, "restatement_date": citation, "treo_definition": note,
              "treo_members": list(members), "native_chemical_label": "TREO + Y2O3",
-             "classification_rows": list(rows), "source_indicated": indicated}
-    return indicated["TREO + Y2O3"], indicated["Tonnes"], proof
+             "classification_rows": list(rows), f"source_{classification.casefold()}": row}
+    return row["TREO + Y2O3"], row["Tonnes"], proof
