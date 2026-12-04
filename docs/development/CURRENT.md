@@ -495,3 +495,5 @@ R279 從 Dubbo 同版估值與分類資源表核驗 Inferred 含量 239.760 kt T
 R280 從 Luni 同版 PFS 核驗穩態年產 20,000 t FeNb／年及產品，候選展示增至 1,617 格。[證據、逐格分流與雙 CAS 驗證](../research/census_steady_state_forecast_r280.md)
 
 R281 從已公布研究核驗 Mt Weld、Kalkaroo 與 WIM150 的原報產品，候選展示增至 1,620 格。[證據、逐格分流與雙 CAS 驗證](../research/census_archived_study_products_r281.md)
+
+R282 從已公布研究核驗 Mt Weld、Kalkaroo 與 WIM150 的原報年產預測，候選展示增至 1,623 格。[證據、逐格分流與雙 CAS 驗證](../research/census_archived_annual_rates_r282.md)
