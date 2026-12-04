@@ -18,6 +18,26 @@ from .resource_table_binding import candidate_number_match, is_numbered_table_ca
 _MONTH = r"(?:January|February|March|April|May|June|July|August|September|October|November|December) 20\d{2}"
 _CLASS = re.compile(r"^(Measured|Indicated|Inferred|Total)\b", re.I)
 _LINE = re.compile(r"PDF page \d+, lines? (\d+)(?:-\d+)?")
+_NUMBERED_NOTE = re.compile(r"^\((?P<note>\d+)\) Mineral Resources? reported at a cut[- ]off grade of ", re.I)
+
+
+def _verified_panel_threshold(pdf, spec, title, lines):
+    anchor = bound_line_anchor(pdf, spec["cutoff"])
+    if not anchor or anchor["page"] != title["page"] or len(reported_cutoff_values(anchor["quote"])) != 1:
+        raise ValueError("The printed cutoff is missing or ambiguous")
+    if anchor == title:
+        return anchor
+    first, last = spec["rows"]
+    caption = _LINE.fullmatch(title["locator"])
+    note = _NUMBERED_NOTE.match(anchor["quote"])
+    position = _LINE.fullmatch(anchor["locator"])
+    if not (note and position and last < int(position[1]) <= last + 4):
+        raise ValueError("The cutoff is not a numbered note adjoining this resource table")
+    if (any(line.strip() for line in lines[last:int(position[1]) - 1])
+            or not any(re.search(rf"Mineral Resources?\s*\({note['note']}\)", line, re.I)
+                       for line in lines[int(caption[1]):first - 1])):
+        raise ValueError("The numbered cutoff note lacks an in-table footnote marker")
+    return anchor
 
 
 def _verified_panel(pdf, spec):
@@ -48,9 +68,7 @@ def _verified_panel(pdf, spec):
         rows.append({"quote": text, "locator": f"PDF page {page}, line {number}"})
     if set(signature) not in ({"total"}, {"indicated", "inferred", "total"}, {"measured", "indicated", "inferred", "total"}):
         raise ValueError("Incomplete resource partition")
-    cutoff = bound_line_anchor(pdf, spec["cutoff"]) if "cutoff" in spec else None
-    if "cutoff" in spec and (not cutoff or len(reported_cutoff_values(cutoff["quote"])) != 1):
-        raise ValueError("The printed cutoff is missing or ambiguous")
+    cutoff = _verified_panel_threshold(pdf, spec, title, lines) if "cutoff" in spec else None
     return {**title, "header": header}, signature, rows, cutoff
 
 
@@ -158,3 +176,20 @@ def reviewed_estimate_period(entries, inputs, project, scoped, survey, qualified
         return _read_period(pin, project, scope, entries, current, temporal, scoped, survey, qualified)
     except (DocumentError, IndexError, KeyError, OSError, ValueError):
         return None
+
+
+def cutoff_from_reviewed_period(period):
+    """Project the threshold already verified as part of the matched resource table."""
+    date, proof, fields = period
+    metadata = proof["metadata"]
+    if not (anchor := metadata.get("cutoff_witness")):
+        return None
+    matches = reported_cutoff_values(anchor["quote"])
+    if len(matches) != 1:
+        return None
+    cutoff, = matches
+    label = " ".join(str(cutoff[key]) for key in ("operator", "amount", "unit", "analyte") if cutoff[key])
+    return label, {**proof, **anchor, "metadata": {**metadata, "rule": "census-matched-resource-cutoff-v1",
+                                                  "cutoff": cutoff}}, {
+        "scope": fields["scope"], "statement_id": fields["statement_id"], "statement_date": date,
+    }

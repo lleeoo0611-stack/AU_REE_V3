@@ -17,7 +17,7 @@ from .census_estimate_dates import (
     reviewed_footer_table_month, reviewed_referenced_estimate_date, reviewed_resource_note_date,
 )
 from .census_native_magnet_groups import native_magnet_group_facts, summarized_magnet_group_facts
-from .census_reported_estimate_periods import reviewed_estimate_period
+from .census_reported_estimate_periods import cutoff_from_reviewed_period, reviewed_estimate_period
 from .census_reported_group_lanes import reported_group_lane_facts
 from .census_scoped_restatements import reviewed_classified_publication_date, reviewed_scoped_restatement_date
 from .comparability import MAGNET_OXIDE_SPECIES, NDPR_SPECIES
@@ -585,6 +585,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             yield "mre_date", *original
         elif period := reviewed_estimate_period(entries, inputs, project, scoped, survey, qualified, cutoff):
             yield "mre_date", *period
+            if not entries.get("mre_cutoff") and (threshold := cutoff_from_reviewed_period(period)):
+                yield "mre_cutoff", *threshold
     if statement_cutoff := reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
         yield "mre_cutoff", *statement_cutoff
     if getattr(survey, "research_timezone", None):
