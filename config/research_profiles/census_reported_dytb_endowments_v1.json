@@ -1,0 +1,59 @@
+{
+  "schema": "census-reported-dytb-endowments-v1",
+  "projects": {
+    "AU-3651cf8448b9227adcf5": {
+      "original_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "publication_witness": {
+        "page": 1,
+        "locator": "PDF page 1, line 6",
+        "quote": "ASX Release / 24 March 2026"
+      },
+      "disclosure": {
+        "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03158315-6A1353729",
+        "source_sha256": "952a6e8ba8fa805be3fac06dabfd8976d7dfa60593629af88380b94a8424f538",
+        "intake_sha256": "0fb722059cbf2b926885f7a795c3d7edd688256aa728e1804099d2c4bfadf031",
+        "index_intake_sha256": "6c47dda2cfaec350b2946aa9792e5122cb8a41edc56f8dec7b1b0f66fae0572f",
+        "ticker": "MRD",
+        "document_key": "2924-03158315-6A1353729"
+      },
+      "slide": {
+        "heading": {"page": 14, "locator": "PDF page 14, line 1", "quote": "Grass Patch Project Combined Resource Summary"},
+        "estimate": {"page": 14, "locator": "PDF page 14, line 9", "quote": "122.5Mt @ 889ppm TREO, 108,954t"},
+        "contained": {"page": 14, "locator": "PDF page 14, line 10", "quote": "contained TREO"},
+        "dy": {"page": 14, "locator": "PDF page 14, line 13", "quote": "~5,000t DyTb (Dysprosium &"},
+        "tb": {"page": 14, "locator": "PDF page 14, line 14", "quote": "Terbium) endowment"},
+        "hre_discrepancy": {"page": 14, "locator": "PDF page 14, line 11", "quote": "41% HREO composition, 46,610t"},
+        "classification": {"page": 14, "locator": "PDF page 14, line 37", "quote": "All figures JORC (2012) Inferred Resources. Refer to ASX releases for full supporting data."}
+      },
+      "original_positions": {
+        "inf_ore_mt": "PDF page 6, line 9, columns 69-79",
+        "inf_treo_grade": "PDF page 6, line 9, columns 98-100",
+        "inf_treo_kt": "PDF page 6, line 25, columns 96-102"
+      },
+      "reporting_cutoff": {"amount": "300", "analyte": "TREO", "kind": "GRADE", "operator": ">", "unit": "ppm"},
+      "panel": {
+        "anchor": {
+          "page": 6,
+          "locator": "PDF page 6, lines 38-39",
+          "quote": "Table 4 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Material Content (using a >300 ppm TREO cut-off)"
+        },
+        "anchor_end": 39,
+        "tiers": [41, 42]
+      },
+      "total_row": 45,
+      "component_context": {
+        "species_definition": {
+          "page": 1,
+          "locator": "PDF page 1, lines 26-27",
+          "quote": "4,272 tonnes of dysprosium (Dy2O3) and 719 tonnes of terbium (Tb4O7)"
+        },
+        "hre_discrepancy": {
+          "page": 1,
+          "locator": "PDF page 1, line 19",
+          "quote": "44,610t contained HREO reported at a 300 ppm TREO cut-off."
+        }
+      },
+      "approximation_significant_figures": 1
+    }
+  }
+}

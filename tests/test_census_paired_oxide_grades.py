@@ -5,7 +5,9 @@ import json
 from types import SimpleNamespace
 from unittest import TestCase
 
-from au_ree_v3.census_display_paired_oxides import paired_cerium_mass, paired_original_oxide_grades
+from au_ree_v3.census_display_paired_oxides import (
+    paired_cerium_mass, paired_original_oxide_grades, reconcile_reported_dytb_mass,
+)
 from au_ree_v3.documents import PDFDocument
 
 
@@ -14,6 +16,16 @@ def _line(columns):
     for start, value in columns:
         line[start:start + len(value)] = value
     return "".join(line).rstrip()
+
+
+class ReportedDyTbEndowmentTests(TestCase):
+    def test_only_reconciles_both_original_components_at_declared_precision(self):
+        bounds = reconcile_reported_dytb_mass("5,000", ("4,272", "719"), significant_figures=1)
+        self.assertEqual(tuple(map(str, bounds)), ("4500", "5500"))
+        for token, parts, significant in (("7,000", ("4,272", "719"), 1), ("5,000", ("4,272", "719"), 4),
+                                          ("5,000", ("4,272",), 1), ("5,000", ("4,900", "0"), 1)):
+            with self.subTest(token=token, parts=parts, significant=significant), self.assertRaises(ValueError):
+                reconcile_reported_dytb_mass(token, parts, significant_figures=significant)
 
 
 class CensusPairedCeriumMass(TestCase):

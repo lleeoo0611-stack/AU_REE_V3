@@ -463,3 +463,5 @@ R261 從原報註腳補列 Coburn 的 0.8% THM 資源估算截值，候選展示
 R262 從 Circle Valley 原報同列 TREO 差額回算 22.54 kt CeO₂，候選展示有值 1,596 格。[逐格回讀與雙 CAS 重播](../research/census_paired_cerium_mass_r262.md)
 
 R263 核驗 Wudinna 原報同估算的 Dy＋Tb 10.5 ppm，候選展示有值 1,597 格。[逐格回讀與雙 CAS 重播](../research/census_paired_dytb_grade_r263.md)
+
+R264 補列 Mount Ridley 同估算的原報 Dy＋Tb 約 5,000 噸，候選展示有值 1,598 格。[逐格回讀與雙 CAS 重播](../research/census_reported_dytb_endowment_r264.md)

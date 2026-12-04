@@ -7,9 +7,11 @@ import re
 
 from .census_composition_formulas import BY_GROUP, REGISTRY_V2_SHA256, Quantity, evaluate_formula, registered_formula
 from .census_display_evidence import display_temporal, source_anchor
+from .census_public_disclosures import replay_public_disclosure
 from .census_resource_quantity_lanes import bound_line_anchor, read_panel_cells
 from .comparability import TOTAL_REO_15
 from .derivation_math import converted_reported_interval
+from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER, digest
 from .resource_statement_text import flatten_report_text, original_resource_quote, registered_resource_scope, reported_treo_species
@@ -25,6 +27,9 @@ _RULE = "census-paired-in-situ-oxide-grades-v1"
 _CERIUM = BY_GROUP["CERIUM_MASS_FROM_PAIRED_TREO_GRADES"]
 _PAIRED_SCOPE = ("project_id", "release_id", "source_sha256", "source_table", "source_row", "physical_page",
                  "scope_id", "scope", "statement_id", "category", "effective_date", "temporal_decision_id")
+_ENDOWMENT = re.compile(rf"^~(?P<amount>{NUMBER})t DyTb \(Dysprosium &$", re.I)
+_RESTATE = re.compile(rf"^(?P<ore>{NUMBER})Mt @ (?P<grade>{NUMBER})ppm TREO, (?P<contained>{NUMBER})t$")
+_NAMED_MASSES = re.compile(rf"^({NUMBER}) tonnes of dysprosium \(Dy2O3\) and ({NUMBER}) tonnes of terbium \(Tb4O7\)$")
 
 
 def _linked_cutoff(entries, primary, edition, document):
@@ -255,3 +260,95 @@ def paired_cerium_mass(project, statuses, scoped, survey, eligibility, profile):
                          "scope": ore["scope"], "statement_date": ore["effective_date"], "formula_id": rule["id"],
                          "formula_sha256": rule["sha256"], "input_observation_ids": ids,
                          "temporal_decision_id": ore["temporal_decision_id"]}
+
+
+def reconcile_reported_dytb_mass(token, component_tokens, *, significant_figures):
+    """Validate a published approximation against both printed oxide masses in tonnes."""
+    _, lower, upper = reported_interval(token, significant_figures=significant_figures)
+    dysprosium, terbium = (reported_interval(part) for part in component_tokens)
+    if (min(dysprosium[1], terbium[1], lower) <= 0
+            or max(lower, dysprosium[1] + terbium[1]) > min(upper, dysprosium[2] + terbium[2])):
+        raise ValueError("Reported DyTb endowment conflicts with the two original masses")
+    return lower, upper
+
+
+def _printed_endowment(document, case):
+    anchors = {key: bound_line_anchor(document, spec) for key, spec in case["slide"].items()}
+    if not all(anchors.values()) or len({anchor["page"] for anchor in anchors.values()}) != 1:
+        raise ValueError("The original slide lacks a bounded resource aggregate")
+    endowment = _ENDOWMENT.fullmatch(anchors["dy"]["quote"])
+    resource = _RESTATE.fullmatch(anchors["estimate"]["quote"])
+    if (not endowment or not resource or anchors["tb"]["quote"] != "Terbium) endowment"
+            or anchors["contained"]["quote"] != "contained TREO"):
+        raise ValueError("The restated DyTb and original ore-basis TREO roles must be explicit")
+    return endowment["amount"], resource.groupdict(), anchors
+
+
+def _same_original_estimate(entries, source, case, tokens):
+    selected = {}
+    units = {"inf_ore_mt": "Mt", "inf_treo_grade": "ppm", "inf_treo_kt": "t"}
+    for field, role in (("inf_ore_mt", "ore"), ("inf_treo_grade", "grade"), ("inf_treo_kt", "contained")):
+        pin = case["original_positions"][field]
+        item, = [item for item in entries[field] if item["category"] == "INFERRED_ONLY"
+                 and item["evidence"]["sha256"] == source and item["evidence"]["locator"] == pin]
+        unit = units[field]
+        point, _, _ = converted_reported_interval(item["raw_value"], item["raw_unit"], unit, None)
+        _, low, high = reported_interval(tokens[role])
+        if not low <= point <= high:
+            raise ValueError("The original estimate and slide fingerprints differ")
+        selected[field] = item
+    ore, grade = selected["inf_ore_mt"], selected["inf_treo_grade"]
+    cutoff = ore["evidence"]["metadata"]["cutoff"]
+    if (not ore["statement_id"] or ore["statement_id"] != grade["statement_id"]
+            or cutoff != grade["evidence"]["metadata"]["cutoff"] or cutoff != case["reporting_cutoff"]):
+        raise ValueError("The compared grade and tonnage do not share a reported statement and cutoff")
+    return ore, {key: item["evidence"] for key, item in selected.items()}
+
+
+def reported_dytb_endowments(entries, project, scoped, survey, eligibility, profile, cutoff):
+    """Display an issuer's rounded aggregate only when the original estimate reconciles."""
+    case = profile["projects"].get(project.project_id)
+    if entries.get("hree_dytb") or not case:
+        return
+    source = case["original_sha256"]
+    edition = scoped.get(source)
+    if not edition or not (original_time := display_temporal(eligibility, edition)) or original_time.status != "ELIGIBLE":
+        return
+    try:
+        publication, time = replay_public_disclosure(case["disclosure"], survey, cutoff)
+        document = survey.cache.pdf(survey.cas.read(publication["sha256"]), publication["sha256"])
+        original = survey.document(source)
+        if original is None or not (date := bound_line_anchor(original, case["publication_witness"])):
+            return
+        token, quantities, slide = _printed_endowment(document, case)
+        parent, estimate = _same_original_estimate(entries, source, case, quantities)
+        cuts = {key: bound_line_anchor(original, pin) for key, pin in case["component_context"].items()}
+        if not all(cuts.values()):
+            return
+        components = read_panel_cells(original, case["panel"], "Total", case["total_row"], (("Dy2O3", "t"), ("Tb4O7", "t")))
+        literals = tuple(row["literal"] for row in components.values())
+        named = _NAMED_MASSES.fullmatch(cuts["species_definition"]["quote"])
+        if not named or named.groups() != literals:
+            return
+        bounds = reconcile_reported_dytb_mass(token, literals, significant_figures=case["approximation_significant_figures"])
+    except (DocumentError, OSError, KeyError, ValueError):
+        return
+    source_ref = {"sha256": source, "published": date, "temporal_decision_id": original_time.decision_id,
+                  "url": edition["final_url"], "estimate": estimate, "chemical_components": components, **cuts}
+    proof = source_anchor(publication, **slide["dy"], published_at=time.publication_date,
+                          temporal_decision_id=time.decision_id, rule=profile["schema"], restatement=slide,
+                          original_estimate=source_ref, cutoff=case["reporting_cutoff"],
+                          rounded_comparison_interval_t=[format(x, "f") for x in bounds],
+                          approximation_significant_figures=case["approximation_significant_figures"])
+    yield "hree_dytb", "≈" + token, proof, {
+        "raw_value": "~" + token, "raw_unit": "t", "unit": "t", "basis": "Dy2O3+Tb4O7",
+        "category": parent["category"], "scope": parent["scope"], "statement_id": parent["statement_id"],
+        "statement_date": parent["statement_date"], "material": "ORIGINAL_RESOURCE_CONTAINED_OXIDES",
+    }
+
+
+def paired_oxide_resource_facts(entries, project, scoped, survey, eligibility, inputs, cutoff):
+    yield from paired_original_oxide_grades(entries, project, scoped, survey, eligibility)
+    yield from reported_dytb_endowments(
+        entries, project, scoped, survey, eligibility, inputs["census_reported_dytb_endowments_v1"], cutoff,
+    )
