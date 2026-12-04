@@ -1,0 +1,19 @@
+{
+  "schema": "census-archived-feasibility-results-v1",
+  "records": [
+    {
+      "project_id": "AU-efff91a06cf344122d88",
+      "asset": "Mt Weld",
+      "notice": {
+        "exchange_document_id": "00509633",
+        "source_sha256": "3d643307c8c54add07985703bc430060cc8eaefb63ab1918254617bdd1a86ca8",
+        "intake_sha256": "95883d6ee963f2f95d4f3747ad769e82e4721544cd835c2383c4576dba21b6f8",
+        "title": "Completion of the Mt Weld Rare Earths Feasibility Study",
+        "date": "30 March 2005",
+        "release": "The Directors of Lynas Corporation Limited (ASX code LYC, “Lynas”) are pleased to announce the completion of the Mt Weld Rare Earths Feasibility Study.",
+        "mine_scope": "The feasibility study proposes to mine and crush ore at Mt Weld in Western Australia and export the ore to China",
+        "outcome": "The NPV of the project is forecast at A$106 million using a real discount rate of 8%, and the project IRR is 30%, based on December 2004 Rare Earths prices which have been kept flat for the life of the project in the financial evaluation"
+      }
+    }
+  ]
+}

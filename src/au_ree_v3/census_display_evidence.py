@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
-from .census_historical_studies import cited_study_facts, historical_study_facts, reported_study_facts
+from .census_historical_studies import archived_feasibility_facts, cited_study_facts, historical_study_facts, reported_study_facts
 from .census_jorc_tenements import jorc_report_title_facts
 from .census_metadata import public_source_url
 from .contracts.temporal import archived_publication_metadata
@@ -68,7 +68,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
     files = tuple(config / name for name in (
         "project_tenement_anchors_v1.json", "wa_tenement_bindings_v1.json", "issuer_copy_targets_v1.json",
         "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json",
-        "census_historical_study_releases_v1.json", "resource_table_geometry_review_v13.json", "census_interpreted_deposits_v2.json",
+        "census_historical_study_releases_v1.json", "census_archived_feasibility_results_v1.json",
+        "resource_table_geometry_review_v13.json", "census_interpreted_deposits_v2.json",
         "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json", "census_native_magnet_groups_v1.json",
@@ -775,6 +776,8 @@ def study_facts(inputs, editions, registry, survey, timezone, cutoff):
                                 registry, survey, timezone, cutoff)
     yield from reported_study_facts(inputs["census_historical_study_releases_v1"].get("reported_results", ()),
                                    registry, survey, timezone, cutoff)
+    yield from archived_feasibility_facts(inputs.get("census_archived_feasibility_results_v1", {}),
+                                          registry, survey, cutoff)
 
 
 def recovered_exploration_edition(edition, intake_sha, store, timezone):

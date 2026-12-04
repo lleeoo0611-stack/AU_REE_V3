@@ -425,3 +425,5 @@ R242 核驗 74 格 Dy₂O₃＋Tb₄O₇ 缺值，重播確認候選展示維持
 R243 核驗 67 格磁性氧化物，從既有 D-7 四氧化物衍生血緣補入 Redlings，展示候選達 1,559 格。[原件核對與雙離線重播](../research/census_magnet_mass_readback_r243.md)
 
 R244 核驗 67 格 NdPr，從已核驗的 Jupiter 分類估算補列合計含量，展示候選達 1,560 格。[原件核對與雙離線重播](../research/census_classified_ndpr_readback_r244.md)
+
+R245 核驗 66 格最近完成研究，從 Lynas 原始公告補列 Mt Weld 可行性研究，展示候選達 1,561 格。[原件核對與雙離線重播](../research/census_archived_study_readback_r245.md)

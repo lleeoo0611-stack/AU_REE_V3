@@ -6,7 +6,7 @@ import unicodedata
 
 from .census_public_disclosures import exact_public_response, public_intake_rows
 from .contracts import ContractViolation
-from .contracts.temporal import evaluate_temporal
+from .contracts.temporal import TemporalEvidence, evaluate_temporal
 from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, bind_native_quote, publication_calendar_date, study_results_released
 from .documents import DocumentError
 from .forecast import review_bound_production_scenario
@@ -49,6 +49,8 @@ _STUDY_OUTCOME = re.compile(
     r"outcomes have confirmed the economic viability)\b", re.I,
 )
 _NARROW_STUDY_ID = re.compile(r"\b[A-Z]{2,10}\d{1,5}$")
+_ARCHIVED_FEASIBILITY = "census-archived-feasibility-results-v1"
+_MINE_PROPOSAL = r"\b(?:mine|mining)\b[^.!?]{{0,125}}\bat {asset}(?!\w)"
 
 
 def _official_capture_proof(pin, store, timezone):
@@ -302,6 +304,77 @@ def reported_study_facts(cases, registry, survey, timezone, cutoff):
             continue
         if reported:
             yield pid, *reported
+
+
+def _archived_exchange_notice(pin, code, title, day, store):
+    document_id = pin["exchange_document_id"]
+    if not re.fullmatch(r"\d{8}", document_id):
+        raise ValueError("Expected the exact exchange document identifier")
+    url = f"https://wcsecure.weblink.com.au/pdf/{code}/{document_id}.pdf"
+    intake = public_intake_rows(store, pin["intake_sha256"])
+    response = exact_public_response(store, intake, url, "application/pdf")
+    if response["sha256"] != pin["source_sha256"]:
+        raise ValueError("Archived notice differs from the pinned PDF edition")
+    year = int(day[:4])
+    archive = archive_index_url(code, year)
+    index = exact_public_response(store, intake, archive, "text/html")
+    rows = parse_archive_index(store.read(index["sha256"]), code, year)
+    expected = {"document_id": document_id, "headline": title, "archive_day": day}
+    if rows.count(expected) != 1:
+        raise ValueError("Exchange archive does not identify the exact dated notice")
+    reference = f"{archive}#{document_id}"
+    proof = TemporalEvidence(response["sha256"], "PUBLISHER_EDITION_RECORD", day, reference, index["sha256"])
+    return url, response, proof
+
+
+def _archived_feasibility(case, project, survey, cutoff):
+    asset, code = case["asset"], project.listing_code
+    if not code or project.name != f"{asset} Project":
+        return None
+    pin = case["notice"]
+    sha = pin["source_sha256"]
+    pdf = survey.cache.pdf(survey.cas.read(sha), sha)
+    title = bind_native_quote(pdf, sha, 1, pin["title"], "ARCHIVED_STUDY_TITLE")
+    publication, release, mine, result = (
+        original_resource_quote(pdf, 1, pin[key]) for key in ("date", "release", "mine_scope", "outcome")
+    )
+    if not all((publication, release, mine, result)):
+        return None
+    subject = rf"{re.escape(asset)} Rare Earths Feasibility Study"
+    day = publication_calendar_date(publication.text)
+    if (not day or not re.fullmatch(rf"Completion of the {subject}", title.quote, re.I)
+            or not re.search(rf"\(ASX code {re.escape(code)}[,)]", release.text, re.I)
+            or not re.search(rf"\bpleased to announce the completion of the {subject}\b", release.text, re.I)
+            or not re.search(_MINE_PROPOSAL.format(asset=re.escape(asset)), mine.text, re.I)
+            or not _STUDY_OUTCOME.search(result.text)):
+        return None
+    url, response, publication_proof = _archived_exchange_notice(pin, code, title.quote, day, survey.cas)
+    temporal = evaluate_temporal(source_sha256=sha, cutoff=cutoff, observation_role="DOCUMENT",
+                                 publication_date=day, acquired_at=response["at"], evidence=(publication_proof,))
+    if temporal.status != "ELIGIBLE":
+        return None
+    anchor = lambda w: {"page": w.page, "quote": w.text, "locator": w.locator}
+    proof = {"sha256": sha, "url": url, **anchor(release), "published_at": day, "metadata": {
+        "rule": _ARCHIVED_FEASIBILITY, "temporal_decision_id": temporal.decision_id,
+        "intake_sha256": pin["intake_sha256"], "publisher_archive": publication_proof.reference,
+        "publisher_archive_sha256": publication_proof.reference_sha256, "original_study_title": title.to_dict(),
+        "publication_anchor": anchor(publication), "mine_scope": anchor(mine), "study_outcome": anchor(result),
+    }}
+    return "Feasibility Study", day, "PUBLICATION_UPPER_BOUND", title.quote.removeprefix("Completion of the "), proof
+
+
+def archived_feasibility_facts(profile, registry, survey, cutoff):
+    """Display an exact issuer label after binding the original results to an exchange archive entry."""
+    if profile.get("schema") != _ARCHIVED_FEASIBILITY:
+        return
+    for case in profile["records"]:
+        pid = case["project_id"]
+        try:
+            fact = _archived_feasibility(case, registry[pid], survey, cutoff)
+        except (OSError, ValueError, DocumentError, KeyError):
+            continue
+        if fact:
+            yield pid, *fact
 
 
 def selected_study(row, survey, cutoff):
