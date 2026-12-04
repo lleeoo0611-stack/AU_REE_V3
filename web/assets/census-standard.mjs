@@ -79,6 +79,17 @@ function evidenceItem(parent, item) {
     }
   }
   const groupDefinition = proof.metadata?.group_definition;
+  const issuerCitation = proof.metadata?.issuer_citation;
+  if (issuerCitation?.metadata?.date?.quote) {
+    const citedDate = issuerCitation.metadata.date;
+    const url = publicSourceURL(issuerCitation.url, citedDate.page);
+    if (url) {
+      const link = element("a", `發行人引用原公告 · ${citedDate.quote}`, card);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   if (groupDefinition?.quote && groupDefinition.locator) {
     element("p", `原報氧化物組成定義 · ${groupDefinition.locator}`, card);
     element("blockquote", groupDefinition.quote, card);

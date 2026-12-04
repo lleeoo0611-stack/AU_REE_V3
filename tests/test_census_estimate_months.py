@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
 from au_ree_v3.census_estimate_dates import (
-    reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_year, reviewed_referenced_estimate_date,
-    reviewed_resource_note_date, reviewed_resource_panel_date,
+    reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_citation,
+    reviewed_original_estimate_year, reviewed_referenced_estimate_date, reviewed_resource_note_date, reviewed_resource_panel_date,
 )
 from au_ree_v3.documents import PDFDocument
 
@@ -18,6 +18,55 @@ CAPTURE = "b" * 64
 EDITION = {"sha256": SHA, "receipt_sha256": CAPTURE, "kind": "pdf",
            "final_url": "https://example.org/estimate.pdf", "project_ids": ["AU-00000000000000000000"]}
 TEMPORAL = SimpleNamespace(decision_id="eligible", publication_date=None)
+
+
+class CensusCitedOriginalEstimateTests(unittest.TestCase):
+    profile = "census-original-estimate-citations-v1"
+    cutoff = "2026-12-01"
+    day = "2024-01-24"
+
+    def read(self, *, scope="Example Mineral Resource", title="Quarterly Activities Report for period ended 31 December 2023",
+             date="24 January 2024", grade="3.8", category="Inferred", existing_date=False, citation_eligible=True):
+        caption = "Table 1: Example Mineral Resource estimate (Inferred)"
+        ready_title = "Quarterly Activities Report For the period ended 31 December 2023"
+        declaration = "We confirm a new Inferred Mineral Resource of 16.4Mt @ 3.8% Total Heavy Mineral (THM) grade at Example."
+        maiden = "The Example maiden Mineral Resource estimate confirms the expected continuity."
+        original = PDFDocument(SHA, (f"{ready_title}\n24 January 2024", f"{declaration}\n{maiden}", caption), "original-layout")
+        parent = {"scope": caption, "evidence": {"page": 3, "locator": "PDF page 3, line 1", "quote": caption, "sha256": SHA}}
+        ore = {**parent, "raw_value": "16.4", "raw_unit": "Mt", "category": "INFERRED_ONLY", "statement_id": "statement"}
+        entries = {"mre_scope": [parent], "inf_ore_mt": [ore], "mre_date": ["2023-11-01"] if existing_date else []}
+        later = {**EDITION, "sha256": "c" * 64, "receipt_sha256": "d" * 64}
+        publication = {role: {"page": page, "locator": f"PDF page {page}, line {line}", "quote": quote}
+                       for role, page, line, quote in (("title", 1, 1, ready_title), ("date", 1, 2, "24 January 2024"),
+                                                      ("declaration", 2, 1, declaration), ("maiden", 2, 2, maiden), ("caption", 3, 1, caption))}
+        record = {"project_id": EDITION["project_ids"][0], "source_sha256": SHA, "capture_sha256": CAPTURE,
+                  "scope_reference": "Example", "original": publication,
+                  "citation": {"source_sha256": later["sha256"], "capture_sha256": later["receipt_sha256"]}}
+        citation = {key: {"page": page, "quote": quote} for key, page, quote in (
+            ("scope", 41, scope), ("title", 41, title), ("date", 41, date),
+            ("restatement", 16, f"The Company released the Example Mineral Resource estimate (MRE) ({category}) of 16.4Mt @ {grade}% THM grade."))}
+        project = SimpleNamespace(project_id=record["project_id"])
+        survey = SimpleNamespace(cas=None, document=lambda _: original, research_timezone=ZoneInfo("Asia/Taipei"))
+        eligible = SimpleNamespace(status="ELIGIBLE", decision_id="document", cutoff=self.cutoff)
+        qualified = {CAPTURE: eligible, later["receipt_sha256"]: eligible if citation_eligible else None}
+        date_gate = SimpleNamespace(status="ELIGIBLE", decision_id="estimate", publication_date=self.day,
+                                    to_dict=lambda: {"effective_date": None, "historical_date_upper_bound": self.day})
+        with patch("au_ree_v3.census_estimate_dates._original_asx_publication", return_value=date_gate), \
+             patch("au_ree_v3.census_estimate_dates._cited_publication_rows", return_value=citation):
+            return reviewed_original_estimate_citation({self.profile.replace("-", "_"): {"schema": self.profile, "bindings": [record]}},
+                project, entries, {SHA: EDITION, later["sha256"]: later}, survey, qualified, self.cutoff)
+
+    def test_cites_the_same_original_and_preserves_the_date_role(self):
+        value, proof, fields = self.read()
+        self.assertEqual((value, fields["date_basis"], fields["statement_id"]), ("≤ 2024-01-24", "PUBLICATION_UPPER_BOUND", "statement"))
+        self.assertIsNone(proof["metadata"]["temporal_decision"]["effective_date"])
+        self.assertEqual(proof["metadata"]["issuer_citation"]["metadata"]["date"]["quote"], "24 January 2024")
+
+    def test_refuses_mismatched_registry_or_statement_and_preserves_existing_dates(self):
+        for overrides in ({"scope": "Another Mineral Resource"}, {"title": "Annual Report 2023"}, {"date": "25 January 2024"},
+                          {"grade": "4.0"}, {"category": "Indicated"}, {"existing_date": True}, {"citation_eligible": False}):
+            with self.subTest(overrides=overrides):
+                self.assertIsNone(self.read(**overrides))
 
 
 class CensusEstimateMonthTests(unittest.TestCase):

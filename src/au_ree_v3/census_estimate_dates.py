@@ -9,9 +9,10 @@ from .census_display_evidence import display_temporal, reported_resource_row_cat
 from .census_public_disclosures import exact_public_response
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
+from .documents import DocumentError
 from .issuer_publication import PUBLICATION_SCHEMA, archive_index_url, parse_archive_index, verify_publisher_edition
 from .issuer_status import index_scope_aliases
-from .observations import digest
+from .observations import NUMBER, digest, exact_value
 from .public_source_intake import RECEIPT_SCHEMA
 from .resource_display_layout import reviewed_resource_scope
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
@@ -19,6 +20,8 @@ from .resource_statement_qualifiers import resource_effective_by_cutoff, reviewe
 from .resource_statement_text import is_mineral_resource_statement, original_resource_quote, registered_resource_scope
 from .resource_table_binding import candidate_numeric_spans, is_numbered_table_caption, original_line_span
 from .source_link_discovery import replay_pdf_link_pages
+from .sources import validate_edition_proofs
+from .table_geometry import open_table_geometry, word_center_within
 
 _DATED_SCOPE = re.compile(r"^(As at .+?) resource scope$", re.I)
 _LOCAL_DATE = re.compile(r"^As at\s+(\d{1,2}\s+[A-Za-z]+\s+\d{4})(?:\s+\d{1,2})?$", re.I)
@@ -45,6 +48,10 @@ _REFERENCED_ESTIMATE = re.compile(
 )
 _TABLE_NUMBER = re.compile(r"^Table (?P<number>[A-Z]?\d+(?:[.-]\d+)*):", re.I)
 _NUMERIC_RESOURCE_MONTH = re.compile(r"\bMineral Resources?\s+[-–—]\s+(?P<month>0?[1-9]|1[0-2])/(?P<year>[1-9]\d{3})\s*$", re.I)
+_ORIGIN_CITATION_PROFILE = "census-original-estimate-citations-v1"
+_INFERRED_THM = re.compile(rf"\bInferred(?: Mineral Resource(?: estimate)?(?: \(MRE\))?|\))? of "
+                          rf"(?P<ore>{NUMBER})\s*Mt\s*@\s*(?P<grade>{NUMBER})% "
+                          r"(?:Total Heavy Mineral \()?THM\)? grade\b", re.I)
 
 
 def reported_estimate_year(caption, cutoff):
@@ -418,6 +425,133 @@ def reviewed_archive_date(inputs, project, edition, record, survey, cutoff):
     fields = {"scope": record["display_scope"], "statement_date": day, "date_basis": _PUBLICATION_ROLE,
               "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"}}
     return f"≤ {day}", proof, fields
+
+
+def _original_asx_publication(edition, survey, cutoff):
+    sha, capture = edition["sha256"], edition["receipt_sha256"]
+    prior = validate_edition_proofs(survey.cas, edition, survey.research_timezone)
+    record = {"kind": "ASX_DATED_EDITION_PATH", "schema": PUBLICATION_SCHEMA, "source_sha256": sha, "capture_sha256": capture}
+    receipt = json.loads(survey.cas.read(capture))
+    publisher = verify_publisher_edition(record, receipt=receipt, edition=edition, timezone=survey.research_timezone,
+                                        reference_sha=capture)
+    return evaluate_temporal(source_sha256=sha, cutoff=cutoff, publication_date=publisher.public_on,
+                             acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"],
+                             historical_date_upper_bound=publisher.public_on, evidence=(*prior, publisher),
+                             historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
+
+
+def _cited_publication_rows(store, edition, pin):
+    """Replay configured fields within one issuer register row and a separate estimate recitation."""
+    boxes = pin["register_boxes"]
+    if max(box[1] for box in boxes.values()) >= min(box[3] for box in boxes.values()):
+        raise ValueError("The issuer citation fields must share a single register row")
+    with open_table_geometry(store.read(edition["sha256"]), "pymupdf") as original:
+        row_words = original.word_lines(pin["register_page"])
+        statement_words = original.word_lines(pin["statement_page"])
+    spans = {key: (pin["register_page"], row_words, box) for key, box in boxes.items()}
+    spans["restatement"] = pin["statement_page"], statement_words, pin["statement_box"]
+    return {key: {"page": page, "bbox": box, "quote": " ".join(word.text for line in lines for word in line
+                                                                if word_center_within(word, box))}
+            for key, (page, lines, box) in spans.items()}
+
+
+def _inferred_thm_values(quote):
+    readings = tuple(_INFERRED_THM.finditer(quote))
+    if len(readings) == 1:
+        return tuple(exact_value(readings[0][key]) for key in ("ore", "grade"))
+    return None
+
+
+def _original_citation_witness(document, pin, scope, ore):
+    witnesses = {role: original_resource_quote(document, spec["page"], spec["quote"]) for role, spec in pin["original"].items()}
+    if any(not item or item.locator != pin["original"][role]["locator"] for role, item in witnesses.items()):
+        return None
+    caption = witnesses["caption"]
+    if (caption.page, caption.locator, caption.text) != tuple(scope["evidence"][k] for k in ("page", "locator", "quote")):
+        return None
+    if not (witnesses["title"].page == witnesses["date"].page == 1
+            <= witnesses["declaration"].page == witnesses["maiden"].page <= caption.page):
+        return None
+    values = _inferred_thm_values(witnesses["declaration"].text)
+    if not values or values[0] != exact_value(ore["raw_value"]):
+        return None
+    alias = re.compile(rf"\b{re.escape(pin['scope_reference'])}\b", re.I)
+    if not all(alias.search(witnesses[role].text) for role in ("caption", "declaration", "maiden")):
+        return None
+    if not re.search(r"\bnew Inferred Mineral Resource\b", witnesses["declaration"].text, re.I):
+        return None
+    if not re.search(r"\bmaiden Mineral Resource estimate\b", witnesses["maiden"].text, re.I):
+        return None
+    return witnesses, values
+
+
+def _matches_cited_original(citation, witnesses, values, alias, day):
+    report = _headline_identity(witnesses["title"].text.replace("For the period", "for period"))
+    name = _headline_identity(f"{alias} Mineral Resource")
+    if (_headline_identity(citation["scope"]["quote"]) != name
+            or _headline_identity(citation["title"]["quote"]) != report
+            or publication_calendar_date(citation["date"]["quote"]) != day):
+        return False
+    restatement = citation["restatement"]["quote"]
+    return (bool(re.search(rf"\breleased the {re.escape(alias)} Mineral Resource estimate\b", restatement, re.I))
+            and _inferred_thm_values(restatement) == values)
+
+
+def reviewed_original_estimate_citation(inputs, project, entries, scoped, survey, qualified, cutoff):
+    """Bind a dated original ASX estimate to its later issuer citation for display."""
+    profile = inputs.get(_ORIGIN_CITATION_PROFILE.replace("-", "_"), {})
+    scopes = entries.get("mre_scope", ())
+    if entries.get("mre_date") or len(scopes) != 1 or profile.get("schema") != _ORIGIN_CITATION_PROFILE:
+        return None
+    scope, = scopes
+    sha = scope["evidence"].get("sha256")
+    pins = [pin for pin in profile["bindings"] if (pin["project_id"], pin["source_sha256"]) == (project.project_id, sha)]
+    if len(pins) != 1 or not (source := scoped.get(sha)):
+        return None
+    pin, = pins
+    later = scoped.get(pin["citation"]["source_sha256"])
+    if (not later or source["receipt_sha256"] != pin["capture_sha256"]
+            or later["receipt_sha256"] != pin["citation"]["capture_sha256"] or not survey.research_timezone):
+        return None
+    eligible, cited = (display_temporal(qualified, edition) for edition in (source, later))
+    if not all(gate and gate.status == "ELIGIBLE" and gate.cutoff == cutoff for gate in (eligible, cited)):
+        return None
+    measurements = [item for item in entries.get("inf_ore_mt", ()) if item["scope"] == scope["scope"]
+                    and item["evidence"].get("sha256") == sha and item["raw_unit"] == "Mt"
+                    and item["statement_id"] and item["category"] == "INFERRED_ONLY"]
+    if len(measurements) != 1 or not (document := survey.document(sha)):
+        return None
+    ore, = measurements
+    try:
+        return _read_original_citation(survey, document, source, later, cited, pin, scope, ore, cutoff)
+    except (DocumentError, OSError, ValueError, ImportError):
+        return None
+
+
+def _read_original_citation(survey, document, source, later, cited, pin, scope, ore, cutoff):
+    original = _original_citation_witness(document, pin, scope, ore)
+    if not original:
+        return None
+    witnesses, values = original
+    decision = _original_asx_publication(source, survey, cutoff)
+    day = decision.publication_date
+    if decision.status != "ELIGIBLE" or publication_calendar_date(witnesses["date"].text) != day:
+        return None
+    citation = _cited_publication_rows(survey.cas, later, pin["citation"])
+    if not _matches_cited_original(citation, witnesses, values, pin["scope_reference"], day):
+        return None
+    date_witness = witnesses["date"]
+    proof = source_anchor(source, page=date_witness.page, quote=date_witness.text, locator=date_witness.locator,
+                          published_at=day, temporal_decision_id=decision.decision_id, temporal_decision=decision.to_dict(),
+                          rule=_ORIGIN_CITATION_PROFILE,
+                          first_publication={role: {"page": item.page, "locator": item.locator, "quote": item.text}
+                                             for role, item in witnesses.items()},
+                          issuer_citation=source_anchor(later, page=citation["restatement"]["page"],
+                                                        quote=citation["restatement"]["quote"],
+                                                        temporal_decision_id=cited.decision_id, **citation))
+    return f"≤ {day}", proof, {"scope": scope["scope"], "statement_id": ore["statement_id"], "statement_date": day,
+                               "date_basis": _PUBLICATION_ROLE,
+                               "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"}}
 
 
 def _relative_statement_date(document, page, locator, project):
