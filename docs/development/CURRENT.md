@@ -483,3 +483,5 @@ R273 依發行人原件補列四個礦床寄主描述，候選展示增至 1,611
 R274 核驗 85 格 Dy＋Tb 缺值，候選維持 1,611 格。[雙 CAS 原件與逐格阻礙](../research/census_native_dytb_same_scope_r274.md)
 
 R275 從 Mount Ridley 同一資源估算重播原報 233 ppm MREO，候選展示有值增至 1,612 格。[成分、逐格差異及雙 CAS 驗證](../research/census_magnet_group_reconciliation_r275.md)
+
+R276 核驗 79 格 NdPr 缺值，展示候選維持 1,612 格。[雙 CAS 來源與逐格阻礙](../research/census_ndpr_exact_source_audit_r276.md)
