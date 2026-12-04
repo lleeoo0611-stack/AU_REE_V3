@@ -449,3 +449,5 @@ R254 回讀 16 案的發行人礦權號碼，候選展示有值達 1,586 格。[
 R255 依 ABx 同版估算的互斥分類核對 Deep Leads M&I 礦石量 47.2 Mt，候選展示有值達 1,587 格。[逐格證據與雙 CAS 重播](../research/census_measured_indicated_ore_mass_r255.md)
 
 R256 補入 Cummins Range 452.7 Mt 同版參照的 Inferred TREO 品位 2,900 ppm，展示有值達 1,588 格。[逐格證據與雙 CAS 重播](../research/census_inferred_treo_grade_r256.md)
+
+R257 從原報回讀 Avonbank 40 Mt 及 West Balranald 4.5 Mt Inferred 礦石量，展示有值達 1,590 格。[逐格證據與雙 CAS 重播](../research/census_inferred_ore_mass_r257.md)
