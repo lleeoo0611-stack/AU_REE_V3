@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from .census_display_evidence import display_temporal, source_anchor
+from .classified_oxide_mass import HEADER, REVIEWS, read_original
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .contracts.temporal import evaluate_temporal
 from .documents import DocumentError
@@ -26,6 +27,8 @@ _FOOTNOTE = re.compile(
 )
 _NAMED_ELEMENTS = re.compile(r"[•*]?\s*Magnet Rare Earth Oxides \(MREO\) defined as (?P<elements>[A-Za-z, ]+)", re.I)
 _VALID_CLASSES = {"INFERRED_ONLY", "INDICATED_ONLY", "MEASURED_INDICATED_TOTAL"}
+_CLASSIFIED_DEFINITION = re.compile(r"\bMREO means Magnet Rare Earth Oxides and comprises ([^.]+)\.", re.I)
+_GROUP_CLASSES = {"INDICATED": "INDICATED_ONLY", "INFERRED": "INFERRED_ONLY"}
 
 
 def _unique(items):
@@ -151,6 +154,7 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
     if spec["schema"] != RULE:
         raise ValueError("Unsupported native magnet group schema")
     grades = (*entries.get("inf_treo_grade", ()), *entries.get("mi_treo_grade", ()))
+    matched = False
     for binding in spec["bindings"]:
         if binding["project_id"] != project.project_id or (edition := scoped.get(binding["source_sha256"])) is None:
             continue
@@ -176,5 +180,90 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
                                   temporal_decision_id=temporal.decision_id, rule=RULE, cutoff=cutoff_evidence,
                                   linked_treo_grade_locator=evidence["locator"], **witnesses, **timing)
             fields = {key: grade[key] for key in ("scope", "category", "statement_id", "statement_date", "material")}
+            matched = True
             yield "magnet_reo", reading.text, proof, {**fields, "basis": MREO_BASIS, "unit": "ppm", "raw_unit": "ppm",
                 "raw_value": reading.text, "native_precision": (format(low, "f"), format(high, "f"))}
+    if not matched:
+        yield from classified_magnet_group_facts(entries, project, scoped, survey, qualified, cutoff)
+
+
+def _classified_definition(document, physical_page, lines):
+    found = _unique(_CLASSIFIED_DEFINITION.finditer(" ".join(" ".join(lines).split())))
+    if not found:
+        return None
+    species = re.split(r"\s*,\s*(?:and\s+)?|\s+and\s+", unicodedata.normalize("NFKC", found[1]))
+    if len(species) == len(_OXIDES) and {item.strip().casefold() for item in species} == _OXIDES:
+        return original_resource_quote(document, physical_page, found[0])
+    return None
+
+
+def read_classified_magnet_group(document, review):
+    """Read the native ppm column for every already reviewed category at the base cutoff."""
+    classified = read_original(document, review)
+    page = classified["physical_page"]
+    lines = document.locate(page).text.splitlines()
+    after_rows = max(row["line"] for row in classified["rows"])
+    definition = _classified_definition(document, page, lines[after_rows:])
+    caption = original_resource_quote(document, page, review["caption"])
+    if not definition or not caption:
+        return ()
+    headers, units = (_spans(lines, page, classified[key]["line"]) for key in ("header", "units"))
+    group = _unique(span for span in headers if span.text == "MREO")
+    if not group:
+        return ()
+    readings = []
+    for row in classified["rows"]:
+        lane = _ppm_lane(group, headers, units, _spans(lines, page, row["line"]))
+        if not lane or lane[1].text != row["tokens"][HEADER.index("MREO")] or row["category"] not in _GROUP_CLASSES:
+            return ()
+        unit, reading = lane
+        precision = reported_interval(reading.text, significant_figures=classified["significant_figures"])
+        if not 0 <= precision[0] <= 1_000_000:
+            return ()
+        readings.append((reading, precision[1:], _GROUP_CLASSES[row["category"]], row["quote"], {
+            "header": group.to_dict(), "unit_anchor": unit.to_dict(), "table": classified["table"],
+            "category_heading": row["category_heading"], "review_sha256": classified["review_sha256"],
+            "scope_anchor": {"quote": caption.text, "locator": caption.locator},
+            "scope_witness": classified["scope_witness"], "dry_basis_witness": classified["dry_basis_witness"],
+            "publisher_significant_figures": classified["significant_figures"],
+            "group_definition": {"quote": definition.text, "locator": definition.locator, "members": MAGNET_OXIDE_SPECIES},
+        }))
+    return readings
+
+
+def _classified_scope_matches(item, review, sha):
+    return (item["evidence"].get("sha256") == sha and item["scope"] == review["scope"]
+            and item["category"] == review["category"] and item["statement_date"] == review["effective_date"]
+            and bool(item["statement_id"]))
+
+
+def classified_magnet_group_facts(entries, project, scoped, survey, qualified, cutoff):
+    """Show exact class-specific grades without treating their parent Total as a group grade."""
+    for sha, review in REVIEWS.items():
+        if project.project_id != review["project_id"] or not (edition := scoped.get(sha)):
+            continue
+        if edition["receipt_sha256"] != review["source_capture_sha256"]:
+            continue
+        parent = _unique(item for item in entries.get("mre_scope", ()) if _classified_scope_matches(item, review, sha))
+        base = _unique(item for item in entries.get("mre_cutoff", ()) if _classified_scope_matches(item, review, sha)
+                       and [item["value"], item["unit"], item["basis"]] == review["cutoff"])
+        if not parent or not base or parent["statement_id"] != base["statement_id"]:
+            continue
+        temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+        document = survey.document(sha) if temporal and temporal.status == "ELIGIBLE" else None
+        if document is None:
+            continue
+        try:
+            readings = read_classified_magnet_group(document, review)
+        except (DocumentError, IndexError, ValueError):
+            continue
+        for reading, bounds, category, quote, witnesses in readings:
+            proof = source_anchor(edition, page=reading.physical_page, quote=quote, locator=reading.locator,
+                                  published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                                  rule="census-classified-magnet-group-v1", cutoff=review["cutoff"],
+                                  selected_cutoff=base["evidence"], parent_scope=parent["evidence"], **witnesses, **timing)
+            yield "magnet_reo", reading.text, proof, {
+                "basis": MREO_BASIS, "material": "WHOLE_ORE", "category": category, "unit": "ppm", "raw_unit": "ppm",
+                "raw_value": reading.text, "scope": review["caption"], "statement_id": parent["statement_id"],
+                "statement_date": parent["statement_date"], "native_precision": tuple(format(x, "f") for x in bounds),
+            }

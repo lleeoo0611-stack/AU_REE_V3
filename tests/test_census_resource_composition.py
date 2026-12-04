@@ -5,14 +5,78 @@ import unittest
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from au_ree_v3.census_native_magnet_groups import read_native_magnet_group, resource_group_temporal
+from au_ree_v3.census_native_magnet_groups import (
+    classified_magnet_group_facts, read_classified_magnet_group, read_native_magnet_group, resource_group_temporal,
+)
 from au_ree_v3.census_display_oxide_geometry import basket_oxide_facts
 from au_ree_v3.census_display_statement_context import reviewed_ore_oxide_percent_facts
+from au_ree_v3.classified_oxide_mass import HEADER, JUPITER_REVIEW, UNITS
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_attribute_geometry import _printed_group_panel, _printed_total_magnet, _reported_group_values
 from au_ree_v3.resource_table_binding import Span
 from au_ree_v3.table_geometry import PositionedText
+
+
+class ClassifiedMagnetGroupTests(unittest.TestCase):
+    review = JUPITER_REVIEW
+    definition = "MREO means Magnet Rare Earth Oxides and comprises Pr₆O₁₁, Nd₂O₃, Tb₄O₇ and Dy₂O₃."
+
+    def document(self, *, definition=None, unit="ppm"):
+        review = self.review
+        pages = [""] * review["dry_basis_witness"]["physical_page"]
+        for key in ("scope_witness", "dry_basis_witness"):
+            witness = review[key]
+            pages[witness["physical_page"] - 1] = witness["quote"]
+        magnet = HEADER.index("MREO")
+        units = list(UNITS)
+        units[magnet] = unit
+
+        def line(tokens):
+            return "".join(token.ljust(10) for token in tokens)
+
+        def row(cutoff, value):
+            return line([cutoff, "100", "800", value] + ["20"] * (len(HEADER) - 4))
+
+        pages[review["physical_page"] - 1] = "\n".join((
+            review["caption"], line(HEADER), line(units),
+            "Indicated Resources", row("800", "999"), row("1000", "420"),
+            "Inferred Resources", row("1000", "380"), review["precision_quote"], definition or self.definition,
+        ))
+        return PDFDocument(review["source_sha256"], tuple(pages), "original-layout")
+
+    def test_reads_separate_categories_at_the_reviewed_cutoff(self):
+        results = read_classified_magnet_group(self.document(), self.review)
+        self.assertEqual([(reading.text, tuple(map(str, interval)), category) for reading, interval, category, _, _ in results],
+                         [("420", ("415", "425"), "INDICATED_ONLY"), ("380", ("375", "385"), "INFERRED_ONLY")])
+        self.assertEqual({result[-1]["group_definition"]["quote"] for result in results}, {self.definition})
+
+    def test_refuses_different_physical_units_or_group_definition(self):
+        self.assertEqual(read_classified_magnet_group(self.document(definition=self.definition.replace("Dy₂O₃", "Eu₂O₃")),
+                                                     self.review), ())
+        with self.assertRaises(ValueError):
+            read_classified_magnet_group(self.document(unit="%"), self.review)
+
+    def test_accepts_only_the_same_statement_cutoff_and_public_capture(self):
+        review = self.review
+        sha = review["source_sha256"]
+        edition = {"sha256": sha, "receipt_sha256": review["source_capture_sha256"], "final_url": "https://example.org/report.pdf"}
+        project = SimpleNamespace(project_id=review["project_id"])
+        parent = {"evidence": {"sha256": sha}, "scope": review["scope"], "category": review["category"],
+                  "statement_date": review["effective_date"], "statement_id": "parent"}
+        base = {**parent, "value": "1000", "unit": "ppm", "basis": "TREO"}
+        approved = SimpleNamespace(status="ELIGIBLE", publication_date="2026-10-12", decision_id="source-decision")
+        survey = SimpleNamespace(document=lambda _: self.document())
+        for capture, cutoff, status, count in (
+            (edition, base, approved, 2), (edition, {**base, "statement_id": "wrong"}, approved, 0),
+            (edition, {**base, "value": "800"}, approved, 0), (edition, base, None, 0),
+            ({**edition, "receipt_sha256": "wrong"}, base, approved, 0),
+        ):
+            with self.subTest(capture=capture, cutoff=cutoff, temporal=status):
+                with patch("au_ree_v3.census_native_magnet_groups.resource_group_temporal", return_value=(status, {})):
+                    entries = {"mre_scope": [parent], "mre_cutoff": [cutoff]}
+                    result = list(classified_magnet_group_facts(entries, project, {sha: capture}, survey, {}, "2026-12-01"))
+                self.assertEqual(len(result), count)
 
 
 class ResourceCompositionTests(unittest.TestCase):
