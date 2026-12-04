@@ -487,3 +487,5 @@ R275 從 Mount Ridley 同一資源估算重播原報 233 ppm MREO，候選展示
 R276 核驗 79 格 NdPr 缺值，展示候選維持 1,612 格。[雙 CAS 來源與逐格阻礙](../research/census_ndpr_exact_source_audit_r276.md)
 
 R277 從 Mt Weld 同版資源表驗證 M&I 含量 2,095 kt TREO，候選展示有值增至 1,613 格。[原始分類、逐格差異與雙 CAS 驗證](../research/census_classified_contained_treo_r277.md)
+
+R278 從 Nolans 同一估算的原報與重述核驗 M&I 含量 974 kt TREO，候選展示增至 1,614 格。[原報、重述、逐格與雙 CAS 驗證](../research/census_reaffirmed_contained_treo_r278.md)
