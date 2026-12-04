@@ -220,7 +220,7 @@ def review_bound_production_scenario(document, edition, binding, proofs, cutoff,
         document, edition["source_key"], release["page"], release["quote"], "STUDY_PRODUCTION_PUBLICATION",
     )
     if release["date_token"] not in publication.quote:
-        raise DocumentError("EVIDENCE_INSUFFICIENT", "STUDY_RELEASE_DATE_NOT_BOUND_TO_QUOTE")
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "PUBLICATION_DATE_UNBOUND")
     day = publication_calendar_date(release["date_token"].casefold())
     return _production_scenario(document, edition, binding, proofs, cutoff, day, statement, scope, project, publication)
 
