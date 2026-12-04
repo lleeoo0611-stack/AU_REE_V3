@@ -81,6 +81,30 @@ def _hm_binding(source_sha):
 
 
 class ResourceBasisTests(unittest.TestCase):
+    def test_reviewed_tonnage_rejects_identical_digits_outside_the_selected_panel(self):
+        first = "2024 Example Mineral Resource estimate"
+        second = "2026 Example Mineral Resource estimate"
+        header, unit, quantity = "Category        Tonnes", "                  Mt", "Inferred          60"
+        source = {"kind": "pdf", "sha256": "a" * 64, "url": "https://example.com/estimates.pdf",
+                  "project_ids": ["example"], "receipt_sha256": "receipt", "edition_id": "example-edition",
+                  "temporal_decision": {"status": "ELIGIBLE", "decision_id": "temporal"}}
+        content = "\n".join((first, header, unit, quantity, second, header, unit, quantity, "Notes:"))
+        document = PDFDocument(source["sha256"], (content,), "native-pdf-layout")
+        case = {"project_id": "example", "capture_sha256": "receipt", "page": 1, "row_line": 8,
+                "scope_name": "Example", "scope_quotes": [second], "row_quote": "Inferred 60",
+                "material": "WHOLE_ORE", "columns": [{"use": "CORE", "rail": [17, 23],
+                                                    "headers": [[6, "Tonnes"], [7, "Mt"]]}],
+                "table_panel": {"start": [5, second], "end": [9, "Notes:"]}}
+        project = SimpleNamespace(project_id="example", name="Example Project")
+        inputs = {"editions": {"receipt": source}, "projects": {"example": project},
+                  "content": SimpleNamespace(read=lambda _: b"original"),
+                  "cache": SimpleNamespace(pdf=lambda *args: document)}
+        record, = reviewed_layout_records([case], **inputs)
+        self.assertEqual(record["value_anchor"]["text"], "60")
+        self.assertEqual(record["display_context"]["table_panel"]["start"]["line"], 5)
+        with self.assertRaisesRegex(ValueError, "outside the original selected panel"):
+            reviewed_layout_records([{**case, "row_line": 4}], **inputs)
+
     def test_reviewed_display_keeps_mass_when_an_hm_denominator_cannot_be_verified(self):
         sha = "a" * 64
         binding, document = _hm_binding(sha)

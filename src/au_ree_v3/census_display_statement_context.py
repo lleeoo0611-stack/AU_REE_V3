@@ -398,15 +398,20 @@ def _reviewed_quantity(record, missing):
     value, target, transform = display_reported_measurement(record["variable"], unit, raw)
     _, low, high = reported_interval(raw)
     proof = {"header": record["header_anchor"], "unit_anchor": record["unit_anchor"]}
+    context = record["display_context"]
+    if panel := context.get("table_panel"):
+        proof["table_panel"] = panel
+        if note := context.get("reported_cutoff"):
+            proof["reported_cutoff_witness"] = {"quote": note, "locator": context["reported_cutoff_locator"]}
     if transform:
         proof["unit_conversion"] = transform
     elif unit != raw_unit:
         proof["unit_conversion"] = {"method": "exact-decimal-unit-transforms-v1", "from": raw_unit,
                                     "to": unit, "power_of_ten": 0}
-    cutoffs = _reviewed_cutoffs(record["display_context"].get("reported_cutoff", ""))
+    cutoffs = _reviewed_cutoffs(context.get("reported_cutoff", ""))
     if len(cutoffs) == 1:
         proof["cutoff"] = cutoffs[0]
-        proof["cutoff_locator"] = record["display_context"]["reported_cutoff_locator"]
+        proof["cutoff_locator"] = context["reported_cutoff_locator"]
     fields = {"category": category, "basis": record["chemical_basis"] or "", "material": "WHOLE_ORE",
               "raw_value": raw, "raw_unit": raw_unit, "unit": target,
               "native_precision": (format(low, "f"), format(high, "f"))}

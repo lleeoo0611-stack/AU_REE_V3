@@ -9,7 +9,8 @@ from .observations import NUMBER, digest
 from .resource_basis import HEAVY_MINERAL_MASS_FRACTION, heavy_mineral_conversion, original_basis_witness
 from .resource_statement_text import flatten_report_text, original_resource_quote, registered_resource_scope
 from .resource_table_binding import (
-    candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans, reviewed_table_rows,
+    candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans, original_line_span,
+    reviewed_table_rows,
 )
 
 SCHEMA = "resource-display-layout-v1"
@@ -329,6 +330,15 @@ def _reviewed_heavy_mineral_grade(pdf, case, scope):
     return None
 
 
+def _reviewed_panel(lines, page, row, panel):
+    start = original_line_span(lines, panel["start"][0], page)
+    end = original_line_span(lines, panel["end"][0], page)
+    if (start.text != panel["start"][1] or end.text != panel["end"][1] or not start.line < row < end.line
+            or any(_TABLE_HEADING.match(line) for line in lines[start.line:row - 1])):
+        raise ValueError("Reviewed resource row is outside the original selected panel")
+    return {"start": start.to_dict(), "end": end.to_dict()}
+
+
 def _case_records(pdf, case, source, project):
     page = case["page"]
     scope = reviewed_resource_scope(pdf, case, project)
@@ -347,6 +357,8 @@ def _case_records(pdf, case, source, project):
         raise ValueError("Reviewed resource row lies outside the frozen PDF page")
     if flatten_report_text(lines[line - 1]) != case["row_quote"]:
         raise ValueError("Reviewed resource row differs from the frozen PDF")
+    if panel := case.get("table_panel"):
+        qualifiers["table_panel"] = _reviewed_panel(lines, page, line, panel)
     row_spans = layout_line_spans(lines[line - 1], page, line, disjoint=True)
     for column in case["columns"]:
         record = _column_record(case, column, source, lines, row_spans, scope)
