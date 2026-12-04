@@ -171,6 +171,37 @@
   ],
   "crossfoot_bindings": [
     {
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+      "parent_field": "mre_scope",
+      "scope": "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)",
+      "category": "",
+      "field": "ndpr",
+      "quantity": "HM_NDPR_SHARE_OF_TREO",
+      "parent": {
+        "page": 6,
+        "quote": "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)",
+        "locator": "PDF page 6, line 7"
+      },
+      "definition": {
+        "page": 1,
+        "quote": "The heavy mineral (HM) grade of the updated MIN5532 Mineral Resource is 4.0% and includes 1.4% total rare earth oxides (TREO), comprising 18.2% neodymium/praseodymium (NdPr) oxide, 2.9% dysprosium (Dy) oxide, and 0.4% terbium (Tb) oxide.",
+        "locator": "PDF page 1, lines 17-19"
+      },
+      "shared_unit": {
+        "page": 6,
+        "quote": "% of Total HM",
+        "locator": "PDF page 6, line 9"
+      },
+      "cutoff": {
+        "page": 6,
+        "quote": "Mineral Resource reported above a cut-off grade of 1.0% total HM.",
+        "locator": "PDF page 6, line 24"
+      },
+      "heading_line": 11,
+      "total_row": 20
+    },
+    {
       "project_id": "AU-3651cf8448b9227adcf5",
       "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
       "parent_field": "mre_scope",
