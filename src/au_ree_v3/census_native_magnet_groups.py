@@ -7,10 +7,11 @@ from .census_display_evidence import display_temporal, source_anchor
 from .classified_oxide_mass import HEADER, REVIEWS, read_original
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .contracts.temporal import evaluate_temporal
+from .derivation_math import converted_reported_interval
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER
-from .resource_statement_text import original_resource_quote
+from .resource_statement_text import explicitly_unapplied_cutoff, original_resource_quote
 from .resource_table_binding import column_spans_overlap, header_column_rail, layout_line_spans, normalize_table_label
 from .sources import validate_edition_proofs
 
@@ -29,6 +30,10 @@ _NAMED_ELEMENTS = re.compile(r"[•*]?\s*Magnet Rare Earth Oxides \(MREO\) defin
 _VALID_CLASSES = {"INFERRED_ONLY", "INDICATED_ONLY", "MEASURED_INDICATED_TOTAL"}
 _CLASSIFIED_DEFINITION = re.compile(r"\bMREO means Magnet Rare Earth Oxides and comprises ([^.]+)\.", re.I)
 _GROUP_CLASSES = {"INDICATED": "INDICATED_ONLY", "INFERRED": "INFERRED_ONLY"}
+_SUMMARY_CLASSES = {"Measured": "MEASURED_ONLY", "Indicated": "INDICATED_ONLY", "Inferred": "INFERRED_ONLY"}
+_SUMMARY_DEFINITION = re.compile(r"(\d{1,2}) MREO \(being a subset of TREO\) is the sum of ([^.]+)\.", re.I)
+_TREO_HEADER = re.compile(r"TREO\d{0,2}", re.I)
+_SUMMARY_RULE = "census-magnet-resource-summaries-v1"
 
 
 def _unique(items):
@@ -40,8 +45,8 @@ def _spans(lines, page, line):
     return layout_line_spans(lines[line - 1], page, line, disjoint=True)
 
 
-def _ppm_lane(heading, headers, units, values):
-    unit = _unique(span for span in units if span.text.casefold().strip("()") == "ppm"
+def _numeric_lane(heading, headers, units, values, expected_unit="ppm"):
+    unit = _unique(span for span in units if span.text.casefold().strip("()") == expected_unit.casefold()
                    and header_column_rail(span, headers, unit_tier=True) == heading)
     if unit is None:
         return None
@@ -54,7 +59,7 @@ def _four_printed_operands(headers, units, values, magnitude):
     components = {}
     for species in _OXIDES:
         header = _unique(span for span in headers if normalize_table_label(span.text).casefold() == species)
-        if not header or not (lane := _ppm_lane(header, headers, units, values)):
+        if not header or not (lane := _numeric_lane(header, headers, units, values)):
             return ()
         components[species] = (header, *lane)
     if len({value for _, _, value in components.values()}) != len(_OXIDES):
@@ -109,7 +114,7 @@ def read_native_magnet_group(document, binding, grade):
     headers, units, values = (_spans(lines, page, number) for number in (head, unit, row))
     anchor = _unique(part for part in values if (part.start_column, part.end_column, part.text) == (start, stop, grade["raw_value"]))
     group = _unique(part for part in headers if _GROUP_HEADER.fullmatch(normalize_table_label(part.text)))
-    if not (anchor and group and (lane := _ppm_lane(group, headers, units, values))):
+    if not (anchor and group and (lane := _numeric_lane(group, headers, units, values))):
         return None
     unit_span, reading = lane
     if reading == anchor or column_spans_overlap(reading, anchor):
@@ -213,7 +218,7 @@ def read_classified_magnet_group(document, review):
         return ()
     readings = []
     for row in classified["rows"]:
-        lane = _ppm_lane(group, headers, units, _spans(lines, page, row["line"]))
+        lane = _numeric_lane(group, headers, units, _spans(lines, page, row["line"]))
         if not lane or lane[1].text != row["tokens"][HEADER.index("MREO")] or row["category"] not in _GROUP_CLASSES:
             return ()
         unit, reading = lane
@@ -267,3 +272,153 @@ def classified_magnet_group_facts(entries, project, scoped, survey, qualified, c
                 "raw_value": reading.text, "scope": review["caption"], "statement_id": parent["statement_id"],
                 "statement_date": parent["statement_date"], "native_precision": tuple(format(x, "f") for x in bounds),
             }
+
+
+def _summary_controls(headers, units, row, grade_unit):
+    mass = _unique(h for h in headers if h.text == "Tonnes")
+    grade = _unique(h for h in headers if _TREO_HEADER.fullmatch(h.text))
+    if mass and grade:
+        mt = _numeric_lane(mass, headers, units, row, "Mt")
+        treo = _numeric_lane(grade, headers, units, row, grade_unit)
+        if mt and treo:
+            return mt[1], treo[1]
+    return None
+
+
+def _summary_components(control, tail, group, unit):
+    headers = tuple(cell for cell in control if cell.text.casefold() in _OXIDES)
+    if len(headers) != len(_OXIDES) or {cell.text.casefold() for cell in headers} != _OXIDES:
+        return None
+    if not (headers[0].start_column <= group.start_column <= unit.end_column <= headers[-1].end_column):
+        return None
+    joined = [(head, _unique(value for value in tail if column_spans_overlap(head, value))) for head in headers]
+    if all(value and re.fullmatch(NUMBER, value.text) for _, value in joined):
+        if len({value for _, value in joined}) == len(_OXIDES):
+            return joined
+    return None
+
+
+def _read_summary_class(block, bound, summary_tiers, reference_tiers, group, unit, grade_unit):
+    category, ctrl, print_row, tail = block
+    original, classification = bound
+    label = _unique(span for span in category if span.text == classification)
+    if not label or not original or original[0].text != classification:
+        return None
+    components = _summary_components(ctrl, tail, group, unit)
+    if not components or len(print_row) != 1 or not re.fullmatch(NUMBER, print_row[0].text):
+        return None
+    reading, = print_row
+    if not components[0][0].start_column <= reading.start_column <= reading.end_column <= components[-1][0].end_column:
+        return None
+    published = _summary_controls(*summary_tiers, ctrl, "ppm")
+    reference = _summary_controls(*reference_tiers, original, grade_unit)
+    if not published or not reference:
+        return None
+    printed_values = [reported_interval(value.text)[0] for value in published]
+    referenced_values = [converted_reported_interval(value.text, unit, target, None)[0]
+                         for value, unit, target in zip(reference, ("Mt", grade_unit), ("Mt", "ppm"), strict=True)]
+    bounds = [reported_interval(value.text) for _, value in components]
+    point, low, high = reported_interval(reading.text)
+    if (printed_values != referenced_values or not 0 <= point <= 1_000_000
+            or max(low, sum(v[1] for v in bounds)) > min(high, sum(v[2] for v in bounds))):
+        return None
+    return reading, {
+        "category_anchor": label.to_dict(),
+        "observed_component_columns": [{"header": head.to_dict(), "value": value.to_dict()} for head, value in components],
+        "resource_summary_controls": [span.to_dict() for span in published],
+        "dated_reference_controls": [span.to_dict() for span in reference],
+    }
+
+
+def _summary_source_anchors(document, review):
+    pairs = {role: original_resource_quote(document, pin["page"], pin["quote"]) for role, pin in review["anchors"].items()}
+    if any(not proof or proof.locator != review["anchors"][role]["locator"] for role, proof in pairs.items()):
+        return None
+    if not explicitly_unapplied_cutoff(pairs["cutoff"].text):
+        return None
+    return pairs
+
+
+def read_magnet_resource_summary(document, review):
+    """Read printed class grades from a summary that reconciles to a dated resource table."""
+    if document.source_sha256 != review["source_sha256"] or not (anchors := _summary_source_anchors(document, review)):
+        return ()
+    page = review["physical_page"]
+    if page != anchors["scope_link"].page + 1 or anchors["definition"].locator != f"PDF page {page}, line {review['definition_line']}":
+        return ()
+    original_page = anchors["dated_scope"].page
+    lines, reference_lines = (document.locate(i).text.splitlines() for i in (page, original_page))
+    header, unit_line = review["tiers"]
+    summary_tiers = tuple(_spans(lines, page, n) for n in (header, unit_line))
+    reference_tiers = tuple(_spans(reference_lines, original_page, n) for n in review["reference_tiers"])
+    group = _unique(h for h in summary_tiers[0] if _GROUP_HEADER.fullmatch(h.text))
+    if not group or not (note := _SUMMARY_DEFINITION.fullmatch(anchors["definition"].text)):
+        return ()
+    members = {name.strip().casefold() for name in note[2].split(",")}
+    unit = _unique(u for u in summary_tiers[1] if u.text.strip("()").casefold() == "ppm" and column_spans_overlap(u, group))
+    if members != _OXIDES or len(note[2].split(",")) != len(_OXIDES) or not unit or note[1] != _GROUP_HEADER.fullmatch(group.text)["note"]:
+        return ()
+    cutoff = anchors["cutoff"]
+    proof = {
+        "header": group.to_dict(), "unit_anchor": unit.to_dict(),
+        "cutoff": {"quote": cutoff.text, "page": cutoff.page, "locator": cutoff.locator},
+        "scope_link": {"quote": anchors["scope_link"].text, "locator": anchors["scope_link"].locator},
+        "group_definition": {"quote": anchors["definition"].text, "locator": anchors["definition"].locator,
+                             "members": MAGNET_OXIDE_SPECIES},
+    }
+    results = []
+    boundary = unit_line
+    for row in review["rows"]:
+        category, control, group_line, component = row["category_line"], row["control_line"], row["group_line"], row["component_line"]
+        if not boundary < group_line <= category <= control < component < review["definition_line"]:
+            return ()
+        boundary = component
+        classification = row["category"]
+        if classification not in _SUMMARY_CLASSES:
+            return ()
+        block = tuple(_spans(lines, page, n) for n in (category, control, group_line, component))
+        original = _spans(reference_lines, original_page, row["reference_line"])
+        if not (reading := _read_summary_class(block, (original, classification), summary_tiers, reference_tiers,
+                                                group, unit, review["reference_grade_unit"])):
+            return ()
+        value, details = reading
+        results.append((value, classification, {**proof, **details}))
+    return results
+
+
+def summarized_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff):
+    """Attach a cross-checked resource summary to its existing Census statement."""
+    profile = inputs.get(_SUMMARY_RULE.replace("-", "_"))
+    if not profile or entries.get("magnet_reo"):
+        return
+    if profile["schema"] != _SUMMARY_RULE:
+        raise ValueError("Unsupported magnet resource summary schema")
+    for review in profile["bindings"]:
+        sha = review["source_sha256"]
+        if project.project_id != review["project_id"] or not (edition := scoped.get(sha)):
+            continue
+        if edition["receipt_sha256"] != review["capture_sha256"]:
+            continue
+        expected = review["anchors"]["dated_scope"]
+        parents = (*entries.get("inf_treo_grade", ()), *entries.get("mi_treo_grade", ()))
+        parent = _unique(item for item in parents if (item["evidence"].get("sha256"), item["evidence"].get("page")) ==
+                         (sha, expected["page"]) and normalize_table_label(item["scope"]) == expected["quote"]
+                         and item["statement_date"] == review["statement_date"] and item["statement_id"] and item["material"])
+        if not parent:
+            continue
+        temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+        document = survey.document(sha) if temporal and temporal.status == "ELIGIBLE" else None
+        if document is None:
+            continue
+        try:
+            results = read_magnet_resource_summary(document, review)
+        except (DocumentError, IndexError, ValueError):
+            continue
+        for value, classification, witnesses in results:
+            _, low, high = reported_interval(value.text)
+            proof = source_anchor(edition, page=value.physical_page, quote=value.text, locator=value.locator,
+                                  published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                                  rule=_SUMMARY_RULE, dated_parent=parent["evidence"], **witnesses, **timing)
+            meta = {key: parent[key] for key in ("scope", "statement_date", "statement_id", "material")}
+            yield "magnet_reo", value.text, proof, {**meta, "basis": MREO_BASIS, "category": _SUMMARY_CLASSES[classification],
+                "raw_value": value.text, "unit": "ppm", "raw_unit": "ppm", "native_precision": (format(low, "f"), format(high, "f"))}

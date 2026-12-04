@@ -1,0 +1,42 @@
+{
+  "schema": "census-magnet-resource-summaries-v1",
+  "bindings": [
+    {
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "source_sha256": "dbd084331ca8e7a3e2cbea7e9e0ee02524b5711d84b496160c1965de0d3d48ee",
+      "capture_sha256": "21ef315ecc3955addd4e0219cccb65da5fd13ce7db4e15fe98effe200d7ee6f5",
+      "statement_date": "2016-12-12",
+      "physical_page": 65,
+      "tiers": [10, 11],
+      "reference_tiers": [21, 22],
+      "reference_grade_unit": "%",
+      "definition_line": 33,
+      "anchors": {
+        "scope_link": {
+          "page": 64,
+          "locator": "PDF page 64, lines 32-35",
+          "quote": "ASM’s Mineral Resources estimates for the Toongi deposit, which is the basis of the Dubbo Project, are unchanged from that documented in the Information Memorandum and Demerger Booklet released by ASM on ASX on 29 July 2020 and dated 24 June 2020 and 17 June 2020 respectively. The Mineral Resources are wholly inclusive of Ore Reserves, and are detailed in the table below."
+        },
+        "dated_scope": {
+          "page": 391,
+          "locator": "PDF page 391, line 19",
+          "quote": "Table 2.2: Dubbo Project/Toongi Mineral Resource estimate as at 12 December 2016"
+        },
+        "cutoff": {
+          "page": 391,
+          "locator": "PDF page 391, line 35",
+          "quote": "Notes: No cut-off grade has been applied to the estimate."
+        },
+        "definition": {
+          "page": 65,
+          "locator": "PDF page 65, line 33",
+          "quote": "2 MREO (being a subset of TREO) is the sum of Nd2O3 , Pr6O11, Dy2O3 , Tb4O7."
+        }
+      },
+      "rows": [
+        {"category": "Measured", "category_line": 14, "control_line": 15, "group_line": 13, "component_line": 17, "reference_line": 23},
+        {"category": "Inferred", "category_line": 21, "control_line": 21, "group_line": 19, "component_line": 23, "reference_line": 30}
+      ]
+    }
+  ]
+}

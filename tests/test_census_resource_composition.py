@@ -6,7 +6,8 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_native_magnet_groups import (
-    classified_magnet_group_facts, read_classified_magnet_group, read_native_magnet_group, resource_group_temporal,
+    classified_magnet_group_facts, read_classified_magnet_group, read_magnet_resource_summary, read_native_magnet_group,
+    resource_group_temporal,
 )
 from au_ree_v3.census_display_oxide_geometry import basket_oxide_facts
 from au_ree_v3.census_display_statement_context import reviewed_ore_oxide_percent_facts
@@ -16,6 +17,48 @@ from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_attribute_geometry import _printed_group_panel, _printed_total_magnet, _reported_group_values
 from au_ree_v3.resource_table_binding import Span
 from au_ree_v3.table_geometry import PositionedText
+
+
+class PrintedResourceSummaryTests(unittest.TestCase):
+    sha = "e" * 64
+
+    def document(self, *, reference_mass="42.81", species="Dy2O3", move_group=False, reference_class="Measured"):
+        def line(*parts):
+            return "".join(part.ljust(18) for part in parts).rstrip()
+
+        scope = "The Example Mineral Resource is detailed in the table below."
+        caption = "Table 2. Example Mineral Resource as at 12 December 2016"
+        cutoff = "Notes: No cut-off grade has been applied to the estimate."
+        definition = "2 MREO (being a subset of TREO) is the sum of Pr6O11, Nd2O3, Tb4O7, Dy2O3."
+        summary = "\n".join((
+            line("Resource", "Tonnes", "TREO1", "", "MREO2"), line("Category", "(Mt)", "(ppm)", "", "(ppm)"),
+            line("1660") if move_group else line("", "", "", "", "1660"), "Measured",
+            line("", "42.81", "7,400", "Pr6O11", "Nd2O3", "Tb4O7", species),
+            line("", "", "", "340", "1,100", "30", "190"), definition,
+        ))
+        reference = "\n".join((caption, line("Classification", "Tonnes", "TREO"), line("", "(Mt)", "(%)"),
+                               line(reference_class, reference_mass, "0.74"), cutoff))
+        anchors = {role: {"page": page, "quote": quote, "locator": f"PDF page {page}, line {row}"}
+                   for role, page, row, quote in (("scope_link", 1, 1, scope), ("dated_scope", 3, 1, caption),
+                                                  ("cutoff", 3, 5, cutoff), ("definition", 2, 7, definition))}
+        review = {"source_sha256": self.sha, "physical_page": 2, "tiers": [1, 2], "reference_tiers": [2, 3],
+                  "definition_line": 7, "reference_grade_unit": "%", "anchors": anchors,
+                  "rows": [{"category": "Measured", "category_line": 4, "control_line": 5, "group_line": 3,
+                            "component_line": 6, "reference_line": 4}]}
+        return PDFDocument(self.sha, (scope, summary, reference), "original-layout"), review
+
+    def test_reads_printed_group_above_class_and_reconciles_treo_units(self):
+        reading, = read_magnet_resource_summary(*self.document())
+        span, category, witness = reading
+        self.assertEqual((span.text, span.line, category), ("1660", 3, "Measured"))
+        self.assertEqual([s["text"] for s in witness["resource_summary_controls"]], ["42.81", "7,400"])
+        self.assertEqual([s["text"] for s in witness["dated_reference_controls"]], ["42.81", "0.74"])
+
+    def test_rejects_a_different_class_scope_component_or_lane(self):
+        cases = ({"reference_mass": "32.37"}, {"species": "Eu2O3"}, {"move_group": True}, {"reference_class": "Inferred"})
+        for overrides in cases:
+            with self.subTest(overrides=overrides):
+                self.assertEqual(read_magnet_resource_summary(*self.document(**overrides)), ())
 
 
 class ClassifiedMagnetGroupTests(unittest.TestCase):
