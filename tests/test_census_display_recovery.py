@@ -271,11 +271,16 @@ class CensusDisplayReadbackTests(unittest.TestCase):
             survey = SimpleNamespace(pages=lambda _: (text,))
             return list(planned_production_dates([annual], {SHA: edition}, survey, {CAPTURE: TEMPORAL}))
         self.assertFalse(facts("First production shipped in Q4 2028"))
+        self.assertFalse(facts("Processing commencement expected in Q3 2028"))
+        self.assertFalse(facts("First production planned for the second half of 2026\nFirst production expected in 2029"))
         self.assertFalse(facts("First production expected in Q4 2028\nFirst production expected in 2029"))
         self.assertFalse(facts("First production expected in Q4 2028", {**EDITION, "project_ids": ["one", "two"]}))
         token, scope, day, proof = facts("First production expected in Q4 2028")[0]
         self.assertEqual((token, scope, day, proof["metadata"]["role"]),
                          ("Q4 2028", "Example DFS", "2025-02-01", "ENGINEERING_PLAN"))
+        clause = "First production planned for the second half of 2026"
+        (token, _, _, proof), = facts(clause)
+        self.assertEqual((token, proof["quote"]), ("the second half of 2026", clause))
 
     def test_repeated_numeric_disclosure_can_vary_its_caption_but_not_its_value(self):
         item = {"value": "21", "unit": "Mt", "basis": "", "category": "INFERRED_ONLY",
