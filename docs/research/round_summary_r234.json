@@ -1347,8 +1347,8 @@
         "PROJECT_SCOPE": 10,
         "RESOURCE_STATEMENT": 14
       },
-      "identified_next_locators": 2,
-      "next_locators_scope": "Cummins Range NdPr updated estimate and Yangibana reported NdPr in the mineral resource table. Both need complete estimate and chemistry binding.",
+      "identified_next_locators": 1,
+      "next_locators_scope": "Cummins Range updated NdPr estimate needs original precision and statement reconciliation. Yangibana already has a displayed NdPr resource value.",
       "role_note": "Original status stays open unless an admissible displayed value is verified.",
       "screen": {
         "gzip_sha256": "2be48d65cd6f505dddac87a1acf983aa66e6a5f6f4832054fc2c94985fdacf14",
