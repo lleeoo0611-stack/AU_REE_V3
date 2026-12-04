@@ -5,6 +5,7 @@ from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
+from au_ree_v3.census_resource_compilation import read_compilation_row, read_original_inferred_row
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -25,6 +26,35 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_compilation_binds_the_printed_contained_treo_column(self):
+        heading = "Mineral resource compilation"
+        rounding = "Resource estimates have been rounded"
+        lines = (heading, row("", "", "", "Resources", "Av. grade", "Contained", "Resource"),
+                 row("", "", "", "(Mt)", "(% TREO)", "TREO (kt)", "date"),
+                 row("Example", "Scoping", "Example Minerals", "41.60", "0.20", "83", "30/09/2021"), rounding)
+        spec = {"anchors": [ref(1, 1, heading), ref(1, 5, rounding)], "project_label": "Example",
+                "owner": "Example Minerals", "page": 1, "header": 2, "unit": 3, "row": 4}
+        raw = "\n".join(lines)
+        numbers, lanes = read_compilation_row(PDFDocument(SHA, (raw,), "fixture"), spec)
+        self.assertEqual(numbers, ("41.60", "0.20", "83", "30/09/2021"))
+        self.assertEqual(lanes[2]["unit"]["text"], "TREO (kt)")
+        for incorrect in (raw.replace("TREO (kt)", "NdPr (kt)"),
+                          raw.replace("Example Minerals", "Another Publisher"),
+                          raw.replace(rounding, "Historical reserves")):
+            with self.assertRaises(ValueError):
+                read_compilation_row(PDFDocument(SHA, (incorrect,), "fixture"), spec)
+
+    def test_annual_table_requires_inferred_only_and_exact_cutoff(self):
+        title = "Table 2 – Example JORC 2012 Mineral Resources. Lower cut-off grade is 700ppm Nb2O5"
+        grid = "\n".join((row("Inferred", "M tonnes", "TREO %"), row("Total", "41.6", "0.20"), title))
+        spec = {"page": 1, "header": 1, "row": 2, "caption_line": 3, "caption": title}
+        values, cutoff, evidence = read_original_inferred_row(PDFDocument(SHA, (grid,), "fixture"), spec)
+        self.assertEqual((values, cutoff["amount"], evidence["classification"]["text"]),
+                         (["41.6", "0.20"], "700", "Inferred"))
+        for incorrect in (grid.replace("Inferred", "Indicated"), grid.replace("700ppm", "400ppm")):
+            with self.assertRaises(ValueError):
+                read_original_inferred_row(PDFDocument(SHA, (incorrect,), "fixture"), spec)
+
     def test_contained_byproduct_requires_native_cutoff_grade_class_and_mass(self):
         scope = "Example oxide resource"
         quote = ("Maiden JORC gallium Inferred Resource of 2.50Mt at 102g/t Ga₂O₃ using 70g/t Ga₂O₃ cut-off "
