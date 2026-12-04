@@ -3,6 +3,7 @@
 import re
 
 from .census_metadata import public_source_url
+from .observations import NUMBER
 from .resource_statement_text import flatten_report_text
 from .resource_table_binding import is_numbered_table_caption
 
@@ -17,6 +18,8 @@ _DEFINITION = re.compile(
 )
 _COMBINED = re.compile(r"\bTREO\s*[-–−]\s*CeO2\b", re.I)
 _CUTOFF = re.compile(r"\bTREO\s+(?:minus|excluding)\s+CeO2\s+cut.?off\b", re.I)
+_TOP_CUT_TITLE = re.compile(r"^Table\s+\d+\s*[:.–—-]\s*Top[ -]cuts? applied to\s+", re.I)
+_TOP_CUT_ROW = re.compile(rf"[A-Z][a-z]?\d*O\d+(?:\s+{NUMBER}\s*(?:ppm|%))+", re.I)
 _ESTIMATE = re.compile(r"\bMineral Resource(?: Estimate| Summary| is reported)\b", re.I)
 _EXPLORATION = re.compile(
     r"\b(?:Hole Id|Drill Hole ID|SAMPLE[_ ]ID|Sample MGA|SAMPLE NUMBERS|rock chip assay results|drillhole [A-Z0-9]{4,}"
@@ -33,6 +36,8 @@ def oxide_label_role(label, context):
         return "PROCESS_COMPOSITE", match[0]
     if _FACTOR_ROW.fullmatch(label) and (match := _FACTOR.search(context)):
         return "OXIDE_CONVERSION_FACTOR", match[0]
+    if _TOP_CUT_ROW.fullmatch(label) and (match := _TOP_CUT_TITLE.match(context)):
+        return "ESTIMATION_TOP_CUT", match[0].strip()
     if _ESTIMATE.search(context):
         if match := _CUTOFF.search(label):
             return "ESTIMATE_CUTOFF", match[0]
@@ -69,6 +74,10 @@ def read_oxide_label_panel(document, pin):
         if len(matches) != 1 or not (resolved := oxide_label_role(label, context)):
             continue
         role, witness = resolved
+        if role == "ESTIMATION_TOP_CUT":
+            if selected[matches[0] - start] != label:
+                continue
+            witness = selected[0]
         for field in fields:
             review[field] = {"sha256": pin["sha256"], "page": page, "locator": f"PDF page {page}, line {matches[0]}",
                              "quote": label, "role": role, "role_witness": witness, "panel_lines": [start, end]}
