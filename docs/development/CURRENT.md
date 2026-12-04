@@ -491,3 +491,5 @@ R277 從 Mt Weld 同版資源表驗證 M&I 含量 2,095 kt TREO，候選展示�
 R278 從 Nolans 同一估算的原報與重述核驗 M&I 含量 974 kt TREO，候選展示增至 1,614 格。[原報、重述、逐格與雙 CAS 驗證](../research/census_reaffirmed_contained_treo_r278.md)
 
 R279 從 Dubbo 同版估值與分類資源表核驗 Inferred 含量 239.760 kt TREO，候選展示增至 1,615 格。[證據、逐格分流與雙 CAS 驗證](../research/census_stated_inferred_treo_r279.md)
+
+R280 從 Luni 同版 PFS 核驗穩態年產 20,000 t FeNb／年及產品，候選展示增至 1,617 格。[證據、逐格分流與雙 CAS 驗證](../research/census_steady_state_forecast_r280.md)
