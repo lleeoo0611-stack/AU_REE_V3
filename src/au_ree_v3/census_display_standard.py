@@ -392,15 +392,17 @@ def add_study_projections(projects, facts):
         projects[pid]["entries"][field].append(entry(value, origin, proof, **fields))
 
 
-def add_study_product_readback(project, registered, scoped, survey, timezone, cutoff, bindings, frozen, links):
+def add_study_product_readback(project, registered, editions, survey, timezone, cutoff, bindings, frozen, links):
     entries = project["entries"]
-    if entries["product"]:
+    pending = {field for field in ("product", "forecast_annual_output") if not entries[field]}
+    if not pending:
         return
     for field, value, origin, proof, fields in configured_product_descriptions(
-        bindings, scoped, registered, survey, timezone, cutoff, entries["latest_study"],
+        bindings, editions, registered, survey, timezone, cutoff, entries["latest_study"], pending=pending,
     ):
-        entries[field].append(entry(value, origin, proof, **fields))
-    if entries["product"]:
+        if field in pending:
+            entries[field].append(entry(value, origin, proof, **fields))
+    if "product" in pending and entries["product"]:
         link_legacy_forecasts(project, frozen, links)
 
 
@@ -798,7 +800,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"], inputs)
-        add_study_product_readback(project, registered[pid], scoped, survey, timezone, manifest["cutoff"],
+        add_study_product_readback(project, registered[pid], eligible, survey, timezone, manifest["cutoff"],
                                    product_descriptions, web[pid], links)
         positioned_exploration_entry(project, registered[pid], scoped, by_project[pid], inputs, survey, manifest, entry)
         add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
