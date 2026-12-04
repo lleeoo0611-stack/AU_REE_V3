@@ -333,7 +333,8 @@ def reaffirmed_contained_subtotal_facts(entries, bindings, project_id, scoped, s
         proof = source_anchor(
             after, **caption, rule=_RULE, display_only=True, published_at=new_date.publication_date,
             temporal_decision_id=new_date.decision_id, temporal_decision=new_date.to_dict(), selected_cutoff=cutoff_evidence,
-            parent_scope=parent["evidence"], original_resource_release=source_anchor(
+            parent_scope=parent["evidence"], table_caption=caption["quote"], table_reference=caption,
+            original_resource_release=source_anchor(
                 before, **original_proof, published_at=old_date.publication_date, temporal_decision_id=old_date.decision_id,
                 temporal_decision=old_date.to_dict(), capture_sha256=before["receipt_sha256"],
             ), **evidence,
