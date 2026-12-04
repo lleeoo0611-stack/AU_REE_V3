@@ -53,6 +53,7 @@ _ANNUAL_DATE = re.compile(r"\bThe information is current as at (\d{1,2} [A-Za-z]
 _TITLE_REGION = re.compile(r"^(?:West(?:ern)? Australia|South Australia|New South Wales|Northern Territory|Queensland|Tasmania|Victoria)$", re.I)
 _NT_GEMIS_PDF = re.compile(r"https://geoscience\.nt\.gov\.au/gemis/server/api/core/bitstreams/[a-f0-9-]{36}/content")
 _NT_TITLE_REPORT = re.compile(r"(?:Partial Relinquishment Report|Group Annual Report|Combined Group Annual and Final Report)", re.I)
+_NESTED_STUDY = re.compile(r"(?P<asset>.+) development study within (?P<parent>.+)", re.I)
 RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
 QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
 RESOURCE_CELL = re.compile(r"([\d,.]+)\s*(Mt|kt|t|ppm|%|million tonnes)", re.I)
@@ -342,6 +343,53 @@ def scoped_clay_facts(bundle, editions, registry, survey, eligible, cutoff):
 def _project_name(project):
     match = re.sub(r"\s+(?:resource )?scope$", "", project.name.split(" — ")[0], flags=re.I)
     return re.sub(r"\s+(?:Rare Earths?|REE|Critical Minerals?|Mineral Sands|Exploration|Project)\b.*$", "", match, flags=re.I).strip()
+
+
+def _nested_deposit_witnesses(project, edition, document, temporal, pin):
+    registered = _NESTED_STUDY.fullmatch(project.name)
+    if not registered or not temporal.publication_date or document.source_sha256 != edition["sha256"]:
+        return
+    asset, parent = registered["asset"], registered["parent"]
+    official = tuple(original_resource_quote(document, pin[key]["page"], pin[key]["quote"])
+                     for key in ("scope", "cover"))
+    scope, cover = official
+    issuer = re.fullmatch(r"(?P<issuer>.+?) \(ASX: (?P<ticker>[A-Z0-9]+)\).+", scope.text) if scope else None
+    relationship = (rf"\bfor the {re.escape(asset)} Rare Earths? Project, located within the Company[’']s "
+                    rf"100%[- ]\s*owned {re.escape(parent)} Project\b")
+    cover_suffix = f" | ASX: {project.listing_code}"
+    if (not issuer or issuer["ticker"] != project.listing_code or not same_registered_issuer(issuer["issuer"], project.developer)
+            or not re.search(relationship, scope.text, re.I) or not cover or not cover.text.endswith(cover_suffix)
+            or reported_calendar_date(cover.text.removesuffix(cover_suffix)) != temporal.publication_date):
+        return
+    details = {"published_at": temporal.publication_date, "temporal_decision_id": temporal.decision_id,
+               "rule": "census-nested-deposit-evidence-v1", "scope": asset,
+               "parent_scope": parent, "scope_anchor": asdict(scope), "publication_anchor": asdict(cover)}
+    for key in ("tenure", "geology"):
+        if not (witness := original_resource_quote(document, pin[key]["page"], pin[key]["quote"])):
+            continue
+        evidence = source_anchor(edition, page=witness.page, quote=witness.text, locator=witness.locator, **details)
+        fields = {"scope": asset, "statement_date": temporal.publication_date}
+        if key == "tenure":
+            label = rf"The {re.escape(asset)} deposit is located entirely within (?P<licence>{_TITLE_TOKEN})\."
+            if match := re.fullmatch(label, witness.text, re.I):
+                yield "tenements", match["licence"], "ORIGINAL_TENEMENT_REFERENCE", evidence, fields
+        elif matches_scoped_clay_host(witness.text, asset):
+            evidence["metadata"].update(decision=19, interpretation="CLAY_HOST_IONIC_NOT_CONFIRMED", display_only=True)
+            yield "deposit_type", APPROVED_LABELS["iac"], "INTERPRETED_DEPOSIT_STYLE", evidence, fields
+
+
+def nested_deposit_facts(project, scoped, survey, qualified, profile):
+    """Replay issuer-defined nested asset scope without applying its facts to the parent."""
+    for pin in profile.get("nested_deposit_records", ()):
+        sha = pin["source_sha256"]
+        edition = scoped.get(sha)
+        if pin["project_id"] != project.project_id or not edition or edition["project_ids"] != [project.project_id]:
+            continue
+        temporal = display_temporal(qualified, edition)
+        if not temporal or (temporal.status, temporal.source_sha256) != ("ELIGIBLE", sha):
+            continue
+        if document := survey.document(sha):
+            yield from _nested_deposit_witnesses(project, edition, document, temporal, pin)
 
 
 def _legacy_tenement_references(project, edition, survey, temporal):

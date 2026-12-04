@@ -175,6 +175,8 @@ def matches_scoped_clay_host(quote, scope):
     named = rf"(?<!\w){re.escape(scope)}(?!\w)"
     clay = r"clay[- ]hosted (?:REE|rare earth elements?(?: \(REE\))?)"
     patterns = (
+        rf"{named}(?: deposit)? is a {clay} deposit that has developed over an alkaline intrusion, "
+        rf"referred to as the {named} intrusion\.",
         rf"The Mineral Resource estimate JORC \(20\d{{2}}\) of the {named} Project "
         rf"(?:now )?comprises [^.•]{{1,300}} {clay} deposits? \(Table \d+\)\.",
         rf"The [^().•]{{1,90}} project [^.•]{{1,160}} and contains "
