@@ -398,15 +398,20 @@ def _reviewed_quantity(record, missing):
     value, target, transform = display_reported_measurement(record["variable"], unit, raw)
     _, low, high = reported_interval(raw)
     proof = {"header": record["header_anchor"], "unit_anchor": record["unit_anchor"]}
+    context = record["display_context"]
+    if panel := context.get("table_panel"):
+        proof["table_panel"] = panel
+        if note := context.get("reported_cutoff"):
+            proof["reported_cutoff_witness"] = {"quote": note, "locator": context["reported_cutoff_locator"]}
     if transform:
         proof["unit_conversion"] = transform
     elif unit != raw_unit:
         proof["unit_conversion"] = {"method": "exact-decimal-unit-transforms-v1", "from": raw_unit,
                                     "to": unit, "power_of_ten": 0}
-    cutoffs = _reviewed_cutoffs(record["display_context"].get("reported_cutoff", ""))
+    cutoffs = _reviewed_cutoffs(context.get("reported_cutoff", ""))
     if len(cutoffs) == 1:
         proof["cutoff"] = cutoffs[0]
-        proof["cutoff_locator"] = record["display_context"]["reported_cutoff_locator"]
+        proof["cutoff_locator"] = context["reported_cutoff_locator"]
     fields = {"category": category, "basis": record["chemical_basis"] or "", "material": "WHOLE_ORE",
               "raw_value": raw, "raw_unit": raw_unit, "unit": target,
               "native_precision": (format(low, "f"), format(high, "f"))}
@@ -466,11 +471,13 @@ def _reviewed_statement_context(entries, inputs, project, scoped, survey, qualif
         anchors = record["caption_anchors"]
         scope = record["display_scope"]
         statement = digest([project.project_id, edition["sha256"], anchors])
-        if "mre_date" in missing and (archive := reviewed_archive_date(inputs, project, edition, record, survey, temporal.cutoff)):
-            archive_dates.setdefault((edition["sha256"], archive[0]), archive)
-        document = survey.document(edition["sha256"]) if survey and "mre_date" in missing else None
-        contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
-                    _reviewed_values(record, temporal.cutoff, missing, document))
+        contexts = ()
+        if not record["display_context"].get("quantity_only"):
+            if "mre_date" in missing and (archive := reviewed_archive_date(inputs, project, edition, record, survey, temporal.cutoff)):
+                archive_dates.setdefault((edition["sha256"], archive[0]), archive)
+            document = survey.document(edition["sha256"]) if survey and "mre_date" in missing else None
+            contexts = ((key, value, witness, meta, {}) for key, value, witness, meta in
+                        _reviewed_values(record, temporal.cutoff, missing, document))
         quantities = _reviewed_quantities(record, missing, entries, survey, temporal.cutoff)
         for field, value, witness, metadata, fields in chain(contexts, quantities):
             fields.update(scope=scope, statement_id=statement)

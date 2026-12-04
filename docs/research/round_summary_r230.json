@@ -1,0 +1,1839 @@
+{
+  "base_commit": "267c958325b821a64b8375ddc68088168ef04754",
+  "candidate_id": "e77a8508e3a06ac1df8c3b33a819ed07fd1f4850730e9a43dc65aface7fb9db2",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Compared all display cells against the pinned R229 candidate.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Checked four drawers at desktop and phone sizes in served and offline mode.",
+      "status": "PASS"
+    },
+    "data_gain": {
+      "achieved": 4,
+      "reason": "Added four original Inferred tonnages from their respective resource panels.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Six output artifact digests agree.",
+      "status": "PASS"
+    },
+    "exact_byte_capture_readback": {
+      "achieved": 4,
+      "reason": "Verified four original PDFs and capture records on both CAS stores.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Exact R101 artifacts and an independent fault domain remain unavailable.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Frozen values and formal verification CSV preserved.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1614,
+      "reason": "Open source bindings and restricted research uses remain.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1091,
+      1091
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      184,
+      184
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.1552,
+    "src_python_loc": 21,
+    "tests_python_loc": 32,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "0150f0a8d6cebd20252db9d6569278d5461db76c",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r230.json",
+      "docs/research/census_resource_tonnage_panels_r230.md",
+      "docs/research/census_remaining_cells_r230.json.gz",
+      "docs/research/blocker_forecast_r230.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "config/research_profiles/resource_table_geometry_review_v13.json",
+      "src/au_ree_v3/census_display_statement_context.py",
+      "src/au_ree_v3/resource_display_layout.py",
+      "tests/test_resource_basis.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is the sum of concurrent cold replays. No new acquisition. Other zero values are unmeasured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 269.402,
+    "quick": 30.512,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1533,
+    "all_key_count": 4185,
+    "baseline_blank_keys_compared": 2656,
+    "baseline_candidate_id": "f2b8e844e77b41ffeed1ad1ed43e05152bbdb9796e424479d7f58607cc87ebe4",
+    "before": 1529,
+    "blocker_forecast": {
+      "blocked_cells": 2652,
+      "blocking_reasons": [
+        {
+          "blocking_reason": "EVIDENCE_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 1612,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-02d486d425ca0792bdc5",
+            "AU-0832169526bb5ec07626",
+            "AU-1103c5aa8bb63077ac61",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-1345edd8165c10930e94",
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-176852ef1348ac10d154",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-203b4d90e5c23a323610",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2a3a86a4d971e9f9838d",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-2af694147ae21c393820",
+            "AU-2cfeb25aefee0c4f95fb",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3a0020b6daf659f62138",
+            "AU-3eaa906d8230334ef698",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-410159af7b79ea498ec2",
+            "AU-41ee0148c804293cfc39",
+            "AU-4286ab9c245effb445ff",
+            "AU-447261eed0e81eae88bf",
+            "AU-47d12ebe6b66df8e5936",
+            "AU-49b538453133bd968e8d",
+            "AU-4ec1fb08563b42352d29",
+            "AU-524c37fc04cf47bf8dca",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-5ea2535a2de9a1a3327e",
+            "AU-630885ed0d74d8641d6c",
+            "AU-645024d708baf5b52bc2",
+            "AU-68da41afe874c3bd66d4",
+            "AU-6a5615e0ed95d955c2dd",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-6f0ecda27d291720036d",
+            "AU-70cc41e3a7106f983f73",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-7157ac0201b7d1e93ff7",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-7537d9555628040fab40",
+            "AU-75fe0f1a81005bd19586",
+            "AU-785536db5ff12c25350d",
+            "AU-794821a2df9b7a244f96",
+            "AU-7c198d219aa1db3e291f",
+            "AU-81b21bdd06796fa2217d",
+            "AU-88dfe58aac214c33e576",
+            "AU-8c5887498873bf838e09",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-908fd6f4461622e89548",
+            "AU-9b667066e6eb66753005",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-a9b72e86940271be45a3",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-b2dadf9c8046c3c68a02",
+            "AU-b31d00e2272ffa6ccbd3",
+            "AU-b3ae34ac85d16018bd4b",
+            "AU-b50a5b57669586191c33",
+            "AU-bb565f5348679a46d4a0",
+            "AU-c5e94422a89a23f82408",
+            "AU-cae6c11543b0da5f840d",
+            "AU-cc4e217a90b7123dce0a",
+            "AU-cefbde90dc34312547d3",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d1394abdef4c8d971c78",
+            "AU-d1aeb21e18e60fe8e32e",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d99cf357d160df73387c",
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "AU-dac3c8e40326b8244cdb",
+            "AU-e50ba6a268ea89226495",
+            "AU-e6d859a831ed5954b440",
+            "AU-ee34781b030807146e64",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-f46f6d53e7196650495d",
+            "AU-f81823bd8ba271840345",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f",
+            "AU-ff758cad5beb276d327d"
+          ],
+          "projects": 87,
+          "unresolved_cells": 1612
+        },
+        {
+          "blocking_reason": "SOURCE_NOT_DISCLOSED",
+          "category": "DATA_GAP",
+          "cells": 335,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-12cc237ae66c7a6508ca",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2a3a86a4d971e9f9838d",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-4ec1fb08563b42352d29",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-7537d9555628040fab40",
+            "AU-785536db5ff12c25350d",
+            "AU-7c198d219aa1db3e291f",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-908fd6f4461622e89548",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-bb565f5348679a46d4a0",
+            "AU-cae6c11543b0da5f840d",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f"
+          ],
+          "projects": 26,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "NO_SELECTED_MRE",
+          "category": "DATA_GAP",
+          "cells": 312,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-3eaa906d8230334ef698",
+            "AU-430f216ca620b69af5f9",
+            "AU-70fc8a7de18ad8209c32",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-75fe0f1a81005bd19586",
+            "AU-88dfe58aac214c33e576",
+            "AU-97137ef07af49e3607b2",
+            "AU-c4391f8d2a6690076436",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d99cf357d160df73387c",
+            "AU-e6d859a831ed5954b440"
+          ],
+          "projects": 13,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "APPLICABILITY_UNPROVEN",
+          "category": "DATA_GAP",
+          "cells": 191,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-02d486d425ca0792bdc5",
+            "AU-0832169526bb5ec07626",
+            "AU-1103c5aa8bb63077ac61",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-176852ef1348ac10d154",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-203b4d90e5c23a323610",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-2af694147ae21c393820",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3a0020b6daf659f62138",
+            "AU-3eaa906d8230334ef698",
+            "AU-410159af7b79ea498ec2",
+            "AU-41ee0148c804293cfc39",
+            "AU-4286ab9c245effb445ff",
+            "AU-47d12ebe6b66df8e5936",
+            "AU-4ec1fb08563b42352d29",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-630885ed0d74d8641d6c",
+            "AU-68da41afe874c3bd66d4",
+            "AU-6a5615e0ed95d955c2dd",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-70cc41e3a7106f983f73",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-7537d9555628040fab40",
+            "AU-75fe0f1a81005bd19586",
+            "AU-785536db5ff12c25350d",
+            "AU-794821a2df9b7a244f96",
+            "AU-7c198d219aa1db3e291f",
+            "AU-81b21bdd06796fa2217d",
+            "AU-88dfe58aac214c33e576",
+            "AU-8c5887498873bf838e09",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-a9b72e86940271be45a3",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-b2dadf9c8046c3c68a02",
+            "AU-b31d00e2272ffa6ccbd3",
+            "AU-b3ae34ac85d16018bd4b",
+            "AU-b50a5b57669586191c33",
+            "AU-bb565f5348679a46d4a0",
+            "AU-c5e94422a89a23f82408",
+            "AU-cc4e217a90b7123dce0a",
+            "AU-cefbde90dc34312547d3",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d1394abdef4c8d971c78",
+            "AU-d1aeb21e18e60fe8e32e",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d99cf357d160df73387c",
+            "AU-e50ba6a268ea89226495",
+            "AU-e6d859a831ed5954b440",
+            "AU-ee34781b030807146e64",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-f46f6d53e7196650495d",
+            "AU-f81823bd8ba271840345",
+            "AU-ff758cad5beb276d327d"
+          ],
+          "projects": 65,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 79,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-1345edd8165c10930e94",
+            "AU-176852ef1348ac10d154",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2cfeb25aefee0c4f95fb",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-447261eed0e81eae88bf",
+            "AU-49b538453133bd968e8d",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-af44c2bd1173b453953f",
+            "AU-bb565f5348679a46d4a0",
+            "AU-dac3c8e40326b8244cdb",
+            "AU-efff91a06cf344122d88",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f",
+            "AU-ff758cad5beb276d327d"
+          ],
+          "projects": 19,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 71,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-430f216ca620b69af5f9",
+            "AU-70fc8a7de18ad8209c32",
+            "AU-97137ef07af49e3607b2",
+            "AU-c4391f8d2a6690076436",
+            "AU-d1e3e2803f3c4287f6db"
+          ],
+          "projects": 5,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "SOURCE_NOT_ACQUIRED",
+          "category": "DATA_GAP",
+          "cells": 35,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-d0ce731e1d8198ffaf58"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "SOURCE_VERSION_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 9,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-1103c5aa8bb63077ac61",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-5ea2535a2de9a1a3327e",
+            "AU-645024d708baf5b52bc2",
+            "AU-7157ac0201b7d1e93ff7",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-cae6c11543b0da5f840d"
+          ],
+          "projects": 9,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
+          "category": "DATA_GAP",
+          "cells": 6,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-524c37fc04cf47bf8dca",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-af44c2bd1173b453953f",
+            "AU-d1aeb21e18e60fe8e32e"
+          ],
+          "projects": 6,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "CHEMICAL_BASIS_MISMATCH",
+          "category": "RULE_LIMIT",
+          "cells": 1,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-3651cf8448b9227adcf5"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "RULE_USE_UNSUPPORTED",
+          "category": "RULE_LIMIT",
+          "cells": 1,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-2fc429d0556dfa0b95c4"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        }
+      ],
+      "release_id": "e77a8508e3a06ac1df8c3b33a819ed07fd1f4850730e9a43dc65aface7fb9db2",
+      "schema": "census-blocker-forecast-v1"
+    },
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "inferred_resource_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "inferred_resource_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "inferred_resource_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "inferred_resource_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1612,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 335,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_DISCLOSED"
+      },
+      {
+        "cells": 312,
+        "classification": "DATA_GAP",
+        "reason": "NO_SELECTED_MRE"
+      },
+      {
+        "cells": 191,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 79,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 71,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 35,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 9,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "RULE_USE_UNSUPPORTED"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "CHEMICAL_BASIS_MISMATCH"
+      }
+    ],
+    "changed_cells": 4,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 480372,
+        "seconds": 134.729,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 491600,
+        "seconds": 134.673,
+        "side": "b"
+      }
+    ],
+    "column_role_remaining": 0,
+    "contained_field_disposition": [
+      "AU-2fc429d0556dfa0b95c4",
+      "inf_treo_kt",
+      "JORC_CLASSIFICATION_UNBOUND",
+      "NOT_REPORTED",
+      "RULE_USE_UNSUPPORTED",
+      "RULE_LIMIT",
+      {
+        "decision_id": "D-26",
+        "native_diagnostic": "No original contained TREO for the inferred class. The independently verified tonnage and normalized grade are Census display entries. Decision D-26 requires formal inputs for a displayed derived contained amount.",
+        "page": 6,
+        "previous_reason": "JORC_CLASSIFICATION_UNBOUND",
+        "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_cell_differences": [
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "INFERRED_ONLY",
+              "evidence": {
+                "locator": "PDF page 12, line 14, columns 24-26",
+                "metadata": {
+                  "header": {
+                    "locator": "PDF page 12, line 8, columns 22-27",
+                    "physical_page": 12,
+                    "text": "Tonnes (Mt)"
+                  },
+                  "material": "WHOLE_ORE",
+                  "measurement_locator": "PDF page 12, line 14, columns 24-26",
+                  "reported_cutoff_witness": {
+                    "locator": "PDF page 12, line 32",
+                    "quote": "Mineralisation reported above a cut-off grade of 1.0% total heavy minerals (HM)."
+                  },
+                  "rule": "reviewed-resource-statement-context-v1",
+                  "scope_anchors": [
+                    {
+                      "locator": "PDF page 12, line 6",
+                      "physical_page": 12,
+                      "text": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate"
+                    }
+                  ],
+                  "table_panel": {
+                    "end": {
+                      "end_column": 112,
+                      "line": 20,
+                      "locator": "PDF page 12, line 20, columns 100-112",
+                      "physical_page": 12,
+                      "start_column": 100,
+                      "text": "% of total HM"
+                    },
+                    "start": {
+                      "end_column": 71,
+                      "line": 6,
+                      "locator": "PDF page 12, line 6, columns 4-71",
+                      "physical_page": 12,
+                      "start_column": 4,
+                      "text": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate"
+                    }
+                  },
+                  "temporal_decision_id": "f81cfd157a1f29af102df6957221af93efd49d524082ecb2c79ad1b30b45d3f3",
+                  "unit_anchor": {
+                    "locator": "PDF page 12, line 10",
+                    "physical_page": 12,
+                    "text": "(Mt)"
+                  }
+                },
+                "page": 12,
+                "published_at": "",
+                "quote": "Inferred 410 2.1 21 4.2 8.1 12 20 21 2.8 0.45",
+                "sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+                "url": "https://wcsecure.weblink.com.au/pdf/ADC/02889628.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "409.5",
+                "410.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "Mt",
+              "raw_value": "410",
+              "scope": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate",
+              "statement_date": "",
+              "statement_id": "3b54959579c96105df9207063ec43aaeb20060ca829358b081250463074a69c1",
+              "unit": "Mt",
+              "value": "410"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NOT_REPORTED",
+          "status_reason": "JORC_CLASSIFICATION_UNBOUND"
+        },
+        "field": "inf_ore_mt",
+        "project_id": "AU-447261eed0e81eae88bf"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "INFERRED_ONLY",
+              "evidence": {
+                "locator": "PDF page 85, line 27, columns 48-50",
+                "metadata": {
+                  "header": {
+                    "locator": "PDF page 85, line 23, columns 45-52",
+                    "physical_page": 85,
+                    "text": "Material (Mt)"
+                  },
+                  "material": "WHOLE_ORE",
+                  "measurement_locator": "PDF page 85, line 27, columns 48-50",
+                  "rule": "reviewed-resource-statement-context-v1",
+                  "scope_anchors": [
+                    {
+                      "locator": "PDF page 85, line 16",
+                      "physical_page": 85,
+                      "text": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North"
+                    }
+                  ],
+                  "table_panel": {
+                    "end": {
+                      "end_column": 89,
+                      "line": 30,
+                      "locator": "PDF page 85, line 30, columns 25-89",
+                      "physical_page": 85,
+                      "start_column": 25,
+                      "text": "Table B Coburn Project JORC 2012 Ore Reserve Statement April 2019"
+                    },
+                    "start": {
+                      "end_column": 107,
+                      "line": 16,
+                      "locator": "PDF page 85, line 16, columns 25-107",
+                      "physical_page": 85,
+                      "start_column": 25,
+                      "text": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North"
+                    }
+                  },
+                  "temporal_decision_id": "0f1a6846ae2d78e507b0d019e9ed514778d560c7e08d5609afb56439500e4e9d",
+                  "unit_anchor": {
+                    "locator": "PDF page 85, line 24",
+                    "physical_page": 85,
+                    "text": "(Mt)"
+                  }
+                },
+                "page": 85,
+                "published_at": "",
+                "quote": "Inferred 880 10.4 1.2 49 7 21 4 3 1",
+                "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+                "url": "https://announcements.asx.com.au/asxpdf/20230906/pdf/05tkl2byt4wfmn.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "879.5",
+                "880.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "Mt",
+              "raw_value": "880",
+              "scope": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North",
+              "statement_date": "",
+              "statement_id": "3a3bb8ee50ed10e848489c93fab1bab68ee07a7c1be251e24c1f139940374fa4",
+              "unit": "Mt",
+              "value": "880"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NOT_REPORTED",
+          "status_reason": "JORC_CLASSIFICATION_UNBOUND"
+        },
+        "field": "inf_ore_mt",
+        "project_id": "AU-73549b8a9b1c6faf55eb"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "INFERRED_ONLY",
+              "evidence": {
+                "locator": "PDF page 4, line 55, columns 37-39",
+                "metadata": {
+                  "header": {
+                    "locator": "PDF page 4, line 25, columns 36-42",
+                    "physical_page": 4,
+                    "text": "Million tonnes"
+                  },
+                  "material": "WHOLE_ORE",
+                  "measurement_locator": "PDF page 4, line 55, columns 37-39",
+                  "reported_cutoff_witness": {
+                    "locator": "PDF page 4, lines 16-17",
+                    "quote": "in the 20 µm to 75 µm size fraction reported above a 1% total heavy mineral cut off."
+                  },
+                  "rule": "reviewed-resource-statement-context-v1",
+                  "scope_anchors": [
+                    {
+                      "locator": "PDF page 4, line 21",
+                      "physical_page": 4,
+                      "text": "WIM150 Mineral Resources"
+                    }
+                  ],
+                  "table_panel": {
+                    "end": {
+                      "end_column": 37,
+                      "line": 59,
+                      "locator": "PDF page 4, line 59, columns 17-37",
+                      "physical_page": 4,
+                      "start_column": 17,
+                      "text": "* Rare earth minerals"
+                    },
+                    "start": {
+                      "end_column": 22,
+                      "line": 49,
+                      "locator": "PDF page 4, line 49, columns 18-22",
+                      "physical_page": 4,
+                      "start_column": 18,
+                      "text": "Total"
+                    }
+                  },
+                  "temporal_decision_id": "9d49b70d07d1cc6fa6b5c0c19a10802e0876b56be5cfa921a05693224c8325f9",
+                  "unit_anchor": {
+                    "locator": "PDF page 4, line 26",
+                    "physical_page": 4,
+                    "text": "tonnes"
+                  }
+                },
+                "page": 4,
+                "published_at": "",
+                "quote": "Inferred 655 3.1 21.9 20.1 11.8 31.1 6.2 1.9 0.35",
+                "sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+                "url": "https://announcements.asx.com.au/asxpdf/20151030/pdf/432lnhn1tgsl2l.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "654.5",
+                "655.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "Mt",
+              "raw_value": "655",
+              "scope": "WIM150 Mineral Resources",
+              "statement_date": "",
+              "statement_id": "8cf68bd1ed5befba7cfbdb60aa24148812f11066bb054d0f45afa6bf9009debf",
+              "unit": "Mt",
+              "value": "655"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NOT_REPORTED",
+          "status_reason": "JORC_CLASSIFICATION_UNBOUND"
+        },
+        "field": "inf_ore_mt",
+        "project_id": "AU-fb4e914f86102baa414a"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "INFERRED_ONLY",
+              "evidence": {
+                "locator": "PDF page 3, line 32, columns 43-44",
+                "metadata": {
+                  "cutoff": {
+                    "amount": "1.0",
+                    "analyte": "HM",
+                    "kind": "GRADE",
+                    "operator": "",
+                    "unit": "%"
+                  },
+                  "cutoff_locator": "PDF page 3, line 36",
+                  "header": {
+                    "locator": "PDF page 3, line 19, columns 41-48",
+                    "physical_page": 3,
+                    "text": "Resource Tonnes1 Mt3"
+                  },
+                  "historical_capture_sha256": "ec3e3667c3a9a2d34b6196b884c816c285fd7713637c69d9515cab3c041c7ffd",
+                  "material": "WHOLE_ORE",
+                  "measurement_locator": "PDF page 3, line 32, columns 43-44",
+                  "recovered_source_intake_sha256": "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+                  "reported_cutoff_witness": {
+                    "locator": "PDF page 3, line 36",
+                    "quote": "Mineral Resources are reported at a cut-off grade of 1.0% HM."
+                  },
+                  "rule": "reviewed-resource-statement-context-v1",
+                  "scope_anchors": [
+                    {
+                      "locator": "PDF page 3, line 17",
+                      "physical_page": 3,
+                      "text": "2026 WIM100 Mineral Resource estimate"
+                    }
+                  ],
+                  "table_panel": {
+                    "end": {
+                      "end_column": 30,
+                      "line": 35,
+                      "locator": "PDF page 3, line 35, columns 25-30",
+                      "physical_page": 3,
+                      "start_column": 25,
+                      "text": "Notes:"
+                    },
+                    "start": {
+                      "end_column": 61,
+                      "line": 17,
+                      "locator": "PDF page 3, line 17, columns 25-61",
+                      "physical_page": 3,
+                      "start_column": 25,
+                      "text": "2026 WIM100 Mineral Resource estimate"
+                    }
+                  },
+                  "temporal_decision_id": "662f9a2799d4c1b0ef1f539d81ec4c143341a1013a06c3055125a515aa8fea31",
+                  "unit_anchor": {
+                    "locator": "PDF page 3, line 24",
+                    "physical_page": 3,
+                    "text": "Mt3"
+                  }
+                },
+                "page": 3,
+                "published_at": "2026-01-29",
+                "quote": "Inferred 60 2 3.7 14 34 20 9 5 2.3 0.5",
+                "sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+                "url": "https://announcements.asx.com.au/asxpdf/20260129/pdf/06vp24p9b4nzmq.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "59.5",
+                "60.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "Mt",
+              "raw_value": "60",
+              "scope": "2026 WIM100 Mineral Resource estimate",
+              "statement_date": "",
+              "statement_id": "18560bed829c841c6d5181d17c81bb021546f95fda21f1bf13f4bc9b25590865",
+              "unit": "Mt",
+              "value": "60"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NOT_REPORTED",
+          "status_reason": "JORC_CLASSIFICATION_UNBOUND"
+        },
+        "field": "inf_ore_mt",
+        "project_id": "AU-ff758cad5beb276d327d"
+      }
+    ],
+    "display_context_differences": [],
+    "display_output_sha256": {
+      "census.csv": "1498959efe234d712fe8bfae0379466d83a0cd3d0a4fb192c84f8376dc509bc2",
+      "census.json": "c346d7697449473724616d33decc6f7e82f40372463d0935acec99ebe6261e09",
+      "census_long.csv": "710735a82a9cfcfa79eda2e2762a1e93f0f945528ccc132688be2783c70f430e",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "279dabaa07b15929f7822753f7b79f01a7ff6236e73c5eebc9d76dd7044e1231",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "fixed_scoped_tonnage_screen": [
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-2262a37ca19531f08da3",
+        "readback": [
+          {
+            "literal_scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+            "native_matches": [
+              [
+                46,
+                "Tonnes TREO Pr6O11 Nd2O3 Tb4O7 Dy2O3 MREO MREO/TREO"
+              ],
+              [
+                50,
+                "Centre Inferred 276 1,342 65 228 3 15 310 23.1%"
+              ],
+              [
+                51,
+                "Centre NW Inferred 21 1,255 65 227 3 14 309 24.6%"
+              ],
+              [
+                52,
+                "Scrum Inferred 126 1,228 58 210 3 15 285 23.2%"
+              ],
+              [
+                53,
+                "Prop Inferred 94 1,160 53 190 2 13 259 22.3%"
+              ],
+              [
+                54,
+                "Flanker Inferred 45 1,250 59 212 3 16 290 23.2%"
+              ],
+              [
+                57,
+                "& Inferred"
+              ]
+            ],
+            "physical_page": 2,
+            "source_locator": "PDF page 2, line 56, columns 61-63; Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade; Total; Tonnes",
+            "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-329908ab8d4c1d1d3e03",
+        "readback": [
+          {
+            "literal_scope": "Avonbank is a Tier 1 world-class zircon-rich heavy mineral sands Mineral Resources as at Dec-17 (1% THM cut-off):",
+            "native_matches": [
+              [
+                37,
+                "Resource Tonnes Total HM Zircon Rutile xene nite zite time"
+              ],
+              [
+                42,
+                "Inferred 40 3.0 21 16 9.0 27 2.3 0.6"
+              ],
+              [
+                51,
+                "Reserve Tonnes Total HM Zircon Rutile xene nite zite time"
+              ]
+            ],
+            "physical_page": 46,
+            "source_locator": "PDF page 46, line 8",
+            "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-4286ab9c245effb445ff",
+        "readback": [
+          {
+            "literal_scope": "Burracoppin Project",
+            "native_matches": [
+              [
+                5,
+                "96Mt MAIDEN INFERRED (JORC 2012) COMBINED MINERAL"
+              ],
+              [
+                10,
+                "● Maiden Inferred (JORC 2012) Mineral Resource Estimate for the Company’s multi-"
+              ],
+              [
+                16,
+                "An estimated global inferred resource of 96Mt @ ISO-B 80 (using an ISO-"
+              ],
+              [
+                34,
+                "A maiden 96Mt at 80 ISO-B inferred kaolinite/halloysite resource has been defined at the project using an"
+              ]
+            ],
+            "physical_page": 1,
+            "source_locator": "PDF page 1, native whitespace-folded characters 1277-1542",
+            "source_sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": true,
+        "project_id": "AU-447261eed0e81eae88bf",
+        "readback": [
+          {
+            "literal_scope": "Table 1: Goschen Central Project Mineral Resource at 1% cut-off, for full results refer to Appendix 1.",
+            "native_matches": [
+              [
+                13,
+                "Share Price: A$0.05*  Significant increase in grade, heavy mineral tonnes and geological confidence of"
+              ],
+              [
+                18,
+                "Enterprise Value: A$0.56M* o Tonnes have increased by over 60% from 130Mt to 210Mt."
+              ],
+              [
+                48,
+                "Classification Tonnes Total HM Rutile Leucoxene Ilmenite Zircon Monazite Xenotime"
+              ],
+              [
+                53,
+                "Inferred 410 2.1 8.1 12 20 21 2.8 0.45"
+              ]
+            ],
+            "physical_page": 1,
+            "source_locator": "PDF page 1, line 46",
+            "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-524c37fc04cf47bf8dca",
+        "readback": [
+          {
+            "literal_scope": "West Balranald",
+            "native_matches": [
+              [
+                43,
+                "Inferred 4.5 1.2 26 6 62 9 9 8 0.7"
+              ]
+            ],
+            "physical_page": 3,
+            "source_locator": "PDF page 3, line 34, columns 25-73",
+            "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-6d807eb7caec9db0f35e",
+        "readback": [
+          {
+            "literal_scope": "Goschen Area 1 in-situ bulk Mineral Resource",
+            "native_matches": [],
+            "physical_page": 12,
+            "source_locator": "physical PDF page 12; Table 8: Area 1Mineral Resource Statement as of 15 October 2025; Area 1 Mineral Resource (M+Ind+Inf); Material",
+            "source_sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": true,
+        "project_id": "AU-73549b8a9b1c6faf55eb",
+        "readback": [
+          {
+            "literal_scope": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North",
+            "native_matches": [
+              [
+                9,
+                "During the financial year, an initial depletion of approximately 7.6 million tonnes occurred from the Coburn"
+              ],
+              [
+                27,
+                "Inferred 880 10.4 1.2 49 7 21 4 3 1"
+              ],
+              [
+                49,
+                "Resource Tonnage HM THM Ilmenite"
+              ]
+            ],
+            "physical_page": 85,
+            "source_locator": "PDF page 85, line 16",
+            "source_sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-7537d9555628040fab40",
+        "readback": [
+          {
+            "literal_scope": "The Fingerboards Project located in East Gippsland has a very large resource with exceptionally high REE Mineral Resources as at Aug-22 (economic cut-off of A$5/t mine gate value):",
+            "native_matches": [
+              [
+                39,
+                "Resource Category Tonnes Zircon TiO2 TREO + Y2O3"
+              ],
+              [
+                43,
+                "Inferred 690 0.4 0.8 0.04"
+              ],
+              [
+                51,
+                "Reserve Category Tonnes Zircon TiO2 TREO + Y2O3"
+              ]
+            ],
+            "physical_page": 36,
+            "source_locator": "PDF page 36, line 29",
+            "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-bb565f5348679a46d4a0",
+        "readback": [
+          {
+            "literal_scope": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource",
+            "native_matches": [
+              [
+                5,
+                "1178 ppm TREO (total rare earth oxide) comprising of Indicated and Inferred Resources at the"
+              ],
+              [
+                10,
+                "Tonnes TREO* Pr6O11 Nd2O3 Dy2O3 Tb4O7"
+              ],
+              [
+                16,
+                "Inferred 79 1093 47 184 30 5.2"
+              ],
+              [
+                20,
+                "Inferred"
+              ],
+              [
+                22,
+                "O’Connor Inferred 107 1216 61 195 11 2.3"
+              ],
+              [
+                25,
+                "Inferred"
+              ],
+              [
+                30,
+                "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource"
+              ]
+            ],
+            "physical_page": 7,
+            "source_locator": "PDF page 7, line 30",
+            "source_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-cae6c11543b0da5f840d",
+        "readback": [
+          {
+            "literal_scope": "Table 3-1: 2026 Mineral Resource estimate The Luni MRE spans approximately 3.7 km east–west and 1.4 LUNI MRE DIMENSIONS",
+            "native_matches": [
+              [
+                3,
+                "Resource Category Tonnes (Mt) Nb2O5 (%) Nb2O5 (kt) P₂O₅ (%) P₂O₅ (kt)"
+              ],
+              [
+                7,
+                "Inferred 130 0.7 940 10.5 13,000"
+              ],
+              [
+                28,
+                "Resource Category Tonnes (Mt) Nb2O5 (%) Nb2O5 (kt) P₂O₅ (%) P₂O₅ (kt)"
+              ],
+              [
+                32,
+                "Inferred 21 2.0 410 13.0 2,800"
+              ]
+            ],
+            "physical_page": 40,
+            "source_locator": "PDF page 40, line 1",
+            "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-d2cd77f89298d6dae330",
+        "readback": [
+          {
+            "literal_scope": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025",
+            "native_matches": [
+              [
+                36,
+                "estimates have been assigned a classification of Inferred."
+              ],
+              [
+                41,
+                "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025"
+              ],
+              [
+                43,
+                "Tonnage (Mt) Ga2O3 (ppm) TREO (ppm) NdPr (ppm)"
+              ]
+            ],
+            "physical_page": 7,
+            "source_locator": "PDF page 7, line 41",
+            "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "readback": [
+          {
+            "literal_scope": "Table 2: Charley Creek Resource Estimate. TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+            "native_matches": [
+              [
+                5,
+                "the footnotes on page 19of this document. Sufficient tonnage of Indicated Resource has been demonstrated"
+              ],
+              [
+                19,
+                "Tonnes ppm kg kg kg kg"
+              ],
+              [
+                27,
+                "Cattle Creek Inferred"
+              ],
+              [
+                30,
+                "Inferred Resource 65,232,000 282 18,350,000 4,240,000 26,160,000 36,230,000"
+              ],
+              [
+                32,
+                "INFERRED"
+              ],
+              [
+                39,
+                "approximately 70Mt with average grade of 500ppm TREO in the Resource model blocks (Indicated plus Inferred"
+              ],
+              [
+                40,
+                "categories, based upon grade‐tonnage figures), but in the absence of mine scheduling studies, these may not"
+              ],
+              [
+                42,
+                "tonnage has not been sufficiently defined, and in terms of the JORC Code and ASX Listing Rules should be"
+              ],
+              [
+                47,
+                "tonnage. There is firm evidence that this Exploration Target will be realised when additional Resource drilling is"
+              ]
+            ],
+            "physical_page": 7,
+            "source_locator": "PDF page 7, line 14",
+            "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": true,
+        "project_id": "AU-fb4e914f86102baa414a",
+        "readback": [
+          {
+            "literal_scope": "WIM150 Mineral Resources",
+            "native_matches": [
+              [
+                26,
+                "tonnes minerals (-20 µm)"
+              ],
+              [
+                35,
+                "Inferred 410 2.9 21.1 20.9 11.9 30.9 6.1 2.2 0.39"
+              ],
+              [
+                45,
+                "Inferred 245 3.3 23.1 18.9 11.7 31.4 6.3 1.5 0.30"
+              ],
+              [
+                55,
+                "Inferred 655 3.1 21.9 20.1 11.8 31.1 6.2 1.9 0.35"
+              ]
+            ],
+            "physical_page": 4,
+            "source_locator": "PDF page 4, line 21",
+            "source_sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": false,
+        "project_id": "AU-fe65cb1bd28eacb7a67f",
+        "readback": [
+          {
+            "literal_scope": "Table 2 JORC Compliant Mineral Resource 1. The Copi Project Mineral Resource has been classified and reported in accordance with the guidelines of the JORC Code (2012).",
+            "native_matches": [
+              [
+                8,
+                "Classification Domain Description tonnes Mineral % Slimes % % Ilmenite Leucoxene Rutile Zircon Monazite Xenotime"
+              ],
+              [
+                17,
+                "Inferred"
+              ]
+            ],
+            "physical_page": 13,
+            "source_locator": "PDF page 13, line 5",
+            "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702"
+          }
+        ]
+      },
+      {
+        "admitted_by_specific_panel": true,
+        "project_id": "AU-ff758cad5beb276d327d",
+        "readback": [
+          {
+            "literal_scope": "2026 WIM100 Mineral Resource estimate",
+            "native_matches": [
+              [
+                8,
+                "Category1 Tonnes Ilmenite Zircon Rutile Leucoxene Monazite Xenotime"
+              ],
+              [
+                13,
+                "Inferred 60 3 4.4 13 33 16 5 7 2.1 0.4"
+              ],
+              [
+                22,
+                "Category1 Tonnes Ilmenite Zircon Rutile Leucoxene Monazite Xenotime"
+              ],
+              [
+                27,
+                "Inferred 60 2 3.7 14 34 20 9 5 2.3 0.5"
+              ],
+              [
+                37,
+                "The updated Mineral Resource estimate for WIM100 results in a 23% increase in material tonnes and"
+              ],
+              [
+                38,
+                "19% increase in HM tonnes relative to the previous Mineral Resource estimate2. The increase in"
+              ],
+              [
+                39,
+                "material and HM tonnage is due to the expansion of the model and Mineral Resource perimeter to the"
+              ],
+              [
+                45,
+                "the HM tonnage classified as Measured and a 53% increase in HM tonnage classified as Indicated."
+              ],
+              [
+                49,
+                "Resource and increased 11% and 10% in the Indicated and Inferred Resources respectively. Zircon"
+              ],
+              [
+                50,
+                "grade has increased by 12% and 19% within the Indicated and Inferred Resources respectively. Rutile"
+              ],
+              [
+                51,
+                "+ non-magnetic leucoxene grades have increased by 6% and 13% within the Indicated and Inferred"
+              ],
+              [
+                52,
+                "Resources respectively. The change in the mineral assemblage in the Indicated and Inferred Resources"
+              ]
+            ],
+            "physical_page": 3,
+            "source_locator": "PDF page 3, line 17",
+            "source_sha256": "54ae6be3b275f744e627c0ae5dd542fe2fdaab7404649c809cdc48d97ff11732"
+          }
+        ]
+      }
+    ],
+    "forecast_path": "docs/research/blocker_forecast_r230.json",
+    "formal_values_exact": 91,
+    "independent_oracle": {
+      "cas_stores": 2,
+      "sources": {
+        "AU-447261eed0e81eae88bf": {
+          "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+          "page": 12,
+          "raw_unit": "Mt",
+          "raw_value": "410",
+          "row_bbox": [
+            41.040000915527344,
+            184.52967834472656,
+            72.7743911743164,
+            194.03765869140625
+          ],
+          "scope": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate",
+          "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+          "value_bbox": [
+            118.20000457763672,
+            184.52967834472656,
+            132.4134521484375,
+            194.03765869140625
+          ]
+        },
+        "AU-73549b8a9b1c6faf55eb": {
+          "capture_sha256": "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b",
+          "page": 85,
+          "raw_unit": "Mt",
+          "raw_value": "880",
+          "row_bbox": [
+            59.533538818359375,
+            371.7569274902344,
+            95.27354431152344,
+            385.7569274902344
+          ],
+          "scope": "Table A Coburn Project JORC 2012 Global Mineral Resources",
+          "source_sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+          "value_bbox": [
+            129.02354431152344,
+            371.7569274902344,
+            145.28355407714844,
+            385.7569274902344
+          ]
+        },
+        "AU-fb4e914f86102baa414a": {
+          "Danube": "245",
+          "St Helens": "410",
+          "capture_sha256": "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e",
+          "page": 4,
+          "raw_unit": "Mt",
+          "raw_value": "655",
+          "row_bbox": [
+            49.224456787109375,
+            601.1998901367188,
+            79.03156280517578,
+            611.8289184570312
+          ],
+          "scope": "WIM150 Mineral Resources",
+          "source_sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+          "value_bbox": [
+            114.15945434570312,
+            601.1998901367188,
+            129.35145568847656,
+            611.8289184570312
+          ]
+        },
+        "AU-ff758cad5beb276d327d": {
+          "capture_sha256": "ec3e3667c3a9a2d34b6196b884c816c285fd7713637c69d9515cab3c041c7ffd",
+          "other_panel_bbox": [
+            137.4199981689453,
+            174.70999145507812,
+            145.57627868652344,
+            182.74998474121094
+          ],
+          "other_panel_value": "60",
+          "page": 3,
+          "raw_unit": "Mt",
+          "raw_value": "60",
+          "row_bbox": [
+            85.8239974975586,
+            313.8199768066406,
+            112.1308822631836,
+            321.8599853515625
+          ],
+          "scope": "2026 WIM100 Mineral Resource estimate",
+          "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+          "value_bbox": [
+            137.4199981689453,
+            313.8199768066406,
+            145.57627868652344,
+            321.8599853515625
+          ]
+        }
+      },
+      "status": "PASS"
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5",
+        "8a0c5ecde05ce203e894406006451e57124cb405eaa6fe375c9bcd3fd8bdc13c",
+        "9be0be02dee77858ad98d99fa791e929cb8640b8dbedbcc83f0d0d90926650ea",
+        "82089f02d755904c28db24a6597c13fae8af49c09f223ec733952b7f8c8ec566",
+        "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "5929d1ecc68309a60f732200f0fbbd74d0a8e88b9e04ea1c56f272e34d4b73a0",
+      "display_recovery_sha256": "3ecc8838d3a541321ca65942f49249285479cf96161051bb9dcb9ef99bc99b3a",
+      "estimate_date_readback_sha256": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+      "evidence_input_sha256": {
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_class_section_resources.py": "94788dd2bc9b0ab44e6164ba3b63a031677cc32e52dd2b6298eb122e27c9e38c",
+        "census_complete_oxide_headers_v1.json": "b0af9569051d6a5d617d0d8c4c28fbc4fb1f1609322091d2672e281284539c8c",
+        "census_dated_absence_witnesses_v1.json": "cfede8f233a29d503ed2d62a33a98ccdab9f8c0683b328a23b63e6477d729eae",
+        "census_display_development.py": "0e90b6a88f36352e6ca6059e87cfde2b1d093c8b168142fb907f4e33aeb695b3",
+        "census_display_oxide_geometry.py": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0",
+        "census_estimate_dates.py": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+        "census_estimate_editions.py": "12325767d1738f92ada7eef4fe64bba2877b03accd17ba18a98238a9e79efd33",
+        "census_estimate_year_bindings_v1.json": "a04e485cf1dcc05f17b30dd4075ec49ddbb6a7d576d76466d3e7c373be68ac07",
+        "census_explicit_cutoff_references_v1.json": "54a502827c11569f0a2e044c070d3b0c0287f1e4f5a236573c8ce51d8000993a",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_historical_studies.py": "9baa2467fa14777cd588219650ab10c8b73df9de3ecb96425e0ca0804e7371e2",
+        "census_historical_study_releases_v1.json": "d5c01010acabe6b30105ade62ea7f2721911b65c76b193e5c04e27b1527c4603",
+        "census_interpreted_deposits.py": "ef15309bdcfeee0ad327cc401885211de3a1bfac52bc11118ad4f7440f71e4ec",
+        "census_interpreted_deposits_v2.json": "3295c9ed91ba865175965d37e1396da2569bb327a06ffe4fe7f38266afb8f458",
+        "census_issuer_archive_bounds_v1.json": "8d8f548b70c522e72359bec6e4961dd91a8ca682996070feb56a552967236c9b",
+        "census_jorc_tenements.py": "2014a9cac31e5b92aac224c493489375026b24016b1c4618191cf038ee5c7c40",
+        "census_linked_study_sections_v1.json": "71c8fd5651b1d26f2ec4e81cc9e0bbd06589b1d32b948847d41c08b2ec532fdc",
+        "census_magnet_resource_summaries_v1.json": "e269a5ab192fbb25e891be8085614e3d1fe835fb06c4e3be434e4b06b979ccca",
+        "census_named_study_releases_v1.json": "3352f899c733d1511e49edaba60b21346c73ad1f48606868a49fca289359ef08",
+        "census_native_magnet_groups.py": "40420babf5edadb24787d96393f8e44f9e63c18f0c2ca9343eeef6f62a185aa0",
+        "census_native_magnet_groups_v1.json": "4410e2bdce7fc67cdd72ef8ea8aca5a4e0f45d87f6ff680dd73423275e11d49e",
+        "census_original_estimate_citations_v1.json": "4c7c007348bde65117bf522db258147c5070ad04aa8d66f097e74a384bb4dce1",
+        "census_oxide_label_roles.py": "ab110ed9eb7700571cfb81f69024963071e24472eab6a5e89251ee527b5b68e8",
+        "census_oxide_label_roles_v1.json": "fec42c341f2cf3522be22395475c3be342dd2fda4db44e99c57bce2d2846bc5f",
+        "census_positioned_exploration_v1.json": "11bc576e8c6c6ab0b3a7853212c44ef5b5aed5f0193839d3b6503a52a3c5c7f6",
+        "census_public_disclosure_implementation": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_public_disclosure_intakes": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+        "census_public_disclosures.py": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_raster_resources.py": "6cfea7360d15a5395cdc5cef657bc96ada9efff8b23fe879772fabb879538ea3",
+        "census_raster_resources_v1.json": "c2d9261498a057ec827056108219aed53c908f3a17d00313f7451e5e42b95f64",
+        "census_referenced_estimate_publications_v1.json": "53569967b583a769a30a1c193c56318dd8b56f6fad8270f9ee7daa409cfc1ae4",
+        "census_reported_cutoff_table_context_v1.json": "fa14065fff572603f3d11e2cd943d627c2edd5e0f938d650f6d694b3ecf6f572",
+        "census_reported_group_lanes.py": "33ea850c727feb5a22bf240a0620018f3d9e61d5f0e4b6d781fb929abdeb9366",
+        "census_reported_group_lanes_v1.json": "07b2bf86ad1542aa90926fe6d58aa29429a3018e32b7cfd907b8a24f4a0a7664",
+        "census_resource_scope_sections_v1.json": "35b2ca8535adf0ade44910d2399f52379fb62bce50c574f189f74edf8ec90a13",
+        "census_resource_window.py": "f85559ec11f6fa99c2a86541f7dd8ea409403951f1c6550d9117413bdeaacc91",
+        "census_scoped_restatements.py": "a87d2119915a92419e52b6bacc9cee4f6bcb532663df4481949a1735b9a85009",
+        "classified_oxide_mass.py": "25c46e1f4cf46db4a838b0f089dd5dc46d3414fc695699a71182cf0918cce3f9",
+        "deposit_classification.py": "5ce969e849e7d5b4afcb05a5c2df9fd9757ae92db2e4fab75af5b4ab521fc219",
+        "development.py": "8d0f7381765845843e4ff129f47af663f6e5fe33c55a4a0e1e1202927ee020db",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "documents.py": "e35d960517499fc6954685b9db2fd79fbc7784eac912258abe19348e584a304f",
+        "exchange_listing.py": "e15cdf2cea170dd3461d261bf54df9f75097943e9c0ba253ef421727831273da",
+        "forecast.py": "aa650cf2f789070f8ab7191b752fcdaaf73cad0988946c938be7a3656d298cbc",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "4658293476d2bc0165d981abb98e53dcb8c70c91799b8392620d98a8cd7a4e2b",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_scope_evidence.py": "f89a662bab43d08844adde963526f42580c95534af6d70cd6596653151a2203f",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "region_ocr_v1.json": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a",
+        "resource_basis.py": "14443487cedc394fdd6b4f06eaa9b8008092d6d5bab52ae2d3a1d92047b1a6b8",
+        "resource_display_layout.py": "9eb5ca1d5b6e2f85e81ec0046f31355b03584bf01831f0e946d0980452d9ffe9",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers.py": "1223bde6e4f7d31d6accda20e4c333d912ee5c2e41e4b9a7fdeb2ed615aa806a",
+        "resource_table_geometry_review_v13.json": "56723532a50fee66a59fe9faa8b2d754c5d0962f055058c7abfa229dd0bed630",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "81309900e57c7fbb5b41f17068e0b88a3314d9e3e4fd6214e19259f9e7df2d82",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "linked_treo_proportions_sha256": "8f39acd66eeef4d94dfb4856c277bf09d37fb3ee99557c51fc218c2f7a7fb54f",
+        "paired_oxide_grades_sha256": "83a6e61dde0b3ccb6a3a88761be85e899ef874e9885723721309ed8224dd278a",
+        "sha256": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "76c4e2f00c89dc9928aac5d6444588ba23da69cf4fa4edd4965613f5b0ac2735",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "e3478fa3acaf04137cfe308ea5aaee294cadb702a7b69f163a139c64deca01bb",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "----------------------------------------------------------------------",
+      "Ran 1148 tests in 30.512s",
+      "",
+      "OK (skipped=120)"
+    ],
+    "new_populated_cells": 4,
+    "non_data_or_access_blocker_count": 1614,
+    "preliminary_display_regression": {
+      "cause": "Appending a second scope from a quantity binding prevented the existing single-parent oxide reader from running.",
+      "cell_changes": 10,
+      "cold_replays": [
+        {
+          "exit_code": 2,
+          "peak_rss_kib": 491528,
+          "seconds": 131.519,
+          "side": "a"
+        },
+        {
+          "exit_code": 2,
+          "peak_rss_kib": 474004,
+          "seconds": 129.66,
+          "side": "b"
+        }
+      ],
+      "disappearing_fields": [
+        [
+          "AU-447261eed0e81eae88bf",
+          "el_pr6o11"
+        ],
+        [
+          "AU-447261eed0e81eae88bf",
+          "el_tb4o7"
+        ]
+      ],
+      "resolution": "Keep this cohort’s reviewed bindings quantity-only."
+    },
+    "prior_main_ci": {
+      "checks": {
+        "Browser interaction and release integrity": {
+          "completed_at": "2026-12-04T09:56:52Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47311145879/job/144966515899",
+          "name": "Browser interaction and release integrity",
+          "started_at": "2026-12-04T09:56:07Z"
+        },
+        "Development governance": {
+          "completed_at": "2026-12-04T09:56:29Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47311142906/job/144966498824",
+          "name": "Development governance",
+          "started_at": "2026-12-04T09:56:05Z"
+        },
+        "Exact resource integration": {
+          "completed_at": "2026-12-04T09:57:35Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47311143130/job/144966499689",
+          "name": "Exact resource integration",
+          "started_at": "2026-12-04T09:56:06Z"
+        },
+        "Frozen reference integrity": {
+          "completed_at": "2026-12-04T09:56:28Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47311143130/job/144966500275",
+          "name": "Frozen reference integrity",
+          "started_at": "2026-12-04T09:56:05Z"
+        },
+        "Static and unit": {
+          "completed_at": "2026-12-04T09:57:42Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47311143130/job/144966500106",
+          "name": "Static and unit",
+          "started_at": "2026-12-04T09:56:06Z"
+        },
+        "verify": {
+          "completed_at": "2026-12-04T09:56:29Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47311149833/job/144966531184",
+          "name": "verify",
+          "started_at": "2026-12-04T09:56:09Z"
+        }
+      },
+      "commit": "267c958325b821a64b8375ddc68088168ef04754",
+      "passed_count": 6
+    },
+    "prior_oxide_role_summary": {
+      "COMBINED_GRADE": 1,
+      "ESTIMATE_CUTOFF": 1,
+      "EXPLORATION_ASSAY": 113,
+      "OXIDE_CONVERSION_FACTOR": 1,
+      "OXIDE_DEFINITION": 71,
+      "PROCESS_COMPOSITE": 1
+    },
+    "raster_ocr_diagnostic": {
+      "cumulative_hits": 156,
+      "cumulative_large_image_pages_screened": 341,
+      "gzip_sha256": "d239b883bad04d3766304c3b16bb9512cfd595ca499df5e34257d64ebd1e23d1",
+      "keyword_hits": 86,
+      "new_oxide_grades": 0,
+      "pages_screened": 250,
+      "path": "docs/research/census_oxide_large_raster_followup_r222.json.gz",
+      "seconds": 124.824
+    },
+    "remaining_blank": 2652,
+    "remaining_ledger": {
+      "gzip_sha256": "f5a3a6f0b8eb4c79d72e7bed68f120ebc6b3efd6e264a00e4eb3afad0ef464af",
+      "path": "docs/research/census_remaining_cells_r230.json.gz"
+    },
+    "remaining_publication_date_keys_global": 71,
+    "replay_inputs": {
+      "additional_recovery_intake_sha256": "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5",
+      "archived_tenement_plan_sha256": "f62b4e678d5a5945e1f80db603dabbe6a1383cbc56928836555728d4d1df203f",
+      "disclosure_bundle_sha256": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+      "manifest_path": "docs/research/census_wa_title_replay_inputs_r225.json"
+    },
+    "unresolved_count": 1612
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

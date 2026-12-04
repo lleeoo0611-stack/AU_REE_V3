@@ -1730,6 +1730,187 @@
           ]
         }
       }
+    },
+    {
+      "capture_sha256": "ec3e3667c3a9a2d34b6196b884c816c285fd7713637c69d9515cab3c041c7ffd",
+      "project_id": "AU-ff758cad5beb276d327d",
+      "page": 3,
+      "row_line": 32,
+      "scope_name": "WIM100",
+      "scope_quotes": [
+        "2026 WIM100 Mineral Resource estimate"
+      ],
+      "row_quote": "Inferred 60 2 3.7 14 34 20 9 5 2.3 0.5",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            41,
+            48
+          ],
+          "headers": [
+            [
+              19,
+              "Resource"
+            ],
+            [
+              21,
+              "Tonnes1"
+            ],
+            [
+              24,
+              "Mt3"
+            ]
+          ]
+        }
+      ],
+      "table_panel": {
+        "start": [
+          17,
+          "2026 WIM100 Mineral Resource estimate"
+        ],
+        "end": [
+          35,
+          "Notes:"
+        ]
+      },
+      "qualifiers": {
+        "reported_cutoff": "Mineral Resources are reported at a cut-off grade of 1.0% HM."
+      },
+      "quantity_only": true
+    },
+    {
+      "capture_sha256": "6142d320d8b9c0972e065e30f29ade2f8895f4c5d60efd459ec2f8b475bb2e3e",
+      "project_id": "AU-fb4e914f86102baa414a",
+      "page": 4,
+      "row_line": 55,
+      "scope_name": "WIM150",
+      "scope_quotes": [
+        "WIM150 Mineral Resources"
+      ],
+      "row_quote": "Inferred 655 3.1 21.9 20.1 11.8 31.1 6.2 1.9 0.35",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            36,
+            42
+          ],
+          "headers": [
+            [
+              25,
+              "Million"
+            ],
+            [
+              26,
+              "tonnes"
+            ]
+          ]
+        }
+      ],
+      "table_panel": {
+        "start": [
+          49,
+          "Total"
+        ],
+        "end": [
+          59,
+          "* Rare earth minerals"
+        ]
+      },
+      "qualifiers": {
+        "reported_cutoff": "in the 20 µm to 75 µm size fraction reported above a 1% total heavy mineral cut off."
+      },
+      "quantity_only": true
+    },
+    {
+      "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+      "project_id": "AU-447261eed0e81eae88bf",
+      "page": 12,
+      "row_line": 14,
+      "scope_name": "Goschen Central",
+      "scope_quotes": [
+        "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate"
+      ],
+      "row_quote": "Inferred 410 2.1 21 4.2 8.1 12 20 21 2.8 0.45",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            22,
+            27
+          ],
+          "headers": [
+            [
+              8,
+              "Tonnes"
+            ],
+            [
+              10,
+              "(Mt)"
+            ]
+          ]
+        }
+      ],
+      "table_panel": {
+        "start": [
+          6,
+          "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate"
+        ],
+        "end": [
+          20,
+          "% of total HM"
+        ]
+      },
+      "qualifiers": {
+        "reported_cutoff": "Mineralisation reported above a cut-off grade of 1.0% total heavy minerals (HM)."
+      },
+      "quantity_only": true
+    },
+    {
+      "capture_sha256": "916abf0d73276e4b31f86ed74ce2b2aa2eae22b166baee5bc8c9508e55abd15b",
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "page": 85,
+      "row_line": 27,
+      "scope_name": "Coburn",
+      "scope_quotes": [
+        "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North"
+      ],
+      "row_quote": "Inferred 880 10.4 1.2 49 7 21 4 3 1",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            45,
+            52
+          ],
+          "headers": [
+            [
+              23,
+              "Material"
+            ],
+            [
+              24,
+              "(Mt)"
+            ]
+          ]
+        }
+      ],
+      "table_panel": {
+        "start": [
+          16,
+          "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North"
+        ],
+        "end": [
+          30,
+          "Table B Coburn Project JORC 2012 Ore Reserve Statement April 2019"
+        ]
+      },
+      "quantity_only": true
     }
   ]
 }
