@@ -477,3 +477,5 @@ R270 從 Coburn 同版 DFS 補列四個原報平均年產及產品，候選展�
 R271 從同版工程研究補列 Avonbank、Copi、Cummins Range 三案的產品，候選展示有值達 1,605 格。[逐格原件與雙 CAS 重播](../research/census_native_product_descriptions_r271.md)
 
 R272 依截日前的官方礦權原件補列 Splinter Rock 與 Cummins Range 的代表點，候選展示增至 1,607 格。[逐格座標與雙 CAS 驗證](../research/census_archived_coordinate_scopes_r272.md)
+
+R273 依發行人原件補列四個礦床寄主描述，候選展示增至 1,611 格。[逐格證據與雙 CAS 驗證](../research/census_frozen_geological_hosts_r273.md)

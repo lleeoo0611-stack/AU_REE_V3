@@ -7,10 +7,10 @@ import unittest
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
-from au_ree_v3.census_interpreted_deposits import interpreted_deposit_facts
+from au_ree_v3.census_interpreted_deposits import dated_host_facts, interpreted_deposit_facts
 from au_ree_v3.contracts import canonical_json
 from au_ree_v3.contracts.temporal import TemporalEvidence
-from au_ree_v3.deposit_classification import APPROVED_LABELS
+from au_ree_v3.deposit_classification import APPROVED_LABELS, reported_geological_host
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.public_source_intake import RECEIPT_SCHEMA
 from au_ree_v3.sources import ContentStore
@@ -68,6 +68,53 @@ class CensusInterpretedDepositsTests(unittest.TestCase):
 
     def test_accepts_registry_name_without_legal_suffix_for_same_ticker(self):
         self.assertEqual(self.run_binding(registered_developer="Mt Monger Resources"), self.run_binding())
+
+    def test_carbonatite_host_needs_affirmative_resource_and_calendar_month(self):
+        host = ("Drilling at Example has defined multiple carbonatite complexes hosting niobium-dominant "
+                "mineralisation with strong rare earth element (REE) anomalism.")
+        resource = ("The May 2025 Inferred Mineral Resource Estimate confirmed a significant REE endowment alongside "
+                    "high-grade niobium, reported as Total Rare Earth Oxides (TREO).")
+        self.assertEqual(reported_geological_host(f"{host} {resource}"), "CARBONATITE_HOSTED_REO")
+        for candidate in (host, f"{host} {resource.replace('May', 'Possible')}",
+                          f"{host.replace('has defined', 'may define')} {resource}"):
+            with self.subTest(candidate=candidate):
+                self.assertIsNone(reported_geological_host(candidate))
+
+    def test_frozen_host_pins_keep_scope_issuer_and_edition_distinct(self):
+        pid, sha, capture = "fixture", "a" * 64, "b" * 64
+        project = SimpleNamespace(name="Example REE Project — Review", developer="Review Minerals Limited",
+                                  listing_code="REV")
+        quote = "Example drillhole assays confirm significant clay hosted REE"
+        month = "14 June 2023"
+        issuer, ticker = "Review Minerals Limited", "ASX: REV"
+        document = PDFDocument(sha, (f"{issuer} ({ticker})\n{month}\n{quote}",), "fixture")
+        survey = SimpleNamespace(cas=None, document=lambda _: document)
+        edition = {"sha256": sha, "project_ids": [pid], "receipt_sha256": capture, "source_key": "fixture",
+                   "kind": "pdf", "final_url": URL, "acquired_at": "2026-11-28T00:00:00Z"}
+        pin = {"project_id": pid, "source_sha256": sha, "capture_sha256": capture, "scope": "Example", "page": 1,
+               "quote": quote, "issuer_qualifier": "Review", "publication": {"page": 1, "quote": month},
+               "issuer": {"page": 1, "quote": issuer}, "ticker": {"page": 1, "quote": ticker}}
+        proof = TemporalEvidence(sha, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-28", "test capture", capture)
+
+        def evaluate(*, pin=pin, edition=edition, project=project, cutoff="2026-12-01"):
+            with patch("au_ree_v3.census_interpreted_deposits.validate_edition_proofs", return_value=(proof,)):
+                return list(dated_host_facts([pin], {pid: [edition]}, {pid: project}, survey,
+                                             ZoneInfo("Asia/Taipei"), cutoff))
+
+        (_, label, evidence, _), = evaluate()
+        self.assertEqual(label, APPROVED_LABELS["iac"])
+        self.assertEqual(evidence["published_at"], "")
+        self.assertEqual(evidence["metadata"]["report_date"], "2023-06-14")
+        self.assertEqual(evidence["metadata"]["exact_public_by"], "2026-11-28")
+        self.assertEqual(evaluate(edition={**edition, "publication_date": "2023-06-12"}), [])
+        self.assertEqual(evaluate(edition={**edition, "project_ids": [pid, "neighbor"]}), [])
+        self.assertEqual(evaluate(pin={**pin, "capture_sha256": "c" * 64}), [])
+        self.assertEqual(evaluate(pin={**pin, "scope": "Neighbor"}), [])
+        self.assertEqual(evaluate(cutoff="2026-11-27"), [])
+        self.assertEqual(evaluate(project=SimpleNamespace(**{**vars(project), "listing_code": "RVT"})), [])
+        self.assertEqual(evaluate(project=SimpleNamespace(**{
+            **vars(project), "name": "Example REE Project — Northern prospect",
+        })), [])
 
     def test_rejects_wrong_subscope_issuer_edition_and_post_cutoff(self):
         for kwargs in ({"scope": "Different prospect area"}, {"registered_developer": "Different Minerals Limited"},

@@ -79,7 +79,7 @@ def interpreted_deposit_facts(spec, editions, registry, survey, timezone, cutoff
         if sedimentary["schema"] != "census-named-sedimentary-hosts-v1":
             raise ValueError("Unsupported Census sedimentary host schema")
         yield from reported_mineral_sand_facts(sedimentary["bindings"], editions, registry, survey, timezone, cutoff)
-    yield from dated_host_facts(spec.get("reported_hosts", ()), registry, survey, cutoff)
+    yield from dated_host_facts(spec.get("reported_hosts", ()), editions, registry, survey, timezone, cutoff)
 
 
 def _host_release_anchors(document, key, pin, project):
@@ -104,7 +104,8 @@ def _host_release_anchors(document, key, pin, project):
         if not re.fullmatch(authorisation, signing.quote, re.I):
             return ()
     clock = pin["publication"]
-    printed = bind_native_quote(document, key, clock["page"], clock["quote"], "DEPOSIT_METHOD_PUBLICATION_DATE")
+    printed = bind_native_quote(document, key, clock["page"], clock["quote"], "DEPOSIT_METHOD_PUBLICATION_DATE",
+                                context=clock.get("context"))
     return issuer, signing, printed
 
 
@@ -130,7 +131,8 @@ def _licensed_jorc_host(document, key, pin, project):
 
 
 def _narrative_host(document, key, pin, project):
-    if " — " in project.name:
+    qualifier = project.name.partition(" — ")[2]
+    if qualifier and not _registered_issuer_qualifier(pin, project, qualifier):
         return ()
     if section := pin.get("section"):
         region = NativeRegion(pin["page"], **pin["region"]) if "region" in pin else None
@@ -142,15 +144,31 @@ def _narrative_host(document, key, pin, project):
     return (statement,)
 
 
-def _reported_host(pin, project, survey, cutoff):
+def _registered_issuer_qualifier(pin, project, qualifier):
+    """Distinguish a registry issuer suffix from a nested geological scope."""
+    return bool(
+        "capture_sha256" in pin and pin.get("ticker") and pin.get("issuer_qualifier") == qualifier
+        and re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", qualifier)
+        and re.match(rf"{re.escape(qualifier)}\b", project.developer, re.I)
+    )
+
+
+def _reported_host(pin, editions, project, survey, timezone, cutoff):
     scope = pin["scope"]
     if scope not in index_scope_aliases(project):
         return None
-    edition, decision = replay_public_disclosure(pin, survey, cutoff)
-    document = survey.cache.pdf(survey.cas.read(edition["sha256"]), edition["sha256"])
+    edition, decision, document = _host_report_edition(pin, editions, survey, timezone, cutoff)
+    if document is None or decision.status != "ELIGIBLE":
+        return None
     key = edition["source_key"]
     release = _host_release_anchors(document, key, pin, project)
-    if not release or reported_calendar_date(release[-1].quote) != decision.publication_date:
+    if not release:
+        return None
+    day = reported_calendar_date(release[-1].quote)
+    if "capture_sha256" in pin:
+        if not _frozen_host_report_date(day, edition, decision):
+            return None
+    elif day != decision.publication_date:
         return None
     jorc = "jorc" in pin
     anchors = _licensed_jorc_host(document, key, pin, project) if jorc else _narrative_host(document, key, pin, project)
@@ -167,20 +185,32 @@ def _reported_host(pin, project, survey, cutoff):
         scope = f"{scope} · {nested}"
     if jorc:
         scope = f'{project.name.partition(" — ")[0]} · {pin["jorc"]["license"]}'
-    day = decision.publication_date
+    frozen = "capture_sha256" in pin
+    date_proof = {
+        "report_date": day, "exact_public_by": decision.earliest_proven_public_date,
+        "capture_sha256": edition["receipt_sha256"],
+    } if frozen else {}
     proof = source_anchor(edition, page=statement.page, quote=statement.quote, locator=statement.locator,
-                          published_at=day, scope=scope, rule="census-dated-reported-host-v1",
+                          published_at="" if frozen else day, scope=scope,
+                          rule="census-frozen-reported-host-v1" if frozen else "census-dated-reported-host-v1",
                           decision=19, interpretation=code, temporal_decision=decision.to_dict(),
-                          anchors=[a.to_dict() for a in (*anchors, *release)], display_only=True)
+                          anchors=[a.to_dict() for a in (*anchors, *release)], display_only=True, **date_proof)
     return APPROVED_LABELS[code], proof, {"scope": scope, "statement_date": day}
 
 
-def dated_host_facts(pins, registry, survey, cutoff):
+def _frozen_host_report_date(day, edition, decision):
+    """Keep the date printed in the report distinct from its verified public bound."""
+    reported = edition.get("publication_date")
+    return bool(day and (not reported or reported == day)
+                and date_bounds(day)[1] <= date_bounds(decision.earliest_proven_public_date)[1])
+
+
+def dated_host_facts(pins, editions, registry, survey, timezone, cutoff):
     """Project reported geological hosts from exact dated publisher editions."""
     for pin in pins:
         pid = pin["project_id"]
         try:
-            evidence = _reported_host(pin, registry[pid], survey, cutoff)
+            evidence = _reported_host(pin, editions, registry[pid], survey, timezone, cutoff)
         except (OSError, ValueError, DocumentError, KeyError):
             continue
         if evidence:
@@ -232,7 +262,7 @@ def _reported_style_statement(pin, edition, project, document):
     return statement, (cover, authority, *anchors, *((glossary,) if glossary else ()))
 
 
-def _sand_report_edition(pin, editions, survey, timezone, cutoff):
+def _host_report_edition(pin, editions, survey, timezone, cutoff):
     sha, pid = pin["source_sha256"], pin["project_id"]
     if "intake_sha256" in pin:
         edition, decision = replay_public_disclosure(pin, survey, cutoff)
@@ -253,7 +283,7 @@ def reported_mineral_sand_facts(pins, editions, registry, survey, timezone, cuto
     for pin in pins:
         pid = pin["project_id"]
         try:
-            edition, decision, document = _sand_report_edition(pin, editions, survey, timezone, cutoff)
+            edition, decision, document = _host_report_edition(pin, editions, survey, timezone, cutoff)
             if document is None or decision.status != "ELIGIBLE":
                 continue
             printed = bind_native_quote(document, edition["source_key"], pin.get("printed_date_page", 1),
