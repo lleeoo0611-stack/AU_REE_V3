@@ -1,0 +1,120 @@
+"""Locate paired oxide headers in pinned Census originals for independent review."""
+
+from argparse import ArgumentParser
+from collections import defaultdict
+from gzip import compress, decompress
+import json
+from pathlib import Path
+import re
+import sys
+from time import monotonic
+import unicodedata
+
+from au_ree_v3.documents import DocumentCache
+from au_ree_v3.sources import ContentStore
+
+
+# A short window allows split header bands while retaining the physical line numbers.
+_RESOURCE = re.compile(r"\b(?:Mineral Resource|JORC|cut[- ]off|Resource Estimate|TREO|REO)\b", re.I)
+_ROW = re.compile(r"^\s*(?:Total(?:\s+Resource)?|Measured|Indicated|Inferred|Meas|Ind|Inf|M\+I)(?:\s|$)", re.I)
+_UNITS = re.compile(r"\b(?:ppm|kg/t|Mt|kt|tonnes?|grade)\b|%", re.I)
+_PAIRS = {
+    "hree_dytb": (("Dy2O3", "Tb4O7"), r"dysprosium\s*(?:\(Dy\)\s*)?(?:[+&/]|and)\s*terbium|"
+                                     r"Dy\s*[-–+&/]?\s*Tb|Tb\s*[-–+&/]\s*Dy"),
+    "ndpr": (("Nd2O3", "Pr6O11"), r"neodymium\s*(?:\(Nd\)\s*)?(?:[+&/]|and)\s*praseodymium|"
+                                  r"Nd\s*[-–+&/]?\s*Pr|Pr\s*[-–+&/]\s*Nd"),
+}
+
+
+def _reject_network(event, _):
+    if event in {"socket.connect", "socket.getaddrinfo"}:
+        raise RuntimeError("The original-document survey is offline")
+
+
+def _oxide_pattern(formula):
+    particles = re.findall(r"[A-Za-z]+|\d+", formula)
+    return re.compile(r"\b" + r"\s*".join(particles) + r"\b", re.I)
+
+
+def panel_positions(document, column):
+    """Yield candidate native locators and identify pages without native text."""
+    species, names = _PAIRS[column]
+    left, right = map(_oxide_pattern, species)
+    group = re.compile(rf"\b(?:{names})\b", re.I)
+    positions, empty = [], []
+    for page, native in enumerate(document.pages, 1):
+        if not native.strip():
+            empty.append(page)
+            continue
+        original = native.splitlines()
+        lines = [unicodedata.normalize("NFKC", line) for line in original]
+        right_lines = {index for index, line in enumerate(lines) if right.search(line)}
+        for index, line in enumerate(lines):
+            co_located = left.search(line) and not right_lines.isdisjoint(range(index - 2, index + 3))
+            combined = group.search(line) and _UNITS.search(" ".join(lines[max(0, index - 1):index + 3]))
+            if not (co_located or combined):
+                continue
+            first, last = max(0, index - 10), min(len(lines), index + 32)
+            panel = lines[first:last]
+            if not _RESOURCE.search(" ".join(panel)):
+                continue
+            rows = [first + i + 1 for i, row in enumerate(panel) if _ROW.search(row) and re.search(r"\d", row)]
+            if rows or combined:
+                positions.append({"source_sha256": document.source_sha256, "physical_page": page,
+                                  "header_line": index + 1, "heading": original[index].strip(),
+                                  "witness_lines": [first + 1, last], "classification_rows": rows,
+                                  "kind": "co-located native species headers" if co_located else "reported paired label lead"})
+    return positions, empty
+
+
+def survey(census, ledger, documents, store, column):
+    names = {project["project_id"]: project["name"] for project in census["projects"]}
+    targets = {row[0] for row in ledger["rows"] if row[1] == column and row[3] != "PRESENT"}
+    cache = DocumentCache()
+    files, empty_pages = {}, {}
+    sources, locations = defaultdict(list), defaultdict(list)
+    for digest, source in sorted(documents.items()):
+        projects = sorted(targets.intersection(source["assigned_projects"]))
+        if not projects:
+            continue
+        document = cache.pdf(store.read(digest), digest)
+        files[digest] = {"pages": len(document.pages), "project_ids": projects}
+        positions, empty = panel_positions(document, column)
+        if empty:
+            empty_pages[digest] = empty
+        for project in projects:
+            sources[project].append(digest)
+            locations[project].extend(positions)
+    return {"candidate_id": census["candidate_id"], "cutoff": ledger["cutoff"], "document_set": files,
+            "empty_native_pages": empty_pages,
+            "cells": {pid: {"project_name": names[pid], "reviewed_sha256": sources[pid],
+                            "candidate_positions": locations[pid]} for pid in sorted(targets)}}
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--census", required=True, type=Path)
+    parser.add_argument("--ledger", required=True, type=Path)
+    parser.add_argument("--source-audit", required=True, type=Path)
+    parser.add_argument("--assets", required=True, type=Path)
+    parser.add_argument("--column", required=True, choices=_PAIRS)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    sys.addaudithook(_reject_network)
+    start = monotonic()
+    census = json.loads(args.census.read_bytes())
+    ledger = json.loads(decompress(args.ledger.read_bytes()))
+    documents = json.loads(decompress(args.source_audit.read_bytes()))["documents"]
+    result = survey(census, ledger, documents, ContentStore(args.assets), args.column)
+    payload = json.dumps(result, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+    args.out.write_bytes(compress(payload, mtime=0))
+    cells, files = result["cells"], result["document_set"]
+    print(json.dumps({"projects": len(cells), "pdfs": len(files), "pdf_pages": sum(d["pages"] for d in files.values()),
+                      "empty_native_pages": sum(len(pages) for pages in result["empty_native_pages"].values()),
+                      "locations": sum(len(cell["candidate_positions"]) for cell in cells.values()),
+                      "located_projects": sum(bool(cell["candidate_positions"]) for cell in cells.values()),
+                      "seconds": round(monotonic() - start, 3)}))
+
+
+if __name__ == "__main__":
+    main()
