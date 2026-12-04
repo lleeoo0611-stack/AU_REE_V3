@@ -21,6 +21,7 @@ def build_blocker_forecast(ledger, reviews, codes):
         cases = [reviewed[key] for key in sorted(projects & reviewed.keys())]
         cases = [case for case in cases if _current_issue(case)["reason"] == code]
         rows.append({"blocking_reason": code, "category": codes[code]["category"], "cells": len(group),
+                     "unresolved_cells": sum(row.get("unresolved") is True for row in group),
                      "projects": len(projects), "project_ids": sorted(projects),
                      "decision_questions": _decision_questions(cases, group)})
     return {"schema": FORECAST_SCHEMA, "release_id": ledger["after_release"],
@@ -39,13 +40,14 @@ def census_v1_freeze_ready(forecast):
         raise ValueError("The blocker forecast categories must account for every remaining cell.")
     if len({row["blocking_reason"] for row in reasons}) != len(reasons):
         raise ValueError("The blocker forecast repeats a reason category breakdown.")
-    return all(row["category"] in _FREEZE_CATEGORIES for row in reasons)
+    return all(row["category"] in _FREEZE_CATEGORIES and not row.get("unresolved_cells", 0) for row in reasons)
 
 
 def _valid_blocker(row):
     return (isinstance(row, dict) and row.get("category") in _BLOCKER_CATEGORIES
             and isinstance(row.get("blocking_reason"), str) and bool(row["blocking_reason"].strip())
-            and type(row.get("cells")) is int and row["cells"] > 0)
+            and type(row.get("cells")) is int and row["cells"] > 0
+            and type(row.get("unresolved_cells", 0)) is int and 0 <= row.get("unresolved_cells", 0) <= row["cells"])
 
 
 def _current_issue(review):

@@ -383,3 +383,5 @@ R221 核驗三份原件的個別氧化物揭露數，展示有值增至 1,508 �
 R222 核驗 Jupiter 的礦權、地質、代表點及發行人網址，展示有值增至 1,513 格。 [逐格收據與影像試讀](../research/census_nested_deposit_attributes_r222.md)
 
 R223 核驗 Jupiter 同一估算的分類噸數與品位，候選展示增至 1,517 格。 [逐格收據與原件交叉核驗](../research/census_class_section_resources_r223.md)
+
+R224 重開 188 個氧化物線索並在新版 Census 附原件用途。 [逐格核驗與剩餘阻礙](../research/census_oxide_label_roles_r224.md)
