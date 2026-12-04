@@ -12,7 +12,11 @@
           "locator": "PDF page 1, lines 2-3",
           "quote": "Quarterly Activities Report For the period ended 31 December 2023"
         },
-        "date": {"page": 1, "locator": "PDF page 1, line 4", "quote": "24 January 2024"},
+        "date": {
+          "page": 1,
+          "locator": "PDF page 1, line 4",
+          "quote": "24 January 2024"
+        },
         "declaration": {
           "page": 4,
           "locator": "PDF page 4, lines 3-4",
@@ -34,12 +38,85 @@
         "capture_sha256": "549296b9e223df6fbd4503355b6e9883bc3f5788555d884a4de791b0c18ece11",
         "register_page": 41,
         "register_boxes": {
-          "scope": [75, 232, 172, 268],
-          "title": [194, 228, 351, 273],
-          "date": [357, 233, 438, 266]
+          "scope": [
+            75,
+            232,
+            172,
+            268
+          ],
+          "title": [
+            194,
+            228,
+            351,
+            273
+          ],
+          "date": [
+            357,
+            233,
+            438,
+            266
+          ]
         },
         "statement_page": 16,
-        "statement_box": [313, 304, 594, 345]
+        "statement_box": [
+          313,
+          304,
+          594,
+          345
+        ]
+      }
+    },
+    {
+      "project_id": "AU-410159af7b79ea498ec2",
+      "scope_reference": "Cannie",
+      "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+      "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3",
+      "original": {
+        "title": {
+          "page": 1,
+          "locator": "PDF page 1, lines 7-9",
+          "quote": "“CANNIE” A NEW DEPOSIT ADDING OVER 40% TO VHM’s RARE EARTH MINERAL RESOURCE INVENTORY"
+        },
+        "date": {
+          "page": 1,
+          "locator": "PDF page 1, line 4",
+          "quote": "16 May 2023"
+        },
+        "declaration": {
+          "page": 1,
+          "locator": "PDF page 1, lines 34-38",
+          "quote": "VHM Limited (“VHM” or the “Company”) is pleased to confirm a new Inferred Mineral Resource of 192 Mt @ 3.1% Total Heavy Mineral (THM) grade resulting in an additional 5.9Mt of Heavy Mineral Sands (HMS) insitu. It brings with it, an increase of 176,000 tonnes of rare earths (TREO+Y), 1.4Mt of zircon, 0.9Mt of rutile and 1.4Mt of leucoxene to the Company’s mineral inventory. The additional Cannie Mineral Resource"
+        },
+        "maiden": {
+          "page": 2,
+          "locator": "PDF page 2, line 51",
+          "quote": "Cannie Critical Mineral Project Maiden Mineral Resource estimate, Table 3."
+        },
+        "caption": {
+          "page": 7,
+          "locator": "PDF page 7, line 4",
+          "quote": "Table 3: Cannie Project Mineral Resource estimate (Inferred)"
+        },
+        "resource_row": {
+          "page": 7,
+          "locator": "PDF page 7, line 18",
+          "quote": "Inferred 192 5.9 1.7 3.1 19 6 24.5 15.5 24.3 2.1 4.1 0.8"
+        }
+      },
+      "table_reference": {
+        "unit_line": 16,
+        "headers": [
+          {
+            "line": 12,
+            "text": "Material",
+            "unit": "(Mt)"
+          },
+          {
+            "line": 14,
+            "text": "(THM)",
+            "unit": "(%)"
+          }
+        ]
       }
     }
   ]

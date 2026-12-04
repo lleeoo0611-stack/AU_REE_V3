@@ -1,5 +1,6 @@
 """Display a verified estimate-month label at the precision printed in the source."""
 
+from decimal import Decimal
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -7,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_display_statement_context import reviewed_statement_context
 from au_ree_v3.census_estimate_dates import (
-    reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_citation,
+    _cited_maiden_table, reported_estimate_year, reviewed_footer_table_month, reviewed_original_estimate_citation,
     reviewed_original_estimate_year, reviewed_referenced_estimate_date, reviewed_resource_note_date, reviewed_resource_panel_date,
 )
 from au_ree_v3.documents import PDFDocument
@@ -67,6 +68,22 @@ class CensusCitedOriginalEstimateTests(unittest.TestCase):
                           {"grade": "4.0"}, {"category": "Indicated"}, {"existing_date": True}, {"citation_eligible": False}):
             with self.subTest(overrides=overrides):
                 self.assertIsNone(self.read(**overrides))
+
+    def test_direct_maiden_reference_requires_the_named_table_and_unit_columns(self):
+        caption = "Table 3: Example Mineral Resource estimate (Inferred)"
+        row = "Inferred    192         3.1"
+        cases = {"matching": ("Table 3", "(%)", "", True), "wrong table": ("Table 4", "(%)", "", False),
+                 "wrong units": ("Table 3", "ppm", "", False), "other table": ("Table 3", "(%)", "Table 4: Ore Reserve", False)}
+        pin = {"unit_line": 3, "headers": [{"line": 2, "text": "Material", "unit": "(Mt)"},
+                                              {"line": 2, "text": "(THM)", "unit": "(%)"}]}
+        for label, (cited_table, units, boundary, expected) in cases.items():
+            with self.subTest(label=label):
+                text = "\n".join((caption, "            Material    (THM)", f"            (Mt)        {units}", boundary, row))
+                original = PDFDocument(SHA, (text,), "original-layout")
+                anchors = {"caption": SimpleNamespace(page=1, locator="PDF page 1, line 1", text=caption),
+                           "resource_row": SimpleNamespace(page=1, locator="PDF page 1, line 5", text=row),
+                           "maiden": SimpleNamespace(text=f"Example Maiden Mineral Resource estimate, {cited_table}.")}
+                self.assertEqual(_cited_maiden_table(original, anchors, (Decimal("192"), Decimal("3.1")), pin), expected)
 
 
 class CensusEstimateMonthTests(unittest.TestCase):

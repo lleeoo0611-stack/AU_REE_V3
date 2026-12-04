@@ -18,7 +18,7 @@ from .resource_display_layout import reviewed_resource_scope
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
 from .resource_statement_qualifiers import resource_effective_by_cutoff, reviewed_resource_effective_date
 from .resource_statement_text import is_mineral_resource_statement, original_resource_quote, registered_resource_scope
-from .resource_table_binding import candidate_numeric_spans, is_numbered_table_caption, original_line_span
+from .resource_table_binding import candidate_numeric_spans, column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span
 from .source_link_discovery import replay_pdf_link_pages
 from .sources import validate_edition_proofs
 from .table_geometry import open_table_geometry, word_center_within
@@ -470,10 +470,12 @@ def _original_citation_witness(document, pin, scope, ore):
     if (caption.page, caption.locator, caption.text) != tuple(scope["evidence"][k] for k in ("page", "locator", "quote")):
         return None
     if not (witnesses["title"].page == witnesses["date"].page == 1
-            <= witnesses["declaration"].page == witnesses["maiden"].page <= caption.page):
+            <= witnesses["declaration"].page <= witnesses["maiden"].page <= caption.page):
         return None
     values = _inferred_thm_values(witnesses["declaration"].text)
-    if not values or values[0] != exact_value(ore["raw_value"]):
+    if not values:
+        return None
+    if ore and values[0] != exact_value(ore["raw_value"]):
         return None
     alias = re.compile(rf"\b{re.escape(pin['scope_reference'])}\b", re.I)
     if not all(alias.search(witnesses[role].text) for role in ("caption", "declaration", "maiden")):
@@ -509,23 +511,76 @@ def reviewed_original_estimate_citation(inputs, project, entries, scoped, survey
     if len(pins) != 1 or not (source := scoped.get(sha)):
         return None
     pin, = pins
-    later = scoped.get(pin["citation"]["source_sha256"])
-    if (not later or source["receipt_sha256"] != pin["capture_sha256"]
-            or later["receipt_sha256"] != pin["citation"]["capture_sha256"] or not survey.research_timezone):
+    if source["receipt_sha256"] != pin["capture_sha256"] or not survey.research_timezone:
         return None
-    eligible, cited = (display_temporal(qualified, edition) for edition in (source, later))
-    if not all(gate and gate.status == "ELIGIBLE" and gate.cutoff == cutoff for gate in (eligible, cited)):
+    eligible = display_temporal(qualified, source)
+    if not eligible or eligible.status != "ELIGIBLE" or eligible.cutoff != cutoff:
+        return None
+    later, cited = _later_publication_citation(pin, scoped, qualified, cutoff)
+    if "citation" in pin and not later:
         return None
     measurements = [item for item in entries.get("inf_ore_mt", ()) if item["scope"] == scope["scope"]
                     and item["evidence"].get("sha256") == sha and item["raw_unit"] == "Mt"
                     and item["statement_id"] and item["category"] == "INFERRED_ONLY"]
-    if len(measurements) != 1 or not (document := survey.document(sha)):
+    if (later and len(measurements) != 1) or not (document := survey.document(sha)):
         return None
-    ore, = measurements
+    ore = measurements[0] if later else None
     try:
         return _read_original_citation(survey, document, source, later, cited, pin, scope, ore, cutoff)
     except (DocumentError, OSError, ValueError, ImportError):
         return None
+
+
+def _later_publication_citation(pin, scoped, qualified, cutoff):
+    citation = pin.get("citation")
+    if citation and (later := scoped.get(citation["source_sha256"])):
+        cited = display_temporal(qualified, later)
+        if (later["receipt_sha256"] == citation["capture_sha256"] and cited
+                and cited.status == "ELIGIBLE" and cited.cutoff == cutoff):
+            return later, cited
+    return None, None
+
+
+def _inferred_table_quantities(lines, row, reference, start, end):
+    unit_line = reference["unit_line"]
+    headers = reference["headers"]
+    if not all(start < h["line"] < unit_line < end for h in headers):
+        return None
+    numbers = layout_line_spans(lines[end - 1], row.page, end, disjoint=True)
+    if not numbers or numbers[0].text != "Inferred":
+        return None
+    units = layout_line_spans(lines[unit_line - 1], row.page, unit_line, disjoint=True)
+    measured = []
+    for header in headers:
+        spans = layout_line_spans(lines[header["line"] - 1], row.page, header["line"], disjoint=True)
+        viable = [span for span in spans if span.text == header["text"]]
+        if len(viable) != 1:
+            return None
+        viable_units = [unit for unit in units if unit.text == header["unit"] and column_spans_overlap(viable[0], unit)]
+        if len(viable_units) != 1:
+            return None
+        tokens = [value for value in numbers if column_spans_overlap(viable_units[0], value) and re.fullmatch(NUMBER, value.text)]
+        if len(tokens) != 1:
+            return None
+        measured.append(exact_value(tokens[0].text))
+    return tuple(measured)
+
+
+def _cited_maiden_table(document, witnesses, values, reference):
+    """Verify an issuer’s original maiden-estimate declaration expressly refers to the same table."""
+    caption = witnesses["caption"]
+    row = witnesses.get("resource_row")
+    if not row or row.page != caption.page or not (table := _TABLE_NUMBER.match(caption.text)):
+        return False
+    positions = [re.fullmatch(r"PDF page \d+, line (\d+)", item.locator) for item in (caption, row)]
+    if not all(positions):
+        return False
+    start, end = (int(location[1]) for location in positions)
+    lines = document.locate(row.page).text.splitlines()
+    return (start < end and not any(is_numbered_table_caption(line) for line in lines[start:end - 1])
+            and _inferred_table_quantities(lines, row, reference, start, end) == values
+            and bool(re.search(rf"\bMaiden Mineral Resource estimate, Table {re.escape(table['number'])}\.$",
+                               witnesses["maiden"].text, re.I)))
 
 
 def _read_original_citation(survey, document, source, later, cited, pin, scope, ore, cutoff):
@@ -537,8 +592,15 @@ def _read_original_citation(survey, document, source, later, cited, pin, scope, 
     day = decision.publication_date
     if decision.status != "ELIGIBLE" or publication_calendar_date(witnesses["date"].text) != day:
         return None
-    citation = _cited_publication_rows(survey.cas, later, pin["citation"])
-    if not _matches_cited_original(citation, witnesses, values, pin["scope_reference"], day):
+    extra_proof = {}
+    if later:
+        citation = _cited_publication_rows(survey.cas, later, pin["citation"])
+        if not _matches_cited_original(citation, witnesses, values, pin["scope_reference"], day):
+            return None
+        extra_proof["issuer_citation"] = source_anchor(later, page=citation["restatement"]["page"],
+                                                       quote=citation["restatement"]["quote"],
+                                                       temporal_decision_id=cited.decision_id, **citation)
+    elif not scope["statement_id"] or not _cited_maiden_table(document, witnesses, values, pin["table_reference"]):
         return None
     date_witness = witnesses["date"]
     proof = source_anchor(source, page=date_witness.page, quote=date_witness.text, locator=date_witness.locator,
@@ -546,10 +608,8 @@ def _read_original_citation(survey, document, source, later, cited, pin, scope, 
                           rule=_ORIGIN_CITATION_PROFILE,
                           first_publication={role: {"page": item.page, "locator": item.locator, "quote": item.text}
                                              for role, item in witnesses.items()},
-                          issuer_citation=source_anchor(later, page=citation["restatement"]["page"],
-                                                        quote=citation["restatement"]["quote"],
-                                                        temporal_decision_id=cited.decision_id, **citation))
-    return f"≤ {day}", proof, {"scope": scope["scope"], "statement_id": ore["statement_id"], "statement_date": day,
+                          **extra_proof)
+    return f"≤ {day}", proof, {"scope": scope["scope"], "statement_id": (ore or scope)["statement_id"], "statement_date": day,
                                "date_basis": _PUBLICATION_ROLE,
                                "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"}}
 
