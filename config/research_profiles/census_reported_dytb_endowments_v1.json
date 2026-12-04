@@ -53,7 +53,76 @@
           "quote": "44,610t contained HREO reported at a 300 ppm TREO cut-off."
         }
       },
-      "approximation_significant_figures": 1
+      "approximation_significant_figures": 1,
+      "magnet_group": {
+        "grade": {
+          "anchor": {
+            "page": 6,
+            "locator": "PDF page 6, lines 1-2",
+            "quote": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)"
+          },
+          "row": {
+            "page": 6,
+            "locator": "PDF page 6, line 9",
+            "quote": "Total Inferred 1.82 122,546,251 889 364 525 233"
+          },
+          "header_line": 6,
+          "data_line": 9
+        },
+        "component_grades": {
+          "panel": {
+            "anchor": {
+              "page": 6,
+              "locator": "PDF page 6, lines 28-29",
+              "quote": "Table 3 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by individual Rare Earth Oxide grades (using a >300 ppm TREO cut-off)"
+            },
+            "anchor_end": 29,
+            "tiers": [
+              31,
+              32
+            ]
+          },
+          "row": 35
+        },
+        "group_mass": {
+          "panel": {
+            "anchor": {
+              "page": 6,
+              "locator": "PDF page 6, lines 12-13",
+              "quote": "Table 2 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by TREO, HREO, LREO & MREO (using a >300 ppm TREO cut-off)"
+            },
+            "anchor_end": 13,
+            "tiers": [
+              15,
+              22
+            ],
+            "alignment": "NEAREST_HEADER"
+          },
+          "row": 25
+        },
+        "reaffirmed_definition": {
+          "page": 22,
+          "locator": "PDF page 22, line 27",
+          "quote": "MREO: the sum of Dy2O3, Pr6O11, Nd2O3, Tb4O7."
+        },
+        "reaffirmed_citation": {
+          "page": 22,
+          "locator": "PDF page 22, line 11",
+          "quote": "24 March 2026. “Major Heavy Rare Earth Resource at Mount Ridley”"
+        },
+        "conflicting_definitions": [
+          {
+            "page": 22,
+            "locator": "PDF page 22, line 40",
+            "quote": "MREO: the sum of Dy2O3, Eu2O3, Nd2O3, Tb4O7."
+          },
+          {
+            "page": 53,
+            "locator": "PDF page 53, line 61",
+            "quote": "MREO: the sum of Dy2O3, Eu2O3, Nd2O3, Tb4O7."
+          }
+        ]
+      }
     }
   }
 }

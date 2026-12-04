@@ -8,12 +8,13 @@ import re
 from .census_composition_formulas import BY_GROUP, REGISTRY_V2_SHA256, Quantity, evaluate_formula, registered_formula
 from .census_display_evidence import display_temporal, source_anchor
 from .census_public_disclosures import replay_public_disclosure
-from .census_resource_quantity_lanes import bound_line_anchor, read_panel_cells
-from .comparability import TOTAL_REO_15
+from .census_resource_quantity_lanes import bound_line_anchor, read_panel_cells, read_quantity_lane, verify_printed_group
+from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, TOTAL_REO_15
 from .derivation_math import converted_reported_interval
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER, digest
+from .resource_statement_qualifiers import reported_cutoff_values
 from .resource_statement_text import flatten_report_text, original_resource_quote, registered_resource_scope, reported_treo_species
 from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span
 
@@ -30,6 +31,7 @@ _PAIRED_SCOPE = ("project_id", "release_id", "source_sha256", "source_table", "s
 _ENDOWMENT = re.compile(rf"^~(?P<amount>{NUMBER})t DyTb \(Dysprosium &$", re.I)
 _RESTATE = re.compile(rf"^(?P<ore>{NUMBER})Mt @ (?P<grade>{NUMBER})ppm TREO, (?P<contained>{NUMBER})t$")
 _NAMED_MASSES = re.compile(rf"^({NUMBER}) tonnes of dysprosium \(Dy2O3\) and ({NUMBER}) tonnes of terbium \(Tb4O7\)$")
+_NAMED_MAGNET_GROUP = re.compile(r"MREO: the sum of ((?:[A-Za-z0-9]+, ){3}[A-Za-z0-9]+)\.")
 
 
 def _linked_cutoff(entries, primary, edition, document):
@@ -305,6 +307,70 @@ def _same_original_estimate(entries, source, case, tokens):
     return ore, {key: item["evidence"] for key, item in selected.items()}
 
 
+def _declared_magnet_members(quote):
+    match = _NAMED_MAGNET_GROUP.fullmatch(quote)
+    if not match:
+        raise ValueError("The issuer did not explicitly define the magnet oxide members")
+    members = tuple(match[1].split(", "))
+    if len(set(members)) != len(members) or not set(members) <= set(TOTAL_REO_15):
+        raise ValueError("The named magnet group contains duplicate or unknown oxides")
+    return members
+
+
+def verify_magnet_group_definition(literal, operands, reaffirmed, disputed, *, ceiling):
+    """Use a printed aggregate only when it distinguishes the two named compositions."""
+    reread = [operands[member]["literal"] for member in reaffirmed]
+    conflicting = [operands[member]["literal"] for member in disputed]
+    if any(reported_interval(token)[1] < 0 for token in conflicting):
+        raise ValueError("A disputed oxide component must have a physical printed interval")
+    bounds = verify_printed_group(literal, reread, ceiling=ceiling)
+    try:
+        verify_printed_group(literal, conflicting, ceiling=ceiling)
+    except ValueError:
+        return bounds
+    raise ValueError("Both named magnet groups agree with the printed precision")
+
+
+def _magnet_group_source(document, reaffirmation, case, pin, treo_grade):
+    stated = bound_line_anchor(reaffirmation, pin["reaffirmed_definition"])
+    citation = bound_line_anchor(reaffirmation, pin["reaffirmed_citation"])
+    exact = [bound_line_anchor(document, reference) for reference in pin["conflicting_definitions"]]
+    if not stated or not citation or not all(exact) or case["publication_witness"]["quote"].split(" / ")[-1] not in citation["quote"]:
+        raise ValueError("The later issuer definition must cite the exact original estimate report")
+    confirmed = _declared_magnet_members(stated["quote"])
+    alternatives = {_declared_magnet_members(proof["quote"]) for proof in exact}
+    if len(alternatives) != 1 or set(confirmed) != set(MAGNET_OXIDE_SPECIES):
+        raise ValueError("The compared reports do not identify one canonical and one disputed composition")
+    disputed, = alternatives
+    panels = [pin["component_grades"]["panel"], pin["group_mass"]["panel"], case["panel"]]
+    captions = [rule["anchor"] for rule in panels] + [pin["grade"]["anchor"]]
+    cutoff = case["reporting_cutoff"]
+    if any(not bound_line_anchor(document, part) or tuple(reported_cutoff_values(part["quote"])) != (cutoff,) for part in captions):
+        raise ValueError("Magnet and component panels must use the same primary resource cutoff")
+
+    page, row = pin["grade"]["row"]["page"], pin["grade"]["data_line"]
+    if not bound_line_anchor(document, pin["grade"]["row"]) or not pin["grade"]["row"]["quote"].startswith("Total Inferred "):
+        raise ValueError("The magnet grade must belong to the combined Inferred Total row")
+    heading = pin["grade"]["header_line"]
+    treo = read_quantity_lane(document, page, {"heading": (heading, "(TREO ppm)"), "unit": "ppm", "row": row})
+    magnet = read_quantity_lane(document, page, {"heading": (heading, "(MREO ppm)"), "unit": "ppm", "row": row})
+    if not treo or not magnet or treo[3].locator != treo_grade["locator"]:
+        raise ValueError("The magnetic grade column is not aligned to the accepted TREO row")
+    members = sorted(set(confirmed) | set(disputed))
+    grades = read_panel_cells(document, panels[0], "Total", pin["component_grades"]["row"],
+                             tuple((species, "ppm") for species in members))
+    printed_mass = read_panel_cells(document, panels[1], "Total", pin["group_mass"]["row"], (("MREO", "t"),))["MREO"]
+    masses = read_panel_cells(document, panels[2], "Total", case["total_row"], tuple((species, "t") for species in members))
+    precision = verify_magnet_group_definition(magnet[0], grades, confirmed, disputed, ceiling=1_000_000)
+    mass_precision = verify_magnet_group_definition(printed_mass["literal"], masses, confirmed, disputed, ceiling=None)
+    return magnet, precision, {
+        "reaffirmed_group_definition": stated, "reaffirmed_original_citation": citation, "conflicting_original_definitions": exact,
+        "reconciled_group_members": confirmed, "disputed_group_members": disputed,
+        "original_component_grades": grades, "original_component_masses": masses, "original_group_mass": printed_mass,
+        "original_group_mass_precision": mass_precision, "reconciled_panels": captions,
+    }
+
+
 def reported_dytb_endowments(entries, project, scoped, survey, eligibility, profile, cutoff):
     """Display an issuer's rounded aggregate only when the original estimate reconciles."""
     case = profile["projects"].get(project.project_id)
@@ -344,6 +410,25 @@ def reported_dytb_endowments(entries, project, scoped, survey, eligibility, prof
         "raw_value": "~" + token, "raw_unit": "t", "unit": "t", "basis": "Dy2O3+Tb4O7",
         "category": parent["category"], "scope": parent["scope"], "statement_id": parent["statement_id"],
         "statement_date": parent["statement_date"], "material": "ORIGINAL_RESOURCE_CONTAINED_OXIDES",
+    }
+    if "magnet_group" not in case or entries.get("magnet_reo"):
+        return
+    try:
+        reading, interval, witnesses = _magnet_group_source(original, document, case, case["magnet_group"], estimate["inf_treo_grade"])
+    except (DocumentError, OSError, KeyError, ValueError):
+        return
+    number, header, unit, position = reading
+    proof = source_anchor(edition, **case["magnet_group"]["grade"]["row"],
+                          published_at=original_time.publication_date or "", temporal_decision_id=original_time.decision_id,
+                          rule="census-reaffirmed-magnet-group-v1", cutoff=case["reporting_cutoff"], parent_scope=estimate,
+                          position=position.to_dict(), header=header.to_dict(), unit_anchor=unit.to_dict(),
+                          reaffirmation={"sha256": publication["sha256"], "url": publication["final_url"],
+                                         "decision": time.to_dict(), "capture_sha256": publication["receipt_sha256"],
+                                         "same_estimate": slide}, **witnesses)
+    yield "magnet_reo", number, {**proof, "locator": position.locator}, {
+        **{key: parent[key] for key in ("scope", "category", "statement_id", "statement_date")},
+        "basis": MREO_BASIS, "raw_value": number, "unit": "ppm", "raw_unit": "ppm",
+        "native_precision": interval, "material": "WHOLE_ORE",
     }
 
 
