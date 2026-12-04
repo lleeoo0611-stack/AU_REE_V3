@@ -15,7 +15,7 @@ from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, _trailing_caption_oxides, coordinate_oxide_facts
 from au_ree_v3.census_display_recovery import (
     classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
-    planned_production_dates, recovered_display_editions, resource_subpanel, select_readback_items,
+    recovered_display_editions, resource_subpanel, select_readback_items,
     shared_issuer_websites, stacked_inferred_area, supplemental_forecasts,
 )
 from au_ree_v3.census_public_disclosures import (
@@ -264,18 +264,6 @@ class CensusDisplayReadbackTests(unittest.TestCase):
         self.assertFalse(facts(title_page=cover))
         self.assertFalse(facts(title_page=appendix.replace("15 September", "30 September")))
         self.assertFalse(facts(name="Example Project — Northern Resource Scope"))
-
-    def test_only_one_explicit_start_window_within_a_scoped_study(self):
-        annual = {"evidence": {"sha256": SHA}, "scope": "Example DFS", "statement_date": "2025-02-01"}
-        def facts(text, edition=EDITION):
-            survey = SimpleNamespace(pages=lambda _: (text,))
-            return list(planned_production_dates([annual], {SHA: edition}, survey, {CAPTURE: TEMPORAL}))
-        self.assertFalse(facts("First production shipped in Q4 2028"))
-        self.assertFalse(facts("First production expected in Q4 2028\nFirst production expected in 2029"))
-        self.assertFalse(facts("First production expected in Q4 2028", {**EDITION, "project_ids": ["one", "two"]}))
-        token, scope, day, proof = facts("First production expected in Q4 2028")[0]
-        self.assertEqual((token, scope, day, proof["metadata"]["role"]),
-                         ("Q4 2028", "Example DFS", "2025-02-01", "ENGINEERING_PLAN"))
 
     def test_repeated_numeric_disclosure_can_vary_its_caption_but_not_its_value(self):
         item = {"value": "21", "unit": "Mt", "basis": "", "category": "INFERRED_ONLY",

@@ -1,0 +1,3080 @@
+{
+  "base_commit": "561b22c05723933141a1fa8c6d28878b4ef137b9",
+  "candidate_id": "49aa05ae239424cd9ff55fb2045decc434afcdc6ee3d142dfdcfade3307f0e79",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Compared all cells. The manifest and display JSON changed only where required for the new candidate and its inputs.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "All six candidate files agree byte for byte in both offline CAS roots.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Exact R101 replay artifacts and an independent fault domain are unavailable.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "The formal verification CSV and all previous output hashes match.",
+      "status": "PASS"
+    },
+    "historical_schedule_reader": {
+      "achieved": 1,
+      "reason": "Recovered the exact original half-year text in an isolated test, with two CAS root checks.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1599,
+      "reason": "Source interpretation and statement binding remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 0,
+      "reason": "The verified source locations concern other scope, superseded schedules, or distinct engineering milestones.",
+      "status": "FAIL"
+    },
+    "source_evidence_readback": {
+      "achieved": 61,
+      "reason": "Reviewed every planned-start gap with native PDF witnesses and exact supplemental captures.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1113,
+      1113
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      185,
+      185
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.14588,
+    "src_python_loc": 0,
+    "tests_python_loc": 15,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "572cbfba4fc2e643f56a08c5ecda93e4291d52f9",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r246.json",
+      "docs/research/census_planned_production_readback_r246.md"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/census_display_recovery.py",
+      "tests/test_census_display_recovery.py",
+      "tests/test_census_context_display.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is the sum of one native-text preflight and two concurrent offline display replays. Zero indicates an unmeasured development, fetch, or reporting phase.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 20.462,
+    "parse": 261.609,
+    "quick": 0.055,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1561,
+    "all_key_count": 4185,
+    "baseline_blank_keys_compared": 2624,
+    "baseline_candidate_id": "e4ee6ecd67a024711e6505ca0ee244518b8a96deccb3fb029b73b85ed54773ec",
+    "before": 1561,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1597,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 335,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_DISCLOSED"
+      },
+      {
+        "cells": 312,
+        "classification": "DATA_GAP",
+        "reason": "NO_SELECTED_MRE"
+      },
+      {
+        "cells": 179,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 78,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 71,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 35,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 9,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "RULE_USE_UNSUPPORTED"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "CHEMICAL_BASIS_MISMATCH"
+      }
+    ],
+    "changed_cells": 0,
+    "cold_replays": [
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "49aa05ae239424cd9ff55fb2045decc434afcdc6ee3d142dfdcfade3307f0e79",
+        "exit_code": 2,
+        "peak_rss_kib": 483288,
+        "seconds": 115.562,
+        "side": "a"
+      },
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "49aa05ae239424cd9ff55fb2045decc434afcdc6ee3d142dfdcfade3307f0e79",
+        "exit_code": 2,
+        "peak_rss_kib": 494372,
+        "seconds": 115.734,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_cell_differences": [],
+    "display_output_sha256": {
+      "census.csv": "b86bc1e95dcf5fd7f977e70d2bdcf60a79b0421b3d8f9b230b38fd5981375936",
+      "census.json": "2fc85b637313e8fea32425202d05f299e967f8a4873139dce2222721bcab4951",
+      "census_long.csv": "96b2c61606ffc8950e58eef5a48cb10df2ddf6386e13490d443efab7a2aefe12",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "343d0582137af3b8950815b0ac4c82c112749ac59451716ed0da13c5f9192b34",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "formal_values_exact": 91,
+    "independent_pdf_oracle": {
+      "cas_roots": 2,
+      "historical_source": {
+        "expected_text": "the second half of 2026",
+        "page": 1,
+        "sha256": "dbd590d7b0a884e178d6125f1b7f08c98f10b1f920418142e042653f03f540a7",
+        "usage": "Historical extractor check only. The 2026 updated mine plan covers both areas."
+      },
+      "mixed_scope": {
+        "physical_page": 11,
+        "sha256": "0bf2fa895295cffb3c81b1b62d105b020a49b2a901beb02a4eb17eceab8c3c5c"
+      },
+      "separate_milestones": {
+        "mining": "Q2 2028",
+        "page": 104,
+        "processing": "Q3 2028",
+        "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
+      },
+      "status": "PASS"
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5",
+        "8a0c5ecde05ce203e894406006451e57124cb405eaa6fe375c9bcd3fd8bdc13c",
+        "9be0be02dee77858ad98d99fa791e929cb8640b8dbedbcc83f0d0d90926650ea",
+        "82089f02d755904c28db24a6597c13fae8af49c09f223ec733952b7f8c8ec566",
+        "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "d4de70b42d205fc23b144a52f75b54d9680a25ddac15f9ffe838e3d569717aaf",
+      "display_recovery_sha256": "6ca70e865e96155e79d2a720b5b0cf3eb4c9fc0b8220bcaef85b9219a5a48ac0",
+      "estimate_date_readback_sha256": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+      "evidence_input_sha256": {
+        "attribute_batches.py": "0e918d76be428d355107792a878563128e355d321b9d7f307faab127198dc1a3",
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_class_section_resources.py": "94788dd2bc9b0ab44e6164ba3b63a031677cc32e52dd2b6298eb122e27c9e38c",
+        "census_complete_oxide_headers_v1.json": "b0af9569051d6a5d617d0d8c4c28fbc4fb1f1609322091d2672e281284539c8c",
+        "census_dated_absence_witnesses_v1.json": "cfede8f233a29d503ed2d62a33a98ccdab9f8c0683b328a23b63e6477d729eae",
+        "census_display_development.py": "0e90b6a88f36352e6ca6059e87cfde2b1d093c8b168142fb907f4e33aeb695b3",
+        "census_display_oxide_geometry.py": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0",
+        "census_estimate_dates.py": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+        "census_estimate_editions.py": "7f0609a335d307e1ad15219192d48e5f79eaf174854e6593be18c515fd4dc293",
+        "census_estimate_year_bindings_v1.json": "a04e485cf1dcc05f17b30dd4075ec49ddbb6a7d576d76466d3e7c373be68ac07",
+        "census_explicit_cutoff_references_v1.json": "54a502827c11569f0a2e044c070d3b0c0287f1e4f5a236573c8ce51d8000993a",
+        "census_forecast_display.py": "f37c31306718a8c261da58dfcc1f411cf98d21d284abda3ac44176ee3d21aa0e",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_historical_studies.py": "edb4830fd226747e1105d3a9af3681497a9333e3dc9046f93ea86b9df9d69aeb",
+        "census_historical_study_releases_v1.json": "e50a757e63aa4f7aa5ef8c9b2afe2c7b79615068063a6c777700af13a2adb96c",
+        "census_interpreted_deposits.py": "0a3fd3ff3382510035713fd52942e596a6ea35ed09a690a92ef271495788bfee",
+        "census_interpreted_deposits_v2.json": "c8a5df5f9c4547a76a75dbc66a4879e1c675234e2ae1ea7b0c95bdbd0378262d",
+        "census_issuer_archive_bounds_v1.json": "8d8f548b70c522e72359bec6e4961dd91a8ca682996070feb56a552967236c9b",
+        "census_jorc_tenements.py": "2014a9cac31e5b92aac224c493489375026b24016b1c4618191cf038ee5c7c40",
+        "census_linked_study_sections_v1.json": "71c8fd5651b1d26f2ec4e81cc9e0bbd06589b1d32b948847d41c08b2ec532fdc",
+        "census_magnet_resource_summaries_v1.json": "e269a5ab192fbb25e891be8085614e3d1fe835fb06c4e3be434e4b06b979ccca",
+        "census_named_study_releases_v1.json": "3352f899c733d1511e49edaba60b21346c73ad1f48606868a49fca289359ef08",
+        "census_native_magnet_groups.py": "40420babf5edadb24787d96393f8e44f9e63c18f0c2ca9343eeef6f62a185aa0",
+        "census_native_magnet_groups_v1.json": "4410e2bdce7fc67cdd72ef8ea8aca5a4e0f45d87f6ff680dd73423275e11d49e",
+        "census_original_estimate_citations_v1.json": "4c7c007348bde65117bf522db258147c5070ad04aa8d66f097e74a384bb4dce1",
+        "census_oxide_label_roles.py": "ab110ed9eb7700571cfb81f69024963071e24472eab6a5e89251ee527b5b68e8",
+        "census_oxide_label_roles_v1.json": "fec42c341f2cf3522be22395475c3be342dd2fda4db44e99c57bce2d2846bc5f",
+        "census_positioned_exploration_v1.json": "11bc576e8c6c6ab0b3a7853212c44ef5b5aed5f0193839d3b6503a52a3c5c7f6",
+        "census_public_disclosure_implementation": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_public_disclosure_intakes": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+        "census_public_disclosures.py": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_raster_resources.py": "6cfea7360d15a5395cdc5cef657bc96ada9efff8b23fe879772fabb879538ea3",
+        "census_raster_resources_v1.json": "c2d9261498a057ec827056108219aed53c908f3a17d00313f7451e5e42b95f64",
+        "census_referenced_estimate_publications_v1.json": "6d6492f0f932c031435b454746eec554d25e7d0c8f15f91cbf409f4680cb6dbe",
+        "census_reported_cutoff_table_context_v1.json": "fa14065fff572603f3d11e2cd943d627c2edd5e0f938d650f6d694b3ecf6f572",
+        "census_reported_group_lanes.py": "151c222ef1e0fd3311fb8336da37f870c0e66cb1d9f859c678f3f79e705c585d",
+        "census_reported_group_lanes_v1.json": "497b4a7bd5a35d5901f26f07b065f3fbd99a37b94a71feb4e300cfe0b4c6bb24",
+        "census_resource_scope_sections_v1.json": "35b2ca8535adf0ade44910d2399f52379fb62bce50c574f189f74edf8ec90a13",
+        "census_resource_window.py": "f85559ec11f6fa99c2a86541f7dd8ea409403951f1c6550d9117413bdeaacc91",
+        "census_scoped_restatements.py": "a87d2119915a92419e52b6bacc9cee4f6bcb532663df4481949a1735b9a85009",
+        "classified_oxide_mass.py": "25c46e1f4cf46db4a838b0f089dd5dc46d3414fc695699a71182cf0918cce3f9",
+        "deposit_classification.py": "615c63561ae660ddac9aea54094a31d7b3ee0ae944f484f4775b8c1b3233d266",
+        "development.py": "8d0f7381765845843e4ff129f47af663f6e5fe33c55a4a0e1e1202927ee020db",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "documents.py": "e35d960517499fc6954685b9db2fd79fbc7784eac912258abe19348e584a304f",
+        "exchange_listing.py": "e15cdf2cea170dd3461d261bf54df9f75097943e9c0ba253ef421727831273da",
+        "forecast.py": "b425a5a68e92879da02e1761c52e3428bbad9adcd9155c3db1458167afebc509",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "4658293476d2bc0165d981abb98e53dcb8c70c91799b8392620d98a8cd7a4e2b",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_scope_evidence.py": "d6487ec10b46f6704359129dd201bbc10d1a21879a6929ef2a7691971cfed2a9",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "region_ocr_v1.json": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a",
+        "resource_basis.py": "14443487cedc394fdd6b4f06eaa9b8008092d6d5bab52ae2d3a1d92047b1a6b8",
+        "resource_display_layout.py": "d32d8b1ef57af8a4e3eafe90f4dd94d7ebe3bfaf493150a5944e3f94c90650cb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers.py": "1223bde6e4f7d31d6accda20e4c333d912ee5c2e41e4b9a7fdeb2ed615aa806a",
+        "resource_table_geometry_review_v13.json": "e1d7227830038f0018ef8fe821e76cf76c1b7927b1f070818cff71f58f3dada9",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "81309900e57c7fbb5b41f17068e0b88a3314d9e3e4fd6214e19259f9e7df2d82",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "linked_treo_proportions_sha256": "8f39acd66eeef4d94dfb4856c277bf09d37fb3ee99557c51fc218c2f7a7fb54f",
+        "paired_oxide_grades_sha256": "83a6e61dde0b3ccb6a3a88761be85e899ef874e9885723721309ed8224dd278a",
+        "sha256": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "f285398a5dcdc69f671c50166aca44382df3d2141412103ca2941c295e80e5c5",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "7db1ac86889abf626ba15f68e426b301a8951cc724d00bc2cb7fa2332a210b74",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "----------------------------------------------------------------------",
+      "Ran 1167 tests in 20.462s",
+      "",
+      "OK (skipped=123)"
+    ],
+    "new_populated_cells": 0,
+    "non_data_or_access_blocker_count": 1599,
+    "planned_production_review": {
+      "cells": [
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Comet REE Project",
+          "original_read_sha256s": [
+            "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+            "7cafc5816a27fd1ffaa67514276bf57a00eaa09aa8ab6fd1028cf7c1b7bd1cad",
+            "86dde00a596873ad998bba6b1fb1dbb3835aabacaa3e538df434159d531343e2",
+            "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0",
+            "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa"
+          ],
+          "project_id": "AU-02d486d425ca0792bdc5",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Franklyn Kaolin–REE Project — Nackara Arc",
+          "original_read_sha256s": [
+            "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0",
+            "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+            "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9"
+          ],
+          "project_id": "AU-0832169526bb5ec07626",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Hines Hill REE Project",
+          "original_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-1103c5aa8bb63077ac61",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Redlings Rare Earth Project",
+          "original_read_sha256s": [
+            "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "3e44a4f822d9e89feea391d0384a3d04734b16f021175ba0c8d430f538cfcab8",
+            "5e093be98bb130378177d6d356e1f8e30b0229a6b615e1077f33e73710accd33",
+            "749bb4f962c58520f83a2f85a753e82e80b21bb13821c3605f79592882eba43f"
+          ],
+          "project_id": "AU-12cc237ae66c7a6508ca",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Central Gawler REE Exploration Project — Indiana",
+          "original_read_sha256s": [
+            "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1",
+            "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+          ],
+          "project_id": "AU-14f7cb8ca1fcd58f536c",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Nowie Rare Earths and Mineral Sands Project — VHM",
+          "original_read_sha256s": [
+            "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+            "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+          ],
+          "project_id": "AU-176852ef1348ac10d154",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Grass Patch REE Project — OD6 tenements",
+          "original_read_sha256s": [
+            "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb"
+          ],
+          "project_id": "AU-1c907e00c797bf8b3ce1",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Harts Range REE–Nb Exploration Project — New Frontier",
+          "original_read_sha256s": [
+            "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+            "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226"
+          ],
+          "project_id": "AU-203b4d90e5c23a323610",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The approved North Stanmore PFS dates mining and processing separately. It does not bind initial commercial output to either milestone.",
+          "diagnostic": "PROCESSING_MILESTONE_ONLY",
+          "display_reason": "EVIDENCE_UNBOUND",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 1,
+          "latest_study_count": 1,
+          "name": "North Stanmore Heavy Rare Earth Project",
+          "original_read_sha256s": [
+            "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+            "7ef69f3c15015b2d4112340d174ab6fc17f9f95c2e3808fe2679810f2fcdc653",
+            "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+            "e3ece5b0173dae538cf610486f76b2815d1830abd1dfbf7f29039955a4db224c"
+          ],
+          "project_id": "AU-216d0983f6892f9b58f9",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {
+            "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491": {
+              "matches": [
+                {
+                  "line": 8,
+                  "physical_page": 104,
+                  "quote": "• Development schedule: Long-lead procurement is assumed from January 2027, mining from Q2 2028 and processing from Q3 2028."
+                }
+              ],
+              "url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf"
+            }
+          }
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Splinter Rock Rare Earth Project",
+          "original_read_sha256s": [
+            "475c7bffc0306f5e1f8a49e1cf383b0aa3fb5cb01a89e284b8ed975449751b1e",
+            "48c566db442d2c0ee9f5dcfe68438c5b01a125929570076d85528f86d0146ca5",
+            "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+            "7e80a7f29787898f9c422bde35d14337651c5975c3e7e6cda06968721bff2a79"
+          ],
+          "project_id": "AU-2262a37ca19531f08da3",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Duke Rare Earth Project",
+          "original_read_sha256s": [
+            "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+            "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d"
+          ],
+          "project_id": "AU-2ab3e8eb7b5784e64f9b",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Lake Campion REE Exploration Project — IGO",
+          "original_read_sha256s": [
+            "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23",
+            "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a",
+            "c1b63ab2f816f64b178997073d3f90cea42cd38977605b2c0a9b9ee4fa304b99",
+            "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840"
+          ],
+          "project_id": "AU-2af694147ae21c393820",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 36,
+                  "page": 2,
+                  "quote": "and other sources to be stored and used when and where Cosmos is a development stage project with first production it’s needed. This technology will impact future generations in expected mid-2023."
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 14,
+                  "page": 4,
+                  "quote": "the Kwinana Lithium Hydroxide Refinery (Kwinana Refinery or integrating the Western Areas assets into the IGO business, Refinery) (IGO: 49%, via TLEA: 100%) with first production of we have commenced a program of work to understand the battery grade lithium hydroxide achieved in May 2022. The opportunity to invest in downstream processing to produce TLEA portfolio represents a truly integrated lithium business nickel sulphate, another key material in the production of"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 34,
+                  "page": 7,
+                  "quote": "of COVID-19 with minimal impact on the business. integration of Western Areas into IGO, the development of Cosmos through to first production in mid-2023 and the In FY22, the Board has focused on several key work areas continued expansion of the lithium business at Greenbushes designed to ensure oversight of IGO’s environment, social and Kwinana. I would like to welcome everyone who has"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 22,
+                  "page": 22,
+                  "quote": "and subsidiaries, acquisition and transaction costs, foreign commissioning activities at the Kwinana Refinery which exchange and hedging gains/losses attributable to progressed positively, with the first production of battery acquisitions, impairment charges and depreciation and grade lithium hydroxide achieved in May 2022. amortisation)."
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 58,
+                  "page": 28,
+                  "quote": "to run 100% on renewable energy currently being prepared, and pending • ongoing focus on improving nickel in an ‘engines-off’ mode for nine Board approval, IGO expects first ore recoveries. consecutive hours over summer to Nova from Silver Knight in 2025. and spring – one of the first times a"
+                }
+              ],
+              "sha256": "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a"
+            },
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 8,
+                  "page": 18,
+                  "quote": "After announcing the acquisition of Nova from Sirius in May 2015, IGO developed the then ‘Nova Project’ to its first ore mining in June 2016 and subsequently shipped Nova’s first saleable concentrates from its newly commissioned concentrator in December of the same year[8], [9], [10] ."
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 43,
+                  "page": 30,
+                  "quote": "reserves1 [8] IGO, “IGO ASX release on 28 June 2015 ‘First Ore Mined in Development at Nova,’” Jun. 28, 2016, IGO Limited, Perth. Accessed: Mar. 31, 2023. [Online]. Available: https://www.igo.com.au/site/PDF/04074593-13d2-4370-ac05-"
+                }
+              ],
+              "sha256": "c1b63ab2f816f64b178997073d3f90cea42cd38977605b2c0a9b9ee4fa304b99"
+            },
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 8,
+                  "page": 17,
+                  "quote": "After announcing the acquisition of Nova from Sirius in May 2015, IGO developed the then ‘Nova Project’ to its first ore mining in June 2016 and subsequently shipped Nova’s first saleable concentrates from its newly commissioned concentrator in December of the same year[8], [9], [10] ."
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 38,
+                  "page": 29,
+                  "quote": "reserves1 [8] IGO, “IGO ASX release on 28 June 2015 ‘First Ore Mined in Development at Nova,’” Jun. 28, 2016, IGO Limited, Perth. Accessed: Mar. 31, 2023. [Online]. Available: https://www.igo.com.au/site/PDF/04074593-13d2-4370-ac05-"
+                }
+              ],
+              "sha256": "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Mount Ridley — Blocks 1 and 2 resource scope",
+          "original_read_sha256s": [
+            "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "5471ff4507df34eb314bc6e018932ceca3ca572e261e0cc553e4bd9abb04231c",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "ce906009372d81146577ceaea0c670ff082e277ebdd7b122b6b48de7ac299e66"
+          ],
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 21,
+                  "page": 1,
+                  "quote": "Exploration project Brockman Highway / major road Browns Range the March 2025 quarter with first production Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 23,
+                  "page": 1,
+                  "quote": "Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only Port Hedland commercial producer of separated Heavy Rare Karratha Earth products outside of China"
+                }
+              ],
+              "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Euston Mineral Sands Project",
+          "original_read_sha256s": [
+            "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70",
+            "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53"
+          ],
+          "project_id": "AU-3a0020b6daf659f62138",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Mukinbudin REE Project",
+          "original_read_sha256s": [
+            "1f5e83ea28b7b59ef46355ecb6d3f7d47d4eb88adcc7c0e4502f60362cab5b74",
+            "60013b7e72a45b1d0ae746e3424784e5aa3c01f677fb65fe4d73edf550969f7c",
+            "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5"
+          ],
+          "project_id": "AU-3eaa906d8230334ef698",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Cannie Critical Mineral Project — VHM",
+          "original_read_sha256s": [
+            "001b9dbbf158e14774dfad187fb89a1c56e0d1d9e0ee1d8911308c1132751f29",
+            "4856ec5eebe53903a260e831d2b9e8ce47381f3c8c7b4c2f44165aea91faa641",
+            "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+            "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+            "ca22a2aab63371042a42c7b2fb488ed618af00f03adb436d201881bf827fa86a"
+          ],
+          "project_id": "AU-410159af7b79ea498ec2",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "New Goldfield Li–REE Exploration Project — Cape",
+          "original_read_sha256s": [
+            "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+          ],
+          "project_id": "AU-41ee0148c804293cfc39",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Burracoppin Project",
+          "original_read_sha256s": [
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c"
+          ],
+          "project_id": "AU-4286ab9c245effb445ff",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 21,
+                  "page": 1,
+                  "quote": "Exploration project Brockman Highway / major road Browns Range the March 2025 quarter with first production Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 23,
+                  "page": 1,
+                  "quote": "Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only Port Hedland commercial producer of separated Heavy Rare Karratha Earth products outside of China"
+                }
+              ],
+              "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Greater Brothers",
+          "original_read_sha256s": [
+            "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+            "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+          ],
+          "project_id": "AU-47d12ebe6b66df8e5936",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Cowalinya Rare Earth Project",
+          "original_read_sha256s": [
+            "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+            "4303ea06a60e483b74ca9bf2d8926ca4d186c0b05db45ff48d8ca8cab7966b80",
+            "485f3b9f51cd1774330ac4da8744d1a0ecc863e85442612c148201f1336e6e8d",
+            "7019288dc068631c80101e6e89c15249f271fbfb5a946eb294bcfb94c7fe1513"
+          ],
+          "project_id": "AU-4ec1fb08563b42352d29",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "East Laverton REE Exploration Project — Pt Kidman area",
+          "original_read_sha256s": [
+            "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+          ],
+          "project_id": "AU-557f0c9ad81bf84bbb6d",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Splinter",
+          "original_read_sha256s": [
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+          ],
+          "project_id": "AU-574465211976ec57b1ef",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 21,
+                  "page": 1,
+                  "quote": "Exploration project Brockman Highway / major road Browns Range the March 2025 quarter with first production Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 23,
+                  "page": 1,
+                  "quote": "Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only Port Hedland commercial producer of separated Heavy Rare Karratha Earth products outside of China"
+                }
+              ],
+              "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Bencubbin REE Project",
+          "original_read_sha256s": [
+            "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8"
+          ],
+          "project_id": "AU-630885ed0d74d8641d6c",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Voyager Rare Earth Project — Tasmania",
+          "original_read_sha256s": [
+            "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+            "463c341f20d41c5a3596163ca0c80889fe147acc949e74a4ed1a64f589918097",
+            "d89d425f252770e5d8fa332f11331b93b21e03aea466545a45397351c91ec402"
+          ],
+          "project_id": "AU-68da41afe874c3bd66d4",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "iTech Eyre Peninsula REE–Kaolin Project",
+          "original_read_sha256s": [
+            "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+          ],
+          "project_id": "AU-6a5615e0ed95d955c2dd",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The 2025 projected start was announced for a previous development scenario. The 2026 DFS mine schedule uses Area 1 and Area 3 reserves and gives no separate Area 1 production target.",
+          "diagnostic": "MIXED_RESOURCE_SCOPE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 1,
+          "latest_study_count": 0,
+          "name": "Goschen — Area 1 resource scope",
+          "original_read_sha256s": [
+            "001b9dbbf158e14774dfad187fb89a1c56e0d1d9e0ee1d8911308c1132751f29",
+            "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+            "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0",
+            "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c"
+          ],
+          "project_id": "AU-6d807eb7caec9db0f35e",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {
+            "0bf2fa895295cffb3c81b1b62d105b020a49b2a901beb02a4eb17eceab8c3c5c": {
+              "matches": [
+                {
+                  "line": 2,
+                  "physical_page": 4,
+                  "quote": "The DFS mine plan processes approximately 93 Mt of ore, representing less than 50% of the 220 Mt global Ore Reserve and less than 12% of the 890 Mt Mineral Resource1. No value from potential"
+                },
+                {
+                  "line": 9,
+                  "physical_page": 11,
+                  "quote": "Area 1 Proved 12 0.5 4.0 28.6 13.4 10.4 26.5 4.1 0.8"
+                },
+                {
+                  "line": 13,
+                  "physical_page": 11,
+                  "quote": "Area 3 Probable 66 2.4 3.6 19.7 9.1 7.9 25.3 3.3 0.6"
+                }
+              ],
+              "url": "https://wcsecure.weblink.com.au/pdf/VHM/03137452.pdf"
+            },
+            "a19d74361f2e68b466e464dce1298717453a59f854baa1222baf3e438acd49a2": {
+              "matches": [
+                {
+                  "line": 41,
+                  "physical_page": 8,
+                  "quote": "covering an area of approximately 1,479 hectares. Area 1 is to be developed as the first stage, followed by the development of Area 3. Figure 1-4 below presents the proposed layout of Area 1 and Area 3."
+                }
+              ],
+              "url": "https://www.vhmltd.com.au/wp-content/uploads/2023/11/Chapter-01_Introduction_Exhibition.pdf"
+            },
+            "dbd590d7b0a884e178d6125f1b7f08c98f10b1f920418142e042653f03f540a7": {
+              "matches": [
+                {
+                  "line": 23,
+                  "physical_page": 1,
+                  "quote": "commence in late 2025. First production planned for the second half of 2026"
+                }
+              ],
+              "url": "https://announcements.asx.com.au/asxpdf/20250122/pdf/06dqryfl42qbqj.pdf"
+            }
+          }
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Lake Tay REE Project",
+          "original_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+            "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d"
+          ],
+          "project_id": "AU-70cc41e3a7106f983f73",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Gilberton REE Exploration Project — ActivEX",
+          "original_read_sha256s": [
+            "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c",
+            "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "d8cf211425ce032ef5d3163eb70bfcedd8cbd446e0d02092979442aeac1f2e92"
+          ],
+          "project_id": "AU-7135b2eb1d3f193da9a6",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The dates in the planning archive belong to the superseded proposal. A dated issuer production target for the revised study is still unbound.",
+          "diagnostic": "SUPERSEDED_PROPOSAL",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Fingerboards",
+          "original_read_sha256s": [
+            "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+            "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+          ],
+          "project_id": "AU-7537d9555628040fab40",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 18,
+                  "page": 9,
+                  "quote": "including further metallurgical testwork, process plant and tailings management optimisation. First ore production targeted early-2026. Larvotto is committed to achieving development and Commodity(ies): producing antimony and gold in the near future at Hillgrove with Antimony, Gold and Tungsten"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 30,
+                  "page": 10,
+                  "quote": "The Broken Hill Cobalt Project (BHCP) will produce MHP and elemental sulphur from an open-pit mine and on-site processing plant. A pilot plant was commissioned in 2021, and a demonstration plant commenced operations in 2022. In 2025, the Australian Government extended Major Project Status to BHCP in recognition of its national significanceLargely due to the current low cobalt price environment, in 2024, COB paused completion of the DFS"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 17,
+                  "page": 19,
+                  "quote": "be modified and re-submitted in H2 2025. Lincoln is targeting FID for the KGP in late-2026 and first production in 2027. A “Mine to Battery” Scoping Study examining purified spherical graphite production for use as battery anode material is underway"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 28,
+                  "page": 20,
+                  "quote": "concentrate will be transported to Townsville where it will undergo processing via micronisation, spheroidisation, thermal purification and coating to produce high performance CSPG. Graphinex commenced production of CSPG from its 300tpa Townsville Demonstration Facility in July 2025 allowing product qualification with battery manufacturers to commence. Esmeralda is a unique granite-hosted orebody with a tight crystalline structure"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 30,
+                  "page": 24,
+                  "quote": "Study, a 2025 FEED study defined a two-stage development with Stage 1 production of ~4ktpa using purchased graphite concentrates targeting first production in 2027. A Scoping Study completed in January 2024 demonstrated attractive economics for an integrated Springdale mine and concentrator development and full scale coated spherical purified graphite (CSPG) plant at Collie. At Springdale, planned open pit operations will"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 12,
+                  "page": 29,
+                  "quote": "in April 2024. Stage 2 will produce magnesium metal with major equipment delivered and housed on-site and first production targeted by February 2026. Following successful commissioning, LMG plans to build its 10,000tpa magnesium Australian"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 51,
+                  "page": 64,
+                  "quote": "growth, the project commences with an initial module (4ktpa) targeting first production in 2027. A commercial expansion to 40ktpa and a full scale 100ktpa plant are planned, aiming for 5% of the"
+                },
+                {
+                  "existing_schedule_pattern": true,
+                  "line": 57,
+                  "page": 67,
+                  "quote": "capacity of 100tpa gallium metal are planned, with first production targeted in Q4 2026. The Wagerup refinery provides the gallium-bearing process stream, existing utilities and land needed"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 50,
+                  "page": 77,
+                  "quote": "Kalgoorlie Rare Earths Facility earths processing facility, commenced production in 2024 and is in the ramp-up phase. • Mixed Rare Earths Carbonate (MREC): Production capacity to support 9ktpa NdPr oxide finished"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 48,
+                  "page": 84,
+                  "quote": "<40ppm. DFS/FEED and piloting is targeted for completion Q2 2027 with production start targeted Q3 2028. Permitting is progressing."
+                }
+              ],
+              "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+            }
+          ],
+          "supplemental_sources": {
+            "15895f3da238690f68591bdc519a9a9b36ff2fb92fa0c7bd4251be89314f9b4c": {
+              "matches": [
+                {
+                  "line": 17,
+                  "physical_page": 28,
+                  "quote": "• HMC production to commence in 2023 instead of 2022. • The option for using the existing pump station on the Mitchell River for obtaining surface"
+                }
+              ],
+              "url": "https://www.planningpanels.vic.gov.au/__data/assets/pdf_file/0036/597852/fingerboards-mineral-sands-project-inquiry-and-advisory-committee-report.pdf"
+            },
+            "3456a5d18af458a79b68542940c1a2c7115f6ffa0b7bedb0ccdb52a0d31c67e6": {
+              "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0030/655644/Fingerboards-Mineral-Sand-Project_Referral-2016-06_Referral-Form_v6.PDF"
+            },
+            "9859a8b954576707bb4f9367f216280216298e116d9fa0791c5831baf5fce312": {
+              "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0032/655646/Fingerboards-Mineral-Sand-Project_Referral-2016-06_Baseline-Report_Attachment-2.PDF"
+            }
+          }
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Durack REE–Ti–Zr Exploration Project — historical BPM option",
+          "original_read_sha256s": [
+            "5ebb04f84564bebc1f8e96073fe45b1e3792b6b6115414c28be94d4886bcea28",
+            "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481"
+          ],
+          "project_id": "AU-75fe0f1a81005bd19586",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Circle Valley",
+          "original_read_sha256s": [
+            "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "38df62723a26b2d94bacfe0f0673b3e6ece3dc09465e36620a57c11bab461000",
+            "b65a525000fb8d74d87024056f7c001df5ee466eb4cf4a8ccf9d6fd5ae08ce19"
+          ],
+          "project_id": "AU-785536db5ff12c25350d",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Perenjori Uranium–REE Exploration Project — HRE",
+          "original_read_sha256s": [
+            "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d"
+          ],
+          "project_id": "AU-794821a2df9b7a244f96",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Lyons — 12&13 resource scope",
+          "original_read_sha256s": [
+            "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+            "5ec06f3844f9d51d5515b47d06f15212ef6f4c2577556482a665e9916facbeb7",
+            "9c9df3bfd3cca3c86946638121c09cd07117d1bea12737ecfc06dbf8b7c14334",
+            "c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4"
+          ],
+          "project_id": "AU-7c198d219aa1db3e291f",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Merredin REE Project",
+          "original_read_sha256s": [
+            "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7"
+          ],
+          "project_id": "AU-81b21bdd06796fa2217d",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Aramac Rare Earth Element Project — ActivEX",
+          "original_read_sha256s": [
+            "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c",
+            "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "84d33b5f5c128cea17987044f5f04e16c2e996c29912f58e0fe9353b579b4046",
+            "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5",
+            "d8cf211425ce032ef5d3163eb70bfcedd8cbd446e0d02092979442aeac1f2e92"
+          ],
+          "project_id": "AU-88dfe58aac214c33e576",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Coondina REE Project — historical MinRex drilling",
+          "original_read_sha256s": [
+            "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f"
+          ],
+          "project_id": "AU-8c5887498873bf838e09",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Mangaroon Project — Yin resource scope",
+          "original_read_sha256s": [
+            "3ddbe8126d656a7635e4613935b7ec942eb225e90a4acc77f24a2baf9ca39d83",
+            "8ea8a15765b67ea6e76d7365b2df4b7f2795f17e9cdf1cd24b9a3f5753d28cc8",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+          ],
+          "project_id": "AU-8f3fe174a998d20ee4cf",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 21,
+                  "page": 1,
+                  "quote": "Exploration project Brockman Highway / major road Browns Range the March 2025 quarter with first production Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 23,
+                  "page": 1,
+                  "quote": "Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only Port Hedland commercial producer of separated Heavy Rare Karratha Earth products outside of China"
+                }
+              ],
+              "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Rankin Dome Rare Earth Project",
+          "original_read_sha256s": [
+            "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3"
+          ],
+          "project_id": "AU-9d967ecaac6e02fc76a5",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Mt Clere Project — Tower resource scope",
+          "original_read_sha256s": [
+            "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+          ],
+          "project_id": "AU-a8258e4989c7bd95b7af",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 21,
+                  "page": 1,
+                  "quote": "Exploration project Brockman Highway / major road Browns Range the March 2025 quarter with first production Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 23,
+                  "page": 1,
+                  "quote": "Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only Port Hedland commercial producer of separated Heavy Rare Karratha Earth products outside of China"
+                }
+              ],
+              "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Diemals Li–REE Project",
+          "original_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-a9b72e86940271be45a3",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Barkly Rare Earths Project",
+          "original_read_sha256s": [
+            "114fb1802eb5ff3f6c1f0bccc092acc064e1270b1188fe6faa03a95bac8557b5",
+            "5a413c7140c94be3744ec6471565d0a28fb38c39d88564b711c40353dc79d2c8",
+            "77de41f631ed7341e05f41b0dc0b982d0805fb350bea59ca56d1a697bedc50e4",
+            "9e8d1b5f21bc10ade87d6b6b46f631b9248dea58729556fb9eb58d00d78dc9b1",
+            "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+            "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+            "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+          ],
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Aileron Niobium–REE Project",
+          "original_read_sha256s": [
+            "18402fc29b9f3def1c05b26e069f5d88dfd1930eec6512ab8a53bbb3d6198c9f",
+            "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+            "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399",
+            "8d7bccde81833376b0484383d781b43a3fa42a2eae664a205702afe6b2dddaab",
+            "cad9eef849d62a11d3eee3bc036d553f7860522502b7fa655f3755cbe5f8039b"
+          ],
+          "project_id": "AU-af44c2bd1173b453953f",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Cascade Rare Earth Project — Meeka",
+          "original_read_sha256s": [
+            "246dea894d0044a3ca5a35ff838389a463409dd9131ffbace4753b1e0b67240e",
+            "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d"
+          ],
+          "project_id": "AU-b2dadf9c8046c3c68a02",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Peak Charles REE Project",
+          "original_read_sha256s": [
+            "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a"
+          ],
+          "project_id": "AU-b31d00e2272ffa6ccbd3",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Barballin REE Project",
+          "original_read_sha256s": [
+            "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8",
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-b3ae34ac85d16018bd4b",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Wandagee REE Exploration Project — Consolidated Zinc",
+          "original_read_sha256s": [
+            "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6",
+            "b8fa9ae2d9a218bd3f178671301b07dabb0ccb817aec99c20f4d85a936320eb7"
+          ],
+          "project_id": "AU-b50a5b57669586191c33",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Salazar Critical Minerals Project",
+          "original_read_sha256s": [
+            "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115",
+            "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "c2b83d74611df584fcab78fffd92db1560dbcf25f113a9ef3214818f6f4a0f7d"
+          ],
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 21,
+                  "page": 1,
+                  "quote": "Exploration project Brockman Highway / major road Browns Range the March 2025 quarter with first production Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only"
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 23,
+                  "page": 1,
+                  "quote": "Town Cummins Range of Dy and Terbium (Tb) in October 2025. The first production makes Lynas the only Port Hedland commercial producer of separated Heavy Rare Karratha Earth products outside of China"
+                }
+              ],
+              "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Mt Craig Copper–REE Exploration Project — Taruga",
+          "original_read_sha256s": [
+            "855a5a164804247ff40a8640ae29cde536c5869b83d4faeccbbe40625751cfcc",
+            "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+            "b0faf81a98d605436700670fbaff7e6b3d10f733c5af9a5311fbe9ddf08bb246"
+          ],
+          "project_id": "AU-c5e94422a89a23f82408",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Kennedy Rare Earths Project",
+          "original_read_sha256s": [
+            "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376",
+            "c5889a8b37198669d3cccddee234995ca49ed5b5b10a70743f05fd492cd0bed8",
+            "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          ],
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "North Dam Li–Nb–REE Exploration Project — CuFe",
+          "original_read_sha256s": [
+            "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0"
+          ],
+          "project_id": "AU-cefbde90dc34312547d3",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Rocky Gully Scandium–REE–Gallium Project",
+          "original_read_sha256s": [
+            "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0"
+          ],
+          "project_id": "AU-d0827cf51def7e0014fc",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Condingup REE Project",
+          "original_read_sha256s": [
+            "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+            "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1"
+          ],
+          "project_id": "AU-d1394abdef4c8d971c78",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Deep Leads – Rubble Mound – Wind Break REE Project",
+          "original_read_sha256s": [
+            "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+          ],
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Narraburra Rare Earths Project",
+          "original_read_sha256s": [
+            "09185265e2ae83778d47d499c52ae6f13e950aa8d0e2ac8001a3fe2334f5cc67",
+            "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+            "85c30991d27ec035d8511b5f93e837280b46a66a8375ed68bccfb0a33b678578",
+            "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+            "ea8af91a78b952f02c8d4d0a313d93e200792183dd4b5cfeea6038b2ed1abf28"
+          ],
+          "project_id": "AU-d28382dfa82f1664065e",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Mons Project — Block3 East resource scope",
+          "original_read_sha256s": [
+            "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+            "d9211f418e3de534d69f8f7d599b434a8353d2293a53a0c63cf7f85d150d2828"
+          ],
+          "project_id": "AU-d2cd77f89298d6dae330",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Southern Cross Li-REE Project — GCX",
+          "original_read_sha256s": [
+            "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5",
+            "dd29b311224f3e25692592f23d7efedec24b356fccc8513a7022f9534dfad1b1"
+          ],
+          "project_id": "AU-d99cf357d160df73387c",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Achilles REE Project — Tambourah",
+          "original_read_sha256s": [
+            "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+            "17c6711cc14471a10ad80d389575d4eaf2006c8b12b0107869c8f8214e3f2510",
+            "a8d5bb873fb84f0884b3960b0eb48692843e3dbba55eb1eaaf8314924f635c4c"
+          ],
+          "project_id": "AU-e50ba6a268ea89226495",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "The found dates refer to another named deposit, facility or issuer activity. No same-scope date was established.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Kenny Li–REE Exploration Project — EverGreen",
+          "original_read_sha256s": [
+            "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64",
+            "b90557ebc984274382c27236d71d9e941544c25a71b33e24476b615ee8616ac9",
+            "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+          ],
+          "project_id": "AU-e6d859a831ed5954b440",
+          "screen": "SCHEDULE_LOCATION_FOUND",
+          "source_hits": [
+            {
+              "findings": [
+                {
+                  "existing_schedule_pattern": true,
+                  "line": 22,
+                  "page": 145,
+                  "quote": "the Pine Creek Orogen in the Northern Territory. The Bynoe Field hosts Core Lithium’s Finniss lithium deposit, which is under construction with first production expected in late-2022. The Finniss deposit appears to be contiguous to the west of the project area and surface geochemical anomalies suggest that lithium mineralisation continues along-trend into Evergreen’s tenement."
+                },
+                {
+                  "existing_schedule_pattern": false,
+                  "line": 33,
+                  "page": 257,
+                  "quote": "being developed by the ASX-listed Core Lithium Limited, which is currently being developed with production expected to commence in late 2022. Fortune Lithium Project"
+                }
+              ],
+              "sha256": "b90557ebc984274382c27236d71d9e941544c25a71b33e24476b615ee8616ac9"
+            }
+          ],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Ravensthorpe REE Exploration Project — Young River, Dalyup and Bremer",
+          "original_read_sha256s": [
+            "31949313a2809151408ff4a141a93364c4b10904d619c1ce2851f0236cc24ca1",
+            "6c05b1a7e173975bd520ec05efd6c3ba9f97157064cf779a7202441db564484b",
+            "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+          ],
+          "project_id": "AU-ee34781b030807146e64",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Yttria REE Project",
+          "original_read_sha256s": [
+            "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+            "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668"
+          ],
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        },
+        {
+          "column_id": "planned_start",
+          "decision": "No calendar start was localized in the available native source text. Full source closure, including unmatched visual regions, has not been established.",
+          "diagnostic": "NO_LOCATED_SCHEDULE_CLAUSE",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "forecast_count": 0,
+          "latest_study_count": 0,
+          "name": "Munbinia REE Project",
+          "original_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-f81823bd8ba271840345",
+          "screen": "SCHEDULE_LOCATION_OPEN",
+          "source_hits": [],
+          "supplemental_sources": {}
+        }
+      ],
+      "classification": {
+        "SCHEDULE_LOCATION_FOUND": 9,
+        "SCHEDULE_LOCATION_OPEN": 52
+      },
+      "cohort": 61,
+      "documents": [
+        {
+          "native_empty_pages": 0,
+          "pages": 15,
+          "sha256": "001b9dbbf158e14774dfad187fb89a1c56e0d1d9e0ee1d8911308c1132751f29"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 17,
+          "sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 2,
+          "sha256": "09185265e2ae83778d47d499c52ae6f13e950aa8d0e2ac8001a3fe2334f5cc67"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 153,
+          "sha256": "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 7,
+          "sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 74,
+          "sha256": "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 20,
+          "sha256": "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 22,
+          "sha256": "114fb1802eb5ff3f6c1f0bccc092acc064e1270b1188fe6faa03a95bac8557b5"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 21,
+          "sha256": "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 70,
+          "sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 41,
+          "sha256": "17c6711cc14471a10ad80d389575d4eaf2006c8b12b0107869c8f8214e3f2510"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 5,
+          "sha256": "18402fc29b9f3def1c05b26e069f5d88dfd1930eec6512ab8a53bbb3d6198c9f"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 56,
+          "sha256": "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 51,
+          "sha256": "1f5e83ea28b7b59ef46355ecb6d3f7d47d4eb88adcc7c0e4502f60362cab5b74"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 74,
+          "sha256": "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 78,
+          "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 62,
+          "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 24,
+          "sha256": "246dea894d0044a3ca5a35ff838389a463409dd9131ffbace4753b1e0b67240e"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 82,
+          "sha256": "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 32,
+          "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 66,
+          "sha256": "31949313a2809151408ff4a141a93364c4b10904d619c1ce2851f0236cc24ca1"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 15,
+          "sha256": "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 47,
+          "sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 13,
+          "sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 8,
+          "sha256": "38df62723a26b2d94bacfe0f0673b3e6ece3dc09465e36620a57c11bab461000"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 41,
+          "sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 63,
+          "sha256": "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 22,
+          "sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 17,
+          "sha256": "3ddbe8126d656a7635e4613935b7ec942eb225e90a4acc77f24a2baf9ca39d83"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 19,
+          "sha256": "3e44a4f822d9e89feea391d0384a3d04734b16f021175ba0c8d430f538cfcab8"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 17,
+          "sha256": "4303ea06a60e483b74ca9bf2d8926ca4d186c0b05db45ff48d8ca8cab7966b80"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 135,
+          "sha256": "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 167,
+          "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 31,
+          "sha256": "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 93,
+          "sha256": "463c341f20d41c5a3596163ca0c80889fe147acc949e74a4ed1a64f589918097"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 4,
+          "sha256": "475c7bffc0306f5e1f8a49e1cf383b0aa3fb5cb01a89e284b8ed975449751b1e"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 13,
+          "sha256": "4856ec5eebe53903a260e831d2b9e8ce47381f3c8c7b4c2f44165aea91faa641"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 17,
+          "sha256": "485f3b9f51cd1774330ac4da8744d1a0ecc863e85442612c148201f1336e6e8d"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 6,
+          "sha256": "48c566db442d2c0ee9f5dcfe68438c5b01a125929570076d85528f86d0146ca5"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 112,
+          "sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 24,
+          "sha256": "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 7,
+          "sha256": "5471ff4507df34eb314bc6e018932ceca3ca572e261e0cc553e4bd9abb04231c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 42,
+          "sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 51,
+          "sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 2,
+          "sha256": "5a413c7140c94be3744ec6471565d0a28fb38c39d88564b711c40353dc79d2c8"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 19,
+          "sha256": "5e093be98bb130378177d6d356e1f8e30b0229a6b615e1077f33e73710accd33"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 15,
+          "sha256": "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 13,
+          "sha256": "5ebb04f84564bebc1f8e96073fe45b1e3792b6b6115414c28be94d4886bcea28"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 19,
+          "sha256": "5ec06f3844f9d51d5515b47d06f15212ef6f4c2577556482a665e9916facbeb7"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 101,
+          "sha256": "5f8f642b6c9b561ca0f397fee0990e52786d85af3e67d53756def87b5cde2cd0"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 17,
+          "sha256": "60013b7e72a45b1d0ae746e3424784e5aa3c01f677fb65fe4d73edf550969f7c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 13,
+          "sha256": "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 83,
+          "sha256": "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 180,
+          "sha256": "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 59,
+          "sha256": "6c05b1a7e173975bd520ec05efd6c3ba9f97157064cf779a7202441db564484b"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 12,
+          "sha256": "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 39,
+          "sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 49,
+          "sha256": "7019288dc068631c80101e6e89c15249f271fbfb5a946eb294bcfb94c7fe1513"
+        },
+        {
+          "native_empty_pages": 1,
+          "pages": 96,
+          "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 10,
+          "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 30,
+          "sha256": "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 16,
+          "sha256": "749bb4f962c58520f83a2f85a753e82e80b21bb13821c3605f79592882eba43f"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 40,
+          "sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 22,
+          "sha256": "77de41f631ed7341e05f41b0dc0b982d0805fb350bea59ca56d1a697bedc50e4"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 16,
+          "sha256": "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 17,
+          "sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 4,
+          "sha256": "7cafc5816a27fd1ffaa67514276bf57a00eaa09aa8ab6fd1028cf7c1b7bd1cad"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 33,
+          "sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 44,
+          "sha256": "7e80a7f29787898f9c422bde35d14337651c5975c3e7e6cda06968721bff2a79"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 16,
+          "sha256": "7ef69f3c15015b2d4112340d174ab6fc17f9f95c2e3808fe2679810f2fcdc653"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 72,
+          "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 34,
+          "sha256": "84d33b5f5c128cea17987044f5f04e16c2e996c29912f58e0fe9353b579b4046"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 12,
+          "sha256": "855a5a164804247ff40a8640ae29cde536c5869b83d4faeccbbe40625751cfcc"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 78,
+          "sha256": "85c30991d27ec035d8511b5f93e837280b46a66a8375ed68bccfb0a33b678578"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 16,
+          "sha256": "86dde00a596873ad998bba6b1fb1dbb3835aabacaa3e538df434159d531343e2"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 88,
+          "sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 25,
+          "sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 5,
+          "sha256": "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "8d7bccde81833376b0484383d781b43a3fa42a2eae664a205702afe6b2dddaab"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 20,
+          "sha256": "8ea8a15765b67ea6e76d7365b2df4b7f2795f17e9cdf1cd24b9a3f5753d28cc8"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 33,
+          "sha256": "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 28,
+          "sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 23,
+          "sha256": "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 64,
+          "sha256": "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 32,
+          "sha256": "9c9df3bfd3cca3c86946638121c09cd07117d1bea12737ecfc06dbf8b7c14334"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 16,
+          "sha256": "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 34,
+          "sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 66,
+          "sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 51,
+          "sha256": "9e8d1b5f21bc10ade87d6b6b46f631b9248dea58729556fb9eb58d00d78dc9b1"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 41,
+          "sha256": "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 28,
+          "sha256": "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 2,
+          "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 166,
+          "sha256": "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 6,
+          "sha256": "a8d5bb873fb84f0884b3960b0eb48692843e3dbba55eb1eaaf8314924f635c4c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 51,
+          "sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 34,
+          "sha256": "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 7,
+          "sha256": "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 12,
+          "sha256": "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 56,
+          "sha256": "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 88,
+          "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 54,
+          "sha256": "b0faf81a98d605436700670fbaff7e6b3d10f733c5af9a5311fbe9ddf08bb246"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 11,
+          "sha256": "b65a525000fb8d74d87024056f7c001df5ee466eb4cf4a8ccf9d6fd5ae08ce19"
+        },
+        {
+          "native_empty_pages": 1,
+          "pages": 116,
+          "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "b8fa9ae2d9a218bd3f178671301b07dabb0ccb817aec99c20f4d85a936320eb7"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 274,
+          "sha256": "b90557ebc984274382c27236d71d9e941544c25a71b33e24476b615ee8616ac9"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 24,
+          "sha256": "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 69,
+          "sha256": "c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 53,
+          "sha256": "c1b63ab2f816f64b178997073d3f90cea42cd38977605b2c0a9b9ee4fa304b99"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 30,
+          "sha256": "c2b83d74611df584fcab78fffd92db1560dbcf25f113a9ef3214818f6f4a0f7d"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 61,
+          "sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 22,
+          "sha256": "c5889a8b37198669d3cccddee234995ca49ed5b5b10a70743f05fd492cd0bed8"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 24,
+          "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 11,
+          "sha256": "ca22a2aab63371042a42c7b2fb488ed618af00f03adb436d201881bf827fa86a"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "cad9eef849d62a11d3eee3bc036d553f7860522502b7fa655f3755cbe5f8039b"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 18,
+          "sha256": "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 11,
+          "sha256": "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 7,
+          "sha256": "ce906009372d81146577ceaea0c670ff082e277ebdd7b122b6b48de7ac299e66"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 13,
+          "sha256": "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f"
+        },
+        {
+          "native_empty_pages": 2,
+          "pages": 52,
+          "sha256": "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 40,
+          "sha256": "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 16,
+          "sha256": "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 66,
+          "sha256": "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 255,
+          "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 3,
+          "sha256": "d89d425f252770e5d8fa332f11331b93b21e03aea466545a45397351c91ec402"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 24,
+          "sha256": "d8cf211425ce032ef5d3163eb70bfcedd8cbd446e0d02092979442aeac1f2e92"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 27,
+          "sha256": "d9211f418e3de534d69f8f7d599b434a8353d2293a53a0c63cf7f85d150d2828"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 11,
+          "sha256": "dd29b311224f3e25692592f23d7efedec24b356fccc8513a7022f9534dfad1b1"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 43,
+          "sha256": "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 33,
+          "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 16,
+          "sha256": "e3ece5b0173dae538cf610486f76b2815d1830abd1dfbf7f29039955a4db224c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 55,
+          "sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 4,
+          "sha256": "ea8af91a78b952f02c8d4d0a313d93e200792183dd4b5cfeea6038b2ed1abf28"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 51,
+          "sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 19,
+          "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 14,
+          "sha256": "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 15,
+          "sha256": "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3"
+        },
+        {
+          "native_empty_pages": 0,
+          "pages": 34,
+          "sha256": "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c"
+        }
+      ],
+      "funnel": {
+        "MIXED_RESOURCE_SCOPE": 1,
+        "NO_LOCATED_SCHEDULE_CLAUSE": 50,
+        "OTHER_PROJECT_OR_FACILITY": 8,
+        "PROCESSING_MILESTONE_ONLY": 1,
+        "SUPERSEDED_PROPOSAL": 1
+      },
+      "increment_shortfall": 50,
+      "native_empty_pages": 4,
+      "next_likely_actionable_cohort": {
+        "candidate_physical_page": 5,
+        "candidate_source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+        "cas_bound_keys": 59,
+        "column_id": "forecast_annual_output",
+        "estimate_basis": "135 previously registered PDFs returned raw location hits for five projects. Four first-pass hits belong to other projects or facilities. One named issuer document remains a potentially eligible case, pending date and study scope.",
+        "unlockable_estimate": [
+          0,
+          1
+        ]
+      },
+      "originals": 141,
+      "pages": 5763,
+      "pdf_read": 141,
+      "public_intake": {
+        "audited_pdfs": {
+          "0bf2fa895295cffb3c81b1b62d105b020a49b2a901beb02a4eb17eceab8c3c5c": {
+            "pages": 11,
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03137452.pdf"
+          },
+          "15816a871c7242fed3d03d3d412a2c3729da35efde634cd9943201109392015c": {
+            "pages": 3,
+            "url": "https://announcements.asx.com.au/asxpdf/20250411/pdf/06hmcyvzyb4h6b.pdf"
+          },
+          "15895f3da238690f68591bdc519a9a9b36ff2fb92fa0c7bd4251be89314f9b4c": {
+            "pages": 357,
+            "url": "https://www.planningpanels.vic.gov.au/__data/assets/pdf_file/0036/597852/fingerboards-mineral-sands-project-inquiry-and-advisory-committee-report.pdf"
+          },
+          "1a87093add6637c2b87ccf58f0bc9b986f31d1dd1476632a50dbeb3ea0bda489": {
+            "pages": 15,
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03151428.pdf"
+          },
+          "1bbace8dc953d28f4dc8fec1f7ef51206de11109553b2b95a8cba75bf20a4f98": {
+            "pages": 30,
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/02945179.pdf"
+          },
+          "3456a5d18af458a79b68542940c1a2c7115f6ffa0b7bedb0ccdb52a0d31c67e6": {
+            "pages": 45,
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0030/655644/Fingerboards-Mineral-Sand-Project_Referral-2016-06_Referral-Form_v6.PDF"
+          },
+          "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491": {
+            "pages": 167,
+            "url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf"
+          },
+          "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c": {
+            "pages": 25,
+            "url": "https://announcements.asx.com.au/asxpdf/20261019/pdf/075h3jfgqhmlkb.pdf"
+          },
+          "9859a8b954576707bb4f9367f216280216298e116d9fa0791c5831baf5fce312": {
+            "pages": 138,
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0032/655646/Fingerboards-Mineral-Sand-Project_Referral-2016-06_Baseline-Report_Attachment-2.PDF"
+          },
+          "a19d74361f2e68b466e464dce1298717453a59f854baa1222baf3e438acd49a2": {
+            "pages": 17,
+            "url": "https://www.vhmltd.com.au/wp-content/uploads/2023/11/Chapter-01_Introduction_Exhibition.pdf"
+          },
+          "d707a321e617edf967f4cf4be975e6b55c5cb5e027d100f5a196af1d1416ee92": {
+            "pages": 16,
+            "url": "https://announcements.asx.com.au/asxpdf/20261030/pdf/0760tkhqmp5841.pdf"
+          },
+          "dbd590d7b0a884e178d6125f1b7f08c98f10b1f920418142e042653f03f540a7": {
+            "pages": 1,
+            "url": "https://announcements.asx.com.au/asxpdf/20250122/pdf/06dqryfl42qbqj.pdf"
+          }
+        },
+        "captures": [
+          {
+            "http_status": 200,
+            "intake_sha256": "8a3a915fe4e63ae1cc260668a5d5a5331433e98d1e6cb661fd44282d1042fc03",
+            "sha256": "15895f3da238690f68591bdc519a9a9b36ff2fb92fa0c7bd4251be89314f9b4c",
+            "status": "FETCHED",
+            "url": "https://www.planningpanels.vic.gov.au/__data/assets/pdf_file/0036/597852/fingerboards-mineral-sands-project-inquiry-and-advisory-committee-report.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "8a3a915fe4e63ae1cc260668a5d5a5331433e98d1e6cb661fd44282d1042fc03",
+            "sha256": "3456a5d18af458a79b68542940c1a2c7115f6ffa0b7bedb0ccdb52a0d31c67e6",
+            "status": "FETCHED",
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0030/655644/Fingerboards-Mineral-Sand-Project_Referral-2016-06_Referral-Form_v6.PDF"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "8a3a915fe4e63ae1cc260668a5d5a5331433e98d1e6cb661fd44282d1042fc03",
+            "sha256": "9859a8b954576707bb4f9367f216280216298e116d9fa0791c5831baf5fce312",
+            "status": "FETCHED",
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0032/655646/Fingerboards-Mineral-Sand-Project_Referral-2016-06_Baseline-Report_Attachment-2.PDF"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "1a6e60729095d811960a4a7da19dd0c11e0d31c93f1a4182745ba6b1df2e6bfd",
+            "sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "1a6e60729095d811960a4a7da19dd0c11e0d31c93f1a4182745ba6b1df2e6bfd",
+            "sha256": "d707a321e617edf967f4cf4be975e6b55c5cb5e027d100f5a196af1d1416ee92",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20261030/pdf/0760tkhqmp5841.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "1a6e60729095d811960a4a7da19dd0c11e0d31c93f1a4182745ba6b1df2e6bfd",
+            "sha256": "8a70d4ca8cdc287da19cd6a50060e0496f84c5f153c62b452870aed1ff92497c",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20261019/pdf/075h3jfgqhmlkb.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "1a6e60729095d811960a4a7da19dd0c11e0d31c93f1a4182745ba6b1df2e6bfd",
+            "sha256": "1a87093add6637c2b87ccf58f0bc9b986f31d1dd1476632a50dbeb3ea0bda489",
+            "status": "FETCHED",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03151428.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "bb54dd1626a84e2607229f5cd728ccab4e5eae23810ad1045a375ea53983decc",
+            "sha256": "05c9101120cf3b93220ed706ecc30b96b9a737f3a4dab53ff4c30635f6688fcd",
+            "status": "FETCHED",
+            "url": "https://wcsecure.weblink.com.au/Clients/vhmltd/headlineContents.aspx"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "bb54dd1626a84e2607229f5cd728ccab4e5eae23810ad1045a375ea53983decc",
+            "sha256": "dbd590d7b0a884e178d6125f1b7f08c98f10b1f920418142e042653f03f540a7",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20250122/pdf/06dqryfl42qbqj.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "bb54dd1626a84e2607229f5cd728ccab4e5eae23810ad1045a375ea53983decc",
+            "sha256": "15816a871c7242fed3d03d3d412a2c3729da35efde634cd9943201109392015c",
+            "status": "FETCHED",
+            "url": "https://announcements.asx.com.au/asxpdf/20250411/pdf/06hmcyvzyb4h6b.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "bb54dd1626a84e2607229f5cd728ccab4e5eae23810ad1045a375ea53983decc",
+            "sha256": "1bbace8dc953d28f4dc8fec1f7ef51206de11109553b2b95a8cba75bf20a4f98",
+            "status": "FETCHED",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/02945179.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "bb54dd1626a84e2607229f5cd728ccab4e5eae23810ad1045a375ea53983decc",
+            "sha256": "a19d74361f2e68b466e464dce1298717453a59f854baa1222baf3e438acd49a2",
+            "status": "FETCHED",
+            "url": "https://www.vhmltd.com.au/wp-content/uploads/2023/11/Chapter-01_Introduction_Exhibition.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "7f7421370792282d6bdb766e3c518158abfba677b5c7229b4208b9e96d8c5c64",
+            "sha256": "63e84cd898ce67a38481abc0f786a9a497da42f8dba98dbc373f3606ae2f77f8",
+            "status": "FETCHED",
+            "url": "https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode=VHM&timeframe=Y&year=2026"
+          },
+          {
+            "http_status": 404,
+            "intake_sha256": "ed4e61ebcbf986914f9a3a3c47389d736f2d4c0b664137fc3d163ae85707e05c",
+            "sha256": null,
+            "status": "HTTP_404",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03116165.pdf"
+          },
+          {
+            "http_status": 404,
+            "intake_sha256": "ed4e61ebcbf986914f9a3a3c47389d736f2d4c0b664137fc3d163ae85707e05c",
+            "sha256": null,
+            "status": "HTTP_404",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03141511.pdf"
+          },
+          {
+            "http_status": 404,
+            "intake_sha256": "ed4e61ebcbf986914f9a3a3c47389d736f2d4c0b664137fc3d163ae85707e05c",
+            "sha256": null,
+            "status": "HTTP_404",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03110588.pdf"
+          },
+          {
+            "http_status": 404,
+            "intake_sha256": "ed4e61ebcbf986914f9a3a3c47389d736f2d4c0b664137fc3d163ae85707e05c",
+            "sha256": null,
+            "status": "HTTP_404",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03074824.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "3a7391ab2d9f0d76886ecf6df27cd6d2b4795699b634d468ef335026666a1057",
+            "sha256": "0bf2fa895295cffb3c81b1b62d105b020a49b2a901beb02a4eb17eceab8c3c5c",
+            "status": "FETCHED",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03137452.pdf"
+          },
+          {
+            "http_status": 302,
+            "intake_sha256": "3a7391ab2d9f0d76886ecf6df27cd6d2b4795699b634d468ef335026666a1057",
+            "sha256": null,
+            "status": "SOURCE_POLICY_RESTRICTED",
+            "url": "https://wcsecure.weblink.com.au/clients/vhmltd/headline.aspx?headlineid=3688765"
+          },
+          {
+            "http_status": null,
+            "intake_sha256": "3a7391ab2d9f0d76886ecf6df27cd6d2b4795699b634d468ef335026666a1057",
+            "sha256": null,
+            "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03071016.pdf"
+          },
+          {
+            "http_status": null,
+            "intake_sha256": "3a7391ab2d9f0d76886ecf6df27cd6d2b4795699b634d468ef335026666a1057",
+            "sha256": null,
+            "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+            "url": "https://bulletin.webull.com/qbd/announcement/20260720/499501516/398476c5fb954a2dc6d5f2c3c7c1e54d.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "3a7391ab2d9f0d76886ecf6df27cd6d2b4795699b634d468ef335026666a1057",
+            "sha256": "5697f6980bf13886b2f1ed4fd1ca7117acc30c9bac7fd0a81ec9d95e1af3b773",
+            "status": "FETCHED",
+            "url": "https://resources.vic.gov.au/about-us/news/minerals-industry-updates-for-august-and-september-2026"
+          }
+        ],
+        "counts": {
+          "FETCHED": 15,
+          "HOST_RESTRICTED_AFTER_RESPONSE": 1,
+          "HTTP_404": 4,
+          "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 1,
+          "SOURCE_POLICY_RESTRICTED": 1
+        },
+        "new_exact_pdfs": [
+          "0bf2fa895295cffb3c81b1b62d105b020a49b2a901beb02a4eb17eceab8c3c5c",
+          "15816a871c7242fed3d03d3d412a2c3729da35efde634cd9943201109392015c",
+          "15895f3da238690f68591bdc519a9a9b36ff2fb92fa0c7bd4251be89314f9b4c",
+          "1a87093add6637c2b87ccf58f0bc9b986f31d1dd1476632a50dbeb3ea0bda489",
+          "1bbace8dc953d28f4dc8fec1f7ef51206de11109553b2b95a8cba75bf20a4f98",
+          "3456a5d18af458a79b68542940c1a2c7115f6ffa0b7bedb0ccdb52a0d31c67e6",
+          "9859a8b954576707bb4f9367f216280216298e116d9fa0791c5831baf5fce312",
+          "a19d74361f2e68b466e464dce1298717453a59f854baa1222baf3e438acd49a2",
+          "d707a321e617edf967f4cf4be975e6b55c5cb5e027d100f5a196af1d1416ee92",
+          "dbd590d7b0a884e178d6125f1b7f08c98f10b1f920418142e042653f03f540a7"
+        ],
+        "receipts": [
+          {
+            "group": "fingerboards-historical",
+            "intake_sha256": "8a3a915fe4e63ae1cc260668a5d5a5331433e98d1e6cb661fd44282d1042fc03"
+          },
+          {
+            "group": "vhm-and-vtm-schedule",
+            "intake_sha256": "1a6e60729095d811960a4a7da19dd0c11e0d31c93f1a4182745ba6b1df2e6bfd"
+          },
+          {
+            "group": "goschen-schedule",
+            "intake_sha256": "bb54dd1626a84e2607229f5cd728ccab4e5eae23810ad1045a375ea53983decc"
+          },
+          {
+            "group": "vhm-exchange-archive",
+            "intake_sha256": "7f7421370792282d6bdb766e3c518158abfba677b5c7229b4208b9e96d8c5c64"
+          },
+          {
+            "group": "vhm-latest-schedule",
+            "intake_sha256": "ed4e61ebcbf986914f9a3a3c47389d736f2d4c0b664137fc3d163ae85707e05c"
+          },
+          {
+            "group": "vhm-publisher-links",
+            "intake_sha256": "3a7391ab2d9f0d76886ecf6df27cd6d2b4795699b634d468ef335026666a1057"
+          }
+        ],
+        "witnesses": {
+          "0bf2fa895295cffb3c81b1b62d105b020a49b2a901beb02a4eb17eceab8c3c5c": {
+            "matches": [
+              {
+                "line": 2,
+                "physical_page": 4,
+                "quote": "The DFS mine plan processes approximately 93 Mt of ore, representing less than 50% of the 220 Mt global Ore Reserve and less than 12% of the 890 Mt Mineral Resource1. No value from potential"
+              },
+              {
+                "line": 9,
+                "physical_page": 11,
+                "quote": "Area 1 Proved 12 0.5 4.0 28.6 13.4 10.4 26.5 4.1 0.8"
+              },
+              {
+                "line": 13,
+                "physical_page": 11,
+                "quote": "Area 3 Probable 66 2.4 3.6 19.7 9.1 7.9 25.3 3.3 0.6"
+              }
+            ],
+            "url": "https://wcsecure.weblink.com.au/pdf/VHM/03137452.pdf"
+          },
+          "15895f3da238690f68591bdc519a9a9b36ff2fb92fa0c7bd4251be89314f9b4c": {
+            "matches": [
+              {
+                "line": 17,
+                "physical_page": 28,
+                "quote": "• HMC production to commence in 2023 instead of 2022. • The option for using the existing pump station on the Mitchell River for obtaining surface"
+              }
+            ],
+            "url": "https://www.planningpanels.vic.gov.au/__data/assets/pdf_file/0036/597852/fingerboards-mineral-sands-project-inquiry-and-advisory-committee-report.pdf"
+          },
+          "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491": {
+            "matches": [
+              {
+                "line": 8,
+                "physical_page": 104,
+                "quote": "• Development schedule: Long-lead procurement is assumed from January 2027, mining from Q2 2028 and processing from Q3 2028."
+              }
+            ],
+            "url": "https://announcements.asx.com.au/asxpdf/20260818/pdf/072w8qbl7kfy0n.pdf"
+          },
+          "a19d74361f2e68b466e464dce1298717453a59f854baa1222baf3e438acd49a2": {
+            "matches": [
+              {
+                "line": 41,
+                "physical_page": 8,
+                "quote": "covering an area of approximately 1,479 hectares. Area 1 is to be developed as the first stage, followed by the development of Area 3. Figure 1-4 below presents the proposed layout of Area 1 and Area 3."
+              }
+            ],
+            "url": "https://www.vhmltd.com.au/wp-content/uploads/2023/11/Chapter-01_Introduction_Exhibition.pdf"
+          },
+          "dbd590d7b0a884e178d6125f1b7f08c98f10b1f920418142e042653f03f540a7": {
+            "matches": [
+              {
+                "line": 23,
+                "physical_page": 1,
+                "quote": "commence in late 2025. First production planned for the second half of 2026"
+              }
+            ],
+            "url": "https://announcements.asx.com.au/asxpdf/20250122/pdf/06dqryfl42qbqj.pdf"
+          }
+        }
+      },
+      "seconds": 30.313
+    },
+    "prior_main_ci": {
+      "checks": {
+        "Browser interaction and release integrity": {
+          "completed_at": "2026-12-04T14:10:00Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47350918699/job/145102817520",
+          "name": "Browser interaction and release integrity",
+          "started_at": "2026-12-04T14:09:19Z"
+        },
+        "Development governance": {
+          "completed_at": "2026-12-04T14:09:40Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47350915892/job/145102800793",
+          "name": "Development governance",
+          "started_at": "2026-12-04T14:09:18Z"
+        },
+        "Exact resource integration": {
+          "completed_at": "2026-12-04T14:11:07Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47350916128/job/145102801070",
+          "name": "Exact resource integration",
+          "started_at": "2026-12-04T14:09:19Z"
+        },
+        "Frozen reference integrity": {
+          "completed_at": "2026-12-04T14:09:52Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47350916128/job/145102801620",
+          "name": "Frozen reference integrity",
+          "started_at": "2026-12-04T14:09:18Z"
+        },
+        "Static and unit": {
+          "completed_at": "2026-12-04T14:11:14Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47350916128/job/145102801789",
+          "name": "Static and unit",
+          "started_at": "2026-12-04T14:09:19Z"
+        },
+        "verify": {
+          "completed_at": "2026-12-04T14:09:41Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47350923667/job/145102836291",
+          "name": "verify",
+          "started_at": "2026-12-04T14:09:21Z"
+        }
+      },
+      "commit": "561b22c05723933141a1fa8c6d28878b4ef137b9",
+      "passed_count": 6
+    },
+    "reclassified_without_value": 0,
+    "remaining_blank": 2624,
+    "remaining_ledger": {
+      "gzip_sha256": "a5aef5c06b8eb671a53022f41ef90e8c82bc0c49d6dc881f7b52a44c976a5be6",
+      "path": "docs/research/census_remaining_cells_r245.json.gz"
+    },
+    "replay_inputs": {
+      "additional_recovery_intake_sha256": "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5",
+      "archived_tenement_plan_sha256": "f62b4e678d5a5945e1f80db603dabbe6a1383cbc56928836555728d4d1df203f",
+      "disclosure_bundle_sha256": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+      "geological_host_captures": [
+        {
+          "capture_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85"
+        },
+        {
+          "capture_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+          "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd"
+        },
+        {
+          "capture_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+          "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750"
+        }
+      ],
+      "manifest_path": "docs/research/census_wa_title_replay_inputs_r225.json",
+      "study_captures": [
+        {
+          "intake_sha256": "cb0f92d9e699f569bd0dd0ca3a8420c65a3fd6c4d9908156cb67b6264ed85e46",
+          "source_sha256": "50e5d10ceec3bdf2155dd43fd08570a66d7994e035f224e785e659f874aebcdf"
+        },
+        {
+          "intake_sha256": "dd8f73258d3d96e66bd13ae6b667478ac51a4b6fbb39535b280964d6b3c19da0",
+          "source_sha256": "3a2fa16834724d4f660b064d587afc7ed2b731c927aa3f91f79a637e662b84f0"
+        },
+        {
+          "intake_sha256": "7122d1b29f9a3034f8c59703ace4915ad33f683e1c8171d1d84a469cc4c708b5",
+          "source_sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f"
+        }
+      ]
+    },
+    "unresolved_count": 2624
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

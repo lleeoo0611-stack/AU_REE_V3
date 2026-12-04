@@ -35,7 +35,7 @@ _METHOD = "census-display-original-facts-v1"
 _WEBSITE = re.compile(r"(?<![@.\w/])(?:https?://|www\.)[a-z\d.-]+\.[a-z]{2,}(?=\s|[/:.,;)\]]|$)", re.I)
 _CORPORATE_SITE = re.compile(r"(?:\b(?:company[’']s|our)\s+(?:corporate\s+)?website\b|\bwebsite\s*:|"
                              r"\bfor further information on the company and its projects visit\b)", re.I)
-_DATE = r"(?:(?:Q[1-4]|H[12]|early|mid|late)[ -]?)?20\d{2}"
+_DATE = r"(?:(?:Q[1-4]|H[12]|early|mid|late)[ -]?|(?:the )?(?:first|second) half of )?20\d{2}"
 _START = re.compile(
     rf"\b(?:(?:(?:fi|ﬁ)rst (?:commercial )?(?:production|products? produced)|"
     rf"project production commencement)\s*(?:[:–—-]|(?:targeted|expected|scheduled|planned)(?:\s+(?:in|for|from))?)"
