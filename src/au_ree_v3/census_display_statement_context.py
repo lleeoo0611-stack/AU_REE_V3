@@ -7,7 +7,8 @@ import json
 import re
 import unicodedata
 
-from .census_composition_formulas import BY_GROUP, REGISTRY_V2_SHA256, registered_formula
+from . import classified_oxide_mass as classified
+from .census_composition_formulas import BY_GROUP, REGISTRY_V2_SHA256, Quantity, evaluate_formula, registered_formula
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_editions import reviewed_estimate_edition_facts
@@ -18,8 +19,9 @@ from .census_estimate_dates import (
 from .census_native_magnet_groups import native_magnet_group_facts, summarized_magnet_group_facts
 from .census_reported_group_lanes import reported_group_lane_facts
 from .census_scoped_restatements import reviewed_classified_publication_date, reviewed_scoped_restatement_date
-from .comparability import MAGNET_OXIDE_SPECIES
+from .comparability import MAGNET_OXIDE_SPECIES, NDPR_SPECIES
 from .contracts import canonical_json
+from .derivation_math import converted_reported_interval
 from .development import publication_calendar_date
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
@@ -685,6 +687,11 @@ _DYTB_DISPLAY_SPEC = {
 _MASS_SCOPE = ("project_id", "scope_id", "statement_id", "source_sha256", "effective_date", "category",
                "material_basis", "denominator_basis", "release_id", "temporal_decision_id")
 _MAGNET_MASS = BY_GROUP["COMPLETE_MAGNET4_MASS"]
+_CLASSIFIED_NDPR_DISPLAY = {
+    "id": "census-display-classified-ndpr-mass-v1", "inputs": NDPR_SPECIES, "unit": "kt",
+    "formula": "Nd2O3_kt + Pr6O11_kt", "component_formula": BY_GROUP[classified.GROUP].spec,
+    "precision": "sum_replayed_printed_operand_bounds",
+}
 
 
 def _formal_oxide_mass(item, statuses):
@@ -773,6 +780,51 @@ def _magnet_mass_formula(matches, statuses):
                 "derived_lineage_id": row["lineage_id"]}
 
 
+def _classified_resource_input(row, base, stored_unit, target_unit):
+    if ((row.get("value_origin"), row.get("temporal_status"), row.get("unit")) != ("FORMAL_SELECTION", "ELIGIBLE", stored_unit)
+            or row.get("chemical_basis") != "TREO" or not row.get("observation_id")
+            or any(row.get(key) != base.get(key) for key in _MASS_SCOPE if key != "denominator_basis")):
+        raise ValueError("Classified aggregate requires the selected whole-ore resource inputs")
+    precision = json.loads(row["precision"])
+    intervals = converted_reported_interval(row["raw_value"], row["raw_unit"], target_unit, precision["significant_figures"])
+    selected = converted_reported_interval(row["value"], stored_unit, target_unit, None)[0]
+    if intervals[0] != selected:
+        raise ValueError("Classified aggregate resource input differs from the printed quantity")
+    return Quantity(*intervals)
+
+
+def _classified_ndpr_formula(group, statuses, survey):
+    _, base, _ = group[0]
+    review = classified.REVIEWS.get(base["source_sha256"])
+    if (not review or (base["project_id"], base["scope"], base["effective_date"], base["category"]) !=
+            (review["project_id"], review["scope"], review["effective_date"], review["category"])):
+        return
+    component = BY_GROUP[classified.GROUP]
+    selected = [statuses.get((base["project_id"], key), {}) for key in ("ore_mt", "treo_grade_pct")]
+    try:
+        inputs = [_classified_resource_input(row, base, unit, target)
+                  for row, (unit, target) in zip(selected, (("Mt", "Mt"), ("%", "ppm")), strict=True)]
+        if not (document := survey.document(base["source_sha256"])):
+            return
+        witness = classified.read_original(document, review)
+        for item, row, expected in group:
+            rule = registered_formula(row["column"], component.id, registry=REGISTRY_V2_SHA256)
+            if (not rule or row["formula_id"] != rule["id"] or row["formula_sha256"] != rule["sha256"]
+                    or row["temporal_status"] != "ELIGIBLE"
+                    or list(item["input_observation_ids"]) != [r["observation_id"] for r in selected]):
+                return
+            original = evaluate_formula(classified.GROUP, inputs, context={
+                classified.CLASSIFIED_OXIDE_EVIDENCE: witness, "included_members": [item["basis"]],
+            })
+            if (original.point, original.lower, original.upper) != expected:
+                return
+    except (DocumentError, InvalidOperation, IndexError, KeyError, TypeError, ValueError):
+        return
+    return {"formula": _CLASSIFIED_NDPR_DISPLAY["formula"], "formula_id": _CLASSIFIED_NDPR_DISPLAY["id"],
+            "formula_sha256": digest(_CLASSIFIED_NDPR_DISPLAY), "source_component_formula": component.spec,
+            "classified_source_rows": witness}
+
+
 def oxide_display_summaries(entries, statuses, survey):
     for value, proof, fields in oxide_disclosure_counts(entries):
         yield "elements_reported", value, proof, fields
@@ -785,3 +837,6 @@ def oxide_display_summaries(entries, statuses, survey):
     if not entries.get("magnet_reo") and (group := _matching_oxide_masses(entries, statuses, MAGNET_OXIDE_SPECIES)):
         if (formula := _magnet_mass_formula(group, statuses)) and survey.document(group[0][1]["source_sha256"]):
             yield "magnet_reo", *_mass_display(group, formula)
+    if not entries.get("ndpr") and (pair := _matching_oxide_masses(entries, statuses, NDPR_SPECIES)):
+        if formula := _classified_ndpr_formula(pair, statuses, survey):
+            yield "ndpr", *_mass_display(pair, formula)
