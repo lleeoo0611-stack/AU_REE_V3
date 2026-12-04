@@ -3,10 +3,23 @@
 import unittest
 from copy import deepcopy
 
-from au_ree_v3.census_raster_resources import agreed_raster_text, verify_resource_raster_precision
+from au_ree_v3.census_raster_resources import agreed_raster_text, native_resource_summary, verify_resource_raster_precision
 
 
 class CensusRasterResourceTests(unittest.TestCase):
+    def test_native_summary_witness_requires_the_same_class_and_treo_basis(self):
+        phrase = "Indicated Mineral Resource of 60 Mt at 572 ppm TREO representing 40% of the total inventory"
+        native = native_resource_summary(phrase, "Indicated")
+        self.assertEqual(native, {"ore_mt": "60", "treo_grade": "572"})
+        _, _, mass = verify_resource_raster_precision(native["ore_mt"], native["treo_grade"], "34,115")
+        self.assertEqual(str(mass[0]), "34115")
+        with self.assertRaises(ValueError):
+            verify_resource_raster_precision("60.60", "572", "34,115")
+        for other in (phrase.replace("Indicated", "Inferred"), phrase.replace("TREO", "TREO-Ce"),
+                      phrase.replace("Mt", "kt"), phrase.replace("Mineral Resource", "Exploration Target")):
+            with self.subTest(other=other), self.assertRaises(ValueError):
+                native_resource_summary(other, "Indicated")
+
     def test_require_distinct_high_confidence_literal_views(self):
         reads = [
             {"render_sha256": "a", "tokens": [{"text": "39,540", "confidence": "91"}]},
