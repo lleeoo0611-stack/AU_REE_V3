@@ -2,6 +2,7 @@
 
 import re
 
+from .comparability import NDPR_SPECIES
 from .normalization import reported_interval
 from .observations import NUMBER
 from .resource_statement_text import original_resource_quote
@@ -35,6 +36,21 @@ def bound_line_anchor(document, spec):
 def read_line_spans(document, page, number):
     line = document.locate(page, line=number).text
     return layout_line_spans(line, page, number, disjoint=True)
+
+
+def _oxide_conversion_species(document, page, first, last):
+    """Read the reported oxide names and positive factors within a bounded table."""
+    lines = document.locate(page).text.splitlines()
+    rows = [line for line in lines[first - 1:last] if line.strip()]
+    pattern = re.compile(rf"\s*([A-Z][a-z]?\d*O\d+)\s+({NUMBER})\s+([A-Z][a-z]?\d*O\d+)\s+({NUMBER})\s*")
+    pairs = [pattern.fullmatch(row) for row in rows]
+    preceding = next((line for line in reversed(lines[:first - 1]) if line.strip()), "")
+    following = next((line for line in lines[last:] if line.strip()), "")
+    if any(pattern.fullmatch(line) for line in (preceding, following)):
+        return ()
+    if not pairs or any(not match or min(reported_interval(match[i])[0] for i in (2, 4)) <= 0 for match in pairs):
+        return ()
+    return tuple(match[i] for match in pairs for i in (1, 3))
 
 
 def _nearest_heading(span, headings):
@@ -99,6 +115,65 @@ def read_quantity_lane(document, page, lane):
     else:
         return None
     return reading["number"], heading, anchor, value
+
+
+def declared_ndpr_byproduct(document, binding, parent, caption, value, entries):
+    """Bind an issuer-declared oxide by-product to the already selected resource row."""
+    proof = parent["evidence"]
+    if (binding["field"], parent["category"], parent["material"], parent["basis"], parent["raw_unit"]) != (
+            "ndpr", "INFERRED_ONLY", "WHOLE_ORE", "TREO", "ppm") or not parent["statement_id"]:
+        return None
+    page = value.physical_page
+    caption_line = binding["caption"]["line"]
+    heading_line, heading_label = binding["lane"]["heading"]
+    lines = document.locate(page).text.splitlines()
+    raw = " ".join(lines[value.line - 1].split())
+    treo = read_quantity_lane(document, page, {**binding["lane"], "heading": (heading_line, "TREO (ppm)")})
+    if (page != proof["page"] or page != caption["page"] or raw != proof["quote"]
+            or not caption_line < heading_line < value.line or any(is_numbered_table_caption(line) for line in lines[caption_line:value.line])
+            or not treo or (treo[0], treo[3].locator) != (parent["raw_value"], proof["locator"])
+            or heading_label != "NdPr (ppm)"):
+        return None
+    date = unique_match(item for item in entries.get("mre_date", ()) if item["statement_id"] == parent["statement_id"]
+                        and item["evidence"]["sha256"] == proof["sha256"] and item["evidence"]["locator"] == caption["locator"])
+    threshold = unique_match(item["evidence"] for item in entries.get("mre_cutoff", ())
+                             if item["statement_id"] == parent["statement_id"] and item["scope"] == parent["scope"]
+                             and item["evidence"]["sha256"] == proof["sha256"]
+                             and item["evidence"]["metadata"].get("table_reference") == caption
+                             and item["evidence"]["metadata"].get("temporal_decision_id") == proof["metadata"].get("temporal_decision_id"))
+    anchors = {key: bound_line_anchor(document, pin) for key, pin in binding["declaration"].items()}
+    if not date or not date["statement_date"] or not threshold or not all(anchors.values()):
+        return None
+    model, cutoff, material, role, factors = (anchors[key] for key in ("model", "cutoff", "material", "role", "factors"))
+    title = re.fullmatch(r"Table (\d+): (.+?) Inferred Mineral Resource estimates.*", caption["quote"])
+    raw_cutoff = re.fullmatch(rf"These estimates have been derived by applying a ({NUMBER})\s*(ppm|g/t) (\w+) grade threshold to individual model cells\.", cutoff["quote"])
+    selected_cutoff = threshold["metadata"]["cutoff"]
+    stated_role = (f"The TREO grades for material included in the {selected_cutoff['analyte']} Mineral Resource "
+                   "are also reported for consideration as a by-product. The combined NdPr oxide grades are also reported.")
+    if (not title or model["quote"] != f"The Mineral Resource estimates derived from the {title[2]} resource model are presented in Table {title[1]}."
+            or not raw_cutoff or raw_cutoff.groups() != tuple(selected_cutoff[key] for key in ("amount", "unit", "analyte"))
+            or not model["page"] == cutoff["page"] == material["page"] == role["page"]
+            or "limited to material located within model cells flagged as oxide or transition zone" not in material["quote"]
+            or role["quote"] != stated_role):
+        return None
+    rows = [anchors[member] for member in NDPR_SPECIES]
+    if not (re.fullmatch(r"Table \d+: .+ oxide conversion factors", factors["quote"], flags=re.I)
+            and all(row["page"] == factors["page"] and row["quote"].startswith(member + " ")
+                    for member, row in zip(NDPR_SPECIES, rows, strict=True))):
+        return None
+    first, last = binding["factor_rows"]
+    if not binding["declaration"]["factors"]["line"] < first <= last or any(
+            not first <= binding["declaration"][member]["line"] <= last for member in NDPR_SPECIES):
+        return None
+    if binding["caption"]["locator"] != f"PDF page {page}, line {caption_line}":
+        return None
+    species = _oxide_conversion_species(document, factors["page"], first, last)
+    if sorted(member for member in species if member.startswith(("Nd", "Pr"))) != sorted(NDPR_SPECIES):
+        return None
+    return parent["category"], parent["statement_id"], parent["material"], {
+        "byproduct_declaration": anchors, "cutoff_witness": threshold, "bound_estimate_date": date["statement_date"],
+        "estimate_date_witness": date["evidence"], "reported_context_witness": role, "reported_cutoff_witness": cutoff,
+    }
 
 
 def read_panel_cells(document, panel, label, row, required):

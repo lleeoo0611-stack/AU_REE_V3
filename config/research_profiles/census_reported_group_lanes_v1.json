@@ -495,6 +495,81 @@
   ],
   "bindings": [
     {
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "field": "ndpr",
+      "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+      "scope": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025",
+      "parent_field": "inf_treo_grade",
+      "relationship": "DECLARED_BYPRODUCT",
+      "parent": {
+        "page": 7,
+        "line": 45,
+        "locator": "PDF page 7, line 45",
+        "quote": "7.23 102 538 104",
+        "entry_locator": "PDF page 7, line 45, columns 73-75"
+      },
+      "caption": {
+        "page": 7,
+        "line": 41,
+        "locator": "PDF page 7, line 41",
+        "quote": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025"
+      },
+      "lane": {
+        "heading": [
+          43,
+          "NdPr (ppm)"
+        ],
+        "row": 45,
+        "unit": "ppm"
+      },
+      "factor_rows": [
+        36,
+        50
+      ],
+      "declaration": {
+        "model": {
+          "page": 14,
+          "line": 18,
+          "locator": "PDF page 14, line 18",
+          "quote": "The Mineral Resource estimates derived from the Block 3 East resource model are presented in Table 1."
+        },
+        "cutoff": {
+          "page": 14,
+          "line": 19,
+          "locator": "PDF page 14, line 19",
+          "quote": "These estimates have been derived by applying a 70g/t Ga2O3 grade threshold to individual model cells."
+        },
+        "factors": {
+          "page": 13,
+          "line": 32,
+          "locator": "PDF page 13, line 32",
+          "quote": "Table 7: Gallium and rare earth element oxide conversion factors"
+        },
+        "Nd2O3": {
+          "page": 13,
+          "line": 44,
+          "locator": "PDF page 13, line 44",
+          "quote": "Nd2O3 1.166 Tm2O3 1.142"
+        },
+        "Pr6O11": {
+          "page": 13,
+          "line": 42,
+          "locator": "PDF page 13, line 42",
+          "quote": "Pr6O11 1.208 Er2O3 1.143"
+        },
+        "material": {
+          "page": 14,
+          "locator": "PDF page 14, lines 27-28",
+          "quote": "The reported Mineral Resource is limited to material located within model cells flagged as oxide or transition zone, most of which is within 100m of the surface."
+        },
+        "role": {
+          "page": 14,
+          "locator": "PDF page 14, lines 30-31",
+          "quote": "The TREO grades for material included in the Ga2O3 Mineral Resource are also reported for consideration as a by-product. The combined NdPr oxide grades are also reported."
+        }
+      }
+    },
+    {
       "project_id": "AU-ad64122c217f0dbfabc8",
       "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
       "scope": "Barkly Inferred Mineral Resource Vanadis and Benmara at 570 ppm MREO",

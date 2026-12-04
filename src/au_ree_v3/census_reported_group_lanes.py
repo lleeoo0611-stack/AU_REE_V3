@@ -17,7 +17,8 @@ from .census_raster_resources import verify_resource_raster_precision
 from .census_resource_compilation import resource_compilation_facts, stated_contained_summary_facts
 from .census_resource_quantity_lanes import (
     CLASSIFIED_TREO_SUM, REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, classified_treo_subtotal,
-    read_classification_mass_lanes, read_line_spans, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group,
+    declared_ndpr_byproduct, read_classification_mass_lanes, read_line_spans, read_panel_cells, read_quantity_lane,
+    unique_match, verify_printed_group,
 )
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .development import publication_calendar_date
@@ -158,6 +159,8 @@ def _read_group(document, entries, binding):
     kind = binding["relationship"]
     if kind == "CLASSIFIED_ROW":
         relationship = _direct_classified(document, binding, parent, value)
+    elif kind == "DECLARED_BYPRODUCT":
+        relationship = declared_ndpr_byproduct(document, binding, parent, caption, value, entries)
     elif kind == "EQUIVALENT_TOTAL":
         relationship = _equivalent_total(document, binding, parent, value)
     elif kind == "TOTAL_SUMMARY":
@@ -946,6 +949,7 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
                               caption=caption, parent_scope=parent["evidence"], header=heading.to_dict(),
                               unit_anchor=unit.to_dict(), **relation, **timing)
         yield field, number, proof, {"raw_value": number, "raw_unit": unit_label, "unit": unit_label, "basis": "+".join(_PAIRS[field]),
-                                    "category": category, "scope": parent["scope"], "statement_date": parent["statement_date"],
+                                    "category": category, "scope": parent["scope"],
+                                    "statement_date": relation.get("bound_estimate_date", parent["statement_date"]),
                                     "statement_id": statement, "material": material,
                                     "native_precision": (format(low, "f"), format(high, "f"))}

@@ -28,6 +28,51 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_declared_ndpr_byproduct_uses_selected_original_resource_and_oxides(self):
+        title = "Table 1: Eastern Block Inferred Mineral Resource estimates - October 2025"
+        amounts = row("7.23", "102", "538", "104")
+        factors = "Table 7: Gallium and rare earth element oxide conversion factors"
+        model = "The Mineral Resource estimates derived from the Eastern Block resource model are presented in Table 1."
+        cutoff = "These estimates have been derived by applying a 70g/t Ga2O3 grade threshold to individual model cells."
+        material = "The reported Mineral Resource is limited to material located within model cells flagged as oxide or transition zone."
+        role = ("The TREO grades for material included in the Ga2O3 Mineral Resource are also reported for consideration "
+                "as a by-product. The combined NdPr oxide grades are also reported.")
+        pages = ("\n".join((title, row("Tonnage (Mt)", "Ga2O3 (ppm)", "TREO (ppm)", "NdPr (ppm)"), amounts)),
+                 "\n".join((factors, "Oxide Conversion factor Oxide Conversion factor",
+                            "Pr6O11 1.208 Er2O3 1.143", "Nd2O3 1.166 Tm2O3 1.142")),
+                 "\n".join((model, cutoff, material, role)))
+        caption = ref(1, 1, title)
+        pin = {"source_sha256": SHA, "scope": title, "parent_field": "inf_treo_grade", "field": "ndpr",
+               "relationship": "DECLARED_BYPRODUCT", "caption": {**caption, "line": 1},
+               "parent": ref(1, 3, "7.23 102 538 104", entry_locator="PDF page 1, line 3, columns 39-41"),
+               "lane": {"heading": (2, "NdPr (ppm)"), "row": 3, "unit": "ppm"}, "factor_rows": (3, 4),
+               "declaration": {"factors": {**ref(2, 1, factors), "line": 1},
+                               "Pr6O11": {**ref(2, 3, "Pr6O11 1.208 Er2O3 1.143"), "line": 3},
+                               "Nd2O3": {**ref(2, 4, "Nd2O3 1.166 Tm2O3 1.142"), "line": 4},
+                               "model": ref(3, 1, model), "cutoff": ref(3, 2, cutoff),
+                               "material": ref(3, 3, material), "role": ref(3, 4, role)}}
+        selected = parent(title, pin["parent"], raw_value="538")
+        selected["category"] = "INFERRED_ONLY"
+        selected["evidence"]["metadata"] = {"temporal_decision_id": "eligible"}
+        entries = {"inf_treo_grade": [selected],
+                   "mre_date": [{"statement_id": selected["statement_id"], "statement_date": "2025-10",
+                                 "evidence": {**caption, "sha256": SHA}}],
+                   "mre_cutoff": [{"statement_id": selected["statement_id"], "scope": title,
+                                   "evidence": {"sha256": SHA, "metadata": {"table_reference": caption,
+                                       "temporal_decision_id": "eligible",
+                                       "cutoff": {"amount": "70", "unit": "g/t", "analyte": "Ga2O3"}}}}]}
+
+        def read(views, selection=entries):
+            return _read_group(PDFDocument(SHA, views, "fixture"), selection, pin)
+
+        result = read(pages)
+        self.assertEqual(result[2][0], "104")
+        self.assertEqual(result[3][3]["bound_estimate_date"], "2025-10")
+        self.assertIsNone(read((pages[0], pages[1] + "\nPr2O3 1.171 Y2O3 1.27", pages[2])))
+        self.assertIsNone(read((pages[0], pages[1], pages[2].replace("70g/t", "60g/t"))))
+        self.assertIsNone(read(pages, {**entries, "mre_date": []}))
+        self.assertIsNone(read(pages, {**entries, "inf_treo_grade": [{**selected, "material": "CONCENTRATE"}]}))
+
     def test_native_subtotal_keeps_approximation_and_rejects_other_table_or_cutoff(self):
         caption = "The Example Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO"
         dry = "Mineral Resource tonnages are reported on a dry basis."
