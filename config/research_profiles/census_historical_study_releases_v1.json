@@ -191,6 +191,57 @@
   ],
   "reported_product_descriptions": [
     {
+      "project_id": "AU-efff91a06cf344122d88",
+      "source_sha256": "3d643307c8c54add07985703bc430060cc8eaefb63ab1918254617bdd1a86ca8",
+      "intake_sha256": "95883d6ee963f2f95d4f3747ad769e82e4721544cd835c2383c4576dba21b6f8",
+      "url": "https://wcsecure.weblink.com.au/pdf/LYC/00509633.pdf",
+      "statement_date": "2005-03-30",
+      "scope": "Mt Weld Rare Earths Feasibility Study",
+      "stage": "Feasibility Study",
+      "product_report": {
+        "page": 1,
+        "quote": "produce intermediate Rare Earths products and an iron oxide based co-product"
+      },
+      "scope_anchor": {
+        "page": 1,
+        "quote": "Completion of the Mt Weld Rare Earths Feasibility Study"
+      }
+    },
+    {
+      "project_id": "AU-f46f6d53e7196650495d",
+      "source_sha256": "3a2fa16834724d4f660b064d587afc7ed2b731c927aa3f91f79a637e662b84f0",
+      "intake_sha256": "dd8f73258d3d96e66bd13ae6b667478ac51a4b6fbb39535b280964d6b3c19da0",
+      "url": "https://announcements.asx.com.au/asxpdf/20190618/pdf/445xm614yw5s9f.pdf",
+      "statement_date": "2019-06-18",
+      "scope": "Kalkaroo",
+      "stage": "PFS",
+      "product_report": {
+        "page": 6,
+        "quote": "The final saleable product produced by the conventional flotation processing circuit is copper concentrate containing average levels of 27.5% copper and 12.7 g/t gold."
+      },
+      "scope_anchor": {
+        "page": 2,
+        "quote": "Copper concentrates from the Kalkaroo Project are planned to be transported via road train"
+      }
+    },
+    {
+      "project_id": "AU-fb4e914f86102baa414a",
+      "source_sha256": "dee9e9a82580cacc2d058667f80be8ab1cb25675b24f02a99b19b16735fb510f",
+      "intake_sha256": "578a5e1191ac2e33f2b4683a839412586a24a4dfe6b99f918906bc070b306d2d",
+      "url": "https://announcements.asx.com.au/asxpdf/20150731/pdf/4306vvxxtcg1q8.pdf",
+      "statement_date": "2014-10-01",
+      "scope": "WIM150",
+      "stage": "BFS",
+      "product_report": {
+        "page": 3,
+        "quote": "producing an average of 74 ktpa of high quality premium zircon flour"
+      },
+      "scope_anchor": {
+        "page": 3,
+        "quote": "About the WIM150 Project"
+      }
+      },
+    {
       "project_id": "AU-cae6c11543b0da5f840d",
       "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
       "receipt_sha256": "cb3879f5f27dfc65a88588360729ed3a1434b78e5c27206c19f2e53a990eb531",

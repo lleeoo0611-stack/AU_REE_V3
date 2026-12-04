@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_forecast_display import (
-    annual_product_rows, configured_product_descriptions, product_description_rows, read_steady_state_product,
-    sold_product_rows, steady_state_product_rows,
+    annual_product_rows, archived_study_product_rows, configured_product_descriptions, product_description_rows,
+    read_steady_state_product, sold_product_rows, steady_state_product_rows,
 )
 from au_ree_v3.census_historical_studies import (
     _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
@@ -19,6 +19,46 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_archived_products_require_selected_milestone_and_exact_receipt(self):
+        sha, intake = "a" * 64, "b" * 64
+        url, scope = "https://example.org/study.pdf", "Example Rare Earths Feasibility Study"
+        planned = "produce intermediate Rare Earths products and an iron oxide based co-product"
+        heading = f"Completion of the {scope}"
+        document = PDFDocument(sha, (f"{heading}\n{planned}",), "fixture")
+        pin = {
+            "source_sha256": sha, "intake_sha256": intake, "url": url,
+            "scope": scope, "stage": "Feasibility Study", "statement_date": "2005-03-30",
+            "scope_anchor": {"page": 1, "quote": heading},
+            "product_report": {"page": 1, "quote": planned},
+        }
+        evidence = {
+            "sha256": sha, "url": url, "published_at": "2005-03-31",
+            "metadata": {"report_intake_sha256": intake, "temporal_decision_id": "decision"},
+        }
+        study = {"origin": "PUBLISHED_MILESTONE", "scope": scope, "statement_date": "2005-03-30",
+                 "date_basis": "RESULTS_RELEASE_DATE", "context": {"stage": "Feasibility Study"}, "evidence": evidence}
+        survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"pdf"), cache=SimpleNamespace(pdf=lambda *_: document))
+
+        def replay(studies, cutoff="2026-12-01", captured=sha, bindings=pin):
+            with (
+                patch("au_ree_v3.census_forecast_display.public_intake_rows", return_value=[]),
+                patch("au_ree_v3.census_forecast_display.exact_public_response", return_value={"sha256": captured}),
+            ):
+                return list(archived_study_product_rows(bindings, survey, cutoff, studies))
+
+        rows = replay([study])
+        self.assertEqual([row[:3] for row in rows],
+                         [("product", "intermediate Rare Earths products", "FORECAST"),
+                          ("product", "iron oxide based co-product", "FORECAST")])
+        self.assertNotEqual(rows[0][3]["locator"], rows[1][3]["locator"])
+        self.assertEqual(rows[0][3]["published_at"], "2005-03-31")
+        self.assertEqual(rows[0][4]["statement_date"], "2005-03-30")
+        self.assertEqual(replay([study], cutoff="2005-03-30"), [])
+        self.assertEqual(replay([study], captured="c" * 64), [])
+        self.assertEqual(replay([study], bindings={**pin, "intake_sha256": "c" * 64}), [])
+        self.assertEqual(replay([{**study, "scope": "Other project"}]), [])
+        self.assertEqual(replay([study, study]), [])
+
     def test_steady_state_forecast_distinguishes_annual_output_lifetime_mass_and_design_rate(self):
         sha, capture = "a" * 64, "b" * 64
         day, scope = "2026-11-18", "Example Niobium Project"
