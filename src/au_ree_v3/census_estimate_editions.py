@@ -1,13 +1,17 @@
 """Verify date bounds for scoped first editions and publisher restatements."""
 
+from hashlib import sha256
 import re
 import unicodedata
 
 from .census_display_evidence import display_temporal, source_anchor
 from .census_display_oxide_geometry import read_footer_estimate_panel
+from .census_resource_quantity_lanes import read_ore_mass_partition, unique_match
 from .census_scoped_restatements import SCHEMA, bound_asx_estimate, bound_scope_statement_id, verified_asx_reaffirmation
+from .contracts import canonical_json
 from .development import publication_calendar_date
 from .derivation_math import converted_reported_interval
+from .documents import DocumentError
 from .normalization import exact_unit_exponent, reported_interval
 from .observations import NUMBER
 from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values, reviewed_resource_effective_date
@@ -34,6 +38,12 @@ _APPLIED_OUTLINE_CUTOFF = re.compile(
     r'\bcut-off\s+[“"](?P<model>[^”"]+)[”"]\s+of (?P<literal>.+?/\s*tonnes?) '
     r'was used as a boundary between mineralised and non-\s*mineralised .+?alluvium\.', re.I,
 )
+_ORE_PARTITION_SUM = {
+    "id": "census-display-measured-indicated-ore-mass-v1",
+    "expression": "Measured (Mt) + Indicated (Mt)",
+    "unit": "Mt",
+    "precision": "sum the bounds of the two printed masses and verify all classes against the printed total",
+}
 
 
 def _witness(document, spec):
@@ -419,3 +429,76 @@ def reviewed_estimate_edition_facts(inputs, project, entries, scoped, survey, qu
         yield from (item for item in _edition_facts(survey, pins[0], project, scope, current, validity, entries) if not entries.get(item[0]))
     except (OSError, ValueError):
         return
+
+
+def _partition_edition(survey, source, caption, panel, cutoff):
+    decision = source["metadata"]["temporal_decision"]
+    if (decision["source_sha256"], decision["cutoff"], decision["status"], decision["decision_id"]) != (
+            source["sha256"], cutoff, "ELIGIBLE", source["metadata"]["temporal_decision_id"]):
+        raise ValueError("Expected a temporally eligible exact edition")
+    pdf = survey.document(source["sha256"])
+    if not pdf or not (anchor := _witness(pdf, caption)) or _proof(anchor) != caption:
+        raise ValueError("Missing the exact resource table caption")
+    rows, headers = read_ore_mass_partition(pdf, caption, panel)
+    line = panel["cutoff_line"]
+    raw = pdf.locate(anchor.page, line=line).text
+    cutoffs = reported_cutoff_values(raw)
+    if len(cutoffs) != 1 or cutoffs[0]["kind"] != "ECONOMIC":
+        raise ValueError("The mass partition requires its own applied economic cutoff")
+    return {"rows": rows, "headers": headers, "cutoff": cutoffs[0],
+            "cutoff_reference": {"page": anchor.page, "quote": " ".join(raw.split()),
+                                 "locator": f"PDF page {anchor.page}, line {line}"}}
+
+
+def _replayed_partition(date, pin, survey, cutoff):
+    source = date["evidence"]
+    meta = source["metadata"]
+    origin = meta["original_resource_release"]
+    if (origin["sha256"] != pin["original"]["source_sha256"]
+            or meta["temporal_decision"].get("historical_bound_origin_decision_id")
+            != origin["metadata"]["temporal_decision_id"]):
+        raise ValueError("The publisher restatement must identify the qualified first edition")
+    before = _partition_edition(survey, origin, {k: origin[k] for k in ("page", "quote", "locator")},
+                                pin["ore_mass_partition"]["original"], cutoff)
+    after = _partition_edition(survey, source, meta["table_reference"], pin["ore_mass_partition"]["restatement"], cutoff)
+    if (before["cutoff"] != after["cutoff"]
+            or {k: v["text"] for k, v in before["rows"].items()} != {k: v["text"] for k, v in after["rows"].items()}):
+        raise ValueError("Original and restated class masses and cutoff must agree")
+    classes = ("Measured", "Indicated")
+    inputs = [before["rows"][label] for label in classes]
+    value, low, high = (format(sum(bounds), "f") for bounds in zip(*(reported_interval(row["text"]) for row in inputs), strict=True))
+    operands = [{"chemical_basis": label, "value": row["text"], "unit": "Mt",
+                 "evidence": {"sha256": origin["sha256"], "url": origin["url"], "page": origin["page"],
+                              "quote": row["text"], "locator": row["locator"]}}
+                for label, row in zip(classes, inputs, strict=True)]
+    details = {"display_formula": _ORE_PARTITION_SUM, "formula": _ORE_PARTITION_SUM["expression"],
+               "formula_sha256": sha256(canonical_json(_ORE_PARTITION_SUM).encode()).hexdigest(),
+               "operands": operands, "original_partition": before, "matching_partition": after,
+               "cutoff": after["cutoff"], "rounding_interval": [low, high], "display_only": True}
+    proof = {**source, "metadata": {**meta, **details}}
+    fields = {"unit": "Mt", "basis": "ORE", "material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL",
+              "scope": date["scope"], "statement_id": date["statement_id"], "statement_date": date["statement_date"],
+              "date_basis": date["date_basis"], "native_precision": (low, high), "badges": ["CALCULATED"]}
+    return "mi_ore_mt", value, proof, fields
+
+
+def reviewed_partition_mass(entries, inputs, project, survey, cutoff):
+    """Project M&I mass from a balanced partition in an already matched issuer estimate."""
+    if not cutoff or entries.get("mi_ore_mt"):
+        return None
+    profile = inputs.get("census_referenced_estimate_publications_v1", {})
+    if profile.get("schema") != SCHEMA:
+        return None
+    pin = unique_match(item for item in profile.get("scoped_editions", ())
+                       if item["project_id"] == project.project_id and item.get("ore_mass_partition"))
+    if not pin:
+        return None
+    date = unique_match(item for item in entries.get("mre_date", ()) if item["date_basis"] == "PUBLICATION_UPPER_BOUND"
+                        and item["statement_id"] and item["statement_date"] <= cutoff
+                        and item["evidence"].get("sha256") == pin["report_sha256"])
+    if not date:
+        return None
+    try:
+        return _replayed_partition(date, pin, survey, cutoff)
+    except (DocumentError, KeyError, OSError, ValueError):
+        return None

@@ -11,7 +11,7 @@ from . import classified_oxide_mass as classified
 from .census_composition_formulas import BY_GROUP, REGISTRY_V2_SHA256, Quantity, evaluate_formula, registered_formula
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
-from .census_estimate_editions import reviewed_estimate_edition_facts
+from .census_estimate_editions import reviewed_estimate_edition_facts, reviewed_partition_mass
 from .census_estimate_dates import (
     reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_citation, reviewed_original_estimate_year, reviewed_resource_panel_date,
     reviewed_footer_table_month, reviewed_referenced_estimate_date, reviewed_resource_note_date,
@@ -586,6 +586,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
         yield "mre_cutoff", *statement_cutoff
     if getattr(survey, "research_timezone", None):
         yield from reviewed_estimate_edition_facts(inputs, project, entries, scoped, survey, qualified)
+    if mass := reviewed_partition_mass(entries, inputs, project, survey, cutoff):
+        yield mass
     if absence := reviewed_dated_resource_absence(entries, inputs, project, scoped, survey, qualified, cutoff):
         yield "mre_status", *absence
     yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)

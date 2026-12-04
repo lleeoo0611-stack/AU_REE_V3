@@ -445,3 +445,5 @@ R252 核對政府原報與兩份發行人表格，補入 Brockman 的 Inferred T
 R253 核對 Cummins Range 同版品位口徑，補入 Indicated TREO 品位 5,010 ppm，候選展示有值達 1,570 格。[逐格證據與雙 CAS 重播](../research/census_indicated_treo_basis_r253.md)
 
 R254 回讀 16 案的發行人礦權號碼，候選展示有值達 1,586 格。[逐格證據與雙 CAS 重播](../research/census_issuer_tenement_replay_r254.md)
+
+R255 依 ABx 同版估算的互斥分類核對 Deep Leads M&I 礦石量 47.2 Mt，候選展示有值達 1,587 格。[逐格證據與雙 CAS 重播](../research/census_measured_indicated_ore_mass_r255.md)
