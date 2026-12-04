@@ -9,7 +9,8 @@ from au_ree_v3.census_display_standard import (
 )
 
 
-from au_ree_v3.census_display_evidence import audit_mre_window, resource_window_mentions
+from au_ree_v3.census_resource_window import audit_mre_window, resource_window_mentions
+from au_ree_v3.documents import PDFDocument
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -156,6 +157,50 @@ class CensusDisplayStandardTests(unittest.TestCase):
         matches, exclusions = resource_window_mentions(pages)
         self.assertEqual(matches, [2])
         self.assertEqual([page["physical_page"] for page in exclusions], [1, 2])
+
+    def test_prospective_language_keeps_separate_published_estimates(self):
+        prospective = ("Progressed maiden Mineral Resource Estimate (“MRE”) and Phase 2 metallurgical "
+                       "optimisation work on the Example Reefs discovery, with the maiden MRE expected to be "
+                       "completed in the coming weeks.")
+        milestone = "The shares are issued upon reporting to the ASX a mineral resource in accordance with the JORC Code."
+        aim = "The survey provides key structural information to inform a maiden mineral resource estimation."
+        actual = "The Project's Inferred Mineral Resource estimate is 42 Mt."
+        matches, exclusions = resource_window_mentions((prospective, milestone, aim, prospective + " " + actual, actual))
+        self.assertEqual(matches, [4, 5])
+        self.assertEqual([page["physical_page"] for page in exclusions], [1, 2, 3, 4])
+
+    def test_other_project_scope_discounts_only_the_verified_native_section(self):
+        other_pid = "AU-00000000000000000002"
+        other = SimpleNamespace(project_id=other_pid, name="Neighbor Project", listing_code="NBR")
+        target = SimpleNamespace(project_id=PROJECT, name="Focus Project", listing_code="FCS")
+        prefix = ("Mineral Resources Statement The following information is provided in accordance with Listing Rule 5.21. "
+                  "Summary Estimate of Mineral Resources for Neighbor Project as at 30 September 2023. ")
+        footer = ("Competent Person Statement The Mineral Resources stated here were compiled by an expert. "
+                  "The original assumptions continue to apply and have not materially changed.")
+        section = prefix + "Inferred Mineral Resource of 85 Mt. " + footer
+        actual = "The Focus Project has a Mineral Resource Estimate of 42 Mt."
+        dates = {(PROJECT, SHA): "2026-11-02"}
+        edition = {"kind": "pdf", "source_key": "native", "sha256": SHA, "project_ids": [PROJECT],
+                   "url": "https://example.com/report.pdf"}
+
+        def review(page, *, quote=section, subject=other_pid, sha=SHA):
+            document = PDFDocument(sha, (page,), "native")
+            survey = SimpleNamespace(pages=lambda _: document.pages, document=lambda _: document, readable_pages=lambda _: (1,))
+            profile = {"schema": "census-resource-scope-sections-v1", "records": [{
+                "project_id": PROJECT, "source_sha256": SHA, "subject_project_id": subject,
+                "physical_page": 1, "kind": "RESOURCE_SECTION", "quote": quote,
+            }]}
+            return audit_mre_window([edition], dates, survey, PROJECT, "2026-12-01",
+                                    registry={PROJECT: target, other_pid: other}, scope_profile=profile)
+
+        isolated = review(section)
+        self.assertTrue(isolated["no_mre_in_reviewed_sources"])
+        bound = isolated["other_project_mentions"][0]["pages"][0]["bindings"][0]
+        self.assertEqual((bound["subject_project_id"], bound["quote"]), (other_pid, section))
+        for value in (review(section + " " + actual), review(section, subject=PROJECT),
+                      review(section, sha="f" * 64), review(section.replace("85 Mt", "90 Mt")),
+                      review(prefix + actual + " " + footer, quote=prefix + actual + " " + footer)):
+            self.assertFalse(value["no_mre_in_reviewed_sources"])
 
     def test_resource_window_keeps_partial_review_pages_visible(self):
         edition = {"kind": "pdf", "sha256": SHA}
