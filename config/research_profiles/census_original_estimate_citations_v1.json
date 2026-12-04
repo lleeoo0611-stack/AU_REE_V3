@@ -119,5 +119,50 @@
         ]
       }
     }
+  ],
+  "linked_originals": [
+    {
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "capture_sha256": "19d0f974d97c8db43f92c5efeec506174c45cae8ba3c43ecf61389a1ab819889",
+      "scope_locator": "PDF page 6, lines 1-9",
+      "caption_lines": [
+        1,
+        2
+      ],
+      "total_line": 9,
+      "original": {
+        "date": {
+          "page": 1,
+          "locator": "PDF page 1, line 6",
+          "quote": "ASX Release / 24 March 2026"
+        },
+        "issuer": {
+          "page": 1,
+          "locator": "PDF page 1, lines 48-50",
+          "quote": "Mount Ridley Mines Limited (ASX: MRD) (“Mount Ridley” or “the Company”) is pleased to report its Heavy Rare Earth Oxide Mineral Resource Estimate (JORC 2012) at the Company’s wholly owned Mt Ridley Project, located 25 km northeast of Esperance, Western Australia."
+        },
+        "scope": {
+          "page": 5,
+          "locator": "PDF page 5, lines 37-38",
+          "quote": "The Mineral Resource areas known as Blocks 1and 2 are situated in the vicinity of Mt Ridley and Lake Halbert region of Western Australia. The MRE hosting the REE mineralisation comprises four exploration licenses"
+        },
+        "declaration": {
+          "page": 5,
+          "locator": "PDF page 5, lines 47-49",
+          "quote": "Table 1 presents the new JORC 2012 Resource Estimate (JORC 2012) for the Inferred category, applying a >300 ppm TREO cut-off. The resource currently stands at 122.54Mt at 889 ppm TREO ranking it amongst the largest regolith hosted publicly reported JORC-compliant HREE Mineral Resources globally."
+        },
+        "caption": {
+          "page": 6,
+          "locator": "PDF page 6, lines 1-2",
+          "quote": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off)"
+        },
+        "total": {
+          "page": 6,
+          "locator": "PDF page 6, line 9",
+          "quote": "Total Inferred 1.82 122,546,251 889 364 525 233"
+        }
+      }
+    }
   ]
 }

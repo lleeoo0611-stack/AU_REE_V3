@@ -16,7 +16,9 @@ from .observations import NUMBER, digest, exact_value
 from .public_source_intake import RECEIPT_SCHEMA
 from .resource_display_layout import reviewed_resource_scope
 from .resource_statement_binding import discover_first_publication_witness, first_publication_upper_bound
-from .resource_statement_qualifiers import reported_cutoff_values, resource_effective_by_cutoff, reviewed_resource_effective_date
+from .resource_statement_qualifiers import (
+    bind_statement_qualifiers, reported_cutoff_values, resource_effective_by_cutoff, reviewed_resource_effective_date,
+)
 from .resource_statement_text import is_mineral_resource_statement, original_resource_quote, registered_resource_scope
 from .resource_table_binding import candidate_numeric_spans, column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span
 from .source_link_discovery import replay_pdf_link_pages
@@ -57,6 +59,12 @@ _ORIGIN_CITATION_PROFILE = "census-original-estimate-citations-v1"
 _INFERRED_THM = re.compile(rf"\bInferred(?: Mineral Resource(?: estimate)?(?: \(MRE\))?|\))? of "
                           rf"(?P<ore>{NUMBER})\s*Mt\s*@\s*(?P<grade>{NUMBER})% "
                           r"(?:Total Heavy Mineral \()?THM\)? grade\b", re.I)
+_NEW_INFERRED_TABLE = re.compile(
+    r"^Table (?P<number>[1-9]\d*) presents the new JORC 2012 Resource Estimate(?: \(JORC 2012\))? "
+    r"for the Inferred category, applying a ", re.I,
+)
+_BLOCK_SCOPE = re.compile(r"\bBlocks?\s+(\d+)\s*(?:and|&)\s*(\d+)\b", re.I)
+_DATED_ASX_COVER = re.compile(r"^ASX Release / (\d{1,2} [A-Za-z]+ \d{4})$", re.I)
 
 
 def reported_estimate_year(caption, cutoff):
@@ -656,7 +664,11 @@ def reviewed_original_estimate_citation(inputs, project, entries, scoped, survey
     """Bind a dated original ASX estimate to its later issuer citation for display."""
     profile = inputs.get(_ORIGIN_CITATION_PROFILE.replace("-", "_"), {})
     scopes = entries.get("mre_scope", ())
-    if entries.get("mre_date") or len(scopes) != 1 or profile.get("schema") != _ORIGIN_CITATION_PROFILE:
+    if entries.get("mre_date") or profile.get("schema") != _ORIGIN_CITATION_PROFILE:
+        return None
+    if linked := _linked_original_asx_bound(profile, project, scopes, scoped, survey, qualified, cutoff):
+        return linked
+    if len(scopes) != 1:
         return None
     scope, = scopes
     sha = scope["evidence"].get("sha256")
@@ -682,6 +694,82 @@ def reviewed_original_estimate_citation(inputs, project, entries, scoped, survey
         return _read_original_citation(survey, document, source, later, cited, pin, scope, ore, cutoff)
     except (DocumentError, OSError, ValueError, ImportError):
         return None
+
+
+def new_inferred_table_link(declaration, caption, scope_text, project_scope, cutoff):
+    """Link a newly declared table to the registered block pair and exact printed cutoff."""
+    announced = _NEW_INFERRED_TABLE.match(declaration)
+    table = re.match(r"^Table ([1-9]\d*)\b", caption, re.I)
+    quoted_blocks = _BLOCK_SCOPE.search(scope_text)
+    project_blocks = _BLOCK_SCOPE.fullmatch(project_scope.removesuffix(" resource scope"))
+    return bool(announced and table and announced["number"] == table[1] and quoted_blocks and project_blocks
+                and quoted_blocks.groups() == project_blocks.groups() and cutoff
+                and reported_cutoff_values(declaration) == reported_cutoff_values(caption) == (cutoff,))
+
+
+def _linked_original_roles(document, pin, scope, project, reviewed):
+    anchors = {role: original_resource_quote(document, spec["page"], spec["quote"]) for role, spec in pin["original"].items()}
+    if any(not item or item.locator != pin["original"][role]["locator"] for role, item in anchors.items()):
+        return None
+    heading, row, notice = (anchors[key] for key in ("caption", "total", "declaration"))
+    if not anchors["date"].page == anchors["issuer"].page == 1 <= anchors["scope"].page == notice.page < heading.page == row.page:
+        return None
+    if not project.listing_code or not re.search(rf"\bASX:\s*{re.escape(project.listing_code)}\b", anchors["issuer"].text):
+        return None
+    cap_start, cap_end = pin["caption_lines"]
+    row_line = pin["total_line"]
+    lines = document.locate(heading.page).text.splitlines()
+    if (not cap_start <= cap_end < row_line <= len(lines)
+            or " ".join(" ".join(lines[cap_start - 1:row_line]).split()) != scope["evidence"]["quote"]
+            or not re.match(r"^Total\s+Inferred\b", row.text, re.I)):
+        return None
+    caption = tuple(original_line_span(lines, line, heading.page) for line in range(cap_start, cap_end + 1))
+    if " ".join(span.text for span in caption) != heading.text or " ".join(lines[row_line - 1].split()) != row.text:
+        return None
+    roles = bind_statement_qualifiers(document, caption, physical_page=row.page, row_line=row_line,
+                                      row_text=lines[row_line - 1], reviewed=reviewed)["roles"]
+    _, _, project_scope = project.name.partition(" — ")
+    if not new_inferred_table_link(notice.text, heading.text, anchors["scope"].text, project_scope, roles["CUTOFF"]["value"]):
+        return None
+    return anchors, roles
+
+
+def _linked_original_asx_bound(profile, project, scopes, scoped, survey, qualified, cutoff):
+    pins = [pin for pin in profile.get("linked_originals", ()) if pin["project_id"] == project.project_id]
+    if len(pins) != 1 or not survey.research_timezone:
+        return None
+    pin, = pins
+    sha = pin["source_sha256"]
+    source = scoped.get(sha)
+    eligible = display_temporal(qualified, source) if source else None
+    if (not eligible or eligible.status != "ELIGIBLE" or eligible.cutoff != cutoff
+            or source["receipt_sha256"] != pin["capture_sha256"] or project.project_id not in source["project_ids"]):
+        return None
+    matches = [s for s in scopes if s["evidence"].get("sha256") == sha and s["statement_id"]
+               and s["category"] == "INFERRED_ONLY" and s["evidence"]["page"] == pin["original"]["caption"]["page"]
+               and s["evidence"]["locator"] == pin["scope_locator"]]
+    if len(matches) != 1 or not (document := survey.document(sha)):
+        return None
+    scope, = matches
+    try:
+        decided = _original_asx_publication(source, survey, cutoff)
+        if decided.status != "ELIGIBLE" or not (linked := _linked_original_roles(document, pin, scope, project, survey.date_candidates(sha))):
+            return None
+        anchors, roles = linked
+    except (DocumentError, OSError, ValueError):
+        return None
+    day = decided.publication_date
+    release = _DATED_ASX_COVER.fullmatch(anchors["date"].text)
+    if not release or publication_calendar_date(release[1]) != day or roles["ESTIMATE_EFFECTIVE_DATE"]["status"] != "UNBOUND":
+        return None
+    trace = {role: {"page": item.page, "locator": item.locator, "quote": item.text} for role, item in anchors.items()}
+    witness = trace["date"]
+    proof = source_anchor(source, **witness, published_at=day, temporal_decision_id=decided.decision_id,
+                          temporal_decision=decided.to_dict(), first_publication=trace, resource_qualifiers=roles,
+                          rule=_ORIGIN_CITATION_PROFILE, scope_anchor=scope["evidence"])
+    return f"≤ {day}", proof, {"scope": scope["scope"], "statement_id": scope["statement_id"], "statement_date": day,
+                               "date_basis": _PUBLICATION_ROLE,
+                               "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"}}
 
 
 def _later_publication_citation(pin, scoped, qualified, cutoff):
