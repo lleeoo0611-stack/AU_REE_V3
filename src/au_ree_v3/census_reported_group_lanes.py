@@ -1,10 +1,12 @@
-"""Bind reported two-oxide grades to an already witnessed Census resource statement."""
+"""Bind reported aggregates to an already witnessed Census resource statement."""
 
 import re
 
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
+from .census_public_disclosures import replay_public_disclosure
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
+from .development import publication_calendar_date
 from .documents import DocumentError
 from .normalization import reported_interval
 from .observations import NUMBER, digest
@@ -24,6 +26,10 @@ _MAGNET_MEMBERS = re.compile(
     r"The deposit contains valuable magnet REEs; neodymium \(Nd\), praseodymium \(Pr\), "
     r"dysprosium \(Dy\) and terbium \(Tb\),", re.I,
 )
+_MASS_SUBTOTAL = re.compile(rf"Measured and Indicated Resources total (?P<mass>{NUMBER})\s*Mt(?=\s+@|[.,]|$)", re.I)
+_ESTIMATE_CITATION = re.compile(r"\d+ Refer ASX Announcement dated (\d{1,2} [A-Za-z]+ \d{4})\.", re.I)
+_SUBTOTAL_CAPTION = re.compile(r"Table \d+: Updated (?P<subject>.+?) Mineral Resource Estimate by classification (?P<cutoff>.+)", re.I)
+_CLASS_MASSES = ("Measured", "Indicated", "Inferred", "Total")
 
 
 def _one(matches):
@@ -186,22 +192,21 @@ def _print_cells(document, panel, label, row, required):
             for (field, _), cell in zip(required, cells, strict=True)}
 
 
-def verify_printed_group(number, components, denominator=None):
+def verify_printed_group(number, components, denominator=None, *, ceiling=1_000_000):
     """Cross-check the as-reported aggregate at native printed precision."""
     point, low, high = reported_interval(number)
     bounds = [reported_interval(token) for token in components]
     if not bounds or any(component[1] < 0 for component in bounds):
-        raise ValueError("The component grade is outside the physical domain")
+        raise ValueError("The component quantity is outside the physical domain")
     amin, amax = (sum(component[i] for component in bounds) for i in (1, 2))
-    ceiling = 1_000_000
     if denominator is not None:
         _, dmin, dmax = reported_interval(denominator)
         if not 0 < dmin <= dmax <= 1_000_000 or amin > dmax:
             raise ValueError("The TREO denominator is outside the physical domain")
         amin, amax = 100 * amin / dmax, 100 * amax / dmin
         ceiling = 100
-    if not 0 < point <= ceiling or max(amin, low) > min(amax, high):
-        raise ValueError("The printed aggregate is inconsistent with its component grades")
+    if point <= 0 or (ceiling is not None and point > ceiling) or max(amin, low) > min(amax, high):
+        raise ValueError("The printed aggregate is inconsistent with its component quantities")
     return format(low, "f"), format(high, "f")
 
 
@@ -287,12 +292,108 @@ def _crossfoot_group_facts(entries, bindings, project, scoped, survey, qualified
             "statement_id": parent["statement_id"], "native_precision": precision}
 
 
+def _class_masses(document, caption, header, rows, summary):
+    page, first = caption["page"], int(caption["locator"].rsplit(" ", 1)[-1])
+    last = int(re.search(r"\blines? (\d+)", summary["locator"])[1])
+    lines = document.locate(page).text.splitlines()
+    if (page != summary["page"] or tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(_CLASS_MASSES)
+            or not first < header < rows[0] < rows[-1] < last <= len(lines)
+            or any(is_numbered_table_caption(line) for line in lines[first:last])):
+        raise ValueError("The classification rows and subtotal must belong to the same estimate table")
+    readings = {}
+    for name, row in zip(_CLASS_MASSES, rows, strict=True):
+        spans = _line_values(document, page, row)
+        lane = _lane(document, page, {"heading": (header, "Tonnes (Mt)"), "unit": "Mt", "row": row})
+        if not spans or spans[0].text != name or not lane:
+            raise ValueError("The report must identify each classification and mass column")
+        token, heading, unit, value = lane
+        readings[name] = {"number": token, "header": heading.to_dict(), "unit": unit.to_dict(),
+                          "value": value.to_dict(), "row": spans[0].to_dict()}
+    return readings
+
+
+def _subtotal_parent(entries, scoped, survey, qualified, binding):
+    bound = binding["parent"]
+    parent = _matched_parent(entries, {**binding, "source_sha256": bound["sha256"]})
+    edition = scoped.get(bound["sha256"])
+    proof = parent["evidence"] if parent else {}
+    temporal, _ = resource_group_temporal(edition, survey, qualified, None) if edition else (None, {})
+    if (not parent or not temporal or temporal.status != "ELIGIBLE"
+            or temporal.decision_id != proof["metadata"].get("temporal_decision_id")
+            or (parent["category"], parent["material"], parent["unit"]) != ("INFERRED_ONLY", "WHOLE_ORE", "Mt")
+            or not parent["statement_id"] or not (date := proof["metadata"].get("estimate_date_anchor"))):
+        return None
+    table = {key: date[key] for key in ("page", "quote", "locator")}
+    cutoff = _one(item["evidence"] for item in entries.get("mre_cutoff", ()) if
+                  item["evidence"].get("sha256") == bound["sha256"] and
+                  item["evidence"]["metadata"].get("temporal_decision_id") == temporal.decision_id and
+                  item["evidence"]["metadata"].get("table_reference") == table)
+    return (parent, cutoff) if cutoff else None
+
+
+def _reported_class_subtotal(document, binding, parent, cutoff):
+    summary, caption, citation = (_line_anchor(document, binding[key]) for key in ("summary", "caption", "citation"))
+    match = _MASS_SUBTOTAL.match(summary["quote"]) if summary else None
+    date = _ESTIMATE_CITATION.fullmatch(citation["quote"]) if citation else None
+    table = _SUBTOTAL_CAPTION.fullmatch(caption["quote"]) if caption else None
+    threshold = cutoff["metadata"]["cutoff"]
+    material_cutoff = (rf"at a {re.escape(threshold['amount'])}\s*{re.escape(threshold['unit'])}\s+"
+                       rf"{re.escape(threshold['analyte'])} lower cut-off grade\.")
+    if (not match or not date or not table or publication_calendar_date(date[1]) != parent["statement_date"]
+            or not re.fullmatch(material_cutoff, table["cutoff"], re.I)):
+        return None
+    subject = re.escape(table["subject"])
+    original_total = re.search(rf"\bEstimate for {subject} of (?P<mass>{NUMBER}) Mt at\b", cutoff["quote"], re.I)
+    if not original_total or not re.search(rf"(?<!\w){subject}(?!\w)", parent["scope"], re.I):
+        return None
+    masses = _class_masses(document, caption, binding["header_line"], binding["rows"], summary)
+    _, lower, upper = reported_interval(masses["Inferred"]["number"])
+    if (not lower <= reported_interval(parent["value"])[0] <= upper
+            or reported_interval(masses["Total"]["number"])[0] != reported_interval(original_total["mass"])[0]):
+        return None
+    number = match["mass"]
+    components = [masses[name]["number"] for name in _CLASS_MASSES[:3]]
+    precision = verify_printed_group(number, components[:2], ceiling=None)
+    verify_printed_group(masses["Total"]["number"], components, ceiling=None)
+    return number, summary, precision, {"table_caption": caption, "classification_masses": masses,
+                                        "estimate_citation": citation, "cutoff_witness": cutoff}
+
+
+def _reported_class_subtotal_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    if entries.get("mi_ore_mt") or not cutoff:
+        return
+    for binding in bindings:
+        pin = binding["report"]
+        if binding["project_id"] != project.project_id or pin["ticker"] != project.listing_code:
+            continue
+        try:
+            context = _subtotal_parent(entries, scoped, survey, qualified, binding)
+            if not context:
+                continue
+            parent, threshold = context
+            edition, temporal = replay_public_disclosure(pin, survey, cutoff)
+            document = survey.cache.pdf(survey.cas.read(edition["sha256"]), edition["sha256"])
+            result = _reported_class_subtotal(document, binding, parent, threshold)
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        if not result:
+            continue
+        value, native, precision, details = result
+        proof = source_anchor(edition, **native, rule=RULE, published_at=temporal.publication_date,
+                              temporal_decision_id=temporal.decision_id, parent_scope=parent["evidence"],
+                              display_only=True, **details)
+        yield "mi_ore_mt", value, proof, {"raw_value": value, "raw_unit": "Mt", "unit": "Mt", "basis": "ORE",
+            "material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL", "scope": parent["scope"],
+            "statement_date": parent["statement_date"], "statement_id": parent["statement_id"], "native_precision": precision}
+
+
 def reported_group_lane_facts(entries, inputs, registered, scoped, survey, qualified, cutoff):
     spec = inputs.get("census_reported_group_lanes_v1")
     if spec is None:
         return
     if spec["schema"] != RULE:
         raise ValueError("Unsupported resource group lane schema")
+    yield from _reported_class_subtotal_facts(entries, spec.get("class_subtotals", ()), registered, scoped, survey, qualified, cutoff)
     yield from _crossfoot_group_facts(entries, spec.get("crossfoot_bindings", ()), registered, scoped, survey, qualified, cutoff)
     for binding in spec["bindings"]:
         field, sha = binding["field"], binding["source_sha256"]

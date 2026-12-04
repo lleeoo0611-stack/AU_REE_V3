@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from au_ree_v3.census_reported_group_lanes import _print_cells, _read_group, verify_printed_group
+from au_ree_v3.census_reported_group_lanes import _print_cells, _read_group, _reported_class_subtotal, verify_printed_group
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -22,6 +22,33 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_reported_class_subtotal_checks_class_units_cutoff_and_estimate_scope(self):
+        caption = "Table 1: Updated Example Mineral Resource Estimate by classification at a 300ppm TREO lower cut-off grade."
+        summary = "Measured and Indicated Resources total 15.4Mt @ 500ppm TREO."
+        citation = "1 Refer ASX Announcement dated 3 October 2026."
+        binding = {"caption": ref(1, 1, caption), "summary": ref(1, 8, summary), "citation": ref(1, 9, citation),
+                   "header_line": 2, "rows": [3, 4, 5, 6]}
+        parent_row = {"statement_date": "2026-10-03", "scope": "MINERAL RESOURCE STATEMENT – EXAMPLE", "value": "3.987"}
+        cutoff = {"quote": "Mineral Resource Estimate for Example of 19.4 Mt at 500 ppm TREO.",
+                  "metadata": {"cutoff": {"amount": "300", "unit": "ppm", "analyte": "TREO"}}}
+        grid = "\n".join((caption, row("Classification", "Tonnes (Mt)", "TREO (ppm)"),
+                          row("Measured", "5.3", "501"), row("Indicated", "10.1", "500"),
+                          row("Inferred", "4.0", "600"), row("Total", "19.4", "523"), "", summary, citation))
+        output = _reported_class_subtotal(PDFDocument(SHA, (grid,), "native-layout"), binding, parent_row, cutoff)
+        self.assertEqual((output[0], output[2]), ("15.4", ("15.35", "15.45")))
+        for pinned, before, after in (("caption", "Example", "Other"), ("caption", "300ppm", "400ppm"),
+                                       ("citation", "3 October", "4 October")):
+            changed = copy.deepcopy(binding)
+            changed[pinned]["quote"] = changed[pinned]["quote"].replace(before, after)
+            with self.subTest(after=after):
+                self.assertIsNone(_reported_class_subtotal(
+                    PDFDocument(SHA, (grid.replace(before, after),), "native-layout"), changed, parent_row, cutoff))
+        for before, after in (("Tonnes (Mt)", "Tonnes (kt)"), ("Indicated", "Probable"), ("10.1", "11.1"),
+                              ("\n\n" + summary, "\nTable 2: Ore Reserve\n" + summary)):
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                altered = grid.replace(before, after, 1)
+                _reported_class_subtotal(PDFDocument(SHA, (altered,), "native-layout"), binding, parent_row, cutoff)
+
     def test_share_uses_treo_denominator_and_propagates_reported_precision(self):
         self.assertEqual(verify_printed_group("25.3", ["35", "132", "19", "4"], "751"), ("25.25", "25.35"))
         self.assertEqual(verify_printed_group("192", ["154.7", "37.4"]), ("191.5", "192.5"))

@@ -268,5 +268,47 @@
         ]
       ]
     }
+  ],
+  "class_subtotals": [
+    {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "scope": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL As at 22 September 2026",
+      "parent_field": "inf_ore_mt",
+      "parent": {
+        "sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+        "page": 55,
+        "locator": "PDF page 55, line 24, columns 46-50"
+      },
+      "report": {
+        "ticker": "AHK",
+        "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03156286-2A1707450",
+        "source_sha256": "77631fb0ebf8c63962427dc6cdc738a4ded01e1270ddc33e7d8ff79412c8dc5e",
+        "intake_sha256": "62501f55f095290cd0b7422c9c25bf9f5d680dcc4da84f0aba45de9758d161b7",
+        "document_key": "2924-03156286-2A1707450",
+        "index_intake_sha256": "a3086841af78c7e151cc9ba461021982baa7c7e505d57e271666fa3e02b01505"
+      },
+      "caption": {
+        "page": 3,
+        "quote": "Table 1: Updated Sandy Mitchell Mineral Resource Estimate by classification at a 1,957ppm MzEq lower cut-off grade.",
+        "locator": "PDF page 3, line 4"
+      },
+      "summary": {
+        "page": 3,
+        "quote": "Measured and Indicated Resources total 369.6Mt @ 5,460ppm MzEq, representing 97% of the estimate by tonnage.",
+        "locator": "PDF page 3, lines 21-22"
+      },
+      "citation": {
+        "page": 1,
+        "quote": "1 Refer ASX Announcement dated 22 September 2026.",
+        "locator": "PDF page 1, line 49"
+      },
+      "header_line": 6,
+      "rows": [
+        8,
+        9,
+        10,
+        11
+      ]
+    }
   ]
 }

@@ -233,6 +233,15 @@ def _review_edition(pin, captures, survey, timezone, cutoff, known_sha):
     return edition, temporal
 
 
+def replay_public_disclosure(pin, survey, cutoff):
+    """Verify a pinned auxiliary disclosure without making it a general project edition."""
+    url = pin["url"]
+    known = {sha for sha, editions in survey.editions.items()
+             if any(url in (edition["url"], edition["final_url"]) for edition in editions)}
+    return _review_edition(pin, lambda key: public_intake_rows(survey.cas, key), survey,
+                           survey.research_timezone, cutoff, {url: known} if known else {})
+
+
 def _project_witnesses(pin, edition, registry, survey):
     document = survey.cache.pdf(survey.cas.read(edition["sha256"]), edition["sha256"])
     ticker = pin.get("ticker")
