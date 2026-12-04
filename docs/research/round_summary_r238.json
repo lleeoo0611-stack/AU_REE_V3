@@ -1,0 +1,2211 @@
+{
+  "base_commit": "78a1ba5152e001b1fa3d2396e4edcaba9b6762ff",
+  "candidate_id": "ce02dc937dd8281184e0c78a0e22315d93a3a94a43a4aebcb4d69000d2554cee",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Compared the full display grid against the immutable R237 candidate.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Verified all five evidence drawers on desktop and mobile, served and offline.",
+      "status": "PASS"
+    },
+    "data_gain": {
+      "achieved": 5,
+      "reason": "Five new geological host display values and no reason-only reclassifications.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Six files are byte-identical.",
+      "status": "PASS"
+    },
+    "exact_byte_capture_readback": {
+      "achieved": 5,
+      "reason": "Five native geological hosts corroborated independently in both CAS stores.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Missing exact R101 outputs and an independent fault domain.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal values and verification CSV retained.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1605,
+      "reason": "Open bindings and research-use limitations remain.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1104,
+      1106
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      185,
+      185
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.20041,
+    "src_python_loc": 151,
+    "tests_python_loc": 25,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "93b38935ed2abb82a1eee9ca40000950365adb8c",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_remaining_cells_r238.json.gz",
+      "docs/research/census_reported_host_readback_r238.md",
+      "docs/research/blocker_forecast_r238.json",
+      "docs/research/census_deposit_host_screen_r238.json.gz",
+      "docs/research/round_summary_r238.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "config/research_profiles/census_interpreted_deposits_v2.json",
+      "src/au_ree_v3/attribute_batches.py",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_interpreted_deposits.py",
+      "src/au_ree_v3/deposit_classification.py",
+      "src/au_ree_v3/project_scope_evidence.py",
+      "tests/test_census_input_scope.py",
+      "tests/test_deposit_classification.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is the sum of two concurrent cold replays. Acquisition wall time across independent batches is unmeasured. Other zero values are unmeasured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 285.07,
+    "quick": 31.578,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1552,
+    "all_key_count": 4185,
+    "baseline_blank_keys_compared": 2638,
+    "baseline_candidate_id": "db15694a0b40bc4705f7743808b4d7e0f43c39a869522caa1dc7dccc40c0b354",
+    "before": 1547,
+    "blocker_forecast": {
+      "blocked_cells": 2633,
+      "blocking_reasons": [
+        {
+          "blocking_reason": "EVIDENCE_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 1603,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-02d486d425ca0792bdc5",
+            "AU-0832169526bb5ec07626",
+            "AU-1103c5aa8bb63077ac61",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-1345edd8165c10930e94",
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-176852ef1348ac10d154",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-203b4d90e5c23a323610",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2a3a86a4d971e9f9838d",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-2af694147ae21c393820",
+            "AU-2cfeb25aefee0c4f95fb",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3a0020b6daf659f62138",
+            "AU-3eaa906d8230334ef698",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-410159af7b79ea498ec2",
+            "AU-41ee0148c804293cfc39",
+            "AU-4286ab9c245effb445ff",
+            "AU-447261eed0e81eae88bf",
+            "AU-47d12ebe6b66df8e5936",
+            "AU-49b538453133bd968e8d",
+            "AU-4ec1fb08563b42352d29",
+            "AU-524c37fc04cf47bf8dca",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-5ea2535a2de9a1a3327e",
+            "AU-630885ed0d74d8641d6c",
+            "AU-645024d708baf5b52bc2",
+            "AU-68da41afe874c3bd66d4",
+            "AU-6a5615e0ed95d955c2dd",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-6f0ecda27d291720036d",
+            "AU-70cc41e3a7106f983f73",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-7157ac0201b7d1e93ff7",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-7537d9555628040fab40",
+            "AU-75fe0f1a81005bd19586",
+            "AU-785536db5ff12c25350d",
+            "AU-794821a2df9b7a244f96",
+            "AU-7c198d219aa1db3e291f",
+            "AU-81b21bdd06796fa2217d",
+            "AU-88dfe58aac214c33e576",
+            "AU-8c5887498873bf838e09",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-908fd6f4461622e89548",
+            "AU-9b667066e6eb66753005",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-a9b72e86940271be45a3",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-b2dadf9c8046c3c68a02",
+            "AU-b31d00e2272ffa6ccbd3",
+            "AU-b3ae34ac85d16018bd4b",
+            "AU-b50a5b57669586191c33",
+            "AU-bb565f5348679a46d4a0",
+            "AU-c5e94422a89a23f82408",
+            "AU-cae6c11543b0da5f840d",
+            "AU-cc4e217a90b7123dce0a",
+            "AU-cefbde90dc34312547d3",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d1394abdef4c8d971c78",
+            "AU-d1aeb21e18e60fe8e32e",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d99cf357d160df73387c",
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "AU-dac3c8e40326b8244cdb",
+            "AU-e50ba6a268ea89226495",
+            "AU-e6d859a831ed5954b440",
+            "AU-ee34781b030807146e64",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-f46f6d53e7196650495d",
+            "AU-f81823bd8ba271840345",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f",
+            "AU-ff758cad5beb276d327d"
+          ],
+          "projects": 87,
+          "unresolved_cells": 1603
+        },
+        {
+          "blocking_reason": "SOURCE_NOT_DISCLOSED",
+          "category": "DATA_GAP",
+          "cells": 335,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-12cc237ae66c7a6508ca",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2a3a86a4d971e9f9838d",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-4ec1fb08563b42352d29",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-7537d9555628040fab40",
+            "AU-785536db5ff12c25350d",
+            "AU-7c198d219aa1db3e291f",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-908fd6f4461622e89548",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-bb565f5348679a46d4a0",
+            "AU-cae6c11543b0da5f840d",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f"
+          ],
+          "projects": 26,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "NO_SELECTED_MRE",
+          "category": "DATA_GAP",
+          "cells": 312,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-3eaa906d8230334ef698",
+            "AU-430f216ca620b69af5f9",
+            "AU-70fc8a7de18ad8209c32",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-75fe0f1a81005bd19586",
+            "AU-88dfe58aac214c33e576",
+            "AU-97137ef07af49e3607b2",
+            "AU-c4391f8d2a6690076436",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d99cf357d160df73387c",
+            "AU-e6d859a831ed5954b440"
+          ],
+          "projects": 13,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "APPLICABILITY_UNPROVEN",
+          "category": "DATA_GAP",
+          "cells": 182,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-02d486d425ca0792bdc5",
+            "AU-0832169526bb5ec07626",
+            "AU-1103c5aa8bb63077ac61",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-176852ef1348ac10d154",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-203b4d90e5c23a323610",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-2af694147ae21c393820",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3a0020b6daf659f62138",
+            "AU-3eaa906d8230334ef698",
+            "AU-410159af7b79ea498ec2",
+            "AU-41ee0148c804293cfc39",
+            "AU-4286ab9c245effb445ff",
+            "AU-47d12ebe6b66df8e5936",
+            "AU-4ec1fb08563b42352d29",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-630885ed0d74d8641d6c",
+            "AU-68da41afe874c3bd66d4",
+            "AU-6a5615e0ed95d955c2dd",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-70cc41e3a7106f983f73",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-7537d9555628040fab40",
+            "AU-75fe0f1a81005bd19586",
+            "AU-785536db5ff12c25350d",
+            "AU-794821a2df9b7a244f96",
+            "AU-7c198d219aa1db3e291f",
+            "AU-81b21bdd06796fa2217d",
+            "AU-88dfe58aac214c33e576",
+            "AU-8c5887498873bf838e09",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-a9b72e86940271be45a3",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-b2dadf9c8046c3c68a02",
+            "AU-b31d00e2272ffa6ccbd3",
+            "AU-b3ae34ac85d16018bd4b",
+            "AU-b50a5b57669586191c33",
+            "AU-bb565f5348679a46d4a0",
+            "AU-c5e94422a89a23f82408",
+            "AU-cc4e217a90b7123dce0a",
+            "AU-cefbde90dc34312547d3",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d1394abdef4c8d971c78",
+            "AU-d1aeb21e18e60fe8e32e",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d99cf357d160df73387c",
+            "AU-e50ba6a268ea89226495",
+            "AU-e6d859a831ed5954b440",
+            "AU-ee34781b030807146e64",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-f81823bd8ba271840345"
+          ],
+          "projects": 62,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 78,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-1345edd8165c10930e94",
+            "AU-176852ef1348ac10d154",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2cfeb25aefee0c4f95fb",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-447261eed0e81eae88bf",
+            "AU-49b538453133bd968e8d",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-af44c2bd1173b453953f",
+            "AU-bb565f5348679a46d4a0",
+            "AU-dac3c8e40326b8244cdb",
+            "AU-efff91a06cf344122d88",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f",
+            "AU-ff758cad5beb276d327d"
+          ],
+          "projects": 19,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 71,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-430f216ca620b69af5f9",
+            "AU-70fc8a7de18ad8209c32",
+            "AU-97137ef07af49e3607b2",
+            "AU-c4391f8d2a6690076436",
+            "AU-d1e3e2803f3c4287f6db"
+          ],
+          "projects": 5,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "SOURCE_NOT_ACQUIRED",
+          "category": "DATA_GAP",
+          "cells": 35,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-d0ce731e1d8198ffaf58"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "SOURCE_VERSION_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 9,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-1103c5aa8bb63077ac61",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-5ea2535a2de9a1a3327e",
+            "AU-645024d708baf5b52bc2",
+            "AU-7157ac0201b7d1e93ff7",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-cae6c11543b0da5f840d"
+          ],
+          "projects": 9,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
+          "category": "DATA_GAP",
+          "cells": 6,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-524c37fc04cf47bf8dca",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-af44c2bd1173b453953f",
+            "AU-d1aeb21e18e60fe8e32e"
+          ],
+          "projects": 6,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "CHEMICAL_BASIS_MISMATCH",
+          "category": "RULE_LIMIT",
+          "cells": 1,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-3651cf8448b9227adcf5"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "RULE_USE_UNSUPPORTED",
+          "category": "RULE_LIMIT",
+          "cells": 1,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-2fc429d0556dfa0b95c4"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        }
+      ],
+      "release_id": "ce02dc937dd8281184e0c78a0e22315d93a3a94a43a4aebcb4d69000d2554cee",
+      "schema": "census-blocker-forecast-v1"
+    },
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "host_drawers": 5,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "host_drawers": 5,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "host_drawers": 5,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "host_drawers": 5,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1603,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 335,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_DISCLOSED"
+      },
+      {
+        "cells": 312,
+        "classification": "DATA_GAP",
+        "reason": "NO_SELECTED_MRE"
+      },
+      {
+        "cells": 182,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 78,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 71,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 35,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 9,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "RULE_USE_UNSUPPORTED"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "CHEMICAL_BASIS_MISMATCH"
+      }
+    ],
+    "changed_cells": 5,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 483292,
+        "seconds": 143.39,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 483008,
+        "seconds": 141.68,
+        "side": "b"
+      }
+    ],
+    "column_role_remaining": 0,
+    "contained_field_disposition": [
+      "AU-2fc429d0556dfa0b95c4",
+      "inf_treo_kt",
+      "JORC_CLASSIFICATION_UNBOUND",
+      "NOT_REPORTED",
+      "RULE_USE_UNSUPPORTED",
+      "RULE_LIMIT",
+      {
+        "decision_id": "D-26",
+        "native_diagnostic": "No original contained TREO for the inferred class. The independently verified tonnage and normalized grade are Census display entries. Decision D-26 requires formal inputs for a displayed derived contained amount.",
+        "page": 6,
+        "previous_reason": "JORC_CLASSIFICATION_UNBOUND",
+        "source_sha256": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "deposit_host_funnel": {
+      "acquisition": {
+        "FETCHED": 14,
+        "SOURCE_POLICY_RESTRICTED": 1
+      },
+      "archive_screen": {
+        "pages": 6982,
+        "pdfs": 148
+      },
+      "cohort_keys": 61,
+      "diagnostic_outcomes": {
+        "CENSUS_VALUE_PRESENT": 5,
+        "HOST_ROLE": 4,
+        "LOCATOR": 46,
+        "PROJECT_SCOPE": 2,
+        "TENTATIVE_HOST": 4
+      },
+      "native_screen_seconds": 41.288,
+      "receipt": {
+        "gzip_sha256": "432e66692531cb35b8774365df59cdbf1278edb71991011ea2f3398bde9904e1",
+        "path": "docs/research/census_deposit_host_screen_r238.json.gz"
+      }
+    },
+    "display_cell_differences": [
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "",
+              "evidence": {
+                "locator": "PDF page 2, native whitespace-folded characters 464-674",
+                "metadata": {
+                  "anchors": [
+                    {
+                      "anchor_id": "549f55c27f9ad22644c354f9419e0ca03b54e9d549e8e6e4c63b80d82ba7f228",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 464-674",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "The Artemis Prospect is characterised by a high-grade blanket of mineralisation over 1,000 ppm Total Rare Earth Oxide (TREO) hosted within the clay weathering profile, extending over a 1.5 km by 800 metre area.",
+                      "role": "PROJECT_SECTION_CLAIM",
+                      "row": null,
+                      "source_key": "display-asx-10231754a339d7af1456095a",
+                      "source_sha": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                      "table": null,
+                      "text_span": {
+                        "end": 674,
+                        "scope": "PAGE",
+                        "start": 464,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "84c98cbff529f377e1d5d5cf9262ac50039ee0a117bd77158c3590bf1679e943",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 42-441",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "Petratherm Limited (ASX: PTR) is pleased to report exploration drill results from the Comet Rare Earth Project located in the Northern Gawler Craton of South Australia (Figures 1 & 2). Drilling has delineated a major rare earth (REE) occurrence named the Artemis Prospect, less than 15 kilometres southeast of Petratherm’s well- defined Meteor REE Prospect (refer ASX announcement 15 February 2023).",
+                      "role": "PROJECT_SECTION_START",
+                      "row": null,
+                      "source_key": "display-asx-10231754a339d7af1456095a",
+                      "source_sha": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                      "table": null,
+                      "text_span": {
+                        "end": 441,
+                        "scope": "PAGE",
+                        "start": 42,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "a98c4f6dde5d5e5ff9c34616a3d6885afed68db27a4d38f115943b6900b6702f",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 675-714",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "Mineralisation starts at shallow depths",
+                      "role": "PROJECT_SECTION_BOUNDARY",
+                      "row": null,
+                      "source_key": "display-asx-10231754a339d7af1456095a",
+                      "source_sha": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                      "table": null,
+                      "text_span": {
+                        "end": 714,
+                        "scope": "PAGE",
+                        "start": 675,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "7b1a6d40807ea766c005647a021da09f4dcc80655aa3ec379399e596ba8f6955",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 42-60",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "Petratherm Limited",
+                      "role": "DEPOSIT_METHOD_ISSUER",
+                      "row": null,
+                      "source_key": "display-asx-10231754a339d7af1456095a",
+                      "source_sha": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                      "table": null,
+                      "text_span": {
+                        "end": 60,
+                        "scope": "PAGE",
+                        "start": 42,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "316aa228032ecfcadb2438b484088d2ce914b9a774fffcde3818740259bb12d4",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 62-70",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "ASX: PTR",
+                      "role": "ASX_TICKER_ANCHOR",
+                      "row": null,
+                      "source_key": "display-asx-10231754a339d7af1456095a",
+                      "source_sha": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                      "table": null,
+                      "text_span": {
+                        "end": 70,
+                        "scope": "PAGE",
+                        "start": 62,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "a06f8b9f3cceb79a865e261e16fbb0a7c257cdb396f48cf75a30efd9dc3b9f81",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 12-28",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "24 February 2023",
+                      "role": "DEPOSIT_METHOD_PUBLICATION_DATE",
+                      "row": null,
+                      "source_key": "display-asx-10231754a339d7af1456095a",
+                      "source_sha": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                      "table": null,
+                      "text_span": {
+                        "end": 28,
+                        "scope": "PAGE",
+                        "start": 12,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    }
+                  ],
+                  "decision": 19,
+                  "display_only": true,
+                  "index_intake_sha256": null,
+                  "intake_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+                  "interpretation": "iac",
+                  "rule": "census-dated-reported-host-v1",
+                  "scope": "Comet · Artemis Prospect",
+                  "temporal_decision": {
+                    "acquired_at": "2026-12-04T11:51:47.560081+00:00",
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "5eedddcd1264eeb8dfab62bed12b25b2dd60eea9ce311230bb7dad814b943edd",
+                    "earliest_proven_public_date": "2023-02-24",
+                    "effective_date": null,
+                    "event_date": null,
+                    "evidence_ids": [
+                      "20f92550d117bd912158c801392f275542ac3e5f602285f2f4f28862528c58fc"
+                    ],
+                    "matching_evidence_ids": [
+                      "20f92550d117bd912158c801392f275542ac3e5f602285f2f4f28862528c58fc"
+                    ],
+                    "observation_role": "DOCUMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": "2023-02-24",
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "reported_publication_date": null,
+                    "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                    "status": "ELIGIBLE"
+                  }
+                },
+                "page": 2,
+                "published_at": "2023-02-24",
+                "quote": "The Artemis Prospect is characterised by a high-grade blanket of mineralisation over 1,000 ppm Total Rare Earth Oxide (TREO) hosted within the clay weathering profile, extending over a 1.5 km by 800 metre area.",
+                "sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+                "url": "https://announcements.asx.com.au/asxpdf/20230224/pdf/45lzt03nn91lrn.pdf"
+              },
+              "origin": "INTERPRETED_DEPOSIT_STYLE",
+              "raw_unit": "",
+              "raw_value": "黏土賦存型（離子吸附未確認）",
+              "scope": "Comet · Artemis Prospect",
+              "statement_date": "2023-02-24",
+              "statement_id": "",
+              "unit": "",
+              "value": "黏土賦存型（離子吸附未確認）"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "deposit_type",
+        "project_id": "AU-02d486d425ca0792bdc5"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "",
+              "evidence": {
+                "locator": "PDF page 19, lines 21–22, column 115 onward, folded characters 0–76",
+                "metadata": {
+                  "anchors": [
+                    {
+                      "anchor_id": "df4289d4cb8f178825d7fb709babe34b9130cbf3897dd14c6f7375a8461eeb91",
+                      "bbox": null,
+                      "column": "Commentary",
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 19, lines 21–22, column 115 onward, folded characters 0–76",
+                      "offset": null,
+                      "page": 19,
+                      "quote": "• WIM style, fine-grained heavy mineral sand deposit within the Loxton Sand.",
+                      "role": "DEPOSIT_TYPE_CLAIM",
+                      "row": "Geology",
+                      "source_key": "display-asx-ccdbf0bd238140d75f5eae5e",
+                      "source_sha": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                      "table": null,
+                      "text_span": {
+                        "end": 76,
+                        "end_line": 22,
+                        "start": 0,
+                        "start_column": 115,
+                        "start_line": 21,
+                        "view": "NATIVE_PDF_LAYOUT_REGION"
+                      }
+                    },
+                    {
+                      "anchor_id": "e97a4ab14a77aac8e198b6e49820cfc9a05069cc8df254d71f8ced452c23221b",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 19, lines 21–21, column 1 onward, folded characters 0–7",
+                      "offset": null,
+                      "page": 19,
+                      "quote": "Geology",
+                      "role": "ATTRIBUTE_JORC_CRITERION",
+                      "row": null,
+                      "source_key": "display-asx-ccdbf0bd238140d75f5eae5e",
+                      "source_sha": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                      "table": null,
+                      "text_span": {
+                        "end": 7,
+                        "end_line": 21,
+                        "start": 0,
+                        "start_column": 1,
+                        "start_line": 21,
+                        "view": "NATIVE_PDF_LAYOUT_REGION"
+                      }
+                    },
+                    {
+                      "anchor_id": "fe89cbd00d0010068c9e59124aa73a6454a724738d7584512686a25a85dc6353",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 1209-1305",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "Licence MIN5532, which is the site of Phase 1 of the Donald Rare Earth and Mineral Sands Project",
+                      "role": "DEPOSIT_METHOD_PROJECT_SCOPE",
+                      "row": null,
+                      "source_key": "display-asx-ccdbf0bd238140d75f5eae5e",
+                      "source_sha": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                      "table": null,
+                      "text_span": {
+                        "end": 1305,
+                        "scope": "PAGE",
+                        "start": 1209,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "7472f969ffbc15a7861b45b110491ccf4916f505dfd1da1dc64abaded20afb5c",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 19, native whitespace-folded characters 323-372",
+                      "offset": null,
+                      "page": 19,
+                      "quote": "The new resource estimation model covers MIN5532.",
+                      "role": "DEPOSIT_METHOD_PROJECT_SCOPE",
+                      "row": null,
+                      "source_key": "display-asx-ccdbf0bd238140d75f5eae5e",
+                      "source_sha": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                      "table": null,
+                      "text_span": {
+                        "end": 372,
+                        "scope": "PAGE",
+                        "start": 323,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "dd1d63ed5f833ea7042408652f4ae268d36c6dbb0cba9f5c85ffc2ff07931881",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 1111-1137",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "Astron Corporation Limited",
+                      "role": "DEPOSIT_METHOD_ISSUER",
+                      "row": null,
+                      "source_key": "display-asx-ccdbf0bd238140d75f5eae5e",
+                      "source_sha": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                      "table": null,
+                      "text_span": {
+                        "end": 1137,
+                        "scope": "PAGE",
+                        "start": 1111,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "efb2c055b0689d26fc8248646322b0523b9124164fb642b46544fd28ef762f98",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 1147-1155",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "ASX: ATR",
+                      "role": "ASX_TICKER_ANCHOR",
+                      "row": null,
+                      "source_key": "display-asx-ccdbf0bd238140d75f5eae5e",
+                      "source_sha": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                      "table": null,
+                      "text_span": {
+                        "end": 1155,
+                        "scope": "PAGE",
+                        "start": 1147,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "677920e481eafb8e06ceb5b3192817273b91f6bd09378effc1fc822f6648e8eb",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 0-13",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "31 March 2023",
+                      "role": "DEPOSIT_METHOD_PUBLICATION_DATE",
+                      "row": null,
+                      "source_key": "display-asx-ccdbf0bd238140d75f5eae5e",
+                      "source_sha": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                      "table": null,
+                      "text_span": {
+                        "end": 13,
+                        "scope": "PAGE",
+                        "start": 0,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    }
+                  ],
+                  "decision": 19,
+                  "display_only": true,
+                  "index_intake_sha256": null,
+                  "intake_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+                  "interpretation": "HEAVY_MINERAL_SANDS",
+                  "rule": "census-dated-reported-host-v1",
+                  "scope": "Donald Rare Earth and Mineral Sands Project · MIN5532",
+                  "temporal_decision": {
+                    "acquired_at": "2026-12-04T11:52:16.295465+00:00",
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "b822bf250701b56676a82a36badeca8159023796a24fd916c325081fca0191db",
+                    "earliest_proven_public_date": "2023-03-31",
+                    "effective_date": null,
+                    "event_date": null,
+                    "evidence_ids": [
+                      "4f5996d0b74d51127987b68c87063197b8cbdc1403722d1c6449a68cdf054669"
+                    ],
+                    "matching_evidence_ids": [
+                      "4f5996d0b74d51127987b68c87063197b8cbdc1403722d1c6449a68cdf054669"
+                    ],
+                    "observation_role": "DOCUMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": "2023-03-31",
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "reported_publication_date": null,
+                    "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                    "status": "ELIGIBLE"
+                  }
+                },
+                "page": 19,
+                "published_at": "2023-03-31",
+                "quote": "• WIM style, fine-grained heavy mineral sand deposit within the Loxton Sand.",
+                "sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+                "url": "https://announcements.asx.com.au/asxpdf/20230331/pdf/45n6v6y294sty1.pdf"
+              },
+              "origin": "INTERPRETED_DEPOSIT_STYLE",
+              "raw_unit": "",
+              "raw_value": "重礦物砂礦床",
+              "scope": "Donald Rare Earth and Mineral Sands Project · MIN5532",
+              "statement_date": "2023-03-31",
+              "statement_id": "",
+              "unit": "",
+              "value": "重礦物砂礦床"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "deposit_type",
+        "project_id": "AU-2fc429d0556dfa0b95c4"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "",
+              "evidence": {
+                "locator": "PDF page 8, native whitespace-folded characters 2103-2214",
+                "metadata": {
+                  "anchors": [
+                    {
+                      "anchor_id": "d8e3a352f09f9e747da20c3e607cd94ba55bb2e0cba168b181a2a1f754b0a813",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 8, native whitespace-folded characters 2103-2214",
+                      "offset": null,
+                      "page": 8,
+                      "quote": "The mineralisation is hosted in weathered residual saprolitic clays derived from the rocks of the Biranup Zone.",
+                      "role": "PROJECT_SECTION_CLAIM",
+                      "row": null,
+                      "source_key": "display-asx-259ebe012c6b6e2048ca2f50",
+                      "source_sha": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                      "table": null,
+                      "text_span": {
+                        "end": 2214,
+                        "scope": "PAGE",
+                        "start": 2103,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "7fbcdf0c81b26628f401ffd4f59239b6b221130ff01547a4d988a78485018c85",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 8, native whitespace-folded characters 0-64",
+                      "offset": null,
+                      "page": 8,
+                      "quote": "CIRCLE VALLEY MINERAL RESOURCE – SUMMARY OF MATERIAL INFORMATION",
+                      "role": "PROJECT_SECTION_START",
+                      "row": null,
+                      "source_key": "display-asx-259ebe012c6b6e2048ca2f50",
+                      "source_sha": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                      "table": null,
+                      "text_span": {
+                        "end": 64,
+                        "scope": "PAGE",
+                        "start": 0,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "7cc7a0595ea6b72a7d0e17435ee13b33d427539889f4d821f5eabc6b420f6ae5",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 8, native whitespace-folded characters 2635-2714",
+                      "offset": null,
+                      "page": 8,
+                      "quote": "The mineralisation is interpreted to have weathered from the underlying Biranup",
+                      "role": "PROJECT_SECTION_BOUNDARY",
+                      "row": null,
+                      "source_key": "display-asx-259ebe012c6b6e2048ca2f50",
+                      "source_sha": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                      "table": null,
+                      "text_span": {
+                        "end": 2714,
+                        "scope": "PAGE",
+                        "start": 2635,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "0185e180ffa24a5f33c9ae218f4bd9fe6ca99251fac90eb210902bf95fb3de39",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 2061-2081",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "Meeka Metals Limited",
+                      "role": "DEPOSIT_METHOD_ISSUER",
+                      "row": null,
+                      "source_key": "display-asx-259ebe012c6b6e2048ca2f50",
+                      "source_sha": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                      "table": null,
+                      "text_span": {
+                        "end": 2081,
+                        "scope": "PAGE",
+                        "start": 2061,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "542b64901c8ef6d3cbc1d15de6c35a8a38613f9d0761ef55d40427ddf7a22374",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 18, native whitespace-folded characters 0-86",
+                      "offset": null,
+                      "page": 18,
+                      "quote": "This announcement has been authorised for release by the Company’s Board of Directors.",
+                      "role": "ISSUER_EXCHANGE_AUTHORISATION",
+                      "row": null,
+                      "source_key": "display-asx-259ebe012c6b6e2048ca2f50",
+                      "source_sha": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                      "table": null,
+                      "text_span": {
+                        "end": 86,
+                        "scope": "PAGE",
+                        "start": 0,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "c3780f9bf4aa01c2a4ce528b2b7820faeda777087d45c9e31060a63911225689",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 17-29",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "14 June 2023",
+                      "role": "DEPOSIT_METHOD_PUBLICATION_DATE",
+                      "row": null,
+                      "source_key": "display-asx-259ebe012c6b6e2048ca2f50",
+                      "source_sha": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                      "table": null,
+                      "text_span": {
+                        "end": 29,
+                        "scope": "PAGE",
+                        "start": 17,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    }
+                  ],
+                  "decision": 19,
+                  "display_only": true,
+                  "index_intake_sha256": null,
+                  "intake_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+                  "interpretation": "iac",
+                  "rule": "census-dated-reported-host-v1",
+                  "scope": "Circle Valley",
+                  "temporal_decision": {
+                    "acquired_at": "2026-12-04T11:47:50.417504+00:00",
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "7093c6d19eb15dd799346f2af8ddea5d64abbf4d87923c3ece45771a2ab7a0b5",
+                    "earliest_proven_public_date": "2023-06-14",
+                    "effective_date": null,
+                    "event_date": null,
+                    "evidence_ids": [
+                      "0aa57318460567dc18e162730b63faed111de36710fb0c285b5b49c53888f160"
+                    ],
+                    "matching_evidence_ids": [
+                      "0aa57318460567dc18e162730b63faed111de36710fb0c285b5b49c53888f160"
+                    ],
+                    "observation_role": "DOCUMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": "2023-06-14",
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "reported_publication_date": null,
+                    "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                    "status": "ELIGIBLE"
+                  }
+                },
+                "page": 8,
+                "published_at": "2023-06-14",
+                "quote": "The mineralisation is hosted in weathered residual saprolitic clays derived from the rocks of the Biranup Zone.",
+                "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+                "url": "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qml2ywjd3z1v.pdf"
+              },
+              "origin": "INTERPRETED_DEPOSIT_STYLE",
+              "raw_unit": "",
+              "raw_value": "黏土賦存型（離子吸附未確認）",
+              "scope": "Circle Valley",
+              "statement_date": "2023-06-14",
+              "statement_id": "",
+              "unit": "",
+              "value": "黏土賦存型（離子吸附未確認）"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "deposit_type",
+        "project_id": "AU-785536db5ff12c25350d"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "",
+              "evidence": {
+                "locator": "PDF page 2, native whitespace-folded characters 0-262",
+                "metadata": {
+                  "anchors": [
+                    {
+                      "anchor_id": "f339c2bf7e258be1ea4526bd6898f8972ab54c47e5f968b240f886fba8360ae5",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 0-262",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "Moho Resources Ltd (Moho or the Company) is pleased to advise that the assay results have been received for the first pass aircoredrilling program at its Peak Charles Project in WA and confirm the presence of clay-hosted rare earth elements (REE) mineralisation.",
+                      "role": "INDEXED_PROJECT_NAME",
+                      "row": null,
+                      "source_key": "display-asx-ab46bb738455633bfafb1794",
+                      "source_sha": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+                      "table": null,
+                      "text_span": {
+                        "end": 262,
+                        "scope": "PAGE",
+                        "start": 0,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "6e05973e46e0e9f318f30ceaac3efe73d6cde0011d704c0200d0ef2e8385e899",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 2, native whitespace-folded characters 0-18",
+                      "offset": null,
+                      "page": 2,
+                      "quote": "Moho Resources Ltd",
+                      "role": "DEPOSIT_METHOD_ISSUER",
+                      "row": null,
+                      "source_key": "display-asx-ab46bb738455633bfafb1794",
+                      "source_sha": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+                      "table": null,
+                      "text_span": {
+                        "end": 18,
+                        "scope": "PAGE",
+                        "start": 0,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "3fd95461b839a29a192b619f6cb076a969c47bfb89f4ba4dfb93dae6c2a35496",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 9, native whitespace-folded characters 1146-1239",
+                      "offset": null,
+                      "page": 9,
+                      "quote": "The Board of Directors of Moho Resources Ltd authorised this announcement to be given to ASX.",
+                      "role": "ISSUER_EXCHANGE_AUTHORISATION",
+                      "row": null,
+                      "source_key": "display-asx-ab46bb738455633bfafb1794",
+                      "source_sha": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+                      "table": null,
+                      "text_span": {
+                        "end": 1239,
+                        "scope": "PAGE",
+                        "start": 1146,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "006116d5fb1074db1374b0275c88ab815ea5d2f3f6574e5b12b173cdb6e90396",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 1817-1830",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "20 April 2023",
+                      "role": "DEPOSIT_METHOD_PUBLICATION_DATE",
+                      "row": null,
+                      "source_key": "display-asx-ab46bb738455633bfafb1794",
+                      "source_sha": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+                      "table": null,
+                      "text_span": {
+                        "end": 1830,
+                        "scope": "PAGE",
+                        "start": 1817,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    }
+                  ],
+                  "decision": 19,
+                  "display_only": true,
+                  "index_intake_sha256": null,
+                  "intake_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+                  "interpretation": "iac",
+                  "rule": "census-dated-reported-host-v1",
+                  "scope": "Peak Charles",
+                  "temporal_decision": {
+                    "acquired_at": "2026-12-04T11:53:31.149739+00:00",
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "35bc9e2d104fbc2ec2d5054a886f0db375fcf76979d1f2166a5d8b318a86af08",
+                    "earliest_proven_public_date": "2023-04-20",
+                    "effective_date": null,
+                    "event_date": null,
+                    "evidence_ids": [
+                      "8b31114245fcc2175f5b3c0692c7b520f0a1c3f1b09f778d2da5bfb7846a1537"
+                    ],
+                    "matching_evidence_ids": [
+                      "8b31114245fcc2175f5b3c0692c7b520f0a1c3f1b09f778d2da5bfb7846a1537"
+                    ],
+                    "observation_role": "DOCUMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": "2023-04-20",
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "reported_publication_date": null,
+                    "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+                    "status": "ELIGIBLE"
+                  }
+                },
+                "page": 2,
+                "published_at": "2023-04-20",
+                "quote": "Moho Resources Ltd (Moho or the Company) is pleased to advise that the assay results have been received for the first pass aircoredrilling program at its Peak Charles Project in WA and confirm the presence of clay-hosted rare earth elements (REE) mineralisation.",
+                "sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+                "url": "https://announcements.asx.com.au/asxpdf/20230420/pdf/45nv1s90bdl8m4.pdf"
+              },
+              "origin": "INTERPRETED_DEPOSIT_STYLE",
+              "raw_unit": "",
+              "raw_value": "黏土賦存型（離子吸附未確認）",
+              "scope": "Peak Charles",
+              "statement_date": "2023-04-20",
+              "statement_id": "",
+              "unit": "",
+              "value": "黏土賦存型（離子吸附未確認）"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "deposit_type",
+        "project_id": "AU-b31d00e2272ffa6ccbd3"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "",
+              "evidence": {
+                "locator": "PDF page 1, lines 9–23, column 25 onward, folded characters 327–532",
+                "metadata": {
+                  "anchors": [
+                    {
+                      "anchor_id": "8a82a496bd9bcb98c483fd756651c3c3a760d4825562067f3b0e3c62ba32413b",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, lines 9–23, column 25 onward, folded characters 327–532",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "This proof-of-concept drilling effectively demonstrated that substantial concentrations of REEs are hosted in the deeper clay trap zones within the weathering profile overlying fresh host Booanya granites.",
+                      "role": "PROJECT_SECTION_CLAIM",
+                      "row": null,
+                      "source_key": "display-asx-d63302ee85f0825391d8bf52",
+                      "source_sha": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                      "table": null,
+                      "text_span": {
+                        "end": 532,
+                        "end_line": 23,
+                        "start": 327,
+                        "start_column": 25,
+                        "start_line": 9,
+                        "view": "NATIVE_PDF_LAYOUT_REGION"
+                      }
+                    },
+                    {
+                      "anchor_id": "c59fdd13679282dd24576ec018661389922059b135be2be351d73065c55f90b4",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, lines 9–23, column 25 onward, folded characters 33–73",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "Condingup REE Project near Esperance WA.",
+                      "role": "PROJECT_SECTION_START",
+                      "row": null,
+                      "source_key": "display-asx-d63302ee85f0825391d8bf52",
+                      "source_sha": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                      "table": null,
+                      "text_span": {
+                        "end": 73,
+                        "end_line": 23,
+                        "start": 33,
+                        "start_column": 25,
+                        "start_line": 9,
+                        "view": "NATIVE_PDF_LAYOUT_REGION"
+                      }
+                    },
+                    {
+                      "anchor_id": "fe149cbc1fa5b2e9cd14bec4284e293e116d278b4da66164a2f8882f0dceba0e",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, lines 9–23, column 25 onward, folded characters 533–543",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "HIGHLIGHTS",
+                      "role": "PROJECT_SECTION_BOUNDARY",
+                      "row": null,
+                      "source_key": "display-asx-d63302ee85f0825391d8bf52",
+                      "source_sha": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                      "table": null,
+                      "text_span": {
+                        "end": 543,
+                        "end_line": 23,
+                        "start": 533,
+                        "start_column": 25,
+                        "start_line": 9,
+                        "view": "NATIVE_PDF_LAYOUT_REGION"
+                      }
+                    },
+                    {
+                      "anchor_id": "8f3cd13aedc00508877da7e9a17213594e594425ec27954ed1ed855931c8b6dd",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 161-167",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "EMU NL",
+                      "role": "DEPOSIT_METHOD_ISSUER",
+                      "row": null,
+                      "source_key": "display-asx-d63302ee85f0825391d8bf52",
+                      "source_sha": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                      "table": null,
+                      "text_span": {
+                        "end": 167,
+                        "scope": "PAGE",
+                        "start": 161,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "3b6b3cf95734f36e57a0d24b9da73db595a2dddffe39b94522ca28ea945c2794",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 169-176",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "ASX:EMU",
+                      "role": "ASX_TICKER_ANCHOR",
+                      "row": null,
+                      "source_key": "display-asx-d63302ee85f0825391d8bf52",
+                      "source_sha": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                      "table": null,
+                      "text_span": {
+                        "end": 176,
+                        "scope": "PAGE",
+                        "start": 169,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    {
+                      "anchor_id": "493a8f98f5f94a17d233954530c0aad5f4f0150d876e2eaa0093642f1042f8d0",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 1, native whitespace-folded characters 86-100",
+                      "offset": null,
+                      "page": 1,
+                      "quote": "9 October 2023",
+                      "role": "DEPOSIT_METHOD_PUBLICATION_DATE",
+                      "row": null,
+                      "source_key": "display-asx-d63302ee85f0825391d8bf52",
+                      "source_sha": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                      "table": null,
+                      "text_span": {
+                        "end": 100,
+                        "scope": "PAGE",
+                        "start": 86,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    }
+                  ],
+                  "decision": 19,
+                  "display_only": true,
+                  "index_intake_sha256": null,
+                  "intake_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+                  "interpretation": "iac",
+                  "rule": "census-dated-reported-host-v1",
+                  "scope": "Condingup",
+                  "temporal_decision": {
+                    "acquired_at": "2026-12-04T11:52:15.538556+00:00",
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "47764afadefe0d38f2c1556f965ea1b8f900edaad684bf646f9c1dde91cefd6d",
+                    "earliest_proven_public_date": "2023-10-09",
+                    "effective_date": null,
+                    "event_date": null,
+                    "evidence_ids": [
+                      "a687a53389910998b134b277312b7f59ed72e19bc8e17c9191eb229669ddb385"
+                    ],
+                    "matching_evidence_ids": [
+                      "a687a53389910998b134b277312b7f59ed72e19bc8e17c9191eb229669ddb385"
+                    ],
+                    "observation_role": "DOCUMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": "2023-10-09",
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "reported_publication_date": null,
+                    "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                    "status": "ELIGIBLE"
+                  }
+                },
+                "page": 1,
+                "published_at": "2023-10-09",
+                "quote": "This proof-of-concept drilling effectively demonstrated that substantial concentrations of REEs are hosted in the deeper clay trap zones within the weathering profile overlying fresh host Booanya granites.",
+                "sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+                "url": "https://announcements.asx.com.au/asxpdf/20231009/pdf/05vv5rc2z18czg.pdf"
+              },
+              "origin": "INTERPRETED_DEPOSIT_STYLE",
+              "raw_unit": "",
+              "raw_value": "黏土賦存型（離子吸附未確認）",
+              "scope": "Condingup",
+              "statement_date": "2023-10-09",
+              "statement_id": "",
+              "unit": "",
+              "value": "黏土賦存型（離子吸附未確認）"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "deposit_type",
+        "project_id": "AU-d1394abdef4c8d971c78"
+      }
+    ],
+    "display_context_differences": [],
+    "display_output_sha256": {
+      "census.csv": "06a2753e5eb6d59a589a2fd191cafd5829ac0641b4191407afe4d35280b0cdca",
+      "census.json": "ab093854789a2f3b210ac6d33718f3554e73edeb23bb1e2dbda9f27075c7ced9",
+      "census_long.csv": "1729022abd66b558668b7890d316d65187f7929fbd74900d81fdd77688f8d0be",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "640fe33ff13feaa06b717911e8d5ffedfce15c011cd42291c57ae699f98e1857",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "forecast_path": "docs/research/blocker_forecast_r238.json",
+    "formal_values_exact": 91,
+    "independent_oracle": {
+      "cas_stores": 2,
+      "sources": {
+        "AU-02d486d425ca0792bdc5": {
+          "capture_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+          "page": 2,
+          "position": {},
+          "project_name": "Comet",
+          "published_at": "2023-02-24",
+          "scope": "Comet · Artemis Prospect",
+          "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+          "values": {
+            "deposit_type": "黏土賦存型（離子吸附未確認）"
+          }
+        },
+        "AU-2fc429d0556dfa0b95c4": {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "page": 19,
+          "position": {
+            "commentary_bbox": [
+              477.6000061035156,
+              325.2768249511719,
+              704.3916015625,
+              339.0360107421875
+            ],
+            "criterion_bbox": [
+              69.5999984741211,
+              323.91552734375,
+              109.76576232910156,
+              338.3500671386719
+            ]
+          },
+          "project_name": "Donald MIN5532",
+          "published_at": "2023-03-31",
+          "scope": "Donald Rare Earth and Mineral Sands Project · MIN5532",
+          "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+          "values": {
+            "deposit_type": "重礦物砂礦床"
+          }
+        },
+        "AU-785536db5ff12c25350d": {
+          "capture_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+          "page": 8,
+          "position": {},
+          "project_name": "Circle Valley",
+          "published_at": "2023-06-14",
+          "scope": "Circle Valley",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+          "values": {
+            "deposit_type": "黏土賦存型（離子吸附未確認）"
+          }
+        },
+        "AU-b31d00e2272ffa6ccbd3": {
+          "capture_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+          "page": 2,
+          "position": {},
+          "project_name": "Peak Charles",
+          "published_at": "2023-04-20",
+          "scope": "Peak Charles",
+          "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+          "values": {
+            "deposit_type": "黏土賦存型（離子吸附未確認）"
+          }
+        },
+        "AU-d1394abdef4c8d971c78": {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "page": 1,
+          "position": {},
+          "project_name": "Condingup",
+          "published_at": "2023-10-09",
+          "scope": "Condingup",
+          "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+          "values": {
+            "deposit_type": "黏土賦存型（離子吸附未確認）"
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5",
+        "8a0c5ecde05ce203e894406006451e57124cb405eaa6fe375c9bcd3fd8bdc13c",
+        "9be0be02dee77858ad98d99fa791e929cb8640b8dbedbcc83f0d0d90926650ea",
+        "82089f02d755904c28db24a6597c13fae8af49c09f223ec733952b7f8c8ec566",
+        "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "d4de70b42d205fc23b144a52f75b54d9680a25ddac15f9ffe838e3d569717aaf",
+      "display_recovery_sha256": "6ca70e865e96155e79d2a720b5b0cf3eb4c9fc0b8220bcaef85b9219a5a48ac0",
+      "estimate_date_readback_sha256": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+      "evidence_input_sha256": {
+        "attribute_batches.py": "0e918d76be428d355107792a878563128e355d321b9d7f307faab127198dc1a3",
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_class_section_resources.py": "94788dd2bc9b0ab44e6164ba3b63a031677cc32e52dd2b6298eb122e27c9e38c",
+        "census_complete_oxide_headers_v1.json": "b0af9569051d6a5d617d0d8c4c28fbc4fb1f1609322091d2672e281284539c8c",
+        "census_dated_absence_witnesses_v1.json": "cfede8f233a29d503ed2d62a33a98ccdab9f8c0683b328a23b63e6477d729eae",
+        "census_display_development.py": "0e90b6a88f36352e6ca6059e87cfde2b1d093c8b168142fb907f4e33aeb695b3",
+        "census_display_oxide_geometry.py": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0",
+        "census_estimate_dates.py": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+        "census_estimate_editions.py": "12325767d1738f92ada7eef4fe64bba2877b03accd17ba18a98238a9e79efd33",
+        "census_estimate_year_bindings_v1.json": "a04e485cf1dcc05f17b30dd4075ec49ddbb6a7d576d76466d3e7c373be68ac07",
+        "census_explicit_cutoff_references_v1.json": "54a502827c11569f0a2e044c070d3b0c0287f1e4f5a236573c8ce51d8000993a",
+        "census_forecast_display.py": "f37c31306718a8c261da58dfcc1f411cf98d21d284abda3ac44176ee3d21aa0e",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_historical_studies.py": "edb4830fd226747e1105d3a9af3681497a9333e3dc9046f93ea86b9df9d69aeb",
+        "census_historical_study_releases_v1.json": "e50a757e63aa4f7aa5ef8c9b2afe2c7b79615068063a6c777700af13a2adb96c",
+        "census_interpreted_deposits.py": "0a3fd3ff3382510035713fd52942e596a6ea35ed09a690a92ef271495788bfee",
+        "census_interpreted_deposits_v2.json": "c8a5df5f9c4547a76a75dbc66a4879e1c675234e2ae1ea7b0c95bdbd0378262d",
+        "census_issuer_archive_bounds_v1.json": "8d8f548b70c522e72359bec6e4961dd91a8ca682996070feb56a552967236c9b",
+        "census_jorc_tenements.py": "2014a9cac31e5b92aac224c493489375026b24016b1c4618191cf038ee5c7c40",
+        "census_linked_study_sections_v1.json": "71c8fd5651b1d26f2ec4e81cc9e0bbd06589b1d32b948847d41c08b2ec532fdc",
+        "census_magnet_resource_summaries_v1.json": "e269a5ab192fbb25e891be8085614e3d1fe835fb06c4e3be434e4b06b979ccca",
+        "census_named_study_releases_v1.json": "3352f899c733d1511e49edaba60b21346c73ad1f48606868a49fca289359ef08",
+        "census_native_magnet_groups.py": "40420babf5edadb24787d96393f8e44f9e63c18f0c2ca9343eeef6f62a185aa0",
+        "census_native_magnet_groups_v1.json": "4410e2bdce7fc67cdd72ef8ea8aca5a4e0f45d87f6ff680dd73423275e11d49e",
+        "census_original_estimate_citations_v1.json": "4c7c007348bde65117bf522db258147c5070ad04aa8d66f097e74a384bb4dce1",
+        "census_oxide_label_roles.py": "ab110ed9eb7700571cfb81f69024963071e24472eab6a5e89251ee527b5b68e8",
+        "census_oxide_label_roles_v1.json": "fec42c341f2cf3522be22395475c3be342dd2fda4db44e99c57bce2d2846bc5f",
+        "census_positioned_exploration_v1.json": "11bc576e8c6c6ab0b3a7853212c44ef5b5aed5f0193839d3b6503a52a3c5c7f6",
+        "census_public_disclosure_implementation": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_public_disclosure_intakes": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+        "census_public_disclosures.py": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_raster_resources.py": "6cfea7360d15a5395cdc5cef657bc96ada9efff8b23fe879772fabb879538ea3",
+        "census_raster_resources_v1.json": "c2d9261498a057ec827056108219aed53c908f3a17d00313f7451e5e42b95f64",
+        "census_referenced_estimate_publications_v1.json": "53569967b583a769a30a1c193c56318dd8b56f6fad8270f9ee7daa409cfc1ae4",
+        "census_reported_cutoff_table_context_v1.json": "fa14065fff572603f3d11e2cd943d627c2edd5e0f938d650f6d694b3ecf6f572",
+        "census_reported_group_lanes.py": "e8ec4a097fd720d58da33a66f68479b4bd04f57c6e11d9d44b1c5d5dbd95efa6",
+        "census_reported_group_lanes_v1.json": "1927617f5b601bb0ebb19a84e9da09bff59c1a40cc6c3b74a8935c6de598aa9c",
+        "census_resource_scope_sections_v1.json": "35b2ca8535adf0ade44910d2399f52379fb62bce50c574f189f74edf8ec90a13",
+        "census_resource_window.py": "f85559ec11f6fa99c2a86541f7dd8ea409403951f1c6550d9117413bdeaacc91",
+        "census_scoped_restatements.py": "a87d2119915a92419e52b6bacc9cee4f6bcb532663df4481949a1735b9a85009",
+        "classified_oxide_mass.py": "25c46e1f4cf46db4a838b0f089dd5dc46d3414fc695699a71182cf0918cce3f9",
+        "deposit_classification.py": "615c63561ae660ddac9aea54094a31d7b3ee0ae944f484f4775b8c1b3233d266",
+        "development.py": "8d0f7381765845843e4ff129f47af663f6e5fe33c55a4a0e1e1202927ee020db",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "documents.py": "e35d960517499fc6954685b9db2fd79fbc7784eac912258abe19348e584a304f",
+        "exchange_listing.py": "e15cdf2cea170dd3461d261bf54df9f75097943e9c0ba253ef421727831273da",
+        "forecast.py": "b425a5a68e92879da02e1761c52e3428bbad9adcd9155c3db1458167afebc509",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "4658293476d2bc0165d981abb98e53dcb8c70c91799b8392620d98a8cd7a4e2b",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_scope_evidence.py": "d6487ec10b46f6704359129dd201bbc10d1a21879a6929ef2a7691971cfed2a9",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "region_ocr_v1.json": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a",
+        "resource_basis.py": "14443487cedc394fdd6b4f06eaa9b8008092d6d5bab52ae2d3a1d92047b1a6b8",
+        "resource_display_layout.py": "d32d8b1ef57af8a4e3eafe90f4dd94d7ebe3bfaf493150a5944e3f94c90650cb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers.py": "1223bde6e4f7d31d6accda20e4c333d912ee5c2e41e4b9a7fdeb2ed615aa806a",
+        "resource_table_geometry_review_v13.json": "e1d7227830038f0018ef8fe821e76cf76c1b7927b1f070818cff71f58f3dada9",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "81309900e57c7fbb5b41f17068e0b88a3314d9e3e4fd6214e19259f9e7df2d82",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "linked_treo_proportions_sha256": "8f39acd66eeef4d94dfb4856c277bf09d37fb3ee99557c51fc218c2f7a7fb54f",
+        "paired_oxide_grades_sha256": "83a6e61dde0b3ccb6a3a88761be85e899ef874e9885723721309ed8224dd278a",
+        "sha256": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "f285398a5dcdc69f671c50166aca44382df3d2141412103ca2941c295e80e5c5",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "7db1ac86889abf626ba15f68e426b301a8951cc724d00bc2cb7fa2332a210b74",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "----------------------------------------------------------------------",
+      "Ran 1159 tests in 31.578s",
+      "",
+      "OK (skipped=123)"
+    ],
+    "new_populated_cells": 5,
+    "next_resource_panel_priority": [
+      {
+        "archived_candidates": 74,
+        "column": "hree_dytb",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 67,
+        "column": "magnet_reo",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 67,
+        "column": "ndpr",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 66,
+        "column": "latest_study",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 61,
+        "column": "deposit_type",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 54,
+        "column": "coordinates",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 54,
+        "column": "mi_treo_kt",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 52,
+        "column": "inf_treo_kt",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 51,
+        "column": "mi_treo_grade",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 50,
+        "column": "mi_ore_mt",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 50,
+        "column": "tenements",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 45,
+        "column": "inf_treo_grade",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 44,
+        "column": "inf_ore_mt",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 41,
+        "column": "mre_date",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 40,
+        "column": "el_er2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 40,
+        "column": "el_ho2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 40,
+        "column": "el_lu2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 40,
+        "column": "mre_cutoff",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 39,
+        "column": "el_ceo2",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 39,
+        "column": "el_eu2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 39,
+        "column": "el_gd2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 39,
+        "column": "el_tm2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 39,
+        "column": "el_yb2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 38,
+        "column": "el_dy2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 38,
+        "column": "el_nd2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 38,
+        "column": "el_pr6o11",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 38,
+        "column": "el_sm2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 38,
+        "column": "el_tb4o7",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 38,
+        "column": "elements_reported",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 37,
+        "column": "el_la2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 37,
+        "column": "el_y2o3",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 37,
+        "column": "mre_scope",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 34,
+        "column": "mre_status",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 33,
+        "column": "development_stage",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 21,
+        "column": "planned_start",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 15,
+        "column": "issuer_website",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 13,
+        "column": "forecast_annual_output",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 12,
+        "column": "product",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 5,
+        "column": "listing",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "archived_candidates": 5,
+        "column": "latest_announcement",
+        "reason": "EVIDENCE_UNBOUND"
+      }
+    ],
+    "non_data_or_access_blocker_count": 1605,
+    "prior_main_ci": {
+      "checks": {
+        "Browser interaction and release integrity": {
+          "completed_at": "2026-12-04T11:49:31Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47328505716/job/145025793384",
+          "name": "Browser interaction and release integrity",
+          "started_at": "2026-12-04T11:48:34Z"
+        },
+        "Development governance": {
+          "completed_at": "2026-12-04T11:49:02Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47328504178/job/145025781220",
+          "name": "Development governance",
+          "started_at": "2026-12-04T11:48:33Z"
+        },
+        "Exact resource integration": {
+          "completed_at": "2026-12-04T11:49:52Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47328504220/job/145025781710",
+          "name": "Exact resource integration",
+          "started_at": "2026-12-04T11:48:32Z"
+        },
+        "Frozen reference integrity": {
+          "completed_at": "2026-12-04T11:49:02Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47328504220/job/145025781348",
+          "name": "Frozen reference integrity",
+          "started_at": "2026-12-04T11:48:33Z"
+        },
+        "Static and unit": {
+          "completed_at": "2026-12-04T11:49:54Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47328504220/job/145025781753",
+          "name": "Static and unit",
+          "started_at": "2026-12-04T11:48:33Z"
+        },
+        "verify": {
+          "completed_at": "2026-12-04T11:48:51Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47328510171/job/145025808494",
+          "name": "verify",
+          "started_at": "2026-12-04T11:48:35Z"
+        }
+      },
+      "commit": "78a1ba5152e001b1fa3d2396e4edcaba9b6762ff",
+      "passed_count": 6
+    },
+    "prior_oxide_role_summary": {
+      "COMBINED_GRADE": 1,
+      "ESTIMATE_CUTOFF": 1,
+      "EXPLORATION_ASSAY": 113,
+      "OXIDE_CONVERSION_FACTOR": 1,
+      "OXIDE_DEFINITION": 71,
+      "PROCESS_COMPOSITE": 1
+    },
+    "raster_ocr_diagnostic": {
+      "cumulative_hits": 156,
+      "cumulative_large_image_pages_screened": 341,
+      "gzip_sha256": "d239b883bad04d3766304c3b16bb9512cfd595ca499df5e34257d64ebd1e23d1",
+      "keyword_hits": 86,
+      "new_oxide_grades": 0,
+      "pages_screened": 250,
+      "path": "docs/research/census_oxide_large_raster_followup_r222.json.gz",
+      "seconds": 124.824
+    },
+    "reclassified_without_value": 0,
+    "remaining_blank": 2633,
+    "remaining_ledger": {
+      "gzip_sha256": "108603d64883ee44849718f0338935bb75220d251562d57bfda25c57b6637db6",
+      "path": "docs/research/census_remaining_cells_r238.json.gz"
+    },
+    "remaining_publication_date_keys_global": 71,
+    "replay_inputs": {
+      "additional_recovery_intake_sha256": "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5",
+      "archived_tenement_plan_sha256": "f62b4e678d5a5945e1f80db603dabbe6a1383cbc56928836555728d4d1df203f",
+      "disclosure_bundle_sha256": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+      "geological_host_captures": [
+        {
+          "capture_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85"
+        },
+        {
+          "capture_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+          "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd"
+        },
+        {
+          "capture_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+          "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750"
+        }
+      ],
+      "manifest_path": "docs/research/census_wa_title_replay_inputs_r225.json",
+      "study_captures": [
+        {
+          "intake_sha256": "cb0f92d9e699f569bd0dd0ca3a8420c65a3fd6c4d9908156cb67b6264ed85e46",
+          "source_sha256": "50e5d10ceec3bdf2155dd43fd08570a66d7994e035f224e785e659f874aebcdf"
+        },
+        {
+          "intake_sha256": "dd8f73258d3d96e66bd13ae6b667478ac51a4b6fbb39535b280964d6b3c19da0",
+          "source_sha256": "3a2fa16834724d4f660b064d587afc7ed2b731c927aa3f91f79a637e662b84f0"
+        },
+        {
+          "intake_sha256": "7122d1b29f9a3034f8c59703ace4915ad33f683e1c8171d1d84a469cc4c708b5",
+          "source_sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f"
+        }
+      ]
+    },
+    "unresolved_count": 1603
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
