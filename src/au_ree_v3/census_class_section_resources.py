@@ -1,9 +1,14 @@
 """Display original class rows corroborated by a dated restatement of the same estimate."""
 
 from decimal import Decimal
+import re
 
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
+from .census_resource_quantity_lanes import (
+    REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, read_classification_mass_lanes,
+    unique_match, verify_printed_group,
+)
 from .classified_oxide_mass import REVIEWS, classified_cutoff_rows, read_original
 from .development import publication_calendar_date
 from .documents import DocumentError
@@ -15,6 +20,82 @@ from .resource_table_binding import column_spans_overlap, is_numbered_table_capt
 _FIELDS = {"INDICATED": ("mi", "INDICATED_ONLY"), "INFERRED": ("inf", "INFERRED_ONLY")}
 _MEASURES = (("ore_mt", "Mt", "ORE"), ("treo_grade", "ppm", "TREO"))
 _RULE = "census-class-section-restatements-v1"
+_NATIVE_SUBTOTAL_RULE = "census-native-class-subtotal-v1"
+_DRY_BASIS = re.compile(r"Mineral Resource tonnages (?:are|were) (?:estimated and )?reported on a dry basis\.", re.I)
+
+
+def read_native_class_subtotal(document, pin, selected_total, cutoff):
+    """Bind the adjacent reported subtotal to the selected native resource table."""
+    caption, dry_basis, summary = (bound_line_anchor(document, pin[key]) for key in ("caption", "dry_basis", "summary"))
+    if not all((caption, dry_basis, summary)) or not _DRY_BASIS.fullmatch(dry_basis["quote"]):
+        raise ValueError("The subtotal requires exact caption, dry basis and summary witnesses")
+    threshold = unique_match(reported_cutoff_values(caption["quote"]))
+    if not threshold or tuple(threshold[k] for k in ("amount", "unit", "analyte")) != tuple(cutoff):
+        raise ValueError("The native table does not reproduce the selected cutoff")
+    match = REPORTED_MI_MASS.match(summary["quote"])
+    page, total_line = caption["page"], pin["rows"][-1]
+    dry_line, summary_line = (int(re.search(r"\blines? (\d+)", x["locator"])[1]) for x in (dry_basis, summary))
+    lines = document.locate(page).text.splitlines()
+    if (not match or not all(x["page"] == page for x in (dry_basis, summary, selected_total))
+            or not total_line < dry_line < summary_line or any(line.strip() for line in lines[dry_line:summary_line - 1])):
+        raise ValueError("The reported dry mass subtotal must immediately follow its table notes")
+    masses = read_classification_mass_lanes(document, caption, pin["header_line"], pin["rows"], summary)
+    total_anchor = masses["Total"]["value"]["locator"]
+    if (selected_total["quote"] != " ".join(lines[total_line - 1].split())
+            or selected_total["locator"].split(";", 1)[0] != total_anchor):
+        raise ValueError("The native total row differs from the selected estimate's witness")
+    components = [masses[name]["number"] for name in RESOURCE_MASS_CLASSES[:-1]]
+    verify_printed_group(masses["Total"]["number"], components, ceiling=None)
+    number = match["mass"]
+    precision = verify_printed_group(number, components[:2], ceiling=None)
+    return number, bool(match["approximate"]), precision, summary, {
+        "table_caption": caption, "dry_basis_witness": dry_basis, "classification_masses": masses,
+    }
+
+
+def _native_subtotal_scope(entries, pin, sha):
+    parent = unique_match(item for item in entries.get("mre_scope", ()) if item["scope"] == pin["scope"]
+                          and item["category"] == "MEASURED_INDICATED_INFERRED_TOTAL"
+                          and item["evidence"].get("sha256") == sha and item["statement_id"])
+    if not parent:
+        return None
+    threshold = unique_match(item for item in entries.get("mre_cutoff", ())
+                             if item["statement_id"] == parent["statement_id"]
+                             and item["evidence"].get("sha256") == sha)
+    if not threshold:
+        return None
+    evidence = threshold["evidence"]
+    cutoff = (threshold["raw_value"], threshold["raw_unit"], evidence["metadata"]["cutoff_analyte"])
+    return parent, evidence, cutoff
+
+
+def native_class_subtotal_facts(entries, bindings, project_id, scoped, survey, qualified, cutoff):
+    if entries.get("mi_ore_mt") or not cutoff:
+        return
+    for pin in bindings:
+        if pin["project_id"] != project_id or not (edition := scoped.get(pin["source_sha256"])):
+            continue
+        try:
+            bound = _native_subtotal_scope(entries, pin, edition["sha256"])
+            temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+            if (not bound or not temporal or temporal.status != "ELIGIBLE"
+                    or temporal.publication_date != pin["publication_date"]
+                    or not (document := survey.document(edition["sha256"]))):
+                continue
+            parent, threshold, selected_cutoff = bound
+            reading = read_native_class_subtotal(document, pin, parent["evidence"], selected_cutoff)
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        number, approximate, precision, summary, evidence = reading
+        proof = source_anchor(edition, **summary, rule=_NATIVE_SUBTOTAL_RULE, published_at=temporal.publication_date,
+                              temporal_decision_id=temporal.decision_id, selected_cutoff=threshold,
+                              parent_scope=parent["evidence"], display_only=True, **evidence, **timing)
+        yield "mi_ore_mt", f"≈{number}" if approximate else number, proof, {
+            "raw_value": f"approximately {number}" if approximate else number, "raw_unit": "Mt", "unit": "Mt",
+            "basis": "ORE", "material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL",
+            "scope": parent["scope"], "statement_date": parent["statement_date"], "statement_id": parent["statement_id"],
+            "native_precision": precision,
+        }
 
 
 def _anchor(document, page, text):

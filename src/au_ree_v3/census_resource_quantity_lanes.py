@@ -8,6 +8,11 @@ from .resource_statement_text import original_resource_quote
 from .resource_table_binding import Span, column_spans_overlap, is_numbered_table_caption, layout_line_spans
 
 _NUMBER_UNIT = re.compile(rf"(?P<number>{NUMBER})\s*(?P<unit>ppm|kg/t)?", re.I)
+RESOURCE_MASS_CLASSES = ("Measured", "Indicated", "Inferred", "Total")
+REPORTED_MI_MASS = re.compile(
+    rf"Measured and Indicated (?:Mineral )?Resources total (?P<approximate>approximately )?"
+    rf"(?P<mass>{NUMBER})\s*Mt(?=\s+@|[.,]|$)", re.I,
+)
 
 
 def unique_match(matches):
@@ -131,6 +136,28 @@ def verify_printed_group(number, components, denominator=None, *, ceiling=1_000_
     if point <= 0 or (ceiling is not None and point > ceiling) or max(amin, low) > min(amax, high):
         raise ValueError("The printed aggregate is inconsistent with its component quantities")
     return format(low, "f"), format(high, "f")
+
+
+def read_classification_mass_lanes(document, caption, header, rows, summary):
+    """Read mutually exclusive resource class masses within the captioned table."""
+    page = caption["page"]
+    first = int(re.search(r"\blines? (\d+)", caption["locator"])[1])
+    last = int(re.search(r"\blines? (\d+)", summary["locator"])[1])
+    lines = document.locate(page).text.splitlines()
+    if (page != summary["page"] or tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(RESOURCE_MASS_CLASSES)
+            or not first < header < rows[0] < rows[-1] < last <= len(lines)
+            or any(is_numbered_table_caption(line) for line in lines[first:last])):
+        raise ValueError("The classification rows and subtotal must belong to the same estimate table")
+    readings = {}
+    for name, row in zip(RESOURCE_MASS_CLASSES, rows, strict=True):
+        spans = read_line_spans(document, page, row)
+        lane = read_quantity_lane(document, page, {"heading": (header, "Tonnes (Mt)"), "unit": "Mt", "row": row})
+        if not spans or spans[0].text != name or not lane:
+            raise ValueError("The report must identify each classification and mass column")
+        token, heading, unit, value = lane
+        readings[name] = {"number": token, "header": heading.to_dict(), "unit": unit.to_dict(),
+                          "value": value.to_dict(), "row": spans[0].to_dict()}
+    return readings
 
 
 _ORE_UNITS = (("Tonnes", "(Mt)"), ("Million", "Tonnes"))

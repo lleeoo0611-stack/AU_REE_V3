@@ -5,14 +5,17 @@ import unicodedata
 from datetime import datetime
 from decimal import Decimal
 
-from .census_class_section_resources import class_section_resource_facts
+from .census_class_section_resources import class_section_resource_facts, native_class_subtotal_facts
 from .census_combined_resource_grid import read_matching_combined_estimate, read_published_class_grade
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
 from .census_raster_resources import verify_resource_raster_precision
 from .census_resource_compilation import resource_compilation_facts
-from .census_resource_quantity_lanes import read_quantity_lane, bound_line_anchor, read_line_spans, unique_match, read_panel_cells, verify_printed_group
+from .census_resource_quantity_lanes import (
+    REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, read_classification_mass_lanes,
+    read_line_spans, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group,
+)
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .development import publication_calendar_date
 from .documents import DocumentError
@@ -57,10 +60,8 @@ _MAGNET_MEMBERS = re.compile(
     r"The deposit contains valuable magnet REEs; neodymium \(Nd\), praseodymium \(Pr\), "
     r"dysprosium \(Dy\) and terbium \(Tb\),", re.I,
 )
-_MASS_SUBTOTAL = re.compile(rf"Measured and Indicated Resources total (?P<mass>{NUMBER})\s*Mt(?=\s+@|[.,]|$)", re.I)
 _ESTIMATE_CITATION = re.compile(r"\d+ Refer ASX Announcement dated (\d{1,2} [A-Za-z]+ \d{4})\.", re.I)
 _SUBTOTAL_CAPTION = re.compile(r"Table \d+: Updated (?P<subject>.+?) Mineral Resource Estimate by classification (?P<cutoff>.+)", re.I)
-_CLASS_MASSES = ("Measured", "Indicated", "Inferred", "Total")
 _CLASSIFIED_TREO_SUM = {
     "id": "census-display-classified-treo-tonnes-v1",
     "expression": "(Measured contained TREO tonnes + Indicated contained TREO tonnes) / 1000",
@@ -634,26 +635,6 @@ def _crossfoot_group_facts(entries, bindings, project, scoped, survey, qualified
                 yield pair_fact
 
 
-def _class_masses(document, caption, header, rows, summary):
-    page, first = caption["page"], int(caption["locator"].rsplit(" ", 1)[-1])
-    last = int(re.search(r"\blines? (\d+)", summary["locator"])[1])
-    lines = document.locate(page).text.splitlines()
-    if (page != summary["page"] or tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(_CLASS_MASSES)
-            or not first < header < rows[0] < rows[-1] < last <= len(lines)
-            or any(is_numbered_table_caption(line) for line in lines[first:last])):
-        raise ValueError("The classification rows and subtotal must belong to the same estimate table")
-    readings = {}
-    for name, row in zip(_CLASS_MASSES, rows, strict=True):
-        spans = read_line_spans(document, page, row)
-        lane = read_quantity_lane(document, page, {"heading": (header, "Tonnes (Mt)"), "unit": "Mt", "row": row})
-        if not spans or spans[0].text != name or not lane:
-            raise ValueError("The report must identify each classification and mass column")
-        token, heading, unit, value = lane
-        readings[name] = {"number": token, "header": heading.to_dict(), "unit": unit.to_dict(),
-                          "value": value.to_dict(), "row": spans[0].to_dict()}
-    return readings
-
-
 def _subtotal_parent(entries, scoped, survey, qualified, binding):
     bound = binding["parent"]
     parent = _matched_parent(entries, {**binding, "source_sha256": bound["sha256"]})
@@ -675,26 +656,26 @@ def _subtotal_parent(entries, scoped, survey, qualified, binding):
 
 def _reported_class_subtotal(document, binding, parent, cutoff):
     summary, caption, citation = (bound_line_anchor(document, binding[key]) for key in ("summary", "caption", "citation"))
-    match = _MASS_SUBTOTAL.match(summary["quote"]) if summary else None
+    match = REPORTED_MI_MASS.match(summary["quote"]) if summary else None
     date = _ESTIMATE_CITATION.fullmatch(citation["quote"]) if citation else None
     table = _SUBTOTAL_CAPTION.fullmatch(caption["quote"]) if caption else None
     threshold = cutoff["metadata"]["cutoff"]
     material_cutoff = (rf"at a {re.escape(threshold['amount'])}\s*{re.escape(threshold['unit'])}\s+"
                        rf"{re.escape(threshold['analyte'])} lower cut-off grade\.")
-    if (not match or not date or not table or publication_calendar_date(date[1]) != parent["statement_date"]
+    if (not match or match["approximate"] or not date or not table or publication_calendar_date(date[1]) != parent["statement_date"]
             or not re.fullmatch(material_cutoff, table["cutoff"], re.I)):
         return None
     subject = re.escape(table["subject"])
     original_total = re.search(rf"\bEstimate for {subject} of (?P<mass>{NUMBER}) Mt at\b", cutoff["quote"], re.I)
     if not original_total or not re.search(rf"(?<!\w){subject}(?!\w)", parent["scope"], re.I):
         return None
-    masses = _class_masses(document, caption, binding["header_line"], binding["rows"], summary)
+    masses = read_classification_mass_lanes(document, caption, binding["header_line"], binding["rows"], summary)
     _, lower, upper = reported_interval(masses["Inferred"]["number"])
     if (not lower <= reported_interval(parent["value"])[0] <= upper
             or reported_interval(masses["Total"]["number"])[0] != reported_interval(original_total["mass"])[0]):
         return None
     number = match["mass"]
-    components = [masses[name]["number"] for name in _CLASS_MASSES[:3]]
+    components = [masses[name]["number"] for name in RESOURCE_MASS_CLASSES[:3]]
     precision = verify_printed_group(number, components[:2], ceiling=None)
     verify_printed_group(masses["Total"]["number"], components, ceiling=None)
     return number, summary, precision, {"table_caption": caption, "classification_masses": masses,
@@ -745,7 +726,7 @@ def read_cited_class_mass(document, binding, first_publication):
     if not measured < indicated < inferred < total:
         raise ValueError("Class subtotals must be distinct and precede the total")
     components = {}
-    for label, row in zip(_CLASS_MASSES[:3], (measured, indicated, inferred), strict=True):
+    for label, row in zip(RESOURCE_MASS_CLASSES[:3], (measured, indicated, inferred), strict=True):
         spans = read_line_spans(document, page, row)
         if len(spans) < 2 or spans[1].text.casefold() != "subtotal":
             raise ValueError("A geology subrow cannot corroborate a class subtotal")
@@ -762,10 +743,10 @@ def read_cited_class_mass(document, binding, first_publication):
 
 def read_classified_contained_treo(document, panel, rows):
     """Read a balanced mineral-resource partition with unambiguous printed TREO tonnes."""
-    if tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(_CLASS_MASSES):
+    if tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(RESOURCE_MASS_CLASSES):
         raise ValueError("An ordered, distinct set of classification rows is required")
     readings = {}
-    for label, row in zip(_CLASS_MASSES, rows, strict=True):
+    for label, row in zip(RESOURCE_MASS_CLASSES, rows, strict=True):
         cells = read_panel_cells(document, panel, label, row, [("Tonnes", "Mt"), ("TREO", "%"), ("Contained", "t")])
         labels = read_line_spans(document, panel["anchor"]["page"], row)
         if label != "Total" and (len(labels) < 2 or labels[1].text.casefold() != "subtotal"):
@@ -801,7 +782,7 @@ def _classified_contained_fact(document, binding, date_proof, survey, cutoff):
            for label, before in previous.items() for name in before[0]):
         return None
     total = current["Total"][1]
-    parts = [current[label][1] for label in _CLASS_MASSES[:-1]]
+    parts = [current[label][1] for label in RESOURCE_MASS_CLASSES[:-1]]
     if max(total[1], sum(v[1] for v in parts)) > min(total[2], sum(v[2] for v in parts)):
         return None
     point, low, high = (format((a + b).scaleb(-3).normalize(), "f") for a, b in zip(*parts[:2], strict=True))
@@ -928,6 +909,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
     yield from _contained_byproduct_facts(entries, spec.get("contained_byproducts", ()), registered, scoped, survey, qualified, cutoff)
     yield from _cited_class_mass_facts(entries, spec.get("cited_class_masses", ()), registered, scoped, survey, qualified, cutoff)
     yield from _reported_class_subtotal_facts(entries, spec.get("class_subtotals", ()), registered, scoped, survey, qualified, cutoff)
+    yield from native_class_subtotal_facts(entries, spec.get("native_class_subtotals", ()),
+                                          registered.project_id, scoped, survey, qualified, cutoff)
     yield from class_section_resource_facts(entries, spec.get("class_section_restatements", ()),
                                             registered.project_id, scoped, survey, qualified, cutoff)
     yield from _crossfoot_group_facts(entries, spec.get("crossfoot_bindings", ()), registered, scoped, survey, qualified, cutoff)

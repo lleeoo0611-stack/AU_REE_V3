@@ -657,6 +657,31 @@
       }
     }
   ],
+  "native_class_subtotals": [
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+      "publication_date": "2026-08-18",
+      "scope": "North Stanmore August 2026 global Mineral Resource reported at 300 ppm TREO",
+      "caption": {
+        "page": 97,
+        "locator": "PDF page 97, line 13",
+        "quote": "The August 2026 North Stanmore Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO"
+      },
+      "dry_basis": {
+        "page": 97,
+        "locator": "PDF page 97, line 31",
+        "quote": "Mineral Resource tonnages are estimated and reported on a dry basis."
+      },
+      "summary": {
+        "page": 97,
+        "locator": "PDF page 97, lines 33-34",
+        "quote": "Measured and Indicated Mineral Resources total approximately 154.758 Mt, representing approximately 55.5% of the total Mineral Resource."
+      },
+      "header_line": 16,
+      "rows": [18, 20, 22, 28]
+    }
+  ],
   "class_subtotals": [
     {
       "project_id": "AU-3eb7131e4daea18a60a0",
