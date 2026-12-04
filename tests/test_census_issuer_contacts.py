@@ -39,3 +39,11 @@ class CensusIssuerContactTests(unittest.TestCase):
         self.assertEqual([url for url, _ in sources], ["https://emx.com.au"])
         self.assertFalse(self.recover("Example Minerals Limited\n"
                                       "Corporate information\nShare registry Third Party\nWebsite https://registry.com"))
+
+    def test_cover_abn_supports_bare_domain_when_corporate_mail_agrees(self):
+        cover = "Example Minerals Limited Australia ABN 12 345 678 901 exampleminerals.limited\nTelephone 123\nEmail office@exampleminerals.limited"
+        (url, proof), = self.recover(cover)
+        self.assertEqual(url, "https://exampleminerals.limited")
+        self.assertEqual(proof["locator"], "PDF page 1, line 1")
+        self.assertFalse(self.recover(cover.replace("office@exampleminerals.limited", "office@unrelated.limited")))
+        self.assertFalse(self.recover(cover.replace("ABN 12 345 678 901", "phone 123")))

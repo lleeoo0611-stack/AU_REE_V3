@@ -379,3 +379,5 @@ R219 核驗 Sandy Mitchell 與 Yangibana Stage 1 研究及精礦預測，展示�
 R220 以逐列核對採用 Sandy Mitchell 的原報分類噸數小計，展示有值增至 1,505 格。 [逐格收據與離線重播](../research/census_reported_class_subtotal_r220.md)
 
 R221 核驗三份原件的個別氧化物揭露數，展示有值增至 1,508 格。 [逐格收據與影像篩查](../research/census_individual_oxide_disclosure_r221.md)
+
+R222 核驗 Jupiter 的礦權、地質、代表點及發行人網址，展示有值增至 1,513 格。 [逐格收據與影像試讀](../research/census_nested_deposit_attributes_r222.md)

@@ -8,7 +8,7 @@ from .census_metadata import public_source_url
 from .exchange_listing import canonical_issuer_name
 
 _LINK = re.compile(
-    r"(?<![@./\w-])(?:(?:https?://)|(?:www\.))?(?:[a-z0-9-]+\.)+(?:com(?:\.au)?|net(?:\.au)?|org(?:\.au)?|au|co\.uk)"
+    r"(?<![@./\w-])(?:(?:https?://)|(?:www\.))?(?:[a-z0-9-]+\.)+(?:com(?:\.au)?|net(?:\.au)?|org(?:\.au)?|au|co\.uk|limited)"
     r"(?=[/:,;.)\]\s]|$)", re.I,
 )
 _DIRECTORY = re.compile(r"\b(?:corporate directory|corporate information|company directory)\b", re.I)
@@ -60,6 +60,10 @@ def _contact_site(lines, index, match, hostname, marks_issuer, *, first_page=Fal
     if not before and re.fullmatch(rf"(?:E:\s*)?[\w.+-]+@{re.escape(email_domain)}", after, re.I):
         return "ISSUER_CONTACT_DOMAIN", lines[index]
     if not after and re.search(r"\b(?:Australia\s+\d{4}|Australia)\s*$", before, re.I):
+        return "ISSUER_ADDRESS_DOMAIN", before
+    company_id = re.search(r"\bAustralia\s+ABN\s+\d{2}(?:\s+\d{3}){3}$", before, re.I)
+    domain_mail = re.compile(rf"\b[\w.+-]+@{re.escape(email_domain)}(?:\s|$)", re.I)
+    if first_page and company_id and not after and any(domain_mail.search(line) for line in lines[index+1:index+4]):
         return "ISSUER_ADDRESS_DOMAIN", before
 
 

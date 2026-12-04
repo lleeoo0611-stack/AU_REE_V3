@@ -3,11 +3,44 @@
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_display_evidence import _granted_project_titles, filed_report_title_cover, tenement_references
+from au_ree_v3.census_display_evidence import _granted_project_titles, filed_report_title_cover, nested_deposit_facts, tenement_references
 from au_ree_v3.documents import PDFDocument
 
 
 class CensusTitleEvidenceTests(unittest.TestCase):
+    def test_nested_study_uses_exclusive_asset_identity_and_date(self):
+        sha, rec = "a" * 64, "b" * 64
+        cover = "12 October 2026 | ASX: EXM"
+        scope = ("Example Limited (ASX: EXM) announces an estimate for the Target Rare Earths Project, "
+                 "located within the Company’s 100%-owned Parent Project.")
+        title = "The Target deposit is located entirely within E59/2463."
+        geology = ("Target is a clay-hosted REE deposit that has developed over an alkaline intrusion, "
+                   "referred to as the Target intrusion.")
+        binding = {"project_id": "study", "source_sha256": sha, **{
+            key: {"page": page, "quote": quote} for page, (key, quote) in enumerate((
+                ("cover", cover), ("scope", scope), ("tenure", title), ("geology", geology)), 1)}}
+        case = {"name": "Target development study within Parent", "project_id": "study",
+                "listing_code": "EXM", "developer": "Example Limited"}
+        edition = {"sha256": sha, "project_ids": ["study"], "receipt_sha256": rec, "final_url": "https://issuer.example/report.pdf"}
+        temporal = {"status": "ELIGIBLE", "source_sha256": sha, "publication_date": "2026-10-12", "decision_id": "c" * 64}
+
+        def read(project=case, source=edition, decision=temporal, claims=binding):
+            pages = tuple(claims[key]["quote"] for key in ("cover", "scope", "tenure", "geology"))
+            document = PDFDocument(sha, pages, "synthetic")
+            return tuple(nested_deposit_facts(SimpleNamespace(**project), {sha: source},
+                SimpleNamespace(document=lambda _: document), {rec: SimpleNamespace(**decision)},
+                {"nested_deposit_records": [claims]}))
+
+        facts = read()
+        self.assertEqual([row[:2] for row in facts], [("tenements", "E59/2463"),
+                                                   ("deposit_type", "黏土賦存型（離子吸附未確認）")])
+        self.assertTrue(all(row[3]["metadata"]["parent_scope"] == "Parent" for row in facts))
+        self.assertEqual(read(project={**case, "name": "Target development study within Other"}), ())
+        self.assertEqual(read(source={**edition, "project_ids": ["study", "parent"]}), ())
+        self.assertEqual(read(decision={**temporal, "publication_date": "2026-10-13"}), ())
+        altered = {**binding, "tenure": {"page": 3, "quote": title.replace("Target", "Parent")}}
+        self.assertEqual([row[0] for row in read(claims=altered)], ["deposit_type"])
+
     def test_title_acquisition_requires_completed_action_and_exact_project(self):
         def facts(text):
             digest, receipt = "a" * 64, "b" * 64

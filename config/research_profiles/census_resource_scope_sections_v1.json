@@ -79,5 +79,30 @@
         "target_quote": "ARUNTA WEST SILVER- BASE METALS, REE"
       }
     }
+  ],
+  "nested_deposit_records": [
+    {
+      "project_id": "AU-dac3c8e40326b8244cdb",
+      "source_sha256": "bc93c9d96bccf1d5badff0508915633117c723f7858ccddbfedb8a3be938ef7e",
+      "scope": {
+        "page": 2,
+        "quote": "Critica Limited (ASX: CRI) (“Critica” or “the Company”) is pleased to announce an updated Mineral Resource Estimate (“MRE”) for the Jupiter Rare Earths Project, located within the Company’s 100%- owned Brothers Project in Western Australia."
+      },
+      "cover": {
+        "page": 1,
+        "quote": "12 October 2026 | ASX: CRI",
+        "locator": "PDF page 1, line 2"
+      },
+      "tenure": {
+        "page": 5,
+        "quote": "The Jupiter deposit is located entirely within E59/2463.",
+        "locator": "PDF page 5, line 11"
+      },
+      "geology": {
+        "page": 28,
+        "quote": "Jupiter is a clay-hosted REE deposit that has developed over an alkaline intrusion, referred to as the Jupiter intrusion.",
+        "locator": "PDF page 28, lines 38-39"
+      }
+    }
   ]
 }

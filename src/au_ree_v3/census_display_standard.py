@@ -16,7 +16,7 @@ from .census_display_development import link_legacy_exploration, positioned_expl
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, checked_source_bytes, configured_websites, latest_announcement_evidence,
     evidence_timezone, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
-    native_formal_quote, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
+    native_formal_quote, nested_deposit_facts, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
 )
 from .census_resource_window import audit_mre_window
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
@@ -404,6 +404,9 @@ def add_scoped_clay(projects, facts):
 
 def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns, inputs):
     entries = project["entries"]
+    for field, value, origin, proof, fields in nested_deposit_facts(registered, editions, survey, eligible, inputs.get("census_resource_scope_sections_v1", {})):
+        if not entries[field]:
+            entries[field].append(entry(value, origin, proof, **fields))
     if study := selected_study(status, survey, cutoff):
         stage, day, role, scope, publication = study
         if not any(item["statement_date"] >= day for item in entries["latest_study"]):
