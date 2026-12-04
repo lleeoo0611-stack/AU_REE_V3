@@ -6,7 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
-from au_ree_v3.census_forecast_display import annual_product_rows, sold_product_rows
+from au_ree_v3.census_forecast_display import annual_product_rows, product_description_rows, sold_product_rows
 from au_ree_v3.census_historical_studies import (
     _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
     linked_study_release, original_study_locations, reported_study_facts,
@@ -16,6 +16,38 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_native_concentrate_description_needs_co_located_completed_study(self):
+        source = "a" * 64
+        name = "Quartz Mineral Sands Project"
+        quote = "The Quartz Project will use gravity separation to produce a heavy mineral concentrate."
+        pin = {"subject": "Quartz", "page": 3, "description": {"quote": quote}}
+        study = {"origin": "PUBLISHED_MILESTONE", "scope": name, "statement_date": "2024",
+                 "date_basis": "RESULTS_RELEASE_DATE", "evidence": {"sha256": source, "page": 3,
+                     "quote": "The Quartz DFS was completed in 2024.", "published_at": ""}}
+        edition = {"sha256": source, "final_url": "https://example.org/study.pdf", "receipt_sha256": "b" * 64,
+                   "acquired_at": "2025-01-01T00:00:00Z", "reacquired_at": None}
+        document = PDFDocument(source, ("", "", quote), "fixture")
+        proof = TemporalEvidence(source, "ARCHIVED_PUBLIC_CAPTURE", "2025-01-01", edition["final_url"], "b" * 64)
+        project = SimpleNamespace(name=name)
+        survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"source PDF"))
+
+        def replay(studies, *, text=quote, cutoff="2026-12-01"):
+            with (patch("au_ree_v3.census_forecast_display._bound_forecast_document", return_value=(edition, document, (proof,))),
+                  patch("au_ree_v3.census_forecast_display.open_table_geometry", return_value=nullcontext()),
+                  patch("au_ree_v3.census_forecast_display.study_region",
+                        return_value={"quote": text, "locator": "PDF page 3, bounding box fixture"})):
+                return list(product_description_rows(pin, {}, project, survey, None, cutoff, studies))
+
+        [(field, value, origin, evidence, context)] = replay([study])
+        self.assertEqual((field, value, origin), ("product", "heavy mineral concentrate", "FORECAST"))
+        self.assertEqual(evidence["metadata"]["public_by"], "2025-01-01")
+        self.assertEqual(context["statement_date"], "2024")
+        self.assertEqual(replay([{**study, "scope": "Different Project"}]), [])
+        self.assertEqual(replay([{**study, "evidence": {**study["evidence"], "page": 4}}]), [])
+        self.assertEqual(replay([study], text=quote.replace("Quartz", "Other")), [])
+        self.assertEqual(replay([study], cutoff="2024-12-31"), [])
+        self.assertEqual(replay([study, study]), [])
+
     def test_average_annual_production_uses_the_scope_and_production_lane(self):
         sha = "a" * 64
         subject = "Quartz products will be sold as concentrates."

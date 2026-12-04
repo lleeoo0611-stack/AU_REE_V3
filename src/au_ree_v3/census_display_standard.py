@@ -18,7 +18,7 @@ from .census_display_evidence import (
     evidence_timezone, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
     native_formal_quote, nested_deposit_facts, scoped_clay_facts, study_facts, tenement_facts,
 )
-from .census_forecast_display import configured_study_projections
+from .census_forecast_display import configured_product_descriptions, configured_study_projections
 from .census_resource_window import audit_mre_window
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_display_paired_oxides import paired_cerium_mass, paired_oxide_resource_facts
@@ -390,6 +390,17 @@ def add_scoped_clay(projects, facts):
 def add_study_projections(projects, facts):
     for pid, (field, value, origin, proof, fields) in facts:
         projects[pid]["entries"][field].append(entry(value, origin, proof, **fields))
+
+
+def add_study_product_readback(project, registered, scoped, survey, timezone, cutoff, bindings):
+    entries = project["entries"]
+    if entries["product"]:
+        return False
+    for field, value, origin, proof, fields in configured_product_descriptions(
+        bindings, scoped, registered, survey, timezone, cutoff, entries["latest_study"],
+    ):
+        entries[field].append(entry(value, origin, proof, **fields))
+    return bool(entries["product"])
 
 
 def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns, inputs):
@@ -797,6 +808,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
             items.append(entry(value, origin, proof, **fields))
     link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links, entry)
     archived_notices = official_announcement_index_facts(inputs.get("public_disclosure_bundle"), registered, survey.cas, manifest["cutoff"])
+    product_descriptions = inputs["census_historical_study_releases_v1"].get("reported_product_descriptions", ())
     for pid, project in projects.items():
         add_estimate_context(project, by_project[pid], refs)
         eligible = display_sources[pid]
@@ -807,6 +819,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"], inputs)
+        if add_study_product_readback(project, registered[pid], scoped, survey, timezone, manifest["cutoff"], product_descriptions):
+            link_legacy_forecasts(project, web[pid], links)
         positioned_exploration_entry(project, registered[pid], scoped, by_project[pid], inputs, survey, manifest, entry)
         add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):

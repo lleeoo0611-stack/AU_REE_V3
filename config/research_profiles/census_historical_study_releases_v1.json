@@ -136,8 +136,15 @@
           "locator": "PDF page 17, line 36",
           "quote": "Image: Coburn’s Indicative Shipping Schedule Per Product"
         },
-        "header_lines": [29, 30, 31],
-        "body_lines": [32, 35]
+        "header_lines": [
+          29,
+          30,
+          31
+        ],
+        "body_lines": [
+          32,
+          35
+        ]
       }
     },
     {
@@ -179,6 +186,69 @@
         "page": 17,
         "heading": "Table 7: Key Physicals Measure Unit Ore Reserve Physicals1",
         "end": "The Ore Reserve was estimated using internal Iluka long-term price forecasts"
+      }
+    }
+  ],
+  "reported_product_descriptions": [
+    {
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+      "receipt_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+      "subject": "Avonbank",
+      "page": 46,
+      "description": {
+        "bbox": [
+          55,
+          289,
+          540,
+          394
+        ],
+        "quote": "When developed, Avonbank will be the single largest zircon mine in Victoria, and will be a Tier 1 zircon mine globally, based on its mine life, exceptional revenue to cost ratio, and return on investment. 10Mtpa of ore will be mined from a shallow, low strip ratio, open pit mine using dry mining with a rapid rehabilitation method, that will return land back to its pre-mining state within four years. A Trial Mine & Demonstration Scale Wet Concentration Plant has successfully confirmed that the ore is amenable to conventional mineral sands gravity separation to produce ~500ktpa heavy mineral concentrate containing zircon, titanium and REE. Detailed downstream demonstration and product quality assessment trials have also been successfully completed. WIM has built a strong social and environmental license, having successfully rehabilitated the Avonbank Trial Mine within two years of mining, back to a productive broad acre agricultural crop."
+      }
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+      "receipt_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+      "subject": "Copi",
+      "page": 47,
+      "description": {
+        "bbox": [
+          55,
+          321,
+          539,
+          367
+        ],
+        "quote": "Located in a Tier-1 mining jurisdiction in the Murray Basin, south- west NSW, the Copi Project will use proven dredge mining of ~24Mtpa ore with on-site processing using gravity separation to produce a heavy mineral concentrate with certain separated minerals (ilmenite (primary), ilmenite (secondary) and rare earths) ready for direct export and other minerals being transported to RZ’s MSP, which is"
+      }
+    },
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "source_sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+      "receipt_sha256": "9a4d66beecbc3b94fe2482e77d626a8355e298a89005509b1e5f32fcb3b4ffd1",
+      "subject": "Cummins Range",
+      "page": 19,
+      "description": {
+        "bbox": [
+          33,
+          153,
+          557,
+          184
+        ],
+        "quote": "This Scoping Study contemplates two fundamental products, produced in sequence from Stage 1 and Stage 2, respectively: a direct shipping ore (DSO) rock phosphate and a phosphate-rare earth mineral concentrate."
+      },
+      "issuer_notice": {
+        "stage": "Scoping",
+        "page": 1,
+        "quote": "RareX Limited (RareX, the Company) (ASX: REE) is pleased to announce the completion of an enhanced Scoping Study (Scoping Study, the Study) which has delivered positive outcomes from a 3-Stage, project development strategy for its 100% owned Cummins Range Phosphate-enabled Rare Earths Project",
+        "scope_quote": "Cummins Range",
+        "scope_quote_context": "100% owned Cummins Range Phosphate-enabled Rare Earths Project",
+        "publication_quote": "ASX Release 22 August 2023",
+        "publication_date_token": "22 August 2023",
+        "issuer_quote": "RareX Limited (RareX, the Company) (ASX: REE)",
+        "issuer_name": "RareX Limited",
+        "title_quote": "Enhanced Scoping Study for Cummins Range as a DSO start-up, 3-stage phosphate-enabled rare earth critical minerals project",
+        "result_quote": "first 3 years before Stage 2 and 3 lead to a 18-year mine life"
       }
     }
   ]
