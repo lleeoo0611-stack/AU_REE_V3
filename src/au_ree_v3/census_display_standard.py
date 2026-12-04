@@ -15,7 +15,7 @@ from .census_display import display_csv, standard_coverage as coverage, verify_d
 from .census_display_development import link_legacy_exploration, positioned_exploration_entry
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, checked_source_bytes, configured_websites, latest_announcement_evidence,
-    evidence_timezone, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
+    evidence_timezone, open_inputs, published_dates, resource_facts,
     native_formal_quote, nested_deposit_facts, scoped_clay_facts, study_facts, tenement_facts,
 )
 from .census_forecast_display import configured_product_descriptions, configured_study_projections
@@ -32,7 +32,7 @@ from .census_display_recovery import (
 )
 from .census_metadata import public_source_url
 from .census_public_disclosures import official_announcement_index_facts
-from .census_published_site_points import published_mine_site_geography
+from .census_published_site_points import published_mine_site_geography, recovered_tenement_geography
 from .census_raster_resources import raster_resource_facts
 from .documents import DocumentError
 from .census_input_diagnosis import CensusSourceSurvey
@@ -766,7 +766,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     mine_points = published_mine_site_geography(inputs["census_published_mine_site_points_v1"], registered, survey,
                                               manifest["cutoff"], projects)
     links.update(add_geography(projects, mine_points, None, survey.cas, publications))
-    recovered = recovered_tenement_geography(inputs.get("public_disclosure_bundle"), manifest, survey.cas, registry, projects)
+    recovered = recovered_tenement_geography(inputs.get("public_disclosure_bundle"), manifest, survey.cas, registry, projects,
+                                           additional=inputs["census_published_mine_site_points_v1"].get("archived_tenement_bindings", ()))
     links.update(add_geography(projects, recovered, None, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])
     add_study_projections(projects, configured_study_projections(

@@ -53,5 +53,66 @@
         "quote": "Mine site Figure 2"
       }
     }
+  ],
+  "archived_tenement_bindings": [
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "project_marker": "Splinter Rock",
+      "issuer_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "issuer_page": 42,
+      "issuer_lines": [
+        [
+          12,
+          12
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          24,
+          24
+        ],
+        [
+          26,
+          26
+        ]
+      ],
+      "licences": [
+        "E 63/2115",
+        "E 69/3893",
+        "E 69/3894",
+        "E 69/3904",
+        "E 69/3905",
+        "E 69/3907"
+      ],
+      "layer_sha256": "f45f27a7d469cc71c57819461a1b5e9594ef67440a87adb8deb68a9cb467f278",
+      "statewide_archive_capture_sha256": "6f67d3bc8fa87a1a1be79a71f4a52e6cecbfad17df88095565531ac1c3e1b8ea"
+    },
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "project_marker": "Cummins Range",
+      "issuer_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+      "issuer_page": 3,
+      "issuer_lines": [
+        [
+          30,
+          35
+        ]
+      ],
+      "licences": [
+        "E 80/5092"
+      ],
+      "layer_sha256": "0caf2754da4e2a4854fa2e8b2e450ed0585f75de985e1a393a24c590df4f3c90",
+      "statewide_archive_capture_sha256": "54a30ff0c97991d34dc34e2d903021d1181f34db90c271407ef5b7633f4c07a1"
+    }
   ]
 }

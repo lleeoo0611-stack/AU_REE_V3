@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3.census_display_evidence import recovered_tenement_geography
+from au_ree_v3.census_published_site_points import recovered_tenement_geography
 from au_ree_v3.documents import DocumentError
 from au_ree_v3.geography import _tenement_layer_edition, review_tenement_representatives
 
@@ -52,10 +52,30 @@ class ArchivedTenementTests(unittest.TestCase):
         store = SimpleNamespace(read=data.__getitem__)
         bundle = {"archived_tenement_plan_sha256": PLAN}
         projects = {PROJECT: {"entries": {"coordinates": [{"value": "existing point"}]}}}
-        with (patch("au_ree_v3.census_display_evidence.verify_intake_objects"),
-              patch("au_ree_v3.census_display_evidence.review_tenement_representatives", return_value=({}, {})) as review):
+        with (patch("au_ree_v3.census_published_site_points.verify_intake_objects"),
+              patch("au_ree_v3.census_published_site_points.review_tenement_representatives", return_value=({}, {})) as review):
             self.assertEqual(recovered_tenement_geography(bundle, MANIFEST, store, None, projects), {"cells": []})
             self.assertEqual(review.call_args.args[-2], {PROJECT})
+
+    def test_additional_bindings_keep_previous_archive_selection_identity(self):
+        plan = {"schema": "census-archived-tenement-plan-v1", "bindings": archive_spec(), "intake_sha256s": []}
+        extra = {**BINDING, "project_id": "AU-00000000000000000002"}
+        store = SimpleNamespace(read=lambda _: json.dumps(plan))
+        calls = []
+
+        def review(spec, manifest, editions, content, registry, occupied, release_id):
+            calls.append((spec["bindings"], set(occupied), release_id))
+            return ({PROJECT: "old point"} if release_id == PLAN else {extra["project_id"]: "new point"}), {}
+
+        with (patch("au_ree_v3.census_published_site_points._recovered_tenement_intakes", return_value={SOURCE}),
+              patch("au_ree_v3.census_published_site_points.review_tenement_representatives", side_effect=review),
+              patch("au_ree_v3.census_published_site_points.government_point_cells", return_value={}) as cells):
+            recovered_tenement_geography({"archived_tenement_plan_sha256": PLAN}, MANIFEST, store, None, {},
+                                         additional=[extra])
+        self.assertEqual(calls[0], ([BINDING], set(), PLAN))
+        self.assertEqual(calls[1][:2], ([extra], {PROJECT}))
+        self.assertNotEqual(calls[1][2], PLAN)
+        self.assertEqual(cells.call_args.args[0]["selected"], {PROJECT: "old point", extra["project_id"]: "new point"})
 
     def test_statewide_archive_binding_cannot_expand_to_an_interstate_project(self):
         registry = SimpleNamespace(projects=[SimpleNamespace(project_id=PROJECT, state="Queensland")])

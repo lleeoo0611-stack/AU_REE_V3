@@ -35,6 +35,8 @@ INFRASTRUCTURE_LAYERS = {"I1": "ROAD", "I2": "RAIL", "I3": "POWER_GRID", "I4": "
 _LAYER = "CurrentTenements"
 _LICENCE = re.compile(r"[A-Z]{1,3} \d{1,3}/\d{1,6}")
 _LICENCE_IN_QUOTE = re.compile(r"\b([A-Z]{1,3})\s*(\d{1,3}/\d{1,6})\b")
+_NARRATIVE_LICENCE_LIST = re.compile(r"\b(?:comprises?|consists? of|includes?)\b.{0,180}\b(?:licen[cs]es?|tenements?)\b", re.I)
+_CONTINUED_LICENCE_LIST = re.compile(r"^[\s(]*(?:(?:and|or)\s+)?[A-Z]{1,3}\s*\d{1,3}/\d{1,6}\b", re.I)
 _TENEMENT_DOWNLOAD = re.compile(
     r"/downloads/dasc/Dynamic/Tenements/CurrentTenements(?:_GDA2020)?_shp\.zip"
 )
@@ -132,6 +134,18 @@ def _read_layer(payload, titles, expected_crs, *, include_holders=False):
     return crs, features
 
 
+def _complete_licence_list_quote(lines, first, last):
+    """Keep a pinned narrative title list from silently losing its continuation."""
+    if not 1 <= first <= last <= len(lines):
+        return ""
+    quote = " ".join(" ".join(lines[first - 1:last]).split())
+    if _NARRATIVE_LICENCE_LIST.search(quote):
+        following = next((line for line in lines[last:] if line.strip()), "")
+        if re.search(r"(?:[,;]|\b(?:and|or))$", quote, re.I) or _CONTINUED_LICENCE_LIST.match(following):
+            return ""
+    return quote
+
+
 def _issuer_link(binding, title, manifest, editions, content, cache, timezone):
     issuer = linked_geography_edition(editions, binding["issuer_sha256"], binding["project_id"], "pdf")
     decision = evaluate_geography_edition(issuer, manifest, validate_edition_proofs(content, issuer, timezone))
@@ -139,9 +153,9 @@ def _issuer_link(binding, title, manifest, editions, content, cache, timezone):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "ISSUER_LINK_NOT_TIME_ELIGIBLE")
     page = binding["issuer_page"]
     doc = cache.pdf(content.read(issuer["sha256"]), issuer["sha256"], page)
+    lines = doc.locate(page).text.splitlines()
     for first, last in binding["issuer_lines"]:
-        lines = [doc.locate(page, line=line).text for line in range(first, last + 1)]
-        quote = " ".join(" ".join(lines).split())
+        quote = _complete_licence_list_quote(lines, first, last)
         if binding["project_marker"].casefold() in quote.casefold() and title in _quoted_title_ids(quote):
             return {"source_sha256": issuer["sha256"], "url": issuer["final_url"],
                     "locator": f"PDF page {page}, lines {first}-{last}", "quote": quote,
