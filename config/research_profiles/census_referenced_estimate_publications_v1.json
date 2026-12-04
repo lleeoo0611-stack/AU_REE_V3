@@ -199,5 +199,81 @@
         }
       }
     }
+  ],
+  "scoped_editions": [
+    {
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "subject": "West Balranald",
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20230221/pdf/45lt9k5xy3ktnj.pdf",
+        "source_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+        "intake_sha256": "65eaee7d61306bef162ec46ace4e3c60f51f1297e27c2618f90a4fcb57f91ed8",
+        "cover_date": "21 February 2023",
+        "table": {
+          "page": 3,
+          "quote": "Table 1: West Balranald Mineral Resource Estimate",
+          "total_row": "Total 36.8 12.4 34 6 64 6 12 11 0.9"
+        },
+        "declaration_page": 3,
+        "declaration": "An update to the West Balranald Mineral Resource Estimate is summarised below and detailed in Appendix 2."
+      },
+      "report_sha256": "94a57655d74ead667ce7adbbb0923b68b011641b9249992ff12a017c2e96252f",
+      "report_table": {
+        "page": 3,
+        "quote": "Table 1: West Balranald Mineral Resource Estimate"
+      }
+    },
+    {
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "subject": "Salazar",
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20241008/pdf/068vpycg0fc6vy.pdf",
+        "source_sha256": "f620305336004e04e929441a29e5e863dd5110dca60c6c1b0f1a11ee7cd1f75f",
+        "intake_sha256": "65eaee7d61306bef162ec46ace4e3c60f51f1297e27c2618f90a4fcb57f91ed8",
+        "cover_date": "8 OCTOBER 2024",
+        "table": {
+          "page": 7,
+          "quote": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource",
+          "first_line": 4
+        },
+        "declaration": "Options 65.1m is pleased to announce revised Mineral Resource estimates for rare earth Performance Rights 4m Market Cap (undiluted) $3.7m elements (REEs), titanium dioxide, scandium and alumina at the Share Price (07/10/24) $0.024 Company’s 100%-owned Salazar Critical Minerals Project, 120km north-"
+      },
+      "report_sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+      "report_table": {
+        "page": 7,
+        "quote": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource",
+        "first_line": 4
+      }
+    },
+    {
+      "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+      "subject": "Charley Creek",
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20120515/pdf/42689mc8s047pr.pdf",
+        "source_sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+        "intake_sha256": "65eaee7d61306bef162ec46ace4e3c60f51f1297e27c2618f90a4fcb57f91ed8",
+        "cover_date": "15 May 2012",
+        "table": {
+          "page": 2,
+          "quote": "Table 1 - Summary of Indicated and Inferred Resource estimates at Cattle Creek and Western Dam areas.",
+          "unit_labels": "Tonnes PPM Kg Tonnes Tonnes Tonnes"
+        },
+        "declaration": "The Directors of Crossland are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed for two areas within the extensive alluvial REE deposits at its Charley Creek Project in the Northern Territory, a project in the Crossland/Pancontinental Joint Venture."
+      },
+      "report_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+      "report_table": {
+        "page": 7,
+        "quote": "Table 2: Charley Creek Resource Estimate.",
+        "unit_labels": "Tonnes ppm kg kg kg kg"
+      },
+      "citation": {
+        "page": 7,
+        "quote": "An Initial Mineral Resource estimate was released by Crossland on 15 May 2012, and this has not varied for the Scoping Study"
+      },
+      "linkage": {
+        "page": 7,
+        "quote": "The Initial Resource estimate is reproduced in Table 2 below:"
+      }
+    }
   ]
 }

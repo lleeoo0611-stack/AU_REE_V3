@@ -1,0 +1,213 @@
+"""Verify date bounds for scoped first editions and publisher restatements."""
+
+import re
+
+from .census_display_evidence import display_temporal, source_anchor
+from .census_display_oxide_geometry import read_footer_estimate_panel
+from .census_scoped_restatements import SCHEMA, bound_asx_estimate, verified_asx_reaffirmation
+from .development import publication_calendar_date
+from .normalization import exact_unit_exponent, reported_interval
+from .resource_statement_qualifiers import bind_statement_qualifiers, reviewed_resource_effective_date
+from .resource_statement_text import original_resource_quote
+from .resource_table_binding import is_numbered_table_caption, original_line_span
+from .table_geometry import open_table_geometry, same_word_lane
+
+
+_LINE = re.compile(r"PDF page \d+, lines? (\d+)(?:-(\d+))?(?:, columns \d+-\d+)?")
+_INITIAL_RELEASE = re.compile(r"\bAn Initial Mineral Resource estimate was released by .+? on (\d{1,2} [A-Za-z]+ \d{4}), and this has not varied\b", re.I)
+_NOT_ESTIMATE_DATE = {"For personal use only"}
+_UNITS = {"tonnes": "t", "ppm": "ppm", "kg": "kg"}
+
+
+def _witness(document, spec):
+    return original_resource_quote(document, spec["page"], spec["quote"])
+
+
+def _proof(witness):
+    return {"page": witness.page, "quote": witness.text, "locator": witness.locator}
+
+
+def _adjacent_declaration(document, caption, declaration, max_gap):
+    heading = _LINE.fullmatch(caption.locator)
+    claim = _LINE.fullmatch(declaration.locator) if declaration else None
+    if not claim or not heading or declaration.page != caption.page:
+        return False
+    begin, end = int(claim[2] or claim[1]), int(heading[1])
+    lines = document.locate(caption.page).text.splitlines()
+    return 0 < end - begin <= max_gap and not any(is_numbered_table_caption(line) for line in lines[begin:end - 1])
+
+
+def _first_edition(document, caption, declaration, table):
+    row = original_resource_quote(document, caption.page, table["total_row"])
+    if not row or not _adjacent_declaration(document, caption, declaration, max_gap=4):
+        return None
+    lines = tuple(document.locate(caption.page).text.splitlines())
+    heading = int(_LINE.fullmatch(caption.locator)[1])
+    ordinal = int(_LINE.fullmatch(row.locator)[1])
+    if heading >= ordinal or any(is_numbered_table_caption(line) for line in lines[heading:ordinal - 1]):
+        return None
+    roles = bind_statement_qualifiers(document, (original_line_span(lines, heading, caption.page),), physical_page=caption.page,
+                                     row_line=ordinal, row_text=lines[ordinal - 1])["roles"]
+    return _proof(row) if roles["ESTIMATE_EFFECTIVE_DATE"]["status"] == "UNBOUND" else None
+
+
+def _footer_body(document, caption, spec):
+    end = int(_LINE.fullmatch(caption.locator)[1])
+    start = spec["first_line"]
+    lines = tuple(document.locate(caption.page).text.splitlines())
+    if not 0 < start < end:
+        return ()
+    body = [" ".join(line.split()) for line in lines[start - 1:end - 1] if line.strip() and line.strip() not in _NOT_ESTIMATE_DATE]
+    if not body or any(is_numbered_table_caption(line) or reviewed_resource_effective_date(line) for line in body):
+        return ()
+    return tuple(body)
+
+
+def _matching_footer_estimate(survey, edition, document, caption, table, later, later_caption, other_table):
+    body = _footer_body(document, caption, table)
+    if not body or caption.text != later_caption.text or body != _footer_body(later, later_caption, other_table):
+        return None
+    with open_table_geometry(survey.cas.read(edition["sha256"]), "pymupdf") as reader:
+        line = int(_LINE.fullmatch(caption.locator)[1])
+        heading = original_line_span(tuple(document.locate(caption.page).text.splitlines()), line, caption.page)
+        panel = read_footer_estimate_panel(reader, heading)
+    if not panel:
+        return None
+    _, row, (cutoff, words), _ = panel
+    return {"printed_window": body, "total_row": " ".join(word.text for word in row), "cutoff": cutoff,
+            "printed_cutoff": [{"text": word.text, "bbox": word.bbox} for word in words]}
+
+
+def _lines_matching(lines, words):
+    return [i for i, line in enumerate(lines) if " ".join(word.text for word in line).casefold() == words.casefold()]
+
+
+def read_scoped_indicated_total(reader, document, caption, spec):
+    """Bind the total Indicated row within its original unit and material rails."""
+    page = caption.page
+    lines = reader.word_lines(page)
+    units = _lines_matching(lines, spec["unit_labels"])
+    rows = _lines_matching(lines, "TOTAL INDICATED")
+    if len(units) != 1 or len(rows) != 1 or units[0] < 4 or not 0 < rows[0] - units[0] <= 12 or rows[0] + 1 >= len(lines):
+        return None
+    unit_words, (category, *values) = lines[units[0]], lines[rows[0] + 1]
+    if category.text.casefold() != "resources" or len(values) != len(unit_words) or len(values) != 6:
+        return None
+    header_words = [word for line in lines[units[0] - 4:units[0]] for word in line]
+    for column, unit, value in zip(("mass", "treo", "treo", "xenotime", "monazite", "zircon"), unit_words, values):
+        if ([rail for rail in unit_words if same_word_lane(value, rail)] != [unit]
+                or not any(word.text.casefold().rstrip("*") == column and same_word_lane(word, unit) for word in header_words)):
+            return None
+    raw = tuple(word.text for word in values)
+    native = original_resource_quote(document, page, "TOTAL INDICATED RESOURCES " + " ".join(raw))
+    if not native:
+        return None
+    # Only the printed units change between the original and the scoped restatement.
+    units = tuple(_UNITS[word.text.casefold()] for word in unit_words)
+    canonical = tuple(
+        reported_interval(value)[0].scaleb(exact_unit_exponent(unit, expected))
+        for value, unit, expected in zip(raw, units, ("t", "ppm", "kg", "kg", "kg", "kg"))
+    )
+    return canonical, {**_proof(native), "native_units": units, "native_values": raw,
+                       "normalized_values": [format(value, "f") for value in canonical]}
+
+
+def _matched_indicated(survey, edition, document, caption, original_table, later, later_edition, later_caption, later_table, scope):
+    results = []
+    for source, pdf, title, table in ((edition, document, caption, original_table), (later_edition, later, later_caption, later_table)):
+        with open_table_geometry(survey.cas.read(source["sha256"]), "pymupdf") as reader:
+            result = read_scoped_indicated_total(reader, pdf, title, table)
+        if not result:
+            return None
+        results.append(result)
+    before, after = results
+    if before[0] != after[0] or not any((a["text"], a["locator"]) == (after[1]["quote"], after[1]["locator"])
+                                        for a in scope["evidence"]["metadata"].get("scope_anchors", ())):
+        return None
+    return before[1], after[1]
+
+
+def _indicated_reaffirmation(survey, pin, origin, document, caption, primary, current, later, later_caption, scope):
+    witness = _witness(later, pin["citation"])
+    linkage = _witness(later, pin["linkage"])
+    earlier_day = _INITIAL_RELEASE.search(witness.text) if witness else None
+    if (not earlier_day or publication_calendar_date(earlier_day[1]) != primary.publication_date
+            or not _adjacent_declaration(later, later_caption, linkage, max_gap=4)):
+        return None
+    if not (matched := _matched_indicated(survey, origin, document, caption, pin["original"]["table"], later, current,
+                                          later_caption, pin["report_table"], scope)):
+        return None
+    decision = verified_asx_reaffirmation(survey, current, primary, primary.cutoff)
+    return (witness, decision, matched) if decision.status == "ELIGIBLE" else None
+
+
+def _edition_facts(survey, pin, project, scope, current, validity):
+    if not (bound := bound_asx_estimate(survey, pin["original"], project, validity, subject=pin["subject"])):
+        return
+    origin, document, declaration, primary = bound
+    later = survey.document(current["sha256"])
+    if not later:
+        return
+    caption = _witness(document, pin["original"]["table"])
+    later_caption = _witness(later, pin["report_table"])
+    evidence = scope["evidence"]
+    if (not caption or not later_caption or later_caption.text != evidence["quote"]
+            or later_caption.locator != evidence["locator"].split(", columns", 1)[0]):
+        return
+    if any(reviewed_resource_effective_date(title.text) for title in (caption, later_caption)):
+        return
+    day = primary.publication_date
+    proof = source_anchor(origin, **_proof(caption), published_at=day, intake_sha256=origin["receipt_sha256"],
+                          rule=SCHEMA, declaration=_proof(declaration), temporal_decision_id=primary.decision_id,
+                          temporal_decision=primary.to_dict())
+    if origin["sha256"] == current["sha256"]:
+        detail = _first_edition(document, caption, declaration, pin["original"]["table"])
+        if not detail:
+            return
+        proof["metadata"]["total_row"] = detail
+    elif "citation" in pin:
+        result = _indicated_reaffirmation(survey, pin, origin, document, caption, primary, current, later, later_caption, scope)
+        if not result:
+            return
+        citation, decision, (before, after) = result
+        proof["metadata"]["scoped_total"] = before
+        proof = source_anchor(current, **_proof(citation), published_at=decision.publication_date, rule=SCHEMA,
+                              table_caption=later_caption.text, table_reference=_proof(later_caption), scoped_total=after,
+                              temporal_decision_id=decision.decision_id, temporal_decision=decision.to_dict(),
+                              original_temporal_decision=primary.to_dict(), original_resource_release=proof)
+    else:
+        detail = _matching_footer_estimate(survey, origin, document, caption, pin["original"]["table"],
+                                           later, later_caption, pin["report_table"])
+        if not detail or not _witness(later, {"page": declaration.page, "quote": declaration.text}):
+            return
+        proof["metadata"].update(detail, matching_rendition=source_anchor(current, **_proof(later_caption),
+                                                                        temporal_decision_id=validity.decision_id))
+        cutoff = detail["cutoff"]
+        yield "mre_cutoff", f"{cutoff['amount']} {cutoff['unit']} {cutoff['analyte']}", proof, {
+            "scope": scope["scope"], "statement_id": scope["statement_id"],
+        }
+    yield "mre_date", f"≤ {day}", proof, {
+        "scope": scope["scope"], "statement_id": scope["statement_id"], "statement_date": day,
+        "date_basis": "PUBLICATION_UPPER_BOUND", "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"},
+    }
+
+
+def reviewed_estimate_edition_facts(inputs, project, entries, scoped, survey, qualified):
+    """Add publication context only to a case with an already bound Census estimate."""
+    profile = inputs.get("census_referenced_estimate_publications_v1", {})
+    scopes = entries.get("mre_scope", ())
+    if entries.get("mre_date") or len(scopes) != 1 or profile.get("schema") != SCHEMA:
+        return
+    scope, = scopes
+    source = scope["evidence"]
+    pins = [pin for pin in profile.get("scoped_editions", ()) if (pin["project_id"], pin["report_sha256"])
+            == (project.project_id, source.get("sha256"))]
+    if len(pins) != 1 or not scope.get("statement_id") or not (current := scoped.get(source["sha256"])):
+        return
+    validity = display_temporal(qualified, current)
+    if not validity or validity.status != "ELIGIBLE" or validity.decision_id != source["metadata"].get("temporal_decision_id"):
+        return
+    try:
+        yield from (item for item in _edition_facts(survey, pins[0], project, scope, current, validity) if not entries.get(item[0]))
+    except (OSError, ValueError):
+        return

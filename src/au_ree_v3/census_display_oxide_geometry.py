@@ -21,7 +21,7 @@ from .resource_table_binding import (
     column_spans_overlap, linked_panel_denominator, original_line_span,
 )
 from .resource_treo_proportions import linked_treo_proportions
-from .table_geometry import join_positioned_text, open_table_geometry
+from .table_geometry import join_positioned_text, open_table_geometry, same_word_lane
 
 _AGGREGATE = re.compile(r"(?:all\s+inferred|totals?(?:\s+inferred)?)", re.I)
 _ROW = re.compile(r"^\s*" + _AGGREGATE.pattern + r"\s{2,}\d", re.I | re.M)
@@ -401,10 +401,6 @@ def _screened_tables(document, project):
                 yield caption, cutoff[0]
 
 
-def _same_pdf_lane(first, second):
-    return min(first.bbox[2], second.bbox[2]) > max(first.bbox[0], second.bbox[0])
-
-
 def _screened_tiers(reader, caption):
     found = []
     page = caption.physical_page
@@ -434,8 +430,8 @@ def _native_ppm_oxide_columns(tiers, needed):
     for unit, value in zip(units, values, strict=True):
         if candidate_header_unit(unit.text) != "ppm":
             continue
-        headers = [label for label in labels if _same_pdf_lane(label, unit)]
-        if len(headers) != 1 or [label for label in labels if _same_pdf_lane(label, value)] != headers:
+        headers = [label for label in labels if same_word_lane(label, unit)]
+        if len(headers) != 1 or [label for label in labels if same_word_lane(label, value)] != headers:
             continue
         header, = headers
         if (role := candidate_header_role(header.text, "ppm")) and role[1] in KNOWN_OXIDE_SPECIES:
@@ -506,10 +502,10 @@ def _footer_cutoff(window):
     if [word.text.casefold() for word in labels] != ["cut-off", "(treo", "ppm)"]:
         return None
     heading, analyte, unit = labels
-    if not all(_same_pdf_lane(heading, word) for word in (analyte, unit)):
+    if not all(same_word_lane(heading, word) for word in (analyte, unit)):
         return None
     values = [word for row in window[5:] if len(row) == 1 for word in row
-              if _same_pdf_lane(heading, word) and re.fullmatch(NUMBER, word.text)]
+              if same_word_lane(heading, word) and re.fullmatch(NUMBER, word.text)]
     if len(values) != 1:
         return None
     value, = values
@@ -520,16 +516,17 @@ def _footer_category(window, i, total):
     category = [word for line in window[:4] for word in line if word.text.casefold() == "category"]
     if len(category) != 1:
         return ()
-    above = [word for word in window[i - 1] if word.text.casefold() == "indicated" and _same_pdf_lane(category[0], word)]
-    below = [word for word in window[i + 1] if word.text.casefold() == "inferred" and _same_pdf_lane(category[0], word)]
+    above = [word for word in window[i - 1] if word.text.casefold() == "indicated" and same_word_lane(category[0], word)]
+    below = [word for word in window[i + 1] if word.text.casefold() == "inferred" and same_word_lane(category[0], word)]
     deposit = [word for line in window[:4] for word in line if word.text.casefold() == "deposit"]
-    if len(above) == len(below) == len(deposit) == 1 and _same_pdf_lane(deposit[0], total):
+    if len(above) == len(below) == len(deposit) == 1 and same_word_lane(deposit[0], total):
         if " ".join(word.text for word in window[i - 1]).casefold() == "indicated +":
             return above[0], below[0]
     return ()
 
 
-def _original_combined_panel(reader, caption):
+def read_footer_estimate_panel(reader, caption):
+    """Read a combined resource table and its cutoff above a footer caption."""
     page = caption.physical_page
     words = reader.word_lines(page)
     flattened = [" ".join(word.text for word in line) for line in words]
@@ -569,7 +566,7 @@ def _trailing_caption_oxides(project, edition, survey, temporal, document, neede
     try:
         with open_table_geometry(survey.cas.read(edition["sha256"]), "pymupdf") as reader:
             for caption in captions:
-                if panel := _original_combined_panel(reader, caption):
+                if panel := read_footer_estimate_panel(reader, caption):
                     yield from _combined_footer_facts(edition, temporal, document, caption, panel, needed)
     except (DocumentError, OSError, ValueError):
         return
