@@ -2,13 +2,32 @@ from decimal import Decimal
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_estimate_editions import read_scoped_indicated_total
+from au_ree_v3.census_estimate_editions import read_classified_restatement, read_scoped_indicated_total
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_statement_text import original_resource_quote
 from au_ree_v3.table_geometry import PositionedText
 
 
 class EstimateEditionTest(unittest.TestCase):
+    def test_restatement_matches_two_classified_panels_and_keeps_exact_reported_values(self):
+        caption = "Table 1: Mineral resources (US$30/t cut-off grade)"
+        text = (caption, "Resource   Million Tonnes   TREO ppm", "Inferred   41.4   811",
+                "Totals   89   844", "Other Rare Earth oxides", "Resource   Y2O3 ppm",
+                "Inferred   180", "Totals   183", "Notes: model cutoff US$30/t")
+
+        def read(lines):
+            document = PDFDocument("a" * 64, ("\n".join(lines),), "fixture")
+            return read_classified_restatement(document, original_resource_quote(document, 1, caption),
+                                               {"last_row_line": 8, "last_note_line": 9})
+
+        original, rows = read(text)
+        modified = (*text[:5], "Resource   Y 2 O3 ppm", *text[6:])
+        self.assertEqual(read(modified)[0], original)
+        self.assertEqual(rows[-1], {"locator": "PDF page 1, line 8", "quote": "Totals 183"})
+        self.assertNotEqual(read((*modified[:6], "Inferred 181", *modified[7:]))[0], original)
+        self.assertIsNone(read((*text[:8], "Effective date of the Mineral Resource Estimate: 12 May 2024")))
+        self.assertIsNone(read((*text[:4], "Table 2: A different estimate", *text[5:])))
+
     def test_scoped_total_requires_native_component_and_unit_alignment(self):
         headers = ("", "Mass", "Average", "Contained", "Contained", "Contained", "Contained")
         chemistry = ("", "", "Grade", "TREO", "XENOTIME*", "MONAZITE*", "ZIRCON")
