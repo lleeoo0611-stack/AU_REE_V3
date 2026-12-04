@@ -1,0 +1,408 @@
+{
+  "counts": {
+    "EXACT_ORIGINAL_READBACK": 5,
+    "HOST_RESTRICTED_AFTER_RESPONSE": 11,
+    "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 9,
+    "SOURCE_BYTES_DIFFER": 9
+  },
+  "edition_proofs_unavailable_after": 74,
+  "edition_proofs_unavailable_before": 78,
+  "exact_source_sha256s": [
+    "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+    "200031d37bb4c2e32ed49fb97d9cf642c80d0e2a43fcbc2be61fd7c5947e25eb",
+    "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+    "5b604c62d614a5c5a3937d99d06fd59b4260489af5d1900b60b23cc7739940d7",
+    "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0"
+  ],
+  "remaining_missing_originals_after": 32,
+  "remaining_missing_originals_before": 37,
+  "routes": 34,
+  "rows": [
+    {
+      "actual": "4303ea06a60e483b74ca9bf2d8926ca4d186c0b05db45ff48d8ca8cab7966b80",
+      "detail": null,
+      "expected": [
+        "485f3b9f51cd1774330ac4da8744d1a0ecc863e85442612c148201f1336e6e8d"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154920-3A705285"
+    },
+    {
+      "actual": "109035f1f83760d60ff0ee88c1d8d0078312223ad3c1e8f210a8649f45d9a034",
+      "detail": null,
+      "expected": [
+        "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154959-2A1706851"
+    },
+    {
+      "actual": "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c",
+      "detail": null,
+      "expected": [
+        "1de1df4fd61410c8e0a9f18ac23eb8ba65fc382fb01e5907ad8495def377f06c"
+      ],
+      "http_status": 200,
+      "outcome": "EXACT_ORIGINAL_READBACK",
+      "status": "FETCHED",
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157073-6A1353246"
+    },
+    {
+      "actual": "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0",
+      "detail": null,
+      "expected": [
+        "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0"
+      ],
+      "http_status": 200,
+      "outcome": "EXACT_ORIGINAL_READBACK",
+      "status": "FETCHED",
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03160964-2A1710225"
+    },
+    {
+      "actual": "a624c8fde3caa658583cec711a9c33a1e0b5ec372eddb73286f5e92f6ae27884",
+      "detail": null,
+      "expected": [
+        "8c210f088e692ac231ece84cc5df107de315e0e0df20727468dba0338d1aca50"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02669486-6A1151580"
+    },
+    {
+      "actual": "a2dac4fc57968633c2a4b3d225536562306f18115a60c5bf173ccfd7c51709cc",
+      "detail": null,
+      "expected": [
+        "960a2d39cbbf110443489e03750bf2feffa17392a493fbc50891a884398a7fca"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02696214-6A1162755"
+    },
+    {
+      "actual": "44b2d26df9219a5ac3a8f5bff43f729cc45182e68f4d3b7a2c6bd0d02d2c6823",
+      "detail": null,
+      "expected": [
+        "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd",
+        "dd2479fb850750d3cf0ddd3b6aef5608ada1f68f663ac6dbf13bae565e553e0a"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850"
+    },
+    {
+      "actual": "bd0bab26bc84688af830a71986a3f6557eb851b7c07010174150b563fa876eeb",
+      "detail": null,
+      "expected": [
+        "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+        "8300cd6ad041483e92ec9d155b14f0c4783ad50ce14fe2956eb6f2a296e0800e"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "97b15568b2a7b93be2ef354bb15f109edde7c873ec51fd680103e3fa600d0f16"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://company-announcements.afr.com/asx/ahk/27db1636-d419-11f1-b124-2a7de502550f.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "3f9db544c68335bbaf29ee2018280e28633df2b58395cf5d6d0eb906b3749226"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/emu/09fdd0c2-fa8f-11ed-98c0-9270fe0ac238.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "de3bd4bffa11e7980fc624dcbdbd7d956e6b266008c5d1033446ebb1951d0604"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/emu/c9c664c6-f2b1-11ed-82f2-6e9c8c69ee5f.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "5cda0e1a4cabf309fb89d41649fd306adb09ed21711952b15d7bfeff0112806a"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/emu/d039faa6-7f07-11ef-8e7c-be773cd2d8da.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "cad9eef849d62a11d3eee3bc036d553f7860522502b7fa655f3755cbe5f8039b"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/enr/3d2fa808-7c80-11f0-a14a-aaf2b0bbb5d6.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "2b5aa789537b0e291490b265995312b8a9111c097f9b65a6ce5ac96d4def3c12"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/env/26c9f602-06ac-11ef-85a8-b29345b45cfb.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "83d558a6e132c3b280fa45449f07b5ac8ee1d27b5da603b7c0bf9876925adce5"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/has/6140bba0-faff-11f0-823d-aaf2f6c17b1e.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "ce906009372d81146577ceaea0c670ff082e277ebdd7b122b6b48de7ac299e66"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/mrd/eb7f361c-91f5-11ed-b701-befebebb5124.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "9e3227e2cfbc2c75259b78b5c8096d7fe02cc18629cf47d9ef1f2af49e0843eb"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://company-announcements.afr.com/asx/zmi/afd79334-2ac1-11ee-9e97-fef68616d084.pdf"
+    },
+    {
+      "actual": "5b604c62d614a5c5a3937d99d06fd59b4260489af5d1900b60b23cc7739940d7",
+      "detail": null,
+      "expected": [
+        "5b604c62d614a5c5a3937d99d06fd59b4260489af5d1900b60b23cc7739940d7"
+      ],
+      "http_status": 200,
+      "outcome": "EXACT_ORIGINAL_READBACK",
+      "status": "FETCHED",
+      "url": "https://dem-sdp.s3-ap-southeast-2.amazonaws.com/sarig_md_details_exp.csv"
+    },
+    {
+      "actual": "200031d37bb4c2e32ed49fb97d9cf642c80d0e2a43fcbc2be61fd7c5947e25eb",
+      "detail": null,
+      "expected": [
+        "200031d37bb4c2e32ed49fb97d9cf642c80d0e2a43fcbc2be61fd7c5947e25eb"
+      ],
+      "http_status": 200,
+      "outcome": "EXACT_ORIGINAL_READBACK",
+      "status": "MIME_MISMATCH",
+      "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "31949313a2809151408ff4a141a93364c4b10904d619c1ce2851f0236cc24ca1"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/6553898.pdf?v=63941960415"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/lse/7804646.pdf?v=63960217384"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "0c8a2522657ada2f0b778f0f8b3c7c3e973be6bea630da929355a80a30e2c126"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://investorpa.com/announcement-pdf/20251030/212822.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://investorpa.com/announcement-pdf/20260330/275183.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://newswire.iguana2.com/2fee0049d633f441/announcements/enr.asx/6A1329558/ENR_70_000m_Drill_Program_in_Full_Swing_at_Aileron.pdf"
+    },
+    {
+      "actual": "3fcc50f3e4e3e591aba9a7fa12c16f0189748549a447e3af8f20d847b6433d07",
+      "detail": null,
+      "expected": [
+        "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844"
+    },
+    {
+      "actual": "441e66788a6ffa8244d1eb3e3566ef61823458d39e8cfb65bc0d5411ba17cc7a",
+      "detail": null,
+      "expected": [
+        "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/0/query?f=json&where=%28UPPER%28site_commo%29+LIKE+%27%25REE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25XENOTIME%25%27+OR+UPPER%28commodity%29+LIKE+%27%25REE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28commodity%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25XENOTIME%25%27%29&outFields=%2A&returnGeometry=true&resultOffset=0&resultRecordCount=500&orderByFields=site_code"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "a197d77204b48c235a566e0e54d039abaccca2b6b68807baa86f526d1af47841"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "9e1ac5bb894d90776dc6622d671213fe64a5f01ebf595fb31b2111198e9ef0ab"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/6/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "521f635719be168642c115c14451aabf1f2e803cfef71cb72704c5d62d7e8d2b"
+      ],
+      "http_status": null,
+      "outcome": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+    },
+    {
+      "actual": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "detail": null,
+      "expected": [
+        "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095"
+      ],
+      "http_status": 200,
+      "outcome": "EXACT_ORIGINAL_READBACK",
+      "status": "FETCHED",
+      "url": "https://wcsecure.weblink.com.au/pdf/GA8/03073680.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://www.aspecthuntley.com.au/asxdata/20230518/pdf/02667313.pdf"
+    },
+    {
+      "actual": null,
+      "detail": null,
+      "expected": [
+        "efaafa511113d00eda8fbccd8e407a364ddad320df36452091277a0f63052fb4"
+      ],
+      "http_status": null,
+      "outcome": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+      "url": "https://www.aspecthuntley.com.au/asxdata/20230801/pdf/02692965.pdf"
+    },
+    {
+      "actual": "0b916dc06fffc55d25a036eaf201dab9a149e1b83c7bf5afb3234151273db2a0",
+      "detail": null,
+      "expected": [
+        "8b7fc66683ca8e5866c19dad106068df930bcd87b75753c8d74557d8ed1089e8",
+        "b8884d378573a1d70d70e8ef8b6a03f37a80e1667c5544a451ab3f8ccaa613f2"
+      ],
+      "http_status": 200,
+      "outcome": "SOURCE_BYTES_DIFFER",
+      "status": "FETCHED",
+      "url": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87"
+    }
+  ],
+  "runtime_receipts_sha256": {
+    "browser.json": "f9ba85b94ba5b58790be7870bce5d0cf7b5e70cc0774759a5f7c2f6e2adb1ae6",
+    "r101-public-capture/public_source_intake.json": "afc54f03d84f1de4a1f8ac4a97d9e709f1be3037366f7d75e9d0080e16d243a1",
+    "r101-public-intake-exact-comparison.json": "a128aeae6c274ea95f78393418a880aa6a2148fcf705ce39380c1292d9560fe9",
+    "r101-public-originals-plan.json": "e81c1d8e1de4f437f528df4ecc19b1c0be02ca2eec431315041d75ae90d65ddb",
+    "r101-readback-after-intake/source_cas_readback.json": "41b91b30af5a3de38fd99326f9655dbc27c8948ac165a2d1d8be7bd6e1f63a2a"
+  },
+  "schema": "census-frozen-source-readback-v1",
+  "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+}

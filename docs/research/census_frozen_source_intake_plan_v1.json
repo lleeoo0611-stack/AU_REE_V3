@@ -1,0 +1,385 @@
+{
+  "schema": "public-source-intake-plan-v1",
+  "entries": [
+    {
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154920-3A705285",
+      "publisher_reference": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154920-3A705285",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154959-2A1706851",
+      "publisher_reference": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03154959-2A1706851",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157073-6A1353246",
+      "publisher_reference": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03157073-6A1353246",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 3991213,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03160964-2A1710225",
+      "publisher_reference": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03160964-2A1710225",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 3557110,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02669486-6A1151580",
+      "publisher_reference": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02669486-6A1151580",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02696214-6A1162755",
+      "publisher_reference": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02696214-6A1162755",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 16348833,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850",
+      "publisher_reference": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+      "publisher_reference": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 3324306,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/ahk/27db1636-d419-11f1-b124-2a7de502550f.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/ahk/27db1636-d419-11f1-b124-2a7de502550f.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/emu/09fdd0c2-fa8f-11ed-98c0-9270fe0ac238.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/emu/09fdd0c2-fa8f-11ed-98c0-9270fe0ac238.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/emu/c9c664c6-f2b1-11ed-82f2-6e9c8c69ee5f.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/emu/c9c664c6-f2b1-11ed-82f2-6e9c8c69ee5f.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/emu/d039faa6-7f07-11ef-8e7c-be773cd2d8da.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/emu/d039faa6-7f07-11ef-8e7c-be773cd2d8da.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/enr/3d2fa808-7c80-11f0-a14a-aaf2b0bbb5d6.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/enr/3d2fa808-7c80-11f0-a14a-aaf2b0bbb5d6.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/env/26c9f602-06ac-11ef-85a8-b29345b45cfb.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/env/26c9f602-06ac-11ef-85a8-b29345b45cfb.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/has/6140bba0-faff-11f0-823d-aaf2f6c17b1e.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/has/6140bba0-faff-11f0-823d-aaf2f6c17b1e.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/mrd/eb7f361c-91f5-11ed-b701-befebebb5124.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/mrd/eb7f361c-91f5-11ed-b701-befebebb5124.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://company-announcements.afr.com/asx/zmi/afd79334-2ac1-11ee-9e97-fef68616d084.pdf",
+      "publisher_reference": "https://company-announcements.afr.com/asx/zmi/afd79334-2ac1-11ee-9e97-fef68616d084.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://dem-sdp.s3-ap-southeast-2.amazonaws.com/sarig_md_details_exp.csv",
+      "publisher_reference": "https://dem-sdp.s3-ap-southeast-2.amazonaws.com/sarig_md_details_exp.csv",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 3908445,
+      "expected_content_types": [
+        "text/csv",
+        "application/csv",
+        "text/plain",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip",
+      "publisher_reference": "https://geoscience.nt.gov.au/contents/prod/Downloads/Mineral_Deposits/MINERALOCCURRENCES_csv.zip",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/zip",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/6553898.pdf?v=63941960415",
+      "publisher_reference": "https://hermes-cdn.investorhub.com/announcement-pdfs/asx/6553898.pdf?v=63941960415",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 6836721,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://hermes-cdn.investorhub.com/announcement-pdfs/lse/7804646.pdf?v=63960217384",
+      "publisher_reference": "https://hermes-cdn.investorhub.com/announcement-pdfs/lse/7804646.pdf?v=63960217384",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://investorpa.com/announcement-pdf/20251030/212822.pdf",
+      "publisher_reference": "https://investorpa.com/announcement-pdf/20251030/212822.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://investorpa.com/announcement-pdf/20260330/275183.pdf",
+      "publisher_reference": "https://investorpa.com/announcement-pdf/20260330/275183.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 8112729,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+      "publisher_reference": "https://investorpa.com/announcement-pdf/20260518/293797.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://newswire.iguana2.com/2fee0049d633f441/announcements/enr.asx/6A1329558/ENR_70_000m_Drill_Program_in_Full_Swing_at_Aileron.pdf",
+      "publisher_reference": "https://newswire.iguana2.com/2fee0049d633f441/announcements/enr.asx/6A1329558/ENR_70_000m_Drill_Program_in_Full_Swing_at_Aileron.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844",
+      "publisher_reference": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/json",
+        "application/geo+json",
+        "text/plain"
+      ]
+    },
+    {
+      "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/0/query?f=json&where=%28UPPER%28site_commo%29+LIKE+%27%25REE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25XENOTIME%25%27+OR+UPPER%28commodity%29+LIKE+%27%25REE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28commodity%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25XENOTIME%25%27%29&outFields=%2A&returnGeometry=true&resultOffset=0&resultRecordCount=500&orderByFields=site_code",
+      "publisher_reference": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/0/query?f=json&where=%28UPPER%28site_commo%29+LIKE+%27%25REE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25XENOTIME%25%27+OR+UPPER%28commodity%29+LIKE+%27%25REE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28commodity%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25XENOTIME%25%27%29&outFields=%2A&returnGeometry=true&resultOffset=0&resultRecordCount=500&orderByFields=site_code",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/json",
+        "application/geo+json",
+        "text/plain"
+      ]
+    },
+    {
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson",
+      "publisher_reference": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/json",
+        "application/geo+json",
+        "text/plain"
+      ]
+    },
+    {
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/6/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson",
+      "publisher_reference": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/6/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/json",
+        "application/geo+json",
+        "text/plain"
+      ]
+    },
+    {
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson",
+      "publisher_reference": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/json",
+        "application/geo+json",
+        "text/plain"
+      ]
+    },
+    {
+      "url": "https://wcsecure.weblink.com.au/pdf/GA8/03073680.pdf",
+      "publisher_reference": "https://wcsecure.weblink.com.au/pdf/GA8/03073680.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 7728177,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://www.aspecthuntley.com.au/asxdata/20230518/pdf/02667313.pdf",
+      "publisher_reference": "https://www.aspecthuntley.com.au/asxdata/20230518/pdf/02667313.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://www.aspecthuntley.com.au/asxdata/20230801/pdf/02692965.pdf",
+      "publisher_reference": "https://www.aspecthuntley.com.au/asxdata/20230801/pdf/02692965.pdf",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "application/pdf",
+        "application/octet-stream"
+      ]
+    },
+    {
+      "url": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+      "publisher_reference": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87",
+      "transport": "http",
+      "check_robots": true,
+      "max_bytes": 2097152,
+      "expected_content_types": [
+        "text/html"
+      ]
+    }
+  ]
+}
