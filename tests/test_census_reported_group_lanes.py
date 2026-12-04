@@ -2,7 +2,8 @@ import copy
 import unittest
 
 from au_ree_v3.census_reported_group_lanes import (
-    _crossfoot_facts, _print_cells, _read_group, _reported_class_subtotal, _reported_dytb_approximation, verify_printed_group,
+    _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, _print_cells, _read_group, _reported_class_subtotal,
+    _reported_dytb_approximation, verify_printed_group,
 )
 from au_ree_v3.documents import PDFDocument
 
@@ -24,6 +25,42 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_parallel_magnet_lanes_require_each_oxide_and_their_original_units(self):
+        caption = "Table 2: Example Magnet Rare Earth assemblage at 1% Cut-off; for full results refer to Appendix 1."
+        heading = row("JORC", "Tonnes", "HM Grade", "TREO", "Pr6O11", "", "Nd2O3", "", "Tb4O7", "", "Dy2O3", "", "TREO")
+        units = row("Category", "Mt", "%", "% of HM", "ppm", "% TREO", "ppm", "% TREO", "ppm", "% TREO", "ppm", "% TREO", "ppm")
+        total = row("Total", "620", "2.2", "2.7", "25", "4.2%", "84", "14.3%", "2", "0.4%", "14", "2.5%", "584")
+        pins = {"header_row": 3, "unit_row": 4, "total_row": 5}
+        raw = "\n".join((caption, "", heading, units, total))
+        species, values = _magnet_assay_lanes(PDFDocument(SHA, (raw,), "native-layout"), pins, ref(1, 1, caption))
+        self.assertEqual(species, ("Pr6O11", "Nd2O3", "Tb4O7", "Dy2O3"))
+        self.assertEqual([values[n].text for n in (4, 6, 8, 10, 12)], ["25", "84", "2", "14", "584"])
+        for text in (raw.replace("Tb4O7", "Tb2O3"), raw.replace("ppm", "t", 1),
+                     raw.replace("\n\n", "\nTable 3: Ore Reserve\n"), raw.replace("2.5%", "      2.5%")):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                _magnet_assay_lanes(PDFDocument(SHA, (text,), "native-layout"), pins, ref(1, 1, caption))
+
+    def test_published_magnet_grade_matches_signed_total_cutoff_and_whole_material(self):
+        caption = "As at 22 September 2026"
+        summary = "Magnet rare earth oxides (Nd, Pr, Dy, Tb) average 90 ppm, approximately 26% of the TREO basket."
+        table = "Table 2: Example Mineral Resource — total reported grades at a 1,957 ppm MzEq lower cut-off grade."
+        report = (summary, table, "Contained tonnes are reported in situ.", "Total Mineral Resource: 379.4 Mt Grade Contained tonnes",
+                  "Magnet REO (MagREO) 90 ppm 34,000")
+        native = (caption, row("Class", "Tonnes", "Magreo"), row("", "(000)", "(ppm)"), row("Total", "379,421", "90"))
+        parent_anchor = ref(2, 1, caption)
+        pin = {"report_table": ref(1, 2, table), "material": ref(1, 3, report[2]), "report_total": ref(1, 4, report[3]),
+               "reported_row": ref(1, 5, report[4]), "primary_panel": {"anchor": parent_anchor, "anchor_end": 1, "tiers": (2, 3)},
+               "primary_total_row": 4}
+        cutoff = {"metadata": {"cutoff": {"amount": "1,957", "unit": "ppm", "analyte": "MzEq"},
+                               "table_reference": parent_anchor}}
+        pages = ("\n".join(report), "\n".join(native))
+        result = _magnet_in_situ_grade(PDFDocument(SHA, pages, "native-layout"), pin, parent_anchor, ref(1, 1, summary), cutoff)
+        self.assertEqual(result[:5], ("90", "90", "ppm", "ppm", "WHOLE_ORE"))
+        for before, after in (("379,421", "379,000"), ("90", "95"), ("(ppm)", "(%)")):
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                changed = PDFDocument(SHA, (pages[0], pages[1].replace(before, after)), "native-layout")
+                _magnet_in_situ_grade(changed, pin, parent_anchor, ref(1, 1, summary), cutoff)
+
     def test_reported_dytb_approximation_requires_identical_resource_totals_and_printed_pair(self):
         quote = "dysprosium and terbium (approximately 3% of TREO combined)"
         summary = ("The total Mineral Resource estimate of 243 Mt at 751 ppm TREO is reported here. "
