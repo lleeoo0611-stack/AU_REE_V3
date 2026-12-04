@@ -12,8 +12,12 @@ _SANDS_COLUMN = re.compile(r"\b(?:THM|Total (?:HM|Heavy Mineral)|TREO\s*\+\s*Y\s
 _NDPR_PAIR = r"(?:Nd\s*2\s*O\s*3\s*\+\s*Pr\s*6\s*O\s*11|Pr\s*6\s*O\s*11\s*\+\s*Nd\s*2\s*O\s*3)"
 _COMBINED_GRADE = re.compile(rf"\b(?:TREO\s*\+\s*Y\s*2\s*O\s*3|{_NDPR_PAIR})\b", re.I)
 _NDPR = re.compile(rf"\b(?:NdPr|{_NDPR_PAIR})\b", re.I)
+_TREO_WITHOUT_CERIUM = re.compile(r"\bTREO\d*\s*[-–−]\s*Ce\s*[-–−]?\s*O\s*2\b", re.I)
+# The 15 display columns omit Sc and Pm. Alternate oxide species can still
+# supply evidence about the corresponding Census element.
+_CENSUS_SPECIES = KNOWN_OXIDE_SPECIES - {"Sc2O3", "Pm2O3"}
 _INDIVIDUAL_OXIDE = re.compile(
-    r"(?<!\w)(?:" + "|".join(r"\s*".join(map(re.escape, oxide)) for oxide in sorted(KNOWN_OXIDE_SPECIES)) + r")(?!\w)",
+    r"(?<!\w)(?:" + "|".join(r"\s*".join(map(re.escape, oxide)) for oxide in sorted(_CENSUS_SPECIES)) + r")(?!\w)",
     re.I,
 )
 _DETACHED = re.compile(r"^\s*(?:Ore Reserves?|Exploration Target)\b", re.I)
@@ -85,14 +89,26 @@ def _native_table(document, evidence, lines, page, measurement):
     return None
 
 
-def _selected_header_review(project, inputs, sha, page, scope, position):
+def _header_review_records(project, inputs, scope):
     profile = inputs.get(_HEADER_REVIEW.replace("-", "_"), {})
     if profile.get("schema") != _HEADER_REVIEW:
-        return None
-    matches = [pin for pin in profile["records"]
-               if (pin["project_id"], pin["sha"], pin["page"], pin["scope"], pin["measurement"])
-               == (project.project_id, sha, page, scope, position)]
-    return matches[0] if len(matches) == 1 else None
+        return ()
+    proof = scope["evidence"]
+    return tuple(pin for pin in profile["records"] if (pin["project_id"], pin["sha"], pin["page"], pin["scope"])
+                 == (project.project_id, proof.get("sha256"), proof.get("page"), scope["scope"]))
+
+
+def _matching_measurement(entries, scope, pin):
+    matched = []
+    for item in entries.get(pin["measurement_field"], ()):
+        evidence = item["evidence"]
+        temporal = item.get("temporal_decision_id") or evidence["metadata"].get("temporal_decision_id")
+        if temporal and item["statement_id"] and item["origin"] in {"AS_REPORTED_RESOURCE", "FORMAL_SELECTION"} and (
+                item["scope"], evidence["sha256"], evidence["page"], evidence["locator"].split(";", 1)[0]
+        ) == (scope["scope"], pin["sha"], pin["page"], pin["measurement"]) and (
+                not scope["statement_id"] or item["statement_id"] == scope["statement_id"]):
+            matched.append((item, temporal))
+    return matched[0] if len(matched) == 1 else (None, None)
 
 
 def _reviewed_header_panel(pin, lines, page, selected):
@@ -108,13 +124,17 @@ def _reviewed_header_panel(pin, lines, page, selected):
     if complete != [item["text"] for item in headers]:
         return None
     raw = " ".join(normalize_table_label(line) for line in complete)
-    if _INDIVIDUAL_OXIDE.search(_COMBINED_GRADE.sub("", raw)):
+    inspected = _COMBINED_GRADE.sub("", raw)
+    paired_cerium = pin.get("measurement_field") and _TREO_WITHOUT_CERIUM.search(inspected)
+    if paired_cerium:
+        inspected = _TREO_WITHOUT_CERIUM.sub("", inspected)
+    if _INDIVIDUAL_OXIDE.search(inspected):
         return None
     if len(candidate_numeric_spans(lines[selected - 1], page, selected)) != pin["expected_numeric_columns"]:
         return None
     if any(is_numbered_table_caption(line) or _DETACHED.match(line) for line in lines[first:selected - 1]):
         return None
-    return caption["text"], raw, first, last
+    return caption["text"], raw, first, last, ("el_ceo2",) if paired_cerium else ()
 
 
 def scoped_oxide_disclosure(entries, survey, project=None, inputs=None):
@@ -128,25 +148,44 @@ def scoped_oxide_disclosure(entries, survey, project=None, inputs=None):
     native = (meta.get("projection"), meta.get("measurement_rule")) == (
         "bound-resource-statement-context-v1", "census-display-original-facts-v1",
     )
-    if not meta.get("temporal_decision_id") or not (native or meta.get("rule") == "reviewed-resource-statement-context-v1"):
+    records = _header_review_records(project, inputs, scope) if project and inputs else ()
+    measurement = None
+    measurement_locator = meta.get("measurement_locator", "")
+    direct = tuple(pin for pin in records if not pin.get("measurement_field") and pin["measurement"] == measurement_locator)
+    reviewed = direct[0] if len(direct) == 1 else None
+    bound = tuple(pin for pin in records if pin.get("measurement_field"))
+    if len(bound) == 1 and (witness := _matching_measurement(entries, scope, bound[0]))[0] is not None:
+        measurement, temporal = witness
+        reviewed = bound[0]
+        measurement_locator = reviewed["measurement"]
+        meta = {**meta, "temporal_decision_id": temporal}
+        scope = {**scope, "statement_id": measurement["statement_id"]}
+    elif not (native or meta.get("rule") == "reviewed-resource-statement-context-v1"):
+        return None
+    if not meta.get("temporal_decision_id"):
         return None
     sha, page = evidence.get("sha256"), evidence.get("page")
-    position = re.fullmatch(rf"PDF page {page}, line (\d+), columns (\d+)-(\d+)", meta.get("measurement_locator", ""))
+    position = re.fullmatch(rf"PDF page {page}, line (\d+), columns (\d+)-(\d+)", measurement_locator)
     if not position or not sha or not (document := survey.document(sha)):
         return None
     end, first_column, last_column = map(int, position.groups())
     lines = document.locate(page).text.splitlines()
     if not 1 <= end <= len(lines) or not any(
         span.start_column == first_column and span.end_column == last_column
+        and (measurement is None or span.text == measurement["raw_value"])
         for span in candidate_numeric_spans(lines[end - 1], page, end)
     ):
         return None
-    reviewed = _selected_header_review(project, inputs, sha, page, scope["scope"], meta["measurement_locator"]) if project and inputs else None
+    if measurement and normalize_table_label(lines[end - 1]) != normalize_table_label(measurement["evidence"]["quote"]):
+        return None
     if reviewed:
         if not (panel := _reviewed_header_panel(reviewed, lines, page, end)):
             return None
-        caption, quote, first_header, last_header = panel
-        return _disclosure_proof(scope, evidence, meta, caption, quote, first_header, last_header, end, reviewed=True)
+        caption, quote, first_header, last_header, pending = panel
+        proof = _disclosure_proof(scope, evidence, meta, caption, quote, first_header, last_header, end, reviewed=True)
+        if pending:
+            proof["pending_oxide_fields"] = pending
+        return proof
     if native:
         if not (panel := _native_table(document, evidence, lines, page, end)):
             return None
