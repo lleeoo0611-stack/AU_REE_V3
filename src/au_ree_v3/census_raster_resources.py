@@ -9,13 +9,21 @@ import re
 from subprocess import SubprocessError
 
 from .census_display_evidence import display_temporal, source_anchor
-from .development import bind_native_quote
+from .census_public_disclosures import exact_dated_asx_pdf
+from .comparability import TOTAL_REO_15
+from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, evaluate_temporal
+from .development import bind_native_quote, publication_calendar_date
 from .documents import DocumentError, OCRConfig, ocr_engine_version, run_tesseract
 from .normalization import exact_unit_exponent, reported_interval
+from .observations import digest
+from .resource_statement_qualifiers import resource_effective_by_cutoff
+from .resource_statement_text import registered_resource_scope
 from .resource_table_binding import column_spans_overlap, layout_line_spans
 
 PROFILE = "census_raster_resources_v1"
 _SCHEMA = "census-raster-resources-v1"
+OXIDE_PROFILE = "census_raster_oxide_classes_v1"
+_OXIDE_SCHEMA = "census-raster-oxide-classes-v1"
 _MODEL = Path("/usr/share/tesseract-ocr/5/tessdata/eng.traineddata")
 _COLUMNS = (
     ("ore_mt", "Mt", "Mt", "ORE"),
@@ -322,7 +330,128 @@ def _source_rows(cases):
                    "quantities": row["quantities"], "native_summary": row["native_summary"], "ndpr_total": None}
 
 
-def raster_resource_facts(entries, project, scoped, survey, qualified, inputs):
+def raster_oxide_label(literal, native_definition):
+    """Resolve an OCR oxygen glyph only against an independently printed formula."""
+    match = re.fullmatch(r"([A-Za-z][A-Za-z0-9]+)\s+(%)", literal)
+    if not match:
+        raise ValueError("The oxide row has no literal formula and grade unit")
+    token, unit = match.groups()
+    matches = [species for species in TOTAL_REO_15
+               if token in (species, species.replace("O", "0"))
+               and re.search(rf"\b{re.escape(species)}\b", native_definition)]
+    species, = matches
+    return species, unit
+
+
+def raster_oxide_interval(literal):
+    if not re.fullmatch(r"\d+(?:\.\d+)?", literal):
+        raise ValueError("A resource class requires an unambiguous printed concentration")
+    central, lower, upper = reported_interval(literal)
+    if not 0 < central <= 100:
+        raise ValueError("A resource class concentration must be a positive percentage")
+    return lower, upper
+
+
+def _classified_oxide_positions(raster, pin, engine):
+    headings = {name: _read_position(raster, position, _MODEL, engine) for name, position in pin["headings"].items()}
+    if set(headings) != {"scope", "date", "species"}:
+        raise ValueError("The oxide table lacks scope, date, or species")
+    _, top, right, bottom = headings["species"]["box_image_pixels"]
+    previous_right = right
+    result = []
+    for slot in pin["classes"]:
+        label, value = (_read_position(raster, slot[key], _MODEL, engine) for key in ("heading", "value"))
+        hx0, _, hx1, hy1 = label["box_image_pixels"]
+        x0, y0, x1, y1 = value["box_image_pixels"]
+        if not (top == y0 and bottom == y1 and hy1 < top and previous_right < hx0 <= x0 < x1 <= hx1):
+            raise ValueError("The oxide reading is outside the class column or species row")
+        if (category := label["text"]) not in {"Measured", "Indicated", "Inferred"}:
+            raise ValueError("The oxide reading has no individual JORC resource class")
+        previous_right = hx1
+        interval = raster_oxide_interval(value["text"])
+        result.append((category, label, value, interval))
+    if not result or len({row[0] for row in result}) != len(result):
+        raise ValueError("The oxide table repeats a class or has no class values")
+    return headings, result
+
+
+def _oxide_table_context(pdf, project, pin, headings, cutoff):
+    witnesses = {name: bind_native_quote(pdf, pin["url"], spec["page"], spec["quote"], "RESOURCE_IMAGE_SCOPE")
+                 for name, spec in pin["native"].items()}
+    project_anchor = witnesses["project"]
+    heading = {"text": project_anchor.quote, "physical_page": project_anchor.page, "locator": project_anchor.locator}
+    if not registered_resource_scope({"caption_anchors": [heading]}, project):
+        raise ValueError("The resource report does not identify the registered project")
+    scoped = re.fullmatch(r"(.+) JORC Resources", headings["scope"]["text"])
+    appendix = re.match(r"Appendix (\d+) [–—-] ", pin["caption"])
+    if (not scoped or not appendix or scoped[1] not in project_anchor.quote
+            or scoped[1] not in pin["caption"]
+            or f"Refer to Appendix {appendix[1]} for further detail of the grades" not in witnesses["appendix"].quote
+            or witnesses["appendix"].page >= pin["physical_page"]):
+        raise ValueError("The image scope is not linked to the publisher's resource discussion")
+    month = publication_calendar_date("1 " + headings["date"]["text"])
+    period = {"date": month[:7], "precision": "MONTH"} if month else None
+    if not period or not resource_effective_by_cutoff(period, cutoff):
+        raise ValueError("The printed oxide estimate period is unavailable or after cutoff")
+    species, unit = raster_oxide_label(headings["species"]["text"], witnesses["chemistry"].quote)
+    return species, unit, month[:7], {name: witness.to_dict() for name, witness in witnesses.items()}
+
+
+def _scoped_class_oxide_facts(pin, project, survey, engine, cutoff):
+    edition, publisher = exact_dated_asx_pdf(survey.cas, pin, survey.research_timezone)
+    temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=cutoff, publication_date=publisher.public_on,
+                                 acquired_at=edition["acquired_at"], evidence=(publisher,),
+                                 historical_date_upper_bound=publisher.public_on,
+                                 historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
+    if temporal.status != "ELIGIBLE":
+        return
+    sha, page = edition["sha256"], pin["physical_page"]
+    content = survey.cas.read(sha)
+    pdf = survey.cache.pdf(content, sha)
+    raster = _raster(content, page, pin, engine, _MODEL)
+    headings, readings = _classified_oxide_positions(raster, pin, engine)
+    species, unit, period, witnesses = _oxide_table_context(pdf, project, pin, headings, cutoff)
+    statement = digest([sha, page, pin["caption"], period, _OXIDE_SCHEMA])
+    if sha256(_MODEL.read_bytes()).hexdigest() != engine["model_sha256"]:
+        raise ValueError("Resource raster model changed during recognition")
+    for category, label, reading, interval in readings:
+        value = reading["text"]
+        proof = source_anchor(
+            edition, page=page, quote=value, published_at=temporal.publication_date or "",
+            locator=f"PDF page {page}, {pin['caption']}, raster pixels {reading['box_image_pixels']}",
+            rule=_OXIDE_SCHEMA, display_only=True, disclosure_count_eligible=False,
+            temporal_decision_id=temporal.decision_id,
+            temporal_decision=temporal.to_dict(), intake_sha256=pin["intake_sha256"],
+            model_sha256=engine["model_sha256"], tesseract=engine["engine"], renderer=engine["renderer"],
+            pillow_version=pin["pillow_version"], pixels_sha256=pin["pixels_sha256"],
+            image_bbox_points=pin["image_box"], position=reading, category_heading=label,
+            image_headings=headings, native_context=witnesses,
+        )
+        yield f"el_{species.lower()}", value, proof, {
+            "raw_value": value, "raw_unit": unit, "unit": unit, "basis": species, "material": "WHOLE_ORE",
+            "category": f"{category.upper()}_ONLY", "scope": pin["caption"], "statement_id": statement,
+            "statement_date": period, "native_precision": [format(number, "f") for number in interval],
+        }
+
+
+def _raster_oxide_facts(entries, project, survey, inputs, cutoff):
+    profile = inputs.get(OXIDE_PROFILE, {})
+    if profile and profile["schema"] != _OXIDE_SCHEMA:
+        raise ValueError("Unexpected raster oxide class profile")
+    for pin in profile.get("tables", ()):
+        if pin["project_id"] != project.project_id:
+            continue
+        try:
+            facts = tuple(_scoped_class_oxide_facts(pin, project, survey, inputs["region_ocr_v1"], cutoff))
+        except (DocumentError, ImportError, IndexError, OSError, SubprocessError, ValueError):
+            continue
+        # Decide which cells are empty before the caller appends the first class.
+        yield from tuple(fact for fact in facts if not entries.get(fact[0]))
+
+
+def raster_resource_facts(entries, project, scoped, survey, qualified, inputs, *, cutoff=None):
+    if cutoff:
+        yield from _raster_oxide_facts(entries, project, survey, inputs, cutoff)
     profile = inputs.get(PROFILE)
     if profile is None:
         return

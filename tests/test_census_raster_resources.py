@@ -2,13 +2,53 @@
 
 import unittest
 from copy import deepcopy
+from types import SimpleNamespace
+from unittest.mock import patch
 
+from au_ree_v3.census_display_statement_context import oxide_disclosure_counts
 from au_ree_v3.census_raster_resources import (
-    agreed_raster_text, native_resource_summary, raster_plus_mark, verify_aggregate_ndpr, verify_resource_raster_precision,
+    agreed_raster_text, native_resource_summary, raster_oxide_interval, raster_oxide_label, raster_plus_mark, raster_resource_facts,
+    verify_aggregate_ndpr, verify_resource_raster_precision,
 )
 
 
 class CensusRasterResourceTests(unittest.TestCase):
+    def test_oxide_species_reconciles_glyph_only_with_a_whole_formula_witness(self):
+        definition = "Er2O3 + Tm2O3 + Lu2O3"
+        for token in ("Er2O3 %", "Er203 %"):
+            self.assertEqual(raster_oxide_label(token, definition), ("Er2O3", "%"))
+        for token, quote in (
+            ("Er2O %", definition), ("Er203 ppm", definition),
+            ("Er203 %", "Er metal + Tm2O3"), ("Er203 %", "Er2O33"),
+        ):
+            with self.subTest(token=token, quote=quote), self.assertRaises(ValueError):
+                raster_oxide_label(token, quote)
+
+    def test_oxide_precision_rejects_malformed_total_token(self):
+        self.assertEqual(tuple(map(str, raster_oxide_interval("0.011"))), ("0.0105", "0.0115"))
+        for reading in ("0.0.11", "-0.011", "0,011", "100.01"):
+            with self.subTest(reading=reading), self.assertRaises(ValueError):
+                raster_oxide_interval(reading)
+
+    def test_a_raster_spot_check_does_not_measure_the_table_disclosure_count(self):
+        evidence = {"metadata": {"disclosure_count_eligible": False}}
+        items = {"el_er2o3": [{"statement_id": "exact-source-estimate", "evidence": evidence}]}
+        self.assertEqual(list(oxide_disclosure_counts(items)), [])
+
+    def test_classified_oxide_display_retains_both_entries_when_the_caller_adds_them(self):
+        field = "el_er2o3"
+        facts = [(field, "0.011", {}, {"category": name}) for name in ("MEASURED_ONLY", "INFERRED_ONLY")]
+        project = SimpleNamespace(project_id="registered")
+        inputs = {"region_ocr_v1": {}, "census_raster_oxide_classes_v1": {
+            "schema": "census-raster-oxide-classes-v1", "tables": [{"project_id": project.project_id}],
+        }}
+        entries = {field: []}
+        with patch("au_ree_v3.census_raster_resources._scoped_class_oxide_facts", return_value=facts):
+            for column, _, _, attributes in raster_resource_facts(entries, project, {}, None, {}, inputs, cutoff="2026-12-01"):
+                entries[column].append(attributes["category"])
+            self.assertEqual(list(raster_resource_facts(entries, project, {}, None, {}, inputs, cutoff="2026-12-01")), [])
+        self.assertEqual(entries[field], ["MEASURED_ONLY", "INFERRED_ONLY"])
+
     def test_native_summary_witness_requires_the_same_class_and_treo_basis(self):
         phrase = "Indicated Mineral Resource of 60 Mt at 572 ppm TREO representing 40% of the total inventory"
         native = native_resource_summary(phrase, "Indicated")

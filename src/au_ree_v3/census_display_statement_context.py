@@ -668,7 +668,7 @@ def oxide_disclosure_counts(entries):
     for column, items in entries.items():
         if column.startswith("el_"):
             for item in items:
-                if item["statement_id"]:
+                if item["statement_id"] and item["evidence"].get("metadata", {}).get("disclosure_count_eligible", True):
                     groups[item["statement_id"]][column] = item
     for statement, items in groups.items():
         sample = next(iter(items.values()))
