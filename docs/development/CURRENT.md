@@ -417,3 +417,5 @@ R238 核驗 61 格礦床類型，新增 5 格、候選展示增至 1,552 格。[
 R239 核驗 296 格 M&I／Inferred 缺值，原報新增 1 格，候選展示增至 1,553 格。[逐格核驗](../research/census_classified_resource_readback_r239.md)
 
 R240 核驗 114 格分類資源表定位，新增 Charley Creek 4 格，候選展示增至 1,557 格。[逐格核驗](../research/census_scoped_resource_table_r240.md)
+
+R241 核驗 163 格資源定位，新增 Mons Block 3 East 原報 TREO 含量 1 格，候選展示增至 1,558 格。[逐格核驗](../research/census_positioned_resource_ocr_r241.md)
