@@ -155,6 +155,22 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
         cells["el_nd2o3"] = {"status": "NEEDS_VERIFICATION", "status_reason": "EVIDENCE_UNBOUND"}
         self.assertIsNone(scoped_zero_oxide_count(cells, original))
 
+    def test_count_distinguishes_combined_headings_from_individual_grades(self):
+        species = "la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3"
+        cells = {f"el_{field}": {"status": "NOT_REPORTED", "status_reason": "SOURCE_NOT_DISCLOSED"}
+                 for field in species.split()}
+        cells["elements_reported"] = {"entries": []}
+        cells["el_ceo2"] = {"status": "NEEDS_VERIFICATION", "status_reason": "EVIDENCE_UNBOUND"}
+        original = self.native_disclosure("% Nd₂O₃+Pr₆O₁₁")
+        self.assertIsNone(scoped_zero_oxide_count(cells, original))
+        review = {**original, "combined_only_fields": ("el_ceo2",)}
+        value, proof, _ = scoped_zero_oxide_count(cells, review)
+        self.assertEqual(value, "0/15")
+        self.assertEqual(proof["metadata"]["scope_of_count"], "REVIEWED_TABLE_PANEL")
+        self.assertEqual(proof["metadata"]["combined_only_fields"], ["el_ceo2"])
+        cells["el_ceo2"]["status"] = "PRESENT"
+        self.assertIsNone(scoped_zero_oxide_count(cells, review))
+
     def test_formal_measurement_anchors_exact_table_review_without_excluding_cerium(self):
         scope = "Table 1: Example Project Mineral Resource"
         heading = "Category    Tonnes    TREO    TREO-CeO2    Sc2O3"
@@ -180,6 +196,7 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
 
         evidence = review()
         self.assertEqual(evidence["pending_oxide_fields"], ("el_ceo2",))
+        self.assertEqual(evidence["combined_only_fields"], ("el_ceo2",))
         self.assertEqual(evidence["statement_id"], "native")
         params = ({}, (), True, False, False, None, evidence)
         for key, status in (("el_dy2o3", "NOT_REPORTED"), ("el_ceo2", "NEEDS_VERIFICATION")):
