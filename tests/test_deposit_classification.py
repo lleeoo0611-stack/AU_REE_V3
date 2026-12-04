@@ -67,6 +67,14 @@ class ScopedClayHostTests(unittest.TestCase):
         self.assertFalse(matches_reported_mineral_sands(
             "Heavy mineral sand deposits occur regionally.", "HEAVY_MINERAL_SANDS", expansion))
 
+    def test_mineral_sand_style_in_issuer_prose_needs_named_assemblage(self):
+        source = ("The Example deposit is a traditional mineral sands deposit. Located in western Example State, "
+                  "the deposit has significant zircon and rutile assemblages.")
+        self.assertTrue(matches_reported_mineral_sands(source, "HEAVY_MINERAL_SANDS"))
+        self.assertFalse(matches_reported_mineral_sands(source.split(".")[0] + ".", "HEAVY_MINERAL_SANDS"))
+        self.assertFalse(matches_reported_mineral_sands(source.replace("zircon and rutile", "other"), "HEAVY_MINERAL_SANDS"))
+        self.assertFalse(matches_reported_mineral_sands(source, "placer"))
+
     def test_scope_relation_requires_affirmation(self):
         bullet = ("• Latest assays from the Example Rare Earths Project reveal new intersections including: "
                   "o 5m @ 500ppm TREO from 1m • Mineralisation is hosted in a well-developed clay profile over a "

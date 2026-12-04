@@ -4,10 +4,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_interpreted_deposits import interpreted_deposit_facts
 from au_ree_v3.contracts import canonical_json
+from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.deposit_classification import APPROVED_LABELS
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.public_source_intake import RECEIPT_SCHEMA
@@ -15,6 +17,7 @@ from au_ree_v3.sources import ContentStore
 
 CONFIG = Path(__file__).resolve().parents[1] / "config/research_profiles/census_interpreted_deposits_v1.json"
 URL = "https://announcements.asx.com.au/asxpdf/20230428/pdf/45p5s75djkxgp7.pdf"
+SEDIMENTARY_CONFIG = CONFIG.with_name("census_named_sedimentary_hosts_v1.json")
 
 
 class CensusInterpretedDepositsTests(unittest.TestCase):
@@ -72,3 +75,36 @@ class CensusInterpretedDepositsTests(unittest.TestCase):
                        {"exact_response": False}, {"cutoff": "2023-04-27"}, {"affirmed": False}):
             with self.subTest(kwargs=kwargs):
                 self.assertEqual(self.run_binding(**kwargs), [])
+
+    def test_named_deposit_needs_both_verified_witnesses_within_the_cutoff(self):
+        sedimentary = json.loads(SEDIMENTARY_CONFIG.read_bytes())
+        binding, = (row for row in sedimentary["bindings"] if "stratigraphic_host" in row)
+        pid, sha = binding["project_id"], binding["source_sha256"]
+        project = SimpleNamespace(name=binding["registered_name"], developer="Iluka Resources Limited")
+        edition = {"source_key": "fixture", "kind": "pdf", "sha256": sha, "project_ids": [pid],
+                   "receipt_sha256": binding["capture_sha256"], "final_url": URL, "url": URL,
+                   "acquired_at": "2026-11-28T00:00:00Z"}
+        temporal = TemporalEvidence(sha, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-28", "test capture", "a" * 64)
+        cover = "\n".join((binding["issuer"]["context"], binding["title"], binding["printed_date"], binding["quote"]))
+        host = binding["stratigraphic_host"]
+        geology = "\n".join((host["start"], host["quote"], host["end"]))
+
+        def facts(page=geology, cutoff="2026-12-01", pin=binding):
+            document = PDFDocument(sha, (cover, page), "fixture")
+            survey = SimpleNamespace(cas=None, document=lambda _: document)
+            spec = {"schema": "census-interpreted-deposits-v1", "bindings": []}
+            with patch("au_ree_v3.census_interpreted_deposits.validate_edition_proofs", return_value=(temporal,)):
+                return list(interpreted_deposit_facts(
+                    spec, {pid: [edition]}, {pid: project}, survey, ZoneInfo("Asia/Taipei"), cutoff,
+                    sedimentary={**sedimentary, "bindings": [pin]},
+                ))
+
+        (_, value, evidence, context), = facts()
+        self.assertEqual(value, APPROVED_LABELS["HEAVY_MINERAL_SANDS"])
+        self.assertEqual(context["scope"], "WIM100")
+        self.assertEqual(evidence["metadata"]["exact_public_by"], "2026-11-28")
+        self.assertIn(host["quote"], [anchor["quote"] for anchor in evidence["metadata"]["anchors"]])
+        self.assertEqual(facts(page=geology.replace(host["quote"], "A sand deposit exists regionally.")), [])
+        self.assertEqual(facts(page=geology.replace(host["quote"], f"WIM50. {host['quote']}")), [])
+        self.assertEqual(facts(cutoff="2026-11-27"), [])
+        self.assertEqual(facts(pin={**binding, "code": "placer"}), [])

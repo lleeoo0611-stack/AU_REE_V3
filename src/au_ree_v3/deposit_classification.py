@@ -205,6 +205,9 @@ _MINERAL_SAND_STYLE = {
         r"^The REE mineralisation at the Project is interpreted as an? "
         r"(?:unusually )?(?:high-grade, )?(?:lithified )?heavy mineral sands? system\.$",
         r"^The [^.]{1,150} of the [^.]{1,80} deposits? are hosted in heavy mineral sands? deposits?\.$",
+        r"^The [^.]{1,65} deposit is a traditional mineral sands deposit\. Located in [^,.]{1,80}, "
+        r"the deposit has significant zircon and rutile assemblages\.?$",
+        r"^[\w -]{1,65} is a world-scale mineral sands deposit, containing a rich zircon-titanium HM assemblage$",
     ),
     "placer": (r"^The deposit is an? (?:continuous, )?(?:strandline-type )?mineral sands? placer deposit\b",),
 }
@@ -217,6 +220,23 @@ def matches_reported_mineral_sands(claim, code, glossary=""):
     if glossary and re.fullmatch(r"heavy mineral sands \(HMS\)", glossary, re.I):
         claim = re.sub(r"\bHMS\b", "heavy mineral sands", claim)
     return any(re.search(pattern, claim, re.I) for pattern in _MINERAL_SAND_STYLE.get(code, ()))
+
+
+def matches_named_sedimentary_heavy_minerals(classification, host, scope):
+    """Recognize a named fine-grained HM deposit with an explicit sand host."""
+    named = re.escape(scope)
+    return bool(
+        scope and re.fullmatch(
+            rf"{named} is (?:a|one of \w+) fine-grained heavy mineral \(HM\) deposits?"
+            r"(?: held by [^.]{1,100})?\.",
+            classification, re.I,
+        ) and re.fullmatch(
+            r"The zone of mineralisation grading in excess of [\d.]+% HM is hosted in "
+            r"a single tabular horizon within the [A-Za-z][A-Za-z -]{1,70} Sand "
+            r"\([A-Z]{2,6}\) geological unit\.",
+            host, re.I,
+        )
+    )
 
 
 _REPORTED_CLAY_RELATIONS = (
