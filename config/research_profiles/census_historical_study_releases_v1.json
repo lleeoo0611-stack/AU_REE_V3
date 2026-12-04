@@ -191,6 +191,36 @@
   ],
   "reported_product_descriptions": [
     {
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+      "receipt_sha256": "cb3879f5f27dfc65a88588360729ed3a1434b78e5c27206c19f2e53a990eb531",
+      "statement_date": "2026-11-18",
+      "scope": "Luni Niobium Project",
+      "stage": "PFS",
+      "steady_state_production": {
+        "table": {
+          "page": 3,
+          "locator": "PDF page 3, line 40",
+          "quote": "Table 1: Production outcomes"
+        },
+        "table_line": 40,
+        "header": 41,
+        "row": 49,
+        "product": {
+          "page": 32,
+          "locator": "PDF page 32, line 63",
+          "quote": "Product Ferroniobium (FeNb)"
+        },
+        "product_line": 63,
+        "crosscheck": {
+          "page": 32,
+          "locator": "PDF page 32, line 61",
+          "quote": "Steady-state / LOM FeNb Production 20,000 tpa / 334 kt"
+        },
+        "crosscheck_line": 61
+      }
+    },
+    {
       "project_id": "AU-329908ab8d4c1d1d3e03",
       "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
       "receipt_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",

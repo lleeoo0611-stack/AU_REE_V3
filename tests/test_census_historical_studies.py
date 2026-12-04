@@ -6,7 +6,9 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
-from au_ree_v3.census_forecast_display import annual_product_rows, product_description_rows, sold_product_rows
+from au_ree_v3.census_forecast_display import (
+    annual_product_rows, product_description_rows, read_steady_state_product, sold_product_rows, steady_state_product_rows,
+)
 from au_ree_v3.census_historical_studies import (
     _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
     linked_study_release, original_study_locations, reported_study_facts,
@@ -16,6 +18,48 @@ from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_steady_state_forecast_distinguishes_annual_output_lifetime_mass_and_design_rate(self):
+        sha, capture = "a" * 64, "b" * 64
+        day, scope = "2026-11-18", "Example Niobium Project"
+        caption = "Table 1: Production outcomes"
+        product = "Product Ferroniobium (FeNb)"
+        crosscheck = "Steady-state / LOM FeNb Production 20,000 tpa / 334 kt"
+        table = {
+            "table": {"page": 1, "locator": "PDF page 1, line 1", "quote": caption},
+            "table_line": 1, "header": 2, "row": 3,
+            "crosscheck": {"page": 2, "locator": "PDF page 2, line 1", "quote": crosscheck}, "crosscheck_line": 1,
+            "product": {"page": 2, "locator": "PDF page 2, line 2", "quote": product}, "product_line": 2,
+        }
+        report = "\n".join((caption, f"{'Key Project Metrics':48}{'Unit':16}Outcome",
+                            f"{'Ferroniobium Steady-State Production Rate':48}{'tpa FeNb':16}20,000"))
+        summary = f"{'Steady-state / LOM FeNb Production':48}20,000 tpa / 334 kt\n{'Product':48}Ferroniobium (FeNb)"
+        design = "Ferroniobium Alloy Production Rate  dtpa  20,212"
+        document = PDFDocument(sha, (report, summary, design), "fixture")
+        pin = {"scope": scope, "stage": "PFS", "statement_date": day, "steady_state_production": table}
+        edition = {"sha256": sha, "final_url": "https://example.org/study.pdf", "receipt_sha256": capture,
+                   "acquired_at": "2026-11-19T00:00:00Z", "reacquired_at": None}
+        milestone = {"origin": "PUBLISHED_MILESTONE", "scope": scope, "statement_date": day,
+                     "context": {"stage": "PFS"}, "date_basis": "RESULTS_RELEASE_DATE",
+                     "evidence": {"sha256": sha, "published_at": day, "metadata": {"source_capture_sha256": capture}}}
+        proof = TemporalEvidence(sha, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-19", edition["final_url"], capture)
+
+        def replay(studies, cutoff="2026-12-01"):
+            with patch("au_ree_v3.census_forecast_display._bound_forecast_document", return_value=(edition, document, (proof,))):
+                return list(steady_state_product_rows(pin, {}, None, None, None, cutoff, studies))
+
+        (pfield, native_product, _, _p_evidence, _), (rfield, rate, origin, evidence, fields) = replay([milestone])
+        self.assertEqual((pfield, native_product), ("product", "Ferroniobium (FeNb)"))
+        self.assertEqual((rfield, rate, origin, fields["unit"]), ("forecast_annual_output", "20,000", "FORECAST", "t/yr"))
+        self.assertEqual(evidence["metadata"]["period_crosscheck"]["quote"], crosscheck)
+        self.assertEqual(fields["raw_unit"], "tpa FeNb")
+        for before in (report.replace("20,000", "20,212"), report.replace("tpa FeNb", "kt FeNb "),
+                       report.replace("Steady-State Production Rate", "Alloy Design Capacity      ")):
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                read_steady_state_product(PDFDocument(sha, (before, summary, design), "fixture"), table)
+        self.assertEqual(replay([milestone], cutoff="2026-11-17"), [])
+        self.assertEqual(replay([{**milestone, "scope": "Another Project"}]), [])
+        self.assertEqual(replay([{**milestone, "evidence": {**milestone["evidence"], "metadata": {"source_capture_sha256": "c" * 64}}}]), [])
+
     def test_native_concentrate_description_needs_co_located_completed_study(self):
         source = "a" * 64
         name = "Quartz Mineral Sands Project"

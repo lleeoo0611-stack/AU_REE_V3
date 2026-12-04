@@ -15,7 +15,7 @@ from .exchange_listing import same_registered_issuer
 from .forecast import forecast_display_labels, review_captured_production_scenario
 from .normalization import reported_interval
 from .observations import NUMBER
-from .resource_table_binding import column_spans_overlap
+from .resource_table_binding import column_spans_overlap, is_numbered_table_caption
 from .sources import IntegrityError, validate_edition_proofs
 from .table_geometry import open_table_geometry
 
@@ -24,6 +24,9 @@ _REPORTED_ENVELOPES = "census-reported-production-envelopes-v1"
 _REPORTED_SHIPMENTS = "census-reported-product-shipments-v1"
 _ANNUAL_PRODUCT_TABLE = "census-native-annual-product-table-v1"
 _PRODUCT_DESCRIPTION = "census-native-study-product-description-v1"
+_STEADY_STATE_PRODUCT = "census-native-steady-state-production-v1"
+_ALLOY_PRODUCT = re.compile(r"(?P<name>[A-Za-z][A-Za-z -]+) \((?P<symbol>[A-Za-z][A-Za-z0-9]+)\)")
+_STEADY_AND_LIFETIME = re.compile(rf"(?P<annual>{NUMBER}) tpa / {NUMBER} kt")
 _CONCENTRATE_OUTPUT = re.compile(
     rf"\bto produce (?:an?\s+|[~≈]?{NUMBER}\s*ktpa\s+)?(heavy mineral concentrate)\b", re.I,
 )
@@ -294,12 +297,84 @@ def product_description_rows(pin, editions, project, survey, timezone, cutoff, s
         }
 
 
-def configured_product_descriptions(bindings, editions, project, survey, timezone, cutoff, studies):
+def read_steady_state_product(document, profile):
+    """Read the forecast rate and check it against the separately reported product and period."""
+    table, product, crosscheck = (bound_line_anchor(document, profile[key]) for key in ("table", "product", "crosscheck"))
+    if not all((table, product, crosscheck)):
+        raise ValueError("The product rate needs pinned table, product and corroborating rate anchors")
+    page, header_line, row_line = table["page"], profile["header"], profile["row"]
+    if (table["locator"] != f"PDF page {page}, line {profile['table_line']}"
+            or not profile["table_line"] < header_line < row_line
+            or any(is_numbered_table_caption(line) for line in document.pages[page-1].splitlines()[profile["table_line"]:row_line])):
+        raise ValueError("The forecast row must follow its physical table header")
+    headers = read_line_spans(document, page, header_line)
+    outcome_header = unique_match(item for item in headers if item.text == "Outcome")
+    units_header = unique_match(item for item in headers if item.text == "Unit")
+    product_heading, product_label = read_line_spans(document, product["page"], profile["product_line"])
+    name = _ALLOY_PRODUCT.fullmatch(product_label.text)
+    label, unit, amount = read_line_spans(document, page, row_line)
+    if not name or label.text != f"{name['name']} Steady-State Production Rate" or unit.text != f"tpa {name['symbol']}":
+        raise ValueError("The source row does not name the same steady-state product and unit")
+    if not outcome_header or not units_header or not (
+            column_spans_overlap(outcome_header, amount) and column_spans_overlap(units_header, unit)):
+        raise ValueError("The amount or unit does not align with its printed table column")
+    check_label, check_value = read_line_spans(document, crosscheck["page"], profile["crosscheck_line"])
+    comparison = _STEADY_AND_LIFETIME.fullmatch(check_value.text)
+    if (product["page"] != crosscheck["page"] or product_heading.text != "Product"
+            or product["locator"] != f"PDF page {product['page']}, line {profile['product_line']}"
+            or crosscheck["locator"] != f"PDF page {crosscheck['page']}, line {profile['crosscheck_line']}"
+            or check_label.text != f"Steady-state / LOM {name['symbol']} Production"
+            or not comparison or comparison["annual"] != amount.text):
+        raise ValueError("The forecast must match the steady-state amount in the study summary")
+    value, low, high = reported_interval(amount.text)
+    if value <= 0:
+        raise ValueError("The reported annual amount must be positive")
+    return product_label, amount, {"table_caption": table, "reported_unit": unit.to_dict(),
+                                  "period_crosscheck": crosscheck, "product_anchor": product,
+                                  "printed_decimal_interval": [format(number, "f") for number in (low, high)]}
+
+
+def steady_state_product_rows(pin, editions, project, survey, timezone, cutoff, studies):
+    edition, document, proofs = _bound_forecast_document(pin, editions, project, survey, timezone)
+    scope, stage, day = (pin[key] for key in ("scope", "stage", "statement_date"))
+    study = unique_match(item for item in studies
+                         if item["origin"] == "PUBLISHED_MILESTONE" and item["scope"] == scope
+                         and item["context"]["stage"] == stage and item["statement_date"] == day
+                         and item["evidence"]["sha256"] == edition["sha256"]
+                         and item["evidence"]["metadata"].get("source_capture_sha256") == edition["receipt_sha256"])
+    if not study:
+        return
+    temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=cutoff, observation_role="FORECAST",
+                                 publication_date=study["evidence"]["published_at"], acquired_at=edition["acquired_at"],
+                                 reacquired_at=edition["reacquired_at"], evidence=proofs)
+    if temporal.status != "ELIGIBLE":
+        return
+    product, amount, witnesses = read_steady_state_product(document, pin["steady_state_production"])
+    evidence = {"rule": _STEADY_STATE_PRODUCT, "source_capture_sha256": edition["receipt_sha256"],
+                "temporal_decision_id": temporal.decision_id, "study_evidence": study["evidence"], **witnesses}
+    fields = {"scope": scope, "statement_date": day, "date_basis": study["date_basis"], "material": "SALEABLE_PRODUCT",
+              "context": {"role": "FORECAST", "period": "Steady-state production", "product_basis": product.text,
+                          "product_label": product.text}}
+    anchor = source_anchor(edition, page=product.physical_page, quote=product.text, locator=product.to_dict()["locator"],
+                           published_at=temporal.publication_date, **evidence)
+    yield "product", product.text, "FORECAST", anchor, fields
+    quote = " ".join(document.locate(amount.physical_page, line=amount.line).text.split())
+    anchor = source_anchor(edition, page=amount.physical_page, quote=quote, locator=amount.to_dict()["locator"],
+                           published_at=temporal.publication_date, **evidence)
+    yield "forecast_annual_output", amount.text, "FORECAST", anchor, {
+        **fields, "raw_value": amount.text, "raw_unit": evidence["reported_unit"]["text"], "unit": "t/yr",
+    }
+
+
+def configured_product_descriptions(bindings, editions, project, survey, timezone, cutoff, studies, *, pending):
     for pin in bindings:
         if pin["project_id"] != project.project_id:
             continue
+        read = steady_state_product_rows if "steady_state_production" in pin else product_description_rows
+        if read is product_description_rows and "product" not in pending:
+            continue
         try:
-            yield from product_description_rows(pin, editions, project, survey, timezone, cutoff, studies)
+            yield from read(pin, editions, project, survey, timezone, cutoff, studies)
         except (OSError, KeyError, ValueError, DocumentError, IntegrityError):
             continue
 

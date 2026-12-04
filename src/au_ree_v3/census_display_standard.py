@@ -394,13 +394,15 @@ def add_study_projections(projects, facts):
 
 def add_study_product_readback(project, registered, scoped, survey, timezone, cutoff, bindings, frozen, links):
     entries = project["entries"]
-    if entries["product"]:
+    pending = {field for field in ("product", "forecast_annual_output") if not entries[field]}
+    if not pending:
         return
     for field, value, origin, proof, fields in configured_product_descriptions(
-        bindings, scoped, registered, survey, timezone, cutoff, entries["latest_study"],
+        bindings, scoped, registered, survey, timezone, cutoff, entries["latest_study"], pending=pending,
     ):
-        entries[field].append(entry(value, origin, proof, **fields))
-    if entries["product"]:
+        if field in pending:
+            entries[field].append(entry(value, origin, proof, **fields))
+    if "product" in pending and entries["product"]:
         link_legacy_forecasts(project, frozen, links)
 
 
