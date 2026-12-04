@@ -479,3 +479,5 @@ R271 從同版工程研究補列 Avonbank、Copi、Cummins Range 三案的產品
 R272 依截日前的官方礦權原件補列 Splinter Rock 與 Cummins Range 的代表點，候選展示增至 1,607 格。[逐格座標與雙 CAS 驗證](../research/census_archived_coordinate_scopes_r272.md)
 
 R273 依發行人原件補列四個礦床寄主描述，候選展示增至 1,611 格。[逐格證據與雙 CAS 驗證](../research/census_frozen_geological_hosts_r273.md)
+
+R274 核驗 85 格 Dy＋Tb 缺值，候選維持 1,611 格。[雙 CAS 原件與逐格阻礙](../research/census_native_dytb_same_scope_r274.md)
