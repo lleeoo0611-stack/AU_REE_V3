@@ -7,6 +7,7 @@ import re
 
 from .census_display_evidence import source_anchor
 from .census_historical_studies import historical_forecast_cases, reported_study_facts, study_region
+from .census_public_disclosures import exact_public_response, public_intake_rows
 from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_quantity_lane, unique_match
 from .contracts.temporal import evaluate_temporal
 from .development import bind_native_quote, read_publication_milestone
@@ -25,6 +26,15 @@ _REPORTED_SHIPMENTS = "census-reported-product-shipments-v1"
 _ANNUAL_PRODUCT_TABLE = "census-native-annual-product-table-v1"
 _PRODUCT_DESCRIPTION = "census-native-study-product-description-v1"
 _STEADY_STATE_PRODUCT = "census-native-steady-state-production-v1"
+_ARCHIVED_STUDY_PRODUCT = "census-archived-study-product-v1"
+_REPORTED_PRODUCT_CLAUSES = (
+    re.compile(r"produce (?P<product>intermediate [A-Za-z -]+ products?) and an? "
+               r"(?P<coproduct>[A-Za-z -]+ co-product)", re.I),
+    re.compile(r"the final saleable product produced by the [A-Za-z -]+ circuit is "
+               r"(?P<product>[A-Za-z -]+ concentrate) containing average levels of "
+               rf"{NUMBER}% [A-Za-z]+ and {NUMBER} g/t [A-Za-z]+\.", re.I),
+    re.compile(rf"producing an average of {NUMBER} ktpa of (?P<product>[A-Za-z -]+ zircon flour)", re.I),
+)
 _ALLOY_PRODUCT = re.compile(r"(?P<name>[A-Za-z][A-Za-z -]+) \((?P<symbol>[A-Za-z][A-Za-z0-9]+)\)")
 _STEADY_AND_LIFETIME = re.compile(rf"(?P<annual>{NUMBER}) tpa / {NUMBER} kt")
 _CONCENTRATE_OUTPUT = re.compile(
@@ -366,6 +376,46 @@ def steady_state_product_rows(pin, editions, project, survey, timezone, cutoff, 
     }
 
 
+def archived_study_product_rows(pin, survey, cutoff, studies):
+    """Read product text from the exact report that proves the named study milestone."""
+    sha, intake, url = (pin[key] for key in ("source_sha256", "intake_sha256", "url"))
+    scope, stage, day = (pin[key] for key in ("scope", "stage", "statement_date"))
+    study = unique_match(item for item in studies
+                         if item["origin"] == "PUBLISHED_MILESTONE" and item["scope"] == scope
+                         and item["context"]["stage"] == stage and item["statement_date"] == day
+                         and item["evidence"]["sha256"] == sha and item["evidence"]["url"] == url)
+    if not study:
+        return
+    evidence = study["evidence"]
+    publication = evidence["published_at"]
+    provenance = evidence["metadata"]
+    capture = provenance.get("report_intake_sha256", provenance.get("intake_sha256"))
+    if not publication or not day <= publication <= cutoff or capture != intake or not provenance.get("temporal_decision_id"):
+        return
+    response = exact_public_response(survey.cas, public_intake_rows(survey.cas, intake), url, "application/pdf")
+    if response["sha256"] != sha:
+        return
+    document = survey.cache.pdf(survey.cas.read(sha), sha)
+    report, scope_pin = (pin[key] for key in ("product_report", "scope_anchor"))
+    asset = bind_native_quote(document, sha, scope_pin["page"], scope_pin["quote"], "STUDY_PROJECT_IDENTITY")
+    if not re.search(rf"(?<!\w){re.escape(scope)}(?!\w)", asset.quote, re.I):
+        return
+    clause = bind_native_quote(document, sha, report["page"], report["quote"], "STUDY_SALEABLE_PRODUCT")
+    match = unique_match(found for pattern in _REPORTED_PRODUCT_CLAUSES if (found := pattern.fullmatch(clause.quote)))
+    if not match:
+        return
+    for product in match.groupdict().values():
+        anchor = bind_native_quote(document, sha, clause.page, product, "STUDY_SALEABLE_PRODUCT", context=clause.quote)
+        proof = source_anchor({"sha256": sha, "final_url": url}, page=anchor.page, quote=clause.quote, locator=anchor.locator,
+                              published_at=publication, rule=_ARCHIVED_STUDY_PRODUCT, intake_sha256=intake,
+                              study_evidence=evidence, temporal_decision_id=provenance["temporal_decision_id"],
+                              product_anchor=anchor.to_dict(), scope_anchor=asset.to_dict())
+        yield "product", product, "FORECAST", proof, {
+            "scope": scope, "statement_date": day, "date_basis": study["date_basis"],
+            "context": {"role": "FORECAST", "period": "Published study product", "product_basis": product},
+        }
+
+
 def configured_product_descriptions(bindings, editions, project, survey, timezone, cutoff, studies, *, pending):
     by_document = {edition["sha256"]: edition for edition in editions}
     by_capture = {(edition["sha256"], edition["receipt_sha256"]): edition for edition in editions}
@@ -378,7 +428,10 @@ def configured_product_descriptions(bindings, editions, project, survey, timezon
                 if edition := by_capture.get((sha, pin["receipt_sha256"])):
                     yield from steady_state_product_rows(pin, {sha: edition}, project, survey, timezone, cutoff, studies)
             elif "product" in pending:
-                yield from product_description_rows(pin, by_document, project, survey, timezone, cutoff, studies)
+                if "product_report" in pin:
+                    yield from archived_study_product_rows(pin, survey, cutoff, studies)
+                else:
+                    yield from product_description_rows(pin, by_document, project, survey, timezone, cutoff, studies)
         except (OSError, KeyError, ValueError, DocumentError, IntegrityError):
             continue
 
