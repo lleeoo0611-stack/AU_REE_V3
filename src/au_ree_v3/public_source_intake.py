@@ -22,6 +22,8 @@ RECEIPT_SCHEMA = "public-source-intake-receipt-v1"
 TRANSIENT = {"HTTP_500", "HTTP_502", "HTTP_503", "HTTP_504", "TIMEOUT", "NETWORK_ERROR", "DOWNLOAD_INTERRUPTED"}
 MAX_BYTES = 8 * 1024 * 1024
 MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024
+DEFAULT_TIMEOUT_SECONDS = 15
+MAX_TIMEOUT_SECONDS = 180
 
 
 def _allowed_url(url):
@@ -241,11 +243,12 @@ def _archive_intake(entries, content, plan_sha, captures, issuer_pack):
 
 
 def intake_public_sources(plan: Path, store: Path, out: Path, *, replay=None, chromium=None,
-                          capture_shas=(), issuer_pack=None, timeout=15, fetcher=fetch_public, pause=sleep, renderer=None,
+                          capture_shas=(), issuer_pack=None, timeout=DEFAULT_TIMEOUT_SECONDS,
+                          fetcher=fetch_public, pause=sleep, renderer=None,
                           http_backend="standard", workers=1, min_interval=0.0, retry_attempts=2, checkpoint=False, resume=None):
     """Capture or read back a discovery-only receipt. Research admission remains separate."""
-    if not 0 < timeout <= 60:
-        raise ValueError("Source intake timeout must be between 0 and 60 seconds")
+    if not 0 < timeout <= MAX_TIMEOUT_SECONDS:
+        raise ValueError(f"Source intake timeout must be greater than 0 and at most {MAX_TIMEOUT_SECONDS} seconds")
     entries, plan_sha = load_public_intake_plan(plan)
     content = ContentStore(store)
     _validate_catalogue_review(entries, content)
@@ -276,7 +279,8 @@ def intake_public_sources(plan: Path, store: Path, out: Path, *, replay=None, ch
                 fetcher = fetch_scrapling
         settings = {"backend": backend, "workers": workers, "min_interval_seconds": float(min_interval),
                     "retry_attempts": retry_attempts, "timeout_seconds": timeout, "chromium": str(chromium) if chromium else None}
-        scheduled = http_backend == "scrapling" or workers != 1 or min_interval or retry_attempts != 2 or checkpoint or resume or any("priority" in entry for entry in entries)
+        scheduled = (http_backend == "scrapling" or workers != 1 or min_interval or retry_attempts != 2
+                     or timeout != DEFAULT_TIMEOUT_SECONDS or checkpoint or resume or any("priority" in entry for entry in entries))
         if scheduled:
             def capture(entry, restricted, robots, paced):
                 if http_backend == "scrapling":

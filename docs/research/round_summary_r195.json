@@ -1,0 +1,295 @@
+{
+  "base_commit": "71447d1f3617b06523ba73fce7aaf646a691ac80",
+  "candidate_id": "84c7efde2d18b6306357087f1e0c5d0402b3a84729866fb5acc392d2a7b71ffe",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "All display artifacts match the previous candidate byte for byte.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Exact frozen R101 inputs and independent storage remain unavailable.",
+      "status": "BLOCKED"
+    },
+    "formal_values": {
+      "achieved": 91,
+      "reason": "Frozen value and evidence audit is byte-identical.",
+      "status": "PASS"
+    },
+    "public_originals": {
+      "achieved": 2,
+      "reason": "Recovered two complete public council PDFs after the old transfer limit.",
+      "status": "PASS"
+    },
+    "source_replay": {
+      "achieved": 6,
+      "reason": "Each of six intake receipts was independently revalidated in two offline content stores.",
+      "status": "PASS"
+    },
+    "unresolved_cells": {
+      "achieved": 1718,
+      "reason": "No newly retrieved historical source has yet been admitted for an affected Census purpose.",
+      "status": "BLOCKED"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1026,
+      1026
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      177,
+      177
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.0497,
+    "src_python_loc": 6,
+    "tests_python_loc": 15,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "a1946c6fcd55ab738046d0b19178b1499849e54a",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_large_public_documents_r195_verification.json",
+      "docs/research/census_large_public_documents_r195.md",
+      "docs/research/round_summary_r195.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/cli.py",
+      "src/au_ree_v3/public_source_intake.py",
+      "tests/test_public_source_intake.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Fetch sums the successful full PDF transfer intervals after robots. Failed attempts are itemized separately. Parse sums the concurrent display compilations. Development and reporting time were not measured. Full formal release verification was not executed.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 175.237,
+    "full": 0,
+    "parse": 188.67,
+    "quick": 17.34,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1468,
+    "all_key_count": 4185,
+    "before": 1468,
+    "browser_reuse": {
+      "candidate_id": "84c7efde2d18b6306357087f1e0c5d0402b3a84729866fb5acc392d2a7b71ffe",
+      "cases": 4,
+      "receipt": "docs/research/round_summary_r194.json"
+    },
+    "by_reason": [
+      {
+        "cells": 1455,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 279,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_DISCLOSED"
+      },
+      {
+        "cells": 263,
+        "classification": "UNRESOLVED",
+        "reason": "COLUMN_ROLE"
+      },
+      {
+        "cells": 198,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 190,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 134,
+        "classification": "ACCESS_BLOCK",
+        "reason": "SOURCE_ACCESS_BLOCKED"
+      },
+      {
+        "cells": 91,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 56,
+        "classification": "DATA_GAP",
+        "reason": "NO_SELECTED_MRE"
+      },
+      {
+        "cells": 35,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 10,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      }
+    ],
+    "changed_cells": 0,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 462052,
+        "seconds": 94.455,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 461932,
+        "seconds": 94.215,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_output_sha256": {
+      "census.csv": "d949cb66d766ba171951b9b081ecd089601ed5b780644af3c0bfea08fca3b908",
+      "census.json": "c931367a3f232d76378a78455b0d93da7ac48b08101834328d383ac9431aba02",
+      "census_long.csv": "0fe067e333fce8fe1584ccbc8259efa1e1b6acfcd948b24b6332afd0509d0e13",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "62bb06739285550a80cf498f340704c42a5613420ba8a83c218288d292a0727e",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "formal_values_exact": 91,
+    "local_suite": {
+      "optional_skipped": 123,
+      "passed": 967,
+      "seconds": 17.34,
+      "tests": 1090
+    },
+    "processed_blank_keys": 2717,
+    "remaining_blank": 2717,
+    "remaining_ledger": {
+      "gzip_sha256": "6cb9f6ad14b60c4776ad8e475786a028e0be74f6404c83bd6d6f3b8f8d168a92",
+      "path": "docs/research/census_remaining_cells_r194.json.gz"
+    },
+    "source_acquisition": {
+      "path": "docs/research/census_large_public_documents_r195_verification.json",
+      "sha256": "0fd1ae98fa91b789049e5ae3fa5b96a484142420459b94026895597e5f0efa60"
+    },
+    "unchanged_forecast": "docs/research/blocker_forecast_r194.json",
+    "unresolved_count": 1718
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

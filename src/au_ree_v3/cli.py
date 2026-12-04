@@ -81,6 +81,7 @@ def _run(argv: list[str] | None = None) -> int:
     intake.add_argument("--capture-sha256", action="append", default=[], help="Reuse an exact source or GIS capture receipt in CAS")
     intake.add_argument("--issuer-pack", type=Path, help="Reuse exact recorded publisher responses from CAS")
     intake.add_argument("--http-backend", choices=("standard", "scrapling"), default="standard")
+    intake.add_argument("--timeout", type=int, help="Per-request timeout in seconds, up to 180 (default: 15)")
     intake.add_argument("--workers", type=int, default=1, help="Concurrent public host lanes")
     intake.add_argument("--min-interval", type=float, default=0, help="Seconds between requests to any one host")
     intake.add_argument("--retry-attempts", type=int, default=2, help="Total attempts for transient errors")
@@ -370,11 +371,12 @@ def _run_sources(args) -> dict:
 
         return restore_source_readback(args.manifest, args.manifest_sha256, args.store, args.out, args.v2_root)
     if args.operation == "intake-public":
-        from .public_source_intake import intake_public_sources
+        from .public_source_intake import DEFAULT_TIMEOUT_SECONDS, intake_public_sources
 
         return intake_public_sources(args.plan, args.store, args.out, replay=args.replay_sha256,
                                      chromium=args.chromium, capture_shas=args.capture_sha256, issuer_pack=args.issuer_pack,
                                      http_backend=args.http_backend, workers=args.workers, min_interval=args.min_interval,
+                                     timeout=args.timeout if args.timeout is not None else DEFAULT_TIMEOUT_SECONDS,
                                      retry_attempts=args.retry_attempts, checkpoint=args.checkpoint, resume=args.resume_sha256)
     if args.operation == "discover-links":
         from .source_link_discovery import discover_pdf_links
