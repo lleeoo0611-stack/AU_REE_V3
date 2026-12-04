@@ -2,7 +2,7 @@ import copy
 import unittest
 
 from au_ree_v3.census_reported_group_lanes import (
-    _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, _print_cells, _read_group, _reported_class_subtotal,
+    _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, _print_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, verify_printed_group,
 )
 from au_ree_v3.documents import PDFDocument
@@ -25,6 +25,42 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_ndpr_share_rejects_different_estimate_rows_cutoffs_dates_and_oxide_bases(self):
+        original_title = "Table 1. Example Mineral Resource Estimate, P2O5≥2.5%"
+        selected_title = "Table 7-1: Example Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)"
+        denominator = "2. TREO (ppm) includes: La2O3, Pr6O11, Nd2O3; + Y2O3"
+        claim = "High-value NdPr content represents an excellent 22% of total contained TREO."
+        context = "The amount of contained TREO is 1.6Mt with 360Kt of contained NdPr oxide."
+        declaration = "ASX Release 1 May 2023"
+        cited = "The updated Mineral Resource Estimate was announced by RareX on 1 May 2023."
+        labels = ("Tonnes", "P2O5", "TREO + Y2O3", "HREO", "Nd2O3", "Pr6O11", "Nb2O5", "Sc2O3", "ThU")
+        values = (("Indicated", "66.6", "6.8", "5010", "290", "850", "250", "830", "90", "90"),
+                  ("Inferred", "452.7", "4.2", "2900", "170", "490", "140", "550", "60", "40"),
+                  ("Total", "519.3", "4.6", "3170", "190", "540", "160", "580", "70", "50"))
+        original_grid = "\n".join((original_title, row("COMBINED", *labels),
+                                   row("Classification", "(Mt)", "(%)", *("(ppm)",) * 7),
+                                   *(row(*part) for part in values), denominator))
+        selected_grid = "\n".join((cited, selected_title, row("", *labels[:2], "TREO +", *labels[3:]), "Classification",
+                                   row("", "(Mt)", "(%)", "Y2O3 (ppm)", *("(ppm)",) * 6),
+                                   *(row(*part) for part in values)))
+        report = "\n".join((declaration, claim, context))
+        pins = {"scope": selected_title, "claim": ref(1, 2, claim), "oxide_context": ref(1, 3, context),
+                "treo_basis": ref(2, 7, denominator), "original_day": ref(1, 1, declaration), "restatement_date": ref(1, 1, cited),
+                "original_panel": {"anchor": ref(2, 1, original_title), "anchor_end": 1, "tiers": (2, 3), "rows": (4, 6)},
+                "selected_panel": {"anchor": ref(1, 2, selected_title), "anchor_end": 2, "tiers": (3, 5), "rows": (6, 8)}}
+        original = PDFDocument(SHA, (report, original_grid), "native-layout")
+        selected = PDFDocument("c" * 64, (selected_grid,), "native-layout")
+        result = _read_ndpr_share(original, selected, pins, "2023-05-01")
+        self.assertEqual((result[0], result[2]), ("22", ("21.5", "22.5")))
+        for before, after in (("452.7", "452.8"), ("Y2O3 (ppm)", "Y2O3 (%)"), ("≥ 2.5%", "≥ 3.5%"),
+                              ("1 May 2023", "25 January 2024")):
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                changed = PDFDocument("c" * 64, (selected_grid.replace(before, after),), "native-layout")
+                _read_ndpr_share(original, changed, pins, "2023-05-01")
+        with self.assertRaises(ValueError):
+            wrong_source = PDFDocument(SHA, (report, original_grid.replace("+ Y2O3", "excluding Y2O3")), "native-layout")
+            _read_ndpr_share(wrong_source, selected, pins, "2023-05-01")
+
     def test_parallel_magnet_lanes_require_each_oxide_and_their_original_units(self):
         caption = "Table 2: Example Magnet Rare Earth assemblage at 1% Cut-off; for full results refer to Appendix 1."
         heading = row("JORC", "Tonnes", "HM Grade", "TREO", "Pr6O11", "", "Nd2O3", "", "Tb4O7", "", "Dy2O3", "", "TREO")
