@@ -21,7 +21,7 @@ from .census_display_evidence import (
 from .census_forecast_display import configured_study_projections
 from .census_resource_window import audit_mre_window
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
-from .census_display_paired_oxides import paired_cerium_mass, paired_original_oxide_grades
+from .census_display_paired_oxides import paired_cerium_mass, paired_oxide_resource_facts
 from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
 from .census_oxide_disclosure import scoped_zero_oxide_count
@@ -460,7 +460,7 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
         entries[field].append(entry(value, "AS_REPORTED_MINERAL_COMPOSITION", proof, **fields))
     for field, value, proof, fields in reported_ndpr_total(entries, registered, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
-    for field, value, proof, fields in paired_original_oxide_grades(entries, registered, scoped, survey, qualified):
+    for field, value, proof, fields in paired_oxide_resource_facts(entries, registered, scoped, survey, qualified, inputs, cutoff):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
     for field, value, proof, fields in raster_resource_facts(entries, registered, scoped, survey, qualified, inputs, cutoff=cutoff):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
