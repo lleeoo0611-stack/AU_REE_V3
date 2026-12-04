@@ -403,3 +403,5 @@ R231 核驗 Copi 分類小計與 Mons 副產品原報，候選展示增至 1,536
 R232 篩查全案氧化物缺格並核驗 Donald MIN5532 的 NdPr 比例，候選展示增至 1,537 格。 [逐格核驗](../research/census_oxide_family_readback_r232.md)
 
 R233 批次核查 75 格 Dy＋Tb 缺值並補入 Koppamurra 原報比例，候選展示增至 1,538 格。 [逐格核驗](../research/census_reported_dytb_readback_r233.md)
+
+R234 批次核查 69 格磁性氧化物缺值並補入 Sandy Mitchell 和 Goschen Central 原報量值，展示增至 1,540 格。 [逐格核驗](../research/census_reported_magnet_readback_r234.md)
