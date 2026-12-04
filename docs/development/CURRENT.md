@@ -475,3 +475,5 @@ R269 從 Koppamurra 同版 PFS 補列原報投產目標 by 2029，候選展示�
 R270 從 Coburn 同版 DFS 補列四個原報平均年產及產品，候選展示有值 1,602 格。[逐格定位與雙 CAS 重播](../research/census_native_annual_products_r270.md)
 
 R271 從同版工程研究補列 Avonbank、Copi、Cummins Range 三案的產品，候選展示有值達 1,605 格。[逐格原件與雙 CAS 重播](../research/census_native_product_descriptions_r271.md)
+
+R272 依截日前的官方礦權原件補列 Splinter Rock 與 Cummins Range 的代表點，候選展示增至 1,607 格。[逐格座標與雙 CAS 驗證](../research/census_archived_coordinate_scopes_r272.md)
