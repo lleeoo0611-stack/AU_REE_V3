@@ -8,12 +8,66 @@ from unittest.mock import patch
 from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_forecast_display import sold_product_rows
 from au_ree_v3.census_historical_studies import (
-    _named_release, _renaming, cited_study_facts, linked_study_release, reported_study_facts,
+    _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
+    linked_study_release, reported_study_facts,
 )
+from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_archived_feasibility_keeps_issuer_label_and_requires_completed_scoped_results(self):
+        sha = "a" * 64
+        notice = {
+            "title": "Completion of the Quartz Ridge Rare Earths Feasibility Study", "date": "30 March 2005",
+            "source_sha256": sha, "intake_sha256": "b" * 64,
+            "release": "Quartz (ASX code QSP, “Quartz”) is pleased to announce the completion of the Quartz Ridge Rare Earths Feasibility Study.",
+            "mine_scope": "The study proposes to mine ore at Quartz Ridge in Western Australia.",
+            "outcome": "The NPV is forecast at A$106 million and the projected IRR is 30%.",
+        }
+        case = {"project_id": "pid", "asset": "Quartz Ridge", "notice": notice}
+        result_url = "https://wcsecure.weblink.com.au/pdf/QSP/00509633.pdf"
+        proof = TemporalEvidence(sha, "PUBLISHER_EDITION_RECORD", "2005-03-30", result_url, "c" * 64)
+
+        def replay(changes=None, name="Quartz Ridge Project", cutoff="2026-12-01"):
+            variant = {**notice, **(changes or {})}
+            document = PDFDocument(sha, ("\n".join(variant[k] for k in ("title", "date", "release", "mine_scope", "outcome")),), "fixture")
+            study = {**case, "notice": variant}
+            profile = {"schema": "census-archived-feasibility-results-v1", "records": [study]}
+            registry = {"pid": SimpleNamespace(name=name, listing_code="QSP")}
+            survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"fixture"), cache=SimpleNamespace(pdf=lambda *_: document))
+            with patch("au_ree_v3.census_historical_studies._archived_exchange_notice",
+                       return_value=(result_url, {"at": "2026-12-04T00:00:00Z"}, proof)):
+                return list(archived_feasibility_facts(profile, registry, survey, cutoff))
+
+        row, = replay()
+        self.assertEqual(row[1:5], ("Feasibility Study", "2005-03-30", "PUBLICATION_UPPER_BOUND", "Quartz Ridge Rare Earths Feasibility Study"))
+        self.assertEqual(row[5]["metadata"]["publisher_archive_sha256"], "c" * 64)
+        self.assertEqual(replay({"release": notice["release"].replace("announce the completion", "plan the completion")}), [])
+        self.assertEqual(replay({"outcome": "The financial results will follow next year."}), [])
+        self.assertEqual(replay({"mine_scope": "The study proposes to mine ore at Another Asset."}), [])
+        self.assertEqual(replay(name="Quartz Ridge Project — East resource scope"), [])
+        self.assertEqual(replay(cutoff="2005-03-29"), [])
+
+    def test_archived_exchange_notice_binds_identifier_title_date_and_public_pdf(self):
+        sha, archive = "a" * 64, "b" * 64
+        title, day = "Completion of the Quartz Ridge Rare Earths Feasibility Study", "2005-03-30"
+        pin = {"exchange_document_id": "00509633", "source_sha256": sha, "intake_sha256": "c" * 64}
+        response = {"sha256": sha, "at": "2026-12-04T00:00:00Z"}
+        row = {"document_id": "00509633", "headline": title, "archive_day": day}
+        store = SimpleNamespace(read=lambda _: b"index bytes")
+        with (patch("au_ree_v3.census_historical_studies.public_intake_rows", return_value=[]),
+              patch("au_ree_v3.census_historical_studies.exact_public_response",
+                    side_effect=lambda *args: response if args[-1] == "application/pdf" else {"sha256": archive}),
+              patch("au_ree_v3.census_historical_studies.parse_archive_index", return_value=[row]) as index):
+            url, _, proof = _archived_exchange_notice(pin, "QSP", title, day, store)
+            self.assertEqual(url, "https://wcsecure.weblink.com.au/pdf/QSP/00509633.pdf")
+            self.assertEqual(proof.reference_sha256, archive)
+            for changed in ({"archive_day": "2005-03-31"}, {"headline": "Other project's results"}, {"document_id": "00509634"}):
+                index.return_value = [{**row, **changed}]
+                with self.assertRaises(ValueError):
+                    _archived_exchange_notice(pin, "QSP", title, day, store)
+
     def test_scoped_study_table_exposes_only_sold_product_labels(self):
         sha = "a" * 64
         heading = "Table 7: Key Physicals Measure Unit Ore Reserve Physicals1"
