@@ -337,3 +337,5 @@ R198 核對 Dubbo 同版資源摘要與具日期的 Toongi 資源表，新增兩
 R199 從 Nowie 原始估算公告及年報索引核對 ≤ 2024-01-24 為估算有效日上界，展示候選有值 1,472 格。 [同版原件、逐格差異及離線重播](../research/census_cited_original_estimate_r199.md)
 
 R200 核對 Cannie 與 Cummins Range 首次公開日上界，展示候選有值 1,474 格。 [原件、逐格差異及離線重播](../research/census_resource_publication_dates_r200.md)
+
+R201 從五案部分揭露的原始資源表證明 56 格未列該個別氧化物，展示有值維持 1,474 格。 [原表、逐格差異及雙離線重播](../research/census_partial_oxide_disclosure_r201.md)
