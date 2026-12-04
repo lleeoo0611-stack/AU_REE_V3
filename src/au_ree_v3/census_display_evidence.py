@@ -73,6 +73,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json", "census_native_magnet_groups_v1.json",
         "census_reported_group_lanes_v1.json", "census_referenced_estimate_publications_v1.json", "census_explicit_cutoff_references_v1.json", "census_magnet_resource_summaries_v1.json", "census_original_estimate_citations_v1.json",
         "census_reported_cutoff_table_context_v1.json", "census_complete_oxide_headers_v1.json", "census_dated_absence_witnesses_v1.json", "census_linked_study_sections_v1.json", "census_positioned_exploration_v1.json", "census_resource_scope_sections_v1.json",
+        "census_raster_resources_v1.json", "region_ocr_v1.json",
     )) + (docs / "round_summary_r100.json", docs / "government_title_edition_receipt_v1.json")
     raw = {p.stem: p.read_bytes() for p in files}
     inputs = {key: json.loads(body) for key, body in raw.items()}
@@ -96,7 +97,8 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
                  "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "exchange_listing.py",
                  "project_scope_evidence.py", "resource_statement_qualifiers.py", "resource_display_layout.py",
                  "census_native_magnet_groups.py", "classified_oxide_mass.py", "census_reported_group_lanes.py",
-                 "census_display_development.py", "census_estimate_dates.py", "census_resource_window.py"):
+                 "census_display_development.py", "census_estimate_dates.py", "census_resource_window.py",
+                 "census_raster_resources.py", "documents.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 

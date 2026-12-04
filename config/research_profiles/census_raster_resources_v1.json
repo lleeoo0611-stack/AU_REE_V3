@@ -1,0 +1,221 @@
+{
+  "schema": "census-raster-resources-v1",
+  "cases": [
+    {
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "source_sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+      "source_capture_sha256": "feaf8bc0011eee1ee3c41b32b7d61feb9ffa817f5fbcd4ab73b1864630ebf839",
+      "statement_id": "763a4d2d39f3afed5792b22f9bcf99f7dd22e60c5138e9259baaced2756087f0",
+      "scope": "Wudinna REE Project Mineral Resource, Garford and Pidinga total",
+      "physical_page": 15,
+      "caption": "Combined Estimate",
+      "pixels_sha256": "ada22518792eea626fb1ef24f31d1c21d12dc0e8fa0bb10528a9f6b7d140bf42",
+      "image_box": [
+        86.364,
+        492.708,
+        482.829,
+        725.845
+      ],
+      "pillow_version": "13.0.0",
+      "native_context": [
+        {
+          "physical_page": 3,
+          "quote": "Table 1 Wudinna REE Project Mineral Resource Estimate at cut-off grade of 200 ppm TREO-Ce"
+        },
+        {
+          "physical_page": 16,
+          "quote": "ISR - Mineral Resources amenable for In-Situ Recovery, cut off revenue 5.27 US$/t"
+        },
+        {
+          "physical_page": 16,
+          "quote": "OP - Mineral Resources for open pit mining and heap leaching, cut-off grade 200 ppm"
+        }
+      ],
+      "controls": {
+        "tonnage_header": {
+          "box": [
+            4,
+            4,
+            234,
+            26
+          ],
+          "psm": 6,
+          "views": [
+            [
+              6,
+              null
+            ],
+            [
+              8,
+              null
+            ]
+          ],
+          "literal": "Classification Type Mt",
+          "invert": true
+        },
+        "grade_header": {
+          "box": [
+            248,
+            4,
+            284,
+            26
+          ],
+          "psm": 6,
+          "views": [
+            [
+              3,
+              null
+            ],
+            [
+              4,
+              165
+            ]
+          ],
+          "literal": "TREO ppm",
+          "invert": true
+        },
+        "contained_header": {
+          "box": [
+            554,
+            4,
+            600,
+            26
+          ],
+          "psm": 6,
+          "views": [
+            [
+              4,
+              null
+            ],
+            [
+              6,
+              165
+            ]
+          ],
+          "literal": "TREO tonnes",
+          "invert": true
+        },
+        "block_heading": {
+          "box": [
+            3,
+            245,
+            70,
+            261
+          ],
+          "psm": 7,
+          "views": [
+            [
+              4,
+              null
+            ],
+            [
+              6,
+              185
+            ]
+          ],
+          "literal": "Total",
+          "invert": true
+        },
+        "classification": {
+          "box": [
+            0,
+            312,
+            78,
+            322
+          ],
+          "psm": 7,
+          "views": [
+            [
+              4,
+              null
+            ],
+            [
+              7,
+              178
+            ]
+          ],
+          "literal": "Inferred"
+        },
+        "method": {
+          "box": [
+            123,
+            312,
+            173,
+            322
+          ],
+          "psm": 7,
+          "views": [
+            [
+              5,
+              null
+            ],
+            [
+              7,
+              null
+            ]
+          ],
+          "literal": "ISR & OP"
+        }
+      },
+      "quantities": {
+        "ore_mt": {
+          "box": [
+            185,
+            312,
+            230,
+            322
+          ],
+          "psm": 7,
+          "views": [
+            [
+              4,
+              null
+            ],
+            [
+              6,
+              null
+            ]
+          ]
+        },
+        "treo_grade": {
+          "box": [
+            245,
+            312,
+            287,
+            322
+          ],
+          "psm": 7,
+          "views": [
+            [
+              4,
+              null
+            ],
+            [
+              6,
+              null
+            ]
+          ]
+        },
+        "treo_kt": {
+          "box": [
+            549,
+            312,
+            601,
+            322
+          ],
+          "psm": 7,
+          "views": [
+            [
+              4,
+              null
+            ],
+            [
+              7,
+              null
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}
