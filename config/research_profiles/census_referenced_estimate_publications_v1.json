@@ -79,5 +79,125 @@
         "abn": "96 095 684 389"
       }
     }
+  ],
+  "classified_panels": [
+    {
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "report_sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+      "classification_rows": [
+        [
+          "indicated"
+        ],
+        [
+          "inferred"
+        ],
+        [
+          "total(1)"
+        ]
+      ],
+      "report_table": {
+        "page": 7,
+        "caption_line": 6,
+        "header_line": 7,
+        "unit_line": 8,
+        "last_row_line": 11,
+        "cutoff_line": 14
+      },
+      "reaffirmation": {
+        "page": 7,
+        "quote": "Mineral Resources previously reported to the ASX on 21 November 2022.titled “KTA Delivers Maiden Rare Earth Mineral Resource at Tower”. The Mineral Resource us based on a cut-off grade of 300 ppm TREO-CeO2. The Mineral resource are produced in accordance with the 2012 Edition of the Australian Code for Reporting of Mineral Resources and Ore Reserves (JORC 2012). The Company is not aware of any new information or data that materially affects the information included in this announcement and that all material assumptions and technical parameters underpinning the estimates continue to apply and have not materially changed."
+      },
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20221121/pdf/45ht5fzls7pc7t.pdf",
+        "source_sha256": "25250b7516461b177ef74541eafc21f6a88161ac72e8f508b28097b51cb67589",
+        "intake_sha256": "be98b03faaa2d30365cbb27b4eaeb318706d9a4bf1b0ede5a24e83888392ce34",
+        "cover_date": "21 November 2022",
+        "declaration": "maiden Mineral Resource estimate at the Tower Project, the first prospect drilled of many perspective clay hosted REE targets at the Company’s flagship Mt Clere Project",
+        "table": {
+          "page": 2,
+          "caption_line": 9,
+          "header_line": 11,
+          "unit_line": 14,
+          "last_row_line": 17,
+          "cutoff_line": 22
+        }
+      }
+    },
+    {
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "report_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+      "classification_rows": [
+        [
+          "measured",
+          "oxide"
+        ],
+        [
+          "measured",
+          "fresh"
+        ],
+        [
+          "measured",
+          "subtotal"
+        ],
+        [
+          "indicated",
+          "oxide"
+        ],
+        [
+          "indicated",
+          "fresh"
+        ],
+        [
+          "indicated",
+          "subtotal"
+        ],
+        [
+          "inferred",
+          "oxide"
+        ],
+        [
+          "inferred",
+          "fresh"
+        ],
+        [
+          "inferred",
+          "subtotal"
+        ],
+        [
+          "total",
+          "oxide"
+        ],
+        [
+          "total",
+          "fresh"
+        ],
+        [
+          "total"
+        ]
+      ],
+      "report_table": {
+        "page": 11,
+        "caption_line": 15,
+        "header_line": 16,
+        "unit_line": 18,
+        "last_row_line": 30,
+        "cutoff_line": 15
+      },
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20231130/pdf/05y0dpy5c135l9.pdf",
+        "source_sha256": "89367779e1720918fc6c1669e58b6c85690b38942842934384344825d813d868",
+        "intake_sha256": "be98b03faaa2d30365cbb27b4eaeb318706d9a4bf1b0ede5a24e83888392ce34",
+        "cover_date": "ASX ANNOUNCEMENT 30 NOVEMBER 2023",
+        "declaration": "Dreadnought Resources Limited (“Dreadnought”) is pleased to announce a significant Resource increase and upgrade at Yin, part of the 100% owned Mangaroon project",
+        "table": {
+          "page": 11,
+          "caption_line": 15,
+          "header_line": 16,
+          "unit_line": 18,
+          "last_row_line": 35,
+          "cutoff_line": 15
+        }
+      }
+    }
   ]
 }

@@ -6,7 +6,7 @@ import re
 from types import SimpleNamespace
 
 from .census_display_evidence import display_temporal, reported_resource_row_category, source_anchor
-from .census_public_disclosures import exact_public_response, public_intake_rows as _receipt_rows, replay_weblink_publication
+from .census_public_disclosures import exact_dated_asx_pdf, exact_public_response, public_intake_rows as _receipt_rows, replay_weblink_publication
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
 from .documents import DocumentError
@@ -269,22 +269,14 @@ def _referenced_total(document, table):
 
 
 def _referenced_original(survey, pin, timezone, cutoff):
-    original = pin["original"]
-    store = survey.cas
-    url, sha, intake = (original[k] for k in ("url", "source_sha256", "intake_sha256"))
-    response = exact_public_response(store, _receipt_rows(store, intake), url, "application/pdf")
-    if response["sha256"] != sha:
-        return None
-    edition = {"sha256": sha, "url": url, "final_url": url, "receipt_sha256": intake}
-    publication = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH", "source_sha256": sha, "capture_sha256": intake}
-    temporal = verify_publisher_edition(publication, receipt={"requested_url": url, "final_url": url},
-                                        edition=edition, timezone=timezone, reference_sha=intake)
+    edition, temporal = exact_dated_asx_pdf(survey.cas, pin["original"], timezone)
+    sha = edition["sha256"]
     decision = evaluate_temporal(source_sha256=sha, cutoff=cutoff, publication_date=temporal.public_on,
-                                 historical_date_upper_bound=temporal.public_on, evidence=(temporal,), acquired_at=response["at"],
+                                 historical_date_upper_bound=temporal.public_on, evidence=(temporal,), acquired_at=edition["acquired_at"],
                                  historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
     if decision.status != "ELIGIBLE":
         return None
-    document = survey.cache.pdf(store.read(sha), sha)
+    document = survey.cache.pdf(survey.cas.read(sha), sha)
     return edition, decision, document
 
 

@@ -363,3 +363,5 @@ R211 核驗 Mount Ridley Blocks 1＋2 原始估算公告的有效日上界，展
 R212 透過雙索引與凍結原件核驗 Goschen Central 估算上界，展示有值增至 1,489 格。 [逐格差異、原件核對及離線重播](../research/census_issuer_feed_estimate_bound_r212.md)
 
 R213 透過原始公告與同範圍重述核驗 Lyons 12&13 估算上界，展示有值增至 1,490 格。 [逐格差異、原件核對及離線重播](../research/census_scoped_lyons_restatement_r213.md)
+
+R214 核驗 Tower 和 Yin 原始公告與分類表，估算日期展示有值增至 1,492 格。 [逐格差異、原件核對及離線重播](../research/census_classified_asx_estimates_r214.md)

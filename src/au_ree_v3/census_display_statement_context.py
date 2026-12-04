@@ -15,7 +15,7 @@ from .census_estimate_dates import (
 )
 from .census_native_magnet_groups import native_magnet_group_facts, summarized_magnet_group_facts
 from .census_reported_group_lanes import reported_group_lane_facts
-from .census_scoped_restatements import reviewed_scoped_restatement_date
+from .census_scoped_restatements import reviewed_classified_publication_date, reviewed_scoped_restatement_date
 from .contracts import canonical_json
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
@@ -502,7 +502,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     yield from _reviewed_statement_context(entries, inputs, project, scoped, survey, qualified)
     if timezone := getattr(survey, "research_timezone", None):
         if review := (reviewed_referenced_estimate_date(inputs, project, entries, scoped, survey, qualified, timezone)
-                      or reviewed_scoped_restatement_date(inputs, project, entries, scoped, survey, qualified)):
+                      or reviewed_scoped_restatement_date(inputs, project, entries, scoped, survey, qualified)
+                      or reviewed_classified_publication_date(inputs, project, entries, scoped, survey, qualified)):
             yield "mre_date", *review
         elif month := reviewed_footer_table_month(entries, project, scoped, survey, qualified):
             yield "mre_date", *month

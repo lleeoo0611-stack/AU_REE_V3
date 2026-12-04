@@ -59,6 +59,19 @@ def public_intake_rows(store, digest):
     return report["entries"]
 
 
+def exact_dated_asx_pdf(store, pin, timezone):
+    """Verify a frozen intake and recover its publisher date from the exact ASX PDF path."""
+    url, sha, intake = (pin[key] for key in ("url", "source_sha256", "intake_sha256"))
+    response = exact_public_response(store, public_intake_rows(store, intake), url, "application/pdf")
+    if response["sha256"] != sha:
+        raise ValueError("The ASX intake does not contain the pinned PDF edition")
+    edition = {"sha256": sha, "url": url, "final_url": url, "receipt_sha256": intake, "acquired_at": response["at"]}
+    record = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH", "source_sha256": sha, "capture_sha256": intake}
+    proof = verify_publisher_edition(record, receipt={"requested_url": url, "final_url": url}, edition=edition,
+                                     timezone=timezone, reference_sha=intake)
+    return edition, proof
+
+
 def _weblink_document_locator(edition, records):
     matches = [record for record in records if record["url"] == edition["url"]]
     if len(matches) != 1:
