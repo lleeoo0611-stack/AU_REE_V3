@@ -25,6 +25,10 @@ _REPORTED_BFS_RESULTS = re.compile(
     r"are as below [–—-] as reported to the ASX on (?P<day>\d{1,2} [A-Za-z]+ \d{4})\.$", re.I,
 )
 _FINANCIAL_RESULT = re.compile(r"^Internal rate of return \d+(?:\.\d+)?%$", re.I)
+_FILED_DFS = re.compile(r"\bis pleased to provide an updated Definitive Feasibility Study \(DFS\) for Stage \d+ of\b", re.I)
+_DFS_ATTACHMENT = re.compile(r"^The Executive Summary of the DFS is attached to this announcement\b", re.I)
+_SCOPING_UPDATE = re.compile(r"\breports the outcomes of an updated Scoping Study for its \d+%-owned\b", re.I)
+_REPORT_RESOURCE = re.compile(r"\bbased on the Mineral Resource Estimate announced on (\d{1,2} [A-Za-z]+ \d{4})\b", re.I)
 
 
 def _official_capture(pin, store, timezone, cutoff):
@@ -225,19 +229,67 @@ def _linked_study_scope(project, stage, release, binding):
     return None
 
 
+def _scoped_published_study(project, edition, document, temporal, pin):
+    if edition.get("project_ids") != [project.project_id]:
+        return None
+    receipt = edition["receipt_sha256"]
+    if edition.get("display_disclosure_capture_sha256") == receipt:
+        dated = temporal.to_dict()
+    elif edition.get("display_dated_capture_sha256") == receipt:
+        dated = edition.get("display_announcement_temporal_decision") or {}
+    else:
+        return None
+    day = dated.get("publication_date")
+    if (not day or day > temporal.cutoff or temporal.status != "ELIGIBLE"
+            or (dated.get("status"), dated.get("source_sha256"), dated.get("cutoff")) != (
+                "ELIGIBLE", edition["sha256"], temporal.cutoff)):
+        return None
+    release, binding, cover = (original_resource_quote(document, pin[f"{key}_page"], pin[f"{key}_quote"])
+                               for key in ("release", "scope", "publication"))
+    if not all((release, binding, cover)) or publication_calendar_date(cover.text) != day:
+        return None
+    parent, _, qualifier = project.name.partition(" — ")
+    stage = pin["stage"]
+    text = unicodedata.normalize("NFKC", release.text)
+    if not re.search(rf"\bASX\s*:\s*{re.escape(project.listing_code or '-')}\b", text, re.I):
+        return None
+    if stage == "DFS" and _FILED_DFS.search(text):
+        scope = re.search(rf"\b(Stage \d+) of the {re.escape(parent)}\b", text, re.I)
+        if not scope or qualifier or not _DFS_ATTACHMENT.match(binding.text):
+            return None
+        scope = f"{parent} · {scope[1]}"
+    elif stage == "Scoping" and _SCOPING_UPDATE.search(text):
+        resource = _REPORT_RESOURCE.search(binding.text)
+        if (not resource or not re.search(rf"\b{re.escape(parent)}\b", text, re.I)
+                or qualifier != f"As at {resource[1]} resource scope"):
+            return None
+        scope = parent
+    else:
+        return None
+    return stage, day, scope, {
+        "page": release.page, "quote": release.text, "locator": release.locator, "published_at": day,
+        "temporal_decision_id": dated["decision_id"], "publisher_edition_capture_sha256": receipt,
+        "publication_anchor": {"page": cover.page, "quote": cover.text, "locator": cover.locator},
+        "study_scope_witness": {"page": binding.page, "quote": binding.text, "locator": binding.locator},
+        "rule": _LINKED_STUDY_SECTIONS, "study_date_basis": "RESULTS_RELEASE_DATE",
+    }
+
+
 def linked_study_release(project, edition, document, temporal, profile):
     if not profile or profile.get("schema") != _LINKED_STUDY_SECTIONS:
         return None
+    pins = [pin for pin in profile["records"] if (pin["project_id"], pin["source_sha256"]) == (project.project_id, edition["sha256"])]
+    if len(pins) != 1:
+        return None
+    pin, = pins
+    if pin.get("published_scope"):
+        return _scoped_published_study(project, edition, document, temporal, pin)
     dated = edition.get("display_announcement_temporal_decision") or {}
     day, receipt = dated.get("publication_date"), edition["receipt_sha256"]
     if (not day or day > temporal.cutoff or temporal.status != "ELIGIBLE" or edition.get("display_dated_capture_sha256") != receipt
             or (dated.get("status"), dated.get("source_sha256"), dated.get("cutoff")) != (
                 "ELIGIBLE", edition["sha256"], temporal.cutoff)):
         return None
-    pins = [pin for pin in profile["records"] if (pin["project_id"], pin["source_sha256"]) == (project.project_id, edition["sha256"])]
-    if len(pins) != 1:
-        return None
-    pin, = pins
     release = original_resource_quote(document, pin["release_page"], pin["release_quote"])
     binding = original_resource_quote(document, pin["scope_page"], pin["scope_quote"])
     stage = pin["stage"]

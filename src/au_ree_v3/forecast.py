@@ -40,6 +40,9 @@ _PRODUCT_AVERAGE_NOTE = (
 _PRODUCT_TABLE_NDPR = rf"Average REO\* Product \(%\) \(%\) \(t\) NdPr Oxide >?{NUMBER}% >?{NUMBER}% "
 _PRODUCT_TABLE_SEG_HRE = rf"SEG/HRE Oxide >?{NUMBER}% >?{NUMBER}% {NUMBER}"
 _PRODUCT_TABLE_PERIOD = rf" \* {re.escape(_PRODUCT_AVERAGE_NOTE)}\."
+_REMC_RATE_TABLE = (r"Table \d+: Recoveries and saleable production assumed in the Study\. "
+                    r"Recovery to Average annual Product LOM saleable \(kt\) Testwork basis product \(%\) \(ktpa\) ")
+_REMC_RATE_PERIOD = r".{0,1200}?Average annual figures are over approximately \d+ years of full production\."
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +127,19 @@ _SCENARIOS = {
         "RARE_EARTH_CONCENTRATE", "NDPR_AS_REPORTED",
         re.compile(rf"\bAverage NdPr production in concentrate tpa (?P<token>{NUMBER})\b", re.I),
     ),
+    "DFS_PEAK_ANNUAL_CONCENTRATE": StudyScenario(
+        "FORECAST", "peak_annual_rare_earth_concentrate", "RARE_EARTH_CONCENTRATE", "tonnes per annum",
+        "RARE_EARTH_CONCENTRATE", None,
+        re.compile(rf"\bplant is forecast to produce (?P<qualifier>up to )(?P<token>{NUMBER}) tonnes per annum "
+                   rf"of rare earth concentrate at an average grade of {NUMBER}% TREO\b", re.I),
+    ),
+    **{
+        f"SCOPING_FULL_PRODUCTION_{mineral.upper()}_IN_REMC": StudyScenario(
+            "FORECAST", f"annual_{mineral.lower()}_in_remc", f"{mineral.upper()}_IN_REMC", "ktpa", "REMC", None,
+            re.compile(_REMC_RATE_TABLE + rf".{{0,350}}?\b{mineral} \(in REMC\) {NUMBER} {NUMBER} "
+                       rf"(?P<token>{NUMBER})(?=\s)" + _REMC_RATE_PERIOD, re.I),
+        ) for mineral in ("Monazite", "Xenotime")
+    },
     "COMBINED_PHASES_ANNUAL_MREO_PRODUCT": StudyScenario(
         "FORECAST", "annual_mixed_rare_earth_oxide_product", "MIXED_RARE_EARTH_OXIDE_PRODUCT", "tpa",
         "MREO", None,
@@ -454,6 +470,9 @@ _DISPLAY_PRODUCT = {
     "DFS_ANNUAL_TREO_IN_XENOTIME_CONCENTRATE": ("xenotime concentrate", "Xenotime concentrate"),
     "DFS_AVERAGE_TREO_IN_CONCENTRATE": ("TREO production in concentrate", "Contained TREO in rare earth concentrate"),
     "DFS_AVERAGE_NDPR_IN_CONCENTRATE": ("NdPr production in concentrate", "NdPr in rare earth concentrate, as reported"),
+    "DFS_PEAK_ANNUAL_CONCENTRATE": ("rare earth concentrate", "Rare earth concentrate"),
+    "SCOPING_FULL_PRODUCTION_MONAZITE_IN_REMC": ("Monazite (in REMC)", "Monazite in rare earth mineral concentrate"),
+    "SCOPING_FULL_PRODUCTION_XENOTIME_IN_REMC": ("Xenotime (in REMC)", "Xenotime in rare earth mineral concentrate"),
     "COMBINED_PHASES_ANNUAL_MREO_PRODUCT": ("Mixed rare earth oxide", "Mixed rare earth oxide product"),
     "PRODUCTION_TARGET_AVERAGE_RARE_EARTH_CONCENTRATE": ("rare earth concentrate", "Rare earth concentrate"),
     "LIFE_OF_MINE_NDPR_IN_CONCENTRATE": ("NdPr (in concentrate)", "NdPr in rare earth mineral concentrate, as reported"),
@@ -461,6 +480,9 @@ _DISPLAY_PRODUCT = {
     "COMBINED_PHASE_LIFE_OF_MINE_REEC": ("REEC", "Rare earth element concentrate (REEC)"),
 }
 _DISPLAY_PERIOD = {
+    "DFS_PEAK_ANNUAL_CONCENTRATE": ("peak", "Peak annual production in the Stage 1 plan"),
+    "SCOPING_FULL_PRODUCTION_MONAZITE_IN_REMC": ("full production", "Average annual monazite in REMC during full production"),
+    "SCOPING_FULL_PRODUCTION_XENOTIME_IN_REMC": ("full production", "Average annual xenotime in REMC during full production"),
     "BASE_CASE_LIFE_OF_MINE_AVERAGE": (
         "life-of-mine annual average", "Base case life-of-mine annual average, including ramp-up and scheduling",
     ),
