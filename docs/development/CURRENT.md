@@ -455,3 +455,5 @@ R257 從原報回讀 Avonbank 40 Mt 及 West Balranald 4.5 Mt Inferred 礦石量
 R258 核驗 Brockman、Coburn 與 Copi 的原報估算期間，展示有值達 1,593 格。[逐格證據與雙 CAS 重播](../research/census_reported_estimate_periods_r258.md)
 
 R259 以發行人原件分級回讀 Dubbo／Toongi 的 Er₂O₃，展示有值達 1,594 格。[逐格漏斗、原件與雙 CAS 重播](../research/census_classified_erbium_r259.md)
+
+R260 核對 Ho₂O₃／Lu₂O₃ 的 80 個缺格，候選展示有值 1,594 格。[原件診斷與雙 CAS 重播](../research/census_oxide_model_roles_r260.md)
