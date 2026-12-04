@@ -10,6 +10,7 @@ from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
 from .census_raster_resources import verify_resource_raster_precision
+from .census_resource_quantity_lanes import read_quantity_lane, bound_line_anchor, read_line_spans, unique_match, read_panel_cells, verify_printed_group
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .development import publication_calendar_date
 from .documents import DocumentError
@@ -17,13 +18,12 @@ from .normalization import exact_unit_exponent, reported_interval
 from .observations import NUMBER, digest
 from .resource_statement_qualifiers import reported_cutoff_values
 from .resource_statement_text import original_resource_quote
-from .resource_table_binding import Span, column_spans_overlap, is_numbered_table_caption, layout_line_spans
+from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, layout_line_spans
 
 RULE = "census-reported-group-lanes-v1"
 _PAIRS = {"ndpr": ("Nd2O3", "Pr6O11"), "hree_dytb": ("Dy2O3", "Tb4O7")}
 _NDPR_FORMULA = re.compile(r"NdPr\s*=\s*(?:Nd2O3\s*\+\s*Pr6O11|Pr6O11\s*\+\s*Nd2O3)", re.I)
 _ELEMENT_DEFINITION = re.compile(r"•\s*Magnet Rare Earth Oxides \(MREO\) defined as Pr, Nd, Tb, Dy", re.I)
-_NUMBER_UNIT = re.compile(rf"(?P<number>{NUMBER})\s*(?P<unit>ppm|kg/t)?", re.I)
 _PAIRED_DISCLOSURE = re.compile(
     rf"(?P<value>{NUMBER}) ppm combined neodymium \(Nd2O3\) and praseodymium \(Pr6O11\)", re.I,
 )
@@ -66,6 +66,11 @@ _MASS_SUBTOTAL = re.compile(rf"Measured and Indicated Resources total (?P<mass>{
 _ESTIMATE_CITATION = re.compile(r"\d+ Refer ASX Announcement dated (\d{1,2} [A-Za-z]+ \d{4})\.", re.I)
 _SUBTOTAL_CAPTION = re.compile(r"Table \d+: Updated (?P<subject>.+?) Mineral Resource Estimate by classification (?P<cutoff>.+)", re.I)
 _CLASS_MASSES = ("Measured", "Indicated", "Inferred", "Total")
+_CLASSIFIED_TREO_SUM = {
+    "id": "census-display-classified-treo-tonnes-v1",
+    "expression": "(Measured contained TREO tonnes + Indicated contained TREO tonnes) / 1000",
+    "unit": "kt", "precision": "integer trailing zeros treated as unreported precision",
+}
 _CITED_CLASS_MASS = re.compile(
     rf"\bResource for (?P<subject>.+?) of (?P<total>{NUMBER})\s*Mt\s*@\s*(?P<grade>{NUMBER})% TREO"
     rf".{{0,160}}?[–—-]\s*including a Measured and Indicated Resource of (?P<mass>{NUMBER})\s*Mt"
@@ -78,58 +83,10 @@ _CONTAINED_BYPRODUCT = re.compile(
 )
 
 
-def _one(matches):
-    items = tuple(matches)
-    return items[0] if len(items) == 1 else None
-
-
-def _line_anchor(document, spec):
-    match = original_resource_quote(document, spec["page"], spec["quote"])
-    if match and match.locator == spec["locator"]:
-        return {"page": match.page, "quote": match.text, "locator": match.locator}
-    return None
-
-
-def _line_values(document, page, number):
-    line = document.locate(page, line=number).text
-    return layout_line_spans(line, page, number, disjoint=True)
-
-
-def _lane(document, page, lane):
-    heading_line, label = lane["heading"]
-    unit = lane["unit"]
-    inline_unit = label.endswith(f" ({unit})")
-    if inline_unit:
-        line = document.locate(page, line=heading_line).text
-        found = _one(re.finditer(rf"(?<!\S){re.escape(label)}(?!\S)", line))
-        heading = Span(page, heading_line, found.start() + 1, found.end(), label) if found else None
-    else:
-        heading = _one(span for span in _line_values(document, page, heading_line) if span.text == label)
-    if heading is None:
-        return None
-    values = _line_values(document, page, lane["row"])
-    value = _one(span for span in values if column_spans_overlap(span, heading))
-    if not value or not (reading := _NUMBER_UNIT.fullmatch(value.text)):
-        return None
-    if unit_line := lane.get("unit_line"):
-        portions = _line_values(document, page, unit_line)
-        anchor = _one(span for span in portions if column_spans_overlap(span, value)
-                      and column_spans_overlap(span, heading) and span.text.strip("()").casefold() == unit.casefold())
-        if not anchor or reading["unit"]:
-            return None
-    elif reading["unit"] == unit:
-        anchor = value
-    elif not reading["unit"] and inline_unit:
-        anchor = heading
-    else:
-        return None
-    return reading["number"], heading, anchor, value
-
-
 def _matched_parent(entries, binding):
     items = entries.get(binding["parent_field"], ())
     witness = binding["parent"]
-    return _one(item for item in items if (item["evidence"].get("sha256"), item["evidence"].get("page"),
+    return unique_match(item for item in items if (item["evidence"].get("sha256"), item["evidence"].get("page"),
                 item["evidence"].get("locator")) == (binding["source_sha256"], witness["page"],
                                                     witness.get("entry_locator", witness["locator"]))
                 and item["scope"] == binding["scope"])
@@ -142,7 +99,7 @@ def _direct_classified(document, binding, parent, value):
             or parent["category"] != "INFERRED_ONLY" or parent["basis"] != "TREO" or parent["raw_unit"] != "ppm"
             or " ".join(raw.split()) != proof["quote"]):
         return None
-    definition = _line_anchor(document, binding["definition"])
+    definition = bound_line_anchor(document, binding["definition"])
     if definition and _NDPR_FORMULA.fullmatch(definition["quote"]):
         cutoff = proof.get("metadata", {}).get("reported_cutoff_evidence")
         return parent["category"], parent["statement_id"], parent["material"], {"group_definition": definition, "cutoff": cutoff}
@@ -152,12 +109,12 @@ def _direct_classified(document, binding, parent, value):
 def _equivalent_total(document, binding, parent, value):
     """Require the secondary table to repeat the original named cutoff and printed total."""
     reference = binding["parent"]
-    original = _line_anchor(document, binding["parent_total"])
+    original = bound_line_anchor(document, binding["parent_total"])
     if not original or not parent["statement_id"]:
         return None
     if reference["quote"].partition(": ")[2] != binding["caption"]["quote"].partition(": ")[2]:
         return None
-    values = _line_values(document, value.physical_page, value.line)
+    values = read_line_spans(document, value.physical_page, value.line)
     if " ".join(span.text for span in values if span != value) != original["quote"]:
         return None
     heading = binding["lane"]["heading"][1]
@@ -169,8 +126,8 @@ def _equivalent_total(document, binding, parent, value):
 
 
 def _total_summary(document, binding, parent, value, number):
-    total = _line_anchor(document, binding["parent_total"])
-    definition = _line_anchor(document, binding["definition"])
+    total = bound_line_anchor(document, binding["parent_total"])
+    definition = bound_line_anchor(document, binding["definition"])
     page = value.physical_page
     label = {"ndpr": "Pr-Nd", "hree_dytb": "Dy-Tb"}[binding["field"]]
     if (not total or not definition or not _ELEMENT_DEFINITION.fullmatch(definition["quote"])
@@ -183,7 +140,7 @@ def _total_summary(document, binding, parent, value, number):
     if not total["quote"].casefold().startswith("total "):
         return None
     # Confirm both same-unit component grades from the immediately preceding Total.
-    components = [_lane(document, page, {"heading": (binding["grade_header"], species), "row": row,
+    components = [read_quantity_lane(document, page, {"heading": (binding["grade_header"], species), "row": row,
                   "unit": "ppm", "unit_line": binding["grade_units"]}) for species in _PAIRS[binding["field"]]]
     if any(item is None for item in components):
         return None
@@ -199,9 +156,9 @@ def _total_summary(document, binding, parent, value, number):
 
 def _read_group(document, entries, binding):
     parent = _matched_parent(entries, binding)
-    if not parent or not _line_anchor(document, binding["parent"]) or not (caption := _line_anchor(document, binding["caption"])):
+    if not parent or not bound_line_anchor(document, binding["parent"]) or not (caption := bound_line_anchor(document, binding["caption"])):
         return None
-    if not (reading := _lane(document, caption["page"], binding["lane"])):
+    if not (reading := read_quantity_lane(document, caption["page"], binding["lane"])):
         return None
     number, _, _, value = reading
     kind = binding["relationship"]
@@ -218,49 +175,11 @@ def _read_group(document, entries, binding):
     return None
 
 
-def _print_cells(document, panel, label, row, required):
-    """Read distinct quantity lanes after an exact boundary and before the next table."""
-    anchor = _line_anchor(document, panel["anchor"])
-    page = panel["anchor"]["page"]
-    header, units = panel["tiers"]
-    lines = document.locate(page).text.splitlines()
-    if not anchor or not panel["anchor_end"] < header < units < row <= len(lines):
-        raise ValueError("Invalid resource group panel boundary")
-    if any(is_numbered_table_caption(line) for line in lines[panel["anchor_end"]:row]):
-        raise ValueError("Resource group panel crosses the next numbered table")
-    if _line_values(document, page, row)[0].text.casefold() != label.casefold():
-        raise ValueError("The component or aggregate row label differs")
-    cells = [_lane(document, page, {"heading": (header, field), "unit_line": units, "unit": unit, "row": row})
-             for field, unit in required]
-    if any(cell is None for cell in cells) or len({cell[3] for cell in cells}) != len(cells):
-        raise ValueError("Missing or overlapping resource group lanes")
-    return {field: {"literal": cell[0], "header": cell[1].to_dict(), "unit": cell[2].to_dict(), "value": cell[3].to_dict()}
-            for (field, _), cell in zip(required, cells, strict=True)}
-
-
-def verify_printed_group(number, components, denominator=None, *, ceiling=1_000_000):
-    """Cross-check the as-reported aggregate at native printed precision."""
-    point, low, high = reported_interval(number)
-    bounds = [reported_interval(token) for token in components]
-    if not bounds or any(component[1] < 0 for component in bounds):
-        raise ValueError("The component quantity is outside the physical domain")
-    amin, amax = (sum(component[i] for component in bounds) for i in (1, 2))
-    if denominator is not None:
-        _, dmin, dmax = reported_interval(denominator)
-        if not 0 < dmin <= dmax <= 1_000_000 or amin > dmax:
-            raise ValueError("The TREO denominator is outside the physical domain")
-        amin, amax = 100 * amin / dmax, 100 * amax / dmin
-        ceiling = 100
-    if point <= 0 or (ceiling is not None and point > ceiling) or max(amin, low) > min(amax, high):
-        raise ValueError("The printed aggregate is inconsistent with its component quantities")
-    return format(low, "f"), format(high, "f")
-
-
 def _declared_grade(document, binding, definition):
-    match = _one(_PAIRED_DISCLOSURE.finditer(definition["quote"]))
+    match = unique_match(_PAIRED_DISCLOSURE.finditer(definition["quote"]))
     panel = binding["panels"][0]
     cutoff = reported_cutoff_values(panel["anchor"]["quote"])
-    controls = [_line_anchor(document, anchor) for anchor in binding["control_anchors"]]
+    controls = [bound_line_anchor(document, anchor) for anchor in binding["control_anchors"]]
     if not match or len(cutoff) != 1 or any(proof is None for proof in controls):
         raise ValueError("Missing direct combined grade or matching estimate scope")
     primary, cover = controls
@@ -269,7 +188,7 @@ def _declared_grade(document, binding, definition):
             or any(cover_cutoff[0][field] != cutoff[0][field] for field in ("kind", "amount", "unit", "analyte"))):
         raise ValueError("The reported grade and component tables use different cutoffs")
     row, label = binding["rows"][0]
-    components = _print_cells(document, panel, label, row, [(member, "ppm") for member in _PAIRS["ndpr"]])
+    components = read_panel_cells(document, panel, label, row, [(member, "ppm") for member in _PAIRS["ndpr"]])
     literal = match["value"]
     interval = verify_printed_group(literal, [item["literal"] for item in components.values()])
     return literal, definition, interval, {"components": components, "cutoff": cutoff[0], "resource_controls": controls,
@@ -280,14 +199,14 @@ def _declared_share(document, binding, definition):
     if not _MAGNET_MEMBERS.fullmatch(definition["quote"]):
         raise ValueError("The document does not identify the canonical magnet oxides")
     first, next_band = binding["panels"]
-    cutoff = _line_anchor(document, binding["cutoff"])
+    cutoff = bound_line_anchor(document, binding["cutoff"])
     if not cutoff or len(reported_cutoff_values(cutoff["quote"])) != 1:
         raise ValueError("The resource table lacks an explicit cutoff witness")
     readings = {}
     for row, continuation, label in binding["rows"]:
-        main = _print_cells(document, first, label, row,
+        main = read_panel_cells(document, first, label, row,
                             (("MREO", "%treo"), ("TREO", "ppm"), ("Pr6O11", "ppm"), ("Nd2O3", "ppm")))
-        extra = _print_cells(document, next_band, label, continuation, (("Dy2O3", "ppm"), ("Tb4O7", "ppm")))
+        extra = read_panel_cells(document, next_band, label, continuation, (("Dy2O3", "ppm"), ("Tb4O7", "ppm")))
         cells = {**main, **extra}
         literal = cells["MREO"]["literal"]
         interval = verify_printed_group(literal, [cells[member]["literal"] for member in MAGNET_OXIDE_SPECIES],
@@ -302,12 +221,12 @@ def _declared_share(document, binding, definition):
 
 
 def _hm_ndpr_share(document, binding, definition, entries, parent):
-    match = _one(_HM_NDPR_SHARE.finditer(definition["quote"]))
-    caption, unit, cutoff = (_line_anchor(document, binding[k]) for k in ("parent", "shared_unit", "cutoff"))
-    accepted_cutoff = _one(item for item in entries.get("mre_cutoff", ()) if
+    match = unique_match(_HM_NDPR_SHARE.finditer(definition["quote"]))
+    caption, unit, cutoff = (bound_line_anchor(document, binding[k]) for k in ("parent", "shared_unit", "cutoff"))
+    accepted_cutoff = unique_match(item for item in entries.get("mre_cutoff", ()) if
         (item["evidence"].get("sha256"), item["evidence"].get("locator"), item["statement_id"]) ==
         (binding["source_sha256"], binding["cutoff"]["locator"], parent["statement_id"]))
-    accepted_date = _one(item for item in entries.get("mre_date", ()) if
+    accepted_date = unique_match(item for item in entries.get("mre_date", ()) if
         (item["evidence"].get("sha256"), item["statement_id"]) ==
         (binding["source_sha256"], parent["statement_id"]) and item["statement_date"])
     if not match or not caption or not unit or not cutoff or not accepted_cutoff or not accepted_date:
@@ -321,14 +240,14 @@ def _hm_ndpr_share(document, binding, definition, entries, parent):
     if (page != unit["page"] or page != cutoff["page"] or not caption_line < unit_line < heading_line < row < cutoff_line <= len(lines)
             or any(is_numbered_table_caption(line) for line in lines[caption_line:cutoff_line])):
         raise ValueError("The units, components and cutoff must share one resource table")
-    headings, values, units = (_line_values(document, page, line) for line in (heading_line, row, unit_line))
-    band = _one(span for span in units if span.text == "% of Total HM")
+    headings, values, units = (read_line_spans(document, page, line) for line in (heading_line, row, unit_line))
+    band = unique_match(span for span in units if span.text == "% of Total HM")
     if not band or not values or values[0].text != "Total":
         raise ValueError("Missing the linked total row and shared heavy-mineral basis")
     components = {}
     for label in (*_PAIRS["ndpr"], "TREO"):
-        heading = _one(span for span in headings if span.text == label and span.start_column > band.start_column)
-        reading = _one(span for span in values if heading and column_spans_overlap(span, heading))
+        heading = unique_match(span for span in headings if span.text == label and span.start_column > band.start_column)
+        reading = unique_match(span for span in values if heading and column_spans_overlap(span, heading))
         if not reading or not re.fullmatch(NUMBER, reading.text):
             raise ValueError("Missing or ambiguous original oxide cell")
         components[label] = {"literal": reading.text, "header": heading.to_dict(), "value": reading.to_dict()}
@@ -343,8 +262,8 @@ def _hm_ndpr_share(document, binding, definition, entries, parent):
 
 def _crossfoot_facts(document, entries, binding):
     parent = _matched_parent(entries, binding)
-    definition = _line_anchor(document, binding["definition"])
-    if not parent or not parent["statement_id"] or not definition or not _line_anchor(document, binding["parent"]):
+    definition = bound_line_anchor(document, binding["definition"])
+    if not parent or not parent["statement_id"] or not definition or not bound_line_anchor(document, binding["parent"]):
         return None
     if parent["category"] != binding["category"] or document.source_sha256 != binding["source_sha256"]:
         return None
@@ -358,10 +277,10 @@ def _crossfoot_facts(document, entries, binding):
 def _material_mass(document, panel, row):
     page = panel["anchor"]["page"]
     header, unit_line = panel["tiers"]
-    label = _one(span for span in _line_values(document, page, header) if span.text == "Material")
-    unit = _one(span for span in _line_values(document, page, unit_line)
+    label = unique_match(span for span in read_line_spans(document, page, header) if span.text == "Material")
+    unit = unique_match(span for span in read_line_spans(document, page, unit_line)
                 if label and span.text == "Mt" and column_spans_overlap(span, label))
-    value = _one(span for span in _line_values(document, page, row)
+    value = unique_match(span for span in read_line_spans(document, page, row)
                  if label and column_spans_overlap(span, label) and re.fullmatch(NUMBER, span.text))
     if not unit or not value:
         raise ValueError("Missing original resource tonnage in the material column")
@@ -371,14 +290,14 @@ def _material_mass(document, panel, row):
 def _matching_continued_total(document, panels, rows, labels):
     grids = []
     for panel, row, label in zip(panels, rows, labels, strict=True):
-        anchor = _line_anchor(document, panel["anchor"])
+        anchor = bound_line_anchor(document, panel["anchor"])
         header, unit = panel["tiers"]
         if not anchor or not panel["anchor_end"] < header < unit < row:
             raise ValueError("Missing the original continuation panel")
         lines = document.locate(anchor["page"]).text.splitlines()
         if row > len(lines) or any(is_numbered_table_caption(line) for line in lines[panel["anchor_end"]:row]):
             raise ValueError("Continuation crosses the original table boundary")
-        tier, units, values = [tuple(span.text for span in _line_values(document, anchor["page"], n))
+        tier, units, values = [tuple(span.text for span in read_line_spans(document, anchor["page"], n))
                                for n in (header, unit, row)]
         if not values or values[0] != label or not len(tier) == len(units) == len(values):
             raise ValueError("Missing the original continuation total row")
@@ -387,15 +306,15 @@ def _matching_continued_total(document, panels, rows, labels):
 
 
 def _same_resource_summary(document, pin, binding, rows):
-    summary = _line_anchor(document, pin["estimate_summary"])
-    named = _one(_RESOURCE_TOTAL_SUMMARY.finditer(summary["quote"])) if summary else None
+    summary = bound_line_anchor(document, pin["estimate_summary"])
+    named = unique_match(_RESOURCE_TOTAL_SUMMARY.finditer(summary["quote"])) if summary else None
     first, second = pin["panels"]
     if not named or not re.match(rf"Table {re.escape(named['table'])}\b", first["anchor"]["quote"], re.I):
         raise ValueError("Missing a scoped estimate summary and its numbered resource table")
     if not re.search(rf"\b{re.escape(named['year'])}\b", binding["parent"]["quote"]):
         raise ValueError("The resource tables must report the same estimate year")
     first_row, second_row, label = pin["total_rows"]
-    original = _print_cells(document, first, label, first_row,
+    original = read_panel_cells(document, first, label, first_row,
                             (("TREO", "ppm"), ("Nd2O3", "ppm"), ("Pr6O11", "ppm")))
     original["Material"] = _material_mass(document, first, first_row)
     full_row, continued_row, total_label = binding["rows"][-1]
@@ -411,8 +330,8 @@ def _same_resource_summary(document, pin, binding, rows):
 
 def _reported_dytb_approximation(document, binding, details):
     pin = binding["dytb_approximation"]
-    original = _line_anchor(document, pin["approximation"])
-    match = _one(_REPORTED_DYTB_APPROXIMATION.finditer(original["quote"])) if original else None
+    original = bound_line_anchor(document, pin["approximation"])
+    match = unique_match(_REPORTED_DYTB_APPROXIMATION.finditer(original["quote"])) if original else None
     summary, components, year = _same_resource_summary(document, pin, binding, details["row_reconciliation"])
     if not match or original["page"] != summary["page"]:
         raise ValueError("The original approximation must be in the same resource summary")
@@ -443,11 +362,11 @@ def _dytb_approximation_fact(document, binding, details, edition, temporal, pare
 
 
 def _magnet_in_situ_grade(document, binding, primary, definition, accepted_cutoff):
-    published = _one(_MAGNET_NATIVE_GRADE.finditer(definition["quote"]))
-    report_table = _line_anchor(document, binding["report_table"])
-    table_total = _line_anchor(document, binding["report_total"])
-    reported_row = _line_anchor(document, binding["reported_row"])
-    material = _line_anchor(document, binding["material"])
+    published = unique_match(_MAGNET_NATIVE_GRADE.finditer(definition["quote"]))
+    report_table = bound_line_anchor(document, binding["report_table"])
+    table_total = bound_line_anchor(document, binding["report_total"])
+    reported_row = bound_line_anchor(document, binding["reported_row"])
+    material = bound_line_anchor(document, binding["material"])
     if not all((published, report_table, table_total, reported_row, material)):
         raise ValueError("Missing a native magnet grade or its associated resource anchors")
     threshold = accepted_cutoff["metadata"]["cutoff"]
@@ -457,11 +376,11 @@ def _magnet_in_situ_grade(document, binding, primary, definition, accepted_cutof
         raise ValueError("The original grade must retain the accepted resource cutoff and in-situ basis")
     if not report_table["page"] == table_total["page"] == reported_row["page"] == material["page"] == definition["page"]:
         raise ValueError("The grade and summary must refer to the same resource table")
-    original = _one(re.finditer(rf"^Magnet REO \(MagREO\) (?P<grade>{NUMBER}) ppm {NUMBER}$", reported_row["quote"]))
-    mass = _one(re.finditer(rf"^Total Mineral Resource: (?P<mass>{NUMBER}) Mt Grade Contained tonnes$", table_total["quote"]))
+    original = unique_match(re.finditer(rf"^Magnet REO \(MagREO\) (?P<grade>{NUMBER}) ppm {NUMBER}$", reported_row["quote"]))
+    mass = unique_match(re.finditer(rf"^Total Mineral Resource: (?P<mass>{NUMBER}) Mt Grade Contained tonnes$", table_total["quote"]))
     total = binding["primary_total_row"]
     panel = binding["primary_panel"]
-    cells = _print_cells(document, panel, "Total", total, (("Magreo", "ppm"), ("Tonnes", "000")))
+    cells = read_panel_cells(document, panel, "Total", total, (("Magreo", "ppm"), ("Tonnes", "000")))
     _, low, high = reported_interval(mass["mass"]) if mass else (None, None, None)
     if (not original or not mass or original["grade"] != published["grade"] or original["grade"] != cells["Magreo"]["literal"]
             or not low <= reported_interval(cells["Tonnes"]["literal"])[0] / 1000 <= high
@@ -482,7 +401,7 @@ def _magnet_assay_lanes(document, panel, table):
     if not start < heading < unit < total or any(is_numbered_table_caption(line) for line in
                                                 document.locate(page).text.splitlines()[start:total]):
         raise ValueError("The in-situ grade lanes must stay within the original table")
-    headers, units, values = (_line_values(document, page, row) for row in (heading, unit, total))
+    headers, units, values = (read_line_spans(document, page, row) for row in (heading, unit, total))
     # Native table gives each oxide a ppm lane followed by its share of TREO.
     roles = tuple(span.text for span in headers)
     labels = ("Category", "Mt", "%", "% of HM", *(("ppm", "% TREO") * 4), "ppm")
@@ -496,9 +415,9 @@ def _magnet_assay_lanes(document, panel, table):
 
 
 def _magnet_in_situ_floor(document, binding, primary, definition, accepted_cutoff):
-    reported = _one(_MAGNET_NATIVE_FLOOR.finditer(definition["quote"]))
+    reported = unique_match(_MAGNET_NATIVE_FLOOR.finditer(definition["quote"]))
     panel = binding["paired_panel"]
-    table = _line_anchor(document, panel["anchor"])
+    table = bound_line_anchor(document, panel["anchor"])
     title = re.compile(r"^Table (?P<id>\d+): (?P<scope>.+?) (?:Mineral Resource|Magnet Rare Earth assemblage) "
                        r"at (?P<cutoff>\d+(?:\.\d+)?)% cut-off[,;] for full results refer to Appendix (?P<appendix>\d+)\.$", re.I)
     related = title.fullmatch(table["quote"]) if table else None
@@ -509,7 +428,7 @@ def _magnet_in_situ_floor(document, binding, primary, definition, accepted_cutof
     if any(related[k].casefold() != official[k].casefold() for k in keys) or definition["page"] != table["page"]:
         raise ValueError("The two original tables have different resource scopes or cutoffs")
     cutoff = accepted_cutoff["metadata"]["cutoff"]
-    appendix = _line_anchor(document, binding["appendix"])
+    appendix = bound_line_anchor(document, binding["appendix"])
     appendix_heading = f"Appendix {related['appendix']}: {related['scope']} "
     if (not appendix or not appendix["quote"].casefold().startswith(appendix_heading.casefold())
             or appendix["page"] != accepted_cutoff["page"]
@@ -518,7 +437,7 @@ def _magnet_in_situ_floor(document, binding, primary, definition, accepted_cutof
         raise ValueError("The original cutoff must agree with the resource appendix")
     species, values = _magnet_assay_lanes(document, panel, table)
     mass, hm = binding["parent_total_row"], binding["parent_panel"]
-    parent_cells = _print_cells(document, hm, "Total", mass, (("Tonnes", "mt"), ("Total HM", "%")))
+    parent_cells = read_panel_cells(document, hm, "Total", mass, (("Tonnes", "mt"), ("Total HM", "%")))
     if [values[n].text for n in (1, 2)] != [parent_cells[key]["literal"] for key in ("Tonnes", "Total HM")]:
         raise ValueError("The original total tonnage or heavy mineral grade differs")
     point = Decimal(reported["floor"])
@@ -541,12 +460,12 @@ def _magnet_in_situ_floor(document, binding, primary, definition, accepted_cutof
 
 def _published_magnet_inputs(document, entries, binding):
     parent = _matched_parent(entries, binding)
-    primary = _line_anchor(document, binding["parent"])
-    definition = _line_anchor(document, binding["definition"])
-    cutoff = _line_anchor(document, binding["cutoff"])
+    primary = bound_line_anchor(document, binding["parent"])
+    definition = bound_line_anchor(document, binding["definition"])
+    cutoff = bound_line_anchor(document, binding["cutoff"])
     if not all((parent, primary, definition, cutoff)):
         return None
-    accepted = _one(item for item in entries.get("mre_cutoff", ()) if
+    accepted = unique_match(item for item in entries.get("mre_cutoff", ()) if
                     (item["evidence"].get("sha256"), item["evidence"].get("locator"), item["scope"]) ==
                     (binding["source_sha256"], cutoff["locator"], binding["cutoff_scope"]))
     if not accepted:
@@ -578,7 +497,7 @@ def _published_magnet_facts(entries, bindings, project, scoped, survey, qualifie
         fields = {"raw_value": raw_value, "raw_unit": raw_unit, "unit": unit, "basis": MREO_BASIS, "material": material,
                   "category": "TOTAL", "scope": parent["scope"], "statement_date": parent["statement_date"],
                   "statement_id": parent["statement_id"] or digest([edition["sha256"], parent["evidence"]["locator"], "TOTAL"])}
-        date = _one(item for item in entries.get("mre_date", ()) if item["evidence"].get("sha256") == edition["sha256"]
+        date = unique_match(item for item in entries.get("mre_date", ()) if item["evidence"].get("sha256") == edition["sha256"]
                     and (item["statement_id"], item["scope"]) == (parent["statement_id"], parent["scope"]))
         if date and date.get("date_basis"):
             fields.update(statement_date=date["statement_date"], date_basis=date["date_basis"])
@@ -588,7 +507,7 @@ def _published_magnet_facts(entries, bindings, project, scoped, survey, qualifie
 
 
 def _combined_resource_grid(document, panel):
-    caption = _line_anchor(document, panel["anchor"])
+    caption = bound_line_anchor(document, panel["anchor"])
     heading, unit_line = panel["tiers"]
     first, last = panel["rows"]
     if not caption or not panel["anchor_end"] < heading < unit_line < first <= last:
@@ -597,8 +516,8 @@ def _combined_resource_grid(document, panel):
     lines = document.locate(page).text.splitlines()
     if last > len(lines) or any(is_numbered_table_caption(line) for line in lines[panel["anchor_end"]:last]):
         raise ValueError("The combined resource grid crosses a table boundary")
-    headers = tuple(s.text for s in _line_values(document, page, heading))
-    unit_spans = _line_values(document, page, unit_line)
+    headers = tuple(s.text for s in read_line_spans(document, page, heading))
+    unit_spans = read_line_spans(document, page, unit_line)
     units = tuple(s.text for s in unit_spans)
     expected_units = ("(Mt)", "(%)", *(("(ppm)",) * 7))
     if headers == ("COMBINED", *_COMBINED_RESOURCE_COLUMNS) and units == ("Classification", *expected_units):
@@ -606,14 +525,14 @@ def _combined_resource_grid(document, panel):
     elif headers == (*_COMBINED_RESOURCE_COLUMNS[:2], "TREO +", *_COMBINED_RESOURCE_COLUMNS[3:]) and units == (
         *expected_units[:2], "Y2O3 (ppm)", *expected_units[3:]
     ):
-        classification = _line_values(document, page, unit_line - 1)
+        classification = read_line_spans(document, page, unit_line - 1)
         if tuple(s.text for s in classification) != ("Classification",):
             raise ValueError("The restatement lacks the original classification tier")
     else:
         raise ValueError("Missing native Nd and Pr oxide lanes or matching TREO plus yttrium basis")
     rows = {}
     for line, label in zip(range(first, last + 1), _COMBINED_RESOURCE_ROW_NAMES, strict=True):
-        name, *values = _line_values(document, page, line)
+        name, *values = read_line_spans(document, page, line)
         if name.text != label or len(values) != len(unit_spans) or any(
             not re.fullmatch(NUMBER, value.text) or not column_spans_overlap(unit, value)
             for unit, value in zip(unit_spans, values, strict=True)
@@ -635,19 +554,19 @@ def _same_ndpr_estimate(original, restatement, binding, date):
     if any(tuple(cell["text"] for cell in tables[0][name].values()) != tuple(cell["text"] for cell in tables[1][name].values())
            for name in _COMBINED_RESOURCE_ROW_NAMES):
         raise ValueError("The selected and original classified resource values differ")
-    announced = _line_anchor(original, binding["original_day"])
-    cited = _line_anchor(restatement, binding["restatement_date"])
-    dates = [_one(_PUBLICATION_DAY.finditer(anchor["quote"])) if anchor else None for anchor in (announced, cited)]
+    announced = bound_line_anchor(original, binding["original_day"])
+    cited = bound_line_anchor(restatement, binding["restatement_date"])
+    dates = [unique_match(_PUBLICATION_DAY.finditer(anchor["quote"])) if anchor else None for anchor in (announced, cited)]
     if not all(dates) or any(publication_calendar_date(d[0]) != date for d in dates):
         raise ValueError("The publisher's original release must agree with the selected estimate date bound")
     return headings, tables[0]["Total"], announced, cited
 
 
 def _read_ndpr_share(original, selected, binding, date):
-    claim, oxide, denominator = (_line_anchor(original, binding[key]) for key in ("claim", "oxide_context", "treo_basis"))
+    claim, oxide, denominator = (bound_line_anchor(original, binding[key]) for key in ("claim", "oxide_context", "treo_basis"))
     if not all((claim, oxide, denominator)) or oxide["page"] != claim["page"]:
         raise ValueError("Missing publisher evidence for the original share and its material basis")
-    quoted = _one(_PUBLISHED_NDPR_SHARE.finditer(claim["quote"]))
+    quoted = unique_match(_PUBLISHED_NDPR_SHARE.finditer(claim["quote"]))
     if not quoted or "contained NdPr oxide" not in oxide["quote"] or not denominator["quote"].startswith("2. TREO (ppm) includes:"):
         raise ValueError("The original number must be an NdPr oxide share of TREO")
     if not all(species in denominator["quote"] for species in (*_PAIRS["ndpr"], "+ Y2O3")):
@@ -672,7 +591,7 @@ def _published_ndpr_shares(entries, bindings, project, scoped, survey, qualified
             continue
         original = scoped.get(binding["original_sha256"])
         selected = scoped.get(binding["source_sha256"])
-        date = _one(item for item in entries.get("mre_date", ()) if item["scope"] == parent["scope"]
+        date = unique_match(item for item in entries.get("mre_date", ()) if item["scope"] == parent["scope"]
                     and item["statement_id"] == parent["statement_id"] and item["evidence"].get("sha256") == binding["source_sha256"])
         if not all((original, selected, date)) or date.get("date_basis") != "PUBLICATION_UPPER_BOUND":
             continue
@@ -742,8 +661,8 @@ def _class_masses(document, caption, header, rows, summary):
         raise ValueError("The classification rows and subtotal must belong to the same estimate table")
     readings = {}
     for name, row in zip(_CLASS_MASSES, rows, strict=True):
-        spans = _line_values(document, page, row)
-        lane = _lane(document, page, {"heading": (header, "Tonnes (Mt)"), "unit": "Mt", "row": row})
+        spans = read_line_spans(document, page, row)
+        lane = read_quantity_lane(document, page, {"heading": (header, "Tonnes (Mt)"), "unit": "Mt", "row": row})
         if not spans or spans[0].text != name or not lane:
             raise ValueError("The report must identify each classification and mass column")
         token, heading, unit, value = lane
@@ -764,7 +683,7 @@ def _subtotal_parent(entries, scoped, survey, qualified, binding):
             or not parent["statement_id"] or not (date := proof["metadata"].get("estimate_date_anchor"))):
         return None
     table = {key: date[key] for key in ("page", "quote", "locator")}
-    cutoff = _one(item["evidence"] for item in entries.get("mre_cutoff", ()) if
+    cutoff = unique_match(item["evidence"] for item in entries.get("mre_cutoff", ()) if
                   item["evidence"].get("sha256") == bound["sha256"] and
                   item["evidence"]["metadata"].get("temporal_decision_id") == temporal.decision_id and
                   item["evidence"]["metadata"].get("table_reference") == table)
@@ -772,7 +691,7 @@ def _subtotal_parent(entries, scoped, survey, qualified, binding):
 
 
 def _reported_class_subtotal(document, binding, parent, cutoff):
-    summary, caption, citation = (_line_anchor(document, binding[key]) for key in ("summary", "caption", "citation"))
+    summary, caption, citation = (bound_line_anchor(document, binding[key]) for key in ("summary", "caption", "citation"))
     match = _MASS_SUBTOTAL.match(summary["quote"]) if summary else None
     date = _ESTIMATE_CITATION.fullmatch(citation["quote"]) if citation else None
     table = _SUBTOTAL_CAPTION.fullmatch(caption["quote"]) if caption else None
@@ -829,7 +748,7 @@ def _reported_class_subtotal_facts(entries, bindings, project, scoped, survey, q
 
 def read_cited_class_mass(document, binding, first_publication):
     """Corroborate an explicit aggregate against distinct class subtotals in the same edition."""
-    citation = _line_anchor(document, binding["citation"])
+    citation = bound_line_anchor(document, binding["citation"])
     disclosure = _CITED_CLASS_MASS.search(citation["quote"]) if citation else None
     if not disclosure or disclosure["subject"] != binding["citation_subject"]:
         raise ValueError("The citation does not identify the original estimate release")
@@ -844,11 +763,11 @@ def read_cited_class_mass(document, binding, first_publication):
         raise ValueError("Class subtotals must be distinct and precede the total")
     components = {}
     for label, row in zip(_CLASS_MASSES[:3], (measured, indicated, inferred), strict=True):
-        spans = _line_values(document, page, row)
+        spans = read_line_spans(document, page, row)
         if len(spans) < 2 or spans[1].text.casefold() != "subtotal":
             raise ValueError("A geology subrow cannot corroborate a class subtotal")
-        components[label] = _print_cells(document, panel, label, row, [("Tonnes", "Mt")])["Tonnes"]
-    all_classes = _print_cells(document, panel, "Total", total, [("Tonnes", "Mt"), ("TREO", "%")])
+        components[label] = read_panel_cells(document, panel, label, row, [("Tonnes", "Mt")])["Tonnes"]
+    all_classes = read_panel_cells(document, panel, "Total", total, [("Tonnes", "Mt"), ("TREO", "%")])
     if (Decimal(disclosure["total"].replace(",", "")), Decimal(disclosure["grade"])) != tuple(
             Decimal(all_classes[field]["literal"].replace(",", "")) for field in ("Tonnes", "TREO")):
         raise ValueError("The citation does not reproduce the selected cutoff's total and grade")
@@ -858,8 +777,59 @@ def read_cited_class_mass(document, binding, first_publication):
     return disclosure["mass"], precision, {**citation, "component_masses": components, "estimate_total": all_classes}
 
 
+def read_classified_contained_treo(document, panel, rows):
+    """Read a balanced mineral-resource partition with unambiguous printed TREO tonnes."""
+    if tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(_CLASS_MASSES):
+        raise ValueError("An ordered, distinct set of classification rows is required")
+    readings = {}
+    for label, row in zip(_CLASS_MASSES, rows, strict=True):
+        cells = read_panel_cells(document, panel, label, row, [("Tonnes", "Mt"), ("TREO", "%"), ("Contained", "t")])
+        labels = read_line_spans(document, panel["anchor"]["page"], row)
+        if label != "Total" and (len(labels) < 2 or labels[1].text.casefold() != "subtotal"):
+            raise ValueError("Contained mass requires a full JORC category subtotal")
+        token = cells["Contained"]["literal"].replace(",", "")
+        if not token.isdecimal() or int(token) <= 0:
+            raise ValueError("This profile requires positive integer tonnes")
+        point, low, high = reported_interval(token, significant_figures=len(token.rstrip("0")))
+        _, ore_low, ore_high = reported_interval(cells["Tonnes"]["literal"])
+        _, grade_low, grade_high = reported_interval(cells["TREO"]["literal"])
+        if max(low, ore_low * grade_low * 10_000) > min(high, ore_high * grade_high * 10_000):
+            raise ValueError("Contained mass does not reconcile with that row's tonnes and TREO grade")
+        readings[label] = (cells, (point, low, high))
+    return readings
+
+
+def _classified_contained_fact(document, binding, date_proof, survey, cutoff):
+    section = binding["contained_treo"]
+    source = date_proof["sha256"]
+    metadata = date_proof["metadata"]
+    decision = metadata["temporal_decision"]
+    panel = {**binding["panel"], "unit_labels": {"Contained": "TREO (t)"}}
+    cutoffs = reported_cutoff_values(panel["anchor"]["quote"])
+    if ((decision["source_sha256"], decision["status"], decision["cutoff"], decision["decision_id"]) !=
+            (source, "ELIGIBLE", cutoff, metadata["temporal_decision_id"])
+            or panel["anchor"]["quote"] != date_proof["quote"] or len(cutoffs) != 1 or metadata["cutoff"] != cutoffs[0]):
+        return None
+    # The original was qualified by the publication witness and may be outside the project manifest.
+    origin = survey.cache.pdf(survey.cas.read(source), source)
+    previous = read_classified_contained_treo(origin, panel, section["original_rows"])
+    current = read_classified_contained_treo(document, panel, binding["rows"])
+    if any(before[0][name]["literal"] != current[label][0][name]["literal"]
+           for label, before in previous.items() for name in before[0]):
+        return None
+    total = current["Total"][1]
+    parts = [current[label][1] for label in _CLASS_MASSES[:-1]]
+    if max(total[1], sum(v[1] for v in parts)) > min(total[2], sum(v[2] for v in parts)):
+        return None
+    point, low, high = (format((a + b).scaleb(-3).normalize(), "f") for a, b in zip(*parts[:2], strict=True))
+    details = {"display_formula": _CLASSIFIED_TREO_SUM, "formula_sha256": digest(_CLASSIFIED_TREO_SUM),
+               "original_source_sha256": source, "original": {k: v[0] for k, v in previous.items()},
+               "matching_rendition": {k: v[0] for k, v in current.items()}, "rounding_interval": [low, high]}
+    return point, (low, high), details
+
+
 def _cited_class_mass_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
-    if entries.get("mi_ore_mt") or not cutoff:
+    if not cutoff or (entries.get("mi_ore_mt") and entries.get("mi_treo_kt")):
         return
     for binding in bindings:
         sha = binding["source_sha256"]
@@ -869,7 +839,7 @@ def _cited_class_mass_facts(entries, bindings, project, scoped, survey, qualifie
         if not parent or not parent["statement_id"] or edition["project_ids"] != [project.project_id]:
             continue
         caption = binding["panel"]["anchor"]
-        threshold = _one(item["evidence"] for item in entries.get("mre_cutoff", ())
+        threshold = unique_match(item["evidence"] for item in entries.get("mre_cutoff", ())
                          if item["statement_id"] == parent["statement_id"] and item["evidence"].get("sha256") == sha
                          and item["evidence"].get("locator") == caption["locator"])
         temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
@@ -877,10 +847,10 @@ def _cited_class_mass_facts(entries, bindings, project, scoped, survey, qualifie
             continue
         try:
             document = survey.document(sha)
-            date = _one(item for item in entries.get("mre_date", ()) if item["statement_id"] == parent["statement_id"]
+            date = unique_match(item for item in entries.get("mre_date", ()) if item["statement_id"] == parent["statement_id"]
                         and item["date_basis"] == "PUBLICATION_UPPER_BOUND")
             if (not document or not date or not date["statement_date"] <= cutoff
-                    or not _line_anchor(document, binding["parent"])):
+                    or not bound_line_anchor(document, binding["parent"])):
                 continue
             date_proof = date["evidence"]
             matching = date_proof["metadata"].get("matching_rendition", date_proof)
@@ -893,15 +863,32 @@ def _cited_class_mass_facts(entries, bindings, project, scoped, survey, qualifie
         proof = source_anchor(edition, rule=RULE, published_at=date["statement_date"], temporal_decision_id=temporal.decision_id,
                               parent_scope=parent["evidence"], cutoff_witness=threshold, display_only=True,
                               publication_witness=date["evidence"], **witnesses, **timing)
-        yield "mi_ore_mt", literal, proof, {"raw_value": literal, "raw_unit": "Mt", "unit": "Mt", "basis": "ORE",
-            "material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL", "scope": parent["scope"],
-            "statement_date": parent["statement_date"], "statement_id": parent["statement_id"], "native_precision": precision}
+        context = {"material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL", "scope": parent["scope"],
+                   "statement_date": parent["statement_date"], "statement_id": parent["statement_id"]}
+        if not entries.get("mi_ore_mt"):
+            yield "mi_ore_mt", literal, proof, {"raw_value": literal, "raw_unit": "Mt", "unit": "Mt", "basis": "ORE",
+                                              "native_precision": precision, **context}
+        if entries.get("mi_treo_kt") or not binding.get("contained_treo"):
+            continue
+        try:
+            contained = _classified_contained_fact(document, binding, date_proof, survey, cutoff)
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        if contained:
+            value, bounds, details = contained
+            page = caption["page"]
+            first, second = binding["rows"][:2]
+            # The evidence viewer opens the classified table, while the cited summary is retained separately.
+            quote = " / ".join(" ".join(document.locate(page, line=line).text.split()) for line in (first, second))
+            location = {"page": page, "quote": quote, "locator": f"PDF page {page}, lines {first} and {second}"}
+            yield "mi_treo_kt", value, {**proof, **location, "metadata": {**proof["metadata"], **details, "citation": witnesses["quote"]}}, {
+                "unit": "kt", "basis": "TREO", "native_precision": bounds, "badges": ["CALCULATED"], **context}
 
 
 def read_contained_byproduct(document, binding, ore, grade, threshold):
     """Confirm the directly reported contained mass against the bound grade, ore and cutoff."""
-    quoted = _line_anchor(document, binding["quantity"])
-    scope = _line_anchor(document, binding["summary_scope"])
+    quoted = bound_line_anchor(document, binding["quantity"])
+    scope = bound_line_anchor(document, binding["summary_scope"])
     if not quoted or not scope or scope["page"] != quoted["page"]:
         return None
     if not (data := _CONTAINED_BYPRODUCT.fullmatch(unicodedata.normalize("NFKC", quoted["quote"]))):
@@ -928,7 +915,7 @@ def _contained_byproduct_facts(entries, bindings, registered, scoped, survey, qu
                 or not (document := survey.document(sha))):
             continue
         statement = parent["statement_id"]
-        ore, grade, threshold = (_one(i for i in entries.get(field, ()) if i["statement_id"] == statement
+        ore, grade, threshold = (unique_match(i for i in entries.get(field, ()) if i["statement_id"] == statement
                                       and i["evidence"].get("sha256") == sha) for field in ("inf_ore_mt", "inf_treo_grade", "mre_cutoff"))
         if not all((ore, grade, threshold)) or grade["basis"] != "TREO" or (ore["raw_unit"], grade["raw_unit"]) != ("Mt", "ppm"):
             continue

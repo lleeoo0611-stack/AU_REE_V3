@@ -452,7 +452,7 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
         if not entries["mre_scope"]:
             entries["mre_scope"].append(entry(fields["scope"], "ESTIMATE_CONTEXT", proof, **fields))
     for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified, cutoff=cutoff):
-        origin = "DISPLAY_DERIVATION" if proof.get("metadata", {}).get("heavy_mineral_conversion") else (
+        origin = "DISPLAY_DERIVATION" if {"display_formula", "heavy_mineral_conversion"} & proof.get("metadata", {}).keys() else (
             "AS_REPORTED_RESOURCE" if "raw_value" in fields else "ESTIMATE_CONTEXT")
         entries[field].append(entry(value, origin, proof, **fields))
     for field, value, proof, fields in reported_mineral_assemblage(entries, scoped, survey, qualified):
@@ -971,6 +971,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
         "heavy_mineral_context_sha256": digest(Path(__file__).with_name("census_heavy_mineral_context.py").read_bytes()),
         "estimate_date_readback_sha256": digest(Path(__file__).with_name("census_estimate_dates.py").read_bytes()),
         "source_bound_statement_context_sha256": digest(Path(__file__).with_name("census_display_statement_context.py").read_bytes()),
+        "resource_quantity_lanes_sha256": digest(Path(__file__).with_name("census_resource_quantity_lanes.py").read_bytes()),
         "geometry_oxides": {"engine": oxide_geometry_runtime(),
                             "attribute_rows_sha256": digest(Path(__file__).with_name("resource_attribute_geometry.py").read_bytes()),
                             "paired_oxide_grades_sha256": digest(Path(__file__).with_name("census_display_paired_oxides.py").read_bytes()),
