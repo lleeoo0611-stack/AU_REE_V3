@@ -69,6 +69,11 @@ function evidenceItem(parent, item) {
   }
   if (proof.metadata?.role === "REVIEWED_INDIVIDUAL_OXIDE_COUNT") element("p", "僅計此資源估算表分列的氧化物欄位。", card);
   if (proof.metadata?.material?.denominator === "REPORTED_HEAVY_MINERAL_COMPONENT") element("p", "品位分母 · 原報總重礦物", card);
+  const summary = proof.metadata?.reported_resource_summary;
+  if (summary) {
+    element("p", `估值表原報含量 · ${summary.attribution.quote}`, card);
+    element("blockquote", summary.caption.quote, card);
+  }
   if (proof.metadata?.heavy_mineral_conversion) {
     const reading = proof.metadata.heavy_mineral_conversion;
     element("p", `全物料 TREO · 原報重礦物 TREO ${reading.grade_token}${reading.grade_unit} × 重礦物比例 ${reading.heavy_mineral_percent}% ÷ 100`, card);

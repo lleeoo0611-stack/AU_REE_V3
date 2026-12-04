@@ -1,24 +1,27 @@
 """Bind a published aggregate to the independently verified Inferred-only estimate."""
 
 from datetime import datetime
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 import re
 
 from .census_display_evidence import source_anchor
 from .census_display_recovery import display_temporal
 from .census_public_disclosures import exact_dated_asx_pdf
-from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, unique_match
+from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_panel_cells, unique_match
 from .contracts.temporal import evaluate_temporal
 from .documents import DocumentError
 from .normalization import reported_interval
 from .resource_statement_qualifiers import reported_cutoff_values
-from .resource_table_binding import column_spans_overlap, is_numbered_table_caption
+from .resource_statement_text import explicitly_unapplied_cutoff, reported_date_matches
+from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, normalize_table_label
 from .sources import validate_edition_proofs
 
 RULE = "census-resource-compilation-v1"
 _NUMBERS = re.compile(r"\d+(?:\.\d+)?\Z")
 _COMPILATION_FIELDS = (("Resources", "(Mt)"), ("Av. grade", "(% TREO)"),
                        ("Contained", "TREO (kt)"), ("Resource", "date"))
+_SUMMARY_CLASSES = ("Measured", "Inferred", "Total")
+_TREO_EXCLUSIONS = re.compile(r"TREO is the sum of+ all rare earth oxides excluding (.+?)\.?$", re.I)
 
 
 def read_compilation_row(document, spec):
@@ -150,6 +153,121 @@ def resource_compilation_facts(entries, bindings, project, scoped, survey, quali
         return
     try:
         fact = _project_fact(survey, binding, scoped, qualified, cutoff, entries)
+    except (DocumentError, IndexError, KeyError, OSError, ValueError):
+        return
+    if fact:
+        yield fact
+
+
+def _summary_witnesses(document, spec):
+    witnesses = {name: bound_line_anchor(document, pin) for name, pin in spec["witnesses"].items()}
+    if not all(witnesses.values()) or not explicitly_unapplied_cutoff(witnesses["cutoff"]["quote"]):
+        raise ValueError("The two tables require dated scope, source attribution and an explicit unapplied cutoff")
+    definitions = [_TREO_EXCLUSIONS.fullmatch(witnesses[key]["quote"]) for key in ("source_definition", "summary_definition")]
+    if not all(definitions) or definitions[0][1] != definitions[1][1] or "Y2O3" not in definitions[0][1]:
+        raise ValueError("The two TREO definitions must disclose identical exclusions")
+    return witnesses
+
+
+def _numeric_token(lane):
+    return Decimal(lane["literal"].replace(",", ""))
+
+
+def _read_reconciled_class(document, category, original, summary, original_row, summary_row):
+    dated = read_panel_cells(document, original, category, original_row, (("Tonnes", "Mt"), ("TREO", "%")))
+    analysed = read_panel_cells(document, summary, category, summary_row,
+                               (("Tonnage", "Mt"), ("TREO1", "ppm"), ("Contained", "t")))
+    source_ore, source_grade = map(_numeric_token, dated.values())
+    ore, grade, contained = map(_numeric_token, analysed.values())
+    if (ore <= 0 or grade <= 0 or source_ore.quantize(ore, rounding=ROUND_HALF_UP) != ore
+            or source_grade * 10_000 != grade or ore * grade != contained):
+        raise ValueError("Analyst row does not reconcile to its dated resource class at displayed precision")
+    return dated, analysed
+
+
+def read_stated_contained_summary(document, spec):
+    """Read an analyst's printed mass after cross-checking every class against the dated estimate."""
+    if document.source_sha256 != spec["source_sha256"]:
+        raise ValueError("Analyst summary source differs from the selected edition")
+    witnesses = _summary_witnesses(document, spec)
+    original, summary = spec["original"], spec["summary"]
+    primary_page, summary_page = original["anchor"]["page"], summary["anchor"]["page"]
+    primary_indicated, analyst_indicated = spec["indicated_lines"]
+    if not reported_date_matches(original["anchor"]["quote"], spec["statement_date"], effective=True):
+        raise ValueError("The original caption does not establish the selected estimate date")
+    if (not all(witnesses[key]["page"] == summary_page for key in ("asset", "summary_definition", "reporter", "rounding"))
+            or witnesses["cutoff"]["page"] != primary_page
+            or not original["rows"][0] < primary_indicated < original["rows"][1]
+            or not summary["rows"][0] < analyst_indicated < summary["rows"][1]
+            or tuple(span.text for span in read_line_spans(document, primary_page, primary_indicated)) != ("Indicated", "0")
+            or tuple(span.text for span in read_line_spans(document, summary_page, analyst_indicated)) != ("Indicated",)):
+        raise ValueError("The report cannot be reconciled as a Measured and Inferred partition")
+    rows = {category: _read_reconciled_class(document, category, original, summary, a, b)
+            for category, a, b in zip(_SUMMARY_CLASSES, original["rows"], summary["rows"], strict=True)}
+    amounts = [_numeric_token(rows[category][1]["Contained"]) for category in _SUMMARY_CLASSES]
+    if amounts[0] + amounts[1] != amounts[2]:
+        raise ValueError("The reported class amounts do not partition the printed total")
+    return rows, witnesses
+
+
+def _selected_summary_pair(entries, spec, row, decision):
+    coaligned = []
+    for field, header, unit in (("inf_ore_mt", "Tonnes", "Mt"), ("inf_treo_grade", "TREO", "%")):
+        lane = row[header]
+        item = unique_match(entries.get(field, ()))
+        if not item:
+            return None
+        proof = item["evidence"]
+        if ((proof["sha256"], proof["locator"], proof["metadata"]["temporal_decision_id"]) !=
+                (spec["source_sha256"], lane["value"]["locator"], decision.decision_id)
+                or item["category"] != "INFERRED_ONLY" or item["statement_date"] != spec["statement_date"]
+                or item["raw_unit"] != unit or item["raw_value"] != lane["literal"]
+                or normalize_table_label(item["scope"]) != spec["original"]["anchor"]["quote"]):
+            return None
+        coaligned.append(item)
+    ore, grade = coaligned
+    keys = ("statement_id", "scope", "statement_date", "category", "material")
+    if not ore["statement_id"] or not ore["material"] or grade["basis"] != "TREO" or any(ore[key] != grade[key] for key in keys):
+        return None
+    return {key: ore[key] for key in keys}
+
+
+def _stated_summary_fact(entries, spec, edition, survey, temporal):
+    if not (document := survey.document(edition["sha256"])):
+        return None
+    rows, witnesses = read_stated_contained_summary(document, spec)
+    dated, summary = rows["Inferred"]
+    parent = _selected_summary_pair(entries, spec, dated, temporal)
+    if not parent:
+        return None
+    lane = summary["Contained"]["value"]
+    value, low, high = reported_interval(lane["text"])
+    _, ore_low, ore_high = reported_interval(dated["Tonnes"]["literal"])
+    _, grade_low, grade_high = reported_interval(dated["TREO"]["literal"])
+    report_meta = {"caption": spec["summary"]["anchor"], "attribution": witnesses["reporter"],
+                   "resource_rounding_interval_kt": [format(10 * ore_low * grade_low, "f"), format(10 * ore_high * grade_high, "f")],
+                   "reported_classes": rows, "source_witnesses": witnesses}
+    proof = source_anchor(edition, page=lane["physical_page"], locator=lane["locator"], quote=lane["text"],
+                          published_at=temporal.publication_date, temporal_decision_id=temporal.decision_id,
+                          rule="census-stated-resource-summary-v1", reported_resource_summary=report_meta,
+                          group_definition=witnesses["summary_definition"], display_only=True)
+    as_kt = tuple(format(bound.scaleb(-3), "f") for bound in (value, low, high))
+    return "inf_treo_kt", as_kt[0], proof, {**parent, "basis": "TREO", "unit": "kt", "raw_unit": "t",
+                                              "raw_value": lane["text"], "native_precision": as_kt[1:]}
+
+
+def stated_contained_summary_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    """Publish only a fixed analyst-reported quantity alongside its same-edition resource evidence."""
+    if not cutoff or entries.get("inf_treo_kt"):
+        return
+    spec = unique_match(item for item in bindings if item["project_id"] == project.project_id)
+    if not spec or not (edition := scoped.get(spec["source_sha256"])) or edition["receipt_sha256"] != spec["capture_sha256"]:
+        return
+    temporal = display_temporal(qualified, edition)
+    if not temporal or temporal.status != "ELIGIBLE":
+        return
+    try:
+        fact = _stated_summary_fact(entries, spec, edition, survey, temporal)
     except (DocumentError, IndexError, KeyError, OSError, ValueError):
         return
     if fact:
