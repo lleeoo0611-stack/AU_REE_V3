@@ -1,0 +1,14 @@
+{
+  "schema": "public-source-intake-plan-v1",
+  "entries": [
+    {
+      "url": "https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode=GA8&timeframe=Y&year=2026",
+      "publisher_reference": "https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode=GA8&timeframe=Y&year=2026",
+      "transport": "http",
+      "check_robots": true,
+      "expected_content_types": [
+        "text/html"
+      ]
+    }
+  ]
+}
