@@ -49,6 +49,15 @@ class IssuerOriginalsTest(unittest.TestCase):
         for change in ({"bytes": 123}, {"url": link + "0"}, {"same_url_predecessor_sha256": ["a" * 64]}):
             with self.assertRaises(ValueError):
                 _weblink_document_locator({"url": link, "bytes": 122, **change}, records)
+        search_frame = frame.replace(".com.au/", ".com.au:443/")
+        search_feed, _ = weblink_archive_feed(f'<iframe src="{search_frame}"></iframe>'.encode(),
+                                             search_frame, 2024, search="A & B")
+        self.assertTrue(search_feed.endswith("&year=2024&search=A%20%26%20B"))
+        extended = text[:-2] + ',{"maxYear":2026},{"minYear":2000});'
+        self.assertEqual(parse_weblink_archive(extended.encode(), "ADC", account, 2024, timezone), records)
+        with self.assertRaises(ValueError):
+            parse_weblink_archive(extended.replace('"minYear":2000', '"minYear":"2000"').encode(),
+                                  "ADC", account, 2024, timezone)
 
     def test_archive_observed_rows_preserve_kind_and_report_date(self):
         self.assertEqual(archive_index_url("AR3", 2026),

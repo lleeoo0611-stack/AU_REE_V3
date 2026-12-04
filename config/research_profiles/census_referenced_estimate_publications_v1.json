@@ -52,5 +52,32 @@
         }
       }
     }
+  ],
+  "scoped_subrows": [
+    {
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "source_sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+      "capture_sha256": "8c8decf9f2f10e0d161f76fcbba17db957e900753b5ddaef22d23c67a65fe7f1",
+      "report_sha256": "9c9df3bfd3cca3c86946638121c09cd07117d1bea12737ecfc06dbf8b7c14334",
+      "original_table": {"page": 1, "caption_line": 30},
+      "report_table": {"page": 8, "caption_line": 1},
+      "cover_date": "25 October 2023",
+      "unchanged_page": 17,
+      "unchanged_quote": "The Company confirms that all material assumptions and technical parameters underpinning the mineral resource estimates announced on 25 October 2023 continue to apply and have not materially changed. The Company confirms that the form and context in which the mineral resource estimates are presented have not been materially modified.",
+      "historic_code": "LNR",
+      "year": 2023,
+      "search": "Maiden Mineral Resource Estimate",
+      "issuer_page_url": "https://fortunametals.limited/asx-announcements/",
+      "frame_url": "https://wcsecure.weblink.com.au:443/Clients/fortunametals/headlineContents.aspx?",
+      "issuer_page_intake_sha256": "2a39a6fb5ce944bbddccdbc47b5504e8e023105c57045b55f8f9deec5c742625",
+      "feed_intake_sha256": "ea048bc9db00c3f37f48172b052b6e0b99a1e7dfe3e345b88f9dd9a2c96333f1",
+      "locator_intake_sha256": "f4abd241ee3a13f380d233e12ab0928884c902ca9db55561151a8a7e66925675",
+      "identity": {
+        "intake_sha256": "ddec86735d6fbd9993d358eed243d1f7d583ff7483f6b52c91864151e8fb934b",
+        "sha256": "37b3710c48b76f71d28fc91ae6cc97e70764c97072b2272b1c96ca60696bba3b",
+        "url": "https://announcements.asx.com.au/asxpdf/20250815/pdf/06mxjpnprwvsgm.pdf",
+        "abn": "96 095 684 389"
+      }
+    }
   ]
 }

@@ -361,3 +361,5 @@ R210 核驗 Mount Ridley 的原報 NdPr 與 Koppamurra 的原報 MREO 占比，�
 R211 核驗 Mount Ridley Blocks 1＋2 原始估算公告的有效日上界，展示有值增至 1,488 格。 [逐格差異、原件核對及離線重播](../research/census_original_estimate_publication_r211.md)
 
 R212 透過雙索引與凍結原件核驗 Goschen Central 估算上界，展示有值增至 1,489 格。 [逐格差異、原件核對及離線重播](../research/census_issuer_feed_estimate_bound_r212.md)
+
+R213 透過原始公告與同範圍重述核驗 Lyons 12&13 估算上界，展示有值增至 1,490 格。 [逐格差異、原件核對及離線重播](../research/census_scoped_lyons_restatement_r213.md)
