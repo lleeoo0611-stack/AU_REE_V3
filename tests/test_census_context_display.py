@@ -12,6 +12,7 @@ from zipfile import ZipFile
 
 from au_ree_v3.census_display import display_csv, display_document, load_display_columns, verify_display_document
 from au_ree_v3.census_display_recovery import planned_production_dates
+from au_ree_v3.census_forecast_display import reported_shipment_anchor
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.forecast import forecast_display_facts, review_captured_production_scenario, verify_forecast_context
@@ -108,6 +109,22 @@ class CensusContextDisplayTest(unittest.TestCase):
 
 
 class ProductionScheduleDisplayTest(unittest.TestCase):
+    def test_shipment_requires_matching_material_and_outbound_destination(self):
+        product = "Heavy mineral concentrate (HMC)"
+        quote = "The HMC is transported by freight to Example Port for further processing"
+        annual = {"page": 1, "quote": f"Once operational, the project will produce up to 10 tonnes per year of {product}"}
+        shipment = {"page": 1, "quote": quote}
+        edition = {"source_key": "issuer-guide"}
+        document = PDFDocument("a" * 64, (quote,), "synthetic")
+        self.assertEqual(reported_shipment_anchor(document, edition, shipment, annual, product).quote, quote)
+        self.assertIsNone(reported_shipment_anchor(document, edition, {**shipment, "page": 2}, annual, product))
+        self.assertIsNone(reported_shipment_anchor(document, edition, shipment, annual, "Rare earth carbonate (MREC)"))
+        self.assertIsNone(reported_shipment_anchor(document, edition, {
+            **shipment, "quote": quote.replace("Example Port", "the on-site pilot plant"),
+        }, annual, product))
+        self.assertIsNone(reported_shipment_anchor(document, edition, shipment, annual,
+                                                   "Magnet rare earth oxides (MREO)"))
+
     def test_only_one_explicit_start_window_within_a_scoped_study(self):
         source = "a" * 64
         receipt = "b" * 64
