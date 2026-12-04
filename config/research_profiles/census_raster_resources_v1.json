@@ -287,7 +287,180 @@
             }
           }
         }
-      ]
+      ],
+      "ndpr_total": {
+        "native": {
+          "physical_page": 3,
+          "caption": "Table 1 Wudinna REE Project Mineral Resource Estimate at cut-off grade of 200 ppm TREO-Ce",
+          "header_line": 3,
+          "total_line": 8,
+          "definition": "NdPr=Pr6O11+Nd2O3"
+        },
+        "plus_box": [
+          39,
+          343,
+          46,
+          351
+        ],
+        "labels": {
+          "header": {
+            "box": [
+              405,
+              4,
+              450,
+              26
+            ],
+            "psm": 6,
+            "views": [
+              [
+                8,
+                null,
+                "G"
+              ],
+              [
+                8,
+                null,
+                "B"
+              ]
+            ],
+            "invert": true
+          },
+          "left_class": {
+            "box": [
+              5,
+              343,
+              40,
+              351
+            ],
+            "psm": 7,
+            "views": [
+              [
+                4,
+                185,
+                "G"
+              ],
+              [
+                6,
+                null,
+                "G"
+              ]
+            ],
+            "invert": true
+          },
+          "right_class": {
+            "box": [
+              45,
+              343,
+              76,
+              351
+            ],
+            "psm": 7,
+            "views": [
+              [
+                4,
+                160,
+                "G"
+              ],
+              [
+                6,
+                null,
+                "B"
+              ]
+            ],
+            "invert": true
+          },
+          "method": {
+            "box": [
+              119,
+              342,
+              173,
+              352
+            ],
+            "psm": 7,
+            "views": [
+              [
+                4,
+                null,
+                "B"
+              ],
+              [
+                6,
+                null,
+                "B"
+              ]
+            ],
+            "invert": true
+          }
+        },
+        "quantities": {
+          "ore_mt": {
+            "box": [
+              185,
+              342,
+              230,
+              352
+            ],
+            "psm": 7,
+            "views": [
+              [
+                4,
+                160,
+                "G"
+              ],
+              [
+                6,
+                160,
+                "B"
+              ]
+            ],
+            "invert": true
+          },
+          "treo_grade": {
+            "box": [
+              245,
+              342,
+              287,
+              352
+            ],
+            "psm": 7,
+            "views": [
+              [
+                6,
+                null,
+                "G"
+              ],
+              [
+                6,
+                null,
+                "B"
+              ]
+            ],
+            "invert": true
+          },
+          "ndpr": {
+            "box": [
+              406,
+              342,
+              448,
+              352
+            ],
+            "psm": 7,
+            "views": [
+              [
+                6,
+                null,
+                "G"
+              ],
+              [
+                6,
+                null,
+                "B"
+              ]
+            ],
+            "invert": true
+          }
+        }
+      }
     }
   ]
 }

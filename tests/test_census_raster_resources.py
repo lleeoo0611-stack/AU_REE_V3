@@ -3,7 +3,9 @@
 import unittest
 from copy import deepcopy
 
-from au_ree_v3.census_raster_resources import agreed_raster_text, native_resource_summary, verify_resource_raster_precision
+from au_ree_v3.census_raster_resources import (
+    agreed_raster_text, native_resource_summary, raster_plus_mark, verify_aggregate_ndpr, verify_resource_raster_precision,
+)
 
 
 class CensusRasterResourceTests(unittest.TestCase):
@@ -42,3 +44,30 @@ class CensusRasterResourceTests(unittest.TestCase):
             with self.subTest(grade=grade, mass=mass):
                 with self.assertRaises(ValueError):
                     verify_resource_raster_precision("80.50", grade, mass)
+
+    def test_aggregate_ndpr_requires_matching_literal_and_consistent_printed_intervals(self):
+        native = {"ore_mt": "150", "treo_grade": "470", "ndpr": "101"}
+        raster = {**native, "ore_mt": "149.92"}
+        self.assertEqual(tuple(map(str, verify_aggregate_ndpr(native, raster))), ("101", "100.5", "101.5"))
+        for changes in ({"ore_mt": "149.49"}, {"treo_grade": "471.00"}, {"ndpr": "102"}, {"ndpr": "101.0"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                verify_aggregate_ndpr(native, {**raster, **changes})
+        with self.assertRaises(ValueError):
+            verify_aggregate_ndpr({**native, "ndpr": "471"}, {**raster, "ndpr": "471"})
+
+    def test_class_separator_accepts_plus_and_rejects_minus_diagonal_and_faint_marks(self):
+        from PIL import Image
+
+        plus = {(1, 2), (2, 1), (2, 2), (2, 3), (3, 2)}
+        image = Image.new("L", (5, 5), 20)
+        for point in plus:
+            image.putpixel(point, 225)
+        self.assertEqual(raster_plus_mark(image)["foreground"], sorted(plus))
+        negatives = (({(1, 2), (2, 2), (3, 2)}, 225),
+                     ({(1, 1), (1, 3), (2, 2), (3, 1), (3, 3)}, 225), (plus, 55))
+        for points, lightness in negatives:
+            with self.subTest(points=points, lightness=lightness), self.assertRaises(ValueError):
+                image = Image.new("L", (5, 5), 20)
+                for point in points:
+                    image.putpixel(point, lightness)
+                raster_plus_mark(image)
