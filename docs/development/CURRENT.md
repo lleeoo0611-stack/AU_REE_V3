@@ -467,3 +467,5 @@ R263 核驗 Wudinna 原報同估算的 Dy＋Tb 10.5 ppm，候選展示有值 1,5
 R264 補列 Mount Ridley 同估算的原報 Dy＋Tb 約 5,000 噸，候選展示有值 1,598 格。[逐格回讀與雙 CAS 重播](../research/census_reported_dytb_endowment_r264.md)
 
 R267 從選定資源原表補列 North Stanmore M&I 乾礦石量約 154.758 Mt，候選展示有值 1,599 格。[逐格原件與雙 CAS 重播](../research/census_native_mi_subtotal_r267.md)
+
+R268 回讀 65 格最近完成研究，定位原件語句及研究範圍，候選維持 1,599 格。[逐格定位與雙 CAS 重播](../research/census_study_result_locator_r268.md)
