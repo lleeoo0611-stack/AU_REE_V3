@@ -184,11 +184,13 @@ def _indicated_display_facts(scope, current, document, pin, proof, statement_dat
     proof = source_anchor(current, **{k: row[k] for k in ("page", "quote", "locator")}, rule=SCHEMA,
                           temporal_decision_id=metadata["temporal_decision_id"], published_at=proof["published_at"],
                           display_only=True, cutoff=cutoff, original_cutoff={**witness, "sha256": original["sha256"]},
+                          table_caption=metadata["table_caption"], table_reference=metadata["table_reference"],
                           scoped_total=row, original_resource_release=original, parent_scope=scope["evidence"])
     context = {"category": "INDICATED_ONLY", "material": "WHOLE_ORE", "scope": scope["scope"],
                "statement_id": scope["statement_id"], "statement_date": statement_date, "date_basis": "PUBLICATION_UPPER_BOUND"}
     cutoff_proof = {**original, **{k: witness[k] for k in ("page", "quote", "locator")},
                     "metadata": {**proof["metadata"], "economic_model_label": witness["economic_model_label"],
+                                 "table_reference": {**metadata["table_reference"], "url": proof["url"]},
                                  "temporal_decision_id": original["metadata"]["temporal_decision_id"]}}
     yield "mre_cutoff", f"{cutoff['amount']} {cutoff['unit']}", cutoff_proof, context
     measures = (("mi_ore_mt", "Mt", "ORE"), ("mi_treo_grade", "ppm", "TREO"), ("mi_treo_kt", "kt", "TREO"))
