@@ -353,3 +353,5 @@ R206 區分 Rocky Gully 的原報探勘目標、其他資產估算及審計文�
 R207 從 Wudinna 同版合併資源表讀回三格 Inferred 原報量，展示有值增至 1,483 格。 [逐格差異、出版社附圖與離線重播](../research/census_raster_resource_readback_r207.md)
 
 R208 以同版文字摘要驗證 Wudinna 一格 Indicated 原報含量，展示有值增至 1,484 格。 [逐格差異、證交所附圖及離線重播](../research/census_indicated_resource_witness_r208.md)
+
+R209 以同版文字總列與附圖共同驗證 Wudinna 的原報 NdPr 品位，展示有值增至 1,485 格。 [逐格差異、證交所附圖及離線重播](../research/census_wudinna_ndpr_total_r209.md)
