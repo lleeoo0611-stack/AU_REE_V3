@@ -20,5 +20,394 @@
     }
   ],
   "research_cutoff": "2026-11-30",
-  "schema": "project-tenement-anchors-v1"
+  "schema": "project-tenement-anchors-v1",
+  "qualified_references": [
+    {
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "name": "E63/1496",
+      "source_sha256": "c2b83d74611df584fcab78fffd92db1560dbcf25f113a9ef3214818f6f4a0f7d",
+      "physical_page": 7,
+      "original_project_name": "Salazar Critical Minerals Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Figure 2: Fraser range RC Program, prospects tested. Includes Salazar Critical Minerals Project licences E63/1469 and E63/1496 containing the Newmont and O’Connor deposits"
+    },
+    {
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "name": "E63/1469",
+      "source_sha256": "c2b83d74611df584fcab78fffd92db1560dbcf25f113a9ef3214818f6f4a0f7d",
+      "physical_page": 7,
+      "original_project_name": "Salazar Critical Minerals Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Figure 2: Fraser range RC Program, prospects tested. Includes Salazar Critical Minerals Project licences E63/1469 and E63/1496 containing the Newmont and O’Connor deposits"
+    },
+    {
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "name": "E80/5173",
+      "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+      "physical_page": 63,
+      "original_project_name": "Luni mine site",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "The Luni mine site is located within Aboriginal Reserve 24923, where access is facilitated through Mining Entry Permits, Ministerial consents and associated access agreements. Existing arrangements have supported exploration, environmental, heritage and PFS activities on key Project tenure, including Exploration Licences E80/5173 and E80/5656. While these arrangements provide a foundation for Project advancement, additional"
+    },
+    {
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "name": "E80/5656",
+      "source_sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+      "physical_page": 63,
+      "original_project_name": "Luni mine site",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "The Luni mine site is located within Aboriginal Reserve 24923, where access is facilitated through Mining Entry Permits, Ministerial consents and associated access agreements. Existing arrangements have supported exploration, environmental, heritage and PFS activities on key Project tenure, including Exploration Licences E80/5173 and E80/5656. While these arrangements provide a foundation for Project advancement, additional"
+    },
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "name": "M20/543",
+      "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+      "physical_page": 20,
+      "original_project_name": "North Stanmore Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "North Stanmore heavy rare earth project is situated 6km northwest of the regional town of Cue in the Murchison region of Western Australia, which is located approximately 647km by road from Perth. The Project area is situated directly adjacent to the sealed Great Northern Highway, providing year-round road access and proximity to the Fremantle and Geraldton ports and labour infrastructure that service the Mid West. Victory Cue Pty Ltd, a wholly owned subsidiary of Victory Metals, holds the tenure associated with the North Stanmore Project. The proposed mining activities are located on M20/564 (pending); M20/543, M20/544, M20/550 (pending); P20/2353, P20/2354, P20/2331, P20/2468, P20/2469, P20/2403 and part of E20/871. Victory"
+    },
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "name": "M20/544",
+      "source_sha256": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+      "physical_page": 20,
+      "original_project_name": "North Stanmore Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "North Stanmore heavy rare earth project is situated 6km northwest of the regional town of Cue in the Murchison region of Western Australia, which is located approximately 647km by road from Perth. The Project area is situated directly adjacent to the sealed Great Northern Highway, providing year-round road access and proximity to the Fremantle and Geraldton ports and labour infrastructure that service the Mid West. Victory Cue Pty Ltd, a wholly owned subsidiary of Victory Metals, holds the tenure associated with the North Stanmore Project. The proposed mining activities are located on M20/564 (pending); M20/543, M20/544, M20/550 (pending); P20/2353, P20/2354, P20/2331, P20/2468, P20/2469, P20/2403 and part of E20/871. Victory"
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "name": "P80/1626",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "physical_page": 101,
+      "original_project_name": "Brockman Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Brockman Project P80/1626 WA Live Brockman Project Holdings Pty Limited"
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "name": "P80/1628",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "physical_page": 101,
+      "original_project_name": "Brockman Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Brockman Project P80/1628 WA Live Brockman Project Holdings Pty Limited"
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "name": "P80/1629",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "physical_page": 101,
+      "original_project_name": "Brockman Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Brockman Project P80/1629 WA Live Brockman Project Holdings Pty Limited"
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "name": "P80/1630",
+      "source_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "physical_page": 101,
+      "original_project_name": "Brockman Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Brockman Project P80/1630 WA Live Brockman Project Holdings Pty Limited"
+    },
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "name": "M80/650",
+      "source_sha256": "ccbbd1938e4c0f8e7ae6a78645be0c20a91af86070f3aaf2a19c6e1c26afaa4d",
+      "physical_page": 45,
+      "original_project_name": "Wolverine",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "to obtaining a license to operate in the area. M80/650. The tenement includes the Wolverine"
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "name": "E80/5469",
+      "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+      "physical_page": 24,
+      "original_project_name": "Aileron",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "E80/5469 Aileron West Arunta 533 Encounter Aileron Pty Ltd 100%"
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "name": "E80/5470",
+      "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+      "physical_page": 24,
+      "original_project_name": "Aileron",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "E80/5470 Aileron West Arunta 612 Encounter Aileron Pty Ltd 100%"
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "name": "E80/5522",
+      "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+      "physical_page": 24,
+      "original_project_name": "Aileron",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "E80/5522 Aileron West Arunta 428 Encounter Aileron Pty Ltd 100%"
+    },
+    {
+      "project_id": "AU-af44c2bd1173b453953f",
+      "name": "E80/5169",
+      "source_sha256": "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+      "physical_page": 24,
+      "original_project_name": "Aileron",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "E80/5169 Aileron West Arunta 111.02 Encounter Aileron Pty Ltd 100%"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "name": "E 63/2115",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "physical_page": 42,
+      "original_project_name": "Splinter Rock",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Splinter Rock E 63/2115 362.3 Odette Six Pty Ltd Granted 4 Feb 22 100%"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "name": "E 69/3904",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "physical_page": 42,
+      "original_project_name": "Splinter Rock",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Splinter Rock E 69/3904 483.1 Odette Six Pty Ltd Granted 15 Feb 22 100%"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "name": "E 69/3905",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "physical_page": 42,
+      "original_project_name": "Splinter Rock",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Splinter Rock E 69/3905 575.1 Odette Six Pty Ltd Granted 15 Feb 22 100%"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "name": "E 69/3907",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "physical_page": 42,
+      "original_project_name": "Splinter Rock",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Splinter Rock E 69/3907 8.6 Odette Six Pty Ltd Granted 14 Feb 22 100%"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "name": "E 69/3893",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "physical_page": 42,
+      "original_project_name": "Splinter Rock",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Splinter Rock E 69/3893 575.1 Odette Six Pty Ltd Granted 20 Jan 22 100%"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "name": "E 69/3894",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "physical_page": 42,
+      "original_project_name": "Splinter Rock",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Splinter Rock E 69/3894 575.1 Odette Six Pty Ltd Granted 20 Jan 22 100%"
+    },
+    {
+      "project_id": "AU-02d486d425ca0792bdc5",
+      "name": "EL6443",
+      "source_sha256": "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa",
+      "physical_page": 16,
+      "original_project_name": "Comet",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "EL6443 Comet 256 PTR Minerals Limited 100%"
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "name": "RL006904",
+      "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+      "physical_page": 24,
+      "original_project_name": "WIM100",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "RL006904 Live – registration date of 20/12/21 (WIM100)."
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "name": "EL006966",
+      "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+      "physical_page": 24,
+      "original_project_name": "WIM100",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "EL006966 Live – registration date of 23/9/19 (WIM100 extension)"
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "name": "RL006906",
+      "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+      "physical_page": 24,
+      "original_project_name": "WIM100",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "land tenure title interests, historical sites, wilderness or national park and environmental settings. The WIM100 deposit is predominantly located within RL006904, granted on 20 status December 2021, with minor extension to the south into EL006966 and to the For personal use only south west into RL006906. The tenements are held by Basin Minerals Holdings"
+    },
+    {
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "name": "E70/6136",
+      "source_sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+      "physical_page": 64,
+      "original_project_name": "Hines Hill",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "E70/6136 Hines Hill Yilgarn Granted – 100% -"
+    },
+    {
+      "project_id": "AU-1103c5aa8bb63077ac61",
+      "name": "E70/5875",
+      "source_sha256": "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+      "physical_page": 64,
+      "original_project_name": "Hines Hill",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "E70/5875 Hines Hill Yilgarn Granted – 100% -"
+    },
+    {
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "name": "E 38/3765",
+      "source_sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+      "physical_page": 18,
+      "original_project_name": "East Laverton",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "East Laverton Laverton E 38/3765 Live - 100% Granted"
+    },
+    {
+      "project_id": "AU-c5e94422a89a23f82408",
+      "name": "EL6541",
+      "source_sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+      "physical_page": 25,
+      "original_project_name": "Mt Craig",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Exploration Licence EL6541 (Mt Craig/MCCP) is 100% owned"
+    },
+    {
+      "project_id": "AU-d28382dfa82f1664065e",
+      "name": "EL8420",
+      "source_sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+      "physical_page": 8,
+      "original_project_name": "Narraburra Rare Earth",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "EL8420 which hosts the Narraburra Rare Earth"
+    },
+    {
+      "project_id": "AU-d99cf357d160df73387c",
+      "name": "E77/3009",
+      "source_sha256": "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5",
+      "physical_page": 8,
+      "original_project_name": "Southern Cross Li-REE",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Southern Cross Li-REE Owned E77/3009 Granted 100% 207.4 km2 Owned E77/3010 Granted 100% 207.1 km2 Owned E77/3011 Granted 100% 207.1 km2 Owned E77/3012 Granted 100% 206.8 km2"
+    },
+    {
+      "project_id": "AU-d99cf357d160df73387c",
+      "name": "E77/3010",
+      "source_sha256": "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5",
+      "physical_page": 8,
+      "original_project_name": "Southern Cross Li-REE",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Southern Cross Li-REE Owned E77/3009 Granted 100% 207.4 km2 Owned E77/3010 Granted 100% 207.1 km2 Owned E77/3011 Granted 100% 207.1 km2 Owned E77/3012 Granted 100% 206.8 km2"
+    },
+    {
+      "project_id": "AU-d99cf357d160df73387c",
+      "name": "E77/3011",
+      "source_sha256": "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5",
+      "physical_page": 8,
+      "original_project_name": "Southern Cross Li-REE",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Southern Cross Li-REE Owned E77/3009 Granted 100% 207.4 km2 Owned E77/3010 Granted 100% 207.1 km2 Owned E77/3011 Granted 100% 207.1 km2 Owned E77/3012 Granted 100% 206.8 km2"
+    },
+    {
+      "project_id": "AU-d99cf357d160df73387c",
+      "name": "E77/3012",
+      "source_sha256": "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5",
+      "physical_page": 8,
+      "original_project_name": "Southern Cross Li-REE",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Southern Cross Li-REE Owned E77/3009 Granted 100% 207.4 km2 Owned E77/3010 Granted 100% 207.1 km2 Owned E77/3011 Granted 100% 207.1 km2 Owned E77/3012 Granted 100% 206.8 km2"
+    },
+    {
+      "project_id": "AU-785536db5ff12c25350d",
+      "name": "E63/2214",
+      "source_sha256": "38df62723a26b2d94bacfe0f0673b3e6ece3dc09465e36620a57c11bab461000",
+      "physical_page": 1,
+      "original_project_name": "Circle Valley",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": " 33% increase in landholding at Circle Valley (MEK 100%) following the grant of Exploration License E63/2214"
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "name": "EL8385",
+      "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+      "physical_page": 5,
+      "original_project_name": "Copi Mineral Sands Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "This Scoping Report has been prepared by RZ Resources Limited with assistance from R.W. Corkery & Co. Pty Limited (RWC) to describe the proposed Copi Mineral Sands Project (the Project). The Project would be located approximately 75km northwest of Wentworth in the Murray Basin region of southwestern NSW and within the Wentworth Local Government Area (Figure 1). The Project proposes to extract ore from a deposit situated within exploration licences EL8385, EL8865, EL8312 and EL8769, which are all held by the Applicant. The deposit is a continuous,"
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "name": "EL8865",
+      "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+      "physical_page": 5,
+      "original_project_name": "Copi Mineral Sands Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "This Scoping Report has been prepared by RZ Resources Limited with assistance from R.W. Corkery & Co. Pty Limited (RWC) to describe the proposed Copi Mineral Sands Project (the Project). The Project would be located approximately 75km northwest of Wentworth in the Murray Basin region of southwestern NSW and within the Wentworth Local Government Area (Figure 1). The Project proposes to extract ore from a deposit situated within exploration licences EL8385, EL8865, EL8312 and EL8769, which are all held by the Applicant. The deposit is a continuous,"
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "name": "EL8312",
+      "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+      "physical_page": 5,
+      "original_project_name": "Copi Mineral Sands Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "This Scoping Report has been prepared by RZ Resources Limited with assistance from R.W. Corkery & Co. Pty Limited (RWC) to describe the proposed Copi Mineral Sands Project (the Project). The Project would be located approximately 75km northwest of Wentworth in the Murray Basin region of southwestern NSW and within the Wentworth Local Government Area (Figure 1). The Project proposes to extract ore from a deposit situated within exploration licences EL8385, EL8865, EL8312 and EL8769, which are all held by the Applicant. The deposit is a continuous,"
+    },
+    {
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "name": "EL8769",
+      "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+      "physical_page": 5,
+      "original_project_name": "Copi Mineral Sands Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "This Scoping Report has been prepared by RZ Resources Limited with assistance from R.W. Corkery & Co. Pty Limited (RWC) to describe the proposed Copi Mineral Sands Project (the Project). The Project would be located approximately 75km northwest of Wentworth in the Murray Basin region of southwestern NSW and within the Wentworth Local Government Area (Figure 1). The Project proposes to extract ore from a deposit situated within exploration licences EL8385, EL8865, EL8312 and EL8769, which are all held by the Applicant. The deposit is a continuous,"
+    },
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "name": "E80/5092",
+      "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+      "physical_page": 3,
+      "original_project_name": "Cummins Range Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "RareX is pleased to present an updated Mineral Resource Estimate (MRE) for its 100%-owned Cummins Range Rare Earths-Phosphate Project in Western Australia. The Rare Earths and Phosphate MRE is based on the Cummins Range Carbonatite Pipe at the Cummins Range Project, located 130km south-west of Halls Creek in the Kimberley region of Western Australia. The 2km x 2km carbonatite pipe is entirely contained in tenement E80/5092, which also contains multiple"
+    },
+    {
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "name": "E59/2710",
+      "source_sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+      "physical_page": 4,
+      "original_project_name": "Brothers Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Figure 2 | Brothers Project: Geology Map showing AC drilling TREO results on E59/2710, E59/2711 & E59/2463."
+    },
+    {
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "name": "E59/2711",
+      "source_sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+      "physical_page": 4,
+      "original_project_name": "Brothers Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Figure 2 | Brothers Project: Geology Map showing AC drilling TREO results on E59/2710, E59/2711 & E59/2463."
+    },
+    {
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "name": "E59/2463",
+      "source_sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+      "physical_page": 4,
+      "original_project_name": "Brothers Project",
+      "role": "ISSUER_TITLE_REFERENCE",
+      "quote": "Figure 2 | Brothers Project: Geology Map showing AC drilling TREO results on E59/2710, E59/2711 & E59/2463."
+    }
+  ]
 }

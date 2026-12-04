@@ -7,11 +7,12 @@ from urllib.parse import urlsplit
 import json
 import re
 
-from .census_display_evidence import display_temporal, restored_display_edition, source_anchor
+from .census_display_evidence import display_temporal, normalized_title_reference, restored_display_edition, source_anchor, tenement_references
 from .census_forecast_display import forecast_display_rows
 from .census_heavy_mineral_context import heavy_mineral_context
 from .census_historical_studies import linked_study_release, selected_study
 from .census_issuer_contacts import published_contact_websites
+from .census_jorc_tenements import reviewed_issuer_title_anchors
 from .census_metadata import public_source_url
 from .census_public_disclosures import dated_frozen_asx_disclosure, supplemental_display_editions
 from .contracts import canonical_json
@@ -840,6 +841,21 @@ def supplemental_forecasts(cases, editions, registry, survey, cutoff, *, qualifi
         if result["status"] == "VERIFIED_SHADOW":
             for fact in forecast_display_rows(edition, case, result, proofs[0].public_on):
                 yield key[0], fact
+
+
+def display_issuer_title_references(project, editions, survey, qualified, state_names, reviewed):
+    """Prefer existing title proofs and replay scoped issuer anchors for remaining gaps."""
+    known = tuple(tenement_references(project, editions, survey, qualified, state_names=state_names))
+    if known:
+        yield from known
+        return
+    checked = [(edition, time) for edition in editions.values() if (time := display_temporal(qualified, edition))]
+    for title, anchor, edition, time in reviewed_issuer_title_anchors(project, checked, survey, reviewed):
+        yield title, source_anchor(edition, page=anchor.page, quote=anchor.quote, locator=anchor.locator,
+                                   published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
+                                   native_title=normalized_title_reference(title),
+                                   earliest_proven_public_date=time.earliest_proven_public_date,
+                                   temporal_decision_id=time.decision_id, rule="census-reviewed-issuer-title-v1")
 
 
 def government_title_readback(inputs, projects, editions, survey, cutoff):

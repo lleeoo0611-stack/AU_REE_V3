@@ -16,7 +16,7 @@ from .census_display_development import link_legacy_exploration, positioned_expl
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, checked_source_bytes, configured_websites, latest_announcement_evidence,
     evidence_timezone, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
-    native_formal_quote, nested_deposit_facts, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
+    native_formal_quote, nested_deposit_facts, scoped_clay_facts, study_facts, tenement_facts,
 )
 from .census_forecast_display import configured_study_projections
 from .census_resource_window import audit_mre_window
@@ -28,7 +28,7 @@ from .census_oxide_disclosure import scoped_zero_oxide_count
 from .census_display_recovery import (
     display_editions, display_temporal, government_title_readback, issuer_backmatter_websites, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
-    shared_issuer_websites, supplemental_forecasts,
+    shared_issuer_websites, supplemental_forecasts, display_issuer_title_references,
 )
 from .census_metadata import public_source_url
 from .census_public_disclosures import official_announcement_index_facts
@@ -421,7 +421,8 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                     date_basis=proof["metadata"].get("study_date_basis", "PUBLICATION_UPPER_BOUND"), context={"stage": stage}))
     if not entries["tenements"]:
         state_names = {value["value"] for value in entries["location"] if value["origin"] == "REGISTRY_MAPPING"}
-        for title, proof in tenement_references(registered, editions, survey, eligible, state_names=state_names):
+        reviewed = inputs["project_tenement_anchors_v1"].get("qualified_references", ())
+        for title, proof in display_issuer_title_references(registered, editions, survey, eligible, state_names, reviewed):
             grouped["tenements"].append(entry(title, "ORIGINAL_TENEMENT_REFERENCE", proof,
                                              statement_date=proof["metadata"].get("schedule_date", "")))
     for field, candidates in grouped.items():
