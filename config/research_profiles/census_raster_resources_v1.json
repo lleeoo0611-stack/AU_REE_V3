@@ -288,6 +288,31 @@
           }
         }
       ],
+      "dytb_total": {
+        "definition": "DyTb= Dy2O3 + Tb4O7",
+        "magnet_definition": "MREO = Magnet Rare Earth Oxide(Nd2O3, Pr6O11, Dy2O3, Tb4O7)",
+        "glossary": {
+          "page": 16,
+          "quote": "TbDy - Pr6O11 + Nd2O3"
+        },
+        "header": {
+          "box": [469, 4, 501, 15],
+          "psm": 7,
+          "views": [[6, null, "B"], [8, null, "G"]],
+          "invert": true
+        },
+        "unit": {
+          "box": [474, 14, 502, 25],
+          "psm": 7,
+          "views": [[5, 128, "G"], [6, null, "B"]]
+        },
+        "grade": {
+          "box": [466, 342, 496, 352],
+          "psm": 7,
+          "views": [[6, null, "B"], [8, null, "G"]],
+          "invert": true
+        }
+      },
       "ndpr_total": {
         "native": {
           "physical_page": 3,

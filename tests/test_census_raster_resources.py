@@ -8,11 +8,20 @@ from unittest.mock import patch
 from au_ree_v3.census_display_statement_context import oxide_disclosure_counts
 from au_ree_v3.census_raster_resources import (
     agreed_raster_text, native_resource_summary, raster_oxide_interval, raster_oxide_label, raster_plus_mark, raster_resource_facts,
-    verify_aggregate_ndpr, verify_resource_raster_precision,
+    reconcile_paired_dytb_grade, verify_aggregate_ndpr, verify_resource_raster_precision,
 )
 
 
 class CensusRasterResourceTests(unittest.TestCase):
+    def test_paired_dytb_print_precision_and_magnet_cross_check(self):
+        self.assertEqual(tuple(map(str, reconcile_paired_dytb_grade("10", "10.5", "101", "112"))),
+                         ("10.5", "10.45", "10.55"))
+        for raw, precise, ndpr, magnet in (("10", "10.6", "101", "112"), ("10", "10.5", "101", "116"),
+                                          ("0", "0.5", "101", "101"), ("10", "10.5", "111", "112")):
+            with self.subTest(raw=raw, precise=precise, magnet=magnet):
+                with self.assertRaisesRegex(ValueError, "printed precision"):
+                    reconcile_paired_dytb_grade(raw, precise, ndpr, magnet)
+
     def test_oxide_species_reconciles_glyph_only_with_a_whole_formula_witness(self):
         definition = "Er2O3 + Tm2O3 + Lu2O3"
         for token in ("Er2O3 %", "Er203 %"):
