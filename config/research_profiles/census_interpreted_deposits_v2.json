@@ -133,5 +133,145 @@
       "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
       "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3"
     }
+  ],
+  "reported_hosts": [
+    {
+      "project_id": "AU-785536db5ff12c25350d",
+      "scope": "Circle Valley",
+      "page": 8,
+      "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+      "url": "https://announcements.asx.com.au/asxpdf/20230614/pdf/05qml2ywjd3z1v.pdf",
+      "intake_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+      "issuer": {
+        "page": 1,
+        "quote": "Meeka Metals Limited"
+      },
+      "board_authorisation": {
+        "page": 18,
+        "quote": "This announcement has been authorised for release by the Company’s Board of Directors."
+      },
+      "quote": "The mineralisation is hosted in weathered residual saprolitic clays derived from the rocks of the Biranup Zone.",
+      "section": {
+        "start": "CIRCLE VALLEY MINERAL RESOURCE – SUMMARY OF MATERIAL INFORMATION",
+        "end": "The mineralisation is interpreted to have weathered from the underlying Biranup"
+      },
+      "publication": {
+        "page": 1,
+        "quote": "14 June 2023"
+      }
+    },
+    {
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "scope": "Condingup",
+      "page": 1,
+      "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe",
+      "url": "https://announcements.asx.com.au/asxpdf/20231009/pdf/05vv5rc2z18czg.pdf",
+      "intake_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+      "issuer": {
+        "page": 1,
+        "quote": "EMU NL",
+        "context": "EMU NL (ASX:EMU)"
+      },
+      "ticker": {
+        "page": 1,
+        "quote": "ASX:EMU"
+      },
+      "quote": "This proof-of-concept drilling effectively demonstrated that substantial concentrations of REEs are hosted in the deeper clay trap zones within the weathering profile overlying fresh host Booanya granites.",
+      "section": {
+        "start": "Condingup REE Project near Esperance WA.",
+        "end": "HIGHLIGHTS"
+      },
+      "region": {
+        "start_line": 9,
+        "end_line": 23,
+        "column": 25
+      },
+      "publication": {
+        "page": 1,
+        "quote": "9 October 2023"
+      }
+    },
+    {
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "scope": "MIN5532",
+      "page": 19,
+      "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85",
+      "url": "https://announcements.asx.com.au/asxpdf/20230331/pdf/45n6v6y294sty1.pdf",
+      "intake_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+      "issuer": {
+        "page": 1,
+        "quote": "Astron Corporation Limited",
+        "context": "Astron Corporation Limited (Astron, ASX: ATR)"
+      },
+      "ticker": {
+        "page": 1,
+        "quote": "ASX: ATR",
+        "context": "Astron Corporation Limited (Astron, ASX: ATR)"
+      },
+      "quote": "• WIM style, fine-grained heavy mineral sand deposit within the Loxton Sand.",
+      "jorc": {
+        "license": "MIN5532",
+        "lines": [
+          21,
+          22
+        ],
+        "column": 115,
+        "cover_scope": "Licence MIN5532, which is the site of Phase 1 of the Donald Rare Earth and Mineral Sands Project",
+        "local_scope": "The new resource estimation model covers MIN5532."
+      },
+      "publication": {
+        "page": 1,
+        "quote": "31 March 2023"
+      }
+    },
+    {
+      "project_id": "AU-02d486d425ca0792bdc5",
+      "scope": "Comet",
+      "page": 2,
+      "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd",
+      "url": "https://announcements.asx.com.au/asxpdf/20230224/pdf/45lzt03nn91lrn.pdf",
+      "intake_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+      "issuer": {
+        "page": 2,
+        "quote": "Petratherm Limited",
+        "context": "Petratherm Limited (ASX: PTR) is pleased to report"
+      },
+      "ticker": {
+        "page": 2,
+        "quote": "ASX: PTR",
+        "context": "Petratherm Limited (ASX: PTR) is pleased to report"
+      },
+      "publication": {
+        "page": 2,
+        "quote": "24 February 2023"
+      },
+      "quote": "The Artemis Prospect is characterised by a high-grade blanket of mineralisation over 1,000 ppm Total Rare Earth Oxide (TREO) hosted within the clay weathering profile, extending over a 1.5 km by 800 metre area.",
+      "section": {
+        "start": "Petratherm Limited (ASX: PTR) is pleased to report exploration drill results from the Comet Rare Earth Project located in the Northern Gawler Craton of South Australia (Figures 1 & 2). Drilling has delineated a major rare earth (REE) occurrence named the Artemis Prospect, less than 15 kilometres southeast of Petratherm’s well- defined Meteor REE Prospect (refer ASX announcement 15 February 2023).",
+        "end": "Mineralisation starts at shallow depths"
+      },
+      "nested_scope": "Artemis Prospect"
+    },
+    {
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "scope": "Peak Charles",
+      "page": 2,
+      "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750",
+      "url": "https://announcements.asx.com.au/asxpdf/20230420/pdf/45nv1s90bdl8m4.pdf",
+      "intake_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+      "issuer": {
+        "page": 2,
+        "quote": "Moho Resources Ltd"
+      },
+      "board_authorisation": {
+        "page": 9,
+        "quote": "The Board of Directors of Moho Resources Ltd authorised this announcement to be given to ASX."
+      },
+      "quote": "Moho Resources Ltd (Moho or the Company) is pleased to advise that the assay results have been received for the first pass aircoredrilling program at its Peak Charles Project in WA and confirm the presence of clay-hosted rare earth elements (REE) mineralisation.",
+      "publication": {
+        "page": 1,
+        "quote": "20 April 2023"
+      }
+    }
   ]
 }

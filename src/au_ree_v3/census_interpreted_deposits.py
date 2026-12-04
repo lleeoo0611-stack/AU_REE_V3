@@ -3,13 +3,15 @@
 from dataclasses import asdict
 import re
 
+from .attribute_batches import NativeRegion, bind_jorc_geology_row
 from .census_display_evidence import recovered_exploration_edition, source_anchor
+from .census_public_disclosures import replay_public_disclosure
 from .contracts.temporal import date_bounds, evaluate_temporal
-from .deposit_classification import APPROVED_LABELS, matches_reported_mineral_sands, read_interpreted_deposit
+from .deposit_classification import APPROVED_LABELS, matches_reported_mineral_sands, read_interpreted_deposit, reported_geological_host
 from .development import bind_native_quote, reported_calendar_date
 from .documents import DocumentError
 from .exchange_listing import same_registered_issuer
-from .issuer_status import index_scope_aliases
+from .issuer_status import bind_index_scope, index_scope_aliases
 from .project_scope_evidence import bind_project_section
 from .sources import validate_edition_proofs
 
@@ -70,6 +72,112 @@ def interpreted_deposit_facts(spec, editions, registry, survey, timezone, cutoff
         yield pid, APPROVED_LABELS[claim.term], proof, {"scope": claim.scope, "statement_date": claim.publication_date}
     yield from reported_mineral_sand_facts(spec.get("reported_mineral_sands", ()), editions, registry,
                                           survey, timezone, cutoff)
+    yield from dated_host_facts(spec.get("reported_hosts", ()), registry, survey, cutoff)
+
+
+def _host_release_anchors(document, key, pin, project):
+    party = pin["issuer"]
+    issuer = bind_native_quote(document, key, party["page"], party["quote"], "DEPOSIT_METHOD_ISSUER",
+                               context=party.get("context"))
+    if not same_registered_issuer(issuer.quote, project.developer):
+        return ()
+    if code_spec := pin.get("ticker"):
+        signing = bind_native_quote(document, key, code_spec["page"], code_spec["quote"], "ASX_TICKER_ANCHOR",
+                                    context=code_spec.get("context"))
+        ticker = re.fullmatch(r"ASX(?:\s+Code)?\s*:\s*([A-Z0-9]{2,8})", signing.quote, re.I)
+        if not ticker or ticker[1] != project.listing_code:
+            return ()
+    else:
+        board = pin["board_authorisation"]
+        signing = bind_native_quote(document, key, board["page"], board["quote"], "ISSUER_EXCHANGE_AUTHORISATION")
+        authorisation = (
+            r"This announcement has been authori[sz]ed for release by the Company[’']s Board of Directors\."
+            rf"|The Board of Directors of {re.escape(issuer.quote)} authori[sz]ed this announcement to be given to ASX\."
+        )
+        if not re.fullmatch(authorisation, signing.quote, re.I):
+            return ()
+    clock = pin["publication"]
+    printed = bind_native_quote(document, key, clock["page"], clock["quote"], "DEPOSIT_METHOD_PUBLICATION_DATE")
+    return issuer, signing, printed
+
+
+def _licensed_jorc_host(document, key, pin, project):
+    license_id = project.name.partition(" — ")[2].removesuffix(" resource scope")
+    location = pin["jorc"]
+    if not re.fullmatch(r"MIN\d{3,7}", license_id) or license_id != location["license"]:
+        return ()
+    region = NativeRegion(pin["page"], *location["lines"], location["column"])
+    statement, criterion = bind_jorc_geology_row(document, key, region, pin["quote"])
+    cover = bind_native_quote(document, key, 1, location["cover_scope"], "DEPOSIT_METHOD_PROJECT_SCOPE")
+    local = bind_native_quote(document, key, region.page, location["local_scope"], "DEPOSIT_METHOD_PROJECT_SCOPE")
+    parent = project.name.partition(" — ")[0]
+    named_scope = re.compile(rf"\b{re.escape(license_id)}\b.*\b{re.escape(parent)}\b", re.I)
+    prior_lines = document.locate(region.page).text.splitlines()[:region.start_line - 1]
+    if (not named_scope.search(cover.quote)
+            or not re.fullmatch(
+                rf"(?:This report covers the area of mining licence {license_id}(?: owned by [A-Za-z]+)?|"
+                rf"The new resource estimation model covers {license_id})\.", local.quote, re.I,
+            ) or not any(local.quote in " ".join(line.split()) for line in prior_lines)):
+        return ()
+    return statement, criterion, cover, local
+
+
+def _narrative_host(document, key, pin, project):
+    if " — " in project.name:
+        return ()
+    if section := pin.get("section"):
+        region = NativeRegion(pin["page"], **pin["region"]) if "region" in pin else None
+        start, statement, end = bind_project_section(
+            document, key, pin["page"], subject=pin["scope"], quote=pin["quote"], region=region, **section,
+        )
+        return statement, start, end
+    statement = bind_index_scope(document, key, project, {part: pin[part] for part in ("scope", "page", "quote")})
+    return (statement,)
+
+
+def _reported_host(pin, project, survey, cutoff):
+    scope = pin["scope"]
+    if scope not in index_scope_aliases(project):
+        return None
+    edition, decision = replay_public_disclosure(pin, survey, cutoff)
+    document = survey.cache.pdf(survey.cas.read(edition["sha256"]), edition["sha256"])
+    key = edition["source_key"]
+    release = _host_release_anchors(document, key, pin, project)
+    if not release or reported_calendar_date(release[-1].quote) != decision.publication_date:
+        return None
+    jorc = "jorc" in pin
+    anchors = _licensed_jorc_host(document, key, pin, project) if jorc else _narrative_host(document, key, pin, project)
+    if not anchors or not (code := reported_geological_host(anchors[0].quote, jorc_commentary=jorc)):
+        return None
+    statement = anchors[0]
+    nested = pin.get("nested_scope")
+    if nested:
+        if len(anchors) != 3 or not (
+            re.search(rf"\bnamed the {re.escape(nested)}\b", anchors[1].quote, re.I)
+            and re.match(rf"The {re.escape(nested)}\b", statement.quote, re.I)
+        ):
+            return None
+        scope = f"{scope} · {nested}"
+    if jorc:
+        scope = f'{project.name.partition(" — ")[0]} · {pin["jorc"]["license"]}'
+    day = decision.publication_date
+    proof = source_anchor(edition, page=statement.page, quote=statement.quote, locator=statement.locator,
+                          published_at=day, scope=scope, rule="census-dated-reported-host-v1",
+                          decision=19, interpretation=code, temporal_decision=decision.to_dict(),
+                          anchors=[a.to_dict() for a in (*anchors, *release)], display_only=True)
+    return APPROVED_LABELS[code], proof, {"scope": scope, "statement_date": day}
+
+
+def dated_host_facts(pins, registry, survey, cutoff):
+    """Project reported geological hosts from exact dated publisher editions."""
+    for pin in pins:
+        pid = pin["project_id"]
+        try:
+            evidence = _reported_host(pin, registry[pid], survey, cutoff)
+        except (OSError, ValueError, DocumentError, KeyError):
+            continue
+        if evidence:
+            yield pid, *evidence
 
 
 def _reported_style_statement(pin, edition, project, document):

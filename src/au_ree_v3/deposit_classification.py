@@ -219,6 +219,32 @@ def matches_reported_mineral_sands(claim, code, glossary=""):
     return any(re.search(pattern, claim, re.I) for pattern in _MINERAL_SAND_STYLE.get(code, ()))
 
 
+_REPORTED_CLAY_RELATIONS = (
+    r"The mineralisation is hosted in (?:weathered residual )?saprolitic clays? derived from [^.]+\.",
+    r"(?:This )?proof[- ]of[- ]concept drilling (?:effectively )?demonstrated that substantial concentrations of "
+    r"REEs? are hosted in the (?:deeper )?clay trap zones within the weathering profile [^.]+\.",
+    r"The [A-Za-z][\w -]{0,49} Prospect is characterised by a [^.]{1,160} Total Rare Earth Oxide \(TREO\) "
+    r"hosted within the clay weathering profile, extending over a [\d.]+ km by [\d,]+ metre area\.",
+    r"[^.;]{1,350}\bassay results have been received[^.;]{1,220}"
+    r"\bconfirm the presence of clay-hosted rare earth elements \(REE\) mineralisation\.",
+)
+_REPORTED_JORC_SAND = re.compile(
+    r"(?:• )?(?:[A-Z]{2,6} style, )?fine-grained heavy mineral sands? deposit within [A-Za-z][A-Za-z -]{1,80}\.",
+    re.I,
+)
+
+
+def reported_geological_host(quote, *, jorc_commentary=False):
+    """Read a geological relation without inferring an adsorption mechanism."""
+    if _NON_ASSERTION.search(quote) or _TENTATIVE.search(quote):
+        return None
+    if jorc_commentary:
+        return "HEAVY_MINERAL_SANDS" if _REPORTED_JORC_SAND.fullmatch(quote) else None
+    if any(re.fullmatch(pattern, quote, re.I) for pattern in _REPORTED_CLAY_RELATIONS):
+        return "iac"
+    return None
+
+
 def _interpreted_anchors(binding, edition, document):
     key = edition["source_key"]
     roles = {
