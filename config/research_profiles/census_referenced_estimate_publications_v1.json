@@ -25,6 +25,32 @@
           "total": "TOTAL 29.93 0.93 0.32 276,955"
         }
       }
+    },
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "report_sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+      "kind": "CLASSIFIED_GLOBAL_PANEL",
+      "report_table": {
+        "page": 39,
+        "heading": "Table 7-1: Cummins Range Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)",
+        "header_line": 20,
+        "first_data_line": 23
+      },
+      "date_quote": "The updated Mineral Resource Estimate was announced by RareX on 1 May 2023 and estimates a deposit with significant rare earths, dominated by neodymium and praseodymium, the magnet rare earths, significant amount of phosphate and, additionally, appreciable amounts of scandium and niobium 61.",
+      "stability_quote": "The Company confirms that it is not aware of any new information or data that materially affects the information included in that announcement and that all material assumptions and technical parameters underpinning the estimates in that announcement continue to apply and have not materially changed.",
+      "table_reference": "Summaries of the MRE are presented in Table 7-1, Table 7-2 and Table 7-3.",
+      "release_note": "61 ASX Announcement 01 May 2023: Cummins Range Resource Soars to 519Mt 0.32% TREO, 4.6% P2O5",
+      "original": {
+        "source_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+        "capture_sha256": "c555ab2e3cf5d8055ee7ccec9f68a774bf88c92ad31a9b8f273e0c739078aed9",
+        "title": "Cummins Range Resource soars to 519Mt at 0.32% TREO, 4.6% P2O5",
+        "table": {
+          "page": 2,
+          "heading": "Table 1. Cummins Range Mineral Resource Estimate, P2O5≥2.5%",
+          "header_line": 21,
+          "first_data_line": 23
+        }
+      }
     }
   ]
 }
