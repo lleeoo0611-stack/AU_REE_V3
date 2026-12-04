@@ -7,7 +7,10 @@ from .attribute_batches import NativeRegion, bind_jorc_geology_row
 from .census_display_evidence import recovered_exploration_edition, source_anchor
 from .census_public_disclosures import replay_public_disclosure
 from .contracts.temporal import date_bounds, evaluate_temporal
-from .deposit_classification import APPROVED_LABELS, matches_reported_mineral_sands, read_interpreted_deposit, reported_geological_host
+from .deposit_classification import (
+    APPROVED_LABELS, matches_named_sedimentary_heavy_minerals, matches_reported_mineral_sands,
+    read_interpreted_deposit, reported_geological_host,
+)
 from .development import bind_native_quote, reported_calendar_date
 from .documents import DocumentError
 from .exchange_listing import same_registered_issuer
@@ -36,7 +39,7 @@ def registered_interpretation(claim, project):
                 same_registered_issuer(issuer[1], project.developer))
 
 
-def interpreted_deposit_facts(spec, editions, registry, survey, timezone, cutoff):
+def interpreted_deposit_facts(spec, editions, registry, survey, timezone, cutoff, *, sedimentary=None):
     """Require identical bytes, native F-19 anchors and the shared temporal gate."""
     if spec["schema"] != SCHEMA:
         raise ValueError("Unsupported interpreted deposit Census schema")
@@ -72,6 +75,10 @@ def interpreted_deposit_facts(spec, editions, registry, survey, timezone, cutoff
         yield pid, APPROVED_LABELS[claim.term], proof, {"scope": claim.scope, "statement_date": claim.publication_date}
     yield from reported_mineral_sand_facts(spec.get("reported_mineral_sands", ()), editions, registry,
                                           survey, timezone, cutoff)
+    if sedimentary is not None:
+        if sedimentary["schema"] != "census-named-sedimentary-hosts-v1":
+            raise ValueError("Unsupported Census sedimentary host schema")
+        yield from reported_mineral_sand_facts(sedimentary["bindings"], editions, registry, survey, timezone, cutoff)
     yield from dated_host_facts(spec.get("reported_hosts", ()), registry, survey, cutoff)
 
 
@@ -180,10 +187,24 @@ def dated_host_facts(pins, registry, survey, cutoff):
             yield pid, *evidence
 
 
+def _named_sedimentary_style(pin, document, key):
+    host = pin["stratigraphic_host"]
+    if pin["code"] != "HEAVY_MINERAL_SANDS":
+        return None, ()
+    statement = bind_native_quote(document, key, pin["page"], pin["quote"], "DEPOSIT_METHOD_CLASSIFICATION_QUOTE")
+    anchors = bind_project_section(document, key, host["page"], subject=pin["scope"],
+                                   quote=host["quote"], start=host["start"], end=host["end"],
+                                   neighboring_subjects=host.get("neighboring_subjects", ()))
+    if not matches_named_sedimentary_heavy_minerals(statement.quote, anchors[1].quote, pin["scope"]):
+        return None, ()
+    return statement, (statement, *anchors)
+
+
 def _reported_style_statement(pin, edition, project, document):
     key, scope = edition["source_key"], pin["scope"]
-    cover = bind_native_quote(document, key, 1, pin["title"], "DEPOSIT_METHOD_PROJECT_SCOPE")
-    if (pin["registered_name"] != project.name or not re.match(rf"{re.escape(scope)}\b", project.name, re.I)
+    cover = bind_native_quote(document, key, pin.get("title_page", 1), pin["title"], "DEPOSIT_METHOD_PROJECT_SCOPE")
+    scope_pattern = rf"(?<!\w){re.escape(scope)}(?!\w)" if "stratigraphic_host" in pin else rf"^{re.escape(scope)}\b"
+    if (pin["registered_name"] != project.name or not re.search(scope_pattern, project.name, re.I)
             or not re.search(rf"\b{re.escape(scope)}\b", cover.quote, re.I)):
         return None, ()
     issuer = pin["issuer"]
@@ -191,6 +212,9 @@ def _reported_style_statement(pin, edition, project, document):
                                   context=issuer.get("context"))
     if not same_registered_issuer(authority.quote, project.developer):
         return None, ()
+    if "stratigraphic_host" in pin:
+        statement, witnesses = _named_sedimentary_style(pin, document, key)
+        return statement, (cover, authority, *witnesses)
     quote, page = pin["quote"], pin["page"]
     if section := pin.get("section"):
         anchors = bind_project_section(document, key, page, subject=scope, quote=quote, **section)
@@ -208,26 +232,38 @@ def _reported_style_statement(pin, edition, project, document):
     return statement, (cover, authority, *anchors, *((glossary,) if glossary else ()))
 
 
+def _sand_report_edition(pin, editions, survey, timezone, cutoff):
+    sha, pid = pin["source_sha256"], pin["project_id"]
+    if "intake_sha256" in pin:
+        edition, decision = replay_public_disclosure(pin, survey, cutoff)
+        return edition, decision, survey.cache.pdf(survey.cas.read(sha), sha)
+    edition = next((row for row in editions.get(pid, ()) if row["project_ids"] == [pid] and
+                    (row["sha256"], row["receipt_sha256"], row["kind"]) ==
+                    (sha, pin["capture_sha256"], "pdf")), None)
+    if edition is None:
+        return None, None, None
+    witnesses = validate_edition_proofs(survey.cas, edition, timezone)
+    decision = evaluate_temporal(source_sha256=sha, cutoff=cutoff, observation_role="DOCUMENT",
+                                 acquired_at=edition["acquired_at"], evidence=witnesses)
+    return edition, decision, survey.document(sha)
+
+
 def reported_mineral_sand_facts(pins, editions, registry, survey, timezone, cutoff):
     """Verify the exact report, reported date, subject section and source wording."""
     for pin in pins:
-        pid, sha = pin["project_id"], pin["source_sha256"]
-        edition = next((row for row in editions[pid] if row["project_ids"] == [pid] and
-                        (row["sha256"], row["receipt_sha256"], row["kind"]) ==
-                        (sha, pin["capture_sha256"], "pdf")), None)
-        if not edition or not (document := survey.document(sha)):
-            continue
+        pid = pin["project_id"]
         try:
-            witnesses = validate_edition_proofs(survey.cas, edition, timezone)
-            printed = bind_native_quote(document, edition["source_key"], 1, pin["printed_date"],
-                                        "DEPOSIT_METHOD_REPORT_DATE")
+            edition, decision, document = _sand_report_edition(pin, editions, survey, timezone, cutoff)
+            if document is None or decision.status != "ELIGIBLE":
+                continue
+            printed = bind_native_quote(document, edition["source_key"], pin.get("printed_date_page", 1),
+                                        pin["printed_date"], "DEPOSIT_METHOD_REPORT_DATE",
+                                        context=pin.get("printed_date_context"))
             day = reported_calendar_date(_ORDINAL.sub(r"\1 ", printed.quote))
-            decision = evaluate_temporal(source_sha256=sha, cutoff=cutoff, observation_role="DOCUMENT",
-                                         acquired_at=edition["acquired_at"], evidence=witnesses)
             statement, anchors = _reported_style_statement(pin, edition, registry[pid], document)
         except (OSError, ValueError, DocumentError):
             continue
-        if (not statement or decision.status != "ELIGIBLE"
+        if (not statement or ("intake_sha256" in pin and day != decision.publication_date)
                 or date_bounds(day)[1] > date_bounds(decision.earliest_proven_public_date)[1]):
             continue
         proof = source_anchor(

@@ -1,0 +1,55 @@
+{
+  "schema": "census-named-sedimentary-hosts-v1",
+  "bindings": [
+    {
+      "code": "HEAVY_MINERAL_SANDS",
+      "scope": "WIM100",
+      "registered_name": "Wimmera Mineral Sands Project — Iluka WIM100",
+      "title": "WIM100 Mineral Resource estimate increase",
+      "printed_date": "29 January 2026",
+      "issuer": {"page": 1, "quote": "ILUKA RESOURCES LIMITED", "context": "ILUKA RESOURCES LIMITED (ASX:ILU)"},
+      "quote": "WIM100 is one of four fine-grained heavy mineral (HM) deposits held by Iluka in western Victoria.",
+      "page": 1,
+      "stratigraphic_host": {
+        "page": 2,
+        "start": "The WIM100 deposit is located along the south eastern margin of the Murray Basin geomorphological province in the state of Victoria, Australia (Figure 1).",
+        "quote": "The zone of mineralisation grading in excess of 1% HM is hosted in a single tabular horizon within the Loxton-Parilla Sand (LPS) geological unit.",
+        "end": "The Wimmera Industrial Minerals (WIM)-style HM deposits were historically delineated by Conzinc RioTinto of Australia Exploration (CRAE) in the 1980s.",
+        "neighboring_subjects": ["WIM50", "WIM50 North"]
+      },
+      "project_id": "AU-ff758cad5beb276d327d",
+      "source_sha256": "c2a8b91970be9298bae77c8547268abd7f0969e8ceebeb7cf73530fa6d965e77",
+      "capture_sha256": "ec3e3667c3a9a2d34b6196b884c816c285fd7713637c69d9515cab3c041c7ffd"
+    },
+    {
+      "code": "HEAVY_MINERAL_SANDS",
+      "scope": "Euston",
+      "registered_name": "Euston Mineral Sands Project",
+      "title": "EUSTON NEW SOUTH WALES",
+      "title_page": 41,
+      "printed_date": "21 February 2023",
+      "printed_date_page": 71,
+      "printed_date_context": "T O’Leary Managing Director 21 February 2023",
+      "issuer": {"page": 2, "quote": "Iluka Resources Limited", "context": "Iluka Resources Limited (Iluka) is an international critical minerals company"},
+      "page": 41,
+      "quote": "The Euston deposit is a traditional mineral sands deposit. Located in western New South Wales, the deposit has significant zircon and rutile assemblages",
+      "project_id": "AU-3a0020b6daf659f62138",
+      "source_sha256": "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53",
+      "capture_sha256": "b6cf0dac942b0837f09eaa6088d3890ca2da7b9a946e141f094e8645079c00bf"
+    },
+    {
+      "code": "HEAVY_MINERAL_SANDS",
+      "scope": "Coburn",
+      "registered_name": "Coburn Mineral Sands Project",
+      "title": "Coburn Mineral Sands Project, WA",
+      "printed_date": "16 April 2019",
+      "issuer": {"page": 7, "quote": "Strandline Resources Limited", "context": "Strandline Resources Limited (ASX: STA) is an emerging heavy mineral sands (HMS) developer"},
+      "page": 20,
+      "quote": "Coburn is a world-scale mineral sands deposit, containing a rich zircon-titanium HM assemblage",
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "source_sha256": "7dd531dd8e3153df6f71d9eb7e745abbeafe3fb8d19d89175ec05842c2841ddb",
+      "url": "https://announcements.asx.com.au/asxpdf/20190416/pdf/444bvb2ym8vvt9.pdf",
+      "intake_sha256": "a146ec1c420d3e3b99a532cda39a489a5fcb8addbca7da656a6b69c27fa8d8bb"
+    }
+  ]
+}

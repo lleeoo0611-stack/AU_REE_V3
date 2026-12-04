@@ -774,7 +774,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     add_scoped_clay(projects, scoped_clay_facts(inputs.get("public_disclosure_bundle"), display_sources,
                                               registered, survey, qualified, manifest["cutoff"]))
     add_scoped_clay(projects, interpreted_deposit_facts(
-        inputs["census_interpreted_deposits_v2"], sources, registered, survey, timezone, manifest["cutoff"]))
+        inputs["census_interpreted_deposits_v2"], sources, registered, survey, timezone, manifest["cutoff"],
+        sedimentary=inputs["census_named_sedimentary_hosts_v1"]))
     for pid, (field, value, origin, proof, fields) in supplemental_forecasts(
             inputs["production_forecast_bindings_v12"]["cases"], display_sources, registered, survey, manifest["cutoff"],
             qualified=qualified, study_profile=inputs["census_linked_study_sections_v1"]):
