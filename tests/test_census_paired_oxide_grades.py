@@ -1,10 +1,11 @@
 """Keep as-printed primary ore grades separate from neighbouring oxide proportions."""
 
 from copy import deepcopy
+import json
 from types import SimpleNamespace
 from unittest import TestCase
 
-from au_ree_v3.census_display_paired_oxides import paired_original_oxide_grades
+from au_ree_v3.census_display_paired_oxides import paired_cerium_mass, paired_original_oxide_grades
 from au_ree_v3.documents import PDFDocument
 
 
@@ -13,6 +14,92 @@ def _line(columns):
     for start, value in columns:
         line[start:start + len(value)] = value
     return "".join(line).rstrip()
+
+
+class CensusPairedCeriumMass(TestCase):
+    def setUp(self):
+        self.source = "a" * 64
+        self.caption = "Table 1 – Example Mineral Resource"
+        self.chemistry = ("TREO = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + "
+                          "Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 + Tm2O3 + Yb2O3 + Lu2O3 + Y2O3")
+        self.exclusion = "TREO-CeO2 = TREO grade minus CeO2"
+        self.dry = "Tonnages are estimated on a dry basis."
+        self.panel = "\n".join((
+            self.caption, _line([(0, "Class"), (15, "Tonnes"), (33, "TREO"), (46, "TREO-CeO2")]),
+            _line([(16, "(Mt)"), (33, "(ppm)"), (46, "(ppm)")]),
+            _line([(0, "Total"), (20, "98"), (33, "890"), (48, "660")]),
+            self.chemistry, self.exclusion,
+        ))
+        self.project = {"project_id": "project", "cells": {"el_ceo2": {"entries": []}},
+                        "oxide_table_review": {"sha256": self.source, "combined_only_fields": ["el_ceo2"],
+                                               "temporal_decision_id": "decision", "statement_id": "statement",
+                                               "selected_row_locator": "PDF page 1, line 4"}}
+        self.profile = {"schema": "census-paired-cerium-mass-v1", "sources": {self.source: {
+            "panel": {"anchor": self.anchor(1, 1, self.caption), "anchor_end": 1, "tiers": [2, 3],
+                      "alignment": "NEAREST_HEADER"},
+            "total_row": 4, "chemistry": self.anchor(1, 5, self.chemistry),
+            "exclusion": self.anchor(1, 6, self.exclusion), "dry_ore": self.anchor(2, 1, self.dry),
+        }}}
+        base = {"project_id": "project", "release_id": "release", "source_sha256": self.source,
+                "source_table": self.caption, "source_row": "Total", "physical_page": "1", "scope_id": "scope",
+                "scope": "Example", "statement_id": "statement", "category": "INFERRED_ONLY", "effective_date": "",
+                "temporal_decision_id": "decision", "value_origin": "FORMAL_SELECTION", "temporal_status": "ELIGIBLE",
+                "material_basis": "WHOLE_ORE", "chemical_basis": "TREO", "denominator_basis": "WHOLE_ORE",
+                "metadata_evidence": json.dumps({"cutoff_grade": "430", "cutoff_unit": "ppm",
+                                                 "cutoff_analyte": "TREO-CeO2", "effective_date_upper_bound": "2023-06-14"})}
+        self.statuses = {
+            ("project", "ore_mt"): {**base, **self.selected("Tonnes", "98", "Mt", "98", "Mt", "21-22")},
+            ("project", "treo_grade_pct"): {**base, **self.selected("TREO", "890", "ppm", "0.0890", "%", "34-36")},
+        }
+        self.edition = {self.source: {"sha256": self.source, "receipt_sha256": "receipt", "project_ids": ["project"],
+                                     "final_url": "https://issuer.example/report.pdf"}}
+        self.temporal = SimpleNamespace(status="ELIGIBLE", source_sha256=self.source, decision_id="source-decision",
+                                        publication_date="2023-06-14")
+
+    @staticmethod
+    def anchor(page, line, quote):
+        return {"page": page, "locator": f"PDF page {page}, line {line}", "quote": quote}
+
+    @staticmethod
+    def selected(heading, token, raw_unit, value, unit, columns):
+        return {"source_column": heading, "raw_value": token, "raw_unit": raw_unit, "value": value, "unit": unit,
+                "observation_id": heading, "locator": f"PDF page 1, line 4, columns {columns}; native table",
+                "precision": json.dumps({"token": token, "unit": raw_unit,
+                                         "rounding_interval": [str(int(token) - .5), str(int(token) + .5)]})}
+
+    def replay(self, *, panel=None, dry=None, statuses=None):
+        doc = PDFDocument(self.source, (panel or self.panel, dry or self.dry), "native-pdf-layout")
+        return paired_cerium_mass(self.project, statuses or self.statuses, self.edition,
+                                  SimpleNamespace(document=lambda _: doc), {"receipt": self.temporal}, self.profile)
+
+    def test_registered_formula_from_the_same_selected_row(self):
+        value, proof, fields = self.replay()
+        self.assertEqual((value, fields["unit"], fields["category"]), ("22.54", "kt", "INFERRED_ONLY"))
+        self.assertEqual(proof["metadata"]["rounding_interval"], ["22.32750", "22.75350"])
+        self.assertEqual([(part["value"], part["unit"]) for part in proof["metadata"]["operands"]],
+                         [("98", "Mt"), ("890", "ppm"), ("660", "ppm")])
+        self.assertEqual(fields["input_observation_ids"], ["Tonnes", "TREO"])
+        self.assertEqual(fields["temporal_decision_id"], "decision")
+        self.assertEqual(proof["metadata"]["source_temporal_decision_id"], "source-decision")
+        self.assertNotIn("VERIFIED", fields["badges"])
+
+    def test_refuses_foreign_scope_revised_edition_or_role_and_precision_mismatch(self):
+        for mismatch in ({"scope_id": "foreign"}, {"source_sha256": "new"}, {"denominator_basis": "CONCENTRATE"},
+                         {"value": "0.0889"}, {"locator": "PDF page 1, line 3"}, {"precision": "{}"}):
+            with self.subTest(mismatch=mismatch):
+                statuses = deepcopy(self.statuses)
+                statuses["project", "treo_grade_pct"].update(mismatch)
+                self.assertIsNone(self.replay(statuses=statuses))
+
+    def test_refuses_ambiguous_header_negative_grade_difference_and_foreign_notes(self):
+        for changed in (self.panel.replace("TREO-CeO2", "MREO", 1), self.panel.replace("660", "890"),
+                        self.panel.replace(self.chemistry, "Table 2 – Unrelated\n" + self.chemistry),
+                        self.panel.replace(self.exclusion, "TREO-CeO2 = TREO grade minus CeO2 and Y2O3")):
+            with self.subTest(panel=changed):
+                self.assertIsNone(self.replay(panel=changed))
+        self.assertIsNone(self.replay(dry="Wet tonnages"))
+        self.temporal.status = "INELIGIBLE"
+        self.assertIsNone(self.replay())
 
 
 class CensusPairedOxideGrades(TestCase):

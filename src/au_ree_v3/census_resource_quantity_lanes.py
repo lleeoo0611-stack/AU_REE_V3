@@ -27,6 +27,26 @@ def read_line_spans(document, page, number):
     return layout_line_spans(line, page, number, disjoint=True)
 
 
+def _nearest_heading(span, headings):
+    center = span.start_column + span.end_column
+    distances = {heading: abs(heading.start_column + heading.end_column - center) for heading in headings}
+    return unique_match(heading for heading in headings if distances[heading] == min(distances.values()))
+
+
+def _nearest_panel_lane(document, page, header, units, row, field, unit):
+    headings = read_line_spans(document, page, header)
+    heading = unique_match(part for part in headings if part.text == field)
+    if heading is None:
+        return None
+    witness = unique_match(part for part in read_line_spans(document, page, units)
+                           if _nearest_heading(part, headings) == heading)
+    value = unique_match(part for part in read_line_spans(document, page, row)
+                         if _nearest_heading(part, headings) == heading)
+    if witness and value and witness.text.strip("()") == unit and re.fullmatch(NUMBER, value.text):
+        return value.text, heading, witness, value
+    return None
+
+
 def read_quantity_lane(document, page, lane):
     heading_line, label = lane["heading"]
     unit = lane["unit"]
@@ -83,9 +103,12 @@ def read_panel_cells(document, panel, label, row, required):
         raise ValueError("Resource group panel crosses the next numbered table")
     if read_line_spans(document, page, row)[0].text.casefold() != label.casefold():
         raise ValueError("The component or aggregate row label differs")
-    cells = [read_quantity_lane(document, page, {"heading": (header, field), "unit_line": units, "unit": unit, "row": row,
-                                   "unit_label": panel.get("unit_labels", {}).get(field)})
-             for field, unit in required]
+    if panel.get("alignment") == "NEAREST_HEADER":
+        cells = [_nearest_panel_lane(document, page, header, units, row, field, unit) for field, unit in required]
+    else:
+        cells = [read_quantity_lane(document, page, {"heading": (header, field), "unit_line": units, "unit": unit, "row": row,
+                                       "unit_label": panel.get("unit_labels", {}).get(field)})
+                 for field, unit in required]
     if any(cell is None for cell in cells) or len({cell[3] for cell in cells}) != len(cells):
         raise ValueError("Missing or overlapping resource group lanes")
     return {field: {"literal": cell[0], "header": cell[1].to_dict(), "unit": cell[2].to_dict(), "value": cell[3].to_dict()}
