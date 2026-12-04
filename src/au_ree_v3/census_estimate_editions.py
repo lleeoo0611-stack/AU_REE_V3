@@ -7,9 +7,10 @@ from .census_display_oxide_geometry import read_footer_estimate_panel
 from .census_scoped_restatements import SCHEMA, bound_asx_estimate, bound_scope_statement_id, verified_asx_reaffirmation
 from .development import publication_calendar_date
 from .normalization import exact_unit_exponent, reported_interval
+from .observations import NUMBER
 from .resource_statement_qualifiers import bind_statement_qualifiers, reviewed_resource_effective_date
 from .resource_statement_text import original_resource_quote
-from .resource_table_binding import is_numbered_table_caption, original_line_span
+from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span
 from .table_geometry import open_table_geometry, same_word_lane
 
 
@@ -21,6 +22,12 @@ _FORMULA_SPACING = re.compile(r"\b([A-Z][a-z]?)\s*(\d+)\s*O\s*(\d+)\b")
 _CLASSIFICATION = re.compile(r"^(Measured|Indicated|Inferred|Totals?)\s+\d", re.I)
 _FIRST_INCLUSION = re.compile(r"\binclud(?:es|ed) the (.+?) deposit for the first time\b", re.I)
 _EFFECTIVE_DATE_LABEL = re.compile(r"\b(?:effective date|date of (?:the )?(?:mineral )?resource estimate)\b", re.I)
+_PANEL_VALUE = re.compile(rf"(?:{NUMBER}|[-–]+)")
+_THM_CUTOFF = re.compile(rf"cut[ -]?off grade of ({NUMBER})% total heavy mineral recoverable in the range "
+                         r"(\d+)[-–](\d+) microns", re.I)
+_THM_PARTITION = re.compile(r"Particle classification % within -(\d+)\+(\d+) µm (?:THM|total heavy minerals)\b", re.I)
+_REPORTED_ESTIMATE = re.compile(r"\bMineral Resource announced to ASX on (\d{1,2} [A-Za-z]+ \d{4})\. "
+                                r"There was no change to the Project[’']s resource estimate during the quarter\.", re.I)
 
 
 def _witness(document, spec):
@@ -188,6 +195,91 @@ def _report_restatement(survey, pin, document, caption, primary, current, later,
     return earlier_model, later_model, decision, before[1], after[1]
 
 
+def read_reordered_panel(document, table):
+    """Match classified rows by the printed column rails, preserving report precision."""
+    page = table["page"]
+    lines = tuple(document.locate(page).text.splitlines())
+    basis = _THM_PARTITION.search(" ".join(lines[table["basis_line"] - 1].split()))
+    if not basis:
+        return None
+    rails = {}
+    for name, (line, label) in table["columns"].items():
+        matches = [span for span in layout_line_spans(lines[line - 1], page, line, disjoint=True) if span.text == label]
+        if len(matches) != 1:
+            return None
+        rails[name], = matches
+    first, last = table["row_lines"][0], table["row_lines"][-1]
+    if not max(rail.line for rail in rails.values()) < first < last <= len(lines):
+        return None
+    panel = lines[first - 1:last]
+    if any(is_numbered_table_caption(line) or reviewed_resource_effective_date(line) or _EFFECTIVE_DATE_LABEL.search(line)
+           for line in panel):
+        return None
+    signature, evidence = [], []
+    previous = max(rail.line for rail in rails.values())
+    for index, (group, line) in enumerate(table["group_lines"], 1):
+        last_in_group = table["row_lines"][4 * index - 1]
+        if not previous < line < last_in_group or not any(
+                span.text == group for span in layout_line_spans(lines[line - 1], page, line, disjoint=True)):
+            return None
+        previous = last_in_group
+    for line, label in zip(table["row_lines"], table["row_labels"], strict=True):
+        cells = layout_line_spans(lines[line - 1], page, line, disjoint=True)
+        prefix, values = cells[:-len(rails)], cells[-len(rails):]
+        if tuple(span.text for span in prefix) != tuple(label) or len(values) != len(rails):
+            return None
+        readings = []
+        for name, rail in sorted(rails.items()):
+            matches = [span for span in values if column_spans_overlap(rail, span)]
+            if len(matches) != 1 or not _PANEL_VALUE.fullmatch(matches[0].text):
+                return None
+            value, = matches
+            readings.append((name, None if value.text[0] in "-–" else value.text, value.start_column))
+        if len({column for _, _, column in readings}) != len(values):
+            return None
+        signature.append(tuple((name, value) for name, value, _ in readings))
+        evidence.append({"quote": " ".join(lines[line - 1].split()), "locator": f"PDF page {page}, line {line}"})
+    return (basis.groups(), tuple(group for group, _ in table["group_lines"]), tuple(signature)), evidence
+
+
+def _column_passage(document, spec):
+    page, (start, end), column = (spec[key] for key in ("page", "lines", "column"))
+    raw = document.locate(page).text.splitlines()
+    fragments = [[span for span in layout_line_spans(raw[line - 1], page, line, disjoint=True) if span.start_column == column]
+                 for line in range(start, end + 1)]
+    if any(len(parts) != 1 for parts in fragments):
+        return None
+    quote = " ".join(parts[0].text for parts in fragments)
+    return {"page": page, "quote": quote, "locator": f"PDF page {page}, lines {start}-{end}, column {column}"}
+
+
+def _reordered_reaffirmation(survey, pin, origin, document, primary, current, later, later_caption):
+    before = read_reordered_panel(document, pin["original"]["table"])
+    after = read_reordered_panel(later, pin["report_table"])
+    earlier_cutoff = _witness(document, pin["original"]["cutoff_quote"])
+    later_cutoff = _column_passage(later, pin["report_cutoff"])
+    citation = _column_passage(later, pin["panel_citation"])
+    if not before or not after or before[0] != after[0] or not earlier_cutoff or not later_cutoff or not citation:
+        return None
+    old_cut = _THM_CUTOFF.search(earlier_cutoff.text)
+    new_cut = _THM_CUTOFF.search(later_cutoff["quote"])
+    cited_day = _REPORTED_ESTIMATE.search(citation["quote"])
+    if (not old_cut or not new_cut or old_cut.groups() != new_cut.groups() or not cited_day
+            or publication_calendar_date(cited_day[1]) != primary.publication_date
+            or not re.search(rf"\b{re.escape(pin['subject'])}\b", citation["quote"], re.I)
+            or citation["page"] >= later_caption.page):
+        return None
+    decision = verified_asx_reaffirmation(survey, current, primary, primary.cutoff)
+    if decision.status != "ELIGIBLE" or decision.publication_date <= primary.publication_date:
+        return None
+    origin["metadata"].update(classified_panel=before[1], cutoff_reference=_proof(earlier_cutoff))
+    return source_anchor(current, **citation, published_at=decision.publication_date, rule=SCHEMA,
+                         table_caption=later_caption.text, table_reference=_proof(later_caption), classified_panel=after[1],
+                         cutoff_reference=later_cutoff, temporal_decision_id=decision.decision_id,
+                         temporal_decision=decision.to_dict(), original_temporal_decision=primary.to_dict(),
+                         original_resource_release=origin)
+
+
 def _edition_facts(survey, pin, project, scope, current, validity, entries):
     if not (bound := bound_asx_estimate(survey, pin["original"], project, validity, subject=pin["subject"])):
         return
@@ -213,6 +305,10 @@ def _edition_facts(survey, pin, project, scope, current, validity, entries):
         if not detail:
             return
         proof["metadata"]["total_row"] = detail
+    elif "panel_citation" in pin:
+        proof = _reordered_reaffirmation(survey, pin, proof, document, primary, current, later, later_caption)
+        if not proof:
+            return
     elif "restatement_model" in pin:
         result = _report_restatement(survey, pin, document, caption, primary, current, later, later_caption)
         if not result:

@@ -4,12 +4,12 @@ import json
 import re
 import unicodedata
 
-from .census_public_disclosures import exact_public_response
+from .census_public_disclosures import exact_public_response, public_intake_rows
 from .contracts import ContractViolation
 from .contracts.temporal import evaluate_temporal
 from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, bind_native_quote, publication_calendar_date, study_results_released
 from .documents import DocumentError
-from .issuer_publication import PUBLICATION_SCHEMA, verify_publisher_edition
+from .issuer_publication import PUBLICATION_SCHEMA, archive_index_url, parse_archive_index, verify_publisher_edition
 from .project_attributes import validate_attribute_cell
 from .project_scope_evidence import verify_registered_scope
 from .public_source_intake import RECEIPT_SCHEMA
@@ -20,6 +20,11 @@ _STAGE_NAMES = {"Scoping": "Scoping Study", "PFS": "Pre-Feasibility Study", "DFS
 _STUDY_ROLES = {"COMPLETED", "STUDY_RESULTS_RELEASED"}
 _LINKED_STUDY_SECTIONS = "census-linked-study-sections-v1"
 _DATE_ORDINAL = re.compile(r"(?<=\d)(?:st|nd|rd|th)(?= )", re.I)
+_REPORTED_BFS_RESULTS = re.compile(
+    r"^Financial outcomes of the (?P<scope>.+?) Project[’']s Optimi[sz]ed Bankable Feasibility Study "
+    r"are as below [–—-] as reported to the ASX on (?P<day>\d{1,2} [A-Za-z]+ \d{4})\.$", re.I,
+)
+_FINANCIAL_RESULT = re.compile(r"^Internal rate of return \d+(?:\.\d+)?%$", re.I)
 
 
 def _official_capture(pin, store, timezone, cutoff):
@@ -125,6 +130,58 @@ def historical_study_facts(cases, editions, registry, survey, timezone, cutoff):
             continue
         if evidence:
             yield case, edition, project.name, evidence
+
+
+def _read_study_citation(case, project, survey, timezone, cutoff):
+    pin, code = case["report"], project.listing_code
+    decision = _official_capture(pin, survey.cas, timezone, cutoff)
+    if not code or decision.status != "ELIGIBLE":
+        return None
+    sha, page = pin["source_sha256"], pin["physical_page"]
+    raw = survey.cas.read(sha)
+    pdf = survey.cache.pdf(raw, sha)
+    abn = pin["issuer_abn"]
+    issuer = original_resource_quote(pdf, 1, f"{project.developer.upper()} {abn} ASX: {code}")
+    if not re.fullmatch(r"ABN \d{2}(?: \d{3}){3}", abn) or not issuer:
+        return None
+    with open_table_geometry(raw, "pymupdf") as reader:
+        citation = _region(reader, page, pin["citation"])
+        result = _region(reader, page, pin["result"])
+    reported = _REPORTED_BFS_RESULTS.fullmatch(citation["quote"])
+    if not reported or not _FINANCIAL_RESULT.fullmatch(result["quote"]):
+        return None
+    scope, day = reported["scope"], publication_calendar_date(reported["day"])
+    if not day or not day < decision.publication_date or not project.name.casefold().startswith(scope.casefold() + " "):
+        return None
+    archive = case["archive_intake_sha256"]
+    year = int(day[:4])
+    index = archive_index_url(code, year)
+    response = exact_public_response(survey.cas, public_intake_rows(survey.cas, archive), index, "text/html")
+    rows = [row for row in parse_archive_index(survey.cas.read(response["sha256"]), code, year)
+            if row["archive_day"] == day and row["headline"].casefold() == f"Completion of {scope} Optimisation Study".casefold()]
+    if len(rows) != 1:
+        return None
+    return {
+        "sha256": sha, "url": pin["url"], "page": citation["page"], "quote": citation["quote"], "locator": citation["locator"],
+        "published_at": decision.publication_date,
+        "metadata": {"rule": "census-historical-study-releases-v1", "temporal_decision_id": decision.decision_id,
+                     "report_intake_sha256": pin["intake_sha256"], "archive_intake_sha256": archive,
+                     "archive_sha256": response["sha256"], "archive_url": index, "archive_record": rows[0],
+                     "financial_result": result, "issuer_reference": {"quote": issuer.text, "locator": issuer.locator}},
+    }, "BFS", day, scope
+
+
+def cited_study_facts(cases, registry, survey, timezone, cutoff):
+    """Replay a dated release citation against the exchange's matching archival entry."""
+    for case in cases:
+        pid = case["project_id"]
+        try:
+            result = _read_study_citation(case, registry[pid], survey, timezone, cutoff)
+        except (OSError, ValueError, DocumentError):
+            continue
+        if result:
+            proof, stage, day, scope = result
+            yield pid, stage, day, "RESULTS_RELEASE_DATE", scope, proof
 
 
 def selected_study(row, survey, cutoff):
