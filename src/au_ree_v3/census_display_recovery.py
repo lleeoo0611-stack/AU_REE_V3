@@ -43,6 +43,12 @@ _START = re.compile(
     rf"\s*(?P<after>{_DATE}(?:\s*/\s*{_DATE})?)|(?P<before>{_DATE})\s*\(start of production\))\b",
     re.I,
 )
+_TARGET_START_BOUND = re.compile(
+    rf"(?:^|[.!?•]\s+)(?P<claim>targeting (?:fi|ﬁ)rst (?:commercial )?production (?P<bound>by {_DATE}))\b"
+    r"(?!\s*(?:[/–—-]|\bor\b|\bto\b)\s*(?:\d|[QH][1-4])|\s+[QH][1-4]\b)",
+    re.I,
+)
+_DATED_STUDY_NAME = re.compile(r"(.+?)\s+(?:PFS|DFS|BFS|Scoping Study)\s+\(20\d{2}\)", re.I)
 _CLASSES = (
     (re.compile(r"Sub[- ]?total", re.I), "UNASSIGNED_SUBTOTAL", None),
     (re.compile(r"(?:ALL )?Indicated", re.I), "INDICATED_ONLY", "mi"),
@@ -296,6 +302,25 @@ def shared_issuer_websites(projects, registered, registry_sha):
                     "issuer_reference_project_id": source_id, "project_registry_sha256": registry_sha}}}
 
 
+def _planned_start_tokens(lines, index, study):
+    line = lines[index]
+    for match in _START.finditer(line):
+        yield match["after"] or match["before"], match[0], line, index + 1
+    asset = _DATED_STUDY_NAME.fullmatch(study)
+    if not asset:
+        return
+    # Retain a wrapped target only when its own sentence names the study asset.
+    for match in _TARGET_START_BOUND.finditer(line):
+        tail = " ".join(lines[index:index + 3])[match.end():]
+        sentence = re.split(r"(?<=[.!?])\s+", tail, maxsplit=1)[0]
+        if not re.search(rf"(?<!\w){re.escape(asset[1])}(?!\w)", sentence, re.I):
+            continue
+        quote = line[:match.end()] + sentence
+        end_line = next((end + 1 for end in range(index, min(index + 3, len(lines)))
+                         if len(" ".join(lines[index:end + 1])) >= len(quote)), index + 1)
+        yield match["bound"], match["claim"], quote, end_line
+
+
 def planned_production_dates(forecasts, scoped, survey, eligible):
     """Bind an explicit schedule clause to the same verified production study."""
     results = defaultdict(list)
@@ -306,12 +331,13 @@ def planned_production_dates(forecasts, scoped, survey, eligible):
         if not temporal or len(source["project_ids"]) != 1:
             continue
         for page, native in enumerate(survey.pages(sha), 1):
-            for line_no, line in enumerate(native.splitlines(), 1):
-                quote = _plain(line)
-                for match in _START.finditer(quote):
-                    token = match["after"] or match["before"]
-                    proof = source_anchor(source, page=page, quote=quote, locator=f"PDF page {page}, line {line_no}",
-                                          published_at=context["statement_date"], trigger=match[0], role="ENGINEERING_PLAN",
+            lines = tuple(map(_plain, native.splitlines()))
+            for index in range(len(lines)):
+                for token, trigger, quote, end in _planned_start_tokens(lines, index, context["scope"]):
+                    line = index + 1
+                    locator = f"line {line}" if line == end else f"lines {line}-{end}"
+                    proof = source_anchor(source, page=page, quote=quote, locator=f"PDF page {page}, {locator}",
+                                          published_at=context["statement_date"], trigger=trigger, role="ENGINEERING_PLAN",
                                           temporal_decision_id=temporal.decision_id, rule=_METHOD)
                     results[sha, context["scope"], context["statement_date"]].append((token, proof))
     for (sha, study, day), rows in sorted(results.items()):

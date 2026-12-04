@@ -131,7 +131,7 @@ class ProductionScheduleDisplayTest(unittest.TestCase):
         edition = {"sha256": source, "project_ids": ["one"], "receipt_sha256": receipt,
                    "final_url": "https://issuer.example/study.pdf"}
         temporal = SimpleNamespace(status="ELIGIBLE", decision_id="forecast-fixture")
-        annual = {"evidence": {"sha256": source}, "scope": "Example DFS", "statement_date": "2025-02-01"}
+        annual = {"evidence": {"sha256": source}, "scope": "Example DFS (2025)", "statement_date": "2025-02-01"}
 
         def facts(text, source_edition=edition):
             survey = SimpleNamespace(pages=lambda _: (text,))
@@ -143,10 +143,20 @@ class ProductionScheduleDisplayTest(unittest.TestCase):
         self.assertFalse(facts("First production expected in Q4 2028", {**edition, "project_ids": ["one", "two"]}))
         token, scope, day, proof = facts("First production expected in Q4 2028")[0]
         self.assertEqual((token, scope, day, proof["metadata"]["role"]),
-                         ("Q4 2028", "Example DFS", "2025-02-01", "ENGINEERING_PLAN"))
+                         ("Q4 2028", "Example DFS (2025)", "2025-02-01", "ENGINEERING_PLAN"))
         clause = "First production planned for the second half of 2026"
         (token, _, _, proof), = facts(clause)
         self.assertEqual((token, proof["quote"]), ("the second half of 2026", clause))
+        deadline = "Permitting under way. Targeting first production by 2029 when\ndemand for Example improves."
+        (token, _, _, proof), = facts(deadline)
+        self.assertEqual((token, proof["quote"], proof["metadata"]["trigger"]),
+                         ("by 2029", deadline.replace("\n", " "), "Targeting first production by 2029"))
+        self.assertEqual(proof["locator"], "PDF page 1, lines 1-2")
+        self.assertFalse(facts("The company is not targeting first production by 2029."))
+        self.assertFalse(facts("Targeting first ore by 2029."))
+        self.assertFalse(facts("Targeting first production by 2029 for an unrelated deposit. Example is a different asset."))
+        self.assertFalse(facts("Targeting first production by 2029/2030 for Example."))
+        self.assertFalse(facts(f"{deadline}\nFirst production expected in 2028"))
 
     def test_archived_heavy_mineral_limit_retains_qualifier_and_cutoff(self):
         sha = "a" * 64
