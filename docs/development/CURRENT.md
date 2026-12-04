@@ -435,3 +435,5 @@ R247 以截日前封存的發行人手冊補列 Fingerboards 重礦物精礦年�
 R248 以截日前封存的發行人手冊補列 Fingerboards 出貨產品重礦物精礦，候選展示有值達 1,563 格。[逐格產品回讀](../research/census_reported_product_shipment_readback_r248.md)
 
 R249 以精確發行人原件補列 WIM100、Euston 和 Coburn 礦床類型，候選展示有值達 1,566 格。[逐格礦床回讀](../research/census_named_sedimentary_host_readback_r249.md)
+
+R250 以環評原件及公開索引補列 Nolans 礦址座標，候選展示有值達 1,567 格。[逐格座標回讀](../research/census_published_mine_site_readback_r250.md)

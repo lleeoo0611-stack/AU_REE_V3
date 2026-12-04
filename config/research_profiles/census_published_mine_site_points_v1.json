@@ -1,0 +1,57 @@
+{
+  "schema": "census-published-mine-site-points-v1",
+  "bindings": [
+    {
+      "project_id": "AU-1345edd8165c10930e94",
+      "scope": "Nolans",
+      "appendix": "L",
+      "appendix_title": "Acid, Metalliferous Drainage Assessment Report",
+      "register": {
+        "url": "https://ntepa.nt.gov.au/your-business/public-registers/environmental-impact-assessments-register/completed-assessments/register/nolans-project",
+        "sha256": "b5b0818a682e22f785b9d1563442b0beca5084a379fca814844c3c7c8c4db83a",
+        "receipt": "9034d062f4f8ef73edac9471b693dc2ad53dd9b66d8a20b60c6b341de9cda73d"
+      },
+      "index": {
+        "url": "https://ntepa.nt.gov.au/your-business/public-registers/environmental-impact-assessments-register/completed-assessments/register/nolans-project/draft-environmental-impact-statement-eis",
+        "sha256": "bf7428dc5d66ac26bf3f49d6dfbcfb3df633ea88e1e6288bb7ab58b7347cac36",
+        "receipt": "9034d062f4f8ef73edac9471b693dc2ad53dd9b66d8a20b60c6b341de9cda73d"
+      },
+      "assessment": {
+        "url": "https://ntepa.nt.gov.au/_resources/documents/eia/nolans-project/nolans_assessment_report.PDF",
+        "sha256": "d43f5bff884bed139569f0c12e301bcbe8ce5fa017809ae0db9b67e342f45250",
+        "receipt": "9034d062f4f8ef73edac9471b693dc2ad53dd9b66d8a20b60c6b341de9cda73d",
+        "release_page": 2
+      },
+      "pdf": {
+        "url": "https://ntepa.nt.gov.au/_resources/documents/eia/nolans-project/draft-eis/appendicies/nolans_rare_earth_draft_eis_appendixL_acid_metalliferous_drainage_report.pdf",
+        "sha256": "00de1c7d27f2ed72e4b3730b9657facb656445815bd86c3bde7f2cf915647e1d",
+        "receipt": "0cbdebbc4cee93a2f4fef55ef706d774d75c0ab6f34b73a602a702cb5c2fab52"
+      },
+      "publisher_copy": {
+        "url": "https://www.arultd.com/wp-content/uploads/2023/01/Nolans_EIS_Appendix_L_web.pdf",
+        "sha256": "00de1c7d27f2ed72e4b3730b9657facb656445815bd86c3bde7f2cf915647e1d",
+        "receipt": "931b434bc7636ed7e0495c0c0ba1307fd06f720fc7267e58cdcffe9d33256e88"
+      },
+      "edition": {
+        "page": 2,
+        "quote": "May 2016"
+      },
+      "dossier_scope": {
+        "page": 2,
+        "quote": "Nolans Bore EIS"
+      },
+      "site": {
+        "page": 9,
+        "quote": "The Nolans Bore Mine Site is located 135 kilometres to the north-west of Alice Springs and 13 kilometres north west of Aileron community (latitude 22° 34’ 54” longitude 133° 14’ 24” or 7501720 N 319070 E)."
+      },
+      "grid": {
+        "page": 13,
+        "quote": "Grid: GDA 1994 MGA Zone 53"
+      },
+      "grid_scope": {
+        "page": 13,
+        "quote": "Mine site Figure 2"
+      }
+    }
+  ]
+}

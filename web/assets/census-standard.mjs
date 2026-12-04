@@ -76,6 +76,11 @@ function evidenceItem(parent, item) {
     const details = ["礦權邊界的代表點", proof.metadata?.dataset_version_date, proof.metadata?.native_id];
     element("p", details.filter(Boolean).join(" · "), card);
   }
+  if (proof.metadata?.source_context?.scope_role === "EIS_REPORTED_MINE_SITE") {
+    const {native_crs, crs, temporal_decision} = proof.metadata;
+    element("p", `環評原報礦址 · ${native_crs} → ${crs} · 位置精度未聲明`, card);
+    element("p", `同版最遲於 ${temporal_decision.earliest_proven_public_date} 已公開`, card);
+  }
   if (proof.quote) element("blockquote", proof.quote, card);
   if (proof.metadata?.reported_context_witness) {
     element("blockquote", proof.metadata.reported_context_witness.quote, card);
