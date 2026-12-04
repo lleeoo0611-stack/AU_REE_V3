@@ -1,0 +1,156 @@
+"""Bind a published aggregate to the independently verified Inferred-only estimate."""
+
+from datetime import datetime
+from decimal import Decimal
+import re
+
+from .census_display_evidence import source_anchor
+from .census_display_recovery import display_temporal
+from .census_public_disclosures import exact_dated_asx_pdf
+from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, unique_match
+from .contracts.temporal import evaluate_temporal
+from .documents import DocumentError
+from .normalization import reported_interval
+from .resource_statement_qualifiers import reported_cutoff_values
+from .resource_table_binding import column_spans_overlap, is_numbered_table_caption
+from .sources import validate_edition_proofs
+
+RULE = "census-resource-compilation-v1"
+_NUMBERS = re.compile(r"\d+(?:\.\d+)?\Z")
+_COMPILATION_FIELDS = (("Resources", "(Mt)"), ("Av. grade", "(% TREO)"),
+                       ("Contained", "TREO (kt)"), ("Resource", "date"))
+
+
+def read_compilation_row(document, spec):
+    """Read the independently published grade, tonnage, and contained-mass rails."""
+    if not all(bound_line_anchor(document, pin) for pin in spec["anchors"]):
+        raise ValueError("Compilation or rounding note could not be verified")
+    page, header_line, unit_line, row_line = (spec[key] for key in ("page", "header", "unit", "row"))
+    header, units, row = (read_line_spans(document, page, number) for number in (header_line, unit_line, row_line))
+    if (tuple(span.text for span in row[:3:2]) != (spec["project_label"], spec["owner"])
+            or len(row) != 3 + len(_COMPILATION_FIELDS)):
+        raise ValueError("Compilation row does not identify the registered project and publisher")
+    pairs = tuple(zip(header, units, row[3:], strict=True))
+    if (tuple((heading.text, unit.text) for heading, unit, _ in pairs) != _COMPILATION_FIELDS
+            or any(not column_spans_overlap(heading, unit) or not column_spans_overlap(heading, value)
+                   for heading, unit, value in pairs)):
+        raise ValueError("Compilation columns are not bound to their printed units")
+    if not all(_NUMBERS.fullmatch(span.text) for span in row[3:6]):
+        raise ValueError("Compilation requires original decimal tokens in its three numeric columns")
+    return tuple(span.text for span in row[3:]), [
+        {"heading": heading.to_dict(), "unit": unit.to_dict(), "value": value.to_dict()}
+        for heading, unit, value in pairs
+    ]
+
+
+def read_original_inferred_row(document, spec):
+    """Bind a single Total limited to an Inferred table with a nearby JORC caption."""
+    page, header_line, row_line, caption_line = (spec[key] for key in ("page", "header", "row", "caption_line"))
+    if not 0 < header_line < row_line < caption_line <= row_line + 3:
+        raise ValueError("Original table does not enclose the Inferred subtotal")
+    header, row, caption = (read_line_spans(document, page, line) for line in (header_line, row_line, caption_line))
+    if (tuple(span.text for span in header[:3]) != ("Inferred", "M tonnes", "TREO %")
+            or row[0].text.casefold() != "total" or caption[0].text != spec["caption"]
+            or not is_numbered_table_caption(caption[0].text)):
+        raise ValueError("Original publication does not identify the claimed resource class and quantities")
+    lanes = tuple(zip(header[1:3], row[1:3], strict=True))
+    if not all(_NUMBERS.fullmatch(raw.text) and column_spans_overlap(label, raw) for label, raw in lanes):
+        raise ValueError("Original ore or grade token could not be bound to its column")
+    cutoffs = reported_cutoff_values(caption[0].text)
+    if len(cutoffs) != 1 or "JORC 2012" not in caption[0].text:
+        raise ValueError("Original cutoff or reporting standard is unbound")
+    return [raw.text for _, raw in lanes], cutoffs[0], {
+        "caption": caption[0].to_dict(), "classification": header[0].to_dict(),
+        "row_label": row[0].to_dict(), "lanes": [{"heading": label.to_dict(), "value": raw.to_dict()} for label, raw in lanes],
+    }
+
+
+def _bound_display_statement(entries, source_sha, temporal):
+    ore = unique_match(entries.get("inf_ore_mt", ()))
+    grade = unique_match(entries.get("inf_treo_grade", ()))
+    if not ore or not grade or not ore["statement_id"]:
+        return None
+    key = ore["statement_id"], ore["scope"], ore["material"]
+    for item in (ore, grade):
+        proof = item["evidence"]
+        if ((item["statement_id"], item["scope"], item["material"]) != key or item["category"] != "INFERRED_ONLY"
+                or proof["sha256"] != source_sha or proof["metadata"]["temporal_decision_id"] != temporal.decision_id):
+            return None
+    if (ore["raw_unit"], grade["raw_unit"], grade["basis"]) != ("Mt", "%", "TREO"):
+        return None
+    return ore, grade
+
+
+def _compilation_evidence(survey, spec, cutoff):
+    edition = unique_match(item for item in survey.editions.get(spec["sha256"], ())
+                           if (item["receipt_sha256"], item["final_url"], item["kind"]) ==
+                              (spec["capture_sha256"], spec["url"], "pdf"))
+    if not edition:
+        return None
+    temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
+                                 acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"],
+                                 evidence=validate_edition_proofs(survey.cas, edition, survey.research_timezone))
+    pdf = survey.document(edition["sha256"])
+    return (edition, temporal, pdf) if pdf and temporal.status == "ELIGIBLE" else None
+
+
+def _project_fact(survey, binding, scoped, qualified, cutoff, entries):
+    picked = scoped.get(binding["issuer_restatement_sha256"])
+    validity = display_temporal(qualified, picked) if picked else None
+    if not validity or validity.status != "ELIGIBLE":
+        return None
+    displayed = _bound_display_statement(entries, picked["sha256"], validity)
+    official = _compilation_evidence(survey, binding["compilation"], cutoff)
+    if not displayed or not official:
+        return None
+    ore, grade = displayed
+    edition, temporal, document = official
+    (raw_ore, raw_grade, contained, date_token), lanes = read_compilation_row(document, binding["compilation"])
+    original_pin = binding["original"]
+    original, publisher = exact_dated_asx_pdf(survey.cas, original_pin, survey.research_timezone)
+    original_temporal = evaluate_temporal(source_sha256=original["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
+                                          publication_date=publisher.public_on, acquired_at=original["acquired_at"],
+                                          evidence=(publisher,))
+    if (original_temporal.status != "ELIGIBLE"
+            or datetime.strptime(date_token, "%d/%m/%Y").date().isoformat() != publisher.public_on):
+        return None
+    old_pdf = survey.cache.pdf(survey.cas.read(original["sha256"]), original["sha256"])
+    old_literals, same_cutoff, original_rows = read_original_inferred_row(old_pdf, original_pin["table"])
+    if [Decimal(s) for s in old_literals] != [Decimal(s) for s in (raw_ore, raw_grade)]:
+        return None
+    for literal, entry in zip(old_literals, displayed, strict=True):
+        if (Decimal(literal) != Decimal(entry["raw_value"]) or entry["evidence"]["metadata"]["cutoff"] != same_cutoff):
+            return None
+    _, low, high = reported_interval(contained)
+    _, ore_min, ore_max = reported_interval(old_literals[0])
+    _, grade_min, grade_max = reported_interval(old_literals[1])
+    if max(low, 10 * ore_min * grade_min) > min(high, 10 * ore_max * grade_max):
+        return None
+    page, row = binding["compilation"]["page"], binding["compilation"]["row"]
+    proof = source_anchor(edition, page=page, locator=lanes[2]["value"]["locator"],
+                          quote=" ".join(document.locate(page, line=row).text.split()), rule=RULE,
+                          temporal_decision=temporal.to_dict(), temporal_decision_id=temporal.decision_id,
+                          cutoff=same_cutoff, compilation_lanes=lanes, compilation_anchors=binding["compilation"]["anchors"],
+                          publication_reference={"sha256": original["sha256"], "url": original["url"], "table": original_rows,
+                                                 "temporal_decision": original_temporal.to_dict(), "intake_sha256": original["receipt_sha256"]},
+                          issuer_scope_witnesses=[ore["evidence"], grade["evidence"]], display_only=True)
+    context = {field: ore[field] for field in ("statement_id", "scope", "statement_date", "category", "material")}
+    return "inf_treo_kt", contained, proof, {
+        **context, "basis": "TREO", "unit": "kt", "raw_value": contained, "raw_unit": "kt",
+        "native_precision": [format(low, "f"), format(high, "f")],
+    }
+
+
+def resource_compilation_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    """Publish the rounded inventory value only after binding the underlying issuer estimate."""
+    if not cutoff or entries.get("inf_treo_kt"):
+        return
+    binding = unique_match(item for item in bindings if item["project_id"] == project.project_id)
+    if not binding:
+        return
+    try:
+        fact = _project_fact(survey, binding, scoped, qualified, cutoff, entries)
+    except (DocumentError, IndexError, KeyError, OSError, ValueError):
+        return
+    if fact:
+        yield fact

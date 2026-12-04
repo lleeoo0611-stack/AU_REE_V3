@@ -229,6 +229,57 @@
       }
     }
   ],
+  "resource_compilations": [
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "issuer_restatement_sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "compilation": {
+        "sha256": "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+        "capture_sha256": "d5cb354c90866dcdd973f12bf66217d2e03393adced0e0b872ab8a64bec058ce",
+        "url": "https://www.wa.gov.au/media/159141/download?inline=",
+        "anchors": [
+          {
+            "page": 2,
+            "locator": "PDF page 2, line 1",
+            "quote": "Projects with REE resources ranked by contained Total Rare Earth Oxides (TREO) as at January 2026"
+          },
+          {
+            "page": 2,
+            "locator": "PDF page 2, line 29",
+            "quote": "Resource estimates have been rounded"
+          },
+          {
+            "page": 2,
+            "locator": "PDF page 2, line 32",
+            "quote": "Spatial and resource estimates data sourced from WA Mines"
+          },
+          {
+            "page": 2,
+            "locator": "PDF page 2, line 34",
+            "quote": "Mineral Deposit database (MINEDEX)"
+          }
+        ],
+        "project_label": "Brockman",
+        "owner": "Hastings Technology Metals",
+        "page": 2,
+        "header": 4,
+        "unit": 6,
+        "row": 22
+      },
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20210930/pdf/4512tq2rh2x8f0.pdf",
+        "source_sha256": "c426341a6036734ad9eb520c898ed12ac402229068ca3cc30d3434bea36db071",
+        "intake_sha256": "57e8676fc25ccdcfdf737c2e00d018d243bcd4b7b89861b67bbb95ef2ae5b6d1",
+        "table": {
+          "page": 18,
+          "header": 9,
+          "row": 12,
+          "caption_line": 14,
+          "caption": "Table 23 – Updated JORC 2012 Brockman Project Mineral Resources. Lower cut-off grade is 700ppm Nb2O5"
+        }
+      }
+    }
+  ],
   "cited_class_masses": [
     {
       "project_id": "AU-8f3fe174a998d20ee4cf",
