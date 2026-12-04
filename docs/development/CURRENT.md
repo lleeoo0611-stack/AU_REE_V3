@@ -433,3 +433,5 @@ R246 核對全部 61 格預定投產缺值，支援原文的半年日期，展�
 R247 以截日前封存的發行人手冊補列 Fingerboards 重礦物精礦年產上限，候選展示有值達 1,562 格。[逐格年產回讀](../research/census_reported_annual_hmc_readback_r247.md)
 
 R248 以截日前封存的發行人手冊補列 Fingerboards 出貨產品重礦物精礦，候選展示有值達 1,563 格。[逐格產品回讀](../research/census_reported_product_shipment_readback_r248.md)
+
+R249 以精確發行人原件補列 WIM100、Euston 和 Coburn 礦床類型，候選展示有值達 1,566 格。[逐格礦床回讀](../research/census_named_sedimentary_host_readback_r249.md)
