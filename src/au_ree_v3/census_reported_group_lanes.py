@@ -5,7 +5,10 @@ import unicodedata
 from datetime import datetime
 from decimal import Decimal
 
-from .census_class_section_resources import class_section_resource_facts, native_class_subtotal_facts, reported_contained_partition_facts
+from .census_class_section_resources import (
+    class_section_resource_facts, native_class_subtotal_facts, reaffirmed_contained_subtotal_facts,
+    reported_contained_partition_facts,
+)
 from .census_combined_resource_grid import read_matching_combined_estimate, read_published_class_grade
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
@@ -904,6 +907,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
                                           registered.project_id, scoped, survey, qualified, cutoff)
     yield from reported_contained_partition_facts(entries, spec.get("reported_contained_partitions", ()),
                                                  registered.project_id, scoped, survey, qualified, cutoff)
+    yield from reaffirmed_contained_subtotal_facts(entries, spec.get("reaffirmed_contained_subtotals", ()),
+                                                 registered.project_id, scoped, survey, cutoff)
     yield from class_section_resource_facts(entries, spec.get("class_section_restatements", ()),
                                             registered.project_id, scoped, survey, qualified, cutoff)
     yield from _crossfoot_group_facts(entries, spec.get("crossfoot_bindings", ()), registered, scoped, survey, qualified, cutoff)

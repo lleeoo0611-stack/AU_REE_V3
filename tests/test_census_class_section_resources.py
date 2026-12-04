@@ -6,7 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_class_section_resources import class_section_resource_facts, read_reported_contained_partition
+from au_ree_v3.census_class_section_resources import (
+    class_section_resource_facts, read_reaffirmed_contained_subtotal, read_reported_contained_partition,
+)
 from au_ree_v3.classified_oxide_mass import HEADER, JUPITER_REVIEW, UNITS
 from au_ree_v3.documents import PDFDocument
 
@@ -138,3 +140,54 @@ class ReportedContainedPartitionTests(unittest.TestCase):
                         {"label": "Inferred"}, {"cut": ("2.0", "%", "TREO")}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 self.reading(**changes)
+
+
+class ReaffirmedContainedSubtotalTests(unittest.TestCase):
+    def reading(self, *, indicated_grade="2.7", cited_year="2015", amount="974,000", unit="million", scope_row=22):
+        profile, = json.loads(PROFILE.read_bytes())["reaffirmed_contained_subtotals"]
+        original, restatement = profile["original"], profile["restatement"]
+        left = [[""] * 40 for _ in range(27)]
+        right = [[""] * 40 for _ in range(27)]
+        for pages, pin in ((left, original), (right, restatement)):
+            for role in ("caption", "chemistry", "material"):
+                source = pin[role]
+                line = int(source["locator"].rsplit(" ", 1)[-1])
+                pages[source["page"] - 1][line - 1] = source["quote"]
+        left[0][22:25] = [
+            " " * 71 + "TONNES        RARE EARTHS         TONNES          PHOSPHATE             URANIUM",
+            " " * 53 + "RESOURCES",
+            " " * 72 + "million        TREO %             TREO             P2O5 %              U3O8 lb/t",
+        ]
+        left[25][32] = original["cutoff_note"]["quote"]
+        summary = original["summary"]["quote"].replace("974,000", amount)
+        original["summary"]["quote"] = summary
+        first, second = summary.split(" or ", 1)
+        left[1][9:11] = [first, "or " + second]
+        cited = profile["citation"]["quote"].replace("2015", cited_year)
+        profile["citation"]["quote"] = cited
+        first, second = cited.split(" Mineral Resources ", 1)
+        right[1][8:10] = [first + " Mineral", "Resources " + second]
+        right[1][15:18] = [" " * 47 + "TONNES", " " * 25 + "RESOURCES" + " " * 29 + "RARE EARTHS TREO %", " " * 48 + unit]
+        records = (("Measured", "4.9", "3.2", "158,000"), ("Indicated", "30", "2.7", "816,000"),
+                   ("Inferred", "21", "2.3", "489,000"), ("TOTAL", "56", "2.6", "1,462,000"))
+        for row_old, row_new, (category, ore, grade, mass) in zip(original["rows"], restatement["rows"], records, strict=True):
+            left[0][row_old - 1] = f"{' ' * 54}{category:<20}{ore:<17}{grade:<15}{mass:<20}13"
+            new_grade = indicated_grade if category == "Indicated" else grade
+            right[1][row_new - 1] = f"{' ' * 25}{category:<24}{ore:<25}{new_grade}"
+        before, after = (PDFDocument(pin["source_sha256"], tuple("\n".join(p) for p in pages), "layout-fixture")
+                         for pin, pages in ((original, left), (restatement, right)))
+        parent = {"page": 2, "locator": f"PDF page 2, line {scope_row}, columns 50-51",
+                  "quote": " ".join(right[1][21].split())}
+        return read_reaffirmed_contained_subtotal(before, after, profile, parent, ("1", "%", "TREO"))
+
+    def test_reaffirms_all_class_quantities_and_keeps_original_subtotal(self):
+        quantity, precision, raw, _, proof = self.reading()
+        self.assertEqual((quantity, precision, raw), ("974", ("973.5", "974.5"), "974,000"))
+        self.assertEqual(tuple(proof["restatement_class_rows"]), ("Measured", "Indicated", "Inferred", "Total"))
+        self.assertEqual(proof["original_evidence"]["reported_subtotal"]["page"], 2)
+
+    def test_rejects_different_date_grade_amount_unit_and_selected_row(self):
+        for change in ({"indicated_grade": "2.8"}, {"cited_year": "2014"}, {"amount": "975,000"},
+                       {"unit": "thousand"}, {"scope_row": 21}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.reading(**change)

@@ -314,6 +314,92 @@
       }
     }
   ],
+  "reaffirmed_contained_subtotals": [
+    {
+      "project_id": "AU-1345edd8165c10930e94",
+      "scope": "Nolans Bore total Mineral Resources",
+      "subject": "Nolans Bore",
+      "citation": {
+        "page": 2,
+        "quote": "The work did not result in any material change to the previously reported Mineral Resources for the project (refer to ASX announcement 30 October 2015).",
+        "locator": "PDF page 2, lines 9-10"
+      },
+      "original": {
+        "source_sha256": "4cfc91f490efb587a449bbc14ecb5045abbc0be99cd8bb2a8b5940228d5315b6",
+        "publication_date": "2015-10-30",
+        "effective_date": "2015-10-30",
+        "caption": {
+          "page": 1,
+          "quote": "Table 1: Statement of Nolans Bore Mineral Resources at 30 October 2015 using a 1% TREO COG",
+          "locator": "PDF page 1, line 22"
+        },
+        "caption_line": 22,
+        "rows": [
+          27,
+          29,
+          31,
+          33
+        ],
+        "chemistry": {
+          "page": 14,
+          "quote": "TREO = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 + Tm2O3 + Yb2O3 + Lu2O3 + Y2O3.",
+          "locator": "PDF page 14, line 27"
+        },
+        "material": {
+          "page": 26,
+          "quote": "All tonnages are estimated on a dry basis.",
+          "locator": "PDF page 26, line 29"
+        },
+        "cutoff_note": {
+          "page": 26,
+          "quote": "The resources were estimated using the wireframed geological model and a 1% TREO lower cut-off.",
+          "locator": "PDF page 26, line 33"
+        },
+        "summary": {
+          "page": 2,
+          "quote": "Higher confidence Measured and Indicated (“M&I”) Resources now account for two-thirds, or 974,000 tonnes, of the Nolans Project’s total contained TREO.",
+          "locator": "PDF page 2, lines 10-11"
+        }
+      },
+      "restatement": {
+        "source_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+        "publication_date": "2017-06-07",
+        "effective_date": "2017-06-07",
+        "caption": {
+          "page": 2,
+          "quote": "Figure 1: Mineral Resources for the Nolans Bore deposit as at 07 June 2017 using a 1% TREO Cut-Off Grade.",
+          "locator": "PDF page 2, line 15"
+        },
+        "caption_line": 15,
+        "rows": [
+          19,
+          20,
+          21,
+          22
+        ],
+        "chemistry": {
+          "page": 14,
+          "quote": "TREO = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 + Tm2O3 + Yb2O3 + Lu2O3 + Y2O3.",
+          "locator": "PDF page 14, line 13"
+        },
+        "material": {
+          "page": 27,
+          "quote": "All tonnages are estimated on a dry basis.",
+          "locator": "PDF page 27, line 16"
+        },
+        "header_lines": [
+          16,
+          17,
+          18
+        ],
+        "headers": [
+          "TONNES",
+          "RARE EARTHS TREO %",
+          "million"
+        ]
+      }
+    }
+  ],
   "reported_contained_partitions": [
     {
       "project_id": "AU-efff91a06cf344122d88",
