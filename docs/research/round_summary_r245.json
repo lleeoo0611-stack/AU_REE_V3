@@ -83,12 +83,12 @@
       185
     ],
     "private_references": 0,
-    "receipt_mb": 0.15047,
+    "receipt_mb": 0.15051,
     "src_python_loc": 76,
     "tests_python_loc": 54,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "ed0eb0115dd8c79707122059544a4ce778b96253",
+  "examined_code_commit": "0e351b318cc2e9e7efd5e7d39f3244c88b1b5b78",
   "file_lifecycle": {
     "added": [
       "docs/research/census_archived_study_readback_r245.json.gz",
@@ -152,7 +152,7 @@
         "RESULTS_BINDING": 18,
         "STUDY_ROLE": 2
       },
-      "gzip_sha256": "15206fda6b2e8ed67f5348f0ad037f0b7f9be8c8be18744d16098d1c2e5b99f6",
+      "gzip_sha256": "c0a9620edb04d12bb8e04ec6cad8c6ba2cb0ac5ea168c490bab2581dd46011d0",
       "pages": 908,
       "path": "docs/research/census_archived_study_readback_r245.json.gz",
       "pdfs": 12,
@@ -616,7 +616,7 @@
     "reclassified_without_value": 3,
     "remaining_blank": 2624,
     "remaining_ledger": {
-      "gzip_sha256": "911ba583e999d58d5ff4390494edee5c866a8309a6e340e2758fbe46a95c96a3",
+      "gzip_sha256": "b09a055d0e9b3ded3281b13dbbe32c28f604ad165fe2818ff04decc640ddc6fa",
       "path": "docs/research/census_remaining_cells_r245.json.gz"
     },
     "replay_inputs": {
