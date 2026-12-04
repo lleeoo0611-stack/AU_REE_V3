@@ -233,8 +233,9 @@ function showEvidence(project, column) {
           link.rel = "noopener noreferrer";
         }
         for (const binding of page.bindings) {
-          element("p", `${binding.subject_project_id} · ${binding.locator}`, audit);
-          element("blockquote", binding.quote, audit);
+          const subject = binding.subject_project_id ?? [binding.subject_scope, binding.subject_tenement].filter(Boolean).join(" · ");
+          element("p", `${subject} · ${binding.locator}`, audit);
+          element("blockquote", binding.display_quote ?? binding.quote, audit);
         }
       }
     }
