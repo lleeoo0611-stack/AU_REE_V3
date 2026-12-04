@@ -1,0 +1,744 @@
+{
+  "admitted_cells": 0,
+  "disposition": "The report catalogue and council approvals establish different historical facts. No current tenement, mine point, or resource claim was created.",
+  "intakes": [
+    {
+      "attempts": [
+        {
+          "response": {
+            "at": "2026-12-04T01:09:38.600519+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-04T01:09:38.600519+00:00",
+                "http_status": 200,
+                "status": "FETCHED"
+              }
+            ],
+            "bytes": 8928,
+            "detail": null,
+            "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22?f=pjson",
+            "http_status": 200,
+            "response_mime": "text/plain",
+            "sha256": "3fa70e79b33f2bee63f3d5b0477597198eaf43d5037d9e2c316ed632ae85313c",
+            "status": "FETCHED"
+          },
+          "status": "FETCHED",
+          "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22?f=pjson"
+        },
+        {
+          "response": {
+            "at": "2026-12-04T01:10:35.706938+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-04T01:10:35.706938+00:00",
+                "http_status": 200,
+                "status": "TIMEOUT"
+              }
+            ],
+            "bytes": null,
+            "detail": null,
+            "final_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf",
+            "http_status": 200,
+            "response_mime": "application/pdf",
+            "sha256": null,
+            "status": "TIMEOUT"
+          },
+          "status": "TIMEOUT",
+          "url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf"
+        }
+      ],
+      "cold_replays": [
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "02a3e08a3b45795d8b8491d45b0bdf36b523c07b198ccbabe9f638503b9cd6e1",
+          "status": "PASS",
+          "total_entries": 2
+        },
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "02a3e08a3b45795d8b8491d45b0bdf36b523c07b198ccbabe9f638503b9cd6e1",
+          "status": "PASS",
+          "total_entries": 2
+        }
+      ],
+      "label": "wamex-and-shire-agenda-intake",
+      "plan_sha256": "69dcac996a22bca234a6a041dc440e2ab4af83130c225c20dd851d8168e6db0d",
+      "receipt_sha256": "02a3e08a3b45795d8b8491d45b0bdf36b523c07b198ccbabe9f638503b9cd6e1"
+    },
+    {
+      "attempts": [
+        {
+          "response": {
+            "at": "2026-12-04T01:11:14.085967+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-04T01:11:14.085967+00:00",
+                "http_status": 200,
+                "status": "FETCHED"
+              }
+            ],
+            "bytes": 6550,
+            "detail": null,
+            "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=anumber+IN+%28133447%2C134479%2C134506%2C134731%2C135511%2C136376%2C137663%2C147798%2C147808%2C147809%29&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json",
+            "http_status": 200,
+            "response_mime": "application/json",
+            "sha256": "a996fd82526e838bd262888c2087b5073bccb26c2afa6b67821ccdfbe03dd925",
+            "status": "FETCHED"
+          },
+          "status": "FETCHED",
+          "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=anumber+IN+%28133447%2C134479%2C134506%2C134731%2C135511%2C136376%2C137663%2C147798%2C147808%2C147809%29&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json"
+        },
+        {
+          "response": {
+            "at": "2026-12-04T01:11:15.201630+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-04T01:11:15.201630+00:00",
+                "http_status": 200,
+                "status": "FETCHED"
+              }
+            ],
+            "bytes": 11882,
+            "detail": null,
+            "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json",
+            "http_status": 200,
+            "response_mime": "application/json",
+            "sha256": "71d7c3509af6a5549909fdaaaf986eba2b7e07069836916ae8aae49404e47254",
+            "status": "FETCHED"
+          },
+          "status": "FETCHED",
+          "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json"
+        }
+      ],
+      "cold_replays": [
+        {
+          "captured_entries": 2,
+          "receipt_sha256": "5c449d80d39dbe986e73c80bbdcb16eef7648cb911c015a7af107f78c34232aa",
+          "status": "PASS",
+          "total_entries": 2
+        },
+        {
+          "captured_entries": 2,
+          "receipt_sha256": "5c449d80d39dbe986e73c80bbdcb16eef7648cb911c015a7af107f78c34232aa",
+          "status": "PASS",
+          "total_entries": 2
+        }
+      ],
+      "label": "wamex-lake-campion-intake",
+      "plan_sha256": "77e177a3a90b9e47d0ee9430115afb2a0d6967a3b2e337e2ff8a102ad2fee873",
+      "receipt_sha256": "5c449d80d39dbe986e73c80bbdcb16eef7648cb911c015a7af107f78c34232aa"
+    },
+    {
+      "attempts": [
+        {
+          "response": {
+            "at": "2026-12-04T01:20:35.822907+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-04T01:20:35.822907+00:00",
+                "http_status": 200,
+                "status": "FETCHED"
+              }
+            ],
+            "bytes": 22477,
+            "detail": null,
+            "final_url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+LIKE+%27LAKE+CAMPION%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json",
+            "http_status": 200,
+            "response_mime": "application/json",
+            "sha256": "3a16b6d3f1ad37b0de8e49cfa82fa523df6bd78b47c776d056627559e77db712",
+            "status": "FETCHED"
+          },
+          "status": "FETCHED",
+          "url": "https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+LIKE+%27LAKE+CAMPION%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json"
+        }
+      ],
+      "cold_replays": [
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "98a42626e7da8d5f86e4ce29cf82ad86c3ef6b872288be2c9f55b784b742d9f8",
+          "status": "PASS",
+          "total_entries": 1
+        },
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "98a42626e7da8d5f86e4ce29cf82ad86c3ef6b872288be2c9f55b784b742d9f8",
+          "status": "PASS",
+          "total_entries": 1
+        }
+      ],
+      "label": "wamex-lake-campion-scope-intake",
+      "plan_sha256": "e75f518e4f7f933de58417534a9d51e3866b80e50891d66d52ef904c47d4ed26",
+      "receipt_sha256": "98a42626e7da8d5f86e4ce29cf82ad86c3ef6b872288be2c9f55b784b742d9f8"
+    },
+    {
+      "attempts": [
+        {
+          "response": {},
+          "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+          "url": "https://wamex.dmp.wa.gov.au/Wamex/Search/ReportDetails?ANumber=134479"
+        },
+        {
+          "response": {},
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://wamex.dmp.wa.gov.au/WAMEX/ExternalTool/CreateReportAbstractDialog?aNumber=134479"
+        },
+        {
+          "response": {},
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://wamex.dmp.wa.gov.au/Wamex/Search/ReportDetails?ANumber=137663"
+        },
+        {
+          "response": {},
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://wamex.dmp.wa.gov.au/WAMEX/ExternalTool/CreateReportAbstractDialog?aNumber=137663"
+        },
+        {
+          "response": {},
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://wamex.dmp.wa.gov.au/Wamex/Search/ReportDetails?ANumber=147798"
+        },
+        {
+          "response": {},
+          "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+          "url": "https://wamex.dmp.wa.gov.au/WAMEX/ExternalTool/CreateReportAbstractDialog?aNumber=147798"
+        }
+      ],
+      "cold_replays": [
+        {
+          "captured_entries": 0,
+          "receipt_sha256": "8d79cb9b8f63b417304fe5a1549c8e3805b14cf26b3f43ce522e1afc8d1d8b2e",
+          "status": "BLOCKED",
+          "total_entries": 6
+        },
+        {
+          "captured_entries": 0,
+          "receipt_sha256": "8d79cb9b8f63b417304fe5a1549c8e3805b14cf26b3f43ce522e1afc8d1d8b2e",
+          "status": "BLOCKED",
+          "total_entries": 6
+        }
+      ],
+      "label": "wamex-filed-report-intake",
+      "plan_sha256": "ca4a94cc2b79f9e1392a3dc85dcdd6f0aff2219385f2e9ce9ff827328e996877",
+      "receipt_sha256": "8d79cb9b8f63b417304fe5a1549c8e3805b14cf26b3f43ce522e1afc8d1d8b2e"
+    },
+    {
+      "attempts": [
+        {
+          "response": {
+            "at": "2026-12-04T01:16:40.231056+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-04T01:16:40.231056+00:00",
+                "http_status": 200,
+                "status": "FETCHED"
+              }
+            ],
+            "bytes": 31020355,
+            "detail": null,
+            "final_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf",
+            "http_status": 200,
+            "response_mime": "application/pdf",
+            "sha256": "4ea140c72fef87524b61335c16363aadbab6eb9f6695f2fbf34c6937324b7de0",
+            "status": "FETCHED"
+          },
+          "status": "FETCHED",
+          "url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf"
+        }
+      ],
+      "cold_replays": [
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "0cb97ec1f2bb566db1ec874f67a3462f5a16b190f6968ae725558d83f187ad86",
+          "status": "PASS",
+          "total_entries": 1
+        },
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "0cb97ec1f2bb566db1ec874f67a3462f5a16b190f6968ae725558d83f187ad86",
+          "status": "PASS",
+          "total_entries": 1
+        }
+      ],
+      "label": "shire-minutes-180",
+      "plan_sha256": "7bbb33232be75d6afee297bde4f8d0181193049bd8ccbbc328ad741a14495d36",
+      "receipt_sha256": "0cb97ec1f2bb566db1ec874f67a3462f5a16b190f6968ae725558d83f187ad86"
+    },
+    {
+      "attempts": [
+        {
+          "response": {
+            "at": "2026-12-04T01:18:01.624805+00:00",
+            "attempts": [
+              {
+                "at": "2026-12-04T01:18:01.624805+00:00",
+                "http_status": 200,
+                "status": "FETCHED"
+              }
+            ],
+            "bytes": 34210414,
+            "detail": null,
+            "final_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf",
+            "http_status": 200,
+            "response_mime": "application/pdf",
+            "sha256": "525e73373d547e8853c3bb9596b51cbe3f545bd5f6eaff7fbd70a0a6b390be84",
+            "status": "FETCHED"
+          },
+          "status": "FETCHED",
+          "url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf"
+        }
+      ],
+      "cold_replays": [
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "23dc30aa9762a8840cab5e05e49183818cd20938041fe6a2e0aa667328ceede5",
+          "status": "PASS",
+          "total_entries": 1
+        },
+        {
+          "captured_entries": 1,
+          "receipt_sha256": "23dc30aa9762a8840cab5e05e49183818cd20938041fe6a2e0aa667328ceede5",
+          "status": "PASS",
+          "total_entries": 1
+        }
+      ],
+      "label": "shire-agenda-180",
+      "plan_sha256": "f015a28e75347aaeab01c7eec3387b0ab9f8b9230c03193cabd62bbff74ef9c4",
+      "receipt_sha256": "23dc30aa9762a8840cab5e05e49183818cd20938041fe6a2e0aa667328ceede5"
+    }
+  ],
+  "ocr_experiments": [
+    {
+      "elapsed_seconds": 2.456,
+      "image_sha256": "61147a5abf6cedabc90967f6e3c41cbe933238e34da2329875f820cc1a2ff4fc",
+      "physical_page": 101,
+      "policy_sha256": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a",
+      "recognized_exact_title_ids": [],
+      "source_sha256": "4ea140c72fef87524b61335c16363aadbab6eb9f6695f2fbf34c6937324b7de0",
+      "word_count": 56
+    },
+    {
+      "elapsed_seconds": 2.087,
+      "image_sha256": "cf1f79e53c6343e91ce18f70f2d920de068dc252817ce6b9313e59fa60ada879",
+      "physical_page": 101,
+      "policy_sha256": "02722dabb9a09bbaa41e37e0af106a9b7a4cede98483105f968d617add6c4d4b",
+      "recognized_exact_title_ids": [],
+      "source_sha256": "4ea140c72fef87524b61335c16363aadbab6eb9f6695f2fbf34c6937324b7de0",
+      "word_count": 14
+    }
+  ],
+  "plans": {
+    "shire-agenda-plan.json": {
+      "sha256": "f015a28e75347aaeab01c7eec3387b0ab9f8b9230c03193cabd62bbff74ef9c4",
+      "text": "{\n  \"schema\": \"public-source-intake-plan-v1\",\n  \"entries\": [\n    {\n      \"url\": \"https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf\",\n      \"publisher_reference\": \"https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 67108864,\n      \"expected_content_types\": [\n        \"application/pdf\"\n      ]\n    }\n  ]\n}\n"
+    },
+    "shire-minutes-plan.json": {
+      "sha256": "7bbb33232be75d6afee297bde4f8d0181193049bd8ccbbc328ad741a14495d36",
+      "text": "{\n  \"schema\": \"public-source-intake-plan-v1\",\n  \"entries\": [\n    {\n      \"url\": \"https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf\",\n      \"publisher_reference\": \"https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"expected_content_types\": [\n        \"application/pdf\"\n      ],\n      \"max_bytes\": 67108864\n    }\n  ]\n}\n"
+    },
+    "wamex-and-shire-agenda-plan.json": {
+      "sha256": "69dcac996a22bca234a6a041dc440e2ab4af83130c225c20dd851d8168e6db0d",
+      "text": "{\n  \"schema\": \"public-source-intake-plan-v1\",\n  \"entries\": [\n    {\n      \"url\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22?f=pjson\",\n      \"publisher_reference\": \"https://catalogue.data.wa.gov.au/dataset/mineral-exploration-reports-wamex\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 1048576,\n      \"expected_content_types\": [\n        \"application/json\",\n        \"text/plain\"\n      ]\n    },\n    {\n      \"url\": \"https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf\",\n      \"publisher_reference\": \"https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 67108864,\n      \"expected_content_types\": [\n        \"application/pdf\"\n      ]\n    }\n  ]\n}\n"
+    },
+    "wamex-filed-report-plan.json": {
+      "sha256": "ca4a94cc2b79f9e1392a3dc85dcdd6f0aff2219385f2e9ce9ff827328e996877",
+      "text": "{\n  \"schema\": \"public-source-intake-plan-v1\",\n  \"entries\": [\n    {\n      \"url\": \"https://wamex.dmp.wa.gov.au/Wamex/Search/ReportDetails?ANumber=134479\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 4194304,\n      \"expected_content_types\": [\n        \"application/pdf\",\n        \"text/html\",\n        \"text/plain\"\n      ]\n    },\n    {\n      \"url\": \"https://wamex.dmp.wa.gov.au/WAMEX/ExternalTool/CreateReportAbstractDialog?aNumber=134479\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 4194304,\n      \"expected_content_types\": [\n        \"application/pdf\",\n        \"text/html\",\n        \"text/plain\"\n      ]\n    },\n    {\n      \"url\": \"https://wamex.dmp.wa.gov.au/Wamex/Search/ReportDetails?ANumber=137663\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 4194304,\n      \"expected_content_types\": [\n        \"application/pdf\",\n        \"text/html\",\n        \"text/plain\"\n      ]\n    },\n    {\n      \"url\": \"https://wamex.dmp.wa.gov.au/WAMEX/ExternalTool/CreateReportAbstractDialog?aNumber=137663\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 4194304,\n      \"expected_content_types\": [\n        \"application/pdf\",\n        \"text/html\",\n        \"text/plain\"\n      ]\n    },\n    {\n      \"url\": \"https://wamex.dmp.wa.gov.au/Wamex/Search/ReportDetails?ANumber=147798\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 4194304,\n      \"expected_content_types\": [\n        \"application/pdf\",\n        \"text/html\",\n        \"text/plain\"\n      ]\n    },\n    {\n      \"url\": \"https://wamex.dmp.wa.gov.au/WAMEX/ExternalTool/CreateReportAbstractDialog?aNumber=147798\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 4194304,\n      \"expected_content_types\": [\n        \"application/pdf\",\n        \"text/html\",\n        \"text/plain\"\n      ]\n    }\n  ]\n}\n"
+    },
+    "wamex-lake-campion-plan.json": {
+      "sha256": "77e177a3a90b9e47d0ee9430115afb2a0d6967a3b2e337e2ff8a102ad2fee873",
+      "text": "{\n  \"schema\": \"public-source-intake-plan-v1\",\n  \"entries\": [\n    {\n      \"url\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=anumber+IN+%28133447%2C134479%2C134506%2C134731%2C135511%2C136376%2C137663%2C147798%2C147808%2C147809%29&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 524288,\n      \"expected_content_types\": [\n        \"application/json\",\n        \"text/plain\"\n      ]\n    },\n    {\n      \"url\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+%3D+%27LAKE+CAMPION%27+OR+UPPER%28project%29+LIKE+%27LAKE+CAMPION+PROJECT%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 524288,\n      \"expected_content_types\": [\n        \"application/json\",\n        \"text/plain\"\n      ]\n    }\n  ]\n}\n"
+    },
+    "wamex-lake-campion-scope-plan.json": {
+      "sha256": "e75f518e4f7f933de58417534a9d51e3866b80e50891d66d52ef904c47d4ed26",
+      "text": "{\n  \"schema\": \"public-source-intake-plan-v1\",\n  \"entries\": [\n    {\n      \"url\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22/query?where=UPPER%28project%29+LIKE+%27LAKE+CAMPION%25%27&outFields=anumber%2Cproject%2Ctitle%2Coperator%2Creport_type%2Creport_year%2Cdate_from%2Cdate_to%2Cdate_released%2Cextract_date%2Cdpxe_rep%2Cdpxe_abs&returnGeometry=false&orderByFields=anumber+ASC&f=json\",\n      \"publisher_reference\": \"https://services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining/MapServer/22\",\n      \"transport\": \"http\",\n      \"check_robots\": true,\n      \"max_bytes\": 524288,\n      \"expected_content_types\": [\n        \"application/json\",\n        \"text/plain\"\n      ]\n    }\n  ]\n}\n"
+    }
+  },
+  "prior_attempts": {
+    "shire-minutes-intake": {
+      "receipt_sha256": "90d9eadf505e5b703820260f99ef50f14987631daa70565235652906d1caa359",
+      "response": {
+        "at": "2026-12-04T01:06:36.747396+00:00",
+        "attempts": [
+          {
+            "at": "2026-12-04T01:06:20.076205+00:00",
+            "http_status": 200,
+            "status": "TIMEOUT"
+          },
+          {
+            "at": "2026-12-04T01:06:36.747396+00:00",
+            "http_status": 200,
+            "status": "TIMEOUT"
+          }
+        ],
+        "bytes": null,
+        "detail": null,
+        "final_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": null,
+        "status": "TIMEOUT"
+      },
+      "status": "TIMEOUT"
+    },
+    "shire-minutes-retry": {
+      "receipt_sha256": "74bb0ee0b04b7bd3371cdaf6d04be14ed036320c5f8e5cee39ca0555679099ab",
+      "response": {
+        "at": "2026-12-04T01:09:47.548260+00:00",
+        "attempts": [
+          {
+            "at": "2026-12-04T01:09:47.548260+00:00",
+            "http_status": 200,
+            "status": "TIMEOUT"
+          }
+        ],
+        "bytes": null,
+        "detail": null,
+        "final_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf",
+        "http_status": 200,
+        "response_mime": "application/pdf",
+        "sha256": null,
+        "status": "TIMEOUT"
+      },
+      "status": "TIMEOUT"
+    },
+    "shire-minutes-scrapling": {
+      "receipt_sha256": "2e27fe6be3476efc8f8ab41ae898280d24d87328a177d80575eaebd8358c94f9",
+      "response": {
+        "at": "2026-12-04T01:15:23.300450+00:00",
+        "attempts": [
+          {
+            "at": "2026-12-04T01:15:23.300450+00:00",
+            "http_status": null,
+            "status": "TIMEOUT"
+          }
+        ],
+        "bytes": null,
+        "detail": "curl error 28",
+        "final_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf",
+        "http_status": null,
+        "response_mime": null,
+        "sha256": null,
+        "status": "TIMEOUT"
+      },
+      "status": "TIMEOUT"
+    }
+  },
+  "project_id": "AU-2af694147ae21c393820",
+  "research_cutoff": "2026-12-01",
+  "schema": "lake-campion-public-evidence-readback-v1",
+  "study_timezone": "Asia/Taipei",
+  "verified_council_originals": [
+    {
+      "bytes": 31020355,
+      "capture_budget_seconds": 180,
+      "capture_elapsed_after_robots_seconds": 63.821,
+      "council_meeting_day": "2023-02-15",
+      "council_resolution_code": "598",
+      "council_resolution_page": 100,
+      "council_scope_page": 99,
+      "document": "minutes",
+      "physical_map_page": 101,
+      "printed_map_date": "2022-12-29",
+      "public_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/minutes_February_0223.pdf",
+      "receipt_sha256": "0cb97ec1f2bb566db1ec874f67a3462f5a16b190f6968ae725558d83f187ad86",
+      "scope": "Lake Campion Project",
+      "sha256": "4ea140c72fef87524b61335c16363aadbab6eb9f6695f2fbf34c6937324b7de0",
+      "source_role": "HISTORICAL_COUNCIL_PROPOSAL_OR_APPROVAL"
+    },
+    {
+      "bytes": 34210414,
+      "capture_budget_seconds": 180,
+      "capture_elapsed_after_robots_seconds": 111.416,
+      "council_meeting_day": null,
+      "council_resolution_code": null,
+      "council_resolution_page": null,
+      "council_scope_page": null,
+      "document": "agenda",
+      "physical_map_page": 117,
+      "printed_map_date": "2022-12-29",
+      "public_url": "https://www.goomalling.wa.gov.au/Profiles/goomalling/Assets/ClientData/agenda0223_-web.pdf",
+      "receipt_sha256": "23dc30aa9762a8840cab5e05e49183818cd20938041fe6a2e0aa667328ceede5",
+      "scope": "Lake Campion Project",
+      "sha256": "525e73373d547e8853c3bb9596b51cbe3f545bd5f6eaff7fbd70a0a6b390be84",
+      "source_role": "HISTORICAL_COUNCIL_PROPOSAL_OR_APPROVAL"
+    }
+  ],
+  "wamex_catalogue": {
+    "excluded_rows": {
+      "NARROWER_OR_DIFFERENT_PROJECT_SCOPE": 11,
+      "OPERATOR_SCOPE_MISMATCH": 3,
+      "PROJECT_NAME_DIFFERS_IN_REPORT_TITLE": 2
+    },
+    "matching_report_rows": [
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5900"
+        ],
+        "operator": "IGO LTD",
+        "report_number": 133447,
+        "report_type": "Annual",
+        "reported_release_day": "2025-05-20",
+        "title": "Annual Exploration Report for Lake Campion E70/5900 for the period ending 10/11/2022"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5965"
+        ],
+        "operator": "IGO LTD",
+        "report_number": 134479,
+        "report_type": "Annual",
+        "reported_release_day": "2025-04-16",
+        "title": "Annual Exploration Report for E70/5965 Lake Campion for the period ending 26/01/2023."
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5966"
+        ],
+        "operator": "IGO LTD",
+        "report_number": 134506,
+        "report_type": "Annual",
+        "reported_release_day": "2025-04-16",
+        "title": "Annual Exploration Report for E70/5966 Lake Campion for the period ending 27/01/2023."
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5967"
+        ],
+        "operator": "IGO LTD",
+        "report_number": 134731,
+        "report_type": "Annual",
+        "reported_release_day": "2025-04-16",
+        "title": "Annual Exploration Report for E70/5967 Lake Campion for the period ending 06/02/2023."
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5832"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 135511,
+        "report_type": "Annual",
+        "reported_release_day": "2024-12-03",
+        "title": "Annual Exploration Report for E70/5832 Lake Campion for the period ending 13/04/2023"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5901"
+        ],
+        "operator": "IGO LIMITED",
+        "report_number": 136362,
+        "report_type": "Annual",
+        "reported_release_day": "2025-05-20",
+        "title": "Annual Exploration Report: Lake Campion E70/5901 for the period ending 29/05/2023."
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/6107"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 136376,
+        "report_type": "Annual",
+        "reported_release_day": "2025-01-07",
+        "title": "Annual Exploration Report Lake Campion E70/6107 for the period ending 04/07/2023"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5781"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 143833,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2024-09-03",
+        "title": "Final Surrender Report: Lake Campion E70/5781 for the period 22 July 2022 to 31 May 2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5832"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 145090,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2024-12-03",
+        "title": "Final Surrender Report: Lake Campion E70/5832 for the period ending 28/8/2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5903"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 145095,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2024-12-03",
+        "title": "Final Surrender Report: Lake Campion E70/5903 for the period 30 May 2022 to 23 October 2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 145346,
+        "report_type": "Annual",
+        "reported_release_day": "2025-05-20",
+        "title": "Lake Campion Project - Kellerberrin Group (C214/2023) for the period 1 August 2023 to 31 July 2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/6101"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 145366,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-01-08",
+        "title": "Lake Campion Project - Final Surrender E70/6101 for the period ending 18/09/2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/6102"
+        ],
+        "operator": "IGO LTD",
+        "report_number": 145372,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-01-08",
+        "title": "Lake Campion Project - Final Surrender E70/6102 for the period ending 18/09/2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/6105"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 145522,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-01-07",
+        "title": "Lake Campion Project - Final Surrender E70/6105 for the period 5 July 2022 to 26 September 2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/6107"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 145555,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-01-07",
+        "title": "Lake Campion Project - Final Surrender E70/6107 for the period 5 July 2022 to 26 September 2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/6104"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 146272,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-03-11",
+        "title": "Lake Campion Project - Final Surrender E70/6104 for the period 5 July 2022 to 5 December 2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/6106"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 146297,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-03-11",
+        "title": "Lake Campion Project - Final Surrender E70/6106 for the period 5 July 2022 to 5 December 2024"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5965"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 147798,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-04-16",
+        "title": "Lake Campion Project - Final Surrender E70/5965 for the period ending 9/1/2025"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5966"
+        ],
+        "operator": "IGO LIMITED",
+        "report_number": 147808,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-04-16",
+        "title": "Lake Campion Project - Final Surrender E70/5966 for the period ending 9/1/2025"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5967"
+        ],
+        "operator": "IGO LIMITED",
+        "report_number": 147809,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-04-16",
+        "title": "Lake Campion Project - Final Surrender E70/5967 for the period ending 9/1/2025"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5900"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 148022,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-04-29",
+        "title": "Final Surrender Report Lake Campion Project E70/5900 for the period ending 20/01/2025"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5902"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 148167,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-05-20",
+        "title": "Final Surrender Report Lake Campion  (E70/5902) for the period ending 11/02/2025"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5874"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 148197,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-05-20",
+        "title": "Final Surrender Report Lake Campion (E70/5874) for the period ending 11/02/2025"
+      },
+      {
+        "extract_day": "2026-12-03",
+        "named_title_ids": [
+          "E70/5901"
+        ],
+        "operator": "IGO NEWSEARCH PTY LTD",
+        "report_number": 148202,
+        "report_type": "Final Surrender",
+        "reported_release_day": "2025-05-20",
+        "title": "Final Surrender Report Lake Campion Project (E70/5901) for the period ending 11/2/2025"
+      }
+    ],
+    "public_metadata_only": true,
+    "receipt_sha256": "98a42626e7da8d5f86e4ce29cf82ad86c3ef6b872288be2c9f55b784b742d9f8",
+    "report_types": {
+      "Annual": 8,
+      "Final Surrender": 16
+    },
+    "response_sha256": "3a16b6d3f1ad37b0de8e49cfa82fa523df6bd78b47c776d056627559e77db712",
+    "total_rows": 40
+  }
+}
