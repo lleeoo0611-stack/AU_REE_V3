@@ -98,15 +98,21 @@ def _header_review_records(project, inputs, scope):
                  == (project.project_id, proof.get("sha256"), proof.get("page"), scope["scope"]))
 
 
-def _matching_measurement(entries, scope, pin):
+def _matching_measurement(entries, scope, pin, mre_details):
     matched = []
-    for item in entries.get(pin["measurement_field"], ()):
+    field = pin["measurement_field"]
+    detail = field == "mre_details"
+    readings = mre_details if detail else entries.get(field, ())
+    origins = {"FORMAL_SELECTION"} if detail else {"AS_REPORTED_RESOURCE", "FORMAL_SELECTION"}
+    entry_locator = pin.get("measurement_entry_locator")
+    for item in readings:
         evidence = item["evidence"]
+        locator = evidence["locator"] if entry_locator else evidence["locator"].split(";", 1)[0]
         temporal = item.get("temporal_decision_id") or evidence["metadata"].get("temporal_decision_id")
-        if temporal and item["statement_id"] and item["origin"] in {"AS_REPORTED_RESOURCE", "FORMAL_SELECTION"} and (
-                item["scope"], evidence["sha256"], evidence["page"], evidence["locator"].split(";", 1)[0]
-        ) == (scope["scope"], pin["sha"], pin["page"], pin["measurement"]) and (
-                not scope["statement_id"] or item["statement_id"] == scope["statement_id"]):
+        if temporal and item["statement_id"] and item["origin"] in origins and (
+                item["scope"], evidence["sha256"], evidence["page"], locator
+        ) == (scope["scope"], pin["sha"], pin["page"], entry_locator or pin["measurement"]) and (
+                item["statement_id"] == scope["statement_id"] or (not detail and not scope["statement_id"])):
             matched.append((item, temporal))
     return matched[0] if len(matched) == 1 else (None, None)
 
@@ -119,6 +125,9 @@ def _reviewed_header_panel(pin, lines, page, selected):
         return None
     first, last = headers[0]["line"], headers[-1]["line"]
     if not first <= last < selected or first <= caption["line"] <= selected:
+        return None
+    if pin.get("measurement_field") == "mre_details" and (
+            not caption["line"] < first or not is_mineral_resource_statement(caption["text"])):
         return None
     complete = [line.strip() for line in lines[first - 1:last] if line.strip()]
     if complete != [item["text"] for item in headers]:
@@ -137,7 +146,7 @@ def _reviewed_header_panel(pin, lines, page, selected):
     return caption["text"], raw, first, last, ("el_ceo2",) if paired_cerium else ()
 
 
-def scoped_oxide_disclosure(entries, survey, project=None, inputs=None):
+def scoped_oxide_disclosure(entries, survey, project=None, inputs=None, *, mre_details=()):
     """Distinguish an assemblage or combined grade from individually disclosed oxides."""
     scopes = entries.get("mre_scope", ())
     if len(scopes) != 1 or any(items for key, items in entries.items() if key.startswith("el_")):
@@ -154,7 +163,7 @@ def scoped_oxide_disclosure(entries, survey, project=None, inputs=None):
     direct = tuple(pin for pin in records if not pin.get("measurement_field") and pin["measurement"] == measurement_locator)
     reviewed = direct[0] if len(direct) == 1 else None
     bound = tuple(pin for pin in records if pin.get("measurement_field"))
-    if len(bound) == 1 and (witness := _matching_measurement(entries, scope, bound[0]))[0] is not None:
+    if len(bound) == 1 and (witness := _matching_measurement(entries, scope, bound[0], mre_details))[0] is not None:
         measurement, temporal = witness
         reviewed = bound[0]
         measurement_locator = reviewed["measurement"]
@@ -178,6 +187,10 @@ def scoped_oxide_disclosure(entries, survey, project=None, inputs=None):
         return None
     if measurement and normalize_table_label(lines[end - 1]) != normalize_table_label(measurement["evidence"]["quote"]):
         return None
+    if measurement and reviewed.get("measurement_entry_locator"):
+        match = original_resource_quote(document, page, measurement["evidence"]["quote"])
+        if not match or match.locator != f"PDF page {page}, line {end}":
+            return None
     if reviewed:
         if not (panel := _reviewed_header_panel(reviewed, lines, page, end)):
             return None

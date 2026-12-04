@@ -62,10 +62,12 @@ def inferred_only_evidence(entries, project, survey):
     return None
 
 
-def resource_disclosure_reviews(entries, project, survey, inputs):
+def resource_disclosure_reviews(display, project, survey, inputs):
     """Carry original-scope disclosures that explain missing display values."""
+    entries = display["entries"]
     checks = (("inferred_class_review", inferred_only_evidence(entries, project, survey)),
-              ("oxide_table_review", scoped_oxide_disclosure(entries, survey, project, inputs)))
+              ("oxide_table_review", scoped_oxide_disclosure(entries, survey, project, inputs,
+                                                           mre_details=display["mre_details"])))
     return {key: proof for key, proof in checks if proof}
 
 

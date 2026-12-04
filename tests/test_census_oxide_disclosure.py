@@ -154,3 +154,32 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
                       {**measurement, "temporal_decision_id": None}):
             self.assertIsNone(review(field))
         self.assertIsNone(review(printed=heading.replace("Sc2O3", "CeO2")))
+
+    def test_formal_total_in_details_anchors_only_its_original_resource_table(self):
+        sha = "a" * 64
+        caption = "Table 1: Example Mineral Resource at 2.5% TREO cutoff"
+        heading = "Classification     Mt     TREO (%)     TREO (kt)"
+        body = "Total             20       3.21          642"
+        token = candidate_numeric_spans(body, 1, 3)[-1]
+        original = {"sha256": sha, "page": 1, "url": "https://example.com/source.pdf",
+                    "quote": " ".join(body.split()), "metadata": {}, "locator": "PDF page 1; Table 1; Total; TREO contained"}
+        scope = {"scope": caption, "statement_id": "estimate", "evidence": original}
+        detail = {**scope, "origin": "FORMAL_SELECTION", "raw_value": token.text, "temporal_decision_id": "time"}
+        pin = {"project_id": "example", "sha": sha, "page": 1, "scope": caption, "measurement_field": "mre_details",
+               "measurement": token.locator, "measurement_entry_locator": original["locator"],
+               "expected_numeric_columns": 3, "headers": [{"line": 2, "text": heading}]}
+        key = "census_complete_oxide_headers_v1"
+
+        def review(items=(detail,), title=caption, trailing=()):
+            doc = PDFDocument(sha, ("\n".join((title, heading, body, *trailing)),), "native")
+            profile = {key: {"schema": key.replace("_", "-"),
+                             "records": [{**pin, "caption": {"line": 1, "text": title}}]}}
+            return scoped_oxide_disclosure({"mre_scope": [scope]}, SimpleNamespace(document=lambda _: doc),
+                                           SimpleNamespace(project_id="example"), profile, mre_details=items)
+
+        proof = review()
+        self.assertEqual((proof["statement_id"], proof["selected_row_locator"]), ("estimate", "PDF page 1, line 3"))
+        self.assertIsNone(review(items=({**detail, "origin": "AS_REPORTED_RESOURCE"},)))
+        self.assertIsNone(review(items=({**detail, "statement_id": "reserve"},)))
+        self.assertIsNone(review(title="Table 1: Example Ore Reserve"))
+        self.assertIsNone(review(trailing=(body,)))
