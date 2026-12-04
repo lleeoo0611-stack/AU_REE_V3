@@ -252,7 +252,7 @@ def published_dates(sources, survey, timezone, cutoff):
     return {key: next(iter(days)) for key, days in candidates.items() if len(days) == 1}
 
 
-def _normal_title(text):
+def normalized_title_reference(text):
     return re.sub(r"[^A-Z0-9]", "", text.upper())
 
 
@@ -281,7 +281,7 @@ def tenement_facts(inputs, registry, editions, survey):
                 continue
             for title in row["licences"]:
                 candidates = re.findall(r"\b[A-Z]{1,4}\s*\d+\s*/\s*\d+\b", quote)
-                if _normal_title(title) in {_normal_title(token) for token in candidates}:
+                if normalized_title_reference(title) in {normalized_title_reference(token) for token in candidates}:
                     yield pid, title, source_anchor(edition, page=page, quote=quote,
                                                     locator=f"PDF page {page}, lines {first}-{last}")
 
@@ -458,7 +458,7 @@ def _scoped_tenement_literals(document, project):
                     continue
                 for members in filter(None, claim.groups()):
                     for title in _TITLE_ID.finditer(members):
-                        if not narrow or _normal_title(title[0]) == _normal_title(narrow):
+                        if not narrow or normalized_title_reference(title[0]) == normalized_title_reference(narrow):
                             yield title[0], quote
 
 
@@ -467,20 +467,20 @@ def filed_report_title_cover(document, project, edition):
     if document is None or not _NT_GEMIS_PDF.fullmatch(edition["final_url"]):
         return
     name, _, qualifier = project.name.partition(" — ")
-    registry_titles = {_normal_title(token[0]) for token in _TITLE_ID.finditer(qualifier)}
+    registry_titles = {normalized_title_reference(token[0]) for token in _TITLE_ID.finditer(qualifier)}
     if not registry_titles:
         return
     for page, native in enumerate(document.pages[:2], 1):
         lines = [" ".join(line.split()) for line in native.splitlines() if line.strip()]
         holders = [line for line in lines if line.startswith("Title Holder:") and
-                   _normal_title(line.partition(":")[2]) == _normal_title(project.developer)]
+                   normalized_title_reference(line.partition(":")[2]) == normalized_title_reference(project.developer)]
         if len(holders) != 1 or not (holder := original_resource_quote(document, page, holders[0])):
             continue
         for title, report_type, raw in zip(lines, lines[1:], lines[2:]):
             if (title.casefold() != name.casefold() or not _NT_TITLE_REPORT.fullmatch(report_type)
                     or not re.fullmatch(_TITLE_LIST, raw, re.I)):
                 continue
-            ids = {_normal_title(m[0]): m[0] for m in _TITLE_ID.finditer(raw)}
+            ids = {normalized_title_reference(m[0]): m[0] for m in _TITLE_ID.finditer(raw)}
             if ids.keys() == registry_titles and (quote := original_resource_quote(document, page, f"{title} {report_type} {raw}")):
                 for identity, literal in sorted(ids.items()):
                     yield identity, literal, quote, holder
@@ -614,7 +614,7 @@ def _granted_project_titles(document, project, edition, temporal):
                     yield title, source_anchor(
                         edition, page=page, quote=quote.text, locator=quote.locator, header_anchors=heading,
                         published_at=temporal.publication_date, role="ISSUER_REPORTED_TENEMENT_AS_OF_SCHEDULE",
-                        native_title=_normal_title(title), temporal_decision_id=temporal.decision_id,
+                        native_title=normalized_title_reference(title), temporal_decision_id=temporal.decision_id,
                         binding_publisher_scope=project_name, holder=holder, reported_status=status,
                         raw_grant_date=printed_date, issuer_interest=interest, rule="census-issuer-granted-title-schedule-v1",
                     )
@@ -649,7 +649,7 @@ def _issuer_section_titles(document, edition, temporal):
         title = match["title"]
         yield title, source_anchor(edition, page=physical, quote=quote, locator=anchors[1].locator,
                                    published_at=temporal.publication_date, role="ISSUER_REPORTED_TENEMENT",
-                                   native_title=_normal_title(title), temporal_decision_id=temporal.decision_id,
+                                   native_title=normalized_title_reference(title), temporal_decision_id=temporal.decision_id,
                                    issuer_interest=match["interest"], registry_project_name=witness["registry_project_name"],
                                    section_anchors=[anchor.to_dict() for anchor in anchors],
                                    rule="census-issuer-named-section-title-v1")
@@ -667,7 +667,7 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
         for item in edition.get("display_archived_rns_tenements", ()):
             title = item["title"]
             yield title, source_anchor(edition, quote=item["quote"], locator=item["locator"],
-                published_at=time.publication_date, role="ISSUER_REPORTED_TENEMENT", native_title=_normal_title(title),
+                published_at=time.publication_date, role="ISSUER_REPORTED_TENEMENT", native_title=normalized_title_reference(title),
                 deposit_scope=item["deposit"], schedule_date=time.publication_date, temporal_decision_id=time.decision_id,
                 rule="census-archived-rns-jorc-tenure-v1")
         document = survey.document(edition["sha256"])
@@ -680,13 +680,13 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
         for title, quote in _scoped_tenement_literals(document, project):
             proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
                                   published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
-                                  native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                  native_title=normalized_title_reference(title), temporal_decision_id=time.decision_id,
                                   rule="census-title-clause-v1")
             yield title, proof
         for title, quote, scope, section, heading in jorc_report_title_facts(document, edition, project):
             yield title, source_anchor(edition, page=quote.physical_page, quote=quote.text, locator=quote.locator,
                                        published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT",
-                                       native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                       native_title=normalized_title_reference(title), temporal_decision_id=time.decision_id,
                                        project_scope=scope.to_dict(), section=section.to_dict(), commentary_heading=heading.to_dict(),
                                        rule="census-jorc-exploration-tenure-v1")
         yield from _granted_project_titles(document, project, edition, time)
@@ -694,19 +694,19 @@ def tenement_references(project, editions, survey, qualified, *, state_names=())
         for title, day, quote, meta in (*quarterly_issuer_title_rows(document, project, time),
                                         *historical_issuer_title_rows(document, project, time, state_names)):
             yield title, source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
-                published_at=time.publication_date or "", native_title=_normal_title(title), schedule_date=day,
+                published_at=time.publication_date or "", native_title=normalized_title_reference(title), schedule_date=day,
                 temporal_decision_id=time.decision_id, rule="census-issuer-title-register-v1", **meta)
         if state_names:
             for title, quote, day, status in _scheduled_title_literals(document, project, state_names, time.cutoff):
                 proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
                                       published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT_AS_OF_SCHEDULE",
-                                      native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                      native_title=normalized_title_reference(title), temporal_decision_id=time.decision_id,
                                       schedule_date=day, reported_status=status, rule="census-quarterly-title-schedule-v1")
                 yield title, proof
             for title, quote, day, status, date_proof in _annual_title_literals(document, project, state_names, time):
                 proof = source_anchor(edition, page=quote.page, quote=quote.text, locator=quote.locator,
                                       published_at=time.publication_date or "", role="ISSUER_REPORTED_TENEMENT_AS_OF_SCHEDULE",
-                                      native_title=_normal_title(title), temporal_decision_id=time.decision_id,
+                                      native_title=normalized_title_reference(title), temporal_decision_id=time.decision_id,
                                       schedule_date=day, date_anchor={"page":date_proof.page,"quote":date_proof.text,"locator":date_proof.locator},
                                       reported_status=status, rule="census-annual-listed-title-schedule-v1")
                 yield title, proof
@@ -716,7 +716,7 @@ def configured_websites(inputs, registry):
     for row in inputs["issuer_copy_targets_v1"]:
         project = registry[row["project_id"]]
         url = public_source_url(row["issuer_locator"])
-        if url and project.developer and _normal_title(project.developer) == _normal_title(row["issuer"]):
+        if url and project.developer and normalized_title_reference(project.developer) == normalized_title_reference(row["issuer"]):
             yield project.project_id, url, {"locator": "issuer_copy_targets_v1.json", "url": url,
                                            "metadata": {"issuer": row["issuer"], "role": "REGISTERED_ISSUER_REFERENCE"}}
 

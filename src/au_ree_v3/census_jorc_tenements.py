@@ -2,7 +2,9 @@
 
 import re
 
+from .documents import DocumentError
 from .issuer_status import bind_index_scope, discover_named_project_witnesses
+from .project_scope_evidence import verify_registered_scope
 from .resource_table_binding import layout_line_spans, original_line_span
 from .resource_table_layout import Span
 
@@ -63,3 +65,25 @@ def jorc_report_title_facts(document, edition, project):
     project_anchor = bind_index_scope(document, edition["source_key"], project, witness)
     title, anchor = record
     yield title, anchor, project_anchor, original_line_span(lines, section, page), heading[2]
+
+
+def reviewed_issuer_title_anchors(project, checked_editions, survey, bindings):
+    """Replay exact, scoped issuer title references against the display Temporal Gate."""
+    editions = {edition["sha256"]: (edition, time) for edition, time in reversed(checked_editions)}
+    for pin in bindings:
+        if pin["project_id"] != project.project_id or pin.get("role") != "ISSUER_TITLE_REFERENCE":
+            continue
+        verified = editions.get(pin["source_sha256"])
+        if not verified:
+            continue
+        edition, time = verified
+        if time.status != "ELIGIBLE" or time.source_sha256 != edition["sha256"]:
+            continue
+        try:
+            document = survey.document(edition["sha256"])
+            if document is None:
+                continue
+            anchor = verify_registered_scope(document, edition, project, pin, "tenements")
+        except (DocumentError, OSError, ValueError):
+            continue
+        yield pin["name"], anchor, edition, time
