@@ -223,6 +223,29 @@ function showEvidence(project, column) {
       const pages = row.pages?.length ? ` · 未讀頁 ${row.pages.join("、")}` : "";
       element("p", `${row.source_sha256} · ${why}${pages}`, audit);
     }
+    for (const row of result.other_project_mentions ?? []) {
+      for (const page of row.pages) {
+        const url = publicSourceURL(row.url, page.physical_page);
+        if (url) {
+          const link = element("a", `他案引用 · 原件第 ${page.physical_page} 頁`, audit);
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+        for (const binding of page.bindings) {
+          element("p", `${binding.subject_project_id} · ${binding.locator}`, audit);
+          element("blockquote", binding.quote, audit);
+        }
+      }
+    }
+    if (result.no_mre_in_reviewed_sources) {
+      for (const row of result.non_estimate_mentions ?? []) {
+        for (const page of row.page_quotes) {
+          element("p", `非估算文字 · ${row.source_sha256} · 第 ${page.physical_page} 頁`, audit);
+          for (const quote of page.quotes) element("blockquote", quote, audit);
+        }
+      }
+    }
   }
   const legacy = project.legacy_review.filter(item => item.target === column.id ||
     (["notes", "project_name"].includes(column.id) && item.view === "WEBSITE" && ["REVIEW", "SOURCE", "RETIRED", "NEEDS_VERIFICATION"].includes(item.outcome)));

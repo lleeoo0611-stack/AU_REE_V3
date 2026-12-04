@@ -1,0 +1,29 @@
+{
+  "schema": "census-resource-scope-sections-v1",
+  "records": [
+    {
+      "project_id": "AU-2ab3e8eb7b5784e64f9b",
+      "source_sha256": "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d",
+      "physical_page": 11,
+      "kind": "RESOURCE_SECTION",
+      "subject_project_id": "AU-4ec1fb08563b42352d29",
+      "quote": "Mineral Resources Statement The following information is provided in accordance with Listing Rule 5.21. Summary Estimate of Mineral Resources for Cowalinya Project as at 30 September 2023. JORC For personal use only TONNES TREO MAGNET REOs MAGNET Sc2O3 RESOURCE (Mt) (ppm) (ppm) REOs/TREO (ppm) CLASS Inferred 159 870 242 28% 32 TREO = La2O3+CeO2+Pr6O11+Nd2O3+Sm2O3+Eu2O3+Gd2O3+Tb4O7+Dy2O3+Ho2O3+Er2O3+Tm2O3+Yb2O3+Lu2O3+Y2O3 Magnet REOs = Pr6O11+Nd2O3+Tb4O7+Dy2O3 Reported above a cut-o grade of 400 ppm TREO-CeO2 Competent Person Statement The Mineral Resources contained in this report were compiled by Mr Robin Rankin. Mr Rankin is a Member (#110551) of the Australasian Institute of Mining and Metallurgy (MAusIMM) and accredited since 2000 as a Chartered Professional by the AusIMM in the Geology discipline. He is Principal Consulting Geologist and operator of independent geological consultancy GeoRes. Mr Rankin has sufficient experience that is relevant to the style of mineralisation and type of deposit under consideration and to the activity being undertaken to qualify as a Competent Person as defined in the 2012 Edition of the ‘Australasian Code for Reporting of Exploration Results, Mineral Resources and Ore Reserves’ (the JORC Code). Mr Rankin consents to the inclusion in this announcement of the matters based on the Mineral Resources in the form and context in which it appears. The Mineral Resources contained in this report have been extracted from ASX release dated 3 October 2023. The Company confirms that it is not aware of any new information or data that materially affects the Mineral Resources contained in the 3 October 2023 ASX release. All material assumptions and technical parameters supporting the Mineral Resources in the ASX release dated 3 October 2023 continue to apply and have not materially changed."
+    },
+    {
+      "project_id": "AU-3eaa906d8230334ef698",
+      "source_sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5",
+      "physical_page": 8,
+      "kind": "ADJACENT_RESOURCE",
+      "subject_project_id": "AU-cae6c11543b0da5f840d",
+      "quote": "The West Arunta Project is adjacent to and shares a 30km long border with WA1 Resources’ (ASX: WA1) West Arunta Project which hosts to the world class Luni Niobium-REE discovery (Mineral Resource estimate 200Mt at 1.0% Nb2O51)."
+    },
+    {
+      "project_id": "AU-3eaa906d8230334ef698",
+      "source_sha256": "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5",
+      "physical_page": 8,
+      "kind": "ADJACENT_CITATION",
+      "subject_project_id": "AU-cae6c11543b0da5f840d",
+      "quote": "1 WA1 ASX announcement dated 1 July 2024: West Arunta Project - Luni MRE."
+    }
+  ]
+}

@@ -14,10 +14,11 @@ from .census_class_disclosure import resource_disclosure_reviews, unpopulated_di
 from .census_display import display_csv, verify_display_document
 from .census_display_development import link_legacy_exploration, positioned_exploration_entry
 from .census_display_evidence import (
-    QUALIFIED_STOCK_CODE, audit_mre_window, checked_source_bytes, configured_websites, latest_announcement_evidence,
+    QUALIFIED_STOCK_CODE, checked_source_bytes, configured_websites, latest_announcement_evidence,
     evidence_timezone, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
     native_formal_quote, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
 )
+from .census_resource_window import audit_mre_window
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_display_paired_oxides import paired_original_oxide_grades
 from .census_estimate_dates import display_estimate_dates
@@ -799,7 +800,8 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))
-        window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"])
+        window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"],
+                                  registry=registered, scope_profile=inputs["census_resource_scope_sections_v1"])
         project["mre_window_review"] = window
         if web[pid]["has_treo_resource"] == "是" and not project["entries"]["mre_status"]:
             note = entry("舊 Census 記錄有 TREO 資源估算", "LEGACY_RESOURCE_INDICATOR",

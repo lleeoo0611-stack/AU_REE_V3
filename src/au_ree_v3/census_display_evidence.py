@@ -2,7 +2,6 @@
 
 from collections import defaultdict
 from dataclasses import asdict
-from datetime import date
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
@@ -23,7 +22,7 @@ from .documents import DocumentError
 from .exchange_listing import same_registered_issuer
 from .geography import review_tenement_representatives, tenement_publication_url
 from .issuer_publication import (
-    PUBLICATION_SCHEMA, current_window_start, is_dated_asx_pdf, verify_publisher_edition,
+    PUBLICATION_SCHEMA, is_dated_asx_pdf, verify_publisher_edition,
 )
 from .issuer_status import bind_index_scope, index_scope_aliases
 from .issuer_title_schedule import historical_issuer_title_rows, quarterly_issuer_title_rows
@@ -56,21 +55,6 @@ _NT_GEMIS_PDF = re.compile(r"https://geoscience\.nt\.gov\.au/gemis/server/api/co
 _NT_TITLE_REPORT = re.compile(r"(?:Partial Relinquishment Report|Group Annual Report|Combined Group Annual and Final Report)", re.I)
 RESOURCE_FIELDS = {"ore_mt": "ore_mt", "treo_grade_pct": "grade", "contained_treo_kt": "contained_treo_kt"}
 QUALIFIED_STOCK_CODE = re.compile(r"[A-Z0-9]{2,6}")
-RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
-_NON_ESTIMATE_RESOURCE = re.compile(
-    r"\b(?:"
-    r"(?:for )?reporting of exploration results,\s*(?:exploration targets,\s*)?mineral resources? and ore reserves"
-    r"|(?:exploration results,\s*|results,\s*)?mineral resources? and ore reserves[’”'\x22]\s*\(?(?:the\s+)?(?:2012\s+)?JORC"
-    r"|of exploration results,\s*exploration targets,\s*mineral resources and ore reserves"
-    r"|exploration for and evaluation of mineral resources"
-    r"|amortised in proportion to the depletion of the mineral resources"
-    r"|acquisition,\s*identification and delineation of quality mineral resource projects"
-    r"|mineral resources? bulletin\s+\d+|mineral resource industry"
-    r"|reserve and resource estimates are expressions of judgement"
-    r"|exploration results,\s*exploration targets,?\s+and mineral resources?\s+is based on information compiled by"
-    r"|mineral resources pte ltd"
-    r")\b", re.I,
-)
 RESOURCE_CELL = re.compile(r"([\d,.]+)\s*(Mt|kt|t|ppm|%|million tonnes)", re.I)
 # These labels identify an actual row. Class names elsewhere on a page are not sufficient.
 ROW_CLASS = re.compile(
@@ -88,7 +72,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json", "census_native_magnet_groups_v1.json",
         "census_reported_group_lanes_v1.json", "census_referenced_estimate_publications_v1.json", "census_explicit_cutoff_references_v1.json", "census_magnet_resource_summaries_v1.json", "census_original_estimate_citations_v1.json",
-        "census_reported_cutoff_table_context_v1.json", "census_complete_oxide_headers_v1.json", "census_dated_absence_witnesses_v1.json", "census_linked_study_sections_v1.json", "census_positioned_exploration_v1.json",
+        "census_reported_cutoff_table_context_v1.json", "census_complete_oxide_headers_v1.json", "census_dated_absence_witnesses_v1.json", "census_linked_study_sections_v1.json", "census_positioned_exploration_v1.json", "census_resource_scope_sections_v1.json",
     )) + (docs / "round_summary_r100.json", docs / "government_title_edition_receipt_v1.json")
     raw = {p.stem: p.read_bytes() for p in files}
     inputs = {key: json.loads(body) for key, body in raw.items()}
@@ -112,7 +96,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
                  "census_historical_studies.py", "census_interpreted_deposits.py", "deposit_classification.py", "exchange_listing.py",
                  "project_scope_evidence.py", "resource_statement_qualifiers.py", "resource_display_layout.py",
                  "census_native_magnet_groups.py", "classified_oxide_mass.py", "census_reported_group_lanes.py",
-                 "census_display_development.py", "census_estimate_dates.py"):
+                 "census_display_development.py", "census_estimate_dates.py", "census_resource_window.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 
@@ -258,55 +242,6 @@ def published_dates(sources, survey, timezone, cutoff):
             if (day := seen.get(edition["receipt_sha256"])) and day <= cutoff:
                 candidates[pid, edition["sha256"]].add(day)
     return {key: next(iter(days)) for key, days in candidates.items() if len(days) == 1}
-
-
-def audit_mre_window(editions, publications, survey, pid, cutoff):
-    """Audit the dated PDF window and keep every excluded raster or undated edition explicit."""
-    since = current_window_start(date.fromisoformat(cutoff), months=36).isoformat()
-    result = {"since": since, "cutoff": cutoff, "reviewed": [], "excluded": [], "resource_mentions": []}
-    pdfs = {e["sha256"]: e for e in editions if e["kind"] == "pdf"}
-    report_dates = {sha: publications.get((pid, sha)) for sha in pdfs}
-    in_window = {sha for sha, day in report_dates.items() if day and since <= day <= cutoff}
-    incomplete = False
-    for sha in sorted(pdfs):
-        if sha not in in_window:
-            result["excluded"].append({"source_sha256": sha, "reason": "PUBLICATION_DATE_UNBOUND" if not report_dates[sha] else None,
-                                       "outside_window": bool(report_dates[sha])})
-            continue
-        pages = survey.pages(sha)
-        if not pages:
-            incomplete = True
-            result["excluded"].append({"source_sha256": sha, "reason": "SOURCE_NOT_ACQUIRED"})
-            continue
-        matches, non_estimates = resource_window_mentions(pages)
-        if matches:
-            result["resource_mentions"].append({"source_sha256": sha, "pages": matches})
-        if non_estimates:
-            result.setdefault("non_estimate_mentions", []).append({"source_sha256": sha, "page_quotes": non_estimates})
-        readable = list(survey.readable_pages(sha))
-        excluded = sorted(set(range(1, len(pages) + 1)) - set(readable))
-        if readable:
-            result["reviewed"].append({"source_sha256": sha, "pages": readable, "excluded_pages": excluded})
-        else:
-            result["excluded"].append({"source_sha256": sha, "reason": "SOURCE_TEXT_UNREADABLE",
-                                       "pages": excluded})
-    result["no_mre_in_reviewed_sources"] = bool(result["reviewed"]) and not incomplete and not result["resource_mentions"]
-    return result
-
-
-def resource_window_mentions(pages):
-    """Retain substantive signals and separately audit exact non-estimate phrases."""
-    possible, excluded = [], []
-    for number, body in enumerate(pages, 1):
-        flat = " ".join(body.split())
-        if not RESOURCE_SIGNAL.search(flat):
-            continue
-        quotes = list(dict.fromkeys(match[0] for match in _NON_ESTIMATE_RESOURCE.finditer(flat)))
-        if quotes:
-            excluded.append({"physical_page": number, "quotes": quotes})
-        if RESOURCE_SIGNAL.search(_NON_ESTIMATE_RESOURCE.sub(" ", flat)):
-            possible.append(number)
-    return possible, excluded
 
 
 def _normal_title(text):
