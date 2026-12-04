@@ -1,0 +1,2522 @@
+{
+  "base_commit": "21f73d4c9bc9baea6cfc930c17740e4d331960f4",
+  "candidate_id": "1651bcf96ffe73e673ba2df2b3a57edea24919fe122d44690267f2ffbd6fa9e8",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Compared every grid cell and found exactly one newly populated key.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Desktop and mobile served and offline checks passed.",
+      "status": "PASS"
+    },
+    "data_gain": {
+      "achieved": 1,
+      "reason": "The original issuer bytes verify an explicit HMC annual limit with archived capture and applicable project study context.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both offline CAS executions produced identical bytes.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Exact R101 replay artifacts and an independent fault domain are unavailable.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "The formal display verification export is byte-identical to the prior candidate.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1599,
+      "reason": "Source interpretation and scope or role verification remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 1,
+      "reason": "Forty-nine below the display-cell target.",
+      "status": "FAIL"
+    },
+    "source_evidence_readback": {
+      "achieved": 59,
+      "reason": "Reviewed all annual output gaps and pinned every native source read and supplemental capture.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1113,
+      1117
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      185,
+      185
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.23038,
+    "src_python_loc": 126,
+    "tests_python_loc": 28,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "05346e7277431ae702792f79726709a3d69a43c0",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r247.json",
+      "docs/research/census_reported_annual_hmc_readback_r247.md",
+      "docs/research/census_remaining_cells_r247.json.gz",
+      "config/research_profiles/census_reported_production_envelopes_v1.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_forecast_display.py",
+      "src/au_ree_v3/census_historical_studies.py",
+      "src/au_ree_v3/forecast.py",
+      "web/assets/census-standard.mjs",
+      "tests/test_census_context_display.py",
+      "tests/test_census_historical_studies.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse totals both local native-text searches and two parallel offline display replays. Zero indicates a phase without aggregate timing.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 21.417,
+    "parse": 294.435,
+    "quick": 0.117,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1562,
+    "all_key_count": 4185,
+    "annual_production_review": {
+      "cells": [
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Comet REE Project",
+          "native_read_sha256s": [
+            "19e61b328cdd14e6174e1de0870bf44a576642c66053214118e8433e7f7673b8",
+            "7cafc5816a27fd1ffaa67514276bf57a00eaa09aa8ab6fd1028cf7c1b7bd1cad",
+            "86dde00a596873ad998bba6b1fb1dbb3835aabacaa3e538df434159d531343e2",
+            "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0",
+            "d585a3d56de03ed99b2f51f9475e467beb081d74b880eec054bfb8a38bd5f5aa"
+          ],
+          "project_id": "AU-02d486d425ca0792bdc5",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Franklyn Kaolin–REE Project — Nackara Arc",
+          "native_read_sha256s": [
+            "52140091fe7cff403f2ece4cbd05285247c41d189b0149e41c46e83bac00dbf0",
+            "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+            "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9"
+          ],
+          "project_id": "AU-0832169526bb5ec07626",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Hines Hill REE Project",
+          "native_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-1103c5aa8bb63077ac61",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Redlings Rare Earth Project",
+          "native_read_sha256s": [
+            "1417f7495f8101992bd14719c42975d83eaba067b83dda56aa93187e030c9d43",
+            "3e44a4f822d9e89feea391d0384a3d04734b16f021175ba0c8d430f538cfcab8",
+            "5e093be98bb130378177d6d356e1f8e30b0229a6b615e1077f33e73710accd33",
+            "749bb4f962c58520f83a2f85a753e82e80b21bb13821c3605f79592882eba43f"
+          ],
+          "project_id": "AU-12cc237ae66c7a6508ca",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Central Gawler REE Exploration Project — Indiana",
+          "native_read_sha256s": [
+            "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1",
+            "c0684f1fa2358241c68110d1c1ac471239caa5995c79da9872108423e32f0986"
+          ],
+          "project_id": "AU-14f7cb8ca1fcd58f536c",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 8,
+                  "physical_page": 13,
+                  "quote": "Australian-owned mine and processing operation, targeting production of REC Development of Goschen is focused on and Heavy Mineral Concentrate (HMC) at the full permitted 5Mtpa processing its permitted processing capacity of 5 capacity. Mtpa for 20 years."
+                },
+                {
+                  "line": 9,
+                  "physical_page": 25,
+                  "quote": "and a A$40 million convertible note funding package for the Goschen Project. The agreement is for 100% of Goschen’s REC production for the life of the current mining licence (20 years and 5Mtpa). Iluka is building Australia’s first rare earth oxide process plant at Eneabba supported by $1.65bn from Export Finance Australia (EFA) on behalf of the Australian Government. The inclusion of the Goschen REC is a key input to the successful operation of"
+                }
+              ],
+              "source_sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "Native witness belongs to Goschen.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Nowie Rare Earths and Mineral Sands Project — VHM",
+          "native_read_sha256s": [
+            "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+            "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4"
+          ],
+          "project_id": "AU-176852ef1348ac10d154",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Grass Patch REE Project — OD6 tenements",
+          "native_read_sha256s": [
+            "cc858a32432d4ba507b835fd56e7511af44ee098a25253a7de97e22df57ecfbb"
+          ],
+          "project_id": "AU-1c907e00c797bf8b3ce1",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Harts Range REE–Nb Exploration Project — New Frontier",
+          "native_read_sha256s": [
+            "9c4f1f01212bbc65471d4bcb1806688390ed5aba16ce958a5fcbb0f51e8a9471",
+            "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226"
+          ],
+          "project_id": "AU-203b4d90e5c23a323610",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Splinter Rock Rare Earth Project",
+          "native_read_sha256s": [
+            "475c7bffc0306f5e1f8a49e1cf383b0aa3fb5cb01a89e284b8ed975449751b1e",
+            "48c566db442d2c0ee9f5dcfe68438c5b01a125929570076d85528f86d0146ca5",
+            "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+            "7e80a7f29787898f9c422bde35d14337651c5975c3e7e6cda06968721bff2a79"
+          ],
+          "project_id": "AU-2262a37ca19531f08da3",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Duke Rare Earth Project",
+          "native_read_sha256s": [
+            "31efc775284b45cc43118d960eb7c26638d3697030abdf1013831e0da2cc7ea3",
+            "35827076ddfd075f906a2a4d549a397ed35c810e8f4743c114c93e0a0b01814d"
+          ],
+          "project_id": "AU-2ab3e8eb7b5784e64f9b",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 46,
+                  "physical_page": 32,
+                  "quote": "construction is expected to cost $500-$550 million (100% basis), with plant design based on the CGP2 FY22 was a milestone year for the Kwinana Refinery, with design and having a nominal throughput rate of 2.4Mtpa. the completion of commissioning of Train 1 leading to the CGP3 is expected to contribute an additional 520ktpa of production of first lithium hydroxide in August 2021 and first spodumene concentrate to the Greenbushes production battery grade product successfully achieved in May 2022."
+                },
+                {
+                  "line": 47,
+                  "physical_page": 32,
+                  "quote": "(100% basis), with plant design based on the CGP2 FY22 was a milestone year for the Kwinana Refinery, with design and having a nominal throughput rate of 2.4Mtpa. the completion of commissioning of Train 1 leading to the CGP3 is expected to contribute an additional 520ktpa of production of first lithium hydroxide in August 2021 and first spodumene concentrate to the Greenbushes production battery grade product successfully achieved in May 2022. profile once construction is completed in early 2025. Shortly thereafter, samples of product were delivered to"
+                }
+              ],
+              "source_sha256": "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "Native witness belongs to Greenbushes lithium.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Lake Campion REE Exploration Project — IGO",
+          "native_read_sha256s": [
+            "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23",
+            "a672dd1f460420a9912d9423a3b96e130b1dee110879f36df7c050946ced578a",
+            "c1b63ab2f816f64b178997073d3f90cea42cd38977605b2c0a9b9ee4fa304b99",
+            "d02cf6e37d7da28ac638f8ce9c00248ed688a4c0210ca8a23d39713394394840"
+          ],
+          "project_id": "AU-2af694147ae21c393820",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Mount Ridley — Blocks 1 and 2 resource scope",
+          "native_read_sha256s": [
+            "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+            "5471ff4507df34eb314bc6e018932ceca3ca572e261e0cc553e4bd9abb04231c",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "ce906009372d81146577ceaea0c670ff082e277ebdd7b122b6b48de7ac299e66"
+          ],
+          "project_id": "AU-3651cf8448b9227adcf5",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 52,
+                  "physical_page": 18,
+                  "quote": "Production rate 3.6 to 4.0 million tonnes per annum (Mtpa) mine, producing: • Ilmenite: approximately 80,000 tonnes per annum (tpa); • Zircon: approximately 70,000 tpa; • Rutile: approximately 120,000 tpa; and • REO: approximately 5 tpa."
+                }
+              ],
+              "source_sha256": "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "Planning scoping report for the correct site contains conceptual annual products. It is environmental scoping. The completed technical-stage study for the forecast remains unbound.",
+          "diagnostic": "TECHNICAL_STUDY_NOT_ESTABLISHED",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Euston Mineral Sands Project",
+          "native_read_sha256s": [
+            "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70",
+            "66c73ea45aa00561067651fdadfa11b90b4c479222b3c546b56c055cd51b5b53"
+          ],
+          "project_id": "AU-3a0020b6daf659f62138",
+          "supplemental_sources": {
+            "publication": {
+              "outlook_page": 18,
+              "physical_page": 1,
+              "sha256": "095f218d0cd94fc8fdef24d38b16d8c67d10e778010c301a589277490e75ae70"
+            }
+          }
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Mukinbudin REE Project",
+          "native_read_sha256s": [
+            "1f5e83ea28b7b59ef46355ecb6d3f7d47d4eb88adcc7c0e4502f60362cab5b74",
+            "60013b7e72a45b1d0ae746e3424784e5aa3c01f677fb65fe4d73edf550969f7c",
+            "7a5887200b0063b6b9b6cfd45966be8ac7d1f2eb4dc0ff2e2217f228d83e15e5"
+          ],
+          "project_id": "AU-3eaa906d8230334ef698",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 25,
+                  "physical_page": 2,
+                  "quote": "▸ Life of mine Rare Earths offtake secured A binding agreement for 100% of Goschen’s REC production provides bankable long term revenue certainty for the life of the current mining licence supplying (20 years and 5Mtpa). ▸ Early-stage, flexible cornerstone funding support Iluka to provide up to A$40 million investment via a two-tranche convertible note with tranche one"
+                },
+                {
+                  "line": 32,
+                  "physical_page": 3,
+                  "quote": "binding Iluka offtake agreement, using independent Western rare earth price forecast where available. The payability methodology provides exposure to improving market conditions and pricing ▸ Life-of-mine average production includes approximately 115tpa of contained dysprosium and terbium and 990tpa of contained neodymium-praseodymium in rare earth concentrate ▸ Execution capital of A$283 million and total funding required of A$482 million, based on refreshed"
+                },
+                {
+                  "line": 33,
+                  "physical_page": 3,
+                  "quote": "available. The payability methodology provides exposure to improving market conditions and pricing ▸ Life-of-mine average production includes approximately 115tpa of contained dysprosium and terbium and 990tpa of contained neodymium-praseodymium in rare earth concentrate ▸ Execution capital of A$283 million and total funding required of A$482 million, based on refreshed tenders, vendor quotations, mature engineering quantities, first principles estimates and package"
+                },
+                {
+                  "line": 8,
+                  "physical_page": 6,
+                  "quote": "The recent announcement agreement with Iluka for 100% of Goschen’s REC production provides bankable long term revenue certainty for the life of the current mining licence supplying (20 years and 5Mtpa) as well as up to A$40m investment via convertible notes ▸ Dual revenue streams Rare earths and mineral sands production diversify income and enhance project resilience. REC"
+                }
+              ],
+              "source_sha256": "001b9dbbf158e14774dfad187fb89a1c56e0d1d9e0ee1d8911308c1132751f29"
+            },
+            {
+              "hits": [
+                {
+                  "line": 25,
+                  "physical_page": 2,
+                  "quote": "▸ Life of mine Rare Earths offtake secured A binding agreement for 100% of Goschen’s REC production provides bankable long term revenue certainty for the life of the current mining licence supplying (20 years and 5Mtpa). ▸ Early-stage, flexible cornerstone funding support Iluka to provide up to A$40 million investment via a two-tranche convertible note with tranche one"
+                },
+                {
+                  "line": 32,
+                  "physical_page": 3,
+                  "quote": "binding Iluka offtake agreement, using independent Western rare earth price forecast where available. The payability methodology provides exposure to improving market conditions and pricing ▸ Life-of-mine average production includes approximately 115tpa of contained dysprosium and terbium and 990tpa of contained neodymium-praseodymium in rare earth concentrate ▸ Execution capital of A$283 million and total funding required of A$482 million, based on refreshed"
+                },
+                {
+                  "line": 33,
+                  "physical_page": 3,
+                  "quote": "available. The payability methodology provides exposure to improving market conditions and pricing ▸ Life-of-mine average production includes approximately 115tpa of contained dysprosium and terbium and 990tpa of contained neodymium-praseodymium in rare earth concentrate ▸ Execution capital of A$283 million and total funding required of A$482 million, based on refreshed tenders, vendor quotations, mature engineering quantities, first principles estimates and package"
+                },
+                {
+                  "line": 8,
+                  "physical_page": 6,
+                  "quote": "The recent announcement agreement with Iluka for 100% of Goschen’s REC production provides bankable long term revenue certainty for the life of the current mining licence supplying (20 years and 5Mtpa) as well as up to A$40m investment via convertible notes ▸ Dual revenue streams Rare earths and mineral sands production diversify income and enhance project resilience. REC"
+                }
+              ],
+              "source_sha256": "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "Native witness belongs to Goschen.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Cannie Critical Mineral Project — VHM",
+          "native_read_sha256s": [
+            "001b9dbbf158e14774dfad187fb89a1c56e0d1d9e0ee1d8911308c1132751f29",
+            "4856ec5eebe53903a260e831d2b9e8ce47381f3c8c7b4c2f44165aea91faa641",
+            "5e878793634a649e0afb070179c2908f9bf98660dc80a1920cabe95a30befea2",
+            "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+            "ca22a2aab63371042a42c7b2fb488ed618af00f03adb436d201881bf827fa86a"
+          ],
+          "project_id": "AU-410159af7b79ea498ec2",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "New Goldfield Li–REE Exploration Project — Cape",
+          "native_read_sha256s": [
+            "eba3ca8ecb4a5a29f0db08fd4432585f3ea31bd34ec1950ea8e06735c90ec24c"
+          ],
+          "project_id": "AU-41ee0148c804293cfc39",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Burracoppin Project",
+          "native_read_sha256s": [
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "fa734539ef761f002e7d8ab700c2efcfdb2fd2d8c7be2680e4dea481f19d927c"
+          ],
+          "project_id": "AU-4286ab9c245effb445ff",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 20,
+                  "physical_page": 1,
+                  "quote": "development pathway based on conventional open-pit mining, beneficiation and downstream hydrometallurgical processing to produce a mixed rare earth carbonate (“MREC”). The Study is based on an 8.0 Mtpa processing design basis and evaluates the development of Jupiter’s near-surface rare earth mineralisation, with the Production Target overwhelmingly underpinned by Indicated Mineral Resources. Jupiter contains all four principal magnet rare earths: neodymium, praseodymium, dysprosium and"
+                },
+                {
+                  "line": 29,
+                  "physical_page": 6,
+                  "quote": "rare earths position the Project as a potential future contributor to more diversified rare earth supply chains. 5. Defined rare earth production pathway – the Scoping Study evaluates an 8.0 Mtpa operation incorporating open-pit mining, beneficiation and downstream hydrometallurgical processing, with the Base Case producing MREC containing approximately 8,300 tonnes per annum of"
+                },
+                {
+                  "line": 31,
+                  "physical_page": 6,
+                  "quote": "5. Defined rare earth production pathway – the Scoping Study evaluates an 8.0 Mtpa operation incorporating open-pit mining, beneficiation and downstream hydrometallurgical processing, with the Base Case producing MREC containing approximately 8,300 tonnes per annum of contained TREO on a life-of-mine average basis, against a Scoping Study process design basis of approximately 9,300 tonnes per annum at nominal processing capacity."
+                },
+                {
+                  "line": 2,
+                  "physical_page": 8,
+                  "quote": "The Jupiter Scoping Study process design basis provides for production of MREC containing approximately 9,300 tonnes per annum of TREO at nominal processing capacity, with the Base Case financial model assuming a life-of-mine average of approximately 8,300 tonnes per annum of contained TREO in MREC. Jupiter’s scale, exposure to all four principal magnet rare earths and location in Western"
+                },
+                {
+                  "line": 3,
+                  "physical_page": 8,
+                  "quote": "The Jupiter Scoping Study process design basis provides for production of MREC containing approximately 9,300 tonnes per annum of TREO at nominal processing capacity, with the Base Case financial model assuming a life-of-mine average of approximately 8,300 tonnes per annum of contained TREO in MREC. Jupiter’s scale, exposure to all four principal magnet rare earths and location in Western Australia provide the Project with the potential to contribute to the development of more diversified rare"
+                },
+                {
+                  "line": 23,
+                  "physical_page": 8,
+                  "quote": "proposed beneficiation flowsheet provides for the recovery of iron concentrates. At the proposed 8.0 Mtpa processing rate, the process design is expected to produce approximately 230,000 tonnes per annum of magnetite-rich iron concentrate and approximately 130,000 tonnes per annum of hematite-rich iron concentrate. No revenue from these products is included in the Base Case financial outcomes. The iron concentrates therefore represent potential future upside, subject to further"
+                },
+                {
+                  "line": 18,
+                  "physical_page": 17,
+                  "quote": "The Base Case financial model assumes construction commencing in 2030 and first MREC production and sales commencing in 2032. Processing is assumed to ramp up at approximately 50% of nominal capacity during the initial operating period, before reaching the nominal 8.0 Mtpa processing rate. Key workstreams during PFS:"
+                },
+                {
+                  "line": 16,
+                  "physical_page": 31,
+                  "quote": "The Scoping Study production schedule comprises approximately 107 Mt of plant feed at an average grade of approximately 1,900 ppm TREO over an approximately 14-year processing life. The processing facility ramps up from 4.0 Mt in Year 1 to the nominal 8.0 Mtpa processing rate from Year 2, with approximately 7.3 Mt processed in the final year."
+                },
+                {
+                  "line": 7,
+                  "physical_page": 32,
+                  "quote": "Figure 16: Annual plant-feed schedule for the Jupiter Scoping Study showing Indicated and Inferred Mineral Resource tonnes and scheduled TREO grade. The schedule ramps up from 4.0 Mt in Year 1 to the nominal 8.0 Mtpa processing rate, with approximately 107.3 Mt of plant feed scheduled over approximately 14 years. Indicated Mineral Resources comprise approximately 97% of total scheduled plant feed, with Inferred Mineral Resources comprising"
+                },
+                {
+                  "line": 7,
+                  "physical_page": 34,
+                  "quote": "Processing Flowsheet The Jupiter Scoping Study processing facilities are designed for a nominal 8.0 Mtpa plant feed rate and comprise two principal stages: beneficiation of run-of-mine material to produce a rare earth-enriched intermediate concentrate, followed by hydrometallurgical treatment to produce mixed rare earth"
+                },
+                {
+                  "line": 42,
+                  "physical_page": 36,
+                  "quote": "recovery of approximately 58% from plant feed to final MREC. At the nominal processing rate of 8.0 Mtpa, the Scoping Study process design basis targets annual MREC production containing approximately 9,300 tonnes of TREO. The Scoping Study financial model adopts the lower recovery assumptions described above, resulting in life-of-mine average annual MREC"
+                },
+                {
+                  "line": 51,
+                  "physical_page": 52,
+                  "quote": "required. An 8.0 Mtpa beneficiation-first processing flowsheet incorporating magnetic Processing and separation and flotation, followed by sulphuric acid-bake hydrometallurgical metallurgy processing to produce MREC. The financial model adopts an overall TREO"
+                }
+              ],
+              "source_sha256": "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "Native witness belongs to Jupiter.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Greater Brothers",
+          "native_read_sha256s": [
+            "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+            "ea4d6aead116a7db9547f251dac5a06c8f237595b4293669a1edab78a289367a"
+          ],
+          "project_id": "AU-47d12ebe6b66df8e5936",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Cowalinya Rare Earth Project",
+          "native_read_sha256s": [
+            "39699576fe9ebe47225c083dc285d7a561b732ab357a9050a67472e89a5512aa",
+            "4303ea06a60e483b74ca9bf2d8926ca4d186c0b05db45ff48d8ca8cab7966b80",
+            "485f3b9f51cd1774330ac4da8744d1a0ecc863e85442612c148201f1336e6e8d",
+            "7019288dc068631c80101e6e89c15249f271fbfb5a946eb294bcfb94c7fe1513"
+          ],
+          "project_id": "AU-4ec1fb08563b42352d29",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "East Laverton REE Exploration Project — Pt Kidman area",
+          "native_read_sha256s": [
+            "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+          ],
+          "project_id": "AU-557f0c9ad81bf84bbb6d",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Splinter",
+          "native_read_sha256s": [
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+          ],
+          "project_id": "AU-574465211976ec57b1ef",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Bencubbin REE Project",
+          "native_read_sha256s": [
+            "439a29594c54430d9fc7e91ef7217fed0cb12cc5526518b7f524a3e90414bef8"
+          ],
+          "project_id": "AU-630885ed0d74d8641d6c",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 56,
+                  "physical_page": 6,
+                  "quote": "(PFS) which focused on the development of a lithium carbonate refinery at Lot 22. The PFS, completed in September 2024, confirmed the technical and economic viability of constructing a standalone lithium carbonate refinery with a production capacity of 18,270 tonnes per annum. The study validated a merchant refinery model in which spodumene concentrate would be sourced from third-party suppliers rather than a vertically integrated mine(s). This model was designed to address the growing lithium conversion capacity deficit in North America and maximise supply chain flexibility."
+                }
+              ],
+              "source_sha256": "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "Native witness belongs to a standalone lithium refinery.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Voyager Rare Earth Project — Tasmania",
+          "native_read_sha256s": [
+            "250eb3778935dfdd8dd56c397ef38ffb396b15d82a0f5a464e99427fd08a5b75",
+            "463c341f20d41c5a3596163ca0c80889fe147acc949e74a4ed1a64f589918097",
+            "d89d425f252770e5d8fa332f11331b93b21e03aea466545a45397351c91ec402"
+          ],
+          "project_id": "AU-68da41afe874c3bd66d4",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "iTech Eyre Peninsula REE–Kaolin Project",
+          "native_read_sha256s": [
+            "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a"
+          ],
+          "project_id": "AU-6a5615e0ed95d955c2dd",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Lake Tay REE Project",
+          "native_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425",
+            "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d"
+          ],
+          "project_id": "AU-70cc41e3a7106f983f73",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Gilberton REE Exploration Project — ActivEX",
+          "native_read_sha256s": [
+            "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c",
+            "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "d8cf211425ce032ef5d3163eb70bfcedd8cbd446e0d02092979442aeac1f2e92"
+          ],
+          "project_id": "AU-7135b2eb1d3f193da9a6",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 32,
+                  "physical_page": 17,
+                  "quote": "of Wyndham, WA. The Pre-Feasibility Study completed in July 2024 confirmed strong economics based on open-pit mining and on-site processing of 0.8mtpa ore, using a crushing, grinding, and flotation flowsheet to produce premium acid-grade fluorspar (>97% CaF2). Testwork has produced concentrate grades of up to 99% CaF2, confirming product quality at the top end of global benchmarks. The Project has a well-defined resource expansion pathway,"
+                },
+                {
+                  "line": 34,
+                  "physical_page": 18,
+                  "quote": "(94% to 95% TGC). The downstream BAM project, located in Bolivar SA, will further process Siviour graphite concentrates into PSG using Renascor’s eco-friendly purification process. Stage 1 will produce ~75,000tpa graphite concentrate initially for export then, commencing in Year 2, for processing into PSG. Stage 2 expansion, commencing in Year 4, will increase graphite concentrate production to ~150,000tpa and PSG production to ~100,000tpa."
+                },
+                {
+                  "line": 36,
+                  "physical_page": 18,
+                  "quote": "using Renascor’s eco-friendly purification process. Stage 1 will produce ~75,000tpa graphite concentrate initially for export then, commencing in Year 2, for processing into PSG. Stage 2 expansion, commencing in Year 4, will increase graphite concentrate production to ~150,000tpa and PSG production to ~100,000tpa."
+                },
+                {
+                  "line": 29,
+                  "physical_page": 19,
+                  "quote": "grade core of 2.9Mt @ 13.6% TGC from surface, more than doubling the previous MRE. EM surveys indicate the likelihood of significant extensions of mineralisation with an additional Exploration Target of 6-126mt @ 4-16% TGC. The October 2024 Lincoln Updated PFS is based on a two-stage development, with 75ktpa open-pit mining and processing on-site (flotation) producing 10,000tpa of high-quality graphite concentrate. Commencing in year 3, Stage 2 ramps up to 500ktpa ore mined and processed producing 60,000tpa graphite concentrate."
+                },
+                {
+                  "line": 30,
+                  "physical_page": 19,
+                  "quote": "likelihood of significant extensions of mineralisation with an additional Exploration Target of 6-126mt @ 4-16% TGC. The October 2024 Lincoln Updated PFS is based on a two-stage development, with 75ktpa open-pit mining and processing on-site (flotation) producing 10,000tpa of high-quality graphite concentrate. Commencing in year 3, Stage 2 ramps up to 500ktpa ore mined and processed producing 60,000tpa graphite concentrate. The KGP’s high-grade core starting from surface with no pre-stripping required, along with close proximity to"
+                },
+                {
+                  "line": 25,
+                  "physical_page": 20,
+                  "quote": "Project description The Pre-Feasibility Study completed in March 2025 is based on open-pit mining of 3.5Mtpa ore and processing using flotation to produce a graphite concentrate at the Esmeralda mine site over a 50 year life. Graphite concentrate will be transported to Townsville where it will undergo processing via micronisation, spheroidisation,"
+                },
+                {
+                  "line": 29,
+                  "physical_page": 20,
+                  "quote": "concentrate will be transported to Townsville where it will undergo processing via micronisation, spheroidisation, thermal purification and coating to produce high performance CSPG. Graphinex commenced production of CSPG from its 300tpa Townsville Demonstration Facility in July 2025 allowing product qualification with battery manufacturers to commence. Esmeralda is a unique granite-hosted orebody with a tight crystalline structure and larger interlayer spacing which produces high performance anode material. Exploration upside exists along"
+                },
+                {
+                  "line": 61,
+                  "physical_page": 22,
+                  "quote": "Feasibility Study 30% Production Rate (Jan 2020) • F\u0007 lake graphite concentrate: Capital Cost (>95% TGC): 52ktpa Offtake Available US$61m Yes"
+                },
+                {
+                  "line": 30,
+                  "physical_page": 23,
+                  "quote": "Project description The DFS Update completed in Dec 2023 confirmed superior returns from the Uley 2 Graphite Project which includes open pit mining of ~1.2Mtpa ore from the historic Uley Mine and processing on-site via milling, froth flotation and proprietary sequential polishing to produce ~100ktpa of graphite flake concentrate (94% TGC). QGL’s process enhances flake graphite recoveries, maximises flake particle size and achieves very high purities."
+                },
+                {
+                  "line": 31,
+                  "physical_page": 23,
+                  "quote": "The DFS Update completed in Dec 2023 confirmed superior returns from the Uley 2 Graphite Project which includes open pit mining of ~1.2Mtpa ore from the historic Uley Mine and processing on-site via milling, froth flotation and proprietary sequential polishing to produce ~100ktpa of graphite flake concentrate (94% TGC). QGL’s process enhances flake graphite recoveries, maximises flake particle size and achieves very high purities. Independent test work has demonstrated that HPG (99.95% gC) can be commercially produced from Uley flake"
+                },
+                {
+                  "line": 62,
+                  "physical_page": 23,
+                  "quote": "Excludes US downstream (QSEPGH NPV: •G \u0007 raphite concentrate (94% TGC): purification facility not available) 100ktpa, comprising: to produce HPG). – \u0007Ex. Large Flake: +300µm, 97.8% gC, Capital Cost – \u0007Large Flake: -300+150µm, 97.2% gC,"
+                },
+                {
+                  "line": 33,
+                  "physical_page": 24,
+                  "quote": "demonstrated attractive economics for an integrated Springdale mine and concentrator development and full scale coated spherical purified graphite (CSPG) plant at Collie. At Springdale, planned open pit operations will target ~0.5Mtpa of ore mined at an average grade of 9.5% TGC. Onsite processing via flotation will produce 47ktpa graphite flake concentrate (95% TGC) to be transported to Collie for micronising and further refinement to ultimately produce ~18.6ktpa CSPG used for battery/active anode material. Australian governments have"
+                },
+                {
+                  "line": 34,
+                  "physical_page": 24,
+                  "quote": "scale coated spherical purified graphite (CSPG) plant at Collie. At Springdale, planned open pit operations will target ~0.5Mtpa of ore mined at an average grade of 9.5% TGC. Onsite processing via flotation will produce 47ktpa graphite flake concentrate (95% TGC) to be transported to Collie for micronising and further refinement to ultimately produce ~18.6ktpa CSPG used for battery/active anode material. Australian governments have invested A$17.2m to date."
+                },
+                {
+                  "line": 35,
+                  "physical_page": 24,
+                  "quote": "target ~0.5Mtpa of ore mined at an average grade of 9.5% TGC. Onsite processing via flotation will produce 47ktpa graphite flake concentrate (95% TGC) to be transported to Collie for micronising and further refinement to ultimately produce ~18.6ktpa CSPG used for battery/active anode material. Australian governments have invested A$17.2m to date."
+                },
+                {
+                  "line": 26,
+                  "physical_page": 27,
+                  "quote": "export port to Asia and other key markets. The Restart Study is based on; underground mining and the use of bulk stoping geometry producing higher quality ore feed and upgrades to the Processing Plant to increase throughput to 1.2Mtpa, with recoveries of 78%. The restart Project is expected to produce 205 ktpa of high- value, coarse-grained SC6 spodumene concentrate, supported by updated Ore Reserves of 15.2 Mt at 1.26% Li2O. The Project’s scale, grade and long-life ore bodies – with future upside from ‘BP33 Deeps’ and ‘Blackbeard’"
+                },
+                {
+                  "line": 10,
+                  "physical_page": 28,
+                  "quote": "Element 25’s (E25) Butcherbird Project hosts Australia’s largest onshore manganese resource. The 2025 Butcherbird updated Feasibility Study confirmed expansion to ~1.1Mtpa manganese WA concentrate production to supply both existing manganese alloy customers and E25’s planned high-purity manganese sulphate"
+                },
+                {
+                  "line": 29,
+                  "physical_page": 28,
+                  "quote": "Project description E25’s Butcherbird manganese mine is located in the Pilbara region of WA. The 2025 Updated Butcherbird FS is based on expansion of the mine to ~1.1Mtpa manganese concentrate production and includes changes to the processing flowsheet such as; a mineral sizer for primary crushing, a DMS drum for final beneficiation and addition of a tailings screen and thickener. The E25 planned US HPMSM refinery will produce up to 130ktpa of HPMSM"
+                },
+                {
+                  "line": 31,
+                  "physical_page": 28,
+                  "quote": "based on expansion of the mine to ~1.1Mtpa manganese concentrate production and includes changes to the processing flowsheet such as; a mineral sizer for primary crushing, a DMS drum for final beneficiation and addition of a tailings screen and thickener. The E25 planned US HPMSM refinery will produce up to 130ktpa of HPMSM for US EV supply chains using E25 patented proprietary technology. Major milestones achieved include offtake with General Motors and Stellantis, site selection, and progressing permitting under the NEPA framework. Early"
+                },
+                {
+                  "line": 25,
+                  "physical_page": 32,
+                  "quote": "links. Following completion of a PFS on the Baker deposit only in May 2023, a Scoping Study was completed in July 2025 on underground mining and third-party processing of the Baker and Foster deposits. The July 2025 Scoping Study is based on underground mining of ~210,000tpa high-grade ore from each of the two deposits and third-party processing at BHP’s Kambalda Concentrator, to produce up to~45-50,000ktpa nickel concentrate at 11.9% to 15.1% Ni (~7,000tpa payable contained nickel). Metallurgical test work demonstrates a clean, high-"
+                },
+                {
+                  "line": 26,
+                  "physical_page": 32,
+                  "quote": "July 2025 on underground mining and third-party processing of the Baker and Foster deposits. The July 2025 Scoping Study is based on underground mining of ~210,000tpa high-grade ore from each of the two deposits and third-party processing at BHP’s Kambalda Concentrator, to produce up to~45-50,000ktpa nickel concentrate at 11.9% to 15.1% Ni (~7,000tpa payable contained nickel). Metallurgical test work demonstrates a clean, high- grade sulphide concentrate, with excellent by-product credits and characteristics for downstream smelters (high"
+                },
+                {
+                  "line": 27,
+                  "physical_page": 32,
+                  "quote": "Scoping Study is based on underground mining of ~210,000tpa high-grade ore from each of the two deposits and third-party processing at BHP’s Kambalda Concentrator, to produce up to~45-50,000ktpa nickel concentrate at 11.9% to 15.1% Ni (~7,000tpa payable contained nickel). Metallurgical test work demonstrates a clean, high- grade sulphide concentrate, with excellent by-product credits and characteristics for downstream smelters (high Fe:MgO ratio), minimal deleterious elements and low carbon intensities. Underground mining in an area already"
+                },
+                {
+                  "line": 52,
+                  "physical_page": 33,
+                  "quote": "Based on production of RE updated FS. •R \u0007 EE concentrate (c.25% TREO): carbonate. 18,800tpa (containing 4,700tpa Capital Cost TREO and 400tpa Dy2O3) Offtake Available A$617M (as at Q1 2024) (Approximate average life of mine"
+                },
+                {
+                  "line": 53,
+                  "physical_page": 33,
+                  "quote": "\u0007 EE concentrate (c.25% TREO): carbonate. 18,800tpa (containing 4,700tpa Capital Cost TREO and 400tpa Dy2O3) Offtake Available A$617M (as at Q1 2024) (Approximate average life of mine Supply agreement in place with production)"
+                },
+                {
+                  "line": 57,
+                  "physical_page": 33,
+                  "quote": "Supply agreement in place with production) Iluka covering the initial 8+ year NPV mine life up to 5,500 tpa TREO N/A until completion of in xenotime concentrate and updated FS. 30,500 t TREO in total."
+                },
+                {
+                  "line": 23,
+                  "physical_page": 34,
+                  "quote": "Project description Mining operations will consist of conventional open-pit dry-mining methods. Phase 1 will produce 229ktpa of HMC containing zircon and titanium feedstock, and 7ktpa of rare earth element concentrate (REEC) bearing rare earth minerals of monazite and xenotime. Phase 2 will double mining throughput and add on-site processing of HMC to final zircon and titania products. Extensive metallurgical test"
+                },
+                {
+                  "line": 64,
+                  "physical_page": 34,
+                  "quote": "REEC: No – 100% REEC offtake Capital Cost THM, 37% TiO2, 20% ZrO2): 228.7ktpa agreed with Energy Fuels in June Phase 1: A$480m (Dec 2024); • R\u0007 are earth element concentrate (REEC) 2024. HMC: Yes – Discussions Phase 2: A$566m (June 2023) (>60% TREO, NdPr 20%, TyDb 2%): 7.2ktpa underway. Production expected Phase 2:"
+                },
+                {
+                  "line": 11,
+                  "physical_page": 36,
+                  "quote": "heavy rare earths content and will produce a heavy minerals concentrate (HMC) containing; • 200tpa of heavy rare earths, dysprosium and terbium (DyTb) used in high temperature magnets, representing 7.1% of global supply."
+                },
+                {
+                  "line": 25,
+                  "physical_page": 37,
+                  "quote": "In February 2025, VHM updated the project scope to reflect a staged development approach. Initial production will commence at 1.5 million tonnes per annum (Mtpa), scaling up to 5 Mtpa. The 22-year mine life will use dry strip, open-pit mining methods with progressive rehabilitation. Ore will be processed on-site via a Wet Concentrator Plant using a series of spirals to produce a heavy mineral concentrate (HMC). This will be further refined through a flotation circuit"
+                },
+                {
+                  "line": 28,
+                  "physical_page": 46,
+                  "quote": "that will return land back to its pre-mining state within four years. A Trial Mine & Demonstration Scale Wet Concentration Plant has successfully confirmed that the ore is amenable to conventional mineral sands gravity separation to produce ~500ktpa heavy mineral concentrate containing zircon, titanium and REE. Detailed downstream demonstration and product quality assessment trials have also been successfully completed. WIM has built a strong social and environmental license, having successfully rehabilitated the Avonbank Trial"
+                },
+                {
+                  "line": 29,
+                  "physical_page": 47,
+                  "quote": "Project description Located in a Tier-1 mining jurisdiction in the Murray Basin, south- west NSW, the Copi Project will use proven dredge mining of ~24Mtpa ore with on-site processing using gravity separation to produce a heavy mineral concentrate with certain separated minerals (ilmenite (primary), ilmenite (secondary) and rare earths) ready for direct export and other minerals being transported to RZ’s MSP, which is"
+                },
+                {
+                  "line": 68,
+                  "physical_page": 47,
+                  "quote": "Pre-tax IRR Offtake Available 21% •Z \u0007 ircon concentrate: 43,000tpa MOUs in place for ~80% of •R \u0007 utile: 30,000tpa production, subject to formal Capital Cost •H \u0007 iTi92 (leucoxene): 25,000tpa"
+                },
+                {
+                  "line": 69,
+                  "physical_page": 47,
+                  "quote": "Offtake Available 21% •Z \u0007 ircon concentrate: 43,000tpa MOUs in place for ~80% of •R \u0007 utile: 30,000tpa production, subject to formal Capital Cost •H \u0007 iTi92 (leucoxene): 25,000tpa offtake agreements being ~A$977m • I\u0007lmenite: 232,000tpa"
+                },
+                {
+                  "line": 70,
+                  "physical_page": 47,
+                  "quote": "•Z \u0007 ircon concentrate: 43,000tpa MOUs in place for ~80% of •R \u0007 utile: 30,000tpa production, subject to formal Capital Cost •H \u0007 iTi92 (leucoxene): 25,000tpa offtake agreements being ~A$977m • I\u0007lmenite: 232,000tpa finalised. The remainder of"
+                },
+                {
+                  "line": 26,
+                  "physical_page": 54,
+                  "quote": "Project description The Project is based on shallow (2-25m) open-cut, free-dig mining of 4.2Mtpa ore which will be processed on site via a conventional flotation process to produce 790,000tpa vanadium concentrate, over an initial 25-year life. Mined areas will be progressively rehabilitated. Metallurgical testwork and flow sheet design is underway"
+                },
+                {
+                  "line": 27,
+                  "physical_page": 54,
+                  "quote": "Project description The Project is based on shallow (2-25m) open-cut, free-dig mining of 4.2Mtpa ore which will be processed on site via a conventional flotation process to produce 790,000tpa vanadium concentrate, over an initial 25-year life. Mined areas will be progressively rehabilitated. Metallurgical testwork and flow sheet design is underway aimed at delivering an innovative process for production of ~12,700tpa of vanadium electrolyte from vanadium"
+                },
+                {
+                  "line": 29,
+                  "physical_page": 54,
+                  "quote": "site via a conventional flotation process to produce 790,000tpa vanadium concentrate, over an initial 25-year life. Mined areas will be progressively rehabilitated. Metallurgical testwork and flow sheet design is underway aimed at delivering an innovative process for production of ~12,700tpa of vanadium electrolyte from vanadium concentrate. RVT’s vision is to be mining, concentrating and producing high-purity vanadium in Australia, over the fence from electrolyte and battery makers. This is aligned with our recent collaboration agreement with"
+                },
+                {
+                  "line": 63,
+                  "physical_page": 56,
+                  "quote": "(Dec 2023) •V \u0007 anadium-titanium magnetite Capital Cost concentrate: 1.25Mtpa to produce: Offtake Available US$498m – \u0007High-purity vanadium pentoxide 100% (V2O5): 2,580tpa"
+                },
+                {
+                  "line": 65,
+                  "physical_page": 56,
+                  "quote": "Capital Cost concentrate: 1.25Mtpa to produce: Offtake Available US$498m – \u0007High-purity vanadium pentoxide 100% (V2O5): 2,580tpa Pre-tax NPV10% – \u0007Ferrovanadium (FeV): 5,760tpa Min Mine Life (Years) US$1.2b – \u0007Titanium (TiO2) slag: 192,880tpa"
+                },
+                {
+                  "line": 38,
+                  "physical_page": 61,
+                  "quote": "concentrator are located on the Eyre Peninsular, SA will supply graphite concentrate for processing into Stage 1: PSG at its BAM Manufacturing Facility located in • Purified Spherical Graphite (PSG): 50ktpa Bolivar, SA. Stage 2 (commencing in year 4 of production):"
+                },
+                {
+                  "line": 42,
+                  "physical_page": 61,
+                  "quote": "Stage 2 (commencing in year 4 of production): The BAM Definitive Feasibility Study completed in 2023 is based on mining and processing using • Purified Spherical Graphite (PSG): 100ktpa flotation to produce a graphite concentrate at the mine site for transport to the BAM Manufacturing"
+                },
+                {
+                  "line": 45,
+                  "physical_page": 61,
+                  "quote": "flotation to produce a graphite concentrate at the mine site for transport to the BAM Manufacturing Facility at Bolivar which will produce 50ktpa PSG in Stage 1, expanding to 100ktpa in Stage 2. PSG will be produced via shaping and purification using"
+                },
+                {
+                  "line": 29,
+                  "physical_page": 62,
+                  "quote": "Annual Production Rate As part of its integrated Rover 1 project, Castile plans to build the Middle Arm Refinery located near • Cobalt sulphate: 0.3ktpa Darwin, NT, which will process flotation concentrate • Cu Metal (99%): 6.9ktpa"
+                },
+                {
+                  "line": 31,
+                  "physical_page": 62,
+                  "quote": "plans to build the Middle Arm Refinery located near • Cobalt sulphate: 0.3ktpa Darwin, NT, which will process flotation concentrate • Cu Metal (99%): 6.9ktpa produced at the Rover 1 mine site (67km SW of Tennant Creek), to produce gold doré, copper, • Au Doré: 28.7kozpa"
+                },
+                {
+                  "line": 35,
+                  "physical_page": 65,
+                  "quote": "The Dubbo Project is the upstream foundational asset of ASM’s vertically integrated mine to metals • Rare Earth Oxides production based on current strategy. It is a globally significant resource of Heap Leach Case: 1,242tpa, including: light and heavy rare earths, zirconium, niobium and – NdPr Oxide: 1,157tpa hafnium. The Dubbo Project will separate and refine"
+                },
+                {
+                  "line": 36,
+                  "physical_page": 65,
+                  "quote": "asset of ASM’s vertically integrated mine to metals • Rare Earth Oxides production based on current strategy. It is a globally significant resource of Heap Leach Case: 1,242tpa, including: light and heavy rare earths, zirconium, niobium and – NdPr Oxide: 1,157tpa hafnium. The Dubbo Project will separate and refine mined resources on site to produce high-purity – Tb Oxide: 13tpa"
+                },
+                {
+                  "line": 38,
+                  "physical_page": 65,
+                  "quote": "light and heavy rare earths, zirconium, niobium and – NdPr Oxide: 1,157tpa hafnium. The Dubbo Project will separate and refine mined resources on site to produce high-purity – Tb Oxide: 13tpa separated rare earth oxides and mixed chlorides. – Dy Oxide: 72tpa ASM has worked in partnership with ANSTO to"
+                },
+                {
+                  "line": 57,
+                  "physical_page": 66,
+                  "quote": "refinery will utilise roasting, leaching, purification, solvent extraction and product finishing to produce 17.5-23ktpa of rare earth oxide. The refinery provides a foundation to take further steps along the rare earth value chain, including production"
+                },
+                {
+                  "line": 33,
+                  "physical_page": 71,
+                  "quote": "grade lithium hydroxide monohydrate production from two production trains. Commissioning • Battery-grade Lithium Hydroxide Monohydrate: commenced using spodumene concentrate from nameplate 25ktpa (current production from train the Talison Lithium mine at Greenbushes, WA (51% 1 only). Train 2 is in Care and Maintenance. owned by Tianqi Lithium Energy Australia (TLEA) and"
+                },
+                {
+                  "line": 46,
+                  "physical_page": 77,
+                  "quote": "• Rare Earths Concentrate: Production capacity to in Kalgoorlie, Western Australia. The Mt Weld support 12ktpa NdPr oxide finished product concentrator was commissioned in 2011 and the Kalgoorlie Facility, Australia’s first downstream rare"
+                },
+                {
+                  "line": 52,
+                  "physical_page": 77,
+                  "quote": "earths processing facility, commenced production in 2024 and is in the ramp-up phase. • Mixed Rare Earths Carbonate (MREC): Production capacity to support 9ktpa NdPr oxide finished At the Kalgoorlie Facility, rare earths concentrate product moves through a cracking and leaching process to"
+                },
+                {
+                  "line": 57,
+                  "physical_page": 77,
+                  "quote": "produce a Mixed Rare Earths Carbonate (MREC). Lynas Malaysia advanced materials plant The MREC and concentrate from Mt Weld is shipped to the Lynas Malaysia advanced materials plant in • NdPr oxide finished product: 10.5ktpa nameplate Gebeng, Malaysia, where the company separates production capacity rare earths into the individual rare earth oxide • Other separated Rare Earth oxides"
+                },
+                {
+                  "line": 35,
+                  "physical_page": 79,
+                  "quote": "of the most advanced rare earths ore-to-oxide Annual Production Rate projects globally and is key to meeting global NdPr • NdPr oxide: 4,440tpa demand, used in high-performance magnets for future facing technologies. • SEG/HRE oxide: 573tpa (containing 28tpa Dy and"
+                },
+                {
+                  "line": 41,
+                  "physical_page": 84,
+                  "quote": "mining ~100ktpa quartz ore from the Sugarbag Hill minesite to be pre-processed at the planned Mt Garnet site to produce ~50ktpa of purified sand concentrate. The concentrate will be transported to the Lansdown Eco Industrial Precinct, Townsville,"
+                }
+              ],
+              "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5"
+            },
+            {
+              "hits": [
+                {
+                  "line": 9,
+                  "physical_page": 5,
+                  "quote": "backed by UK based Appian Capital Advisory. Once operational, the project will produce up to 280,000 tonnes per year of heavy mineral concentrate (HMC), including approximately:"
+                }
+              ],
+              "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "The exact issuer guide establishes a captured annual HMC upper limit. The original referral uses an annual average, and lacks verified public availability for those exact bytes at the cutoff.",
+          "diagnostic": "PRESENT",
+          "display_reason": null,
+          "display_status": "PRESENT",
+          "name": "Fingerboards",
+          "native_read_sha256s": [
+            "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+            "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+          ],
+          "project_id": "AU-7537d9555628040fab40",
+          "supplemental_sources": {
+            "guidance": {
+              "dated_pfs_summary": {
+                "exact_quote": "produce 280ktpa of Heavy Mineral Concentrate",
+                "physical_page": 36,
+                "receipt_sha256": "f2f014ce1834cd9f8b353fb29607d9aa2d1204c2cff05792435eef6a89d078dc",
+                "sha256": "b4a6dab8986c33b71972340e9571daa9a8cc2a8d453a189ecc7a8bd1de3be202",
+                "token": "280",
+                "url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-november-2026.pdf"
+              },
+              "government_scoping": {
+                "exact_quote": "expected to produce 280,000 tonnes per year of zircon",
+                "physical_page": 4,
+                "receipt_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c",
+                "sha256": "063276f28d3b5fdeb2a2cd37f4d3c16318f53643e19beae37f40bf124eb9a94a",
+                "token": "280,000",
+                "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0038/779357/fingerboards-critical-minerals-project-ees-scoping-requirements.pdf"
+              },
+              "publisher_guide_april": {
+                "basis": "up to",
+                "exact_quote": "produce up to 280,000 tonnes per year of heavy mineral concentrate",
+                "physical_page": 5,
+                "receipt_sha256": "b2449ab2d8d6facef85ea805254fe4f41dbdd504ee148684daa4e418ae3153b7",
+                "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+                "token": "280,000",
+                "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/GCM-Jobs-Guide.pdf"
+              },
+              "publisher_guide_may": {
+                "basis": "up to",
+                "exact_quote": "produce up to 280,000 tonnes per year of heavy mineral concentrate",
+                "physical_page": 5,
+                "receipt_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c",
+                "sha256": "5dc1ed22c93e7edfdb47e9fb18978d3fa7190f486c49d5eb8c1ab49fc3a0f647",
+                "token": "280,000",
+                "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/05/GCM-Jobs-Guide-2026-Digital.pdf"
+              },
+              "technical_referral": {
+                "exact_quote": "average annual HMC production rate of 280 kt per annum",
+                "physical_page": 12,
+                "receipt_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c",
+                "sha256": "ff9e6a1ee6c3df56a41e95f513d433966384dd24f25f6cbe6ef65cc33275c780",
+                "token": "280",
+                "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0031/763447/GCM-Fingerboards-Critical-Minerals-Project-EES-referral-form.pdf"
+              }
+            },
+            "projected_result": {
+              "badges": [],
+              "basis": null,
+              "category": "",
+              "context": {
+                "annual_rate_basis": "tonnes per year",
+                "chemical_basis": null,
+                "forecast_uncertainty_interval": null,
+                "period": "As-reported annual upper limit once operational",
+                "precision_qualifier": "up to",
+                "printed_decimal_interval": [
+                  "279999.5",
+                  "280000.5"
+                ],
+                "product_basis": "HEAVY_MINERAL_CONCENTRATE",
+                "product_label": "Heavy mineral concentrate (HMC)",
+                "project_anchor_id": "f0339085019f9d00f932401716a870630f06d19eb43b2c66275b2099412d938d",
+                "publication_anchor_id": null,
+                "role": "ENGINEERING_PLAN",
+                "scenario": "REPORTED_ANNUAL_HMC_LIMIT",
+                "scope_anchor_id": "6bc8e19defa8c29fd83d8c783f3c945600e5c89bb21d91d0d326cc2a71fb9100",
+                "source_edition_id": "9aca2514a2bb96bdae12f10f3c367856ba270b6fb69db5f563a71b679b238362",
+                "statement_anchor_id": "16515c9c7d226b160452ecce094a5f35ba0e264d886f0c6fe3756273fe5f6b8a",
+                "study": "Fingerboards Project Jobs Guide",
+                "study_publication_date": null
+              },
+              "date_basis": "ARCHIVED_CAPTURE_UPPER_BOUND",
+              "evidence": {
+                "locator": "PDF page 5, native whitespace-folded characters 427-534",
+                "metadata": {
+                  "capture_sha256": "7272371a6d1582888dfcb2bb6af055da97b2756c1527ce26f0eeabe7fe721524",
+                  "guide_mine_life": {
+                    "bbox": [
+                      183,
+                      531,
+                      290,
+                      623
+                    ],
+                    "locator": "PDF page 5, bounding box 183, 531, 290, 623",
+                    "page": 5,
+                    "quote": "MINE LIFE 22yrs Estimated mine life"
+                  },
+                  "guide_throughput": {
+                    "bbox": [
+                      60,
+                      531,
+                      150,
+                      623
+                    ],
+                    "locator": "PDF page 5, bounding box 60, 531, 150, 623",
+                    "page": 5,
+                    "quote": "MINING RATE 7.2m tonnes per annum (Mtpa)"
+                  },
+                  "public_by": "2026-11-28",
+                  "rule": "census-reported-production-envelopes-v1",
+                  "study_context": {
+                    "decision_id": "602a511c37ffff9af2bcfbc3dbdfa55400d1b2a612f18041b3a1bf54203795af",
+                    "mine_life": {
+                      "bbox": [
+                        79,
+                        742,
+                        178,
+                        772
+                      ],
+                      "locator": "PDF page 36, bounding box 79, 742, 178, 772",
+                      "page": 36,
+                      "quote": "Min Mine Life (Years) 22"
+                    },
+                    "product": {
+                      "anchor_id": "ade44cfc2ad12e817d185b0674720e7afa4c3d974b7c0ca591621e71da4dd95c",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 36, native whitespace-folded characters 1598-1699",
+                      "offset": null,
+                      "page": 36,
+                      "quote": "wet concentration plant using ground water to produce ~280ktpa HMC via traditional gravity separation",
+                      "role": "STUDY_SALEABLE_PRODUCT",
+                      "row": null,
+                      "source_key": "seed-37a432f0c1acb3ceae32e764",
+                      "source_sha": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+                      "table": null,
+                      "text_span": {
+                        "end": 1699,
+                        "scope": "PAGE",
+                        "start": 1598,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    "receipt_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+                    "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+                    "status": {
+                      "bbox": [
+                        79,
+                        651,
+                        203,
+                        714
+                      ],
+                      "locator": "PDF page 36, bounding box 79, 651, 203, 714",
+                      "page": 36,
+                      "quote": "Project Status Feasibility Study – completed in 2021 and updated several times, most recently in Feb 2025 (Feb 2025)."
+                    },
+                    "throughput": {
+                      "anchor_id": "073acbcceee4db9a45fbf794ff43b8f3865002f99deb86ef1381bb9c9bd1cc9d",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 36, native whitespace-folded characters 1380-1412",
+                      "offset": null,
+                      "page": 36,
+                      "quote": "7.2 Mtpa shallow open pit mining",
+                      "role": "STUDY_ORE_THROUGHPUT",
+                      "row": null,
+                      "source_key": "seed-37a432f0c1acb3ceae32e764",
+                      "source_sha": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+                      "table": null,
+                      "text_span": {
+                        "end": 1412,
+                        "scope": "PAGE",
+                        "start": 1380,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    "url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-march-2026.pdf"
+                  },
+                  "temporal_decision_id": "3fc890fc0e47a36952066258693925e7e3d7fe5eca3d50ecd1df5ce9d5adc1ab"
+                },
+                "page": 5,
+                "published_at": "",
+                "quote": "Once operational, the project will produce up to 280,000 tonnes per year of heavy mineral concentrate (HMC)",
+                "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+                "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/GCM-Jobs-Guide.pdf"
+              },
+              "origin": "ENGINEERING_PLAN",
+              "raw_unit": "tonnes per year",
+              "raw_value": "280,000",
+              "scope": "Fingerboards Project Jobs Guide",
+              "statement_date": "2026-11-28",
+              "statement_id": "6ad4a0bd7357953070d1a6b7fd68f6180ecfc407bb8c8655c30348c59f1bf29e",
+              "unit": "tonnes per year",
+              "value": "up to 280,000"
+            }
+          }
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Durack REE–Ti–Zr Exploration Project — historical BPM option",
+          "native_read_sha256s": [
+            "5ebb04f84564bebc1f8e96073fe45b1e3792b6b6115414c28be94d4886bcea28",
+            "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481"
+          ],
+          "project_id": "AU-75fe0f1a81005bd19586",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Circle Valley",
+          "native_read_sha256s": [
+            "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+            "38df62723a26b2d94bacfe0f0673b3e6ece3dc09465e36620a57c11bab461000",
+            "b65a525000fb8d74d87024056f7c001df5ee466eb4cf4a8ccf9d6fd5ae08ce19"
+          ],
+          "project_id": "AU-785536db5ff12c25350d",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Perenjori Uranium–REE Exploration Project — HRE",
+          "native_read_sha256s": [
+            "d4476ed757c90a90654ffd2415bcc660ae8ee8ba26c10a7092bebdef7264714d"
+          ],
+          "project_id": "AU-794821a2df9b7a244f96",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Lyons — 12&13 resource scope",
+          "native_read_sha256s": [
+            "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4",
+            "5ec06f3844f9d51d5515b47d06f15212ef6f4c2577556482a665e9916facbeb7",
+            "9c9df3bfd3cca3c86946638121c09cd07117d1bea12737ecfc06dbf8b7c14334",
+            "c0de51d6c074432a65021864590f87035d66889c4e55e8d9280006c79ab586c4"
+          ],
+          "project_id": "AU-7c198d219aa1db3e291f",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Merredin REE Project",
+          "native_read_sha256s": [
+            "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7"
+          ],
+          "project_id": "AU-81b21bdd06796fa2217d",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Aramac Rare Earth Element Project — ActivEX",
+          "native_read_sha256s": [
+            "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c",
+            "61a1e373fbb3651668e4cc7916fb0299ec5dff4e4ad7fea8e9ca734fedc070fd",
+            "84d33b5f5c128cea17987044f5f04e16c2e996c29912f58e0fe9353b579b4046",
+            "aaa4a14fb05083b2d5e01fe1c351b52ac8b5860a58079555273b76b2684f29b5",
+            "d8cf211425ce032ef5d3163eb70bfcedd8cbd446e0d02092979442aeac1f2e92"
+          ],
+          "project_id": "AU-88dfe58aac214c33e576",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Coondina REE Project — historical MinRex drilling",
+          "native_read_sha256s": [
+            "cfffe61a6c30d43c50a1988a0d7af0c4f5b5a2e7253c9bef42983c587932ed2f"
+          ],
+          "project_id": "AU-8c5887498873bf838e09",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Mangaroon Project — Yin resource scope",
+          "native_read_sha256s": [
+            "3ddbe8126d656a7635e4613935b7ec942eb225e90a4acc77f24a2baf9ca39d83",
+            "8ea8a15765b67ea6e76d7365b2df4b7f2795f17e9cdf1cd24b9a3f5753d28cc8",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5"
+          ],
+          "project_id": "AU-8f3fe174a998d20ee4cf",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Rankin Dome Rare Earth Project",
+          "native_read_sha256s": [
+            "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3"
+          ],
+          "project_id": "AU-9d967ecaac6e02fc76a5",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Mt Clere Project — Tower resource scope",
+          "native_read_sha256s": [
+            "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb"
+          ],
+          "project_id": "AU-a8258e4989c7bd95b7af",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Diemals Li–REE Project",
+          "native_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-a9b72e86940271be45a3",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Barkly Rare Earths Project",
+          "native_read_sha256s": [
+            "114fb1802eb5ff3f6c1f0bccc092acc064e1270b1188fe6faa03a95bac8557b5",
+            "5a413c7140c94be3744ec6471565d0a28fb38c39d88564b711c40353dc79d2c8",
+            "77de41f631ed7341e05f41b0dc0b982d0805fb350bea59ca56d1a697bedc50e4",
+            "9e8d1b5f21bc10ade87d6b6b46f631b9248dea58729556fb9eb58d00d78dc9b1",
+            "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
+            "aaa865cfb08d10c134cd7fa562fc88064821c4f64cfec5af34085ba7bdddfc14",
+            "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+          ],
+          "project_id": "AU-ad64122c217f0dbfabc8",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Aileron Niobium–REE Project",
+          "native_read_sha256s": [
+            "18402fc29b9f3def1c05b26e069f5d88dfd1930eec6512ab8a53bbb3d6198c9f",
+            "88dfed30776b41d3739253fefaa1e5972a0b9969ec4db39dc1130efa2164775a",
+            "8d4f0bb34133cea1d8ac9704e9abdaa3c62ce829895bc8cdbf1115689594b399",
+            "8d7bccde81833376b0484383d781b43a3fa42a2eae664a205702afe6b2dddaab",
+            "cad9eef849d62a11d3eee3bc036d553f7860522502b7fa655f3755cbe5f8039b"
+          ],
+          "project_id": "AU-af44c2bd1173b453953f",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Cascade Rare Earth Project — Meeka",
+          "native_read_sha256s": [
+            "246dea894d0044a3ca5a35ff838389a463409dd9131ffbace4753b1e0b67240e",
+            "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d"
+          ],
+          "project_id": "AU-b2dadf9c8046c3c68a02",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Peak Charles REE Project",
+          "native_read_sha256s": [
+            "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a"
+          ],
+          "project_id": "AU-b31d00e2272ffa6ccbd3",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Barballin REE Project",
+          "native_read_sha256s": [
+            "606cc24f03762ba4f73cd78e552127f5bc557195a9f1bae7d4f17c638f6a11a8",
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-b3ae34ac85d16018bd4b",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Wandagee REE Exploration Project — Consolidated Zinc",
+          "native_read_sha256s": [
+            "45ff30236b16929984e94eeb073cf9a22444f578d0c04c98b27c1a2d4d7a03e6",
+            "b8fa9ae2d9a218bd3f178671301b07dabb0ccb817aec99c20f4d85a936320eb7"
+          ],
+          "project_id": "AU-b50a5b57669586191c33",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Salazar Critical Minerals Project",
+          "native_read_sha256s": [
+            "10e33526900544c413e403ab4d91d9ebbdb4803d03d25644d1def1bd5e25b115",
+            "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+            "a4392118bfbb95fc082b5ca74c47c92da40cbcdfb5a4bd60855187e6bc0cd8eb",
+            "c2b83d74611df584fcab78fffd92db1560dbcf25f113a9ef3214818f6f4a0f7d"
+          ],
+          "project_id": "AU-bb565f5348679a46d4a0",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Mt Craig Copper–REE Exploration Project — Taruga",
+          "native_read_sha256s": [
+            "855a5a164804247ff40a8640ae29cde536c5869b83d4faeccbbe40625751cfcc",
+            "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+            "b0faf81a98d605436700670fbaff7e6b3d10f733c5af9a5311fbe9ddf08bb246"
+          ],
+          "project_id": "AU-c5e94422a89a23f82408",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Kennedy Rare Earths Project",
+          "native_read_sha256s": [
+            "79fb3bcab351602dcddbe7d79192b3d304b01281021ef59801e6f37eb5a9c566",
+            "a40893cb537f1d9cdeb2eeb9cc7b2289d3cfee4e11974dc33e8ab765dafd6376",
+            "c5889a8b37198669d3cccddee234995ca49ed5b5b10a70743f05fd492cd0bed8",
+            "d631b0e9edbc2162ee3cb12bf526834518b43cc5ce89c4d995e3497afbbf36fb"
+          ],
+          "project_id": "AU-cc4e217a90b7123dce0a",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "North Dam Li–Nb–REE Exploration Project — CuFe",
+          "native_read_sha256s": [
+            "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0"
+          ],
+          "project_id": "AU-cefbde90dc34312547d3",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Rocky Gully Scandium–REE–Gallium Project",
+          "native_read_sha256s": [
+            "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0"
+          ],
+          "project_id": "AU-d0827cf51def7e0014fc",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Condingup REE Project",
+          "native_read_sha256s": [
+            "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+            "cd348c2df55c4677fb57be2d242201366d226574169903669208bd46133278c1"
+          ],
+          "project_id": "AU-d1394abdef4c8d971c78",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Deep Leads – Rubble Mound – Wind Break REE Project",
+          "native_read_sha256s": [
+            "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+          ],
+          "project_id": "AU-d1aeb21e18e60fe8e32e",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [
+            {
+              "hits": [
+                {
+                  "line": 29,
+                  "physical_page": 13,
+                  "quote": "On 16 February 2026, Orbit provided results of a Scoping Study strengthening the economics of the Lewis Ponds MRE. The Study assessed the combined open pit and underground operation feeding a 1.25Mtpa standalone processing plant, producing a zinc concentrate and a lead-gold-silver-copper concentrate. The conceptual mine plan contemplates an initial 12-year operating life, with open pit production during the first four years followed by underground production. Following completion of the"
+                }
+              ],
+              "source_sha256": "85c30991d27ec035d8511b5f93e837280b46a66a8375ed68bccfb0a33b678578"
+            }
+          ],
+          "column_id": "forecast_annual_output",
+          "decision": "Native witness belongs to Lewis Ponds zinc and lead.",
+          "diagnostic": "OTHER_PROJECT_OR_FACILITY",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Narraburra Rare Earths Project",
+          "native_read_sha256s": [
+            "09185265e2ae83778d47d499c52ae6f13e950aa8d0e2ac8001a3fe2334f5cc67",
+            "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+            "85c30991d27ec035d8511b5f93e837280b46a66a8375ed68bccfb0a33b678578",
+            "d15d328c5c4d023ba6fed4a6f7b6f80bcf2d94a5561683749ec7544e0972a716",
+            "ea8af91a78b952f02c8d4d0a313d93e200792183dd4b5cfeea6038b2ed1abf28"
+          ],
+          "project_id": "AU-d28382dfa82f1664065e",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Mons Project — Block3 East resource scope",
+          "native_read_sha256s": [
+            "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+            "d9211f418e3de534d69f8f7d599b434a8353d2293a53a0c63cf7f85d150d2828"
+          ],
+          "project_id": "AU-d2cd77f89298d6dae330",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Southern Cross Li-REE Project — GCX",
+          "native_read_sha256s": [
+            "aeb46f66fa72d0bb9003a61b01356fc65151db75185f91d980adcd86b21dbbf5",
+            "dd29b311224f3e25692592f23d7efedec24b356fccc8513a7022f9534dfad1b1"
+          ],
+          "project_id": "AU-d99cf357d160df73387c",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Achilles REE Project — Tambourah",
+          "native_read_sha256s": [
+            "107027bdd5524a7983907c25fa16f91b0212cd66833007ef892f2d85a0a04822",
+            "17c6711cc14471a10ad80d389575d4eaf2006c8b12b0107869c8f8214e3f2510",
+            "a8d5bb873fb84f0884b3960b0eb48692843e3dbba55eb1eaaf8314924f635c4c"
+          ],
+          "project_id": "AU-e50ba6a268ea89226495",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Kenny Li–REE Exploration Project — EverGreen",
+          "native_read_sha256s": [
+            "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64",
+            "b90557ebc984274382c27236d71d9e941544c25a71b33e24476b615ee8616ac9",
+            "df6debfbb0654dfffa4d4f6fdbd7bcdb107bd45146732c63140014974cad1a61"
+          ],
+          "project_id": "AU-e6d859a831ed5954b440",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Ravensthorpe REE Exploration Project — Young River, Dalyup and Bremer",
+          "native_read_sha256s": [
+            "31949313a2809151408ff4a141a93364c4b10904d619c1ce2851f0236cc24ca1",
+            "6c05b1a7e173975bd520ec05efd6c3ba9f97157064cf779a7202441db564484b",
+            "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0"
+          ],
+          "project_id": "AU-ee34781b030807146e64",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Yttria REE Project",
+          "native_read_sha256s": [
+            "73936d124c5ce52038f968db521713ba86e72b92c847fb391254ebc47c0f0d51",
+            "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668"
+          ],
+          "project_id": "AU-ee5ca893d12883df35f1",
+          "supplemental_sources": {}
+        },
+        {
+          "candidate_locations": [],
+          "column_id": "forecast_annual_output",
+          "decision": "No narrative rate matching a documented product and annual period was located in the registered native PDF corpus. Resource/table and external source coverage remain open.",
+          "diagnostic": "NO_LOCATED_ANNUAL_FORECAST",
+          "display_reason": "APPLICABILITY_UNPROVEN",
+          "display_status": "NEEDS_VERIFICATION",
+          "name": "Munbinia REE Project",
+          "native_read_sha256s": [
+            "9e263ac3d2b1ef16e79da666295aa6dac391b85cf633a3b996fb3f9dbbefc425"
+          ],
+          "project_id": "AU-f81823bd8ba271840345",
+          "supplemental_sources": {}
+        }
+      ],
+      "documents": 135,
+      "follow_up_estimate": {
+        "basis": "Fingerboards HMC identity is explicit in the publisher guide. Additional candidates await same-project, saleable-product, and stage validation.",
+        "column_id": "product",
+        "raw_location_cells": 24,
+        "supported_candidate_cells": 1,
+        "target_cells": 59
+      },
+      "funnel": {
+        "NO_LOCATED_ANNUAL_FORECAST": 51,
+        "OTHER_PROJECT_OR_FACILITY": 6,
+        "PRESENT": 1,
+        "TECHNICAL_STUDY_NOT_ESTABLISHED": 1
+      },
+      "increment_shortfall": 49,
+      "pages": 5377,
+      "public_intake": {
+        "audited_pdfs": {
+          "063276f28d3b5fdeb2a2cd37f4d3c16318f53643e19beae37f40bf124eb9a94a": {
+            "pages": 26,
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0038/779357/fingerboards-critical-minerals-project-ees-scoping-requirements.pdf"
+          },
+          "14ad90548d97caa001cdff303ad91a63b4858ea7ecbb48a68fcb3c0d22ab1d50": {
+            "pages": 88,
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/Australian-Government-Critical-Minerals-Prospectus-2026.pdf"
+          },
+          "5dc1ed22c93e7edfdb47e9fb18978d3fa7190f486c49d5eb8c1ab49fc3a0f647": {
+            "pages": 116,
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/05/GCM-Jobs-Guide-2026-Digital.pdf"
+          },
+          "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865": {
+            "pages": 116,
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/GCM-Jobs-Guide.pdf"
+          },
+          "cfb02dc2f46364caf15d9ca3ed3c0d973a2c880a66bb555cbba28f6c3a717bae": {
+            "pages": 18,
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0030/763446/Attachment-2-GCM-Design-Changes-to-Address-Impacts.pdf"
+          },
+          "ff9e6a1ee6c3df56a41e95f513d433966384dd24f25f6cbe6ef65cc33275c780": {
+            "pages": 64,
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0031/763447/GCM-Fingerboards-Critical-Minerals-Project-EES-referral-form.pdf"
+          }
+        },
+        "captures": [
+          {
+            "http_status": 200,
+            "intake_sha256": "b2449ab2d8d6facef85ea805254fe4f41dbdd504ee148684daa4e418ae3153b7",
+            "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+            "status": "FETCHED",
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/GCM-Jobs-Guide.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "b2449ab2d8d6facef85ea805254fe4f41dbdd504ee148684daa4e418ae3153b7",
+            "sha256": "1cf45cc756d3a2b84aa9585a9a4480522ae332417fc7f92f4fee6a79f7fd0f8a",
+            "status": "FETCHED",
+            "url": "https://www.gippslandcriticalminerals.com/news/fingerboards-jobs-guide-reveals-700-job-opportunities-for-east-gippsland/"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "b2449ab2d8d6facef85ea805254fe4f41dbdd504ee148684daa4e418ae3153b7",
+            "sha256": "7f1b97cef008b7ef3e9905adfcf681fb68ad5bfabaebc99526bd753a875045d0",
+            "status": "FETCHED",
+            "url": "https://www.gippslandcriticalminerals.com/news/have-your-say-fingerboards-ees-draft-scoping-requirements/"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "b2449ab2d8d6facef85ea805254fe4f41dbdd504ee148684daa4e418ae3153b7",
+            "sha256": "fe2853ff0f745a7825afe0206b679fee67feb26f588ea465290281ad081e1d41",
+            "status": "FETCHED",
+            "url": "https://www.planning.vic.gov.au/environmental-assessments/browse-projects/referrals/fingerboards-critical-minerals-project"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c",
+            "sha256": "5dc1ed22c93e7edfdb47e9fb18978d3fa7190f486c49d5eb8c1ab49fc3a0f647",
+            "status": "FETCHED",
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/05/GCM-Jobs-Guide-2026-Digital.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c",
+            "sha256": "ff9e6a1ee6c3df56a41e95f513d433966384dd24f25f6cbe6ef65cc33275c780",
+            "status": "FETCHED",
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0031/763447/GCM-Fingerboards-Critical-Minerals-Project-EES-referral-form.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c",
+            "sha256": "cfb02dc2f46364caf15d9ca3ed3c0d973a2c880a66bb555cbba28f6c3a717bae",
+            "status": "FETCHED",
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0030/763446/Attachment-2-GCM-Design-Changes-to-Address-Impacts.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c",
+            "sha256": "063276f28d3b5fdeb2a2cd37f4d3c16318f53643e19beae37f40bf124eb9a94a",
+            "status": "FETCHED",
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0038/779357/fingerboards-critical-minerals-project-ees-scoping-requirements.pdf"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "0da594c934c5ee17ddec1e08838f5b4b72f6d726dddb34c0b27ebc1f72dc3ddf",
+            "sha256": "751b17535d67421e0c3ab023c926ba0b2a28e791012e62d48cea95adb474aad4",
+            "status": "FETCHED",
+            "url": "https://international.austrade.gov.au/en/do-business-with-australia/sectors/energy-and-resources/critical-minerals/prospectus"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "0da594c934c5ee17ddec1e08838f5b4b72f6d726dddb34c0b27ebc1f72dc3ddf",
+            "sha256": "7ff88e2441ad4c57cc8dddd8a2be1d8055bd787a9f13a8baf63a9029387ca622",
+            "status": "FETCHED",
+            "url": "https://international.austrade.gov.au/en/news-and-analysis/news/latest-australian-critical-minerals-prospectus-released1"
+          },
+          {
+            "http_status": null,
+            "intake_sha256": "0da594c934c5ee17ddec1e08838f5b4b72f6d726dddb34c0b27ebc1f72dc3ddf",
+            "sha256": null,
+            "status": "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED",
+            "url": "https://www.trademinister.gov.au/minister/don-farrell/media-release/biggest-ever-prospectus-showcases-australias-critical-minerals-potential"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "0da594c934c5ee17ddec1e08838f5b4b72f6d726dddb34c0b27ebc1f72dc3ddf",
+            "sha256": "df4208613de49af7c1302b767218cf8643087298c84f85ecfe2b68e4dd141449",
+            "status": "FETCHED",
+            "url": "https://www.gippslandcriticalminerals.com/news-resources/"
+          },
+          {
+            "http_status": 200,
+            "intake_sha256": "0da594c934c5ee17ddec1e08838f5b4b72f6d726dddb34c0b27ebc1f72dc3ddf",
+            "sha256": "14ad90548d97caa001cdff303ad91a63b4858ea7ecbb48a68fcb3c0d22ab1d50",
+            "status": "FETCHED",
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/Australian-Government-Critical-Minerals-Prospectus-2026.pdf"
+          }
+        ],
+        "counts": {
+          "FETCHED": 12,
+          "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 1
+        },
+        "new_exact_pdfs": [
+          "063276f28d3b5fdeb2a2cd37f4d3c16318f53643e19beae37f40bf124eb9a94a",
+          "14ad90548d97caa001cdff303ad91a63b4858ea7ecbb48a68fcb3c0d22ab1d50",
+          "5dc1ed22c93e7edfdb47e9fb18978d3fa7190f486c49d5eb8c1ab49fc3a0f647",
+          "cfb02dc2f46364caf15d9ca3ed3c0d973a2c880a66bb555cbba28f6c3a717bae",
+          "ff9e6a1ee6c3df56a41e95f513d433966384dd24f25f6cbe6ef65cc33275c780"
+        ],
+        "receipts": [
+          {
+            "group": "fingerboards-forecast",
+            "intake_sha256": "b2449ab2d8d6facef85ea805254fe4f41dbdd504ee148684daa4e418ae3153b7"
+          },
+          {
+            "group": "fingerboards-referral",
+            "intake_sha256": "237c84ef5a9108bb867f6db0d53641d30827cd586d985375f36ccb4ecf43d34c"
+          },
+          {
+            "group": "prospectus-dating",
+            "intake_sha256": "0da594c934c5ee17ddec1e08838f5b4b72f6d726dddb34c0b27ebc1f72dc3ddf"
+          }
+        ],
+        "witnesses": {
+          "063276f28d3b5fdeb2a2cd37f4d3c16318f53643e19beae37f40bf124eb9a94a": {
+            "matches": [
+              {
+                "line": 31,
+                "physical_page": 4,
+                "quote": "decommissioning and rehabilitation, following cessation of operations. It is expected to produce 280,000 tonnes per year of zircon, rutile, ilmenite and rare-earth bearing minerals (monazite and xenotime), occurring"
+              }
+            ],
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0038/779357/fingerboards-critical-minerals-project-ees-scoping-requirements.pdf"
+          },
+          "5dc1ed22c93e7edfdb47e9fb18978d3fa7190f486c49d5eb8c1ab49fc3a0f647": {
+            "matches": [
+              {
+                "line": 9,
+                "physical_page": 5,
+                "quote": "Once operational, the project will produce up to 280,000 tonnes per year of heavy mineral concentrate (HMC), including approximately:"
+              }
+            ],
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/05/GCM-Jobs-Guide-2026-Digital.pdf"
+          },
+          "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865": {
+            "matches": [
+              {
+                "line": 9,
+                "physical_page": 5,
+                "quote": "Once operational, the project will produce up to 280,000 tonnes per year of heavy mineral concentrate (HMC), including approximately:"
+              }
+            ],
+            "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/GCM-Jobs-Guide.pdf"
+          },
+          "ff9e6a1ee6c3df56a41e95f513d433966384dd24f25f6cbe6ef65cc33275c780": {
+            "matches": [
+              {
+                "line": 47,
+                "physical_page": 12,
+                "quote": "rate would be 37 tonnes per hour (tph) which equates to an average annual HMC production rate of 280 kt per annum (ktpa). In years of high-grade ore mining the HMC"
+              },
+              {
+                "line": 48,
+                "physical_page": 12,
+                "quote": "production rate of 280 kt per annum (ktpa). In years of high-grade ore mining the HMC production rate could increase up to 350ktpa."
+              }
+            ],
+            "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0031/763447/GCM-Fingerboards-Critical-Minerals-Project-EES-referral-form.pdf"
+          }
+        }
+      },
+      "raw_locations_before": {
+        "HAS_RAW_LOCATION": 5,
+        "LOCATOR_OPEN": 54
+      },
+      "screen_status": {
+        "HAS_RAW_LOCATION": 8,
+        "LOCATOR_OPEN": 51
+      },
+      "seconds": 31.304,
+      "target_cells": 59
+    },
+    "baseline_blank_keys_compared": 2624,
+    "baseline_candidate_id": "49aa05ae239424cd9ff55fb2045decc434afcdc6ee3d142dfdcfade3307f0e79",
+    "before": 1561,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1597,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 335,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_DISCLOSED"
+      },
+      {
+        "cells": 312,
+        "classification": "DATA_GAP",
+        "reason": "NO_SELECTED_MRE"
+      },
+      {
+        "cells": 178,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 78,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 71,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 35,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 9,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "RULE_USE_UNSUPPORTED"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "CHEMICAL_BASIS_MISMATCH"
+      }
+    ],
+    "changed_cells": 1,
+    "cold_replays": [
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "1651bcf96ffe73e673ba2df2b3a57edea24919fe122d44690267f2ffbd6fa9e8",
+        "exit_code": 2,
+        "peak_rss_kib": 494164,
+        "seconds": 117.071,
+        "side": "a"
+      },
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "1651bcf96ffe73e673ba2df2b3a57edea24919fe122d44690267f2ffbd6fa9e8",
+        "exit_code": 2,
+        "peak_rss_kib": 483128,
+        "seconds": 118.002,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_cell_differences": [
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": null,
+              "category": "",
+              "context": {
+                "annual_rate_basis": "tonnes per year",
+                "chemical_basis": null,
+                "forecast_uncertainty_interval": null,
+                "period": "As-reported annual upper limit once operational",
+                "precision_qualifier": "up to",
+                "printed_decimal_interval": [
+                  "279999.5",
+                  "280000.5"
+                ],
+                "product_basis": "HEAVY_MINERAL_CONCENTRATE",
+                "product_label": "Heavy mineral concentrate (HMC)",
+                "project_anchor_id": "f0339085019f9d00f932401716a870630f06d19eb43b2c66275b2099412d938d",
+                "publication_anchor_id": null,
+                "role": "ENGINEERING_PLAN",
+                "scenario": "REPORTED_ANNUAL_HMC_LIMIT",
+                "scope_anchor_id": "6bc8e19defa8c29fd83d8c783f3c945600e5c89bb21d91d0d326cc2a71fb9100",
+                "source_edition_id": "9aca2514a2bb96bdae12f10f3c367856ba270b6fb69db5f563a71b679b238362",
+                "statement_anchor_id": "16515c9c7d226b160452ecce094a5f35ba0e264d886f0c6fe3756273fe5f6b8a",
+                "study": "Fingerboards Project Jobs Guide",
+                "study_publication_date": null
+              },
+              "date_basis": "ARCHIVED_CAPTURE_UPPER_BOUND",
+              "evidence": {
+                "locator": "PDF page 5, native whitespace-folded characters 427-534",
+                "metadata": {
+                  "capture_sha256": "7272371a6d1582888dfcb2bb6af055da97b2756c1527ce26f0eeabe7fe721524",
+                  "guide_mine_life": {
+                    "bbox": [
+                      183,
+                      531,
+                      290,
+                      623
+                    ],
+                    "locator": "PDF page 5, bounding box 183, 531, 290, 623",
+                    "page": 5,
+                    "quote": "MINE LIFE 22yrs Estimated mine life"
+                  },
+                  "guide_throughput": {
+                    "bbox": [
+                      60,
+                      531,
+                      150,
+                      623
+                    ],
+                    "locator": "PDF page 5, bounding box 60, 531, 150, 623",
+                    "page": 5,
+                    "quote": "MINING RATE 7.2m tonnes per annum (Mtpa)"
+                  },
+                  "public_by": "2026-11-28",
+                  "rule": "census-reported-production-envelopes-v1",
+                  "study_context": {
+                    "decision_id": "602a511c37ffff9af2bcfbc3dbdfa55400d1b2a612f18041b3a1bf54203795af",
+                    "mine_life": {
+                      "bbox": [
+                        79,
+                        742,
+                        178,
+                        772
+                      ],
+                      "locator": "PDF page 36, bounding box 79, 742, 178, 772",
+                      "page": 36,
+                      "quote": "Min Mine Life (Years) 22"
+                    },
+                    "product": {
+                      "anchor_id": "ade44cfc2ad12e817d185b0674720e7afa4c3d974b7c0ca591621e71da4dd95c",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 36, native whitespace-folded characters 1598-1699",
+                      "offset": null,
+                      "page": 36,
+                      "quote": "wet concentration plant using ground water to produce ~280ktpa HMC via traditional gravity separation",
+                      "role": "STUDY_SALEABLE_PRODUCT",
+                      "row": null,
+                      "source_key": "seed-37a432f0c1acb3ceae32e764",
+                      "source_sha": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+                      "table": null,
+                      "text_span": {
+                        "end": 1699,
+                        "scope": "PAGE",
+                        "start": 1598,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    "receipt_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+                    "sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+                    "status": {
+                      "bbox": [
+                        79,
+                        651,
+                        203,
+                        714
+                      ],
+                      "locator": "PDF page 36, bounding box 79, 651, 203, 714",
+                      "page": 36,
+                      "quote": "Project Status Feasibility Study – completed in 2021 and updated several times, most recently in Feb 2025 (Feb 2025)."
+                    },
+                    "throughput": {
+                      "anchor_id": "073acbcceee4db9a45fbf794ff43b8f3865002f99deb86ef1381bb9c9bd1cc9d",
+                      "bbox": null,
+                      "column": null,
+                      "contract_version": "evidence-anchor-v1",
+                      "locator": "PDF page 36, native whitespace-folded characters 1380-1412",
+                      "offset": null,
+                      "page": 36,
+                      "quote": "7.2 Mtpa shallow open pit mining",
+                      "role": "STUDY_ORE_THROUGHPUT",
+                      "row": null,
+                      "source_key": "seed-37a432f0c1acb3ceae32e764",
+                      "source_sha": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+                      "table": null,
+                      "text_span": {
+                        "end": 1412,
+                        "scope": "PAGE",
+                        "start": 1380,
+                        "view": "NATIVE_PDF_WHITESPACE_FOLDED"
+                      }
+                    },
+                    "url": "https://international.austrade.gov.au/content/dam/austrade-assets/international/documents/reports/critical-minerals/australian-critical-minerals-prospectus-march-2026.pdf"
+                  },
+                  "temporal_decision_id": "3fc890fc0e47a36952066258693925e7e3d7fe5eca3d50ecd1df5ce9d5adc1ab"
+                },
+                "page": 5,
+                "published_at": "",
+                "quote": "Once operational, the project will produce up to 280,000 tonnes per year of heavy mineral concentrate (HMC)",
+                "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+                "url": "https://www.gippslandcriticalminerals.com/wp-content/uploads/2026/04/GCM-Jobs-Guide.pdf"
+              },
+              "origin": "ENGINEERING_PLAN",
+              "raw_unit": "tonnes per year",
+              "raw_value": "280,000",
+              "scope": "Fingerboards Project Jobs Guide",
+              "statement_date": "2026-11-28",
+              "statement_id": "6ad4a0bd7357953070d1a6b7fd68f6180ecfc407bb8c8655c30348c59f1bf29e",
+              "unit": "tonnes per year",
+              "value": "up to 280,000"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "APPLICABILITY_UNPROVEN"
+        },
+        "column_id": "forecast_annual_output",
+        "project_id": "AU-7537d9555628040fab40"
+      }
+    ],
+    "display_output_sha256": {
+      "census.csv": "2ed98382c7a3bbe296b0fe8cb878233d45589860f0494e3125234b80a9ab76ce",
+      "census.json": "57b48b08650a85cd086bdf5584ee9d9d13eb009b6473afc527b7587058ef046f",
+      "census_long.csv": "dd279a242beddf4229a0ef76065ae78b25a731bab827c502cf57645516e7878b",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "d1b20d73df69a0127c73312c0fad8f20bdaf1dbb9ac651be54b558b9ec175331",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "formal_values_exact": 91,
+    "independent_pdf_oracle": {
+      "archive_sha256": "7272371a6d1582888dfcb2bb6af055da97b2756c1527ce26f0eeabe7fe721524",
+      "average_candidate_page": 12,
+      "average_candidate_sha256": "ff9e6a1ee6c3df56a41e95f513d433966384dd24f25f6cbe6ef65cc33275c780",
+      "page": 5,
+      "project_id": "AU-7537d9555628040fab40",
+      "proved_from_projected_result": true,
+      "public_by": "2026-11-28",
+      "scope": "Fingerboards Project Jobs Guide",
+      "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+      "status": "PASS",
+      "study_context_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+      "unit": "tonnes per year",
+      "value": "up to 280,000"
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5",
+        "8a0c5ecde05ce203e894406006451e57124cb405eaa6fe375c9bcd3fd8bdc13c",
+        "9be0be02dee77858ad98d99fa791e929cb8640b8dbedbcc83f0d0d90926650ea",
+        "82089f02d755904c28db24a6597c13fae8af49c09f223ec733952b7f8c8ec566",
+        "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "d4de70b42d205fc23b144a52f75b54d9680a25ddac15f9ffe838e3d569717aaf",
+      "display_recovery_sha256": "6ca70e865e96155e79d2a720b5b0cf3eb4c9fc0b8220bcaef85b9219a5a48ac0",
+      "estimate_date_readback_sha256": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+      "evidence_input_sha256": {
+        "attribute_batches.py": "0e918d76be428d355107792a878563128e355d321b9d7f307faab127198dc1a3",
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_class_section_resources.py": "94788dd2bc9b0ab44e6164ba3b63a031677cc32e52dd2b6298eb122e27c9e38c",
+        "census_complete_oxide_headers_v1.json": "b0af9569051d6a5d617d0d8c4c28fbc4fb1f1609322091d2672e281284539c8c",
+        "census_dated_absence_witnesses_v1.json": "cfede8f233a29d503ed2d62a33a98ccdab9f8c0683b328a23b63e6477d729eae",
+        "census_display_development.py": "0e90b6a88f36352e6ca6059e87cfde2b1d093c8b168142fb907f4e33aeb695b3",
+        "census_display_oxide_geometry.py": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0",
+        "census_estimate_dates.py": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+        "census_estimate_editions.py": "7f0609a335d307e1ad15219192d48e5f79eaf174854e6593be18c515fd4dc293",
+        "census_estimate_year_bindings_v1.json": "a04e485cf1dcc05f17b30dd4075ec49ddbb6a7d576d76466d3e7c373be68ac07",
+        "census_explicit_cutoff_references_v1.json": "54a502827c11569f0a2e044c070d3b0c0287f1e4f5a236573c8ce51d8000993a",
+        "census_forecast_display.py": "f37c31306718a8c261da58dfcc1f411cf98d21d284abda3ac44176ee3d21aa0e",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_historical_studies.py": "edb4830fd226747e1105d3a9af3681497a9333e3dc9046f93ea86b9df9d69aeb",
+        "census_historical_study_releases_v1.json": "e50a757e63aa4f7aa5ef8c9b2afe2c7b79615068063a6c777700af13a2adb96c",
+        "census_interpreted_deposits.py": "0a3fd3ff3382510035713fd52942e596a6ea35ed09a690a92ef271495788bfee",
+        "census_interpreted_deposits_v2.json": "c8a5df5f9c4547a76a75dbc66a4879e1c675234e2ae1ea7b0c95bdbd0378262d",
+        "census_issuer_archive_bounds_v1.json": "8d8f548b70c522e72359bec6e4961dd91a8ca682996070feb56a552967236c9b",
+        "census_jorc_tenements.py": "2014a9cac31e5b92aac224c493489375026b24016b1c4618191cf038ee5c7c40",
+        "census_linked_study_sections_v1.json": "71c8fd5651b1d26f2ec4e81cc9e0bbd06589b1d32b948847d41c08b2ec532fdc",
+        "census_magnet_resource_summaries_v1.json": "e269a5ab192fbb25e891be8085614e3d1fe835fb06c4e3be434e4b06b979ccca",
+        "census_named_study_releases_v1.json": "3352f899c733d1511e49edaba60b21346c73ad1f48606868a49fca289359ef08",
+        "census_native_magnet_groups.py": "40420babf5edadb24787d96393f8e44f9e63c18f0c2ca9343eeef6f62a185aa0",
+        "census_native_magnet_groups_v1.json": "4410e2bdce7fc67cdd72ef8ea8aca5a4e0f45d87f6ff680dd73423275e11d49e",
+        "census_original_estimate_citations_v1.json": "4c7c007348bde65117bf522db258147c5070ad04aa8d66f097e74a384bb4dce1",
+        "census_oxide_label_roles.py": "ab110ed9eb7700571cfb81f69024963071e24472eab6a5e89251ee527b5b68e8",
+        "census_oxide_label_roles_v1.json": "fec42c341f2cf3522be22395475c3be342dd2fda4db44e99c57bce2d2846bc5f",
+        "census_positioned_exploration_v1.json": "11bc576e8c6c6ab0b3a7853212c44ef5b5aed5f0193839d3b6503a52a3c5c7f6",
+        "census_public_disclosure_implementation": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_public_disclosure_intakes": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+        "census_public_disclosures.py": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_raster_resources.py": "6cfea7360d15a5395cdc5cef657bc96ada9efff8b23fe879772fabb879538ea3",
+        "census_raster_resources_v1.json": "c2d9261498a057ec827056108219aed53c908f3a17d00313f7451e5e42b95f64",
+        "census_referenced_estimate_publications_v1.json": "6d6492f0f932c031435b454746eec554d25e7d0c8f15f91cbf409f4680cb6dbe",
+        "census_reported_cutoff_table_context_v1.json": "fa14065fff572603f3d11e2cd943d627c2edd5e0f938d650f6d694b3ecf6f572",
+        "census_reported_group_lanes.py": "151c222ef1e0fd3311fb8336da37f870c0e66cb1d9f859c678f3f79e705c585d",
+        "census_reported_group_lanes_v1.json": "497b4a7bd5a35d5901f26f07b065f3fbd99a37b94a71feb4e300cfe0b4c6bb24",
+        "census_resource_scope_sections_v1.json": "35b2ca8535adf0ade44910d2399f52379fb62bce50c574f189f74edf8ec90a13",
+        "census_resource_window.py": "f85559ec11f6fa99c2a86541f7dd8ea409403951f1c6550d9117413bdeaacc91",
+        "census_scoped_restatements.py": "a87d2119915a92419e52b6bacc9cee4f6bcb532663df4481949a1735b9a85009",
+        "classified_oxide_mass.py": "25c46e1f4cf46db4a838b0f089dd5dc46d3414fc695699a71182cf0918cce3f9",
+        "deposit_classification.py": "615c63561ae660ddac9aea54094a31d7b3ee0ae944f484f4775b8c1b3233d266",
+        "development.py": "8d0f7381765845843e4ff129f47af663f6e5fe33c55a4a0e1e1202927ee020db",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "documents.py": "e35d960517499fc6954685b9db2fd79fbc7784eac912258abe19348e584a304f",
+        "exchange_listing.py": "e15cdf2cea170dd3461d261bf54df9f75097943e9c0ba253ef421727831273da",
+        "forecast.py": "b425a5a68e92879da02e1761c52e3428bbad9adcd9155c3db1458167afebc509",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "4658293476d2bc0165d981abb98e53dcb8c70c91799b8392620d98a8cd7a4e2b",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_scope_evidence.py": "d6487ec10b46f6704359129dd201bbc10d1a21879a6929ef2a7691971cfed2a9",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "region_ocr_v1.json": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a",
+        "resource_basis.py": "14443487cedc394fdd6b4f06eaa9b8008092d6d5bab52ae2d3a1d92047b1a6b8",
+        "resource_display_layout.py": "d32d8b1ef57af8a4e3eafe90f4dd94d7ebe3bfaf493150a5944e3f94c90650cb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers.py": "1223bde6e4f7d31d6accda20e4c333d912ee5c2e41e4b9a7fdeb2ed615aa806a",
+        "resource_table_geometry_review_v13.json": "e1d7227830038f0018ef8fe821e76cf76c1b7927b1f070818cff71f58f3dada9",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "81309900e57c7fbb5b41f17068e0b88a3314d9e3e4fd6214e19259f9e7df2d82",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "linked_treo_proportions_sha256": "8f39acd66eeef4d94dfb4856c277bf09d37fb3ee99557c51fc218c2f7a7fb54f",
+        "paired_oxide_grades_sha256": "83a6e61dde0b3ccb6a3a88761be85e899ef874e9885723721309ed8224dd278a",
+        "sha256": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "f285398a5dcdc69f671c50166aca44382df3d2141412103ca2941c295e80e5c5",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "7db1ac86889abf626ba15f68e426b301a8951cc724d00bc2cb7fa2332a210b74",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "----------------------------------------------------------------------",
+      "Ran 1168 tests in 21.417s",
+      "",
+      "OK (skipped=123)"
+    ],
+    "new_populated_cells": 1,
+    "non_data_or_access_blocker_count": 1599,
+    "prior_main_ci": {
+      "checks": {
+        "Browser interaction and release integrity": {
+          "completed_at": "2026-12-04T14:26:50Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47353885232/job/145113148822",
+          "name": "Browser interaction and release integrity",
+          "started_at": "2026-12-04T14:26:07Z"
+        },
+        "Development governance": {
+          "completed_at": "2026-12-04T14:26:37Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47353882372/job/145113129120",
+          "name": "Development governance",
+          "started_at": "2026-12-04T14:26:05Z"
+        },
+        "Exact resource integration": {
+          "completed_at": "2026-12-04T14:27:27Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47353882414/job/145113129109",
+          "name": "Exact resource integration",
+          "started_at": "2026-12-04T14:26:05Z"
+        },
+        "Frozen reference integrity": {
+          "completed_at": "2026-12-04T14:26:32Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47353882414/job/145113129515",
+          "name": "Frozen reference integrity",
+          "started_at": "2026-12-04T14:26:05Z"
+        },
+        "Static and unit": {
+          "completed_at": "2026-12-04T14:27:23Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47353882414/job/145113129484",
+          "name": "Static and unit",
+          "started_at": "2026-12-04T14:26:05Z"
+        },
+        "verify": {
+          "completed_at": "2026-12-04T14:26:34Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47353891072/job/145113172210",
+          "name": "verify",
+          "started_at": "2026-12-04T14:26:10Z"
+        }
+      },
+      "commit": "21f73d4c9bc9baea6cfc930c17740e4d331960f4",
+      "passed_count": 6
+    },
+    "reclassified_without_value": 0,
+    "remaining_blank": 2623,
+    "remaining_ledger": {
+      "gzip_sha256": "08afce44e0148ab8fa4af9d4956c1dfcb087c0a7f10af9c2bd995973aaad84c9",
+      "path": "docs/research/census_remaining_cells_r247.json.gz"
+    },
+    "replay_inputs": {
+      "additional_recovery_intake_sha256": "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5",
+      "archived_tenement_plan_sha256": "f62b4e678d5a5945e1f80db603dabbe6a1383cbc56928836555728d4d1df203f",
+      "disclosure_bundle_sha256": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+      "geological_host_captures": [
+        {
+          "capture_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85"
+        },
+        {
+          "capture_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+          "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd"
+        },
+        {
+          "capture_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+          "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750"
+        }
+      ],
+      "manifest_path": "docs/research/census_wa_title_replay_inputs_r225.json",
+      "study_captures": [
+        {
+          "intake_sha256": "cb0f92d9e699f569bd0dd0ca3a8420c65a3fd6c4d9908156cb67b6264ed85e46",
+          "source_sha256": "50e5d10ceec3bdf2155dd43fd08570a66d7994e035f224e785e659f874aebcdf"
+        },
+        {
+          "intake_sha256": "dd8f73258d3d96e66bd13ae6b667478ac51a4b6fbb39535b280964d6b3c19da0",
+          "source_sha256": "3a2fa16834724d4f660b064d587afc7ed2b731c927aa3f91f79a637e662b84f0"
+        },
+        {
+          "intake_sha256": "7122d1b29f9a3034f8c59703ace4915ad33f683e1c8171d1d84a469cc4c708b5",
+          "source_sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f"
+        }
+      ]
+    },
+    "unresolved_count": 2623
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

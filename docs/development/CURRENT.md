@@ -429,3 +429,5 @@ R244 核驗 67 格 NdPr，從已核驗的 Jupiter 分類估算補列合計含量
 R245 核驗 66 格最近完成研究，從 Lynas 原始公告補列 Mt Weld 可行性研究，展示候選達 1,561 格。[原件核對與雙離線重播](../research/census_archived_study_readback_r245.md)
 
 R246 核對全部 61 格預定投產缺值，支援原文的半年日期，展示有值維持 1,561 格。[逐格時程回讀](../research/census_planned_production_readback_r246.md)
+
+R247 以截日前封存的發行人手冊補列 Fingerboards 重礦物精礦年產上限，候選展示有值達 1,562 格。[逐格年產回讀](../research/census_reported_annual_hmc_readback_r247.md)

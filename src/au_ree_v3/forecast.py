@@ -93,6 +93,12 @@ _SCENARIOS = {
             re.I,
         ),
     ),
+    "REPORTED_ANNUAL_HMC_LIMIT": StudyScenario(
+        "ENGINEERING_PLAN", "annual_heavy_mineral_concentrate_limit", "HEAVY_MINERAL_CONCENTRATE",
+        "tonnes per year", "HEAVY_MINERAL_CONCENTRATE", None,
+        re.compile(rf"\bOnce operational, the project will produce (?P<qualifier>up to )(?P<token>{NUMBER}) "
+                   rf"tonnes per year of heavy mineral concentrate \(HMC\)", re.I),
+    ),
     "POST_RAMP_UP_AVERAGE_NDPR_OXIDE": StudyScenario(
         "FORECAST", "annual_ndpr_oxide", "NDPR_OXIDE", "tonnes per annum", "NDPR_OXIDE", "NDPR_OXIDE",
         re.compile(rf"\bAverage annual production (?P<token>{NUMBER}) tonnes per annum of NdPr oxide\b", re.I),
@@ -189,7 +195,7 @@ def _fingerprint(value) -> str:
     return sha256(canonical_json(value).encode()).hexdigest()
 
 
-def _quote_anchors(document, source_key, binding, project_name):
+def _production_anchors(document, source_key, binding, project_name):
     native = binding["statement"]
     statement = bind_native_quote(document, source_key, native["page"], native["quote"], "STUDY_PRODUCTION_CLAUSE")
     scope = bind_native_quote(document, source_key, native["page"], native["scope_quote"], "STUDY_PRODUCTION_SCOPE")
@@ -198,24 +204,38 @@ def _quote_anchors(document, source_key, binding, project_name):
     )
     if gap > 160:
         raise DocumentError("EVIDENCE_INSUFFICIENT", "STUDY_SCOPE_NOT_LOCAL_TO_PRODUCTION_CLAUSE")
-    release = binding["publication"]
-    publication = bind_native_quote(
-        document, source_key, release["page"], release["quote"], "STUDY_PRODUCTION_PUBLICATION",
-    )
-    if release["date_token"] not in publication.quote:
-        raise DocumentError("EVIDENCE_INSUFFICIENT", "STUDY_RELEASE_DATE_NOT_BOUND_TO_QUOTE")
     identity = binding["project_identity"]
     project = bind_native_quote(document, source_key, identity["page"], identity["quote"], "STUDY_PROJECT_IDENTITY")
     marker = re.escape(identity["marker"])
     if not marker or not all(re.match(rf"^{marker}\b", label, re.I) for label in (project_name, project.quote, binding["study"])):
         raise DocumentError("SCIENTIFIC_CONFLICT", "NATIVE_STUDY_PROJECT_IDENTITY_MISMATCH")
-    return statement, scope, publication, project
+    return statement, scope, project
 
 
 def review_bound_production_scenario(document, edition, binding, proofs, cutoff, project_name):
     """Check the printed rate, scenario, scope and temporal proof for one bound edition."""
+    statement, scope, project = _production_anchors(document, edition["source_key"], binding, project_name)
+    release = binding["publication"]
+    publication = bind_native_quote(
+        document, edition["source_key"], release["page"], release["quote"], "STUDY_PRODUCTION_PUBLICATION",
+    )
+    if release["date_token"] not in publication.quote:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "PUBLICATION_DATE_UNBOUND")
+    day = publication_calendar_date(release["date_token"].casefold())
+    return _production_scenario(document, edition, binding, proofs, cutoff, day, statement, scope, project, publication)
+
+
+def review_captured_production_scenario(document, edition, binding, proofs, cutoff, project_name):
+    """Validate a reported engineering rate with an exact public capture and no printed day."""
+    if binding["scenario"] != "REPORTED_ANNUAL_HMC_LIMIT":
+        raise ValueError("Capture-only timing is reserved for the reported HMC engineering limit")
+    statement, scope, project = _production_anchors(document, edition["source_key"], binding, project_name)
+    return _production_scenario(document, edition, binding, proofs, cutoff, None, statement, scope, project, None)
+
+
+def _production_scenario(document, edition, binding, proofs, cutoff, publication_date, statement, scope, project, publication):
     key, digest = edition["source_key"], edition["sha256"]
-    statement, scope, publication, project = anchors = _quote_anchors(document, key, binding, project_name)
+    anchors = (statement, scope, publication, project) if publication else (statement, scope, project)
     scenario = _SCENARIOS[binding["scenario"]]
     if scenario.role != binding["role"]:
         raise DocumentError("SCIENTIFIC_CONFLICT", "PRODUCTION_ROLE_AND_SCENARIO_MISMATCH")
@@ -231,7 +251,6 @@ def review_bound_production_scenario(document, edition, binding, proofs, cutoff,
     point, low, high = reported_interval(token)
     if point <= 0:
         raise DocumentError("SCIENTIFIC_CONFLICT", "ANNUAL_PRODUCTION_RATE_MUST_BE_POSITIVE")
-    publication_date = publication_calendar_date(binding["publication"]["date_token"].casefold())
     decision = evaluate_temporal(
         source_sha256=digest, cutoff=cutoff, observation_role=scenario.role, publication_date=publication_date,
         acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
@@ -243,7 +262,7 @@ def review_bound_production_scenario(document, edition, binding, proofs, cutoff,
         "source_edition_id": edition["edition_id"], "precision_qualifier": qualifier.strip() if qualifier else None,
         "printed_decimal_interval": [format(low, "f"), format(high, "f")],
         "forecast_uncertainty_interval": None,
-        "scope_anchor_id": scope.anchor_id, "publication_anchor_id": publication.anchor_id,
+        "scope_anchor_id": scope.anchor_id, "publication_anchor_id": publication.anchor_id if publication else None,
         "project_anchor_id": project.anchor_id, "statement_anchor_id": statement.anchor_id,
     }
     if throughput := match.groupdict().get("ore_throughput"):
@@ -475,6 +494,7 @@ def verify_forecast_context(production, frozen_sources, assets, oracle_path, *, 
 
 
 _DISPLAY_PRODUCT = {
+    "REPORTED_ANNUAL_HMC_LIMIT": ("heavy mineral concentrate", "Heavy mineral concentrate (HMC)"),
     "BASE_CASE_LIFE_OF_MINE_AVERAGE": ("contained TREO in MREC", "Contained TREO in MREC"),
     "NOMINAL_PROCESSING_CAPACITY": ("MREC containing", "Contained TREO in MREC"),
     "BASE_CASE_WET_FLOTATION_CONCENTRATE": (
@@ -501,6 +521,7 @@ _DISPLAY_PRODUCT = {
        for key, (native, label, _) in _STUDY_ANNUAL_PRODUCT_ROWS.items()},
 }
 _DISPLAY_PERIOD = {
+    "REPORTED_ANNUAL_HMC_LIMIT": ("annual upper limit", "As-reported annual upper limit once operational"),
     "DFS_PEAK_ANNUAL_CONCENTRATE": ("peak", "Peak annual production in the Stage 1 plan"),
     "SCOPING_FULL_PRODUCTION_MONAZITE_IN_REMC": ("full production", "Average annual monazite in REMC during full production"),
     "SCOPING_FULL_PRODUCTION_XENOTIME_IN_REMC": ("full production", "Average annual xenotime in REMC during full production"),

@@ -74,7 +74,8 @@ def _official_capture(pin, store, timezone, cutoff):
                              publication_date=proof.public_on, acquired_at=response["at"], evidence=(proof,))
 
 
-def _region(reader, page, pin):
+def study_region(reader, page, pin):
+    """Verify the exact native words of a bounded study disclosure."""
     area = tuple(pin["bbox"])
     lines = reader.word_lines(page)
     selected = [word for line in lines for word in line if word_center_within(word, area)]
@@ -135,8 +136,8 @@ def _read_study(case, edition, project, survey, timezone, cutoff):
     if notice_day != current.publication_date or not scope.casefold().startswith(former.casefold() + " "):
         return None
     with open_table_geometry(data, "pymupdf") as reader:
-        title = _region(reader, page, notice["title"])
-        statement = _region(reader, page, notice["statement"])
+        title = study_region(reader, page, notice["title"])
+        statement = study_region(reader, page, notice["statement"])
     if not _named_release(case["stage"], scope, title["quote"], statement["quote"]):
         return None
     return {"statement": statement, "published_at": notice_day, "metadata": {
@@ -199,8 +200,8 @@ def _read_study_citation(case, project, survey, timezone, cutoff):
     if not re.fullmatch(r"ABN \d{2}(?: \d{3}){3}", abn) or not issuer:
         return None
     with open_table_geometry(raw, "pymupdf") as reader:
-        citation = _region(reader, page, pin["citation"])
-        result = _region(reader, page, pin["result"])
+        citation = study_region(reader, page, pin["citation"])
+        result = study_region(reader, page, pin["result"])
     reported = _REPORTED_BFS_RESULTS.fullmatch(citation["quote"])
     if not reported or not _FINANCIAL_RESULT.fullmatch(result["quote"]):
         return None

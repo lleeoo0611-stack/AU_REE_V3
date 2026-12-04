@@ -1,16 +1,27 @@
 """Project verified engineering study evidence into Census forecast and product fields."""
 
+from decimal import Decimal
 from hashlib import sha256
 import json
 import re
 
 from .census_display_evidence import source_anchor
-from .census_historical_studies import historical_forecast_cases, reported_study_facts
+from .census_historical_studies import historical_forecast_cases, reported_study_facts, study_region
+from .contracts.temporal import evaluate_temporal
 from .development import bind_native_quote
 from .documents import DocumentError
+from .exchange_listing import same_registered_issuer
+from .forecast import forecast_display_labels, review_captured_production_scenario
 from .observations import NUMBER
+from .sources import IntegrityError, validate_edition_proofs
+from .table_geometry import open_table_geometry
 
 _METHOD = "census-display-original-facts-v1"
+_REPORTED_ENVELOPES = "census-reported-production-envelopes-v1"
+_ENVELOPE_DIMENSIONS = (
+    (rf"MINING RATE ({NUMBER})m tonnes per annum \(Mtpa\)", rf"({NUMBER}) Mtpa\b"),
+    (rf"MINE LIFE ({NUMBER})yrs Estimated mine life", rf"Min Mine Life \(Years\) ({NUMBER})$"),
+)
 _SOLD_REE_OXIDES = re.compile(
     r"\bProduct Sold [–—-] (?P<label>Neodymium \+ Praseodymium oxide \(combined\)|"
     r"(?:Lanthanum|Cerium|Praseodymium|Neodymium|Samarium|Europium|Gadolinium|Terbium|Dysprosium|"
@@ -91,8 +102,6 @@ def alternative_study_facts(pin, cases, project, survey, timezone, cutoff):
 
 
 def forecast_display_rows(edition, case, verified, day, **metadata):
-    from .forecast import forecast_display_labels
-
     raw = verified["raw_observation"]
     rate = verified["evidence"][0]
     context = verified["scenario_context"]
@@ -139,6 +148,88 @@ def sold_product_rows(document, study, scope, day, table):
         }
 
 
+def _bound_forecast_document(pin, editions, project, survey, timezone):
+    digest = pin["source_sha256"]
+    edition = editions[digest]
+    if edition["receipt_sha256"] != pin["receipt_sha256"] or project.project_id not in edition["project_ids"]:
+        raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
+    proofs = validate_edition_proofs(survey.cas, edition, timezone)
+    return edition, survey.cache.pdf(survey.cas.read(digest), digest), proofs
+
+
+def _envelope_study_context(pin, edition, document, proofs, project, survey, cutoff):
+    """Confirm a completed-study context independently of the guide's forecast."""
+    digest, key = edition["sha256"], edition["source_key"]
+    decision = evaluate_temporal(
+        source_sha256=digest, cutoff=cutoff, observation_role="DOCUMENT",
+        acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs,
+    )
+    if decision.status != "ELIGIBLE" or not same_registered_issuer(pin["issuer"], project.developer):
+        return None
+    page = pin["page"]
+    bind_native_quote(document, key, page, pin["issuer"], "STUDY_PROJECT_ISSUER")
+    subject = bind_native_quote(document, key, page, pin["project_quote"], "STUDY_PROJECT_IDENTITY")
+    if not re.match(rf"^{re.escape(project.name)}\b", subject.quote, re.I):
+        return None
+    if not re.match(r"^Project Status Feasibility Study [–—-] completed\b", pin["status"]["quote"], re.I):
+        return None
+    with open_table_geometry(survey.cas.read(digest), "pymupdf") as reader:
+        status = study_region(reader, page, pin["status"])
+        mine_life = study_region(reader, page, pin["mine_life"])
+    throughput = bind_native_quote(document, key, page, pin["throughput_quote"], "STUDY_ORE_THROUGHPUT")
+    product = bind_native_quote(document, key, page, pin["product_quote"], "STUDY_SALEABLE_PRODUCT")
+    if not re.search(r"\bHMC\b", product.quote):
+        return None
+    return {"sha256": digest, "receipt_sha256": edition["receipt_sha256"], "url": edition["final_url"],
+            "decision_id": decision.decision_id, "status": status, "mine_life": mine_life, "throughput": throughput.to_dict(),
+            "product": product.to_dict()}
+
+
+def _same_envelope_dimensions(guide, report):
+    for (guide_pattern, study_pattern), actual, checked in zip(_ENVELOPE_DIMENSIONS, guide, report, strict=True):
+        left = re.fullmatch(guide_pattern, actual["quote"], re.I)
+        right = re.match(study_pattern, checked["quote"], re.I)
+        if not left or not right or Decimal(left[1].replace(",", "")) != Decimal(right[1].replace(",", "")):
+            return False
+    return True
+
+
+def reported_production_envelope(pin, editions, project, survey, timezone, cutoff):
+    """Read a separately reported annual limit while preserving its study and time roles."""
+    guide, study = pin["guide"], pin["study_context"]
+    if (guide["source_sha256"] == study["source_sha256"] or guide["project_id"] != project.project_id
+            or not {guide["source_sha256"], study["source_sha256"]} <= editions.keys()):
+        return
+    upper_edition, report, upper_proofs = _bound_forecast_document(guide, editions, project, survey, timezone)
+    study_edition, study_report, study_proofs = _bound_forecast_document(study, editions, project, survey, timezone)
+    result = review_captured_production_scenario(report, upper_edition, guide, upper_proofs, cutoff, project.name)
+    if result["status"] != "VERIFIED_SHADOW":
+        return
+    context = _envelope_study_context(study, study_edition, study_report, study_proofs, project, survey, cutoff)
+    if not context:
+        return
+    with open_table_geometry(survey.cas.read(upper_edition["sha256"]), "pymupdf") as reader:
+        throughput = study_region(reader, guide["statement"]["page"], guide["throughput"])
+        life = study_region(reader, guide["statement"]["page"], guide["mine_life"])
+    if not _same_envelope_dimensions((throughput, life), (context["throughput"], context["mine_life"])):
+        return
+    temporal = result["temporal_decision"]
+    day = temporal["earliest_proven_public_date"]
+    for field, value, origin, source, fields in forecast_display_rows(upper_edition, guide, result, day):
+        if field != "forecast_annual_output":
+            continue
+        proof = {**source, "published_at": "", "metadata": {
+            **source["metadata"], "rule": _REPORTED_ENVELOPES, "capture_sha256": upper_edition["receipt_sha256"],
+            "temporal_decision_id": temporal["decision_id"], "public_by": day,
+            "study_context": context, "guide_throughput": throughput, "guide_mine_life": life,
+        }}
+        label, _ = forecast_display_labels(guide["scenario"])
+        yield field, value, origin, proof, {
+            **fields, "date_basis": "ARCHIVED_CAPTURE_UPPER_BOUND",
+            "context": {**fields["context"], "product_label": label},
+        }
+
+
 def configured_study_projections(inputs, sources, registry, survey, timezone, cutoff):
     """Project separately verified study editions and their engineering evidence."""
     configured = inputs.get("census_alternative_study_editions_v1")
@@ -151,6 +242,19 @@ def configured_study_projections(inputs, sources, registry, survey, timezone, cu
             try:
                 facts = tuple(alternative_study_facts(pin, cases, registry[pid], survey, timezone, cutoff))
             except (FileNotFoundError, DocumentError):
+                continue
+            for fact in facts:
+                yield pid, fact
+    envelopes = inputs.get("census_reported_production_envelopes_v1")
+    if envelopes is not None:
+        if envelopes["schema"] != _REPORTED_ENVELOPES:
+            raise ValueError("Unsupported reported production envelope schema")
+        for pin in envelopes["cases"]:
+            pid = pin["guide"]["project_id"]
+            editions = {edition["sha256"]: edition for edition in sources.get(pid, ())}
+            try:
+                facts = tuple(reported_production_envelope(pin, editions, registry[pid], survey, timezone, cutoff))
+            except (OSError, DocumentError, IntegrityError, ValueError):
                 continue
             for fact in facts:
                 yield pid, fact
