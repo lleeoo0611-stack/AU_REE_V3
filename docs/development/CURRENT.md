@@ -375,3 +375,5 @@ R217 核驗 Sandy Mitchell 同範圍 MzEq 截品位，展示有值增至 1,498 �
 R218 核驗 WIM150 資源估算上界與 BFS 原報結果發布日，展示有值增至 1,500 格。 [逐格收據與離線重播](../research/census_wim150_historical_release_r218.md)
 
 R219 核驗 Sandy Mitchell 與 Yangibana Stage 1 研究及精礦預測，展示有值增至 1,504 格。 [逐格收據與離線重播](../research/census_scoped_study_forecast_r219.md)
+
+R220 以逐列核對採用 Sandy Mitchell 的原報分類噸數小計，展示有值增至 1,505 格。 [逐格收據與離線重播](../research/census_reported_class_subtotal_r220.md)
