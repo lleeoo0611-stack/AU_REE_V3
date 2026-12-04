@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from zoneinfo import ZoneInfo
 
-from .census_historical_studies import cited_study_facts, historical_study_facts
+from .census_historical_studies import cited_study_facts, historical_study_facts, reported_study_facts
 from .census_jorc_tenements import jorc_report_title_facts
 from .census_metadata import public_source_url
 from .contracts.temporal import archived_publication_metadata
@@ -773,6 +773,8 @@ def study_facts(inputs, editions, registry, survey, timezone, cutoff):
         yield case["project_id"], case["stage"], proof["published_at"], "PUBLICATION_UPPER_BOUND", scope, evidence
     yield from cited_study_facts(inputs["census_historical_study_releases_v1"].get("cited_releases", ()),
                                 registry, survey, timezone, cutoff)
+    yield from reported_study_facts(inputs["census_historical_study_releases_v1"].get("reported_results", ()),
+                                   registry, survey, timezone, cutoff)
 
 
 def recovered_exploration_edition(edition, intake_sha, store, timezone):

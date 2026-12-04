@@ -10,6 +10,7 @@ from .contracts.temporal import evaluate_temporal
 from .development import DATED_STUDY_POLICY_V2, STUDY_STAGES, bind_native_quote, publication_calendar_date, study_results_released
 from .documents import DocumentError
 from .issuer_publication import PUBLICATION_SCHEMA, archive_index_url, parse_archive_index, verify_publisher_edition
+from .issuer_status import index_scope_aliases
 from .project_attributes import validate_attribute_cell
 from .project_scope_evidence import verify_registered_scope
 from .public_source_intake import RECEIPT_SCHEMA
@@ -29,6 +30,24 @@ _FILED_DFS = re.compile(r"\bis pleased to provide an updated Definitive Feasibil
 _DFS_ATTACHMENT = re.compile(r"^The Executive Summary of the DFS is attached to this announcement\b", re.I)
 _SCOPING_UPDATE = re.compile(r"\breports the outcomes of an updated Scoping Study for its \d+%-owned\b", re.I)
 _REPORT_RESOURCE = re.compile(r"\bbased on the Mineral Resource Estimate announced on (\d{1,2} [A-Za-z]+ \d{4})\b", re.I)
+_STUDY_FORM = {
+    "Scoping": r"scoping study",
+    "PFS": r"(?:pre[- ]?feasibility study(?: \(PFS\))?|PFS)",
+    "DFS": r"(?:definitive feasibility study(?: \(DFS\))?|DFS)",
+}
+_DATED_RELEASE_CLAIM = (
+    r"^(?:{issuer}|the company) released (?:an?|the) (?:updated |revised )?{study} for (?:the )?{scope}"
+    r"(?: \([^)]{{1,80}}\))? on (?P<date>\d{{1,2}} [A-Za-z]+ \d{{4}})\.$"
+)
+_RESULTS_NOTICE = (
+    r"(?:is pleased to release details of the|provides (?:additional )?details in relation to the"
+    r" (?:key )?assumptions and outcomes of the) {scope} {study}\b"
+)
+_STUDY_OUTCOME = re.compile(
+    r"\b(?:NPV\w*(?:[.\d]*)?\b[^.!?]{0,150}\bIRR\b|"
+    r"outcomes have confirmed the economic viability)\b", re.I,
+)
+_NARROW_STUDY_ID = re.compile(r"\b[A-Z]{2,10}\d{1,5}$")
 
 
 def _official_capture(pin, store, timezone, cutoff):
@@ -186,6 +205,74 @@ def cited_study_facts(cases, registry, survey, timezone, cutoff):
         if result:
             proof, stage, day, scope = result
             yield pid, stage, day, "RESULTS_RELEASE_DATE", scope, proof
+
+
+def _study_scope_patterns(project):
+    aliases = (*index_scope_aliases(project), project.name.partition(" — ")[0])
+    parent = r"(?:" + "|".join(re.escape(alias) for alias in sorted(set(aliases), key=lambda s: (-len(s), s))) + r")"
+    _, qualifier, detail = project.name.partition(" — ")
+    narrow = _NARROW_STUDY_ID.search(detail)
+    return (re.escape(narrow[0]) if narrow else None, parent) if qualifier else (parent, parent)
+
+
+def _issuer_study_day(stage, release, scope, issuer, publication):
+    study = _STUDY_FORM[stage]
+    actor = "|".join(map(re.escape, (issuer, issuer.split()[0])))
+    dated = re.fullmatch(_DATED_RELEASE_CLAIM.format(issuer=f"(?:{actor})", study=study, scope=scope),
+                        release, re.I)
+    if dated:
+        day = publication_calendar_date(dated["date"].lstrip("0"))
+        return (day, "RESULTS_RELEASE_DATE") if day and day < publication else None
+    if re.search(_RESULTS_NOTICE.format(scope=scope, study=study), release, re.I):
+        return publication, "PUBLICATION_UPPER_BOUND"
+    return None
+
+
+def _reported_study(case, project, survey, timezone, cutoff):
+    report = case["report"]
+    stage = case["stage"]
+    scope, parent = _study_scope_patterns(project)
+    if not scope or stage not in _STUDY_FORM or not project.developer or not project.listing_code:
+        return None
+    temporal = _official_capture(report, survey.cas, timezone, cutoff)
+    if temporal.status != "ELIGIBLE":
+        return None
+    sha, url = report["source_sha256"], report["url"]
+    pdf = survey.cache.pdf(survey.cas.read(sha), sha)
+    issuer = original_resource_quote(pdf, 1, report["issuer_cover"])
+    ticker = re.compile(r"\bASX\s*:\s*([A-Z0-9]{2,8})\b", re.I)
+    if (not issuer or not re.match(rf"^{re.escape(project.developer)}(?!\w)", issuer.text, re.I)
+            or ticker.findall(issuer.text.upper()) != [project.listing_code]):
+        return None
+    release, result = (original_resource_quote(pdf, report[key]["page"], report[key]["quote"])
+                       for key in ("release", "result"))
+    if not release or not result or not (
+            re.search(rf"(?<!\w){parent}(?!\w)", result.text, re.I) and _STUDY_OUTCOME.search(result.text)):
+        return None
+    event = _issuer_study_day(stage, release.text, scope, project.developer, temporal.publication_date)
+    if not event:
+        return None
+    chronology = {
+        "rule": "census-historical-study-releases-v1", "intake_sha256": report["intake_sha256"],
+        "temporal_decision_id": temporal.decision_id,
+        "issuer_witness": {"page": issuer.page, "quote": issuer.text, "locator": issuer.locator},
+        "study_outcome": {"page": result.page, "quote": result.text, "locator": result.locator},
+    }
+    proof = {"sha256": sha, "url": url, "page": release.page, "quote": release.text,
+             "locator": release.locator, "published_at": temporal.publication_date, "metadata": chronology}
+    return stage, *event, project.name, proof
+
+
+def reported_study_facts(cases, registry, survey, timezone, cutoff):
+    """Replay scoped issuer results and keep the report date distinct from the event."""
+    for case in cases:
+        pid = case["project_id"]
+        try:
+            reported = _reported_study(case, registry[pid], survey, timezone, cutoff)
+        except (OSError, ValueError, DocumentError, KeyError):
+            continue
+        if reported:
+            yield pid, *reported
 
 
 def selected_study(row, survey, cutoff):
