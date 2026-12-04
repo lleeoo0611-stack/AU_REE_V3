@@ -399,3 +399,5 @@ R229 核驗 Donald MIN5532 的原報 Inferred 噸數與 C-23 展示換算，候�
 R230 核驗四案原報分類噸數及表區，候選展示增至 1,533 格。 [逐格核驗](../research/census_resource_tonnage_panels_r230.md)
 
 R231 核驗 Copi 分類小計與 Mons 副產品原報，候選展示增至 1,536 格。 [逐格核驗](../research/census_inferred_subtotal_byproduct_r231.md)
+
+R232 篩查全案氧化物缺格並核驗 Donald MIN5532 的 NdPr 比例，候選展示增至 1,537 格。 [逐格核驗](../research/census_oxide_family_readback_r232.md)
