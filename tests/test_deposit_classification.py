@@ -16,7 +16,8 @@ from au_ree_v3.contracts import ContractViolation, canonical_json
 from au_ree_v3.contracts.temporal import TemporalEvidence, evaluate_temporal
 from au_ree_v3.deposit_classification import (
     ADAPTER, APPROVED_LABELS, CLAY_ROLE, POLICY_SHA, SCOPED_CLAY_VERSION, SPECULATIVE_ROLE, V2_BLOBS, V2_REF,
-    deposit_description_reviews, legacy_deposit_match, load_deposit_routes, matches_scoped_clay_host,
+    deposit_description_reviews, legacy_deposit_match, load_deposit_routes, matches_reported_mineral_sands,
+    matches_scoped_clay_host,
 )
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.fresh_research import verify_source_manifest
@@ -43,6 +44,19 @@ class ScopedClayHostTests(unittest.TestCase):
         "The Mineral Resource estimate JORC (2012) of the Example Project comprises 10 Mt of "
         "Inferred Resources at the clay hosted Rare Earth Element (REE) deposits (Table 1)."
     )
+
+    def test_mineral_sand_classification_requires_a_direct_claim(self):
+        host = "The zircon and rare earth minerals (REM) of the Example deposit are hosted in HMS deposits."
+        expansion = "heavy mineral sands (HMS)"
+        self.assertTrue(matches_reported_mineral_sands(host, "HEAVY_MINERAL_SANDS", expansion))
+        self.assertFalse(matches_reported_mineral_sands(host, "HEAVY_MINERAL_SANDS"))
+        self.assertFalse(matches_reported_mineral_sands(host, "HEAVY_MINERAL_SANDS", "unknown host (HMS)"))
+        statement = "The deposit is a continuous, strandline-type mineral sands placer deposit."
+        self.assertTrue(matches_reported_mineral_sands(statement, "placer"))
+        self.assertFalse(matches_reported_mineral_sands("Another project: " + statement, "placer"))
+        self.assertFalse(matches_reported_mineral_sands(statement.replace("is a", "might be a"), "placer"))
+        self.assertFalse(matches_reported_mineral_sands(
+            "Heavy mineral sand deposits occur regionally.", "HEAVY_MINERAL_SANDS", expansion))
 
     def test_scope_relation_requires_affirmation(self):
         bullet = ("• Latest assays from the Example Rare Earths Project reveal new intersections including: "

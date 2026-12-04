@@ -25,6 +25,7 @@ const dateLabels = {
   REPORTED_ESTIMATE_MONTH: "原報估算年月",
   REPORTED_ESTIMATE_YEAR: "原報估算年份",
   EXPLORATION_ACTIVITY_DATE: "原報探勘活動時間",
+  SOURCE_REPORTED_DATE: "文件原報日期",
   PUBLICATION_UPPER_BOUND: "以公告日為時間上界",
 };
 const oxideLeadLabels = {
@@ -59,6 +60,9 @@ function evidenceItem(parent, item) {
   if (proof.metadata?.rule === "census-filed-exploration-sampling-v1") {
     element("p", `歷史探勘 · 同版最遲於 ${proof.metadata.exact_public_by} 已公開`, card);
     element("blockquote", proof.metadata.title_cover.quote, card);
+  }
+  if (proof.metadata?.rule === "census-scoped-reported-mineral-sands-v1") {
+    element("p", `原報礦床類型 · 同版最遲於 ${proof.metadata.exact_public_by} 已公開`, card);
   }
   if (proof.metadata?.role === "REVIEWED_INDIVIDUAL_OXIDE_COUNT") element("p", "僅計此資源估算表分列的氧化物欄位。", card);
   if (proof.metadata?.material?.denominator === "REPORTED_HEAVY_MINERAL_COMPONENT") element("p", "品位分母 · 原報總重礦物", card);
