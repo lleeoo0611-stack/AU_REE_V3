@@ -78,7 +78,7 @@
       190
     ],
     "private_references": 0,
-    "receipt_mb": 0.19434,
+    "receipt_mb": 0.19433,
     "src_python_loc": 119,
     "tests_python_loc": 45,
     "tools_python_loc": 0
@@ -249,7 +249,7 @@
         "RESOURCE_STATEMENT": 2
       },
       "cells": 77,
-      "gzip_sha256": "0f6d49ac31d17f8316df9778c1ebc6d42546d7c9333a2505b8977d445c51b7a2",
+      "gzip_sha256": "bd1344827ceecb0feea8179869c38de667d06f938067b656df2ae11ae2aa0d28",
       "independent_oracle": {
         "results": {
           "a": {
