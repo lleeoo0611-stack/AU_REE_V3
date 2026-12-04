@@ -70,7 +70,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
         "development_milestone_bindings_v16.json", "census_named_study_releases_v1.json",
         "census_historical_study_releases_v1.json", "census_archived_feasibility_results_v1.json",
         "resource_table_geometry_review_v13.json", "census_interpreted_deposits_v2.json",
-        "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json",
+        "census_alternative_study_editions_v1.json", "production_forecast_bindings_v12.json", "census_reported_production_envelopes_v1.json",
         "census_government_title_readback_v1.json", "government_title_editions_v1.json",
         "census_issuer_archive_bounds_v1.json", "issuer_link_discovery_v1.json", "census_estimate_year_bindings_v1.json", "census_native_magnet_groups_v1.json",
         "census_reported_group_lanes_v1.json", "census_referenced_estimate_publications_v1.json", "census_explicit_cutoff_references_v1.json", "census_magnet_resource_summaries_v1.json", "census_original_estimate_citations_v1.json",

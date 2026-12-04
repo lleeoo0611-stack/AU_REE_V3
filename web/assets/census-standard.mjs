@@ -28,6 +28,7 @@ const dateLabels = {
   EXPLORATION_ACTIVITY_DATE: "原報探勘活動時間",
   SOURCE_REPORTED_DATE: "文件原報日期",
   PUBLICATION_UPPER_BOUND: "以公告日為時間上界",
+  ARCHIVED_CAPTURE_UPPER_BOUND: "以最早已核驗的公開擷取日為上界",
 };
 const oxideLeadLabels = {
   EXPLORATION_ASSAY: "探勘取樣或鑽孔化驗",

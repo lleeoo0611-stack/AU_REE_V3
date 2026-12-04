@@ -12,7 +12,9 @@ from zipfile import ZipFile
 
 from au_ree_v3.census_display import display_csv, display_document, load_display_columns, verify_display_document
 from au_ree_v3.census_display_recovery import planned_production_dates
-from au_ree_v3.forecast import forecast_display_facts, verify_forecast_context
+from au_ree_v3.contracts.temporal import TemporalEvidence
+from au_ree_v3.documents import PDFDocument
+from au_ree_v3.forecast import forecast_display_facts, review_captured_production_scenario, verify_forecast_context
 from au_ree_v3.official_geography import official_geography_evidence
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.sources import HttpResult, IntegrityError, SCHEMA as SOURCE_SCHEMA
@@ -128,6 +130,32 @@ class ProductionScheduleDisplayTest(unittest.TestCase):
         clause = "First production planned for the second half of 2026"
         (token, _, _, proof), = facts(clause)
         self.assertEqual((token, proof["quote"]), ("the second half of 2026", clause))
+
+    def test_archived_heavy_mineral_limit_retains_qualifier_and_cutoff(self):
+        sha = "a" * 64
+        edition = {"source_key": "issuer-guide", "sha256": sha, "acquired_at": "2026-11-09T01:00:00Z",
+                   "reacquired_at": None, "edition_id": "b" * 64, "url": "https://issuer.example/guide.pdf"}
+        exact = TemporalEvidence(sha, "ARCHIVED_PUBLIC_CAPTURE", "2026-11-09", "archive", "c" * 64)
+        anchor = "Example Project design at the Example deposit"
+        claim = "Once operational, the project will produce up to 280,000 tonnes per year of heavy mineral concentrate (HMC)"
+
+        def review(clause, cutoff, proofs=(exact,)):
+            binding = {"scenario": "REPORTED_ANNUAL_HMC_LIMIT", "role": "ENGINEERING_PLAN", "study": "Example Guide",
+                       "project_id": "example", "project_identity": {"marker": "Example", "page": 1, "quote": anchor},
+                       "statement": {"page": 1, "quote": clause, "scope_quote": anchor}}
+            document = PDFDocument(sha, (anchor + "\n" + clause,), "synthetic")
+            return review_captured_production_scenario(document, edition, binding, proofs, cutoff, "Example Project")
+
+        checked = review(claim, "2026-12-01")
+        self.assertEqual((checked["status"], checked["raw_observation"]["raw_value"]), ("VERIFIED_SHADOW", "280,000"))
+        self.assertEqual(checked["scenario_context"]["precision_qualifier"], "up to")
+        self.assertIsNone(checked["scenario_context"]["study_publication_date"])
+        self.assertIsNone(checked["scenario_context"]["chemical_basis"])
+        self.assertEqual(review(claim, "2026-11-08")["status"], "CANDIDATE")
+        self.assertEqual(review(claim, "2026-12-01", ())["status"], "CANDIDATE")
+        self.assertEqual(review(claim.replace("up to", "an average of"), "2026-12-01")["status"], "REJECTED")
+        self.assertEqual(review(claim.replace("heavy mineral concentrate (HMC)", "contained TREO"), "2026-12-01")["status"],
+                         "REJECTED")
 
 
 class ForecastAvailabilityTest(unittest.TestCase):

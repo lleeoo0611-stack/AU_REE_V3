@@ -1,0 +1,70 @@
+{
+  "schema": "census-reported-production-envelopes-v1",
+  "cases": [
+    {
+      "guide": {
+        "project_id": "AU-7537d9555628040fab40",
+        "source_sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+        "receipt_sha256": "7272371a6d1582888dfcb2bb6af055da97b2756c1527ce26f0eeabe7fe721524",
+        "role": "ENGINEERING_PLAN",
+        "study": "Fingerboards Project Jobs Guide",
+        "scenario": "REPORTED_ANNUAL_HMC_LIMIT",
+        "project_identity": {
+          "page": 5,
+          "marker": "Fingerboards",
+          "quote": "Fingerboards Critical Minerals Project is located within the Glenaladale deposit"
+        },
+        "statement": {
+          "page": 5,
+          "quote": "Once operational, the project will produce up to 280,000 tonnes per year of heavy mineral concentrate (HMC)",
+          "scope_quote": "Fingerboards Critical Minerals Project is located within the Glenaladale deposit in East Gippsland, Victoria, approximately 270 kilometres east of Melbourne. It is being delivered by majority Australian owned and managed Gippsland Critical Minerals (GCM), backed by UK based Appian Capital Advisory."
+        },
+        "throughput": {
+          "bbox": [
+            60,
+            531,
+            150,
+            623
+          ],
+          "quote": "MINING RATE 7.2m tonnes per annum (Mtpa)"
+        },
+        "mine_life": {
+          "bbox": [
+            183,
+            531,
+            290,
+            623
+          ],
+          "quote": "MINE LIFE 22yrs Estimated mine life"
+        }
+      },
+      "study_context": {
+        "source_sha256": "af0a8ff9a1b194a45f16dc56dd3b71c04c5f426f15dd23d0511de087f9ec8ac5",
+        "receipt_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+        "page": 36,
+        "issuer": "Gippsland Critical Minerals Pty Ltd",
+        "project_quote": "Fingerboards Project located in East Gippsland",
+        "throughput_quote": "7.2 Mtpa shallow open pit mining",
+        "status": {
+          "bbox": [
+            79,
+            651,
+            203,
+            714
+          ],
+          "quote": "Project Status Feasibility Study – completed in 2021 and updated several times, most recently in Feb 2025 (Feb 2025)."
+        },
+        "mine_life": {
+          "bbox": [
+            79,
+            742,
+            178,
+            772
+          ],
+          "quote": "Min Mine Life (Years) 22"
+        },
+        "product_quote": "wet concentration plant using ground water to produce ~280ktpa HMC via traditional gravity separation"
+      }
+    }
+  ]
+}
