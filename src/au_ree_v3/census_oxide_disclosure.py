@@ -187,8 +187,8 @@ def _reviewed_header_panel(pin, lines, page, selected, *, reported_fields=()):
         return None
     if any(is_numbered_table_caption(line) or _DETACHED.match(line) for line in lines[first:selected - 1]):
         return None
-    pending = printed_fields | ({"el_ceo2"} if paired_cerium else set())
-    return caption["text"], raw, first, last, tuple(sorted(pending))
+    combined_only = ({"el_ceo2"} if paired_cerium else set()) - printed_fields
+    return caption["text"], raw, first, last, printed_fields, combined_only
 
 
 def _partial_row_context(items, scope, pin, native):
@@ -233,11 +233,20 @@ def _partial_disclosure(scope, values, pins, survey):
     panel = _reviewed_header_panel(pin, lines, page, row, reported_fields=values)
     if not (context and panel):
         return None
-    caption, quote, first, last, pending = panel
+    caption, quote, first, last, printed, combined_only = panel
     statement, decision = context
     proof = _disclosure_proof({**scope, "statement_id": statement}, evidence, {"temporal_decision_id": decision},
                               caption, quote, first, last, row, reviewed=True)
-    return {**proof, "pending_oxide_fields": pending, "scope_of_absence": "REVIEWED_TABLE_PANEL"}
+    return {**proof, **_oxide_column_roles(printed, combined_only), "scope_of_absence": "REVIEWED_TABLE_PANEL"}
+
+
+def _oxide_column_roles(printed, combined_only):
+    roles = {}
+    if printed or combined_only:
+        roles["pending_oxide_fields"] = tuple(sorted(printed | combined_only))
+    if combined_only:
+        roles["combined_only_fields"] = tuple(sorted(combined_only))
+    return roles
 
 
 def scoped_oxide_disclosure(entries, survey, project=None, inputs=None, *, mre_details=()):
@@ -296,11 +305,9 @@ def scoped_oxide_disclosure(entries, survey, project=None, inputs=None, *, mre_d
     if reviewed:
         if not (panel := _reviewed_header_panel(reviewed, lines, page, end)):
             return None
-        caption, quote, first_header, last_header, pending = panel
+        caption, quote, first_header, last_header, printed, combined_only = panel
         proof = _disclosure_proof(scope, evidence, meta, caption, quote, first_header, last_header, end, reviewed=True)
-        if pending:
-            proof["pending_oxide_fields"] = pending
-        return proof
+        return {**proof, **_oxide_column_roles(printed, combined_only)}
     if native:
         if not (panel := _native_table(document, evidence, lines, page, end)):
             return None
@@ -335,13 +342,18 @@ def scoped_zero_oxide_count(cells, review):
     if not review or cells["elements_reported"]["entries"]:
         return None
     fields = {key: item for key, item in cells.items() if key.startswith("el_")}
-    if len(fields) != 15 or any(
-        item["status"] != "NOT_REPORTED" or item["status_reason"] != "SOURCE_NOT_DISCLOSED"
-        for item in fields.values()
-    ):
+    combined = set(review.get("combined_only_fields", ()))
+    absent = {key for key, item in fields.items() if (item["status"], item["status_reason"]) ==
+              ("NOT_REPORTED", "SOURCE_NOT_DISCLOSED")}
+    combined_unresolved = {key for key, item in fields.items() if key in combined and
+                           (item["status"], item["status_reason"]) == ("NEEDS_VERIFICATION", "EVIDENCE_UNBOUND")}
+    if len(fields) != 15 or absent | combined_unresolved != fields.keys():
         return None
-    return f"0/{len(fields)}", {**review, "metadata": {"role": "REVIEWED_INDIVIDUAL_OXIDE_COUNT",
-                                                    "reviewed_fields": sorted(fields)}}, {
+    metadata = {"role": "REVIEWED_INDIVIDUAL_OXIDE_COUNT", "reviewed_fields": sorted(fields)}
+    if combined_unresolved:
+        metadata["scope_of_count"] = "REVIEWED_TABLE_PANEL"
+        metadata["combined_only_fields"] = sorted(combined_unresolved)
+    return f"0/{len(fields)}", {**review, "metadata": metadata}, {
         "scope": review["scope"], "statement_id": review["statement_id"],
         "temporal_decision_id": review["temporal_decision_id"],
     }

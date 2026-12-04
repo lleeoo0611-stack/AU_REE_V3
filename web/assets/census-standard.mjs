@@ -187,8 +187,10 @@ function showEvidence(project, column) {
   const classReview = column.id.startsWith("mi_") ? project.inferred_class_review : null;
   const oxideReview = column.id.startsWith("el_") ? project.oxide_table_review : null;
   const disclosure = classReview ?? oxideReview;
-  if (disclosure && cell.status_reason === "SOURCE_NOT_DISCLOSED") {
-    const explanation = classReview ? "此資源估算僅公布 Inferred" : "此資源估算表未列本欄的個別氧化物";
+  const groupOnly = oxideReview?.combined_only_fields?.includes(column.id) && cell.status_reason === "EVIDENCE_UNBOUND";
+  if (disclosure && (cell.status_reason === "SOURCE_NOT_DISCLOSED" || groupOnly)) {
+    const explanation = classReview ? "此資源估算僅公布 Inferred" :
+      groupOnly ? "此資源估算表只列組合品位，個別氧化物待查證" : "此資源估算表未列本欄的個別氧化物";
     element("p", `${explanation} · ${disclosure.scope}`, panel);
     element("blockquote", disclosure.quote, panel);
     element("p", `SHA-256 ${disclosure.sha256} · ${disclosure.locator}`, panel);
