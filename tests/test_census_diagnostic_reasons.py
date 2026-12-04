@@ -4,6 +4,21 @@ from test_mre_diagnostics import fixture
 
 
 class CensusBlockerForecastTest(TestCase):
+    def test_a_nominal_data_gap_does_not_close_an_unresolved_evidence_review(self):
+        from au_ree_v3.blocker_forecast import build_blocker_forecast, census_v1_freeze_ready
+
+        cells = [{"project_id": "p", "blocking_reason": "EVIDENCE_UNBOUND", "unresolved": True}]
+        codes = {"EVIDENCE_UNBOUND": {"category": "DATA_GAP"}}
+        forecast = build_blocker_forecast({"cells": cells, "after_release": "candidate"}, [], codes)
+        self.assertEqual(forecast["blocking_reasons"][0]["unresolved_cells"], 1)
+        self.assertFalse(census_v1_freeze_ready(forecast))
+        cells[0]["unresolved"] = False
+        cleared = build_blocker_forecast({"cells": cells, "after_release": "candidate"}, [], codes)
+        self.assertTrue(census_v1_freeze_ready(cleared))
+        cleared["blocking_reasons"][0]["unresolved_cells"] = 2
+        with self.assertRaisesRegex(ValueError, "every remaining cell"):
+            census_v1_freeze_ready(cleared)
+
     def test_projection_and_actual_blocker_are_independent(self):
         from au_ree_v3.blocker_forecast import build_blocker_forecast
         from au_ree_v3.census_diagnostic_reasons import add_census_reasons, blocker_counts

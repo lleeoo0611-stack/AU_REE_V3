@@ -1,0 +1,674 @@
+{
+  "schema": "census-oxide-label-roles-v1",
+  "panels": [
+    {
+      "project_id": "AU-0832169526bb5ec07626",
+      "sha256": "c241e248affde53e8e1753ad9f880caa3b0c53eff8c16445134334cd55716fc9",
+      "page": 3,
+      "lines": [
+        19,
+        27
+      ],
+      "leads": [
+        [
+          "Dysprosium Dy2O3 Terbium Tb4O7 %MREO",
+          [
+            "el_dy2o3",
+            "el_tb4o7"
+          ]
+        ],
+        [
+          "Nd2O3 Pr6O11",
+          [
+            "el_nd2o3",
+            "el_pr6o11"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-14f7cb8ca1fcd58f536c",
+      "sha256": "abd44d8d94bc3bf89e8186d260982e8652d723e3eca2b571bc6c96d4ab8569a1",
+      "page": 1,
+      "lines": [
+        10,
+        19
+      ],
+      "leads": [
+        [
+          "➢ 46m @ 1105ppm REO (La2O3 + CeO2 + Y2O3) from 20m including 12m @ 2239ppm REO",
+          [
+            "el_ceo2",
+            "el_la2o3",
+            "el_y2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-203b4d90e5c23a323610",
+      "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226",
+      "page": 3,
+      "lines": [
+        15,
+        18
+      ],
+      "leads": [
+        [
+          "(LREEs), with elevated values in CeO2 (196 ppm), La2O3 (111.9 ppm), Nd2O3 (86.7 ppm), Pr6O11 (24.4 ppm),",
+          [
+            "el_ceo2",
+            "el_la2o3",
+            "el_nd2o3",
+            "el_pr6o11"
+          ]
+        ],
+        [
+          "and Sm2O3 (16.1 ppm). The results suggest a localised enrichment of LREEs relative to surrounding",
+          [
+            "el_sm2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-203b4d90e5c23a323610",
+      "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226",
+      "page": 1,
+      "lines": [
+        11,
+        22
+      ],
+      "leads": [
+        [
+          "o 0.73% TREO (inc 0.097% Dy2O3, 0.015% Tb4O7) with 1.92% Nb2O5 and 0.31% Ta2O5",
+          [
+            "el_dy2o3",
+            "el_tb4o7"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-203b4d90e5c23a323610",
+      "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226",
+      "page": 30,
+      "lines": [
+        1,
+        4
+      ],
+      "leads": [
+        [
+          "ELEMENTS Er Er2O3 Eu Eu2O3 F Fe Ga Gd Gd2O3 Ge Hf Ho Ho2O3 In K La La2O3 Li Lu Lu2O3",
+          [
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_lu2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-203b4d90e5c23a323610",
+      "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226",
+      "page": 32,
+      "lines": [
+        1,
+        4
+      ],
+      "leads": [
+        [
+          "ELEMENTS Si Sm Sm2O3 Sn Sr Ta Ta2O5 Tb Tb4O7 Te Th Ti TiO2 Tl Tm Tm2O3 U U3O8",
+          [
+            "el_tm2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-203b4d90e5c23a323610",
+      "sha256": "e04deab59d81ea702497402ea761e481bdadc126e76fcd93ed015479c3f6f226",
+      "page": 33,
+      "lines": [
+        1,
+        4
+      ],
+      "leads": [
+        [
+          "ELEMENTS V W WO3 WTTOT Y Y2O3 Yb Yb2O3 Zn Zr",
+          [
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+      "page": 28,
+      "lines": [
+        18,
+        29
+      ],
+      "leads": [
+        [
+          "Er2O3 + Tm2O3 + Lu2O3 excluding Yb2O3",
+          [
+            "el_er2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+      "page": 22,
+      "lines": [
+        35,
+        40
+      ],
+      "leads": [
+        [
+          "TREO: the sum of La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3,",
+          [
+            "el_ceo2"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+      "page": 8,
+      "lines": [
+        1,
+        11
+      ],
+      "leads": [
+        [
+          "From To Interval TREO MREO MREO / La2O3 CeO2 Pr6O11 Nd2O3 Sm2O3 Eu2O3 Gd2O3 Tb4O7 Dy2O3 Ho2O Er2O3 Tm2O3 Yb2O3 Lu2O3 Y2O3",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_la2o3",
+            "el_lu2o3",
+            "el_nd2o3",
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-47d12ebe6b66df8e5936",
+      "sha256": "9d3798d57ca198cfd766a2cc83881427be0a3f9ee5e2dabe7b6028e48d544415",
+      "page": 11,
+      "lines": [
+        1,
+        7
+      ],
+      "leads": [
+        [
+          "From To Interval TREO La2O3 Pr6O11 Nd2O3 Sm2O3 Eu2O3 Gd2O3 Tb4O7 Dy2O3 Ho2O3 Er2O3 Tm2O3 Yb2O3 Lu2O3 Y2O3",
+          [
+            "el_ho2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-557f0c9ad81bf84bbb6d",
+      "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+      "page": 6,
+      "lines": [
+        16,
+        44
+      ],
+      "leads": [
+        [
+          "Pr6O11, Sm2O3, Tb4O7, Tm2O3, Yb2O3 and Y2O3 and is calculated using standard oxide conversion factors for each",
+          [
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ],
+        [
+          "TREO (Total Rare Earth Oxide) grade includes CeO2, Dy2O3, Er2O3, Eu2O3, Gd2O3, Ho2O3, La2O3, Lu2O3, Nd2O3,",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_lu2o3",
+            "el_nd2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-70cc41e3a7106f983f73",
+      "sha256": "e5e4bc19476428a86bc09b9999621e0d6a50bff4ce8668372fb32739e7281a0d",
+      "page": 3,
+      "lines": [
+        1,
+        49
+      ],
+      "leads": [
+        [
+          "Sample MGA Z50 MGA Z50 Lithology CeO2 La2O3 Y2O3 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_y2o3"
+          ]
+        ],
+        [
+          "Sample MGA Z50 MGA Z50 Lithology Lu2O3 Nd2O3 Pr6O11 Sm2O3 Tb4O7 Tm2O3 Yb2O3 ppm",
+          [
+            "el_lu2o3",
+            "el_nd2o3",
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7",
+            "el_tm2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-785536db5ff12c25350d",
+      "sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad",
+      "page": 1,
+      "lines": [
+        9,
+        10
+      ],
+      "leads": [
+        [
+          "optimised pit shell and above a 430ppm TREO minus CeO2 cut-off.",
+          [
+            "el_ceo2"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-81b21bdd06796fa2217d",
+      "sha256": "72c12db7a0c3b86d7c5baf0bbf6fc17d5fcb767009a36637931266b396fb69c7",
+      "page": 5,
+      "lines": [
+        15,
+        17
+      ],
+      "leads": [
+        [
+          "Site_ID Medium Easting Northing TREO MREO % HREO % CREO % CeO2 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sm2O3 Tb4O7 Tm2O3 Y2O3 Yb2O3",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_lu2o3",
+            "el_nd2o3",
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-9d967ecaac6e02fc76a5",
+      "sha256": "f6f127c62e9c4ddcab67c5f01552f21cc9ee1c17095451b963e7b66e757981b3",
+      "page": 6,
+      "lines": [
+        1,
+        34
+      ],
+      "leads": [
+        [
+          "Interval TREO MREO % Pr6O11 Nd2O3 Pr6O11 Tb4O7 Dy2O3 LREO",
+          [
+            "el_dy2o3",
+            "el_nd2o3",
+            "el_pr6o11",
+            "el_tb4o7"
+          ]
+        ],
+        [
+          "TREO (Total Rare Earth Oxides) = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 +",
+          [
+            "el_ceo2",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_sm2o3"
+          ]
+        ],
+        [
+          "Tm2O3 + Yb2O3 + Y2O3 + Lu2O;",
+          [
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-a8258e4989c7bd95b7af",
+      "sha256": "0ae98cfd93d554b8d948267a50f9c821761fee97c5a230440055c06029fc9d63",
+      "page": 7,
+      "lines": [
+        6,
+        11
+      ],
+      "leads": [
+        [
+          "JORC Tonnes TREO TREO – CeO2 CREO HREO LREO U3O8 ThO2",
+          [
+            "el_ceo2"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-b2dadf9c8046c3c68a02",
+      "sha256": "9f049399b0e97a04d85c1842d4401187d04dcbb59bd86c37fd80e4921d45c43d",
+      "page": 8,
+      "lines": [
+        50,
+        56
+      ],
+      "leads": [
+        [
+          "Er2O3 + Tm2O3 + Yb2O3 + Lu2O3 + Y2O3",
+          [
+            "el_er2o3",
+            "el_lu2o3",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ],
+        [
+          "TREO (Total Rare Earth Oxide) = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 +",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_nd2o3",
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-b31d00e2272ffa6ccbd3",
+      "sha256": "7f46c1631aa6a6b9eab24314635bbc589905dd202e04de2203135e79f93b330a",
+      "page": 11,
+      "lines": [
+        28,
+        39
+      ],
+      "leads": [
+        [
+          "TREO (Total Rare Earth Oxide) = La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 +",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_nd2o3",
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7"
+          ]
+        ],
+        [
+          "Tm2O3 + Yb2O3 + Lu2O3 + Y2O3",
+          [
+            "el_lu2o3",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-c5e94422a89a23f82408",
+      "sha256": "970f4ce20adef0002cf68cede290af0ddb58a07a35106adfea386c1578ee46ac",
+      "page": 27,
+      "lines": [
+        4,
+        45
+      ],
+      "leads": [
+        [
+          "(Eu2O3+Gd2O3+Tb2O3+Dy2O3+Ho2O3+Er2O3+Tm2O3+Yb2",
+          [
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_tm2o3"
+          ]
+        ],
+        [
+          "(La2O3+Ce2O3+Pr2O3+Nd2O3+Sm2O3)",
+          [
+            "el_la2o3",
+            "el_sm2o3"
+          ]
+        ],
+        [
+          "(Nd2O3+Pr2O3+Dy2O3+Tb2O3)",
+          [
+            "el_dy2o3",
+            "el_nd2o3"
+          ]
+        ],
+        [
+          "O3+Y2O3+Lu2O3)",
+          [
+            "el_lu2o3",
+            "el_y2o3"
+          ]
+        ],
+        [
+          "Ytterbium Yb2O3 1.1387",
+          [
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-cefbde90dc34312547d3",
+      "sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+      "page": 4,
+      "lines": [
+        3,
+        13
+      ],
+      "leads": [
+        [
+          "*TREO Total Rare Earth Oxide (La2O3+Ce2O3+Pr6O11+Nd2O3+Sm2O3+Eu2O3+Gd2O3+Tb4O7+Dy2O3+Ho2O3+Er2O3+Tm2O3+Yb2O3+Lu2O3+Y2O3)",
+          [
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_lu2o3",
+            "el_sm2o3",
+            "el_tb4o7",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-cefbde90dc34312547d3",
+      "sha256": "075a54f0b388184f869ea1a9f0aec59119405b46661cbe7173d78be7f05f3ce0",
+      "page": 1,
+      "lines": [
+        9,
+        30
+      ],
+      "leads": [
+        [
+          "(CREO) (Nd2O3 + Pr6O11) making up to 37.8% of the TREO.",
+          [
+            "el_nd2o3",
+            "el_pr6o11"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-d1394abdef4c8d971c78",
+      "sha256": "37f08bb13d2089d6601f424c4fa8a76b85843b901bfeff7ac84e0f6012f56720",
+      "page": 6,
+      "lines": [
+        1,
+        3
+      ],
+      "leads": [
+        [
+          "Sample_ID Medium Easting Northing TREO MREO % HREO % CREO % CeO2 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sm2O3 Tb4O7 Tm2O3 Y2O3 Yb2O3",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_lu2o3",
+            "el_nd2o3",
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-d28382dfa82f1664065e",
+      "sha256": "716da939dba80b7c057a71e1190a3fa96f6d8b0342029910b3fce8b597925707",
+      "page": 6,
+      "lines": [
+        27,
+        28
+      ],
+      "leads": [
+        [
+          "1. Total REO (TREO) = Total REOs + Yttrium oxide ((La2O3 + CeO2 + Pr6O11 + Nd2O3 + Sm2O3 + Eu2O3 + Gd2O3 + Tb4O7 + Dy2O3 + Ho2O3 + Er2O3 + Er2O3 +",
+          [
+            "el_ceo2"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-e6d859a831ed5954b440",
+      "sha256": "6f67ebbe197e435ad53153e5faafdd004823b36f355964a47573cd649378ca64",
+      "page": 4,
+      "lines": [
+        3,
+        7
+      ],
+      "leads": [
+        [
+          "Four priority REE target zones were identified with CeO2 assay results showing maximum values up to 451ppm CeO2",
+          [
+            "el_ceo2"
+          ]
+        ]
+      ]
+    },
+    {
+      "project_id": "AU-ee34781b030807146e64",
+      "sha256": "c70e72f9257f4eef7f8c9254b5be1d29cafe019ce89d6c11766c3bc567254ae0",
+      "page": 6,
+      "lines": [
+        16,
+        44
+      ],
+      "leads": [
+        [
+          "Pr6O11, Sm2O3, Tb4O7, Tm2O3, Yb2O3 and Y2O3 and is calculated using standard oxide conversion factors for each",
+          [
+            "el_pr6o11",
+            "el_sm2o3",
+            "el_tb4o7",
+            "el_tm2o3",
+            "el_y2o3",
+            "el_yb2o3"
+          ]
+        ],
+        [
+          "TREO (Total Rare Earth Oxide) grade includes CeO2, Dy2O3, Er2O3, Eu2O3, Gd2O3, Ho2O3, La2O3, Lu2O3, Nd2O3,",
+          [
+            "el_ceo2",
+            "el_dy2o3",
+            "el_er2o3",
+            "el_eu2o3",
+            "el_gd2o3",
+            "el_ho2o3",
+            "el_la2o3",
+            "el_lu2o3",
+            "el_nd2o3"
+          ]
+        ]
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import re
 
 from .census_oxide_disclosure import scoped_oxide_disclosure
+from .census_oxide_label_roles import oxide_label_reviews
 from .issuer_status import index_scope_aliases
 from .resource_statement_text import flatten_report_text, original_resource_quote
 
@@ -67,7 +68,8 @@ def resource_disclosure_reviews(display, project, survey, inputs):
     entries = display["entries"]
     checks = (("inferred_class_review", inferred_only_evidence(entries, project, survey)),
               ("oxide_table_review", scoped_oxide_disclosure(entries, survey, project, inputs,
-                                                           mre_details=display["mre_details"])))
+                                                           mre_details=display["mre_details"])),
+              ("oxide_label_reviews", oxide_label_reviews(inputs.get("census_oxide_label_roles_v1"), project, survey, entries)))
     return {key: proof for key, proof in checks if proof}
 
 

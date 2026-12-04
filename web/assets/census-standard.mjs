@@ -26,6 +26,14 @@ const dateLabels = {
   REPORTED_ESTIMATE_YEAR: "原報估算年份",
   PUBLICATION_UPPER_BOUND: "以公告日為時間上界",
 };
+const oxideLeadLabels = {
+  EXPLORATION_ASSAY: "探勘取樣或鑽孔化驗",
+  OXIDE_DEFINITION: "氧化物組合定義",
+  OXIDE_CONVERSION_FACTOR: "元素轉氧化物係數",
+  PROCESS_COMPOSITE: "冶金試驗混合樣品",
+  ESTIMATE_CUTOFF: "資源估算報告門檻",
+  COMBINED_GRADE: "合併品位欄",
+};
 
 function evidenceItem(parent, item) {
   const card = element("article", null, parent);
@@ -217,6 +225,19 @@ function showEvidence(project, column) {
     }
   }
   for (const sha of cell.reviewed_sha256) element("p", sha, panel);
+  const oxideLead = project.oxide_label_reviews?.[column.id];
+  if (oxideLead && oxideLeadLabels[oxideLead.role]) {
+    element("p", `線索原件角色 · ${oxideLeadLabels[oxideLead.role]}`, panel);
+    element("blockquote", oxideLead.quote, panel);
+    element("p", `SHA-256 ${oxideLead.sha256} · ${oxideLead.locator}`, panel);
+    const url = publicSourceURL(oxideLead.url, oxideLead.page);
+    if (url) {
+      const link = element("a", `線索原件第 ${oxideLead.page} 頁`, panel);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   cell.entries.forEach(item => evidenceItem(panel, item));
   const extra = column.id === "mre_status" ? project.mre_details : column.id === "notes" ? project.review : [];
   if (extra.length) {
