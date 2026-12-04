@@ -437,3 +437,5 @@ R248 以截日前封存的發行人手冊補列 Fingerboards 出貨產品重礦�
 R249 以精確發行人原件補列 WIM100、Euston 和 Coburn 礦床類型，候選展示有值達 1,566 格。[逐格礦床回讀](../research/census_named_sedimentary_host_readback_r249.md)
 
 R250 以環評原件及公開索引補列 Nolans 礦址座標，候選展示有值達 1,567 格。[逐格座標回讀](../research/census_published_mine_site_readback_r250.md)
+
+R251 以同版 JORC 分類小計補入 Yin 的 M&I TREO 含量 284.7 kt，候選展示有值達 1,568 格。[逐格原件與雙 CAS 重播](../research/census_classified_contained_treo_r251.md)
