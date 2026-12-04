@@ -1,14 +1,16 @@
 """Verify date bounds for scoped first editions and publisher restatements."""
 
 import re
+import unicodedata
 
 from .census_display_evidence import display_temporal, source_anchor
 from .census_display_oxide_geometry import read_footer_estimate_panel
 from .census_scoped_restatements import SCHEMA, bound_asx_estimate, bound_scope_statement_id, verified_asx_reaffirmation
 from .development import publication_calendar_date
+from .derivation_math import converted_reported_interval
 from .normalization import exact_unit_exponent, reported_interval
 from .observations import NUMBER
-from .resource_statement_qualifiers import bind_statement_qualifiers, reviewed_resource_effective_date
+from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values, reviewed_resource_effective_date
 from .resource_statement_text import original_resource_quote
 from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span
 from .table_geometry import open_table_geometry, same_word_lane
@@ -28,6 +30,10 @@ _THM_CUTOFF = re.compile(rf"cut[ -]?off grade of ({NUMBER})% total heavy mineral
 _THM_PARTITION = re.compile(r"Particle classification % within -(\d+)\+(\d+) µm (?:THM|total heavy minerals)\b", re.I)
 _REPORTED_ESTIMATE = re.compile(r"\bMineral Resource announced to ASX on (\d{1,2} [A-Za-z]+ \d{4})\. "
                                 r"There was no change to the Project[’']s resource estimate during the quarter\.", re.I)
+_APPLIED_OUTLINE_CUTOFF = re.compile(
+    r'\bcut-off\s+[“"](?P<model>[^”"]+)[”"]\s+of (?P<literal>.+?/\s*tonnes?) '
+    r'was used as a boundary between mineralised and non-\s*mineralised .+?alluvium\.', re.I,
+)
 
 
 def _witness(document, spec):
@@ -150,6 +156,46 @@ def _indicated_reaffirmation(survey, pin, origin, document, caption, primary, cu
         return None
     decision = verified_asx_reaffirmation(survey, current, primary, primary.cutoff)
     return (witness, decision, matched) if decision.status == "ELIGIBLE" else None
+
+
+def read_outline_cutoff(document, spec):
+    """Read a reported monetary outline threshold with an explicit application witness."""
+    witness = _witness(document, spec)
+    if not witness or witness.locator != spec["locator"]:
+        return None
+    flattened = unicodedata.normalize("NFKC", witness.text)
+    if match := _APPLIED_OUTLINE_CUTOFF.search(flattened):
+        thresholds = reported_cutoff_values(f"cut-off of {match['literal']}")
+        if len(thresholds) == 1 and thresholds[0]["kind"] == "ECONOMIC":
+            return thresholds[0], {**_proof(witness), "economic_model_label": match["model"],
+                                   "raw_threshold": match["literal"], "application": "MINERALISED_ALLUVIUM_OUTLINE"}
+    return None
+
+
+def _indicated_display_facts(scope, current, document, pin, proof, statement_date):
+    metadata = proof["metadata"]
+    original = metadata["original_resource_release"]
+    if scope["evidence"]["metadata"].get("material") != "WHOLE_ORE" or not scope["statement_id"]:
+        return
+    if (bound := read_outline_cutoff(document, pin)) is None:
+        return
+    cutoff, witness = bound
+    row = metadata["scoped_total"]
+    proof = source_anchor(current, **{k: row[k] for k in ("page", "quote", "locator")}, rule=SCHEMA,
+                          temporal_decision_id=metadata["temporal_decision_id"], published_at=proof["published_at"],
+                          display_only=True, cutoff=cutoff, original_cutoff={**witness, "sha256": original["sha256"]},
+                          scoped_total=row, original_resource_release=original, parent_scope=scope["evidence"])
+    context = {"category": "INDICATED_ONLY", "material": "WHOLE_ORE", "scope": scope["scope"],
+               "statement_id": scope["statement_id"], "statement_date": statement_date, "date_basis": "PUBLICATION_UPPER_BOUND"}
+    cutoff_proof = {**original, **{k: witness[k] for k in ("page", "quote", "locator")},
+                    "metadata": {**proof["metadata"], "economic_model_label": witness["economic_model_label"],
+                                 "temporal_decision_id": original["metadata"]["temporal_decision_id"]}}
+    yield "mre_cutoff", f"{cutoff['amount']} {cutoff['unit']}", cutoff_proof, context
+    measures = (("mi_ore_mt", "Mt", "ORE"), ("mi_treo_grade", "ppm", "TREO"), ("mi_treo_kt", "kt", "TREO"))
+    for (field, unit, basis), literal, printed_unit in zip(measures, row["native_values"][:3], row["native_units"][:3], strict=True):
+        value, low, high = converted_reported_interval(literal, printed_unit, unit, None)
+        yield field, format(value, "f"), proof, {**context, "basis": basis, "raw_value": literal,
+            "unit": unit, "raw_unit": printed_unit, "native_precision": (format(low, "f"), format(high, "f"))}
 
 
 def read_classified_restatement(document, caption, spec):
@@ -330,6 +376,8 @@ def _edition_facts(survey, pin, project, scope, current, validity, entries):
                               table_caption=later_caption.text, table_reference=_proof(later_caption), scoped_total=after,
                               temporal_decision_id=decision.decision_id, temporal_decision=decision.to_dict(),
                               original_temporal_decision=primary.to_dict(), original_resource_release=proof)
+        if outline := pin.get("applied_outline_cutoff"):
+            yield from _indicated_display_facts(scope, current, document, outline, proof, day)
     else:
         detail = _matching_footer_estimate(survey, origin, document, caption, pin["original"]["table"],
                                            later, later_caption, pin["report_table"])

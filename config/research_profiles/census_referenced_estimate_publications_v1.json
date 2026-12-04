@@ -539,6 +539,11 @@
         "declaration": "The Directors of Crossland are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed for two areas within the extensive alluvial REE deposits at its Charley Creek Project in the Northern Territory, a project in the Crossland/Pancontinental Joint Venture."
       },
       "report_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+      "applied_outline_cutoff": {
+        "page": 6,
+        "locator": "PDF page 6, lines 1-2",
+        "quote": "A cut-off “Toyota 2016 $ value” of US$4.30/ Tonne was used as a boundary between mineralised and non- mineralised “mineable” alluvium."
+      },
       "report_table": {
         "page": 7,
         "quote": "Table 2: Charley Creek Resource Estimate.",
