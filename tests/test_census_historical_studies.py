@@ -159,7 +159,7 @@ class HistoricalStudyTests(TestCase):
 
         with (patch(module + "._official_capture", return_value=verified),
               patch(module + ".open_table_geometry", return_value=nullcontext()),
-              patch(module + "._region", side_effect=lambda _, page, name: citation if name == "statement-region" else result),
+              patch(module + ".study_region", side_effect=lambda _, page, name: citation if name == "statement-region" else result),
               patch(module + ".public_intake_rows", return_value=()),
               patch(module + ".exact_public_response", return_value={"sha256": "index"}),
               patch(module + ".parse_archive_index", return_value=[index]) as archive):
