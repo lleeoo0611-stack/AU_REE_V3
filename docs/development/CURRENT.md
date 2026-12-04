@@ -323,3 +323,5 @@ R191 以現有公開取件流程找回五份同 SHA 的凍結原件，並從 Gol
 R192 以 GA8 的 ASX 年度原始索引及具名 Yttria 公告補回最新公告日，展示候選有值 1,465 格。[原始索引、逐格差異及雙離線重播](../research/census_scoped_asx_announcement_r192.md)
 
 R193 從 North Stanmore 和 Mt Weld 正式資源總量表增加兩格逐項氧化物揭露計數，另有 30 格附原件未報證據，展示候選有值 1,467 格。[原件範圍、逐格差異及雙離線重播](../research/census_formal_total_oxide_disclosure_r193.md)
+
+R194 將 Sandy Mitchell 的個別氧化物查核限定在 2026 年 9 月 22 日資源表，增加一個揭露計數及 15 個附證據的原件未報格，展示候選有值 1,468 格。[日期範圍、逐格結果及雙離線重播](../research/census_dated_panel_oxide_disclosure_r194.md)
