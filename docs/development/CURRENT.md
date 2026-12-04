@@ -331,3 +331,5 @@ R195 的 `sources intake-public --timeout 180` 成功取得兩份大型 Lake Cam
 R196 以 IGO 原報同一欄的正文與具名圖說，補入 Lake Campion 2024 年 6 月已完成的探勘活動。展示候選有值 1,469 格。[原件、逐格差異及雙離線重播](../research/census_positioned_exploration_r196.md)
 
 R197 從 Jupiter 原報 1,000 ppm TREO 截值的同一估算回讀 Indicated 與 Inferred 磁鐵稀土氧化物品位。展示候選有值 1,470 格。[原件、差異及雙離線重播](../research/census_classified_magnet_r197.md)
+
+R198 核對 Dubbo 同版資源摘要與具日期的 Toongi 資源表，新增兩筆分類磁鐵氧化物品位、同一展示格。Census 有值 1,471 格。 [原件、逐格差異與線索查核](../research/census_wrapped_magnet_r198.md)
