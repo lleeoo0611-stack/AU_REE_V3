@@ -7,6 +7,7 @@ from html import unescape
 from html.parser import HTMLParser
 import json
 import re
+from urllib.parse import quote
 
 from .contracts.temporal import TemporalEvidence
 
@@ -17,7 +18,7 @@ ARCHIVE_ROOT = "https://www.asx.com.au/asx/v2/statistics/announcements.do"
 _CODE = re.compile(r"[A-Z0-9]{3,6}")
 _DOCUMENT = re.compile(r"[0-9]+-[0-9]+-[A-Za-z0-9]+")
 _DATED_OFFICIAL_PDF = re.compile(r"https://announcements\.asx\.com\.au/asxpdf/(\d{8})/pdf/[A-Za-z0-9]+\.pdf")
-_WEBLINK_FRAME = re.compile(r"(https://wcsecure\.weblink\.com\.au/Clients/([a-z0-9-]+))/headlineContents\.aspx\?", re.I)
+_WEBLINK_FRAME = re.compile(r"(https://wcsecure\.weblink\.com\.au(?::443)?/Clients/([a-z0-9-]+))/headlineContents\.aspx\?", re.I)
 _WEBLINK_CLOCK = re.compile(r"/Date\((\d{13})\)/")
 NSW_PUBLIC_ATTACHMENT = "NSW_PLANNING_PORTAL_PUBLIC_ATTACHMENT"
 _NSW_INDEX = re.compile(r"https://www\.planningportal\.nsw\.gov\.au/[a-z0-9-]+")
@@ -129,25 +130,30 @@ class _IssuerFrames(HTMLParser):
             self.sources.append(dict(attrs).get("src", ""))
 
 
-def weblink_archive_feed(issuer_html, frame_url, year):
+def weblink_archive_feed(issuer_html, frame_url, year, *, search=None):
     """Find the issuer's public archive account from its captured embedding page."""
     frames = _IssuerFrames()
     frames.feed(issuer_html.decode("utf-8"))
     match = _WEBLINK_FRAME.fullmatch(frame_url)
     if not match or frames.sources.count(frame_url) != 1 or type(year) is not int or not 2000 <= year <= 9999:
         raise ValueError("The issuer page does not uniquely embed the claimed archive account")
+    if search is not None:
+        return f"{match[1]}/HeadlineJsonP.aspx?hdGroup=0&numberHdPerPage=20&pageNumber=1&year={year}&search={quote(search, safe='')}", match[2]
     return f"{match[1]}/HeadlineJsonP.aspx?numberHdPerPage=20&pageNumber=1&hdGroup=0&year={year}&searchWord=", match[2]
 
 
 def parse_weblink_archive(raw, code, account, year, timezone):
-    """Read the two JSON arguments of the public issuer feed without executing JavaScript."""
+    """Read public archive JSON arguments without executing JavaScript."""
     wrapper = re.fullmatch(r"\s*wl_headlinesFunction\((.+)\)\s*;?\s*", raw.decode("utf-8-sig"), re.S)
     if not wrapper:
         raise ValueError("Unexpected issuer archive feed envelope")
     arguments = json.loads("[" + wrapper[1] + "]")
-    if (len(arguments) != 2 or any(not isinstance(item, dict) for item in arguments)
+    if (len(arguments) not in (2, 4) or any(not isinstance(item, dict) for item in arguments)
             or not isinstance(arguments[0].get("headlines"), list)):
         raise ValueError("Unexpected issuer archive feed arguments")
+    if len(arguments) == 4 and not all(set(item) == {key} and type(item[key]) is int
+                                      for item, key in zip(arguments[2:], ("maxYear", "minYear"))):
+        raise ValueError("Unexpected issuer archive year bounds")
     locator = re.compile(rf"https://wcsecure\.weblink\.com\.au/clients/{re.escape(account)}/headline\.aspx\?headlineid=\d+", re.I)
     records = []
     for row in arguments[0]["headlines"]:
