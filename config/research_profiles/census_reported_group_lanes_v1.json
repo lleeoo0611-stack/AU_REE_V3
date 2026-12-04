@@ -250,6 +250,9 @@
         "tiers": [16, 18]
       },
       "rows": [21, 24, 27, 30],
+      "contained_treo": {
+        "original_rows": [21, 29, 32, 35]
+      },
       "citation_subject": "Yin Ironstones Complex",
       "citation": {
         "page": 17,

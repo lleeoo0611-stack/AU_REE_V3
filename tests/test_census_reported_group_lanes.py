@@ -2,8 +2,8 @@ import copy
 import unittest
 
 from au_ree_v3.census_reported_group_lanes import (
-    _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, _print_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
-    _reported_dytb_approximation, read_cited_class_mass, read_contained_byproduct, verify_printed_group,
+    _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
+    _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
 from au_ree_v3.documents import PDFDocument
 
@@ -240,6 +240,30 @@ class ReportedGroupLanesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_cited_class_mass(document, binding, "2023-11-29")
 
+    def test_contained_treo_binds_the_compound_unit_and_class_subtotals(self):
+        caption = "Table 1: Example Mineral Resource Estimate at 0.20% TREO Cut-off."
+        panel = {"anchor": ref(1, 1, caption), "anchor_end": 1, "tiers": [2, 3],
+                 "unit_labels": {"Contained": "TREO (t)"}}
+        grid = "\n".join((caption,
+                          row("Classification", "Geology", "Tonnes", "TREO", "Contained", "Contained"),
+                          row("", "", "(Mt)", "(%)", "TREO (t)", "Nd2O3+Pr6O11 (t)"),
+                          row("Measured", "Subtotal", "5.17", "1.34", "69,300", "19,500"),
+                          row("Indicated", "Subtotal", "21.13", "1.02", "215,400", "62,300"),
+                          row("Inferred", "Subtotal", "3.68", "0.75", "27,600", "7,300"),
+                          row("TOTAL", "", "29.98", "1.04", "312,300", "89,300")))
+        document = PDFDocument(SHA, (grid,), "native-layout")
+        readings = read_classified_contained_treo(document, panel, [4, 5, 6, 7])
+        self.assertEqual(str(sum(readings[category][1][0] for category in ("Measured", "Indicated"))), "284700")
+        self.assertEqual(readings["Measured"][0]["Contained"]["unit"]["text"], "TREO (t)")
+        for before, after in (("TREO (t)", "TREO (kg)"), ("Indicated", "Probable"), ("Subtotal", "Oxide"),
+                              ("215,400", "62,300"), (caption, caption.replace("0.20", "0.40")),
+                              ("Indicated", "Table 2: " + "\n" + "Indicated")):
+            altered = PDFDocument(SHA, (grid.replace(before, after, 1),), "native-layout")
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                read_classified_contained_treo(altered, panel, [4, 5, 6, 7])
+        with self.assertRaises(ValueError):
+            read_classified_contained_treo(document, panel, [4, 4, 6, 7])
+
     def test_continued_panel_rejects_reserve_boundary_and_other_jorc_rows(self):
         caption = "Summary of Global Mineral Resources continued"
         grid = "\n".join((caption, row("Category", "Dy2O3", "Tb4O7"), row("", "ppm", "ppm"),
@@ -247,12 +271,12 @@ class ReportedGroupLanesTests(unittest.TestCase):
         pin = {"anchor": ref(1, 1, caption), "anchor_end": 1, "tiers": (2, 3)}
         required = (("Dy2O3", "ppm"), ("Tb4O7", "ppm"))
         doc = PDFDocument(SHA, (grid,), "native-layout")
-        self.assertEqual(_print_cells(doc, pin, "Grand Total", 5, required)["Dy2O3"]["literal"], "19")
+        self.assertEqual(read_panel_cells(doc, pin, "Grand Total", 5, required)["Dy2O3"]["literal"], "19")
         with self.assertRaises(ValueError):
-            _print_cells(doc, pin, "Inferred", 5, required)
+            read_panel_cells(doc, pin, "Inferred", 5, required)
         for changed in (grid.replace("\n\n", "\nTable 3: Ore Reserve\n"), grid.replace("ppm", "t")):
             with self.assertRaises(ValueError):
-                _print_cells(PDFDocument(SHA, (changed,), "native-layout"), pin, "Grand Total", 5, required)
+                read_panel_cells(PDFDocument(SHA, (changed,), "native-layout"), pin, "Grand Total", 5, required)
 
     def test_merged_inline_headers_keep_reported_base_case_separate(self):
         caption = "Table 5: Example Inferred Mineral Resource sensitivity"
