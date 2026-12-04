@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from au_ree_v3.census_combined_resource_grid import read_published_indicated_grade
+from au_ree_v3.census_combined_resource_grid import read_published_class_grade
 from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
@@ -107,23 +107,26 @@ class ReportedGroupLanesTests(unittest.TestCase):
         selected = PDFDocument("c" * 64, (selected_grid,), "native-layout")
         result = _read_ndpr_share(original, selected, pins, "2023-05-01")
         self.assertEqual((result[0], result[2]), ("22", ("21.5", "22.5")))
-        grade, mass, evidence = read_published_indicated_grade(original, selected, pins, "2023-05-01")
+        grade, mass, evidence = read_published_class_grade(original, selected, pins, "2023-05-01", "Indicated")
         self.assertEqual((grade["text"], mass["text"], len(evidence["treo_members"])), ("5010", "66.6", 15))
         self.assertEqual(evidence["classification_rows"], ["Indicated", "Inferred", "Total"])
+        grade, mass, evidence = read_published_class_grade(original, selected, pins, "2023-05-01", "Inferred")
+        self.assertEqual((grade["text"], mass["text"]), ("2900", "452.7"))
+        self.assertEqual(evidence["source_inferred"]["Tonnes"], mass)
         for before, after in (("452.7", "452.8"), ("Y2O3 (ppm)", "Y2O3 (%)"), ("≥ 2.5%", "≥ 3.5%"),
                               ("1 May 2023", "25 January 2024")):
             with self.subTest(after=after), self.assertRaises(ValueError):
                 changed = PDFDocument("c" * 64, (selected_grid.replace(before, after),), "native-layout")
                 _read_ndpr_share(original, changed, pins, "2023-05-01")
             with self.subTest(after=after), self.assertRaises(ValueError):
-                read_published_indicated_grade(original, changed, pins, "2023-05-01")
+                read_published_class_grade(original, changed, pins, "2023-05-01", "Inferred")
         with self.assertRaises(ValueError):
             wrong_source = PDFDocument(SHA, (report, original_grid.replace("+ Y2O3", "excluding Y2O3")), "native-layout")
             _read_ndpr_share(wrong_source, selected, pins, "2023-05-01")
         mixed_definition = denominator.replace("La2O3", "Sc2O3")
         mixture = PDFDocument(SHA, (report, original_grid.replace(denominator, mixed_definition)), "native-layout")
         with self.assertRaises(ValueError):
-            read_published_indicated_grade(mixture, selected, {**pins, "treo_basis": ref(2, 7, mixed_definition)}, "2023-05-01")
+            read_published_class_grade(mixture, selected, {**pins, "treo_basis": ref(2, 7, mixed_definition)}, "2023-05-01", "Inferred")
 
     def test_parallel_magnet_lanes_require_each_oxide_and_their_original_units(self):
         caption = "Table 2: Example Magnet Rare Earth assemblage at 1% Cut-off; for full results refer to Appendix 1."

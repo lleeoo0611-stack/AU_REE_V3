@@ -6,7 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from .census_class_section_resources import class_section_resource_facts
-from .census_combined_resource_grid import read_matching_combined_estimate, read_published_indicated_grade
+from .census_combined_resource_grid import read_matching_combined_estimate, read_published_class_grade
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
@@ -560,24 +560,26 @@ def _published_ndpr_shares(entries, contexts):
             "scope": parent["scope"], "statement_id": parent["statement_id"], "statement_date": date["statement_date"],
             "date_basis": date["date_basis"], "native_precision": precision}
 
-def _published_classified_treo_grade(entries, contexts):
-    if entries.get("mi_treo_grade"):
+def _published_classified_treo_grade(entries, contexts, prefix, classification, row_offset):
+    field = f"{prefix}_treo_grade"
+    if entries.get(field):
         return
-    ore = unique_match(entries.get("mi_ore_mt", ()))
-    if not ore or ore["category"] != "INDICATED_ONLY" or ore["raw_unit"] != "Mt" or not ore["statement_id"]:
+    named_class = classification.casefold()
+    ore = unique_match(entries.get(f"{prefix}_ore_mt", ()))
+    if not ore or ore["category"] != f"{classification.upper()}_ONLY" or ore["raw_unit"] != "Mt" or not ore["statement_id"]:
         return
     for binding, parent, original, selected, date, published, restated, earlier, current, original_timing, selected_timing in contexts:
-        if not binding.get("display_indicated_treo_grade") or ore["scope"] != parent["scope"]:
+        if not binding.get(f"display_{named_class}_treo_grade") or ore["scope"] != parent["scope"]:
             continue
         evidence = ore["evidence"]
         if (evidence.get("sha256"), evidence["metadata"].get("temporal_decision_id")) != (selected["sha256"], restated.decision_id):
             continue
         panel = binding["selected_panel"]
-        page, line = panel["anchor"]["page"], panel["rows"][0]
+        page, line = panel["anchor"]["page"], panel["rows"][0] + row_offset
         if evidence["page"] != page or not evidence["locator"].startswith(f"PDF page {page}, line {line}, columns "):
             continue
         try:
-            amount, mass, witnesses = read_published_indicated_grade(earlier, current, binding, date["statement_date"])
+            amount, mass, witnesses = read_published_class_grade(earlier, current, binding, date["statement_date"], classification)
             if Decimal(ore["raw_value"]) != Decimal(mass["text"]):
                 continue
             _, low, high = reported_interval(amount["text"])
@@ -589,7 +591,7 @@ def _published_classified_treo_grade(entries, contexts):
                               restated_source={"sha256": selected["sha256"], "temporal_decision_id": restated.decision_id, **selected_timing},
                               display_only=True, **witnesses, **original_timing)
         context = {key: ore[key] for key in ("category", "material", "scope", "statement_id")}
-        yield "mi_treo_grade", amount["text"], proof, {
+        yield field, amount["text"], proof, {
             **context, "unit": "ppm", "raw_unit": "ppm", "raw_value": amount["text"], "basis": "TREO",
             "statement_date": date["statement_date"], "date_basis": date["date_basis"],
             "native_precision": [format(low, "f"), format(high, "f")],
@@ -934,7 +936,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
     contexts = tuple(_published_combined_contexts(entries, spec.get("published_ndpr_shares", ()), registered,
                                                   scoped, survey, qualified, cutoff))
     yield from _published_ndpr_shares(entries, contexts)
-    yield from _published_classified_treo_grade(entries, contexts)
+    yield from _published_classified_treo_grade(entries, contexts, "mi", "Indicated", 0)
+    yield from _published_classified_treo_grade(entries, contexts, "inf", "Inferred", 1)
     for binding in spec["bindings"]:
         field, sha = binding["field"], binding["source_sha256"]
         if (binding["project_id"] != registered.project_id or entries.get(field)
