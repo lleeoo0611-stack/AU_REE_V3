@@ -1,5 +1,114 @@
 {
   "schema": "census-reported-group-lanes-v1",
+  "published_magnet_disclosures": [
+    {
+      "project_id": "AU-3eb7131e4daea18a60a0",
+      "source_sha256": "4ed22ad39457baf2ec0904d2199ec8f59199f2b1cd39535c232a74fdd6b2ca79",
+      "parent_field": "mre_scope",
+      "scope": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL",
+      "parent": {
+        "page": 55,
+        "quote": "As at 22 September 2026 1",
+        "locator": "PDF page 55, line 4"
+      },
+      "quantity": "IN_SITU_PPM",
+      "cutoff": {
+        "page": 21,
+        "quote": "On 22 September 2026 the Company announced an updated JORC (2012) Mineral Resource Estimate for Sandy Mitchell of 379.4 Mt at 5,430 ppm Monazite Equivalent (“MzEq”), reported at a 1,957 ppm MzEq lower cut-off grade.",
+        "locator": "PDF page 21, lines 45-46"
+      },
+      "cutoff_scope": "MINERAL RESOURCE STATEMENT – SANDY MITCHELL",
+      "definition": {
+        "page": 6,
+        "quote": "• Magnet rare earth oxides (Nd, Pr, Dy, Tb) average 90 ppm, approximately 26% of the TREO basket, positioning Sandy Mitchell among Australia’s most MREO-enriched deposits.",
+        "locator": "PDF page 6, lines 14-15"
+      },
+      "report_table": {
+        "page": 6,
+        "quote": "Table 2: Sandy Mitchell Mineral Resource — total reported grades and contained minerals at a 1,957 ppm MzEq lower cut-off grade.",
+        "locator": "PDF page 6, line 41"
+      },
+      "material": {
+        "page": 6,
+        "quote": "Contained tonnes are derived from the rounded total grades and are reported in situ, with no metallurgical recovery applied.",
+        "locator": "PDF page 6, line 42"
+      },
+      "report_total": {
+        "page": 6,
+        "quote": "Total Mineral Resource: 379.4 Mt Grade Contained tonnes",
+        "locator": "PDF page 6, line 45"
+      },
+      "reported_row": {
+        "page": 6,
+        "quote": "Magnet REO (MagREO) 90 ppm 34,000",
+        "locator": "PDF page 6, line 63"
+      },
+      "primary_panel": {
+        "anchor": {
+          "page": 55,
+          "quote": "As at 22 September 2026 1",
+          "locator": "PDF page 55, line 4"
+        },
+        "anchor_end": 4,
+        "tiers": [
+          8,
+          10
+        ]
+      },
+      "primary_total_row": 28
+    },
+    {
+      "project_id": "AU-447261eed0e81eae88bf",
+      "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+      "parent_field": "mre_scope",
+      "scope": "Table 1: Goschen Central Project Mineral Resource at 1% cut-off, for full results refer to Appendix 1.",
+      "parent": {
+        "page": 1,
+        "quote": "Table 1: Goschen Central Project Mineral Resource at 1% cut-off, for full results refer to Appendix 1.",
+        "locator": "PDF page 1, line 46"
+      },
+      "quantity": "IN_SITU_TREO_FLOOR",
+      "cutoff": {
+        "page": 12,
+        "quote": "1. Mineralisation reported above a cut-off grade of 1.0% total heavy minerals (HM).",
+        "locator": "PDF page 12, line 32"
+      },
+      "cutoff_scope": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate",
+      "definition": {
+        "page": 3,
+        "quote": "The Goschen Central project contains over 360,000 tonnes of TREO at an estimated grade of 584 ppm, presenting a very significant opportunity for the future supply of rare earth elements. The key value driver for rare earth elements are the contribution of Magnetic Rare Earth Oxides (MREO) neodymium, praseodymium, dysprosium and terbium, as reported in Table 2, which together contribute over 21% by weight of the total rare earth oxide assemblage.",
+        "locator": "PDF page 3, lines 33-37"
+      },
+      "appendix": {
+        "page": 12,
+        "quote": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate",
+        "locator": "PDF page 12, line 6"
+      },
+      "paired_panel": {
+        "anchor": {
+          "page": 3,
+          "quote": "Table 2: Goschen Central Project Magnet Rare Earth assemblage at 1% Cut-off; for full results refer to Appendix 1.",
+          "locator": "PDF page 3, line 40"
+        },
+        "header_row": 43,
+        "unit_row": 44,
+        "total_row": 47
+      },
+      "parent_panel": {
+        "anchor": {
+          "page": 1,
+          "quote": "Table 1: Goschen Central Project Mineral Resource at 1% cut-off, for full results refer to Appendix 1.",
+          "locator": "PDF page 1, line 46"
+        },
+        "anchor_end": 46,
+        "tiers": [
+          48,
+          50
+        ]
+      },
+      "parent_total_row": 54
+    }
+  ],
   "class_section_restatements": [
     {
       "project_id": "AU-dac3c8e40326b8244cdb",

@@ -1,6 +1,7 @@
 """Bind reported aggregates to an already witnessed Census resource statement."""
 
 import re
+from decimal import Decimal
 
 from .census_class_section_resources import class_section_resource_facts
 from .census_display_evidence import source_anchor
@@ -27,6 +28,14 @@ _HM_NDPR_SHARE = re.compile(
     rf"The heavy mineral \(HM\) grade of the updated (?P<scope>[^.]+?) Mineral Resource is "
     rf"{NUMBER}% and includes (?P<treo>{NUMBER})% total rare earth oxides \(TREO\), comprising "
     rf"(?P<share>{NUMBER})% neodymium/praseodymium \(NdPr\) oxide\b", re.I,
+)
+_MAGNET_NATIVE_GRADE = re.compile(
+    rf"Magnet rare earth oxides \(Nd, Pr, Dy, Tb\) average (?P<grade>{NUMBER}) ppm\b", re.I,
+)
+_MAGNET_NATIVE_FLOOR = re.compile(
+    rf"Magnetic Rare Earth Oxides \(MREO\) neodymium, praseodymium, dysprosium and terbium, as reported in "
+    rf"Table (?P<table>\d+), which together contribute over (?P<floor>{NUMBER})% by weight of the total "
+    r"rare earth oxide assemblage\.", re.I,
 )
 _REPORTED_DYTB_APPROXIMATION = re.compile(
     rf"\bdysprosium and terbium \(approximately (?P<share>{NUMBER})% of TREO combined\)", re.I,
@@ -410,6 +419,151 @@ def _dytb_approximation_fact(document, binding, details, edition, temporal, pare
     }
 
 
+def _magnet_in_situ_grade(document, binding, primary, definition, accepted_cutoff):
+    published = _one(_MAGNET_NATIVE_GRADE.finditer(definition["quote"]))
+    report_table = _line_anchor(document, binding["report_table"])
+    table_total = _line_anchor(document, binding["report_total"])
+    reported_row = _line_anchor(document, binding["reported_row"])
+    material = _line_anchor(document, binding["material"])
+    if not all((published, report_table, table_total, reported_row, material)):
+        raise ValueError("Missing a native magnet grade or its associated resource anchors")
+    threshold = accepted_cutoff["metadata"]["cutoff"]
+    threshold_text = " ".join(re.escape(threshold[k]) for k in ("amount", "unit", "analyte"))
+    if (not re.search(rf"\bat a {threshold_text} lower cut-off grade\.$", report_table["quote"], re.I)
+            or "reported in situ" not in material["quote"]):
+        raise ValueError("The original grade must retain the accepted resource cutoff and in-situ basis")
+    if not report_table["page"] == table_total["page"] == reported_row["page"] == material["page"] == definition["page"]:
+        raise ValueError("The grade and summary must refer to the same resource table")
+    original = _one(re.finditer(rf"^Magnet REO \(MagREO\) (?P<grade>{NUMBER}) ppm {NUMBER}$", reported_row["quote"]))
+    mass = _one(re.finditer(rf"^Total Mineral Resource: (?P<mass>{NUMBER}) Mt Grade Contained tonnes$", table_total["quote"]))
+    total = binding["primary_total_row"]
+    panel = binding["primary_panel"]
+    cells = _print_cells(document, panel, "Total", total, (("Magreo", "ppm"), ("Tonnes", "000")))
+    _, low, high = reported_interval(mass["mass"]) if mass else (None, None, None)
+    if (not original or not mass or original["grade"] != published["grade"] or original["grade"] != cells["Magreo"]["literal"]
+            or not low <= reported_interval(cells["Tonnes"]["literal"])[0] / 1000 <= high
+            or accepted_cutoff["metadata"].get("table_reference") != primary):
+        raise ValueError("The signed resource statement and its original grade summary differ")
+    token = published["grade"]
+    _, low, high = reported_interval(token)
+    return token, token, "ppm", "ppm", "WHOLE_ORE", {
+        "table_reference": report_table, "reported_context_witness": reported_row, "reported_cutoff_witness": accepted_cutoff,
+        "same_statement_total": table_total, "in_situ_basis": material, "signed_total_cells": cells,
+    }, (format(low, "f"), format(high, "f"))
+
+
+def _magnet_assay_lanes(document, panel, table):
+    page = table["page"]
+    start = int(table["locator"].rsplit(" ", 1)[-1])
+    heading, unit, total = (panel[key] for key in ("header_row", "unit_row", "total_row"))
+    if not start < heading < unit < total or any(is_numbered_table_caption(line) for line in
+                                                document.locate(page).text.splitlines()[start:total]):
+        raise ValueError("The in-situ grade lanes must stay within the original table")
+    headers, units, values = (_line_values(document, page, row) for row in (heading, unit, total))
+    # Native table gives each oxide a ppm lane followed by its share of TREO.
+    roles = tuple(span.text for span in headers)
+    labels = ("Category", "Mt", "%", "% of HM", *(("ppm", "% TREO") * 4), "ppm")
+    if (roles[:4] != ("JORC", "Tonnes", "HM Grade", "TREO") or roles[8:] != ("TREO",)
+            or set(roles[4:8]) != set(MAGNET_OXIDE_SPECIES) or tuple(span.text for span in units) != labels
+            or len(values) != len(units) or values[0].text != "Total"):
+        raise ValueError("The in-situ table must identify all native magnet and TREO lanes")
+    if any(not column_spans_overlap(unit, value) for unit, value in zip(units, values, strict=True)):
+        raise ValueError("A printed value lies outside its in-situ unit lane")
+    return roles[4:8], values
+
+
+def _magnet_in_situ_floor(document, binding, primary, definition, accepted_cutoff):
+    reported = _one(_MAGNET_NATIVE_FLOOR.finditer(definition["quote"]))
+    panel = binding["paired_panel"]
+    table = _line_anchor(document, panel["anchor"])
+    title = re.compile(r"^Table (?P<id>\d+): (?P<scope>.+?) (?:Mineral Resource|Magnet Rare Earth assemblage) "
+                       r"at (?P<cutoff>\d+(?:\.\d+)?)% cut-off[,;] for full results refer to Appendix (?P<appendix>\d+)\.$", re.I)
+    related = title.fullmatch(table["quote"]) if table else None
+    official = title.fullmatch(primary["quote"])
+    if not all((reported, related, official)) or reported["table"] != related["id"]:
+        raise ValueError("The original resource summary must refer to its in-situ grade table")
+    keys = ("scope", "cutoff", "appendix")
+    if any(related[k].casefold() != official[k].casefold() for k in keys) or definition["page"] != table["page"]:
+        raise ValueError("The two original tables have different resource scopes or cutoffs")
+    cutoff = accepted_cutoff["metadata"]["cutoff"]
+    appendix = _line_anchor(document, binding["appendix"])
+    appendix_heading = f"Appendix {related['appendix']}: {related['scope']} "
+    if (not appendix or not appendix["quote"].casefold().startswith(appendix_heading.casefold())
+            or appendix["page"] != accepted_cutoff["page"]
+            or Decimal(related["cutoff"]) != Decimal(cutoff["amount"]) or cutoff["unit"] != "%"
+            or cutoff["analyte"] != "total heavy minerals (HM)"):
+        raise ValueError("The original cutoff must agree with the resource appendix")
+    species, values = _magnet_assay_lanes(document, panel, table)
+    mass, hm = binding["parent_total_row"], binding["parent_panel"]
+    parent_cells = _print_cells(document, hm, "Total", mass, (("Tonnes", "mt"), ("Total HM", "%")))
+    if [values[n].text for n in (1, 2)] != [parent_cells[key]["literal"] for key in ("Tonnes", "Total HM")]:
+        raise ValueError("The original total tonnage or heavy mineral grade differs")
+    point = Decimal(reported["floor"])
+    _, treo_low, treo_high = reported_interval(values[-1].text)
+    ppm = [reported_interval(values[n].text) for n in (4, 6, 8, 10)]
+    shares = [reported_interval(values[n].text.removesuffix("%")) for n in (5, 7, 9, 11)]
+    share_low = sum(s[1] for s in shares)
+    if not 0 < point < share_low <= 100 or not 0 < treo_low or 100 * sum(x[1] for x in ppm) <= point * treo_high:
+        raise ValueError("The original ppm and percentage lanes do not both support the reported lower bound")
+    if any(100 * p[1] > share[2] * treo_high or 100 * p[2] < share[1] * treo_low
+           for p, share in zip(ppm, shares, strict=True)):
+        raise ValueError("A printed component disagrees with its share of TREO")
+    return f">{reported['floor']}", f"over {reported['floor']}", "% of TREO", "%", "REPORTED_TREO", {
+        "table_reference": table, "reported_cutoff_witness": accepted_cutoff, "original_in_situ_row": [v.to_dict() for v in values],
+        "same_resource_total": parent_cells, "appendix_anchor": appendix,
+        "magnet_components": {name: {"ppm": values[n].to_dict(), "share": values[n+1].to_dict()}
+                              for name, n in zip(species, (4, 6, 8, 10), strict=True)},
+    }, None
+
+
+def _published_magnet_inputs(document, entries, binding):
+    parent = _matched_parent(entries, binding)
+    primary = _line_anchor(document, binding["parent"])
+    definition = _line_anchor(document, binding["definition"])
+    cutoff = _line_anchor(document, binding["cutoff"])
+    if not all((parent, primary, definition, cutoff)):
+        return None
+    accepted = _one(item for item in entries.get("mre_cutoff", ()) if
+                    (item["evidence"].get("sha256"), item["evidence"].get("locator"), item["scope"]) ==
+                    (binding["source_sha256"], cutoff["locator"], binding["cutoff_scope"]))
+    if not accepted:
+        return None
+    read = {"IN_SITU_PPM": _magnet_in_situ_grade, "IN_SITU_TREO_FLOOR": _magnet_in_situ_floor}[binding["quantity"]]
+    return parent, definition, read(document, binding, primary, definition, accepted["evidence"])
+
+
+def _published_magnet_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    if entries.get("magnet_reo"):
+        return
+    for binding in bindings:
+        if binding["project_id"] != project.project_id or (edition := scoped.get(binding["source_sha256"])) is None:
+            continue
+        temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+        document = survey.document(edition["sha256"]) if temporal and temporal.status == "ELIGIBLE" else None
+        if document is None:
+            continue
+        try:
+            result = _published_magnet_inputs(document, entries, binding)
+        except (DocumentError, IndexError, ValueError):
+            continue
+        if not result:
+            continue
+        parent, native, (value, raw_value, unit, raw_unit, material, details, precision) = result
+        proof = source_anchor(edition, **native, rule=RULE, published_at=temporal.publication_date or "",
+                              temporal_decision_id=temporal.decision_id, parent_scope=parent["evidence"],
+                              display_only=True, **details, **timing)
+        fields = {"raw_value": raw_value, "raw_unit": raw_unit, "unit": unit, "basis": MREO_BASIS, "material": material,
+                  "category": "TOTAL", "scope": parent["scope"], "statement_date": parent["statement_date"],
+                  "statement_id": parent["statement_id"] or digest([edition["sha256"], parent["evidence"]["locator"], "TOTAL"])}
+        date = _one(item for item in entries.get("mre_date", ()) if item["evidence"].get("sha256") == edition["sha256"]
+                    and (item["statement_id"], item["scope"]) == (parent["statement_id"], parent["scope"]))
+        if date and date.get("date_basis"):
+            fields.update(statement_date=date["statement_date"], date_basis=date["date_basis"])
+        if precision:
+            fields["native_precision"] = precision
+        yield "magnet_reo", value, proof, fields
+
+
 def _crossfoot_group_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
     for binding in bindings:
         field = binding["field"]
@@ -550,6 +704,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
     yield from class_section_resource_facts(entries, spec.get("class_section_restatements", ()),
                                             registered.project_id, scoped, survey, qualified, cutoff)
     yield from _crossfoot_group_facts(entries, spec.get("crossfoot_bindings", ()), registered, scoped, survey, qualified, cutoff)
+    yield from _published_magnet_facts(entries, spec.get("published_magnet_disclosures", ()), registered,
+                                      scoped, survey, qualified, cutoff)
     for binding in spec["bindings"]:
         field, sha = binding["field"], binding["source_sha256"]
         if (binding["project_id"] != registered.project_id or entries.get(field)
