@@ -47,6 +47,42 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
         self.assertIsNone(self.disclosure("TREO + Y2O3", claimed_heading="Unrelated Mineral Resource"))
         self.assertIsNone(self.disclosure("TREO + Y2O3", display_oxide=True))
 
+    def test_partial_disclosure_leaves_reported_and_legacy_fields_open(self):
+        caption = "Table 1: Example Project Mineral Resource Estimate"
+        header = "Category    Tonnes    TREO    Nd2O3    HREO"
+        total = "Total       46.1      1200    210      40"
+        sha = "a" * 64
+        evidence = {"sha256": sha, "page": 1, "url": "https://example.com/example.pdf",
+                    "metadata": {"temporal_decision_id": "eligible"}}
+        scope = {"scope": caption, "statement_id": "scope", "evidence": evidence}
+        measure = {"scope": caption, "statement_id": "table", "origin": "AS_REPORTED_RESOURCE",
+                   "evidence": {**evidence, "quote": total, "locator": "PDF page 1, line 4, columns 31-33"}}
+        key = "census_complete_oxide_headers_v1"
+        project = SimpleNamespace(project_id="example")
+
+        def review(heading=header, witness=measure, extra=""):
+            pin = {"project_id": "example", "sha": sha, "page": 1, "scope": caption, "selected_row": 4,
+                   "expected_numeric_columns": 4, "caption": {"line": 1, "text": caption},
+                   "headers": [{"line": 2, "text": heading}]}
+            document = PDFDocument(sha, ("\n".join((caption, heading, extra, total)),), "native")
+            profile = {key: {"schema": key.replace("_", "-"), "records": [pin]}}
+            return scoped_oxide_disclosure({"mre_scope": [scope], "el_nd2o3": [witness]},
+                    SimpleNamespace(document=lambda _: document), project, profile)
+
+        proof = review()
+        self.assertEqual(proof["scope_of_absence"], "REVIEWED_TABLE_PANEL")
+        self.assertEqual(proof["pending_oxide_fields"], ("el_nd2o3",))
+        field = {"id": "el_ceo2", "applicability": "RESOURCE_ESTIMATE"}
+        self.assertEqual(unpopulated_display_status(field, {}, (), True, False, False, None, proof),
+                         ("NOT_REPORTED", "SOURCE_NOT_DISCLOSED", ()))
+        self.assertEqual(unpopulated_display_status(field, {}, (), True, False, True, None, proof),
+                         ("NEEDS_VERIFICATION", "EVIDENCE_UNBOUND", ()))
+        self.assertIsNone(review(heading=header.replace("HREO", "CeO2")))
+        self.assertIsNone(review(extra="Table 2: Updated Mineral Resources"))
+        self.assertIsNone(review(witness={**measure, "scope": "Another resource estimate"}))
+        self.assertIsNone(review(witness={**measure, "evidence": {**measure["evidence"], "metadata": {
+            "temporal_decision_id": "other-date"}}}))
+
     def native_disclosure(self, column, *, attached_scope=True, other_table=False):
         caption = "Table 1: Example Project Mineral Resource"
         lines = ("On a 100% Example Project basis.", caption,

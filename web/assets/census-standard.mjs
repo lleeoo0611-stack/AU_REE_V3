@@ -188,7 +188,7 @@ function showEvidence(project, column) {
   const oxideReview = column.id.startsWith("el_") ? project.oxide_table_review : null;
   const disclosure = classReview ?? oxideReview;
   if (disclosure && cell.status_reason === "SOURCE_NOT_DISCLOSED") {
-    const explanation = classReview ? "此資源估算僅公布 Inferred" : "此資源估算表未列個別氧化物";
+    const explanation = classReview ? "此資源估算僅公布 Inferred" : "此資源估算表未列本欄的個別氧化物";
     element("p", `${explanation} · ${disclosure.scope}`, panel);
     element("blockquote", disclosure.quote, panel);
     element("p", `SHA-256 ${disclosure.sha256} · ${disclosure.locator}`, panel);

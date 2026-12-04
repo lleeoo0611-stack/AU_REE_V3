@@ -4,7 +4,9 @@ import re
 
 from .normalization import KNOWN_OXIDE_SPECIES
 from .resource_statement_text import is_mineral_resource_statement, original_resource_quote
-from .resource_table_binding import candidate_numeric_spans, is_numbered_table_caption, layout_line_spans, normalize_table_label
+from .resource_table_binding import (
+    candidate_number_match, candidate_numeric_spans, is_numbered_table_caption, layout_line_spans, normalize_table_label,
+)
 
 _TOTAL = re.compile(r"Total(?: Mineral Resources?)?", re.I)
 _STUB = re.compile(r"\b(?:Classification|Resource(?: Category)?)\b", re.I)
@@ -152,7 +154,7 @@ def _verified_dated_panel(document, scope, measurement, pin, lines, selected):
     return bool(row and parts and row.locator == f"PDF page {page}, lines {selected - 1}-{selected + 1}")
 
 
-def _reviewed_header_panel(pin, lines, page, selected):
+def _reviewed_header_panel(pin, lines, page, selected, *, reported_fields=()):
     caption = pin["caption"]
     headers = pin["headers"]
     if not headers or not all(1 <= item["line"] <= len(lines) and lines[item["line"] - 1].strip() == item["text"]
@@ -172,27 +174,87 @@ def _reviewed_header_panel(pin, lines, page, selected):
     paired_cerium = pin.get("measurement_field") and _TREO_WITHOUT_CERIUM.search(inspected)
     if paired_cerium:
         inspected = _TREO_WITHOUT_CERIUM.sub("", inspected)
-    if _INDIVIDUAL_OXIDE.search(inspected):
+    printed_fields = {"el_" + re.sub(r"\s+", "", hit[0]).casefold() for hit in _INDIVIDUAL_OXIDE.finditer(inspected)}
+    if printed_fields != set(reported_fields):
         return None
-    if len(candidate_numeric_spans(lines[selected - 1], page, selected)) != pin["expected_numeric_columns"]:
+    raw_row = lines[selected - 1]
+    if reported_fields:
+        spans = tuple(span for span in layout_line_spans(raw_row, page, selected, disjoint=True)
+                      if candidate_number_match(span.text))
+    else:
+        spans = candidate_numeric_spans(raw_row, page, selected)
+    if len(spans) != pin["expected_numeric_columns"]:
         return None
     if any(is_numbered_table_caption(line) or _DETACHED.match(line) for line in lines[first:selected - 1]):
         return None
-    return caption["text"], raw, first, last, ("el_ceo2",) if paired_cerium else ()
+    pending = printed_fields | ({"el_ceo2"} if paired_cerium else set())
+    return caption["text"], raw, first, last, tuple(sorted(pending))
+
+
+def _partial_row_context(items, scope, pin, native):
+    statements, decisions = set(), set()
+    page, row = pin["page"], pin["selected_row"]
+    for item in items:
+        evidence, metadata = item["evidence"], item["evidence"]["metadata"]
+        if (item["scope"] != scope["scope"] or item["origin"] not in {"AS_REPORTED_RESOURCE", "FORMAL_SELECTION", "FORMAL_DERIVED"}
+                or (evidence["sha256"], evidence["page"]) != (pin["sha"], page)
+                or not re.match(rf"^PDF page {page}, line {row}\b", evidence["locator"])):
+            return None
+        if evidence["quote"] and normalize_table_label(evidence["quote"]) != native:
+            return None
+        if not evidence["quote"] and (item["origin"] != "FORMAL_DERIVED" or item["statement_id"] != scope["statement_id"]):
+            return None
+        statements.add(item["statement_id"])
+        decisions.add(item.get("temporal_decision_id") or metadata.get("temporal_decision_id"))
+    if len(statements) != 1 or len(decisions) != 1:
+        return None
+    (statement,), (decision,) = statements, decisions
+    parent = scope["evidence"]["metadata"].get("temporal_decision_id")
+    return (statement, decision) if statement and decision and (not parent or parent == decision) else None
+
+
+def _partial_disclosure(scope, values, pins, survey):
+    matching = [pin for pin in pins if pin.get("selected_row")]
+    if len(matching) != 1:
+        return None
+    pin, = matching
+    page, row = pin["page"], pin["selected_row"]
+    evidence = scope["evidence"]
+    if not (document := survey.document(pin["sha"])):
+        return None
+    lines = document.locate(page).text.splitlines()
+    if not 1 <= row <= len(lines) or not is_mineral_resource_statement(pin["caption"]["text"]):
+        return None
+    labels = layout_line_spans(lines[row - 1], page, row, disjoint=True)
+    if not labels or not _TOTAL.fullmatch(labels[0].text):
+        return None
+    native = normalize_table_label(lines[row - 1])
+    context = _partial_row_context((item for batch in values.values() for item in batch), scope, pin, native)
+    panel = _reviewed_header_panel(pin, lines, page, row, reported_fields=values)
+    if not (context and panel):
+        return None
+    caption, quote, first, last, pending = panel
+    statement, decision = context
+    proof = _disclosure_proof({**scope, "statement_id": statement}, evidence, {"temporal_decision_id": decision},
+                              caption, quote, first, last, row, reviewed=True)
+    return {**proof, "pending_oxide_fields": pending, "scope_of_absence": "REVIEWED_TABLE_PANEL"}
 
 
 def scoped_oxide_disclosure(entries, survey, project=None, inputs=None, *, mre_details=()):
     """Distinguish an assemblage or combined grade from individually disclosed oxides."""
     scopes = entries.get("mre_scope", ())
-    if len(scopes) != 1 or any(items for key, items in entries.items() if key.startswith("el_")):
+    if len(scopes) != 1:
         return None
     scope, = scopes
+    records = _header_review_records(project, inputs, scope) if project and inputs else ()
+    if values := {key: items for key, items in entries.items() if key.startswith("el_") and items}:
+        return _partial_disclosure(scope, values, records, survey)
+    records = tuple(pin for pin in records if not pin.get("selected_row"))
     evidence = scope["evidence"]
     meta = evidence.get("metadata", {})
     native = (meta.get("projection"), meta.get("measurement_rule")) == (
         "bound-resource-statement-context-v1", "census-display-original-facts-v1",
     )
-    records = _header_review_records(project, inputs, scope) if project and inputs else ()
     measurement = None
     measurement_locator = meta.get("measurement_locator", "")
     direct = tuple(pin for pin in records if not pin.get("measurement_field") and pin["measurement"] == measurement_locator)

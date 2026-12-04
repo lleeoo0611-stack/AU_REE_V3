@@ -308,6 +308,136 @@
         }
       ],
       "measurement_entry_locator": "physical PDF page 2; Table 1; Total; Contained TREO"
+    },
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "sha": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "page": 2,
+      "scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+      "selected_row": 56,
+      "expected_numeric_columns": 8,
+      "caption": {
+        "line": 44,
+        "text": "Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade"
+      },
+      "headers": [
+        {
+          "line": 46,
+          "text": "Tonnes       TREO      Pr6O11        Nd2O3   Tb4O7   Dy2O3       MREO    MREO/TREO"
+        },
+        {
+          "line": 47,
+          "text": "Prospect        Category"
+        },
+        {
+          "line": 48,
+          "text": "(Mt)       (ppm)      (ppm)         (ppm)   (ppm)   (ppm)       (ppm)      (%)"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-2a3a86a4d971e9f9838d",
+      "sha": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb",
+      "page": 14,
+      "scope": "Table 4: Updated JORC Code (2012) Brockman Project Mineral Resources. Lower cut-off grade is 700 ppm Nb2O5.",
+      "selected_row": 52,
+      "expected_numeric_columns": 7,
+      "caption": {
+        "line": 47,
+        "text": "Table 4: Updated JORC Code (2012) Brockman Project Mineral Resources. Lower cut-off grade is 700 ppm"
+      },
+      "headers": [
+        {
+          "line": 50,
+          "text": "Inferred         M Tonnes          % TREO          % HREO         % Nb2O5          % Ta2O5      % Y2O3          % ZrO2"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "sha": "82a4a37bf3a073c799b49bf5ff67d55add185d88a26485e322d64d86f7374097",
+      "page": 6,
+      "scope": "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)",
+      "selected_row": 20,
+      "expected_numeric_columns": 19,
+      "caption": {
+        "line": 7,
+        "text": "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)"
+      },
+      "headers": [
+        {
+          "line": 8,
+          "text": "Total"
+        },
+        {
+          "line": 9,
+          "text": "Tonnes            Slimes   Oversize                                                                       % of Total HM"
+        },
+        {
+          "line": 10,
+          "text": "HM"
+        },
+        {
+          "line": 11,
+          "text": "Mt       %        %         %       Zircon   Rutile   Leucoxene   Ilmenite   Monazite   Xenotime     TiO2     ZrO2+HfO2    CeO2      Y2 O 3    Pr6O11    Nd2O3    Dy2O3    Tb4O7    TREO"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "sha": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+      "page": 7,
+      "scope": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource",
+      "selected_row": 24,
+      "expected_numeric_columns": 6,
+      "caption": {
+        "line": 30,
+        "text": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource"
+      },
+      "headers": [
+        {
+          "line": 9,
+          "text": "Cut-off"
+        },
+        {
+          "line": 10,
+          "text": "Tonnes      TREO*       Pr6O11      Nd2O3        Dy2O3        Tb4O7"
+        },
+        {
+          "line": 11,
+          "text": "(TREO         Deposit        Category"
+        },
+        {
+          "line": 12,
+          "text": "(Mt)       (ppm)        ppm        ppm          ppm          ppm"
+        },
+        {
+          "line": 13,
+          "text": "ppm)"
+        }
+      ]
+    },
+    {
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "sha": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+      "page": 14,
+      "scope": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+      "selected_row": 13,
+      "expected_numeric_columns": 12,
+      "caption": {
+        "line": 8,
+        "text": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code"
+      },
+      "headers": [
+        {
+          "line": 9,
+          "text": "JORC           Tonnes   TREO    MREO       LREO    HREO     Pr6O11   Nd2O3   Dy2O3    Tb4O7     Sc2O3     U       Th"
+        },
+        {
+          "line": 10,
+          "text": "Classification      Mt     ppm     ppm        ppm     ppm       ppm     ppm     ppm      ppm       ppm      ppm     ppm"
+        }
+      ]
     }
   ]
 }
