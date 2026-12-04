@@ -431,3 +431,5 @@ R245 核驗 66 格最近完成研究，從 Lynas 原始公告補列 Mt Weld 可�
 R246 核對全部 61 格預定投產缺值，支援原文的半年日期，展示有值維持 1,561 格。[逐格時程回讀](../research/census_planned_production_readback_r246.md)
 
 R247 以截日前封存的發行人手冊補列 Fingerboards 重礦物精礦年產上限，候選展示有值達 1,562 格。[逐格年產回讀](../research/census_reported_annual_hmc_readback_r247.md)
+
+R248 以截日前封存的發行人手冊補列 Fingerboards 出貨產品重礦物精礦，候選展示有值達 1,563 格。[逐格產品回讀](../research/census_reported_product_shipment_readback_r248.md)
