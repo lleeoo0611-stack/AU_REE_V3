@@ -349,3 +349,5 @@ R204 核對 Durack 的 JORC 表單、期權門檻及季報計畫，新增一格�
 R205 找回 16 案的 18 份同版 PDF，四格更新展示證據，134 格解除原取件阻礙。 [SHA、逐格差異及雙離線重播](../research/census_exact_pdf_restoration_r205.md)
 
 R206 區分 Rocky Gully 的原報探勘目標、其他資產估算及審計文字，展示有值增至 1,480 格。 [逐格差異、來源定位及雙離線重播](../research/census_portfolio_resource_scope_r206.md)
+
+R207 從 Wudinna 同版合併資源表讀回三格 Inferred 原報量，展示有值增至 1,483 格。 [逐格差異、出版社附圖與離線重播](../research/census_raster_resource_readback_r207.md)

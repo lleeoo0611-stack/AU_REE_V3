@@ -31,6 +31,7 @@ from .census_display_recovery import (
 )
 from .census_metadata import public_source_url
 from .census_public_disclosures import official_announcement_index_facts
+from .census_raster_resources import raster_resource_facts
 from .documents import DocumentError
 from .census_input_diagnosis import CensusSourceSurvey
 from .census_interpreted_deposits import interpreted_deposit_facts
@@ -464,6 +465,8 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
     for field, value, proof, fields in reported_ndpr_total(entries, registered, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
     for field, value, proof, fields in paired_original_oxide_grades(entries, registered, scoped, survey, qualified):
+        entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
+    for field, value, proof, fields in raster_resource_facts(entries, registered, scoped, survey, qualified, inputs):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
 
 
