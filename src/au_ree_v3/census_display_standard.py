@@ -809,7 +809,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"],
-                                  registry=registered, scope_profile=inputs["census_resource_scope_sections_v1"])
+                                  registry=registered, scope_profile=inputs["census_resource_scope_sections_v1"], qualified=qualified)
         project["mre_window_review"] = window
         if web[pid]["has_treo_resource"] == "是" and not project["entries"]["mre_status"]:
             note = entry("舊 Census 記錄有 TREO 資源估算", "LEGACY_RESOURCE_INDICATOR",

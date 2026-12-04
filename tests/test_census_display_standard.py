@@ -137,6 +137,41 @@ class CensusDisplayStandardTests(unittest.TestCase):
             result = audit_mre_window([one, two], dates, survey, PROJECT, "2026-12-01")
             self.assertFalse(result["no_mre_in_reviewed_sources"])
 
+    def filed_report_window(self, *, written="November 2024", end="22 August 2024", captured="2026-11-28",
+                            title="EL33000", qualified_sha=SHA, published=None):
+        edition = {"kind": "pdf", "sha256": SHA, "project_ids": [PROJECT], "receipt_sha256": "c" * 64,
+                   "final_url": "https://geoscience.nt.gov.au/gemis/server/api/core/bitstreams/"
+                                "96bd706a-287d-48dc-86f8-37301544145e/content"}
+        cover = (f"Example Project\nPartial Relinquishment Report\n{title}\n09 August 2022- {end}\n"
+                 f"Title Holder: Test Pty Ltd\nDate of Report: {written}")
+        document = PDFDocument(SHA, (cover,), "test-layout")
+        survey = SimpleNamespace(document=lambda _: document, pages=lambda _: document.pages, readable_pages=lambda _: (1,))
+        registry = {PROJECT: SimpleNamespace(project_id=PROJECT, name="Example Project — historical EL33000 exploration",
+                                             developer="Test Pty Ltd")}
+        time = SimpleNamespace(status="ELIGIBLE", source_sha256=qualified_sha, cutoff="2026-12-01",
+                               earliest_proven_public_date=captured, publication_date=published,
+                               decision_id="decision", matching_evidence_ids=("proof",))
+        return audit_mre_window([edition], {}, survey, PROJECT, "2026-12-01", registry=registry,
+                                qualified={edition["receipt_sha256"]: time})
+
+    def test_filed_report_evidence_proves_window_membership_without_a_publication_day(self):
+        result = self.filed_report_window()
+        self.assertTrue(result["no_mre_in_reviewed_sources"])
+        evidence = result["reviewed"][0]["date_window_evidence"]
+        self.assertEqual(evidence["authored_lower_bound"], "2024-11-01")
+        self.assertEqual(evidence["exact_public_by"], "2026-11-28")
+        self.assertEqual(evidence["report_date"], "2024-11")
+        self.assertNotIn("publication_date", evidence)
+
+    def test_filed_report_requires_same_scope_edition_and_consistent_dates_inside_window(self):
+        for args in ({"written": "December 2023", "end": "21 November 2023"}, {"end": "14 August 2025"},
+                     {"captured": "2026-12-02"}, {"captured": "2024-10-31"}, {"title": "EL33004"},
+                     {"qualified_sha": "d" * 64}, {"published": "2022-03-18"}):
+            with self.subTest(args=args):
+                result = self.filed_report_window(**args)
+                self.assertFalse(result["no_mre_in_reviewed_sources"])
+                self.assertEqual(result["excluded"][0]["reason"], "PUBLICATION_DATE_UNBOUND")
+
     def test_resource_window_separates_reported_resources_from_standard_wording(self):
         pages = (
             "JORC Code for Reporting of Exploration Results, Mineral Resources and Ore Reserves.\n"
@@ -156,6 +191,13 @@ class CensusDisplayStandardTests(unittest.TestCase):
         pages = (attribution, attribution + "\nAn Inferred Mineral Resource estimate of 10 Mt is reported.")
         matches, exclusions = resource_window_mentions(pages)
         self.assertEqual(matches, [2])
+        self.assertEqual([page["physical_page"] for page in exclusions], [1, 2])
+
+    def test_historical_exploration_entity_name_does_not_hide_a_separate_estimate(self):
+        company = "EL7 - Horizon Exploration Mineral Resources Australia, 1972: conducted preliminary sampling of groundwater."
+        estimate = "An Inferred Mineral Resource Estimate of 12 Mt is reported for the current project."
+        matches, exclusions = resource_window_mentions((company, company + "\n" + estimate, estimate))
+        self.assertEqual(matches, [2, 3])
         self.assertEqual([page["physical_page"] for page in exclusions], [1, 2])
 
     def test_prospective_language_keeps_separate_published_estimates(self):

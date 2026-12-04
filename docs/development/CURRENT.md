@@ -387,3 +387,5 @@ R223 核驗 Jupiter 同一估算的分類噸數與品位，候選展示增至 1,
 R224 重開 188 個氧化物線索並在新版 Census 附原件用途。 [逐格核驗與剩餘阻礙](../research/census_oxide_label_roles_r224.md)
 
 R225 增加 Bencubbin 和 Arunta West 的官方礦權代表點，展示有值增至 1,519 格。 [逐格核驗與固定重播輸入](../research/census_wa_title_representative_points_r225.md)
+
+R226 核驗三份北領地報告的 36 個月查閱窗口，候選展示增至 1,522 格。 [逐格核驗](../research/census_filed_report_windows_r226.md)
