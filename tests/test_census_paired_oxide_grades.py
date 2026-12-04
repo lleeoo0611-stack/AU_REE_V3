@@ -6,8 +6,9 @@ from types import SimpleNamespace
 from unittest import TestCase
 
 from au_ree_v3.census_display_paired_oxides import (
-    paired_cerium_mass, paired_original_oxide_grades, reconcile_reported_dytb_mass,
+    paired_cerium_mass, paired_original_oxide_grades, reconcile_reported_dytb_mass, verify_magnet_group_definition,
 )
+from au_ree_v3.census_resource_quantity_lanes import read_quantity_lane
 from au_ree_v3.documents import PDFDocument
 
 
@@ -26,6 +27,29 @@ class ReportedDyTbEndowmentTests(TestCase):
                                           ("5,000", ("4,272",), 1), ("5,000", ("4,900", "0"), 1)):
             with self.subTest(token=token, parts=parts, significant=significant), self.assertRaises(ValueError):
                 reconcile_reported_dytb_mass(token, parts, significant_figures=significant)
+
+    def test_reconciled_magnet_group_distinguishes_the_two_named_bases(self):
+        matching = ("Nd2O3", "Pr6O11", "Dy2O3", "Tb4O7")
+        disputed = ("Nd2O3", "Eu2O3", "Dy2O3", "Tb4O7")
+        components = {key: {"literal": number} for key, number in {
+            "Nd2O3": "154.7", "Pr6O11": "37.4", "Dy2O3": "34.9", "Tb4O7": "5.9", "Eu2O3": "13.3",
+        }.items()}
+        self.assertEqual(verify_magnet_group_definition("233", components, matching, disputed, ceiling=1_000_000),
+                         ("232.5", "233.5"))
+        with self.assertRaises(ValueError):
+            verify_magnet_group_definition("209", components, matching, disputed, ceiling=1_000_000)
+        for alternate in ("37.4", "-0.1"):
+            with self.subTest(alternate=alternate), self.assertRaises(ValueError):
+                updated = {**components, "Eu2O3": {"literal": alternate}}
+                verify_magnet_group_definition("233", updated, matching, disputed, ceiling=1_000_000)
+
+    def test_parenthesized_grade_heading_is_not_an_adjacent_quantity(self):
+        heading = _line([(0, "Class"), (30, "(TREO ppm)"), (58, "(MREO ppm)")])
+        total = _line([(0, "Total"), (34, "889"), (62, "233")])
+        doc = PDFDocument("a" * 64, (f"{heading}\n{total}",), "native-pdf-layout")
+        lane = {"heading": (1, "(MREO ppm)"), "unit": "ppm", "row": 2}
+        self.assertEqual(read_quantity_lane(doc, 1, lane)[0], "233")
+        self.assertIsNone(read_quantity_lane(doc, 1, {**lane, "unit": "t"}))
 
 
 class CensusPairedCeriumMass(TestCase):

@@ -63,7 +63,7 @@ def read_quantity_lane(document, page, lane):
                              if span.text == label_with_unit and span.text.endswith(f" ({unit})"))
         if compound_unit is None:
             return None
-    inline_unit = label.endswith(f" ({unit})")
+    inline_unit = label.endswith(f" ({unit})") or (label.startswith("(") and label.endswith(f" {unit})"))
     if inline_unit:
         line = document.locate(page, line=heading_line).text
         found = unique_match(re.finditer(rf"(?<!\S){re.escape(label)}(?!\S)", line))
