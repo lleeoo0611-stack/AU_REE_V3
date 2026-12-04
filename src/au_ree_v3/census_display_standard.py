@@ -462,7 +462,7 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
     for field, value, proof, fields in paired_original_oxide_grades(entries, registered, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
-    for field, value, proof, fields in raster_resource_facts(entries, registered, scoped, survey, qualified, inputs):
+    for field, value, proof, fields in raster_resource_facts(entries, registered, scoped, survey, qualified, inputs, cutoff=cutoff):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
 
 

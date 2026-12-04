@@ -1,0 +1,190 @@
+{
+  "schema": "census-raster-oxide-classes-v1",
+  "tables": [
+    {
+      "project_id": "AU-2cfeb25aefee0c4f95fb",
+      "source_sha256": "734d9ea35fd9617eb2bad21c48fec17cdae08a5c66fa3e3cf7857390d04218ab",
+      "url": "https://announcements.asx.com.au/asxpdf/20250711/pdf/06lq7vsvvk6yms.pdf",
+      "intake_sha256": "af25565fe284c32535a561662aba9730d3d19410cf01462136fb816f47956d59",
+      "physical_page": 69,
+      "caption": "Appendix 1 – Toongi JORC Resources All Attributes",
+      "image_box": [
+        42.55,
+        117.778,
+        408.45,
+        689.828
+      ],
+      "pixels_sha256": "a04353189fefd32faef57235fa016ed3e55313b8ae43c44cdee6cb973f6dd4d4",
+      "pillow_version": "13.0.0",
+      "native": {
+        "project": {
+          "page": 26,
+          "quote": "This Scoping Study is underpinned by the existing Measured Mineral Resource estimate for the Toongi deposit, which forms the foundation of the Dubbo Project."
+        },
+        "appendix": {
+          "page": 25,
+          "quote": "Refer to Appendix 1 for further detail of the grades in the Measured Resource Estimate."
+        },
+        "chemistry": {
+          "page": 28,
+          "quote": "Er2O3 + Tm2O3 + Lu2O3 excluding Yb2O3"
+        }
+      },
+      "headings": {
+        "scope": {
+          "box": [
+            112,
+            5,
+            276,
+            27
+          ],
+          "views": [
+            [
+              5,
+              null,
+              "R"
+            ],
+            [
+              6,
+              145,
+              "B"
+            ]
+          ],
+          "psm": 7
+        },
+        "date": {
+          "box": [
+            375,
+            5,
+            479,
+            26
+          ],
+          "views": [
+            [
+              5,
+              null,
+              "R"
+            ],
+            [
+              6,
+              145,
+              "B"
+            ]
+          ],
+          "psm": 7
+        },
+        "species": {
+          "box": [
+            19,
+            381,
+            122,
+            407
+          ],
+          "views": [
+            [
+              5,
+              null,
+              "R"
+            ],
+            [
+              6,
+              145,
+              "B"
+            ]
+          ],
+          "psm": 7
+        }
+      },
+      "classes": [
+        {
+          "heading": {
+            "box": [
+              139,
+              37,
+              220,
+              63
+            ],
+            "views": [
+              [
+                5,
+                null,
+                "R"
+              ],
+              [
+                6,
+                145,
+                "B"
+              ]
+            ],
+            "psm": 7
+          },
+          "value": {
+            "box": [
+              143,
+              381,
+              216,
+              407
+            ],
+            "views": [
+              [
+                5,
+                null,
+                "R"
+              ],
+              [
+                6,
+                145,
+                "B"
+              ]
+            ],
+            "psm": 7
+          }
+        },
+        {
+          "heading": {
+            "box": [
+              270,
+              37,
+              342,
+              63
+            ],
+            "views": [
+              [
+                5,
+                null,
+                "R"
+              ],
+              [
+                6,
+                145,
+                "B"
+              ]
+            ],
+            "psm": 7
+          },
+          "value": {
+            "box": [
+              271,
+              381,
+              341,
+              407
+            ],
+            "views": [
+              [
+                5,
+                null,
+                "R"
+              ],
+              [
+                6,
+                145,
+                "B"
+              ]
+            ],
+            "psm": 7
+          }
+        }
+      ]
+    }
+  ]
+}
