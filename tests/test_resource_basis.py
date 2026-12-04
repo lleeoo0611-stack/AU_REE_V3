@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
+from au_ree_v3.census_display_statement_context import _reviewed_quantities
 from au_ree_v3.comparability import TOTAL_REO_15
 from au_ree_v3.contracts import Entity, Source
 from au_ree_v3.contracts.temporal import TemporalEvidence
@@ -20,6 +21,7 @@ from au_ree_v3.resource_basis import (
     original_basis_witness, replay_heavy_mineral_grade, verified_yttrium_exclusion, yttrium_exclusion_proof,
 )
 from au_ree_v3.resource_table_binding import CellBinding, Span
+from au_ree_v3.resource_display_layout import reviewed_layout_records
 from au_ree_v3.resource_selection import native_resource_verdict
 from au_ree_v3.resource_sources import CapturedSource
 from au_ree_v3.resource_statement_text import flatten_report_text
@@ -79,6 +81,36 @@ def _hm_binding(source_sha):
 
 
 class ResourceBasisTests(unittest.TestCase):
+    def test_reviewed_display_keeps_mass_when_an_hm_denominator_cannot_be_verified(self):
+        sha = "a" * 64
+        binding, document = _hm_binding(sha)
+        project = SimpleNamespace(project_id="example", name="Example Project")
+        source = {"kind": "pdf", "sha256": sha, "url": "https://example.com/resource.pdf",
+                  "project_ids": ["example"], "receipt_sha256": "receipt", "edition_id": "example-edition",
+                  "temporal_decision": {"status": "ELIGIBLE", "decision_id": "temporal"}}
+        heading = binding["table"]["caption"]
+        case = {
+            "project_id": "example", "capture_sha256": "receipt", "page": 1, "row_line": 4,
+            "scope_name": "Example", "scope_quotes": [heading], "row_quote": "Inferred 10 2.2 2.7",
+            "material": "WHOLE_ORE", "columns": [{"use": "CORE", "rail": [26, 35],
+                                                "headers": [[2, "Tonnage"], [3, "Mt"]]}],
+            "heavy_mineral_treo": {"table": binding["table"], "material_witness": binding["context"][3]["quote"]},
+        }
+
+        def projected():
+            record, = reviewed_layout_records([case], editions={"receipt": source}, projects={"example": project},
+                                              content=SimpleNamespace(read=lambda _: b"original"),
+                                              cache=SimpleNamespace(pdf=lambda *args: document))
+            return list(_reviewed_quantities(record, {"inf_ore_mt", "inf_treo_grade"}, {}, None, "2026-12-01"))
+
+        mass, grade = projected()
+        self.assertEqual(mass[:2], ("inf_ore_mt", "10"))
+        self.assertEqual(grade[:2], ("inf_treo_grade", "0.0594"))
+        self.assertEqual(grade[-1]["badges"], ["CALCULATED"])
+        self.assertEqual(grade[-2]["heavy_mineral_conversion"]["grade_token"], "2.7")
+        case["heavy_mineral_treo"]["material_witness"] = "Total HM is reported as a percentage of concentrate."
+        self.assertEqual([result[:2] for result in projected()], [("inf_ore_mt", "10")])
+
     def test_native_hm_context_uses_v4_gate_and_replays_in_sqlite(self):
         raw_pdf = b"synthetic source for a native row contract test"
         source_sha = sha256(raw_pdf).hexdigest()
