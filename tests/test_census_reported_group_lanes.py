@@ -3,7 +3,7 @@ import unittest
 
 from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, _print_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
-    _reported_dytb_approximation, read_cited_class_mass, verify_printed_group,
+    _reported_dytb_approximation, read_cited_class_mass, read_contained_byproduct, verify_printed_group,
 )
 from au_ree_v3.documents import PDFDocument
 
@@ -25,6 +25,26 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_contained_byproduct_requires_native_cutoff_grade_class_and_mass(self):
+        scope = "Example oxide resource"
+        quote = ("Maiden JORC gallium Inferred Resource of 2.50Mt at 102g/t Ga₂O₃ using 70g/t Ga₂O₃ cut-off "
+                 "(255t contained Gallium Trioxide) and 800ppm Total Rare Earth Oxides (TREOs) (2,000t of contained TREOs).")
+        ore, grade = {"raw_value": "2.50"}, {"raw_value": "800"}
+        threshold = {"amount": "70", "unit": "g/t", "analyte": "Ga2O3"}
+
+        def read(text, cutoff=threshold):
+            document = PDFDocument(SHA, (f"{scope}\n{text}",), "fixture")
+            binding = {"summary_scope": ref(1, 1, scope), "quantity": ref(1, 2, text)}
+            return read_contained_byproduct(document, binding, ore, grade, cutoff)
+
+        raw, (value, *_), *_ = read(quote)
+        self.assertEqual((raw, value), ("2,000", "2.000"))
+        self.assertIsNone(read(quote, {**threshold, "amount": "60"}))
+        self.assertIsNone(read(quote.replace("Inferred", "Measured")))
+        self.assertIsNone(read(quote.replace("800ppm", "700ppm")))
+        with self.assertRaises(ValueError):
+            read(quote.replace("2,000t", "4,000t"))
+
     def test_ndpr_share_rejects_different_estimate_rows_cutoffs_dates_and_oxide_bases(self):
         original_title = "Table 1. Example Mineral Resource Estimate, P2O5≥2.5%"
         selected_title = "Table 7-1: Example Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)"

@@ -1,5 +1,28 @@
 {
   "schema": "census-reported-group-lanes-v1",
+  "contained_byproducts": [
+    {
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "source_sha256": "395b2db17e463b2dae5761c3ea598c149177fbacb9b805b638ed236402bc7b91",
+      "scope": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025",
+      "parent_field": "mre_scope",
+      "parent": {
+        "page": 7,
+        "locator": "PDF page 7, line 41",
+        "quote": "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025"
+      },
+      "summary_scope": {
+        "page": 1,
+        "locator": "PDF page 1, line 8",
+        "quote": "Block 3 Discovery within Mons Project, WA"
+      },
+      "quantity": {
+        "page": 1,
+        "locator": "PDF page 1, lines 20-21",
+        "quote": "Maiden JORC gallium Inferred Resource of 7.23Mt at 102g/t Ga₂O₃ using 70g/t Ga₂O₃ cut-off (740t contained Gallium Trioxide) and 538ppm Total Rare Earth Oxides (TREOs) (3,890t of contained TREOs)."
+      }
+    }
+  ],
   "published_ndpr_shares": [
     {
       "project_id": "AU-9b667066e6eb66753005",
