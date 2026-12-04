@@ -6,8 +6,11 @@ import re
 
 from .normalization import reported_interval
 from .observations import NUMBER, digest
+from .resource_basis import HEAVY_MINERAL_MASS_FRACTION, heavy_mineral_conversion, original_basis_witness
 from .resource_statement_text import flatten_report_text, original_resource_quote, registered_resource_scope
-from .resource_table_binding import candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans
+from .resource_table_binding import (
+    candidate_header_role, candidate_header_unit, column_spans_overlap, layout_line_spans, reviewed_table_rows,
+)
 
 SCHEMA = "resource-display-layout-v1"
 _CORE_MASS = frozenset({"ore_mt", "contained_treo_kt"})
@@ -22,6 +25,10 @@ _TABLE_NOTE = re.compile(r"\b(Tonnes|Tonnage|Mt|kt|ppm)(?:[1-9]|\([1-9]\))(?=\s|
 _MATERIAL_HEADER = re.compile(r"^(?:in[ -]?situ\s+)?(?:resource|material)(?:\s+tonnes?)?\s*(?:\(?(?:Mt|kt|t)\)?)$", re.I)
 _LAYOUT_LINE = re.compile(r"PDF page \d+, line (\d+)(?:, columns \d+-\d+)?$")
 _TABLE_HEADING = re.compile(r"^\s*(?:Table|Figure)\s+[\d.]+\b", re.I)
+_HM_TOTAL_MATERIAL = re.compile(
+    r"^(?:Total )?(?:HM|THM|heavy minerals?)\b[^.]{0,120}\b(?:is|are) reported "
+    r"as a percentage of (?:the )?total (?:material|ore)\.$", re.I,
+)
 
 
 def _fold(text):
@@ -305,6 +312,23 @@ def _narrative_records(pdf, case, source, scope, qualifiers):
                       {**statement, "text": label}, statement, scope, context)
 
 
+def _reviewed_heavy_mineral_grade(pdf, case, scope):
+    pin = case["heavy_mineral_treo"]
+    page, row = case["page"], case["row_line"]
+    note = pin["material_witness"]
+    if not _HM_TOTAL_MATERIAL.fullmatch(note) or not (witness := original_basis_witness(pdf, page, note)):
+        return None
+    spec = {"page": page, "extended_methods": True, "table": pin["table"]}
+    for _, index, caption, mapped, *_ in reviewed_table_rows(pdf, spec):
+        caption_text = " ".join(span.text for span in caption)
+        if index != row or caption_text != scope:
+            continue
+        inputs = {triple[0].variable: triple for triple in mapped}
+        if "grade" in inputs and HEAVY_MINERAL_MASS_FRACTION in inputs:
+            return heavy_mineral_conversion(pdf, scope, inputs["grade"], inputs[HEAVY_MINERAL_MASS_FRACTION], witness)
+    return None
+
+
 def _case_records(pdf, case, source, project):
     page = case["page"]
     scope = reviewed_resource_scope(pdf, case, project)
@@ -327,6 +351,13 @@ def _case_records(pdf, case, source, project):
     for column in case["columns"]:
         record = _column_record(case, column, source, lines, row_spans, scope)
         record["display_context"].update(qualifiers)
+        if record["variable"] == "ore_mt" and "heavy_mineral_treo" in case:
+            try:
+                proof = _reviewed_heavy_mineral_grade(pdf, case, record["display_scope"])
+            except ValueError:
+                proof = None
+            if proof:
+                record["heavy_mineral_conversion"] = proof
         yield record
 
 

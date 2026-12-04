@@ -101,7 +101,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
                  "census_class_section_resources.py", "census_oxide_label_roles.py",
                  "census_display_development.py", "census_estimate_dates.py", "census_resource_window.py", "census_scoped_restatements.py",
                  "census_public_disclosures.py", "census_estimate_editions.py", "census_display_oxide_geometry.py",
-                 "census_raster_resources.py", "documents.py", "forecast.py"):
+                 "census_raster_resources.py", "documents.py", "forecast.py", "resource_basis.py"):
         pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
     return inputs, pins
 

@@ -415,6 +415,20 @@ def _reviewed_quantity(record, missing):
 
 def _reviewed_quantities(record, missing, entries, survey, cutoff):
     yield from _reviewed_quantity(record, missing)
+    if conversion := record.get("heavy_mineral_conversion"):
+        masses = _reviewed_quantity(record, {"inf_ore_mt", "mi_ore_mt"})
+        for field, _, witness, proof, fields in masses:
+            grade_field = field.replace("ore_mt", "treo_grade")
+            if grade_field not in missing:
+                continue
+            if date := reviewed_estimate_label(record["display_scope"], cutoff):
+                fields.update(statement_date=date[0], date_basis="ESTIMATE_EFFECTIVE_DATE")
+            yield grade_field, conversion["normalized_decimal"], {**witness, "locator": conversion["grade_value"]["locator"]}, {
+                **proof, "header": conversion["grade_header"],
+                "unit_anchor": conversion["grade_denominator_header"] or conversion["grade_header"],
+                "heavy_mineral_conversion": conversion,
+            }, {**fields, "basis": "TREO", "raw_value": conversion["grade_token"], "raw_unit": conversion["grade_unit"],
+                "unit": conversion["grade_unit"], "native_precision": conversion["normalized_interval"], "badges": ["CALCULATED"]}
     if (survey and record.get("variable") == "ore_mt" and record["display_context"].get("reported_cutoff")
             and reported_resource_row_category(record["row_anchor"]["text"]) == "TOTAL"
             and any(field.startswith("inf_") for field in missing)):

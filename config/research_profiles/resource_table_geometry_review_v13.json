@@ -1656,6 +1656,80 @@
         "reported_context": "2. The effective date of the Mineral Resource estimate is 13 May 2026.",
         "reported_cutoff": "shell, and above a 0.25% Nb2O5 cut-off grade."
       }
+    },
+    {
+      "capture_sha256": "aa6c4b5a9364ed561b7ed3de91ffd31148540d4a3ec196fba76fa3c0834c096c",
+      "project_id": "AU-2fc429d0556dfa0b95c4",
+      "page": 6,
+      "row_line": 17,
+      "scope_name": "MIN5532",
+      "scope_quotes": [
+        "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)"
+      ],
+      "row_quote": "Inferred 20 2.3 22 14 13 6.9 19 19 1.2 0.51 30 8.9 0.34 0.23 0.041 0.15 0.032 0.0049 1.1",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            53,
+            58
+          ],
+          "headers": [
+            [
+              9,
+              "Tonnes"
+            ],
+            [
+              11,
+              "Mt"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Mineral Resource reported above a cut-off grade of 1.0% total HM.",
+        "reported_resource_category": "The Donald deposit Mineral Resource has been classified and reported in accordance with the guidelines of the JORC code 2012.",
+        "reported_denominator": "Total HM is from within the +20 micron to -250 micron size fraction and is reported as a percentage of the total material."
+      },
+      "heavy_mineral_treo": {
+        "material_witness": "Total HM is from within the +20 micron to -250 micron size fraction and is reported as a percentage of the total material.",
+        "table": {
+          "caption": "Table 6: Donald Project Mineral Resource for MIN5532 at 31 Dec 2025 (2025 MRE)",
+          "header_lines": [
+            "Total",
+            "Tonnes            Slimes   Oversize                                                                       % of Total HM",
+            "HM",
+            "Mt       %        %         %       Zircon   Rutile   Leucoxene   Ilmenite   Monazite   Xenotime     TiO2     ZrO2+HfO2    CeO2      Y2 O 3    Pr6O11    Nd2O3    Dy2O3    Tb4O7    TREO"
+          ],
+          "rows": [
+            {
+              "label": "Inferred"
+            }
+          ],
+          "end_quote": "Note:",
+          "numeric_layout": "padded-cells-v1",
+          "columns": [
+            {
+              "header": "HM",
+              "header_line": 3,
+              "unit_label": "%",
+              "unit_line": 4,
+              "unit": "%",
+              "variable": "heavy_mineral_pct"
+            },
+            {
+              "header": "TREO",
+              "header_line": 4,
+              "group_header": "% of Total HM",
+              "group_line": 2,
+              "unit_from_group": true,
+              "unit": "%",
+              "variable": "grade"
+            }
+          ]
+        }
+      }
     }
   ]
 }

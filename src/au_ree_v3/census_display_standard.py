@@ -462,7 +462,8 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
         if not entries["mre_scope"]:
             entries["mre_scope"].append(entry(fields["scope"], "ESTIMATE_CONTEXT", proof, **fields))
     for field, value, proof, fields in reviewed_statement_context(entries, inputs, registered, scoped, survey, qualified, cutoff=cutoff):
-        origin = "AS_REPORTED_RESOURCE" if "raw_value" in fields else "ESTIMATE_CONTEXT"
+        origin = "DISPLAY_DERIVATION" if proof.get("metadata", {}).get("heavy_mineral_conversion") else (
+            "AS_REPORTED_RESOURCE" if "raw_value" in fields else "ESTIMATE_CONTEXT")
         entries[field].append(entry(value, origin, proof, **fields))
     for field, value, proof, fields in reported_mineral_assemblage(entries, scoped, survey, qualified):
         entries[field].append(entry(value, "AS_REPORTED_MINERAL_COMPOSITION", proof, **fields))
