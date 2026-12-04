@@ -317,3 +317,5 @@ R188 從同版 Browns Range DFS 公告的公布結果、Wolverine 範圍及計�
 R189 從 Cowalinya 同版資源表回讀帶編號的 MREO 品位欄與原報氧化物註腳，展示候選有值 1,463 格。[原件、逐格比較及雙離線重播](../research/census_numbered_magnet_notes_r189.md)
 
 R190 以同版已核驗品位與完整表頭，為 Circle Valley、Mt Clere — Tower 與 Narraburra 的 42 格個別氧化物核對原件未報。展示候選維持 1,463 格有值。[逐格證據及雙離線重播](../research/census_measurement_backed_oxide_disclosure_r190.md)
+
+R191 以現有公開取件流程找回五份同 SHA 的凍結原件，並從 GoldArc 年報補入 Mt Stirling — Yttria 發行人網站。展示候選有值 1,464 格。[逐網址收據、逐格差異及重播](../research/census_frozen_source_readback_r191.md)
