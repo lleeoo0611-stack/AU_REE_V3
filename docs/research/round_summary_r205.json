@@ -50,8 +50,8 @@
       "status": "PASS"
     },
     "only_data_gaps_and_access_blocks_remain": {
-      "achieved": 1540,
-      "reason": "Evidence binding and column attribution remain unresolved.",
+      "achieved": 1674,
+      "reason": "Evidence binding and column attribution remain unresolved. Restored sources moved 134 access blockers to evidence recheck.",
       "status": "BLOCKED"
     },
     "remaining_originals": {
@@ -83,7 +83,7 @@
       179
     ],
     "private_references": 0,
-    "receipt_mb": 0.07019,
+    "receipt_mb": 0.12334,
     "src_python_loc": 0,
     "tests_python_loc": 0,
     "tools_python_loc": 0
@@ -92,7 +92,8 @@
   "file_lifecycle": {
     "added": [
       "docs/research/round_summary_r205.json",
-      "docs/research/census_exact_pdf_restoration_r205.md"
+      "docs/research/census_exact_pdf_restoration_r205.md",
+      "docs/research/census_remaining_cells_r205.json.gz"
     ],
     "archived": [],
     "merged": [],
@@ -176,7 +177,7 @@
     ],
     "by_reason": [
       {
-        "cells": 1352,
+        "cells": 1486,
         "classification": "UNRESOLVED",
         "reason": "EVIDENCE_UNBOUND"
       },
@@ -204,11 +205,6 @@
         "cells": 161,
         "classification": "DATA_GAP",
         "reason": "PUBLICATION_DATE_UNBOUND"
-      },
-      {
-        "cells": 134,
-        "classification": "ACCESS_BLOCK",
-        "reason": "SOURCE_ACCESS_BLOCKED"
       },
       {
         "cells": 91,
@@ -734,6 +730,10 @@
       "",
       "OK (skipped=123)"
     ],
+    "previous_remaining_ledger": {
+      "gzip_sha256": "1d07c350e4ff8cd49eeaefabab478165ffd029f11944a73c9c1cd106b1745606",
+      "path": "docs/research/census_remaining_cells_r204.json.gz"
+    },
     "prior_main_ci": {
       "checks": {
         "Browser interaction and release integrity": {
@@ -784,8 +784,8 @@
     },
     "remaining_blank": 2706,
     "remaining_ledger": {
-      "gzip_sha256": "1d07c350e4ff8cd49eeaefabab478165ffd029f11944a73c9c1cd106b1745606",
-      "path": "docs/research/census_remaining_cells_r204.json.gz"
+      "gzip_sha256": "5e2f6ed5dbf726eb7e8991f4bd77279e0cef4572493b42e37b53bfe545bce5c4",
+      "path": "docs/research/census_remaining_cells_r205.json.gz"
     },
     "source_restoration": {
       "coverage": "same edition only; every admitted raw PDF was SHA-verified and its original archived capture replayed in both stores",
@@ -1525,7 +1525,11 @@
         }
       ]
     },
-    "unresolved_count": 1540
+    "unresolved_count": 1674,
+    "witness_updates": {
+      "EVIDENCE_UNBOUND": 134,
+      "SOURCE_NOT_ACQUIRED": 35
+    }
   },
   "worklist_1180": {
     "BLOCKED": 997,

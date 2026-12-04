@@ -346,4 +346,4 @@ R203 以 Norwest 同版研究報告及資產清單區分 Arunta West 與 Bulgera
 
 R204 核對 Durack 的 JORC 表單、期權門檻及季報計畫，新增一格查閱狀態及 28 格來源缺值依據，另找回 Arunta West 同版 PDF。展示有值 1,479 格。 [原件、逐格差異及雙離線重播](../research/census_jorc_explanation_scope_r204.md)
 
-R205 找回 16 案的 18 份同版 PDF，四格更新展示證據，有值仍為 1,479 格。 [SHA、逐格差異及雙離線重播](../research/census_exact_pdf_restoration_r205.md)
+R205 找回 16 案的 18 份同版 PDF，四格更新展示證據，134 格解除原取件阻礙。 [SHA、逐格差異及雙離線重播](../research/census_exact_pdf_restoration_r205.md)
