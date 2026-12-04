@@ -4,7 +4,7 @@ import re
 
 from .census_display_evidence import display_temporal, source_anchor
 from .census_display_oxide_geometry import read_footer_estimate_panel
-from .census_scoped_restatements import SCHEMA, bound_asx_estimate, verified_asx_reaffirmation
+from .census_scoped_restatements import SCHEMA, bound_asx_estimate, bound_scope_statement_id, verified_asx_reaffirmation
 from .development import publication_calendar_date
 from .normalization import exact_unit_exponent, reported_interval
 from .resource_statement_qualifiers import bind_statement_qualifiers, reviewed_resource_effective_date
@@ -17,6 +17,10 @@ _LINE = re.compile(r"PDF page \d+, lines? (\d+)(?:-(\d+))?(?:, columns \d+-\d+)?
 _INITIAL_RELEASE = re.compile(r"\bAn Initial Mineral Resource estimate was released by .+? on (\d{1,2} [A-Za-z]+ \d{4}), and this has not varied\b", re.I)
 _NOT_ESTIMATE_DATE = {"For personal use only"}
 _UNITS = {"tonnes": "t", "ppm": "ppm", "kg": "kg"}
+_FORMULA_SPACING = re.compile(r"\b([A-Z][a-z]?)\s*(\d+)\s*O\s*(\d+)\b")
+_CLASSIFICATION = re.compile(r"^(Measured|Indicated|Inferred|Totals?)\s+\d", re.I)
+_FIRST_INCLUSION = re.compile(r"\binclud(?:es|ed) the (.+?) deposit for the first time\b", re.I)
+_EFFECTIVE_DATE_LABEL = re.compile(r"\b(?:effective date|date of (?:the )?(?:mineral )?resource estimate)\b", re.I)
 
 
 def _witness(document, spec):
@@ -141,7 +145,50 @@ def _indicated_reaffirmation(survey, pin, origin, document, caption, primary, cu
     return (witness, decision, matched) if decision.status == "ELIGIBLE" else None
 
 
-def _edition_facts(survey, pin, project, scope, current, validity):
+def read_classified_restatement(document, caption, spec):
+    """Read a contiguous resource table and notes without changing the printed numerical tokens."""
+    page = caption.page
+    first = int(_LINE.fullmatch(caption.locator)[1])
+    last = spec["last_row_line"]
+    end = spec["last_note_line"]
+    lines = tuple(document.locate(page).text.splitlines())
+    if not is_numbered_table_caption(caption.text) or not first < last < end <= len(lines):
+        return None
+    text = tuple(" ".join(line.split()) for line in lines[first:end])
+    if any(is_numbered_table_caption(line) or reviewed_resource_effective_date(line) or _EFFECTIVE_DATE_LABEL.search(line)
+           for line in text):
+        return None
+    rows = tuple({"locator": f"PDF page {page}, line {i}", "quote": line}
+                 for i, line in enumerate(text, first + 1) if _CLASSIFICATION.match(line) and i <= last)
+    roles = bind_statement_qualifiers(document, (original_line_span(lines, first, page),), physical_page=page,
+                                     row_line=last, row_text=lines[last - 1])["roles"]
+    if not rows or roles["ESTIMATE_EFFECTIVE_DATE"]["status"] != "UNBOUND":
+        return None
+    return (caption.text, *(_FORMULA_SPACING.sub(r"\1\2O\3", line) for line in text if line)), rows
+
+
+def _report_restatement(survey, pin, document, caption, primary, current, later, later_caption):
+    original_table, report_table = pin["original"]["table"], pin["report_table"]
+    before = read_classified_restatement(document, caption, original_table)
+    after = read_classified_restatement(later, later_caption, report_table)
+    earlier_model = _witness(document, pin["original"]["model"])
+    later_model = _witness(later, pin["restatement_model"])
+    if not before or not after or before[0] != after[0] or not earlier_model or not later_model:
+        return None
+    mentions = [_FIRST_INCLUSION.search(item.text) for item in (earlier_model, later_model)]
+    if (not all(mentions) or mentions[0][1].casefold() != mentions[1][1].casefold()
+            or not _adjacent_declaration(later, later_caption, later_model, max_gap=6)):
+        return None
+    table_number = re.match(r"Table (\d+)\b", later_caption.text, re.I)
+    if not table_number or not re.search(rf"\bsee Table {table_number[1]}\b", later_model.text, re.I):
+        return None
+    decision = verified_asx_reaffirmation(survey, current, primary, primary.cutoff)
+    if decision.status != "ELIGIBLE" or decision.publication_date <= primary.publication_date:
+        return None
+    return earlier_model, later_model, decision, before[1], after[1]
+
+
+def _edition_facts(survey, pin, project, scope, current, validity, entries):
     if not (bound := bound_asx_estimate(survey, pin["original"], project, validity, subject=pin["subject"])):
         return
     origin, document, declaration, primary = bound
@@ -157,6 +204,7 @@ def _edition_facts(survey, pin, project, scope, current, validity):
     if any(reviewed_resource_effective_date(title.text) for title in (caption, later_caption)):
         return
     day = primary.publication_date
+    statement_id = scope.get("statement_id")
     proof = source_anchor(origin, **_proof(caption), published_at=day, intake_sha256=origin["receipt_sha256"],
                           rule=SCHEMA, declaration=_proof(declaration), temporal_decision_id=primary.decision_id,
                           temporal_decision=primary.to_dict())
@@ -165,6 +213,17 @@ def _edition_facts(survey, pin, project, scope, current, validity):
         if not detail:
             return
         proof["metadata"]["total_row"] = detail
+    elif "restatement_model" in pin:
+        result = _report_restatement(survey, pin, document, caption, primary, current, later, later_caption)
+        if not result:
+            return
+        original_model, later_model, decision, before, after = result
+        statement_id = bound_scope_statement_id(entries, scope, after, evidence, validity)
+        proof["metadata"].update(classified_panel=list(before), resource_model=_proof(original_model))
+        proof = source_anchor(current, **_proof(later_model), published_at=decision.publication_date, rule=SCHEMA,
+                              table_caption=later_caption.text, table_reference=_proof(later_caption), classified_panel=list(after),
+                              temporal_decision_id=decision.decision_id, temporal_decision=decision.to_dict(),
+                              original_temporal_decision=primary.to_dict(), original_resource_release=proof)
     elif "citation" in pin:
         result = _indicated_reaffirmation(survey, pin, origin, document, caption, primary, current, later, later_caption, scope)
         if not result:
@@ -186,8 +245,10 @@ def _edition_facts(survey, pin, project, scope, current, validity):
         yield "mre_cutoff", f"{cutoff['amount']} {cutoff['unit']} {cutoff['analyte']}", proof, {
             "scope": scope["scope"], "statement_id": scope["statement_id"],
         }
+    if not statement_id:
+        return
     yield "mre_date", f"≤ {day}", proof, {
-        "scope": scope["scope"], "statement_id": scope["statement_id"], "statement_date": day,
+        "scope": scope["scope"], "statement_id": statement_id, "statement_date": day,
         "date_basis": "PUBLICATION_UPPER_BOUND", "context": {"effective_date_upper_bound": day, "method": "EFFECTIVE_DATE_BY_PUBLICATION"},
     }
 
@@ -202,12 +263,13 @@ def reviewed_estimate_edition_facts(inputs, project, entries, scoped, survey, qu
     source = scope["evidence"]
     pins = [pin for pin in profile.get("scoped_editions", ()) if (pin["project_id"], pin["report_sha256"])
             == (project.project_id, source.get("sha256"))]
-    if len(pins) != 1 or not scope.get("statement_id") or not (current := scoped.get(source["sha256"])):
+    if (len(pins) != 1 or (not scope.get("statement_id") and "restatement_model" not in pins[0])
+            or not (current := scoped.get(source["sha256"]))):
         return
     validity = display_temporal(qualified, current)
     if not validity or validity.status != "ELIGIBLE" or validity.decision_id != source["metadata"].get("temporal_decision_id"):
         return
     try:
-        yield from (item for item in _edition_facts(survey, pins[0], project, scope, current, validity) if not entries.get(item[0]))
+        yield from (item for item in _edition_facts(survey, pins[0], project, scope, current, validity, entries) if not entries.get(item[0]))
     except (OSError, ValueError):
         return

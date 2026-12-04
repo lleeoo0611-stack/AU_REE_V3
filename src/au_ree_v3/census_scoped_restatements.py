@@ -32,6 +32,7 @@ _CLASS = re.compile(r"(?:measured|indicated|inferred|total)(?:\(\d+\))?", re.I)
 _PRIMARY_RELEASE = re.compile(r"\b(?:maiden Mineral Resource estimate|announce a significant Resource increase and upgrade)\b", re.I)
 _ORIGINAL_UPDATE = re.compile(r"\b(?:an update to the .+? mineral resource estimate is summarised below|"
                               r"is pleased to announce revised Mineral Resource estimates|"
+                              r"have completed an updated resource estimation of|"
                               r"are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed)\b", re.I)
 _RELEASE_CITATION = re.compile(r"\bMineral Resources previously reported to the ASX on (\d{1,2} [A-Za-z]+ \d{4})", re.I)
 
@@ -272,7 +273,8 @@ def read_classified_panel(document, table, classes):
     return ClassifiedPanel(" ".join(caption.text.split()), f"PDF page {page}, line {heading}", columns, rows, cutoffs[0], evidence)
 
 
-def _classified_scope_id(entries, scope, rows, source, validity):
+def bound_scope_statement_id(entries, scope, rows, source, validity):
+    """Use the existing statement ID or recover it from two matched inferred readings."""
     if statement := scope.get("statement_id"):
         return statement
     # Some table captions predate statement IDs. Recover the ID from a matched quantitative pair in the panel.
@@ -324,14 +326,23 @@ def _verified_reaffirmation(survey, pin, edition, document, original, last_row, 
 def verified_asx_reaffirmation(survey, edition, original, cutoff):
     """Qualify a previously matched ASX restatement under the original decision."""
     sha, capture = edition["sha256"], edition["receipt_sha256"]
-    proof = verify_publisher_edition({"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
-                                      "source_sha256": sha, "capture_sha256": capture},
-                                     receipt=json.loads(survey.cas.read(capture)), edition=edition,
-                                     timezone=survey.research_timezone, reference_sha=capture)
+    if edition.get("display_disclosure_capture_sha256") == capture:
+        verified, proof = exact_dated_asx_pdf(survey.cas, {
+            "url": edition["final_url"], "source_sha256": sha, "intake_sha256": capture,
+        }, survey.research_timezone)
+        if verified["acquired_at"] != edition["acquired_at"]:
+            raise ValueError("The ASX report acquisition differs from the qualified display edition")
+        evidence = (proof,)
+    else:
+        proof = verify_publisher_edition({"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
+                                          "source_sha256": sha, "capture_sha256": capture},
+                                         receipt=json.loads(survey.cas.read(capture)), edition=edition,
+                                         timezone=survey.research_timezone, reference_sha=capture)
+        evidence = (*validate_edition_proofs(survey.cas, edition, survey.research_timezone), proof)
     return evaluate_temporal(source_sha256=sha, cutoff=cutoff, publication_date=proof.public_on,
                                  historical_date_upper_bound=original.publication_date, acquired_at=edition["acquired_at"],
                                  reacquired_at=edition["reacquired_at"], historical_bound_origin=original,
-                                 evidence=(*validate_edition_proofs(survey.cas, edition, survey.research_timezone), proof),
+                                 evidence=evidence,
                                  historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
 
 
@@ -353,7 +364,7 @@ def _classified_publication(survey, pin, project, entries, scope, current, valid
             or source["locator"].split(", columns", 1)[0] != after.locator
             or (before.columns, before.rows, before.cutoff) != (after.columns, after.rows, after.cutoff)):
         return None
-    statement_id = _classified_scope_id(entries, scope, after.evidence_rows, source, validity)
+    statement_id = bound_scope_statement_id(entries, scope, after.evidence_rows, source, validity)
     if not statement_id:
         return None
     day = original_decision.publication_date

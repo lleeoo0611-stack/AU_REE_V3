@@ -202,6 +202,38 @@
   ],
   "scoped_editions": [
     {
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "subject": "Deep Leads",
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20240502/pdf/0634x8c70tcj45.pdf",
+        "source_sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b",
+        "intake_sha256": "ccbfb1095f16c7c926e09ddd40ac638e056eb4672f23eb6dee1433ada6eeb12d",
+        "cover_date": "2 May 2024",
+        "table": {
+          "page": 1,
+          "quote": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+          "last_row_line": 56,
+          "last_note_line": 59
+        },
+        "model": {
+          "page": 1,
+          "quote": "identified mineralised outline, and includes the Wind Break deposit for the first time."
+        },
+        "declaration": "ABx Group (ASX: ABX) (“ABx” or “the Company”) and its consultants have completed an updated resource estimation of the Deep Leads – Rubble Mound and Wind Break rare earth"
+      },
+      "report_sha256": "7ac52eea7e17cd0a90226763b0f8653e80f8738f5b36329d5680a516f1f9c797",
+      "report_table": {
+        "page": 6,
+        "quote": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+        "last_row_line": 47,
+        "last_note_line": 50
+      },
+      "restatement_model": {
+        "page": 6,
+        "quote": "29% of the mineralised outline, and included the Wind Break deposit for the first time. (see Table 1)"
+      }
+    },
+    {
       "project_id": "AU-524c37fc04cf47bf8dca",
       "subject": "West Balranald",
       "original": {
