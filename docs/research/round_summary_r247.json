@@ -1,6 +1,6 @@
 {
   "base_commit": "21f73d4c9bc9baea6cfc930c17740e4d331960f4",
-  "candidate_id": "83c1385f5aa9f81fa6ee404e4f8ea58bda3bd3a1cc669b3db75a51226b6c6761",
+  "candidate_id": "1651bcf96ffe73e673ba2df2b3a57edea24919fe122d44690267f2ffbd6fa9e8",
   "census_v1_freeze_ready": false,
   "ci": {
     "commit": null,
@@ -83,12 +83,12 @@
       185
     ],
     "private_references": 0,
-    "receipt_mb": 0.23022,
+    "receipt_mb": 0.23038,
     "src_python_loc": 126,
     "tests_python_loc": 28,
     "tools_python_loc": 0
   },
-  "examined_code_commit": "bfa93b2fc3c46fda41922c1bcb27ff243ba214ad",
+  "examined_code_commit": "05346e7277431ae702792f79726709a3d69a43c0",
   "file_lifecycle": {
     "added": [
       "docs/research/round_summary_r247.json",
@@ -137,8 +137,8 @@
   "phase_timing": {
     "development": 0,
     "fetch": 0,
-    "full": 21.557,
-    "parse": 299.039,
+    "full": 21.417,
+    "parse": 294.435,
     "quick": 0.117,
     "reporting": 0
   },
@@ -1724,7 +1724,9 @@
       "follow_up_estimate": {
         "basis": "Fingerboards HMC identity is explicit in the publisher guide. Additional candidates await same-project, saleable-product, and stage validation.",
         "column_id": "product",
-        "supported_candidate_cells": 1
+        "raw_location_cells": 24,
+        "supported_candidate_cells": 1,
+        "target_cells": 59
       },
       "funnel": {
         "NO_LOCATED_ANNUAL_FORECAST": 51,
@@ -2040,10 +2042,10 @@
           "unmapped_formal_values": "PASS",
           "verified_reference_values": "PASS"
         },
-        "candidate_id": "83c1385f5aa9f81fa6ee404e4f8ea58bda3bd3a1cc669b3db75a51226b6c6761",
+        "candidate_id": "1651bcf96ffe73e673ba2df2b3a57edea24919fe122d44690267f2ffbd6fa9e8",
         "exit_code": 2,
-        "peak_rss_kib": 494272,
-        "seconds": 119.67,
+        "peak_rss_kib": 494164,
+        "seconds": 117.071,
         "side": "a"
       },
       {
@@ -2052,10 +2054,10 @@
           "unmapped_formal_values": "PASS",
           "verified_reference_values": "PASS"
         },
-        "candidate_id": "83c1385f5aa9f81fa6ee404e4f8ea58bda3bd3a1cc669b3db75a51226b6c6761",
+        "candidate_id": "1651bcf96ffe73e673ba2df2b3a57edea24919fe122d44690267f2ffbd6fa9e8",
         "exit_code": 2,
-        "peak_rss_kib": 482728,
-        "seconds": 120.007,
+        "peak_rss_kib": 483128,
+        "seconds": 118.002,
         "side": "b"
       }
     ],
@@ -2245,10 +2247,10 @@
     ],
     "display_output_sha256": {
       "census.csv": "2ed98382c7a3bbe296b0fe8cb878233d45589860f0494e3125234b80a9ab76ce",
-      "census.json": "86bdbe0e3b0db0f017bdbf5386e2d8c5c4c405c75e286d09c9daf71fc5f545ca",
+      "census.json": "57b48b08650a85cd086bdf5584ee9d9d13eb009b6473afc527b7587058ef046f",
       "census_long.csv": "dd279a242beddf4229a0ef76065ae78b25a731bab827c502cf57645516e7878b",
       "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
-      "manifest.json": "59e8f0d8e7af8705e274220766079882aa72995bd66b5ee56270705d62d3eaad",
+      "manifest.json": "d1b20d73df69a0127c73312c0fad8f20bdaf1dbb9ac651be54b558b9ec175331",
       "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
     },
     "formal_values_exact": 91,
@@ -2376,7 +2378,7 @@
     },
     "local_suite": [
       "----------------------------------------------------------------------",
-      "Ran 1168 tests in 21.557s",
+      "Ran 1168 tests in 21.417s",
       "",
       "OK (skipped=123)"
     ],
