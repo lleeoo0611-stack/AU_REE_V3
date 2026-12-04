@@ -401,3 +401,5 @@ R230 核驗四案原報分類噸數及表區，候選展示增至 1,533 格。 [
 R231 核驗 Copi 分類小計與 Mons 副產品原報，候選展示增至 1,536 格。 [逐格核驗](../research/census_inferred_subtotal_byproduct_r231.md)
 
 R232 篩查全案氧化物缺格並核驗 Donald MIN5532 的 NdPr 比例，候選展示增至 1,537 格。 [逐格核驗](../research/census_oxide_family_readback_r232.md)
+
+R233 批次核查 75 格 Dy＋Tb 缺值並補入 Koppamurra 原報比例，候選展示增至 1,538 格。 [逐格核驗](../research/census_reported_dytb_readback_r233.md)

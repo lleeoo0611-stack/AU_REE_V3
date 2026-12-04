@@ -28,6 +28,14 @@ _HM_NDPR_SHARE = re.compile(
     rf"{NUMBER}% and includes (?P<treo>{NUMBER})% total rare earth oxides \(TREO\), comprising "
     rf"(?P<share>{NUMBER})% neodymium/praseodymium \(NdPr\) oxide\b", re.I,
 )
+_REPORTED_DYTB_APPROXIMATION = re.compile(
+    rf"\bdysprosium and terbium \(approximately (?P<share>{NUMBER})% of TREO combined\)", re.I,
+)
+_RESOURCE_TOTAL_SUMMARY = re.compile(
+    rf"\btotal Mineral Resource estimate of (?P<mass>{NUMBER}) Mt at (?P<treo>{NUMBER}) ppm TREO\b"
+    r".{1,360}?The Mineral Resource estimate was updated in (?P<year>\d{4}) and is summarised in Table (?P<table>\d+)\.",
+    re.I,
+)
 _MAGNET_MEMBERS = re.compile(
     r"The deposit contains valuable magnet REEs; neodymium \(Nd\), praseodymium \(Pr\), "
     r"dysprosium \(Dy\) and terbium \(Tb\),", re.I,
@@ -315,6 +323,93 @@ def _crossfoot_facts(document, entries, binding):
     return parent, definition, reading(document, binding, definition)
 
 
+def _material_mass(document, panel, row):
+    page = panel["anchor"]["page"]
+    header, unit_line = panel["tiers"]
+    label = _one(span for span in _line_values(document, page, header) if span.text == "Material")
+    unit = _one(span for span in _line_values(document, page, unit_line)
+                if label and span.text == "Mt" and column_spans_overlap(span, label))
+    value = _one(span for span in _line_values(document, page, row)
+                 if label and column_spans_overlap(span, label) and re.fullmatch(NUMBER, span.text))
+    if not unit or not value:
+        raise ValueError("Missing original resource tonnage in the material column")
+    return {"literal": value.text, "header": label.to_dict(), "unit": unit.to_dict(), "value": value.to_dict()}
+
+
+def _matching_continued_total(document, panels, rows, labels):
+    grids = []
+    for panel, row, label in zip(panels, rows, labels, strict=True):
+        anchor = _line_anchor(document, panel["anchor"])
+        header, unit = panel["tiers"]
+        if not anchor or not panel["anchor_end"] < header < unit < row:
+            raise ValueError("Missing the original continuation panel")
+        lines = document.locate(anchor["page"]).text.splitlines()
+        if row > len(lines) or any(is_numbered_table_caption(line) for line in lines[panel["anchor_end"]:row]):
+            raise ValueError("Continuation crosses the original table boundary")
+        tier, units, values = [tuple(span.text for span in _line_values(document, anchor["page"], n))
+                               for n in (header, unit, row)]
+        if not values or values[0] != label or not len(tier) == len(units) == len(values):
+            raise ValueError("Missing the original continuation total row")
+        grids.append((tier[1:], units[1:], values[1:]))
+    return grids[0] == grids[1]
+
+
+def _same_resource_summary(document, pin, binding, rows):
+    summary = _line_anchor(document, pin["estimate_summary"])
+    named = _one(_RESOURCE_TOTAL_SUMMARY.finditer(summary["quote"])) if summary else None
+    first, second = pin["panels"]
+    if not named or not re.match(rf"Table {re.escape(named['table'])}\b", first["anchor"]["quote"], re.I):
+        raise ValueError("Missing a scoped estimate summary and its numbered resource table")
+    if not re.search(rf"\b{re.escape(named['year'])}\b", binding["parent"]["quote"]):
+        raise ValueError("The resource tables must report the same estimate year")
+    first_row, second_row, label = pin["total_rows"]
+    original = _print_cells(document, first, label, first_row,
+                            (("TREO", "ppm"), ("Nd2O3", "ppm"), ("Pr6O11", "ppm")))
+    original["Material"] = _material_mass(document, first, first_row)
+    full_row, continued_row, total_label = binding["rows"][-1]
+    comparable = {**rows[total_label], "Material": _material_mass(document, binding["panels"][0], full_row)}
+    if (original["Material"]["literal"], original["TREO"]["literal"]) != (named["mass"], named["treo"]) or any(
+        original[species]["literal"] != comparable[species]["literal"] for species in original
+    ) or not _matching_continued_total(document, (second, binding["panels"][1]),
+                                       (second_row, continued_row), (label, total_label)):
+        raise ValueError("The printed resource totals and component grades differ")
+    original.update({species: comparable[species] for species in _PAIRS["hree_dytb"]})
+    return summary, original, named["year"]
+
+
+def _reported_dytb_approximation(document, binding, details):
+    pin = binding["dytb_approximation"]
+    original = _line_anchor(document, pin["approximation"])
+    match = _one(_REPORTED_DYTB_APPROXIMATION.finditer(original["quote"])) if original else None
+    summary, components, year = _same_resource_summary(document, pin, binding, details["row_reconciliation"])
+    if not match or original["page"] != summary["page"]:
+        raise ValueError("The original approximation must be in the same resource summary")
+    token = match["share"]
+    checked_interval = verify_printed_group(token, [components[species]["literal"] for species in _PAIRS["hree_dytb"]],
+                                           components["TREO"]["literal"])
+    return token, original, {
+        "paired_oxide_grade_witnesses": components, "reported_context_witness": summary, "cutoff": details["cutoff"],
+        "table_reference": pin["panels"][0]["anchor"], "matching_estimate_table": binding["parent"],
+        "approximation_cross_check_interval": checked_interval, "reported_estimate_year": year,
+    }
+
+
+def _dytb_approximation_fact(document, binding, details, edition, temporal, parent, timing):
+    try:
+        token, original, witnesses = _reported_dytb_approximation(document, binding, details)
+    except (DocumentError, IndexError, ValueError):
+        return None
+    trace = source_anchor(edition, **original, rule=RULE, published_at=temporal.publication_date or "",
+                          temporal_decision_id=temporal.decision_id, parent_scope=parent["evidence"],
+                          display_only=True, **witnesses, **timing)
+    return "hree_dytb", f"≈{token}", trace, {
+        "raw_value": f"approximately {token}", "raw_unit": "%", "unit": "% of TREO",
+        "basis": "+".join(_PAIRS["hree_dytb"]), "material": "REPORTED_TREO",
+        "category": parent["category"], "scope": parent["scope"], "statement_id": parent["statement_id"],
+        "statement_date": witnesses["reported_estimate_year"], "date_basis": "REPORTED_ESTIMATE_YEAR",
+    }
+
+
 def _crossfoot_group_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
     for binding in bindings:
         field = binding["field"]
@@ -345,6 +440,9 @@ def _crossfoot_group_facts(entries, bindings, project, scoped, survey, qualified
             "category": details_category, "scope": parent["scope"],
             "statement_date": details.get("bound_estimate_date", parent["statement_date"]),
             "statement_id": parent["statement_id"], "native_precision": precision}
+        if binding.get("dytb_approximation") and not entries.get("hree_dytb"):
+            if pair_fact := _dytb_approximation_fact(document, binding, details, edition, temporal, parent, timing):
+                yield pair_fact
 
 
 def _class_masses(document, caption, header, rows, summary):

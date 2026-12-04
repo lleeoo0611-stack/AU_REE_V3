@@ -1,7 +1,9 @@
 import copy
 import unittest
 
-from au_ree_v3.census_reported_group_lanes import _crossfoot_facts, _print_cells, _read_group, _reported_class_subtotal, verify_printed_group
+from au_ree_v3.census_reported_group_lanes import (
+    _crossfoot_facts, _print_cells, _read_group, _reported_class_subtotal, _reported_dytb_approximation, verify_printed_group,
+)
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -22,6 +24,39 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_reported_dytb_approximation_requires_identical_resource_totals_and_printed_pair(self):
+        quote = "dysprosium and terbium (approximately 3% of TREO combined)"
+        summary = ("The total Mineral Resource estimate of 243 Mt at 751 ppm TREO is reported here. "
+                   "The Mineral Resource estimate was updated in 2026 and is summarised in Table 2.")
+        caption = "Table 2 Global Mineral Resource Estimate"
+        continued = "Summary of Global Mineral Resources continued"
+        detailed = "Table 3 Global Mineral Resource estimate 2026"
+        grid = "\n".join((caption, row("Class", "Material", "TREO", "Nd2O3", "Pr6O11"),
+                          row("", "Mt", "ppm", "ppm", "ppm"), row("Total", "243", "751", "132", "35"),
+                          continued, row("Class", "Dy2O3", "Tb4O7"), row("Category", "ppm", "ppm"), row("Total", "19", "4")))
+        full = grid.replace(caption, detailed).replace("Total", "Grand Total")
+        panels = [{"anchor": ref(page, start, label), "anchor_end": start, "tiers": (start + 1, start + 2)}
+                  for page, start, label in ((2, 1, caption), (2, 5, continued), (3, 1, detailed), (3, 5, continued))]
+        binding = {"parent": ref(3, 1, detailed), "panels": panels[2:], "rows": [(4, 8, "Grand Total")],
+                   "dytb_approximation": {"approximation": ref(1, 1, quote), "estimate_summary": ref(1, 2, summary),
+                                          "panels": panels[:2], "total_rows": (4, 8, "Total")}}
+        details = {"cutoff": {"quote": "above 325 ppm TREO-CeO2"}, "row_reconciliation": {
+            "Grand Total": {species: {"literal": value} for species, value in
+                            (("TREO", "751"), ("Nd2O3", "132"), ("Pr6O11", "35"), ("Dy2O3", "19"), ("Tb4O7", "4"))}}}
+        document = PDFDocument(SHA, (quote + "\n" + summary, grid, full), "native-layout")
+        token, original, evidence = _reported_dytb_approximation(document, binding, details)
+        self.assertEqual((token, original["quote"]), ("3", quote))
+        self.assertEqual(evidence["reported_estimate_year"], "2026")
+        for after in (grid.replace("243", "250"), grid.replace("19", "18"), grid.replace("Tb4O7", "Lu2O3")):
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                _reported_dytb_approximation(PDFDocument(SHA, (quote + "\n" + summary, after, full), "native-layout"),
+                                             binding, details)
+        wrong_quote = quote.replace("3%", "13%")
+        binding["dytb_approximation"]["approximation"] = ref(1, 1, wrong_quote)
+        with self.assertRaises(ValueError):
+            _reported_dytb_approximation(PDFDocument(SHA, (wrong_quote + "\n" + summary, grid, full), "native-layout"),
+                                         binding, details)
+
     def test_ndpr_share_requires_matching_scope_heavy_mineral_basis_cutoff_and_printed_components(self):
         caption = "Table 6: Example Mineral Resource for MIN1"
         summary = ("The heavy mineral (HM) grade of the updated MIN1 Mineral Resource is 4.0% and includes 1.4% "
