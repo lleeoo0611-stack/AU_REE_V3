@@ -180,7 +180,8 @@ def published_mine_site_geography(profile, registry, survey, cutoff, projects):
     case_ids = [pin["project_id"] for pin in profile["bindings"]]
     if len(set(case_ids)) != len(case_ids):
         raise ValueError("Published mine site profile repeats a project")
-    release_id = sha256(canonical_json(profile).encode()).hexdigest()
+    site_profile = {"schema": profile["schema"], "bindings": profile["bindings"]}
+    release_id = sha256(canonical_json(site_profile).encode()).hexdigest()
     selected = {}
     for pin in profile["bindings"]:
         project = pin["project_id"]
