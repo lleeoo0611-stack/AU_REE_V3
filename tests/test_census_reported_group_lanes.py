@@ -2,6 +2,7 @@ import copy
 import unittest
 
 from au_ree_v3.census_combined_resource_grid import read_published_class_grade
+from au_ree_v3.census_class_section_resources import read_native_class_subtotal
 from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
@@ -27,6 +28,33 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_native_subtotal_keeps_approximation_and_rejects_other_table_or_cutoff(self):
+        caption = "The Example Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO"
+        dry = "Mineral Resource tonnages are reported on a dry basis."
+        summary = "Measured and Indicated Mineral Resources total approximately 12.501 Mt, representing 56% of the resource."
+        lines = [caption, row("Classification", "Tonnes (Mt)"), row("Measured", "5.00"), row("Indicated", "7.50"),
+                 row("Inferred", "10.00"), row("Total", "22.50"), dry, "", summary]
+        pin = {"caption": ref(1, 1, caption), "dry_basis": ref(1, 7, dry), "summary": ref(1, 9, summary),
+               "header_line": 2, "rows": [3, 4, 5, 6]}
+        selected = {"page": 1, "quote": "Total 22.50", "locator": "PDF page 1, line 6, columns 20-24; whole resource"}
+
+        def read(text, profile=pin, selected_total=selected, cutoff=("300", "ppm", "TREO")):
+            return read_native_class_subtotal(PDFDocument(SHA, ("\n".join(text),), "fixture"), profile, selected_total, cutoff)
+
+        number, approximate, interval, anchor, details = read(lines)
+        self.assertEqual((number, approximate, interval, anchor["locator"]), ("12.501", True, ("12.5005", "12.5015"),
+                                                                                 "PDF page 1, line 9"))
+        self.assertEqual(details["classification_masses"]["Indicated"]["number"], "7.50")
+        with self.assertRaises(ValueError):
+            read(lines, cutoff=("600", "ppm", "TREO"))
+        with self.assertRaises(ValueError):
+            read(lines, selected_total={**selected, "quote": "Total 23.50"})
+        with self.assertRaises(ValueError):
+            read(lines[:7] + ["Table 2: higher grade subset"] + lines[8:])
+        bad_summary = summary.replace("12.501", "13.500")
+        with self.assertRaises(ValueError):
+            read(lines[:8] + [bad_summary], {**pin, "summary": ref(1, 9, bad_summary)})
+
     def test_compilation_binds_the_printed_contained_treo_column(self):
         heading = "Mineral resource compilation"
         rounding = "Resource estimates have been rounded"
