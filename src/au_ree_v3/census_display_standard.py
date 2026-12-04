@@ -12,9 +12,10 @@ import tarfile
 
 from .census_class_disclosure import resource_disclosure_reviews, unpopulated_display_status
 from .census_display import display_csv, verify_display_document
+from .census_display_development import link_legacy_exploration, positioned_exploration_entry
 from .census_display_evidence import (
     QUALIFIED_STOCK_CODE, audit_mre_window, checked_source_bytes, configured_websites, latest_announcement_evidence,
-    evidence_timezone, exploration_facts, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
+    evidence_timezone, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
     native_formal_quote, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
 )
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
@@ -34,7 +35,6 @@ from .census_input_diagnosis import CensusSourceSurvey
 from .census_interpreted_deposits import interpreted_deposit_facts
 from .census_legacy_exceptions import POLICY_FILE, apply_legacy_exceptions
 from .contracts import canonical_json
-from .development import exploration_code
 from .official_geography import validate_government_point_cell
 from .registry import PROJECT_ID, SHA256, load_profile, load_registry
 from .resource_attribute_geometry import reported_mineral_assemblage
@@ -334,22 +334,6 @@ def link_legacy_forecasts(project, frozen, links):
             for part in parts:
                 matches[part].setdefault("legacy_snapshot_values", []).append(old)
             links[pid, legacy, old] = target
-
-
-def link_legacy_exploration(projects, web, selected, inputs, editions, survey, manifest, links):
-    timezone, cutoff = evidence_timezone(manifest), manifest["cutoff"]
-    scoped = {(pid, e["sha256"]): e for pid, records in editions.items() for e in records}
-    for pid, event, token, scope, proof in exploration_facts(inputs, scoped, survey, timezone, cutoff):
-        values = {"development_stage_code": exploration_code(bool(selected[pid])),
-                  "development_stage_category": "探勘", "development_stage": f"探勘（{token} · {scope}）"}
-        if any(value != web[pid][key] for key, value in values.items()):
-            continue
-        if all((pid, key, value) in links for key, value in values.items()):
-            continue
-        item = entry(values["development_stage"], "PUBLISHED_EXPLORATION", proof, scope=scope, statement_date=event)
-        item["legacy_snapshot_values"] = list(values.values())
-        projects[pid]["entries"]["development_stage"].append(item)
-        links.update({(pid, key, value): "development_stage" for key, value in values.items()})
 
 
 def add_public_evidence(projects, inputs, registry, editions, survey, manifest):
@@ -799,7 +783,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                    (i["value"] == value or (i["raw_value"], i["raw_unit"]) ==
                     (fields.get("raw_value"), fields.get("raw_unit"))) for i in items):
             items.append(entry(value, origin, proof, **fields))
-    link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links)
+    link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links, entry)
     archived_notices = official_announcement_index_facts(inputs.get("public_disclosure_bundle"), registered, survey.cas, manifest["cutoff"])
     for pid, project in projects.items():
         add_estimate_context(project, by_project[pid], refs)
@@ -811,6 +795,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
                             manifest["cutoff"], spec["columns"], inputs)
+        positioned_exploration_entry(project, registered[pid], scoped, by_project[pid], inputs, survey, manifest, entry)
         add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))

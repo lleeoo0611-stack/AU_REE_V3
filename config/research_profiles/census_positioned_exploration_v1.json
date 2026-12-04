@@ -1,0 +1,18 @@
+{
+  "schema": "census-positioned-exploration-v1",
+  "bindings": [
+    {
+      "project_id": "AU-2af694147ae21c393820",
+      "source_sha256": "2216995c003de902672e4cb90be0b6d3049e94dd5f812b92b9c970029ae4cb23",
+      "receipt_sha256": "5a0615b7e815aa8ef817f71c2d2e333109612ba8e5b08463d8d6e28ab5c3b201",
+      "physical_page": 50,
+      "scope": "Lake Campion",
+      "statement_lines": [
+        13,
+        15
+      ],
+      "column_start": 64,
+      "caption_line": 26
+    }
+  ]
+}

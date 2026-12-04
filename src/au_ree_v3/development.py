@@ -530,24 +530,30 @@ def _exploration_results_date_matches(date_token, statement, release_date, resul
     )
 
 
+def explicit_exploration_event(date_token, quote):
+    """Check explicit, completed exploration wording with a date in that statement."""
+    marker = rf"{_EXPLORATION_DATE_INTRO}(?:[A-Za-z]+(?:\s+20\d{{2}})?\s+and\s+)?{re.escape(date_token)}\b"
+    identified_date = re.search(marker, quote, re.I) or re.search(
+        rf"{_EXPLORATION_REFERENCE_TITLE}{re.escape(date_token)}\b", quote, re.I,
+    )
+    return bool(identified_date and _EXPLORATION_ACTIVITY.search(quote) and _EXPLORATION_DONE.search(quote)
+                and not _EXPLORATION_NOT_ACTUAL.search(quote))
+
+
 def exploration_activity_matches(date_token, statement, scope, anchors=()):
     """Revalidate a historical activity date or a source's dated result release."""
     roles = {anchor.role: anchor for anchor in anchors}
     quote = statement.quote
-    marker = rf"{_EXPLORATION_DATE_INTRO}(?:[A-Za-z]+(?:\s+20\d{{2}})?\s+and\s+)?{re.escape(date_token)}\b"
     scoped = _span_gap(statement, scope) <= 160
     if section := roles.get("DEVELOPMENT_SCOPE_SECTION"):
         scoped = section.page == statement.page and len(section.quote) <= MILESTONE_SCOPE_SECTION_LIMIT and all(
             section.text_span["start"] <= anchor.text_span["start"] < anchor.text_span["end"] <= section.text_span["end"]
             for anchor in (statement, scope)
         )
-    identified_date = re.search(marker, quote, re.I) or re.search(
-        rf"{_EXPLORATION_REFERENCE_TITLE}{re.escape(date_token)}\b", quote, re.I,
-    )
     return (
         statement.role == "DEVELOPMENT_STAGE_CLAIM" and scope.role == "DEVELOPMENT_PROJECT_SCOPE"
         and statement.page == scope.page and scoped and not _EXPLORATION_NOT_ACTUAL.search(quote)
-        and (bool(identified_date and _EXPLORATION_ACTIVITY.search(quote) and _EXPLORATION_DONE.search(quote))
+        and (explicit_exploration_event(date_token, quote)
              or _exploration_results_date_matches(date_token, statement, roles.get("DEVELOPMENT_EXPLORATION_RESULTS_DATE"),
                                                  roles.get("DEVELOPMENT_EXPLORATION_RESULT")))
     )
@@ -577,6 +583,12 @@ def read_exploration_evidence(binding, edition, document, proofs, cutoff):
     token = binding.get("event_date_token")
     if not token or not exploration_activity_matches(token, statement, scope, anchors[2:]):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "EXPLORATION_ACTIVITY_DATE_OR_SCOPE_UNBOUND")
+    event_date, publication, decision = exploration_event_timing(token, edition, proofs, cutoff)
+    return event_date, token, publication, anchors, decision
+
+
+def exploration_event_timing(token, edition, proofs, cutoff):
+    """Use the shared scope-independent temporal gate for a bound exploration event."""
     event_date = reported_calendar_date(token)
     published = edition.get("publication_date")
     decision = evaluate_temporal(
@@ -587,7 +599,7 @@ def read_exploration_evidence(binding, edition, document, proofs, cutoff):
     known_publication = published or decision.earliest_proven_public_date
     if known_publication and calendar_precedes(known_publication, event_date):
         raise DocumentError("SCIENTIFIC_CONFLICT", "HISTORICAL_EXPLORATION_AFTER_ISSUER_PUBLICATION")
-    return event_date, token, known_publication, anchors, decision
+    return event_date, known_publication, decision
 
 
 def _review(binding, edition, document, proofs, cutoff, ordinal):
