@@ -13,5 +13,69 @@
       "issuer_index_intake_sha256": "0257991812448ae52a67f3aef04fdd92a3c91c87df407f864251db81484e2b7d",
       "pdf_intake_sha256": "85862768109eb5c72f4174c3100c15768b94da84cde65b381b90119de73770b9"
     }
+  ],
+  "weblink_updates": [
+    {
+      "project_id": "AU-447261eed0e81eae88bf",
+      "ticker": "ADC",
+      "source_sha256": "22016f67e614f73963e5a2252e0ec78184ed3906d668649e0dbdb17c365dba59",
+      "capture_sha256": "b0009492a465ae2569c98767f3ced07a1f65aeb0e6278d37b2c5bab0efb381f1",
+      "scope_reference": "Goschen Central",
+      "year": 2024,
+      "issuer_page_url": "https://acdcmetals.com.au/investors/asx-announcements/",
+      "frame_url": "https://wcsecure.weblink.com.au/Clients/acdcmetals/headlineContents.aspx?",
+      "feed_url": "https://wcsecure.weblink.com.au/Clients/acdcmetals/HeadlineJsonP.aspx?numberHdPerPage=20&pageNumber=1&hdGroup=0&year=2024&searchWord=",
+      "exchange_document_id": "02890838",
+      "issuer_page_intake_sha256": "d1901d3fcaa02e7667514488c06678ddbb6cbfd663e155e602f94a8932f59df3",
+      "feed_intake_sha256": "dc020475bd1952940994f99a7c4694621c0fc9dc28692ffb12c6dc4b96af23fc",
+      "exchange_index_intake_sha256": "b42fb43bda764c1d718d6f16e8aedf19c56a809bc3857c240812b4407492e7c1",
+      "anchors": {
+        "date": {
+          "page": 1,
+          "quote": "ASX Announcement: 3 December 2024",
+          "locator": "PDF page 1, lines 1-2"
+        },
+        "issuer": {
+          "page": 1,
+          "quote": "ASX: ADC ACDC Metals Delivers Significant Resource Upgrade for Heavy Mineral Sands and Rare Earth Elements at Goschen Central",
+          "locator": "PDF page 1, lines 7-8"
+        },
+        "declaration": {
+          "page": 1,
+          "quote": "Richard Boyce ACDC Metals Limited (ASX: ADC) (“ACDC Metals” or the “Company”) is pleased to report Non-Execu ve Director in accordance with the JORC Code 2012 an updated Mineral Resource Estimate at the Ivan Fairhall Goschen Central Project in western Victoria. The update incorporates the results of aircore Non-Execu ve Director drilling undertaken in CY2024. This is ACDC Metals’ second Mineral Resource Estimate since listing in January 2023, and sets the stage for additional resource growth and COMPANY SECRETARY economic studies at Goschen Central.",
+          "locator": "PDF page 1, lines 34-39"
+        },
+        "table_reference": {
+          "page": 1,
+          "quote": "Mineral Resource details are outlined in Table 1.",
+          "locator": "PDF page 1, line 44"
+        },
+        "caption": {
+          "page": 1,
+          "quote": "Table 1: Goschen Central Project Mineral Resource at 1% cut-off, for full results refer to Appendix 1.",
+          "locator": "PDF page 1, line 46"
+        },
+        "total": {
+          "page": 1,
+          "quote": "Total 620 2.2 8.4 11 21 22 3.0 0.45",
+          "locator": "PDF page 1, line 54"
+        },
+        "appendix": {
+          "page": 12,
+          "quote": "Appendix 1: Goschen Central Project Maiden Mineral Resource Estimate",
+          "locator": "PDF page 12, line 6"
+        },
+        "appendix_total": {
+          "page": 12,
+          "quote": "Total 620 2.2 21 4.2 8.4 11 21 22 3.0 0.45",
+          "locator": "PDF page 12, line 15"
+        },
+        "earlier": {
+          "page": 26,
+          "quote": " ACDC Metals Ltd engaged an external independent contractor to review the 2023 Maiden resource estimate, and provide input to the 2024 update.",
+          "locator": "PDF page 26, lines 8-9"
+        }
+      }
+    }
   ]
 }

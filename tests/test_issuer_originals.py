@@ -6,9 +6,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from au_ree_v3.issuer_originals import acquire_issuer_pack
-from au_ree_v3.issuer_publication import archive_index_url, file_url, index_url, parse_archive_index
+from au_ree_v3.issuer_publication import archive_index_url, file_url, index_url, parse_archive_index, parse_weblink_archive, weblink_archive_feed
+from au_ree_v3.census_public_disclosures import _weblink_document_locator
 from au_ree_v3.registry import load_profile, load_registry
 from au_ree_v3.sources import ContentStore, HttpResult, SCHEMA
 
@@ -24,6 +26,30 @@ Koppamurra Project Quarterly Activities Report<br><span class="page">14 pages</s
 
 
 class IssuerOriginalsTest(unittest.TestCase):
+    def test_weblink_archive_binds_owner_year_and_original_request(self):
+        root = "https://wcsecure.weblink.com.au/Clients/acdcmetals"
+        frame = root + "/headlineContents.aspx?"
+        html = f'<iframe src="{frame}"></iframe>'.encode()
+        feed, account = weblink_archive_feed(html, frame, 2024)
+        self.assertEqual(feed, root + "/HeadlineJsonP.aspx?numberHdPerPage=20&pageNumber=1&hdGroup=0&year=2024&searchWord=")
+        with self.assertRaises(ValueError):
+            weblink_archive_feed(html + html, frame, 2024)
+        link = root.lower() + "/headline.aspx?headlineid=3657278"
+        record = {"Symbol": "ADC", "HeadlineText": "2024 resource estimate update", "pdfLink": link,
+                  "datetime": "/Date(1733179766000)/", "fileSize": 122}
+        extra = {**record, "Symbol": "AR3"}
+        text = "wl_headlinesFunction(" + json.dumps({"headlines": [record, extra]}) + ',{"totalHeadlines":2});'
+        timezone = ZoneInfo("Asia/Taipei")
+        records = parse_weblink_archive(text.encode(), "ADC", account, 2024, timezone)
+        self.assertEqual(records, [{"url": link, "headline": record["HeadlineText"], "archive_day": "2024-12-03", "bytes": 122}])
+        self.assertEqual(parse_weblink_archive(text.encode(), "ADC", account, 2023, timezone), [])
+        with self.assertRaises(ValueError):
+            parse_weblink_archive((text + "extraCallback();").encode(), "ADC", account, 2024, timezone)
+        self.assertEqual(_weblink_document_locator({"url": link, "bytes": 122}, records), records[0])
+        for change in ({"bytes": 123}, {"url": link + "0"}, {"same_url_predecessor_sha256": ["a" * 64]}):
+            with self.assertRaises(ValueError):
+                _weblink_document_locator({"url": link, "bytes": 122, **change}, records)
+
     def test_archive_observed_rows_preserve_kind_and_report_date(self):
         self.assertEqual(archive_index_url("AR3", 2026),
                          "https://www.asx.com.au/asx/v2/statistics/announcements.do?by=asxCode&asxCode=AR3&timeframe=Y&year=2026")

@@ -15,7 +15,7 @@ from .development import reported_calendar_date
 from .documents import DocumentError
 from .issuer_publication import (
     PUBLICATION_SCHEMA, archive_index_url, file_url, index_url, is_dated_asx_pdf, parse_archive_index,
-    verify_publisher_edition,
+    parse_weblink_archive, verify_publisher_edition, weblink_archive_feed,
 )
 from .issuer_status import bind_index_scope, discover_named_project_witnesses, index_scope_aliases
 from .public_intake_schedule import verify_intake_objects
@@ -50,6 +50,52 @@ def exact_public_response(store, captures, url, mime):
         raise ValueError("Public disclosure changed its locator or response type")
     verify_intake_objects(store, row)
     return response
+
+
+def public_intake_rows(store, digest):
+    report = json.loads(store.read(digest))
+    if report["schema"] != RECEIPT_SCHEMA:
+        raise ValueError("Publication bound requires an exact public intake receipt")
+    return report["entries"]
+
+
+def _weblink_document_locator(edition, records):
+    matches = [record for record in records if record["url"] == edition["url"]]
+    if len(matches) != 1:
+        raise ValueError("Issuer archive does not identify one exact original request URL")
+    record, = matches
+    if edition.get("same_url_predecessor_sha256") or record["bytes"] != edition["bytes"]:
+        raise ValueError("Issuer archive listing does not identify the unchanged captured PDF")
+    return record
+
+
+def replay_weblink_publication(store, pin, edition, code, timezone):
+    """Join the issuer feed to the exchange archive and the unchanged frozen source."""
+    if (pin["ticker"] != code or pin["capture_sha256"] != edition["receipt_sha256"]
+            or pin["source_sha256"] != edition["sha256"] or pin["project_id"] not in edition["project_ids"]):
+        raise ValueError("The issuer archive requires the pinned project source capture")
+    year = pin["year"]
+    issuer = exact_public_response(store, public_intake_rows(store, pin["issuer_page_intake_sha256"]),
+                                   pin["issuer_page_url"], "text/html")
+    feed_url, account = weblink_archive_feed(store.read(issuer["sha256"]), pin["frame_url"], year)
+    if feed_url != pin["feed_url"]:
+        raise ValueError("The issuer page does not identify the claimed feed URL")
+    feed = exact_public_response(store, public_intake_rows(store, pin["feed_intake_sha256"]), feed_url, "application/json")
+    rows = parse_weblink_archive(store.read(feed["sha256"]), code, account, year, timezone)
+    record = _weblink_document_locator(edition, rows)
+    index = archive_index_url(code, year)
+    exchange = exact_public_response(store, public_intake_rows(store, pin["exchange_index_intake_sha256"]), index, "text/html")
+    refs = [row for row in parse_archive_index(store.read(exchange["sha256"]), code, year)
+            if (row["archive_day"], row["headline"]) == (record["archive_day"], record["headline"])]
+    if len(refs) != 1 or refs[0]["document_id"] != pin["exchange_document_id"]:
+        raise ValueError("Official exchange index does not corroborate the issuer's announcement identity")
+    original = validate_edition_proofs(store, edition, timezone)
+    proof = TemporalEvidence(edition["sha256"], "PUBLISHER_EDITION_RECORD", record["archive_day"],
+                             f"{index}#{refs[0]['document_id']}", exchange["sha256"])
+    return proof, original, {"issuer_page_sha256": issuer["sha256"], "issuer_feed_sha256": feed["sha256"],
+                             "issuer_feed_record": record, "exchange_record": refs[0],
+                             "exchange_index_sha256": exchange["sha256"], "original_capture_sha256": edition["receipt_sha256"],
+                             "archive_intake_sha256s": {key: value for key, value in pin.items() if key.endswith("_intake_sha256")}}
 
 
 _FAMILY_SCOPE = re.compile(r"(?:Area|Block|Phase|Stage)\s+\w+", re.I)

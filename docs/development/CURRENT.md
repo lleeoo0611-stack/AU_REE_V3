@@ -359,3 +359,5 @@ R209 以同版文字總列與附圖共同驗證 Wudinna 的原報 NdPr 品位，
 R210 核驗 Mount Ridley 的原報 NdPr 與 Koppamurra 的原報 MREO 占比，展示有值增至 1,487 格。 [逐格差異、原件核對及離線重播](../research/census_reported_resource_groups_r210.md)
 
 R211 核驗 Mount Ridley Blocks 1＋2 原始估算公告的有效日上界，展示有值增至 1,488 格。 [逐格差異、原件核對及離線重播](../research/census_original_estimate_publication_r211.md)
+
+R212 透過雙索引與凍結原件核驗 Goschen Central 估算上界，展示有值增至 1,489 格。 [逐格差異、原件核對及離線重播](../research/census_issuer_feed_estimate_bound_r212.md)
