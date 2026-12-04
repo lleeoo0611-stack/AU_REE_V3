@@ -453,3 +453,5 @@ R256 補入 Cummins Range 452.7 Mt 同版參照的 Inferred TREO 品位 2,900 pp
 R257 從原報回讀 Avonbank 40 Mt 及 West Balranald 4.5 Mt Inferred 礦石量，展示有值達 1,590 格。[逐格證據與雙 CAS 重播](../research/census_inferred_ore_mass_r257.md)
 
 R258 核驗 Brockman、Coburn 與 Copi 的原報估算期間，展示有值達 1,593 格。[逐格證據與雙 CAS 重播](../research/census_reported_estimate_periods_r258.md)
+
+R259 以發行人原件分級回讀 Dubbo／Toongi 的 Er₂O₃，展示有值達 1,594 格。[逐格漏斗、原件與雙 CAS 重播](../research/census_classified_erbium_r259.md)
