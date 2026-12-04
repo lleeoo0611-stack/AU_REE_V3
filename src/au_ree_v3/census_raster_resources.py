@@ -5,6 +5,7 @@ from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO, StringIO
 from pathlib import Path
+import re
 from subprocess import SubprocessError
 
 from .census_display_evidence import display_temporal, source_anchor
@@ -25,6 +26,12 @@ _CONTROLS = {
     "tonnage_header": "Classification Type Mt", "grade_header": "TREO ppm",
     "contained_header": "TREO tonnes", "block_heading": "Total", "method": "ISR & OP",
 }
+_SUMMARY_QUANTITY = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?"
+_NATIVE_SUMMARY = re.compile(
+    rf"(?P<category>Indicated|Inferred) Mineral Resource of (?P<ore_mt>{_SUMMARY_QUANTITY}) Mt "
+    rf"at (?P<treo_grade>{_SUMMARY_QUANTITY}) ppm TREO(?: representing [0-9]+% of the total inventory)?",
+    re.I,
+)
 
 
 def _raster(content, page_number, profile, engine, model):
@@ -106,18 +113,47 @@ def verify_resource_raster_precision(ore_mt, grade_ppm, contained_tonnes):
     return ore, grade, contained
 
 
-def _read_resource_row(raster, pin, model, engine):
+def native_resource_summary(quote, category):
+    """Read only an explicit single-class ore and TREO pair from the publisher's summary."""
+    matched = _NATIVE_SUMMARY.fullmatch(quote)
+    if not matched or matched["category"].casefold() != category.casefold():
+        raise ValueError("Native estimate summary differs from the raster class or basis")
+    return {key: matched[key] for key in ("ore_mt", "treo_grade")}
+
+
+def _native_witnesses(pdf, source_key, pin):
+    native = pin.get("native_summary")
+    if native is None:
+        return {}
+    page = native["physical_page"]
+    scope = bind_native_quote(pdf, source_key, page, native["scope_quote"], "RESOURCE_NATIVE_QUANTITY_SCOPE")
+    quantity = bind_native_quote(pdf, source_key, page, native["quote"], "RESOURCE_NATIVE_QUANTITY_WITNESS")
+    if not 0 < quantity.text_span["start"] - scope.text_span["end"] <= 900:
+        raise ValueError("Native quantity summary does not follow its resource scope")
+    tokens = native_resource_summary(quantity.quote, pin["controls"]["classification"]["literal"])
+    return {key: {"text": token, "native_summary_anchor": quantity.to_dict(), "scope_anchor": scope.to_dict()}
+            for key, token in tokens.items()}
+
+
+def _read_resource_row(raster, pin, model, engine, native):
     category = pin["controls"]["classification"]["literal"]
     expected = {**_CONTROLS, "classification": category}
     if category not in _CLASSES or expected != {key: item["literal"] for key, item in pin["controls"].items()}:
         raise ValueError("Unsupported classified raster resource layout")
+    image = pin["quantities"]
+    row_boxes = [pin["controls"][key]["box"] for key in ("classification", "method")]
+    row_boxes.extend(position["box"] for position in image.values())
+    if len({(box[1], box[3]) for box in row_boxes}) != 1:
+        raise ValueError("Resource quantities must align with the classified raster row")
     controls = {name: _read_position(raster, position, model, engine) for name, position in pin["controls"].items()}
     for name, control in controls.items():
         if control["text"].casefold() != pin["controls"][name]["literal"].casefold():
             raise ValueError("Resource raster row or header label differs")
-    readings = {key: _read_position(raster, pin["quantities"][key], model, engine, number=True)
-                for key, *_ in _COLUMNS}
-    intervals = verify_resource_raster_precision(*(read["text"] for read in readings.values()))
+    if native.keys() & image.keys() or (native.keys() | image.keys()) != {key for key, *_ in _COLUMNS}:
+        raise ValueError("Resource quantity slots have missing or competing witnesses")
+    readings = {**native, **{key: _read_position(raster, position, model, engine, number=True)
+                             for key, position in image.items()}}
+    intervals = verify_resource_raster_precision(*(readings[key]["text"] for key, *_ in _COLUMNS))
     return readings, intervals, controls
 
 
@@ -137,12 +173,15 @@ def _scoped_raster_facts(entries, pin, edition, temporal, survey, engine):
         return
     notes = [bind_native_quote(pdf, edition["source_key"], note["physical_page"], note["quote"], "RESOURCE_IMAGE_SCOPE")
              for note in pin["native_context"]]
+    native = _native_witnesses(pdf, edition["source_key"], pin)
     raster = _raster(survey.cas.read(digest), page, pin, engine, _MODEL)
-    readings, intervals, controls = _read_resource_row(raster, pin, _MODEL, engine)
+    readings, intervals, controls = _read_resource_row(raster, pin, _MODEL, engine, native)
     if sha256(_MODEL.read_bytes()).hexdigest() != engine["model_sha256"]:
         raise ValueError("Raster resource model changed during recognition")
     prefix, category = _CLASSES[pin["controls"]["classification"]["literal"]]
     for (key, raw_unit, unit, basis), (central, lower, upper) in zip(_COLUMNS, intervals, strict=True):
+        if key in native:
+            continue
         reading = readings[key]
         exponent = exact_unit_exponent(raw_unit, unit)
         output = format(central.scaleb(exponent), "f")
@@ -163,13 +202,21 @@ def _scoped_raster_facts(entries, pin, edition, temporal, survey, engine):
         }
 
 
+def _source_rows(cases):
+    for pin in cases:
+        yield pin
+        for row in pin.get("additional_rows", ()):
+            yield {**pin, "controls": {**pin["controls"], **row["controls"]},
+                   "quantities": row["quantities"], "native_summary": row["native_summary"]}
+
+
 def raster_resource_facts(entries, project, scoped, survey, qualified, inputs):
     profile = inputs.get(PROFILE)
     if profile is None:
         return
     if profile["schema"] != _SCHEMA:
         raise ValueError("Unexpected resource raster profile")
-    for pin in profile["cases"]:
+    for pin in _source_rows(profile["cases"]):
         if pin["project_id"] != project.project_id or not (edition := scoped.get(pin["source_sha256"])):
             continue
         temporal = display_temporal(qualified, edition)

@@ -215,7 +215,79 @@
             ]
           ]
         }
-      }
+      },
+      "additional_rows": [
+        {
+          "native_summary": {
+            "physical_page": 5,
+            "scope_quote": "91 sonic core drill holes across the Boland and Head prospects that have been drilled from 2024 through 2026.",
+            "quote": "Indicated Mineral Resource of 60 Mt at 572 ppm TREO representing 40% of the total inventory"
+          },
+          "controls": {
+            "classification": {
+              "box": [
+                0,
+                282,
+                78,
+                292
+              ],
+              "psm": 7,
+              "views": [
+                [
+                  5,
+                  null
+                ],
+                [
+                  3,
+                  185
+                ]
+              ],
+              "literal": "Indicated"
+            },
+            "method": {
+              "box": [
+                123,
+                282,
+                173,
+                292
+              ],
+              "psm": 7,
+              "views": [
+                [
+                  3,
+                  null
+                ],
+                [
+                  7,
+                  130
+                ]
+              ],
+              "literal": "ISR & OP"
+            }
+          },
+          "quantities": {
+            "treo_kt": {
+              "box": [
+                549,
+                282,
+                601,
+                292
+              ],
+              "psm": 7,
+              "views": [
+                [
+                  4,
+                  null
+                ],
+                [
+                  5,
+                  null
+                ]
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
