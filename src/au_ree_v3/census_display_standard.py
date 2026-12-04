@@ -21,7 +21,7 @@ from .census_display_evidence import (
 from .census_forecast_display import configured_study_projections
 from .census_resource_window import audit_mre_window
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
-from .census_display_paired_oxides import paired_original_oxide_grades
+from .census_display_paired_oxides import paired_cerium_mass, paired_original_oxide_grades
 from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
 from .census_oxide_disclosure import scoped_zero_oxide_count
@@ -679,6 +679,12 @@ def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, d
         cells["elements_reported"] = cell([entry(value, "REVIEWED_ORIGINALS", proof, **fields)])
 
 
+def add_paired_cerium_cell(project, statuses, scoped, survey, qualified, inputs):
+    if derived := paired_cerium_mass(project, statuses, scoped, survey, qualified, inputs["census_paired_cerium_mass_v1"]):
+        value, proof, fields = derived
+        project["cells"]["el_ceo2"] = cell((entry(value, "DISPLAY_DERIVATION", proof, **fields),))
+
+
 def pending_legacy_reason(legacy, current):
     if legacy in RESOURCE:
         return "RESOURCE_STATEMENT_UNBOUND"
@@ -823,6 +829,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                           and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
         finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
                        resource_disclosure_reviews(project, registered[pid], survey, inputs))
+        add_paired_cerium_cell(project, statuses, scoped, survey, qualified, inputs)
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
