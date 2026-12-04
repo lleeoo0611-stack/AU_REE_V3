@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from au_ree_v3.census_reported_group_lanes import _print_cells, _read_group, _reported_class_subtotal, verify_printed_group
+from au_ree_v3.census_reported_group_lanes import _crossfoot_facts, _print_cells, _read_group, _reported_class_subtotal, verify_printed_group
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -22,6 +22,38 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_ndpr_share_requires_matching_scope_heavy_mineral_basis_cutoff_and_printed_components(self):
+        caption = "Table 6: Example Mineral Resource for MIN1"
+        summary = ("The heavy mineral (HM) grade of the updated MIN1 Mineral Resource is 4.0% and includes 1.4% "
+                   "total rare earth oxides (TREO), comprising 18.2% neodymium/praseodymium (NdPr) oxide.")
+        basis = "% of Total HM"
+        cutoff = "Mineral Resource reported above a cut-off grade of 1.0% total HM."
+        grid = "\n".join((caption, "   " + basis, row("Class", "Pr6O11", "Nd2O3", "TREO"),
+                          row("Total", "0.055", "0.20", "1.4"), cutoff))
+        binding = {
+            "source_sha256": SHA, "parent_field": "mre_scope", "scope": caption, "category": "TOTAL",
+            "quantity": "HM_NDPR_SHARE_OF_TREO", "parent": ref(2, 1, caption), "definition": ref(1, 1, summary),
+            "shared_unit": ref(2, 2, basis), "cutoff": ref(2, 5, cutoff), "heading_line": 3, "total_row": 4,
+        }
+        entries = {
+            "mre_scope": [parent(caption, binding["parent"])], "mre_cutoff": [parent(caption, binding["cutoff"])],
+            "mre_date": [parent(caption, binding["parent"], statement_date="2025-12-31")],
+        }
+        document = PDFDocument(SHA, (summary, grid), "native-layout")
+        result = _crossfoot_facts(document, entries, binding)[2]
+        self.assertEqual((result[0], result[2]), ("18.2", ("18.15", "18.25")))
+        self.assertEqual(result[3]["bound_estimate_date"], "2025-12-31")
+        for before, after in (("0.20", "0.30"), (basis, "% of ore"), ("Total", "Inferred")):
+            changed_grid = grid.replace(before, after) if before != "Total" else grid.replace(row("Total", "0.055", "0.20", "1.4"),
+                                                                                  row("Inferred", "0.055", "0.20", "1.4"))
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                _crossfoot_facts(PDFDocument(SHA, (summary, changed_grid), "native-layout"), entries, binding)
+        changed_binding = {**binding, "definition": ref(1, 1, summary.replace("MIN1", "MIN2"))}
+        with self.assertRaises(ValueError):
+            _crossfoot_facts(PDFDocument(SHA, (changed_binding["definition"]["quote"], grid), "native-layout"), entries, changed_binding)
+        with self.assertRaises(ValueError):
+            _crossfoot_facts(document, {**entries, "mre_cutoff": []}, binding)
+
     def test_reported_class_subtotal_checks_class_units_cutoff_and_estimate_scope(self):
         caption = "Table 1: Updated Example Mineral Resource Estimate by classification at a 300ppm TREO lower cut-off grade."
         summary = "Measured and Indicated Resources total 15.4Mt @ 500ppm TREO."

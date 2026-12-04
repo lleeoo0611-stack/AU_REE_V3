@@ -23,6 +23,11 @@ _NUMBER_UNIT = re.compile(rf"(?P<number>{NUMBER})\s*(?P<unit>ppm|kg/t)?", re.I)
 _PAIRED_DISCLOSURE = re.compile(
     rf"(?P<value>{NUMBER}) ppm combined neodymium \(Nd2O3\) and praseodymium \(Pr6O11\)", re.I,
 )
+_HM_NDPR_SHARE = re.compile(
+    rf"The heavy mineral \(HM\) grade of the updated (?P<scope>[^.]+?) Mineral Resource is "
+    rf"{NUMBER}% and includes (?P<treo>{NUMBER})% total rare earth oxides \(TREO\), comprising "
+    rf"(?P<share>{NUMBER})% neodymium/praseodymium \(NdPr\) oxide\b", re.I,
+)
 _MAGNET_MEMBERS = re.compile(
     r"The deposit contains valuable magnet REEs; neodymium \(Nd\), praseodymium \(Pr\), "
     r"dysprosium \(Dy\) and terbium \(Tb\),", re.I,
@@ -256,6 +261,46 @@ def _declared_share(document, binding, definition):
     }
 
 
+def _hm_ndpr_share(document, binding, definition, entries, parent):
+    match = _one(_HM_NDPR_SHARE.finditer(definition["quote"]))
+    caption, unit, cutoff = (_line_anchor(document, binding[k]) for k in ("parent", "shared_unit", "cutoff"))
+    accepted_cutoff = _one(item for item in entries.get("mre_cutoff", ()) if
+        (item["evidence"].get("sha256"), item["evidence"].get("locator"), item["statement_id"]) ==
+        (binding["source_sha256"], binding["cutoff"]["locator"], parent["statement_id"]))
+    accepted_date = _one(item for item in entries.get("mre_date", ()) if
+        (item["evidence"].get("sha256"), item["statement_id"]) ==
+        (binding["source_sha256"], parent["statement_id"]) and item["statement_date"])
+    if not match or not caption or not unit or not cutoff or not accepted_cutoff or not accepted_date:
+        raise ValueError("Missing a direct NdPr share, scope, units or cutoff")
+    if not re.search(rf"\b{re.escape(match['scope'])}\b", caption["quote"], re.I) or "% of Total HM" not in unit["quote"]:
+        raise ValueError("The printed NdPr share and the component table must name the same resource and basis")
+    page = caption["page"]
+    heading_line, row = binding["heading_line"], binding["total_row"]
+    caption_line, unit_line, cutoff_line = (int(anchor["locator"].rsplit(" ", 1)[-1]) for anchor in (caption, unit, cutoff))
+    lines = document.locate(page).text.splitlines()
+    if (page != unit["page"] or page != cutoff["page"] or not caption_line < unit_line < heading_line < row < cutoff_line <= len(lines)
+            or any(is_numbered_table_caption(line) for line in lines[caption_line:cutoff_line])):
+        raise ValueError("The units, components and cutoff must share one resource table")
+    headings, values, units = (_line_values(document, page, line) for line in (heading_line, row, unit_line))
+    band = _one(span for span in units if span.text == "% of Total HM")
+    if not band or not values or values[0].text != "Total":
+        raise ValueError("Missing the linked total row and shared heavy-mineral basis")
+    components = {}
+    for label in (*_PAIRS["ndpr"], "TREO"):
+        heading = _one(span for span in headings if span.text == label and span.start_column > band.start_column)
+        reading = _one(span for span in values if heading and column_spans_overlap(span, heading))
+        if not reading or not re.fullmatch(NUMBER, reading.text):
+            raise ValueError("Missing or ambiguous original oxide cell")
+        components[label] = {"literal": reading.text, "header": heading.to_dict(), "value": reading.to_dict()}
+    if len({cell["value"]["locator"] for cell in components.values()}) != len(components) or components["TREO"]["literal"] != match["treo"]:
+        raise ValueError("The published profile does not reconcile with the original total row")
+    interval = verify_printed_group(match["share"], [components[part]["literal"] for part in _PAIRS["ndpr"]], match["treo"])
+    return match["share"], definition, interval, {
+        "components": components, "cutoff": cutoff, "shared_unit": unit,
+        "estimate_date_witness": accepted_date["evidence"], "bound_estimate_date": accepted_date["statement_date"],
+    }
+
+
 def _crossfoot_facts(document, entries, binding):
     parent = _matched_parent(entries, binding)
     definition = _line_anchor(document, binding["definition"])
@@ -263,7 +308,10 @@ def _crossfoot_facts(document, entries, binding):
         return None
     if parent["category"] != binding["category"] or document.source_sha256 != binding["source_sha256"]:
         return None
-    reading = _declared_grade if binding["field"] == "ndpr" else _declared_share
+    if binding.get("quantity") == "HM_NDPR_SHARE_OF_TREO":
+        return parent, definition, _hm_ndpr_share(document, binding, definition, entries, parent)
+    else:
+        reading = _declared_grade if binding["field"] == "ndpr" else _declared_share
     return parent, definition, reading(document, binding, definition)
 
 
@@ -288,8 +336,14 @@ def _crossfoot_group_facts(entries, bindings, project, scoped, survey, qualified
                               parent_scope=parent["evidence"], group_definition=definition, display_only=True, **details, **timing)
         basis, unit, raw_unit, material = ("+".join(_PAIRS["ndpr"]), "ppm", "ppm", "WHOLE_ORE") if field == "ndpr" else (
             MREO_BASIS, "% of TREO", "%TREO", "REPORTED_TREO")
+        if binding.get("quantity") == "HM_NDPR_SHARE_OF_TREO":
+            basis, unit, raw_unit, material = "+".join(_PAIRS["ndpr"]), "% of TREO", "%", "REPORTED_TREO"
+            details_category = "TOTAL"
+        else:
+            details_category = parent["category"]
         yield field, value, proof, {"raw_value": value, "raw_unit": raw_unit, "unit": unit, "basis": basis, "material": material,
-            "category": parent["category"], "scope": parent["scope"], "statement_date": parent["statement_date"],
+            "category": details_category, "scope": parent["scope"],
+            "statement_date": details.get("bound_estimate_date", parent["statement_date"]),
             "statement_id": parent["statement_id"], "native_precision": precision}
 
 
