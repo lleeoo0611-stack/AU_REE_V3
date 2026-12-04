@@ -6,6 +6,77 @@
   "cases": [],
   "layout_cases": [
     {
+      "capture_sha256": "c75bd82388ad8a43e12a337a7f232298106b5220195901f4be66fe6904dd5179",
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "page": 46,
+      "row_line": 42,
+      "scope_name": "Avonbank",
+      "scope_quotes": [
+        "Avonbank is a Tier 1 world-class zircon-rich heavy mineral sands",
+        "Mineral Resources as at Dec-17 (1% THM cut-off):"
+      ],
+      "row_quote": "Inferred 40 3.0 21 16 9.0 27 2.3 0.6",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            22,
+            27
+          ],
+          "headers": [
+            [
+              37,
+              "Tonnes"
+            ],
+            [
+              38,
+              "(mt)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "Mineral Resources as at Dec-17 (1% THM cut-off):"
+      },
+      "quantity_only": true
+    },
+    {
+      "capture_sha256": "2ce00387b5f8aed2a71fbf489ab6cf69764f5cc8324c6b0a74306bf0cdcedeae",
+      "project_id": "AU-524c37fc04cf47bf8dca",
+      "page": 3,
+      "row_line": 43,
+      "scope_name": "Balranald",
+      "scope_quotes": [
+        "Table 1: West Balranald Mineral Resource Estimate"
+      ],
+      "row_quote": "Inferred 4.5 1.2 26 6 62 9 9 8 0.7",
+      "material": "WHOLE_ORE",
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            44,
+            50
+          ],
+          "headers": [
+            [
+              36,
+              "Tonnes1"
+            ],
+            [
+              40,
+              "Mt"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "2. Mineral Resources are reported at a cut-off grade of 3.0% HM"
+      },
+      "quantity_only": true
+    },
+    {
       "capture_sha256": "34fd622275fce4367cd7739047c11193d62f29afb0a81673ee4ded489618056f",
       "project_id": "AU-cc4e217a90b7123dce0a",
       "page": 2,
