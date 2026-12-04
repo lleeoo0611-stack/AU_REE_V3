@@ -18,6 +18,7 @@ from .census_display_evidence import (
     evidence_timezone, open_inputs, published_dates, recovered_tenement_geography, resource_facts,
     native_formal_quote, nested_deposit_facts, scoped_clay_facts, study_facts, tenement_facts, tenement_references,
 )
+from .census_forecast_display import configured_study_projections
 from .census_resource_window import audit_mre_window
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_display_paired_oxides import paired_original_oxide_grades
@@ -25,7 +26,7 @@ from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
 from .census_oxide_disclosure import scoped_zero_oxide_count
 from .census_display_recovery import (
-    alternative_study_facts, display_editions, display_temporal, government_title_readback, issuer_backmatter_websites, issuer_websites,
+    display_editions, display_temporal, government_title_readback, issuer_backmatter_websites, issuer_websites,
     native_resource_facts, planned_production_dates, public_studies, select_readback_items, selected_study,
     shared_issuer_websites, supplemental_forecasts,
 )
@@ -377,23 +378,6 @@ def add_resource_evidence(project, frozen, registry_project, scoped, survey, pub
         project["entries"]["mre_status"].append(entry("有 MRE（展示證據）", "AS_REPORTED_RESOURCE", proof,
                                                      category=category, scope=scope,
                                                      statement_date=proof["published_at"]))
-
-
-def add_alternative_studies(projects, registry, inputs, survey, timezone, cutoff):
-    configured = inputs.get("census_alternative_study_editions_v1")
-    if configured is None:
-        return
-    if configured["schema"] != "census-alternative-study-editions-v1":
-        raise ValueError("Unsupported alternative Census study edition schema")
-    cases = inputs["production_forecast_bindings_v12"]["cases"]
-    for pin in configured["records"]:
-        pid = pin["project_id"]
-        try:
-            facts = tuple(alternative_study_facts(pin, cases, registry[pid], survey, timezone, cutoff))
-        except (FileNotFoundError, DocumentError):
-            continue
-        for column, value, origin, proof, fields in facts:
-            projects[pid]["entries"][column].append(entry(value, origin, proof, **fields))
 
 
 def add_scoped_clay(projects, facts):
@@ -780,7 +764,10 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     recovered = recovered_tenement_geography(inputs.get("public_disclosure_bundle"), manifest, survey.cas, registry, projects)
     links.update(add_geography(projects, recovered, None, survey.cas, publications))
     add_facts(projects, display, sources, survey, manifest["cutoff"])
-    add_alternative_studies(projects, registered, inputs, survey, timezone, manifest["cutoff"])
+    for pid, (field, value, origin, proof, fields) in configured_study_projections(
+        inputs, sources, registered, survey, timezone, manifest["cutoff"],
+    ):
+        projects[pid]["entries"][field].append(entry(value, origin, proof, **fields))
     add_scoped_clay(projects, scoped_clay_facts(inputs.get("public_disclosure_bundle"), display_sources,
                                               registered, survey, qualified, manifest["cutoff"]))
     add_scoped_clay(projects, interpreted_deposit_facts(

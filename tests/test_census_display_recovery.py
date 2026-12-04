@@ -13,8 +13,9 @@ from au_ree_v3.census_display_statement_context import reviewed_statement_contex
 from au_ree_v3.census_estimate_dates import display_estimate_dates, reviewed_archive_date
 from au_ree_v3.census_heavy_mineral_context import heavy_mineral_context
 from au_ree_v3.census_display_oxide_geometry import _screened_fraction_oxides, _trailing_caption_oxides, coordinate_oxide_facts
+from au_ree_v3.census_forecast_display import alternative_study_facts
 from au_ree_v3.census_display_recovery import (
-    alternative_study_facts, classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
+    classified_native_row, continued_oxide_cells, government_title_readback, inferred_mass_companion, issuer_backmatter_websites, issuer_websites, native_statement_scope,
     planned_production_dates, recovered_display_editions, resource_subpanel, select_readback_items, shared_issuer_websites, stacked_inferred_area,
     supplemental_forecasts,
 )
