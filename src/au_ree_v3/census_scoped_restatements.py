@@ -1,18 +1,20 @@
 """Replay a scope-specific estimate restatement back to its issuer archive."""
 
+from dataclasses import dataclass
+import json
 import re
 from urllib.parse import urlsplit
 
 from .census_display_evidence import display_temporal, source_anchor
-from .census_public_disclosures import exact_public_response, public_intake_rows
+from .census_public_disclosures import exact_dated_asx_pdf, exact_public_response, public_intake_rows
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, TemporalEvidence, evaluate_temporal
 from .development import publication_calendar_date
 from .issuer_publication import (
     PUBLICATION_SCHEMA, parse_weblink_archive, verify_publisher_edition, weblink_archive_feed,
 )
-from .resource_statement_qualifiers import bind_statement_qualifiers
-from .resource_statement_text import original_resource_quote
-from .resource_table_binding import column_spans_overlap, layout_line_spans, original_line_span
+from .resource_statement_qualifiers import bind_statement_qualifiers, reported_cutoff_values
+from .resource_statement_text import numbered_table_note, original_resource_quote, row_note_marker
+from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, layout_line_spans, original_line_span
 from .sources import validate_edition_proofs
 
 
@@ -26,6 +28,9 @@ _UNIT = re.compile(r"\((?:Mt|kt|t|%|ppm)\)", re.I)
 _ASX_CHANGE = re.compile(r"\bASX ticker code will change from [‘']([A-Z0-9]+)[’'] to [‘']([A-Z0-9]+)[’']\.")
 _UNCHANGED = re.compile(r"\bmineral resource estimates announced on (\d{1,2} [A-Za-z]+ \d{4}) continue to apply"
                         r" and have not materially changed\.", re.I)
+_CLASS = re.compile(r"(?:measured|indicated|inferred|total)(?:\(\d+\))?", re.I)
+_PRIMARY_RELEASE = re.compile(r"\b(?:maiden Mineral Resource estimate|announce a significant Resource increase and upgrade)\b", re.I)
+_RELEASE_CITATION = re.compile(r"\bMineral Resources previously reported to the ASX on (\d{1,2} [A-Za-z]+ \d{4})", re.I)
 
 
 def _aligned(rails, cells):
@@ -70,15 +75,8 @@ def read_scoped_subrow(document, table, project_name):
 def _identity_notice(survey, pin, project, original, restatement, day, cutoff):
     store = survey.cas
     identity = pin["identity"]
-    sha, url, intake = (identity[key] for key in ("sha256", "url", "intake_sha256"))
-    response = exact_public_response(store, public_intake_rows(store, intake), url, "application/pdf")
-    if response["sha256"] != sha:
-        raise ValueError("The public identity notice differs from the pinned edition")
-    edition = {"sha256": sha, "url": url, "final_url": url, "receipt_sha256": intake}
-    publisher = verify_publisher_edition(
-        {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH", "source_sha256": sha, "capture_sha256": intake},
-        receipt={"requested_url": url, "final_url": url}, edition=edition, timezone=survey.research_timezone, reference_sha=intake,
-    )
+    edition, publisher = exact_dated_asx_pdf(store, {**identity, "source_sha256": identity["sha256"]}, survey.research_timezone)
+    sha, intake = edition["sha256"], edition["receipt_sha256"]
     notice = survey.cache.pdf(store.read(sha), sha)
     abn = identity["abn"]
     site = "https://" + urlsplit(pin["issuer_page_url"]).netloc + "/"
@@ -184,5 +182,218 @@ def reviewed_scoped_restatement_date(inputs, project, entries, scoped, survey, q
         return None
     try:
         return _admit_restatement(survey, pin, project, scope, original, report, validity)
+    except (OSError, ValueError):
+        return None
+
+
+@dataclass(frozen=True, slots=True)
+class ClassifiedPanel:
+    """Comparable native header and classification rows of an exact estimate panel."""
+
+    caption: str
+    locator: str
+    columns: tuple[str, ...]
+    rows: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...]
+    cutoff: dict
+    evidence_rows: tuple[dict, ...]
+
+
+def _panel_columns(lines, page, first, unit_line):
+    unit_header = layout_line_spans(lines[unit_line - 1], page, unit_line, disjoint=True)
+    rails = tuple(span for span in unit_header if re.search(r"\((?:Mt|kt|t|%|ppm)\)$", span.text, re.I))
+    if not rails or unit_header[-len(rails):] != rails:
+        return None
+    labels = [[] for _ in rails]
+    for number in range(first, unit_line):
+        for span in layout_line_spans(lines[number - 1], page, number, disjoint=True):
+            if span.end_column < rails[0].start_column:
+                continue  # Native classification or material stub, left of the amount rails.
+            indices = [i for i, rail in enumerate(rails) if column_spans_overlap(span, rail)]
+            if len(indices) != 1:
+                return None
+            labels[indices[0]].append(span.text)
+    if not all(labels):
+        return None
+    columns = tuple(re.sub(r"\s*[-–−]\s*", "-", " ".join([*fragments, rail.text]).casefold())
+                    for fragments, rail in zip(labels, rails))
+    return (rails, columns) if len(set(columns)) == len(rails) else None
+
+
+def _panel_rows(document, lines, page, caption, rails, listed, unit_line, end):
+    rows, evidence = [], []
+    for number in range(unit_line + 1, end + 1):
+        raw = lines[number - 1]
+        if not raw.strip() or raw.strip() == "For personal use only":
+            continue
+        cells = layout_line_spans(raw, page, number, disjoint=True)
+        classes, values = cells[:-len(rails)], cells[-len(rails):]
+        if (not classes or not _CLASS.fullmatch(classes[0].text) or classes[-1].end_column >= rails[0].start_column
+                or not _aligned(rails, values) or not all(_AMOUNT.fullmatch(value.text) for value in values)):
+            return None
+        name = tuple(cell.text.casefold() for cell in classes)
+        rows.append((name, tuple(cell.text for cell in values)))
+        evidence.append({"quote": " ".join(raw.split()), "locator": f"PDF page {page}, line {number}"})
+    if tuple(name for name, _ in rows) != listed or not evidence:
+        return None
+    # The table-local resolver also checks dates in the linked caption, notes and surrounding declaration.
+    roles = bind_statement_qualifiers(document, (caption,), physical_page=page, row_line=end, row_text=lines[end - 1])["roles"]
+    if roles["ESTIMATE_EFFECTIVE_DATE"]["status"] != "UNBOUND":
+        return None
+    return tuple(rows), tuple(evidence)
+
+
+def read_classified_panel(document, table, classes):
+    """Replay every row and its column semantics before comparing two estimates."""
+    page, heading, first, units, end, cutoff_line = (table[key] for key in (
+        "page", "caption_line", "header_line", "unit_line", "last_row_line", "cutoff_line",
+    ))
+    lines = tuple(document.locate(page).text.splitlines())
+    if not (0 < heading < first < units < end <= len(lines) and heading <= cutoff_line <= len(lines)):
+        return None
+    caption = original_line_span(lines, heading, page)
+    if any(is_numbered_table_caption(text) for text in lines[heading:max(end, cutoff_line)]):
+        return None
+    if cutoff_line != heading:
+        notes = [note[0] for raw in lines[end:cutoff_line] if (note := numbered_table_note(raw))]
+        total = layout_line_spans(lines[end - 1], page, end, disjoint=True)
+        if not total or not 0 < cutoff_line - end <= 8 or notes != [row_note_marker(total[0].text)]:
+            return None
+    cutoffs = reported_cutoff_values(lines[cutoff_line - 1])
+    if len(cutoffs) != 1 or not (header := _panel_columns(lines, page, first, units)):
+        return None
+    rails, columns = header
+    result = _panel_rows(document, lines, page, caption, rails, tuple(map(tuple, classes)), units, end)
+    if not result:
+        return None
+    rows, evidence = result
+    return ClassifiedPanel(" ".join(caption.text.split()), f"PDF page {page}, line {heading}", columns, rows, cutoffs[0], evidence)
+
+
+def _classified_scope_id(entries, scope, rows, source, validity):
+    if statement := scope.get("statement_id"):
+        return statement
+    # Some table captions predate statement IDs. Recover the ID from a matched quantitative pair in the panel.
+    proofs = []
+    for column in ("inf_ore_mt", "inf_treo_grade"):
+        items = [item for item in entries.get(column, ()) if item["scope"] == scope["scope"] and item.get("statement_id")
+                 and item["evidence"]["sha256"] == source["sha256"]
+                 and item["evidence"]["metadata"].get("temporal_decision_id") == validity.decision_id
+                 and any(item["evidence"]["locator"].split(", columns", 1)[0] == row["locator"]
+                         and item["evidence"]["quote"] == row["quote"] for row in rows)]
+        if len(items) != 1:
+            return None
+        proofs.append(items[0]["statement_id"])
+    return proofs[0] if len(set(proofs)) == 1 else None
+
+
+def _bound_original(survey, pin, project, validity):
+    store, zone = survey.cas, survey.research_timezone
+    edition, publisher = exact_dated_asx_pdf(store, pin, zone)
+    pdf = survey.cache.pdf(store.read(edition["sha256"]), edition["sha256"])
+    native_day = original_resource_quote(pdf, 1, pin["cover_date"])
+    declaration = original_resource_quote(pdf, 1, pin["declaration"])
+    _, _, target = project.name.partition(" — ")
+    target = target.removesuffix(" resource scope")
+    day = publisher.public_on
+    if (not native_day or publication_calendar_date(re.sub(r"^ASX ANNOUNCEMENT ", "", native_day.text, flags=re.I)) != day
+            or not declaration or not _PRIMARY_RELEASE.search(declaration.text) or not target
+            or not re.search(rf"\b{re.escape(target)}\b", declaration.text, re.I)):
+        return None
+    decision = evaluate_temporal(source_sha256=edition["sha256"], cutoff=validity.cutoff, publication_date=day,
+                                 historical_date_upper_bound=day, acquired_at=edition["acquired_at"], evidence=(publisher,),
+                                 historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
+    return (edition, pdf, declaration, decision) if decision.status == "ELIGIBLE" else None
+
+
+def _verified_reaffirmation(survey, pin, edition, document, original, last_row, validity):
+    sha, capture = edition["sha256"], edition["receipt_sha256"]
+    proof = verify_publisher_edition({"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
+                                      "source_sha256": sha, "capture_sha256": capture},
+                                     receipt=json.loads(survey.cas.read(capture)), edition=edition,
+                                     timezone=survey.research_timezone, reference_sha=capture)
+    citation = original_resource_quote(document, pin["page"], pin["quote"])
+    day = _RELEASE_CITATION.search(citation.text) if citation else None
+    line = re.fullmatch(r"PDF page \d+, lines? (\d+)(?:-\d+)?", citation.locator) if citation else None
+    if (not day or not re.search(r"\bestimates continue to apply and have not materially changed\b", citation.text, re.I)
+            or publication_calendar_date(day[1]) != original.publication_date or not line or not 0 < int(line[1]) - last_row <= 6):
+        return None
+    decision = evaluate_temporal(source_sha256=sha, cutoff=validity.cutoff, publication_date=proof.public_on,
+                                 historical_date_upper_bound=original.publication_date, acquired_at=edition["acquired_at"],
+                                 reacquired_at=edition["reacquired_at"], historical_bound_origin=original,
+                                 evidence=(*validate_edition_proofs(survey.cas, edition, survey.research_timezone), proof),
+                                 historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
+    return (citation, decision) if decision.status == "ELIGIBLE" else None
+
+
+def _panel_evidence(panel, table):
+    return {"page": table["page"], "quote": panel.caption, "locator": panel.locator}
+
+
+def _classified_publication(survey, pin, project, entries, scope, current, validity):
+    bound = _bound_original(survey, pin["original"], project, validity)
+    later = survey.document(current["sha256"])
+    if not bound or not later:
+        return None
+    edition, pdf, declaration, original_decision = bound
+    original_table, report_table = pin["original"]["table"], pin["report_table"]
+    before = read_classified_panel(pdf, original_table, pin["classification_rows"])
+    after = read_classified_panel(later, report_table, pin["classification_rows"])
+    source = scope["evidence"]
+    if (not before or not after or not source["quote"].startswith(after.caption)
+            or source["locator"].split(", columns", 1)[0] != after.locator
+            or (before.columns, before.rows, before.cutoff) != (after.columns, after.rows, after.cutoff)):
+        return None
+    statement_id = _classified_scope_id(entries, scope, after.evidence_rows, source, validity)
+    if not statement_id:
+        return None
+    day = original_decision.publication_date
+    origin = source_anchor(edition, **_panel_evidence(before, original_table), published_at=day, rule=SCHEMA,
+                           classified_panel=list(before.evidence_rows), cutoff=before.cutoff, intake_sha256=edition["receipt_sha256"],
+                           declaration={"quote": declaration.text, "locator": declaration.locator},
+                           temporal_decision_id=original_decision.decision_id, temporal_decision=original_decision.to_dict())
+    if reaffirmation := pin.get("reaffirmation"):
+        if reaffirmation["page"] != report_table["page"]:
+            return None
+        verified = _verified_reaffirmation(survey, reaffirmation, current, later, original_decision,
+                                           report_table["last_row_line"], validity)
+        if not verified:
+            return None
+        citation, decision = verified
+        proof = source_anchor(current, page=citation.page, quote=citation.text, locator=citation.locator,
+                              published_at=decision.publication_date, rule=SCHEMA, table_caption=after.caption,
+                              table_reference=_panel_evidence(after, report_table), classified_panel=list(after.evidence_rows),
+                              temporal_decision_id=decision.decision_id, temporal_decision=decision.to_dict(),
+                              original_temporal_decision=original_decision.to_dict(), original_resource_release=origin)
+    else:
+        # A simultaneous rendition does not get the ASX proof's temporal identity.
+        cover = pin["original"]["cover_date"]
+        if not original_resource_quote(later, 1, cover) or not original_resource_quote(later, 1, declaration.text):
+            return None
+        proof = origin
+        proof["metadata"]["matching_rendition"] = source_anchor(current, **_panel_evidence(after, report_table),
+                                                               classified_panel=list(after.evidence_rows),
+                                                               temporal_decision_id=validity.decision_id)
+    return f"≤ {day}", proof, {"scope": scope["scope"], "statement_id": statement_id, "statement_date": day,
+                               "date_basis": "PUBLICATION_UPPER_BOUND", "context": {"effective_date_upper_bound": day,
+                               "method": "EFFECTIVE_DATE_BY_PUBLICATION"}}
+
+
+def reviewed_classified_publication_date(inputs, project, entries, scoped, survey, qualified):
+    """Bind a classified panel to an independently verified primary ASX publication."""
+    profile = inputs.get("census_referenced_estimate_publications_v1", {})
+    scopes = entries.get("mre_scope", ())
+    if entries.get("mre_date") or len(scopes) != 1 or profile.get("schema") != SCHEMA:
+        return None
+    scope, = scopes
+    source = scope["evidence"]
+    pins = [pin for pin in profile.get("classified_panels", ()) if (pin["project_id"], pin["report_sha256"])
+            == (project.project_id, source.get("sha256"))]
+    if len(pins) != 1 or not (current := scoped.get(source["sha256"])):
+        return None
+    validity = display_temporal(qualified, current)
+    if not validity or validity.status != "ELIGIBLE" or validity.decision_id != source["metadata"].get("temporal_decision_id"):
+        return None
+    try:
+        return _classified_publication(survey, pins[0], project, entries, scope, current, validity)
     except (OSError, ValueError):
         return None
