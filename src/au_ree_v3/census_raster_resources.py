@@ -10,7 +10,7 @@ from subprocess import SubprocessError
 
 from .census_display_evidence import display_temporal, source_anchor
 from .census_public_disclosures import exact_dated_asx_pdf
-from .comparability import TOTAL_REO_15
+from .comparability import MAGNET_OXIDE_SPECIES, TOTAL_REO_15
 from .contracts.temporal import HISTORICAL_RESOURCE_PUBLICATION_RULE, evaluate_temporal
 from .development import bind_native_quote, publication_calendar_date
 from .documents import DocumentError, OCRConfig, ocr_engine_version, run_tesseract
@@ -42,6 +42,8 @@ _NATIVE_SUMMARY = re.compile(
     re.I,
 )
 _NDPR_FORMULA = re.compile(r"NdPr\s*=\s*(?:Pr6O11\s*\+\s*Nd2O3|Nd2O3\s*\+\s*Pr6O11)", re.I)
+_DYTB_FORMULA = re.compile(r"DyTb\s*=\s*(?:Dy2O3\s*\+\s*Tb4O7|Tb4O7\s*\+\s*Dy2O3)", re.I)
+_MAGNET_FORMULA = re.compile(r"MREO\s*=\s*Magnet Rare Earth Oxides?\s*\(([^)]+)\)", re.I)
 
 
 def _raster(content, page_number, profile, engine, model):
@@ -251,7 +253,73 @@ def _raster_ndpr_total(raster, spec, controls, engine):
     return readings, checks, {"box_image_pixels": spec["plus_box"], "channels": plus}
 
 
-def _scoped_ndpr_facts(entries, pin, edition, temporal, survey, engine):
+def reconcile_paired_dytb_grade(native, raster, ndpr, magnet):
+    """Check the same-row print precision against the separately printed magnet grade."""
+    rounded, detailed, ndpr, magnet = (reported_interval(value) for value in (native, raster, ndpr, magnet))
+    combined = ndpr[1] + rounded[1], ndpr[2] + rounded[2]
+    if (rounded[1] <= 0 or detailed[1] <= 0 or max(rounded[1], detailed[1]) > min(rounded[2], detailed[2])
+            or max(combined[0], magnet[1]) > min(combined[1], magnet[2])):
+        raise ValueError("The paired grade or magnet cross-check differs at printed precision")
+    return detailed
+
+
+def _native_dytb(document, source_key, spec, ndpr):
+    page, header, row = (spec["native"][key] for key in ("physical_page", "header_line", "total_line"))
+    definition = bind_native_quote(document, source_key, page, spec["definition"], "RESOURCE_IMAGE_SCOPE")
+    if not _DYTB_FORMULA.fullmatch(definition.quote) or definition.text_span["start"] <= ndpr["text_span"]["end"]:
+        raise ValueError("The same table must explicitly define DyTb after NdPr")
+    magnet = bind_native_quote(document, source_key, page, spec["magnet_definition"], "RESOURCE_IMAGE_SCOPE")
+    members = _MAGNET_FORMULA.fullmatch(magnet.quote)
+    if not members or sorted(members[1].split(", ")) != sorted(MAGNET_OXIDE_SPECIES):
+        raise ValueError("The magnet cross-check requires the four original oxide members")
+    headings, values = [layout_line_spans(document.locate(page, line=line).text, page, line, disjoint=True)
+                        for line in (header, row)]
+    result = {}
+    for role in ("DyTb", "MREO"):
+        heading, = [span for span in headings if span.text == role]
+        grade, = [span for span in values if column_spans_overlap(span, heading)]
+        result[role] = {"header": heading.to_dict(), "value": grade.to_dict()}
+    return result, definition.to_dict(), magnet.to_dict()
+
+
+def _raster_dytb(raster, spec, ndpr, engine):
+    header, units, grade = (spec[key]["box"] for key in ("header", "unit", "grade"))
+    prior = ndpr["box_image_pixels"]
+    if (not prior[2] < header[0] <= grade[2] <= header[2] or grade[0] <= prior[2]
+            or not header[0] <= units[0] < units[2] <= header[2] + 1
+            or grade[1::2] != prior[1::2] or units[3] >= grade[1]):
+        raise ValueError("The DyTb column must align with the verified raster total")
+    readings = {key: _read_position(raster, spec[key], _MODEL, engine, number=(key == "grade"))
+                for key in ("header", "unit", "grade")}
+    if (readings["header"]["text"], readings["unit"]["text"]) != ("Dy+Tb", "ppm"):
+        raise ValueError("The raster column does not identify a combined DyTb ppm grade")
+    return readings
+
+
+def _dytb_fact(pdf, raster, pin, edition, shared, engine):
+    spec = pin["dytb_total"]
+    native, definition, magnet = _native_dytb(pdf, edition["source_key"], {**spec, "native": pin["ndpr_total"]["native"]},
+                                              shared["metadata"]["chemical_definition"])
+    ndpr = shared["metadata"]["position"]
+    grade = _raster_dytb(raster, spec, ndpr, engine)
+    reading = grade["grade"]
+    value = reading["text"]
+    _, lower, upper = reconcile_paired_dytb_grade(native["DyTb"]["value"]["text"], value, ndpr["text"],
+                                                   native["MREO"]["value"]["text"])
+    glossary = bind_native_quote(pdf, edition["source_key"], spec["glossary"]["page"], spec["glossary"]["quote"],
+                                "RESOURCE_IMAGE_SCOPE")
+    if sha256(_MODEL.read_bytes()).hexdigest() != engine["model_sha256"]:
+        raise ValueError("Raster resource model changed during recognition")
+    page = pin["physical_page"]
+    proof = {**shared, "page": page, "quote": value, "locator": f"PDF page {page}, {pin['caption']}, raster pixels {reading['box_image_pixels']}",
+             "metadata": {**shared["metadata"], "position": reading, "role": "AS_REPORTED_DYTB_GRADE",
+                          "chemical_definition": definition, "native_dytb_total": native,
+                          "magnet_definition": magnet,
+                          "raster_dytb_column": grade, "glossary_disagreement": glossary.to_dict()}}
+    return value, proof, {"native_precision": [format(n, "f") for n in (lower, upper)], "basis": "Dy2O3+Tb4O7"}
+
+
+def _scoped_group_facts(entries, pin, edition, temporal, survey, engine):
     parent = _statement_context(entries, pin)
     if parent["category"] != "INDICATED_INFERRED_TOTAL":
         return
@@ -278,11 +346,18 @@ def _scoped_ndpr_facts(entries, pin, edition, temporal, survey, engine):
         native_quantities=native, native_caption=caption, chemical_definition=definition,
         role="AS_REPORTED_NDPR_GRADE",
     )
-    yield "ndpr", value, proof, {
+    fields = {
         "raw_value": value, "raw_unit": "ppm", "unit": "ppm", "basis": "Nd2O3+Pr6O11", "material": "WHOLE_ORE",
         "category": parent["category"], "scope": parent["scope"], "statement_id": parent["statement_id"],
         "statement_date": parent["statement_date"], "native_precision": [format(n, "f") for n in (lower, upper)],
     }
+    yield "ndpr", value, proof, fields
+    if pin.get("dytb_total") and not entries.get("hree_dytb"):
+        try:
+            amount, trace, extra = _dytb_fact(pdf, raster, pin, edition, proof, engine)
+        except (DocumentError, ValueError):
+            return
+        yield "hree_dytb", amount, trace, {**fields, **extra, "raw_value": amount}
 
 
 def _scoped_raster_facts(entries, pin, edition, temporal, survey, engine):
@@ -464,8 +539,8 @@ def raster_resource_facts(entries, project, scoped, survey, qualified, inputs, *
         if not temporal or temporal.status != "ELIGIBLE" or edition["receipt_sha256"] != pin["source_capture_sha256"]:
             continue
         readers = [_scoped_raster_facts]
-        if pin.get("ndpr_total") and not entries.get("ndpr"):
-            readers.append(_scoped_ndpr_facts)
+        if pin.get("ndpr_total") and (not entries.get("ndpr") or pin.get("dytb_total") and not entries.get("hree_dytb")):
+            readers.append(_scoped_group_facts)
         for reader in readers:
             try:
                 facts = tuple(reader(entries, pin, edition, temporal, survey, inputs["region_ocr_v1"]))
