@@ -23,6 +23,14 @@ _NON_ESTIMATE_RESOURCE = re.compile(
     r"|mineral resources pte ltd"
     r"|information to inform a maiden mineral resource estimation"
     r"|upon reporting to the ASX a mineral resource in accordance with the JORC"
+    r"|subject to (?P<option_issuer>[A-Z]{2,6}) shareholder approval and (?P=option_issuer) releasing to the ASX "
+    r"a JORC compliant mineral resource estimation\s*\(MRE\) of [\d,.]+ million tonnes"
+    r"|targeting a maiden JORC mineral resource"
+    r"|required to support the estimation of a maiden mineral resource under the JORC Code"
+    r"|any mineral resource estimate that may follow"
+    r"|no mineral resource has yet been estimated at [\w -]{2,60}, and there is no certainty that the drilling "
+    r"program will result in the estimation of a mineral resource"
+    r"|this data set cannot be used for (?:an? )?MRE"
     r"|progressed maiden mineral resource estimate\s*\([“\x22]?mre[”\x22]?\)"
     r" and phase \d+ metallurgical optimi[sz]ation work on [\w’' -]{2,90},"
     r" with the maiden mre expected to be completed in the coming weeks"
@@ -43,6 +51,14 @@ _ADJACENT_CITATION = re.compile(
     r"(?P<subject>[^();.]{2,100}) MRE\.$", re.I,
 )
 _PROFILE_SCHEMA = "census-resource-scope-sections-v1"
+_JORC_FORM_HEADING = re.compile(r"^\s*Criteria\s{2,}(?P<explanation>JORC Code explanation)\s{2,}(?P<commentary>Commentary)\s*$")
+_JORC_FORM_QUESTION = re.compile(
+    r"\b(?:logged to a level of detail to support appropriate Mineral Resource estimation, mining studies and metallurgical studies"
+    r"|hole surveys\), trenches, mine workings and other locations used in Mineral Resource estimation"
+    r"|Whether the data spacing and distribution is sufficient to establish the degree of geological and grade continuity "
+    r"appropriate for the Mineral Resource and Ore Reserve estimation procedure\(s\) and classifications applied)\.",
+    re.I,
+)
 
 
 def _study_scope_proof(document, source_key, project, record):
@@ -206,6 +222,39 @@ def audit_mre_window(editions, publications, survey, pid, cutoff, *, registry=No
     return result
 
 
+def _jorc_explanation_evidence(body):
+    """Read prescriptive JORC text in its printed column and map each word back to the page."""
+    lines = [line for line in body.splitlines() if line.strip()]
+    headings = [(n, match) for n, line in enumerate(lines[:8]) if (match := _JORC_FORM_HEADING.fullmatch(line))]
+    if len(headings) != 1:
+        return ()
+    heading, columns = headings[0]
+    left, right = columns.start("explanation"), columns.start("commentary")
+    fragments, coordinates = [], []
+    page_offset = lane_offset = 0
+    for number, line in enumerate(lines):
+        for word in re.finditer(r"\S+", line):
+            size = len(word[0])
+            if number > heading and left <= word.start() < word.end() <= right:
+                fragments.append(word[0])
+                coordinates.append((lane_offset, lane_offset + size, page_offset, page_offset + size))
+                lane_offset += size + 1
+            page_offset += size + 1
+    lane = " ".join(fragments)
+    return tuple((match[0], tuple((page_start, page_end) for lane_start, lane_end, page_start, page_end in coordinates
+                                 if match.start() <= lane_start < lane_end <= match.end()))
+                 for match in _JORC_FORM_QUESTION.finditer(lane))
+
+
+def _is_reviewable_signal(signal, ignored, explanation):
+    if any(start <= signal.start() and signal.end() <= end for start, end in ignored):
+        return False
+    words = [(signal.start() + word.start(), signal.start() + word.end())
+             for word in re.finditer(r"\S+", signal[0])]
+    return not any(all(any(left <= start and end <= right for left, right in spans) for start, end in words)
+                   for _, spans in explanation)
+
+
 def resource_window_mentions(pages, *, attribution=None):
     """Retain substantive signals and separately audit exact non-estimate phrases."""
     possible, excluded = [], []
@@ -214,15 +263,19 @@ def resource_window_mentions(pages, *, attribution=None):
         if not RESOURCE_SIGNAL.search(flat):
             continue
         non_estimates = tuple(_NON_ESTIMATE_RESOURCE.finditer(flat))
-        quotes = list(dict.fromkeys(match[0] for match in non_estimates))
+        explanation = _jorc_explanation_evidence(body)
+        quotes = list(dict.fromkeys([*(match[0] for match in non_estimates), *(quote for quote, _ in explanation)]))
         if quotes:
-            excluded.append({"physical_page": number, "quotes": quotes})
+            proof = {"physical_page": number, "quotes": quotes}
+            if explanation:
+                proof["jorc_explanation"] = [{"quote": quote, "native_word_spans": [list(span) for span in spans]}
+                                             for quote, spans in explanation]
+            excluded.append(proof)
         ignored = [m.span() for m in non_estimates]
         for proof in (attribution or {}).get(number, ()):
             start, end = proof["start"], proof["end"]
             if flat[start:end] == proof["quote"]:
                 ignored.append((start, end))
-        if any(not any(start <= m.start() and m.end() <= end for start, end in ignored)
-               for m in RESOURCE_SIGNAL.finditer(flat)):
+        if any(_is_reviewable_signal(m, ignored, explanation) for m in RESOURCE_SIGNAL.finditer(flat)):
             possible.append(number)
     return possible, excluded

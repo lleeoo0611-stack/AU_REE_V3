@@ -214,6 +214,34 @@ class CensusDisplayStandardTests(unittest.TestCase):
         self.assertEqual(review["reviewed"][0]["excluded_pages"], [2])
         self.assertEqual(review["non_estimate_mentions"][0]["source_sha256"], SHA)
 
+    def test_jorc_explanation_does_not_mask_a_reported_estimate_from_commentary(self):
+        heading = f"{'Criteria':<20}{'JORC Code explanation':<70}Commentary"
+        first = f"{'Logging':<20}{'logged to a level of detail to support appropriate Mineral Resource':<70}"
+        second = f"{'':<20}{'estimation, mining studies and metallurgical studies.':<70}"
+        commentary = "The project has a Mineral Resource estimate of 50 Mt."
+        pages = (
+            "\n".join((heading, first, second)),
+            "\n".join((heading, first + commentary, second)),
+            "\n".join((heading.replace("JORC Code explanation", "Original report text"), first, second)),
+        )
+        matches, exclusions = resource_window_mentions(pages)
+        self.assertEqual(matches, [2, 3])
+        self.assertEqual([page["physical_page"] for page in exclusions], [1, 2])
+        proof, = exclusions[0]["jorc_explanation"]
+        self.assertIn("Mineral Resource estimation", proof["quote"])
+        self.assertEqual(len(proof["quote"].split()), len(proof["native_word_spans"]))
+
+    def test_contingent_issuer_option_does_not_turn_a_threshold_into_an_estimate(self):
+        condition = ("subject to EXM shareholder approval and EXM releasing to the ASX a JORC compliant "
+                     "Mineral Resource Estimation (MRE) of 20 million tonnes")
+        actual = "The project has a Mineral Resource estimate of 50 Mt."
+        matches, exclusions = resource_window_mentions((
+            condition, condition + "\n" + actual,
+            condition.replace("EXM releasing", "OTH releasing"), actual,
+        ))
+        self.assertEqual(matches, [2, 3, 4])
+        self.assertEqual([page["physical_page"] for page in exclusions], [1, 2])
+
     def test_study_page_needs_a_distinct_asset_and_a_page_heading(self):
         focus = SimpleNamespace(project_id=PROJECT, name="Focus Project", listing_code="EXM")
         subject = "Neighbor Gold Project"

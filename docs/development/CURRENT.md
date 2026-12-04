@@ -343,3 +343,5 @@ R201 從五案部分揭露的原始資源表證明 56 格未列該個別氧化�
 R202 依原件切分他案估算及計畫文字，三案新增已查原件未見 MRE，另 84 格取得缺值依據。展示有值 1,477 格。 [原件、逐格差異及雙離線重播](../research/census_resource_scope_attribution_r202.md)
 
 R203 以 Norwest 同版研究報告及資產清單區分 Arunta West 與 Bulgera，新增一格查閱狀態並細化 28 格缺值原因。展示有值 1,478 格。 [原件、逐格差異及雙離線重播](../research/census_named_study_scope_r203.md)
+
+R204 核對 Durack 的 JORC 表單、期權門檻及季報計畫，新增一格查閱狀態及 28 格來源缺值依據，另找回 Arunta West 同版 PDF。展示有值 1,479 格。 [原件、逐格差異及雙離線重播](../research/census_jorc_explanation_scope_r204.md)
