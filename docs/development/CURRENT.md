@@ -393,3 +393,5 @@ R226 核驗三份北領地報告的 36 個月查閱窗口，候選展示增至 1
 R227 核驗兩案原報已完成的歷史探勘活動，候選展示增至 1,524 格。 [逐格核驗](../research/census_filed_fieldwork_r227.md)
 
 R228 核驗三案原報砂礦型態，候選展示增至 1,527 格。 [逐格核驗](../research/census_reported_mineral_sands_r228.md)
+
+R229 核驗 Donald MIN5532 的原報 Inferred 噸數與 C-23 展示換算，候選展示增至 1,529 格。 [逐格核驗](../research/census_classified_hm_tonnage_r229.md)
