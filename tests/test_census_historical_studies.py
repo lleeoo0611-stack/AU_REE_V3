@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_forecast_display import (
-    annual_product_rows, product_description_rows, read_steady_state_product, sold_product_rows, steady_state_product_rows,
+    annual_product_rows, configured_product_descriptions, product_description_rows, read_steady_state_product,
+    sold_product_rows, steady_state_product_rows,
 )
 from au_ree_v3.census_historical_studies import (
     _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
@@ -35,7 +36,8 @@ class HistoricalStudyTests(TestCase):
         summary = f"{'Steady-state / LOM FeNb Production':48}20,000 tpa / 334 kt\n{'Product':48}Ferroniobium (FeNb)"
         design = "Ferroniobium Alloy Production Rate  dtpa  20,212"
         document = PDFDocument(sha, (report, summary, design), "fixture")
-        pin = {"scope": scope, "stage": "PFS", "statement_date": day, "steady_state_production": table}
+        pin = {"scope": scope, "stage": "PFS", "statement_date": day, "steady_state_production": table,
+               "project_id": "project", "source_sha256": sha, "receipt_sha256": capture}
         edition = {"sha256": sha, "final_url": "https://example.org/study.pdf", "receipt_sha256": capture,
                    "acquired_at": "2026-11-19T00:00:00Z", "reacquired_at": None}
         milestone = {"origin": "PUBLISHED_MILESTONE", "scope": scope, "statement_date": day,
@@ -59,6 +61,16 @@ class HistoricalStudyTests(TestCase):
         self.assertEqual(replay([milestone], cutoff="2026-11-17"), [])
         self.assertEqual(replay([{**milestone, "scope": "Another Project"}]), [])
         self.assertEqual(replay([{**milestone, "evidence": {**milestone["evidence"], "metadata": {"source_capture_sha256": "c" * 64}}}]), [])
+        second_capture = {**edition, "receipt_sha256": "c" * 64}
+        project = SimpleNamespace(project_id=pin["project_id"])
+        with patch("au_ree_v3.census_forecast_display.steady_state_product_rows", return_value=iter(())) as reader:
+            list(configured_product_descriptions((pin,), (edition, second_capture), project, None, None, "2026-12-01",
+                                                 [milestone], pending={"forecast_annual_output"}))
+            self.assertEqual(reader.call_args.args[1], {sha: edition})
+            reader.reset_mock()
+            list(configured_product_descriptions((pin,), (second_capture,), project, None, None, "2026-12-01",
+                                                 [milestone], pending={"forecast_annual_output"}))
+            reader.assert_not_called()
 
     def test_native_concentrate_description_needs_co_located_completed_study(self):
         source = "a" * 64

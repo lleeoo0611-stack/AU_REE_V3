@@ -367,14 +367,18 @@ def steady_state_product_rows(pin, editions, project, survey, timezone, cutoff, 
 
 
 def configured_product_descriptions(bindings, editions, project, survey, timezone, cutoff, studies, *, pending):
+    by_document = {edition["sha256"]: edition for edition in editions}
+    by_capture = {(edition["sha256"], edition["receipt_sha256"]): edition for edition in editions}
     for pin in bindings:
         if pin["project_id"] != project.project_id:
             continue
-        read = steady_state_product_rows if "steady_state_production" in pin else product_description_rows
-        if read is product_description_rows and "product" not in pending:
-            continue
         try:
-            yield from read(pin, editions, project, survey, timezone, cutoff, studies)
+            if "steady_state_production" in pin:
+                sha = pin["source_sha256"]
+                if edition := by_capture.get((sha, pin["receipt_sha256"])):
+                    yield from steady_state_product_rows(pin, {sha: edition}, project, survey, timezone, cutoff, studies)
+            elif "product" in pending:
+                yield from product_description_rows(pin, by_document, project, survey, timezone, cutoff, studies)
         except (OSError, KeyError, ValueError, DocumentError, IntegrityError):
             continue
 
