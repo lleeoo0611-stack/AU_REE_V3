@@ -493,3 +493,5 @@ R278 從 Nolans 同一估算的原報與重述核驗 M&I 含量 974 kt TREO，�
 R279 從 Dubbo 同版估值與分類資源表核驗 Inferred 含量 239.760 kt TREO，候選展示增至 1,615 格。[證據、逐格分流與雙 CAS 驗證](../research/census_stated_inferred_treo_r279.md)
 
 R280 從 Luni 同版 PFS 核驗穩態年產 20,000 t FeNb／年及產品，候選展示增至 1,617 格。[證據、逐格分流與雙 CAS 驗證](../research/census_steady_state_forecast_r280.md)
+
+R281 從已公布研究核驗 Mt Weld、Kalkaroo 與 WIM150 的原報產品，候選展示增至 1,620 格。[證據、逐格分流與雙 CAS 驗證](../research/census_archived_study_products_r281.md)
