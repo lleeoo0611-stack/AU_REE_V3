@@ -233,6 +233,45 @@
           "text": "(t/m3)          (ppm)    (Mt)             (ppm)       (ppm)     (ppm)       (ppm)         (ppm)    (ppm)     (ppm)"
         }
       ]
+    },
+    {
+      "sha": "452dabd702e88c0841c2d029af2127e215e52c2ae9d1144ebe6731f880cde491",
+      "page": 97,
+      "scope": "North Stanmore August 2026 global Mineral Resource reported at 300 ppm TREO",
+      "measurement": "PDF page 97, line 28, columns 64-69",
+      "measurement_field": "mre_details",
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "expected_numeric_columns": 5,
+      "caption": {
+        "line": 13,
+        "text": "The August 2026 North Stanmore Mineral Resource Estimate is reported at a cut-off grade of 300 ppm TREO"
+      },
+      "headers": [
+        {
+          "line": 16,
+          "text": "Classification         Tonnes (Mt)      TREO (ppm)       HREO (ppm)      LREO (ppm)     HfO₂ (ppm)"
+        }
+      ]
+    },
+    {
+      "sha": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+      "page": 2,
+      "scope": "Mt Weld Mineral Resource",
+      "measurement": "PDF page 2, line 44, columns 91-95",
+      "measurement_field": "mre_details",
+      "project_id": "AU-efff91a06cf344122d88",
+      "expected_numeric_columns": 3,
+      "caption": {
+        "line": 38,
+        "text": "Table 1: Mt Weld Rare Earth Deposit Mineral Resource summary June 2024 at 2.5% TREO cut-off grade"
+      },
+      "headers": [
+        {
+          "line": 40,
+          "text": "JORC Classification                Million Tonnes            TREO* (%)           TREO* (‘000 tonnes)"
+        }
+      ],
+      "measurement_entry_locator": "physical PDF page 2; Table 1; Total; Contained TREO"
     }
   ]
 }
