@@ -110,6 +110,11 @@ def join_positioned_text(parts):
     return PositionedText(" ".join(x.text for x in parts), _extent(parts))
 
 
+def same_word_lane(first, second):
+    """Check horizontal overlap between two original PDF word boxes."""
+    return min(first.bbox[2], second.bbox[2]) > max(first.bbox[0], second.bbox[0])
+
+
 def box_midpoint(box, low, high):
     """Return the midpoint of two edges on the requested box axis."""
     return (box[low] + box[high]) / 2

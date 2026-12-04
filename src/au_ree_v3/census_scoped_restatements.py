@@ -30,6 +30,9 @@ _UNCHANGED = re.compile(r"\bmineral resource estimates announced on (\d{1,2} [A-
                         r" and have not materially changed\.", re.I)
 _CLASS = re.compile(r"(?:measured|indicated|inferred|total)(?:\(\d+\))?", re.I)
 _PRIMARY_RELEASE = re.compile(r"\b(?:maiden Mineral Resource estimate|announce a significant Resource increase and upgrade)\b", re.I)
+_ORIGINAL_UPDATE = re.compile(r"\b(?:an update to the .+? mineral resource estimate is summarised below|"
+                              r"is pleased to announce revised Mineral Resource estimates|"
+                              r"are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed)\b", re.I)
 _RELEASE_CITATION = re.compile(r"\bMineral Resources previously reported to the ASX on (\d{1,2} [A-Za-z]+ \d{4})", re.I)
 
 
@@ -286,17 +289,19 @@ def _classified_scope_id(entries, scope, rows, source, validity):
     return proofs[0] if len(set(proofs)) == 1 else None
 
 
-def _bound_original(survey, pin, project, validity):
+def bound_asx_estimate(survey, pin, project, validity, *, subject=None):
+    """Bind an original estimate declaration to its pinned official PDF date."""
     store, zone = survey.cas, survey.research_timezone
     edition, publisher = exact_dated_asx_pdf(store, pin, zone)
     pdf = survey.cache.pdf(store.read(edition["sha256"]), edition["sha256"])
     native_day = original_resource_quote(pdf, 1, pin["cover_date"])
-    declaration = original_resource_quote(pdf, 1, pin["declaration"])
+    declaration = original_resource_quote(pdf, pin.get("declaration_page", 1), pin["declaration"])
     _, _, target = project.name.partition(" — ")
-    target = target.removesuffix(" resource scope")
+    target = subject or target.removesuffix(" resource scope")
+    grammar = _ORIGINAL_UPDATE if subject else _PRIMARY_RELEASE
     day = publisher.public_on
     if (not native_day or publication_calendar_date(re.sub(r"^ASX ANNOUNCEMENT ", "", native_day.text, flags=re.I)) != day
-            or not declaration or not _PRIMARY_RELEASE.search(declaration.text) or not target
+            or not declaration or not grammar.search(declaration.text) or not target
             or not re.search(rf"\b{re.escape(target)}\b", declaration.text, re.I)):
         return None
     decision = evaluate_temporal(source_sha256=edition["sha256"], cutoff=validity.cutoff, publication_date=day,
@@ -306,23 +311,28 @@ def _bound_original(survey, pin, project, validity):
 
 
 def _verified_reaffirmation(survey, pin, edition, document, original, last_row, validity):
-    sha, capture = edition["sha256"], edition["receipt_sha256"]
-    proof = verify_publisher_edition({"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
-                                      "source_sha256": sha, "capture_sha256": capture},
-                                     receipt=json.loads(survey.cas.read(capture)), edition=edition,
-                                     timezone=survey.research_timezone, reference_sha=capture)
     citation = original_resource_quote(document, pin["page"], pin["quote"])
     day = _RELEASE_CITATION.search(citation.text) if citation else None
     line = re.fullmatch(r"PDF page \d+, lines? (\d+)(?:-\d+)?", citation.locator) if citation else None
     if (not day or not re.search(r"\bestimates continue to apply and have not materially changed\b", citation.text, re.I)
             or publication_calendar_date(day[1]) != original.publication_date or not line or not 0 < int(line[1]) - last_row <= 6):
         return None
-    decision = evaluate_temporal(source_sha256=sha, cutoff=validity.cutoff, publication_date=proof.public_on,
+    decision = verified_asx_reaffirmation(survey, edition, original, validity.cutoff)
+    return (citation, decision) if decision.status == "ELIGIBLE" else None
+
+
+def verified_asx_reaffirmation(survey, edition, original, cutoff):
+    """Qualify a previously matched ASX restatement under the original decision."""
+    sha, capture = edition["sha256"], edition["receipt_sha256"]
+    proof = verify_publisher_edition({"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH",
+                                      "source_sha256": sha, "capture_sha256": capture},
+                                     receipt=json.loads(survey.cas.read(capture)), edition=edition,
+                                     timezone=survey.research_timezone, reference_sha=capture)
+    return evaluate_temporal(source_sha256=sha, cutoff=cutoff, publication_date=proof.public_on,
                                  historical_date_upper_bound=original.publication_date, acquired_at=edition["acquired_at"],
                                  reacquired_at=edition["reacquired_at"], historical_bound_origin=original,
                                  evidence=(*validate_edition_proofs(survey.cas, edition, survey.research_timezone), proof),
                                  historical_bound_publication_rule=HISTORICAL_RESOURCE_PUBLICATION_RULE)
-    return (citation, decision) if decision.status == "ELIGIBLE" else None
 
 
 def _panel_evidence(panel, table):
@@ -330,7 +340,7 @@ def _panel_evidence(panel, table):
 
 
 def _classified_publication(survey, pin, project, entries, scope, current, validity):
-    bound = _bound_original(survey, pin["original"], project, validity)
+    bound = bound_asx_estimate(survey, pin["original"], project, validity)
     later = survey.document(current["sha256"])
     if not bound or not later:
         return None
