@@ -1,5 +1,77 @@
 {
   "schema": "census-reported-group-lanes-v1",
+  "published_ndpr_shares": [
+    {
+      "project_id": "AU-9b667066e6eb66753005",
+      "source_sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07",
+      "original_sha256": "e85d5345b06dc42448cee9fba03d0a667b8d698bc7b408521357edfb88e3c053",
+      "parent_field": "mre_scope",
+      "scope": "Table 7-1: Cummins Range Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)",
+      "parent": {
+        "page": 39,
+        "quote": "Table 7-1: Cummins Range Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)",
+        "locator": "PDF page 39, line 18",
+        "entry_locator": "PDF page 39, line 18, columns 55-127"
+      },
+      "claim": {
+        "page": 1,
+        "quote": "• High-value NdPr content represents an excellent 22% of total contained TREO with 360Kt of NdPr contained",
+        "locator": "PDF page 1, lines 20-21"
+      },
+      "oxide_context": {
+        "page": 1,
+        "quote": "The second instalment of the updated Cummins Range MRE (following the updated MRE reported on 30 March 2023) combines the Rare Dyke and Phos Dyke and contains an Indicated and Inferred Mineral Resource of 519Mt at 0.32% TREO (total rare earths oxide) and 4.6% P2O5 (phosphate) with appreciable quantities of niobium and scandium. The amount of contained TREO is 1.6Mt with 360Kt of contained NdPr oxide.",
+        "locator": "PDF page 1, lines 36-40"
+      },
+      "treo_basis": {
+        "page": 2,
+        "quote": "2. TREO (ppm) includes: Light Rare Earth Oxides (LREO): La2O3, CeO2, Pr6O11, Nd2O3; and Heavy Rare Oxides (HREO): Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3; + Y2O3",
+        "locator": "PDF page 2, lines 28-29"
+      },
+      "original_day": {
+        "page": 1,
+        "quote": "ASX Release 1 May 2023",
+        "locator": "PDF page 1, lines 1-2"
+      },
+      "restatement_date": {
+        "page": 39,
+        "quote": "The updated Mineral Resource Estimate was announced by RareX on 1 May 2023 and estimates a deposit with significant rare earths, dominated by neodymium and praseodymium, the magnet rare earths, significant amount of phosphate and, additionally, appreciable amounts of scandium and niobium 61.",
+        "locator": "PDF page 39, lines 9-11"
+      },
+      "original_panel": {
+        "anchor": {
+          "page": 2,
+          "quote": "Table 1. Cummins Range Mineral Resource Estimate, P2O5≥2.5%",
+          "locator": "PDF page 2, line 1"
+        },
+        "anchor_end": 1,
+        "tiers": [
+          21,
+          22
+        ],
+        "rows": [
+          23,
+          25
+        ]
+      },
+      "selected_panel": {
+        "anchor": {
+          "page": 39,
+          "quote": "Table 7-1: Cummins Range Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)",
+          "locator": "PDF page 39, line 18"
+        },
+        "anchor_end": 18,
+        "tiers": [
+          20,
+          22
+        ],
+        "rows": [
+          23,
+          25
+        ]
+      }
+    }
+  ],
   "published_magnet_disclosures": [
     {
       "project_id": "AU-3eb7131e4daea18a60a0",
