@@ -3,10 +3,12 @@
 from datetime import date
 import re
 
-from .development import bind_native_quote
+from .census_display_evidence import display_temporal, filed_report_title_cover
+from .development import bind_native_quote, reported_calendar_date
 from .documents import DocumentError
 from .issuer_publication import current_window_start
 from .issuer_status import index_scope_aliases
+from .resource_statement_text import original_resource_quote
 
 RESOURCE_SIGNAL = re.compile(r"\bmineral\s+resources?\b|\bresource\s+estimat\w*\b|\bMRE\b", re.I)
 _NON_ESTIMATE_RESOURCE = re.compile(
@@ -24,6 +26,8 @@ _NON_ESTIMATE_RESOURCE = re.compile(
     r"|reserve and resource estimates are expressions of judgement"
     r"|exploration results,\s*exploration targets,?\s+and mineral resources?\s+is based on information compiled by"
     r"|mineral resources pte ltd"
+    r"|EL\s*\d+\s*[-–]\s*(?-i:[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,4})\s+Mineral Resources Australia,"
+    r"\s*(?:19|20)\d{2}:\s*(?:conducted|completed|carried out)"
     r"|information to inform a maiden mineral resource estimation"
     r"|upon reporting to the ASX a mineral resource in accordance with the JORC"
     r"|subject to (?P<option_issuer>[A-Z]{2,6}) shareholder approval and (?P=option_issuer) releasing to the ASX "
@@ -65,6 +69,8 @@ _AUDIT_HEADING = re.compile(
 _AUDIT_STANDARD_TITLE = re.compile(
     r"\bAASB 6 Exploration for and Evaluation (?:of )?Mineral Resources\b", re.I,
 )
+_REPORT_DATE = re.compile(r"Date of Report:\s*(?P<date>(?:\d{1,2} )?[A-Za-z]+ (?:19|20)\d{2})", re.I)
+_REPORT_PERIOD = re.compile(r"\d{1,2} [A-Za-z]+ \d{4}\s*[-–]\s*(?P<end>\d{1,2} [A-Za-z]+ \d{4})", re.I)
 _JORC_FORM_QUESTION = re.compile(
     r"\b(?:logged to a level of detail to support appropriate Mineral Resource estimation, mining studies and metallurgical studies"
     r"|hole surveys\), trenches, mine workings and other locations used in Mineral Resource estimation"
@@ -248,7 +254,44 @@ def _other_project_quotes(edition, survey, pid, scope_profile, registry):
     return by_page
 
 
-def audit_mre_window(editions, publications, survey, pid, cutoff, *, registry=None, scope_profile=None):
+def _filed_report_window(edition, temporal, survey, project, since, cutoff):
+    """Prove the inspection window from an authored date floor and an exact public capture."""
+    if (not temporal or temporal.status != "ELIGIBLE" or temporal.source_sha256 != edition["sha256"]
+            or temporal.cutoff != cutoff or not temporal.earliest_proven_public_date or temporal.publication_date
+            or edition["project_ids"] != [project.project_id]):
+        return None
+    document = survey.document(edition["sha256"])
+    covers = {(quote.page, quote.locator): quote for _, _, quote, _ in filed_report_title_cover(document, project, edition)}
+    if len(covers) != 1:
+        return None
+    cover, = covers.values()
+    native = [" ".join(row.split()) for row in document.pages[cover.page - 1].splitlines()]
+    authored = [match for row in native if (match := _REPORT_DATE.fullmatch(row))]
+    periods = [match for row in native if (match := _REPORT_PERIOD.fullmatch(row))]
+    if len(authored) != 1 or len(periods) != 1:
+        return None
+    try:
+        printed = reported_calendar_date(authored[0]["date"])
+        period_end = reported_calendar_date(periods[0]["end"])
+    except ValueError:
+        return None
+    floor = f"{printed}-01" if len(printed) == 7 else printed
+    latest_report_day = period_end[:7] <= printed[:7] if len(printed) == 7 else period_end <= printed
+    seen_by = temporal.earliest_proven_public_date
+    if not latest_report_day or not since <= floor <= seen_by <= cutoff:
+        return None
+    date_witness = original_resource_quote(document, cover.page, authored[0][0])
+    period_witness = original_resource_quote(document, cover.page, periods[0][0])
+    if not date_witness or not period_witness:
+        return None
+    return {"basis": "FILED_REPORT_WINDOW_BOUNDS", "authored_lower_bound": floor, "exact_public_by": seen_by,
+            "report_date": printed, "report_date_quote": date_witness.text, "report_date_locator": date_witness.locator,
+            "reporting_period_end": period_end, "reporting_period_locator": period_witness.locator,
+            "cover_locator": cover.locator, "url": edition["final_url"], "capture_sha256": edition["receipt_sha256"],
+            "temporal_decision_id": temporal.decision_id, "temporal_evidence_ids": list(temporal.matching_evidence_ids)}
+
+
+def audit_mre_window(editions, publications, survey, pid, cutoff, *, registry=None, scope_profile=None, qualified=None):
     """Audit the dated PDF window and keep every excluded raster or undated edition explicit."""
     since = current_window_start(date.fromisoformat(cutoff), months=36).isoformat()
     result = {"since": since, "cutoff": cutoff, "reviewed": [], "excluded": [], "resource_mentions": []}
@@ -257,7 +300,11 @@ def audit_mre_window(editions, publications, survey, pid, cutoff, *, registry=No
     in_window = {sha for sha, day in report_dates.items() if day and since <= day <= cutoff}
     incomplete = False
     for sha in sorted(pdfs):
-        if sha not in in_window:
+        bounds = None
+        if not report_dates[sha] and qualified and registry and pid in registry:
+            edition = pdfs[sha]
+            bounds = _filed_report_window(edition, display_temporal(qualified, edition), survey, registry[pid], since, cutoff)
+        if sha not in in_window and not bounds:
             result["excluded"].append({"source_sha256": sha, "reason": "PUBLICATION_DATE_UNBOUND" if not report_dates[sha] else None,
                                        "outside_window": bool(report_dates[sha])})
             continue
@@ -280,7 +327,8 @@ def audit_mre_window(editions, publications, survey, pid, cutoff, *, registry=No
         readable = list(survey.readable_pages(sha))
         excluded = sorted(set(range(1, len(pages) + 1)) - set(readable))
         if readable:
-            result["reviewed"].append({"source_sha256": sha, "pages": readable, "excluded_pages": excluded})
+            result["reviewed"].append({"source_sha256": sha, "pages": readable, "excluded_pages": excluded,
+                                       **({"date_window_evidence": bounds} if bounds else {})})
         else:
             result["excluded"].append({"source_sha256": sha, "reason": "SOURCE_TEXT_UNREADABLE",
                                        "pages": excluded})

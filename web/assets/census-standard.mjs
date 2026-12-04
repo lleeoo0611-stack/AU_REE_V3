@@ -254,6 +254,18 @@ function showEvidence(project, column) {
     for (const row of result.reviewed) {
       const skipped = row.excluded_pages?.length ? `，未讀頁 ${row.excluded_pages.join("、")}` : "";
       element("p", `${row.source_sha256} · 核對 ${row.pages.length} 頁${skipped}`, audit);
+      const bounds = row.date_window_evidence;
+      if (bounds) {
+        element("p", `文件成文下界 ${bounds.authored_lower_bound} · 同版最遲於 ${bounds.exact_public_by} 已公開`, audit);
+        element("blockquote", bounds.report_date_quote, audit);
+        const url = publicSourceURL(bounds.url, 1);
+        if (url) {
+          const link = element("a", "館藏報告封面", audit);
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+      }
     }
     for (const row of result.excluded) {
       const why = row.outside_window ? "在 36 個月窗口以外" : reasonLabel(row.reason, "zh-Hant");
