@@ -9,7 +9,7 @@ from .census_display_evidence import source_anchor
 from .census_historical_studies import historical_forecast_cases, reported_study_facts, study_region
 from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_quantity_lane, unique_match
 from .contracts.temporal import evaluate_temporal
-from .development import bind_native_quote
+from .development import bind_native_quote, read_publication_milestone
 from .documents import DocumentError
 from .exchange_listing import same_registered_issuer
 from .forecast import forecast_display_labels, review_captured_production_scenario
@@ -23,6 +23,16 @@ _METHOD = "census-display-original-facts-v1"
 _REPORTED_ENVELOPES = "census-reported-production-envelopes-v1"
 _REPORTED_SHIPMENTS = "census-reported-product-shipments-v1"
 _ANNUAL_PRODUCT_TABLE = "census-native-annual-product-table-v1"
+_PRODUCT_DESCRIPTION = "census-native-study-product-description-v1"
+_CONCENTRATE_OUTPUT = re.compile(
+    rf"\bto produce (?:an?\s+|[~≈]?{NUMBER}\s*ktpa\s+)?(heavy mineral concentrate)\b", re.I,
+)
+_STAGED_OUTPUTS = re.compile(
+    r"This Scoping Study contemplates two fundamental products, produced in sequence from "
+    r"(?P<first_stage>Stage \d+) and (?P<second_stage>Stage \d+), respectively: "
+    r"a (?P<first>direct shipping ore \(DSO\) rock phosphate) and a "
+    r"(?P<second>phosphate[-–]rare earth mineral concentrate)\.", re.I,
+)
 _OUTBOUND_PROCESSING = re.compile(
     r"The (?P<material>[A-Z][A-Z0-9]{1,9}) (?:is|will be) transported by (?:freight|rail|road|truck|ship) "
     r"to [\w .’'-]+ (?:port|terminal) for further processing", re.I,
@@ -226,6 +236,72 @@ def _bound_forecast_document(pin, editions, project, survey, timezone):
         raise DocumentError("EVIDENCE_INSUFFICIENT", "PROJECT_SCOPE_UNBOUND")
     proofs = validate_edition_proofs(survey.cas, edition, timezone)
     return edition, survey.cache.pdf(survey.cas.read(digest), digest), proofs
+
+
+def _product_description_study(pin, project, document, edition, proofs, cutoff, studies):
+    page = pin["page"]
+    subject = pin["subject"]
+    if not re.match(rf"^{re.escape(subject)}(?!\w)", project.name, re.I):
+        return None
+    if notice := pin.get("issuer_notice"):
+        day, _, anchors, temporal = read_publication_milestone(notice, edition, document, proofs, cutoff)
+        if (temporal.status != "ELIGIBLE" or notice["scope_quote"] != subject or notice["page"] >= page
+                or not same_registered_issuer(notice["issuer_name"], project.developer)
+                or not notice["issuer_quote"].casefold().startswith(notice["issuer_name"].casefold())):
+            return None
+        return day, "PUBLICATION_UPPER_BOUND", day, {"temporal_decision_id": temporal.decision_id,
+                                                    "study_evidence": [anchor.to_dict() for anchor in anchors]}
+    study = unique_match(item for item in studies
+                         if item["origin"] == "PUBLISHED_MILESTONE" and item["scope"] == project.name
+                         and (item["evidence"]["sha256"], item["evidence"]["page"]) == (edition["sha256"], page)
+                         and re.search(rf"\b{re.escape(subject)}\b", item["evidence"]["quote"], re.I))
+    if not study:
+        return None
+    temporal = evaluate_temporal(source_sha256=edition["sha256"], cutoff=cutoff, observation_role="DOCUMENT",
+                                 acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"], evidence=proofs)
+    if temporal.status != "ELIGIBLE":
+        return None
+    return study["statement_date"], study["date_basis"], study["evidence"]["published_at"], {
+        "temporal_decision_id": temporal.decision_id, "public_by": temporal.earliest_proven_public_date,
+        "study_evidence": study["evidence"],
+    }
+
+
+def product_description_rows(pin, editions, project, survey, timezone, cutoff, studies):
+    """Keep native engineering product descriptions in their verified study scope."""
+    edition, document, proofs = _bound_forecast_document(pin, editions, project, survey, timezone)
+    study = _product_description_study(pin, project, document, edition, proofs, cutoff, studies)
+    if not study:
+        return
+    page = pin["page"]
+    with open_table_geometry(survey.cas.read(edition["sha256"]), "pymupdf") as reader:
+        panel = study_region(reader, page, pin["description"])
+    quote = panel["quote"]
+    if pin.get("issuer_notice"):
+        matched = _STAGED_OUTPUTS.fullmatch(quote)
+        products = [(matched[key], matched[f"{key}_stage"]) for key in ("first", "second")] if matched else ()
+    else:
+        product = unique_match(_CONCENTRATE_OUTPUT.finditer(quote))
+        scoped = re.search(rf"\b{re.escape(pin['subject'])}\b", quote, re.I)
+        products = [(product[1], "Proposed mine concentrate")] if scoped and product else ()
+    day, date_basis, publication, evidence = study
+    anchor = source_anchor(edition, page=page, quote=quote, locator=panel["locator"], published_at=publication,
+                           rule=_PRODUCT_DESCRIPTION, receipt_sha256=edition["receipt_sha256"], **evidence)
+    for product, phase in products:
+        yield "product", product, "FORECAST", anchor, {
+            "scope": project.name, "statement_date": day, "date_basis": date_basis,
+            "context": {"role": "FORECAST", "period": phase, "product_basis": product},
+        }
+
+
+def configured_product_descriptions(bindings, editions, project, survey, timezone, cutoff, studies):
+    for pin in bindings:
+        if pin["project_id"] != project.project_id:
+            continue
+        try:
+            yield from product_description_rows(pin, editions, project, survey, timezone, cutoff, studies)
+        except (OSError, KeyError, ValueError, DocumentError, IntegrityError):
+            continue
 
 
 def _envelope_study_context(pin, edition, document, proofs, project, survey, cutoff):
