@@ -202,6 +202,14 @@
         "page": 1,
         "quote": "produce intermediate Rare Earths products and an iron oxide based co-product"
       },
+      "annual_rate": {
+        "page": 1,
+        "quote": "Project EBITDA is forecast at A$21.5 million and A$34.9 million for production at 10,500 tonnes per annum (tpa) and 15,000 tpa of Rare Earths oxides equivalents respectively",
+        "period_anchor": {
+          "page": 2,
+          "quote": "Project EBITDA is forecast at A$21.5 million in year two of operation when forecast production is equivalent to 10,500 tonnes of Rare Earths oxide (REO), increasing to A$34.9 million in year five as expected project volumes increase to 15,000 tonnes of REO."
+        }
+      },
       "scope_anchor": {
         "page": 1,
         "quote": "Completion of the Mt Weld Rare Earths Feasibility Study"
@@ -219,6 +227,10 @@
         "page": 6,
         "quote": "The final saleable product produced by the conventional flotation processing circuit is copper concentrate containing average levels of 27.5% copper and 12.7 g/t gold."
       },
+      "annual_rate": {
+        "page": 1,
+        "quote": "Average annual production of 30,000 tonnes of copper and 72,000 ounces of gold anticipated over a 13 year production period (recovered metal)."
+      },
       "scope_anchor": {
         "page": 2,
         "quote": "Copper concentrates from the Kalkaroo Project are planned to be transported via road train"
@@ -233,6 +245,10 @@
       "scope": "WIM150",
       "stage": "BFS",
       "product_report": {
+        "page": 3,
+        "quote": "producing an average of 74 ktpa of high quality premium zircon flour"
+      },
+      "annual_rate": {
         "page": 3,
         "quote": "producing an average of 74 ktpa of high quality premium zircon flour"
       },

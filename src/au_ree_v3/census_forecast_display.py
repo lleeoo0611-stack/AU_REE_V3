@@ -27,6 +27,7 @@ _ANNUAL_PRODUCT_TABLE = "census-native-annual-product-table-v1"
 _PRODUCT_DESCRIPTION = "census-native-study-product-description-v1"
 _STEADY_STATE_PRODUCT = "census-native-steady-state-production-v1"
 _ARCHIVED_STUDY_PRODUCT = "census-archived-study-product-v1"
+_ARCHIVED_STUDY_RATE = "census-archived-study-annual-rate-v1"
 _REPORTED_PRODUCT_CLAUSES = (
     re.compile(r"produce (?P<product>intermediate [A-Za-z -]+ products?) and an? "
                r"(?P<coproduct>[A-Za-z -]+ co-product)", re.I),
@@ -35,6 +36,21 @@ _REPORTED_PRODUCT_CLAUSES = (
                rf"{NUMBER}% [A-Za-z]+ and {NUMBER} g/t [A-Za-z]+\.", re.I),
     re.compile(rf"producing an average of {NUMBER} ktpa of (?P<product>[A-Za-z -]+ zircon flour)", re.I),
 )
+_STAGED_REO_RATE = re.compile(
+    rf"\bproduction at (?P<first>{NUMBER}) (?P<first_unit>tonnes per annum \(tpa\)) and "
+    rf"(?P<second>{NUMBER}) (?P<second_unit>tpa) of (?P<product>Rare Earths oxides equivalents) respectively$", re.I,
+)
+_STAGED_REO_PERIOD = re.compile(
+    rf"\bin (?P<first_period>year [a-z]+) of operation when forecast production is equivalent to "
+    rf"(?P<first>{NUMBER}) tonnes of Rare Earths oxide \(REO\), increasing to A\${NUMBER} million in "
+    rf"(?P<second_period>year [a-z]+) as expected project volumes increase to (?P<second>{NUMBER}) tonnes of REO\.$", re.I,
+)
+_RECOVERED_METAL_RATE = re.compile(
+    rf"Average annual production of (?P<first>{NUMBER}) tonnes of (?P<metal>[a-z]+) and "
+    rf"(?P<second>{NUMBER}) ounces of (?P<precious>[a-z]+) anticipated over a "
+    r"(?P<years>[1-9][0-9]*) year production period \(recovered metal\)\.", re.I,
+)
+_ZIRCON_FLOUR_RATE = re.compile(rf"producing an average of (?P<amount>{NUMBER}) ktpa of (?P<product>[a-z -]+ zircon flour)", re.I)
 _ALLOY_PRODUCT = re.compile(r"(?P<name>[A-Za-z][A-Za-z -]+) \((?P<symbol>[A-Za-z][A-Za-z0-9]+)\)")
 _STEADY_AND_LIFETIME = re.compile(rf"(?P<annual>{NUMBER}) tpa / {NUMBER} kt")
 _CONCENTRATE_OUTPUT = re.compile(
@@ -376,8 +392,7 @@ def steady_state_product_rows(pin, editions, project, survey, timezone, cutoff, 
     }
 
 
-def archived_study_product_rows(pin, survey, cutoff, studies):
-    """Read product text from the exact report that proves the named study milestone."""
+def _bound_archived_study(pin, survey, cutoff, studies):
     sha, intake, url = (pin[key] for key in ("source_sha256", "intake_sha256", "url"))
     scope, stage, day = (pin[key] for key in ("scope", "stage", "statement_date"))
     study = unique_match(item for item in studies
@@ -396,10 +411,20 @@ def archived_study_product_rows(pin, survey, cutoff, studies):
     if response["sha256"] != sha:
         return
     document = survey.cache.pdf(survey.cas.read(sha), sha)
-    report, scope_pin = (pin[key] for key in ("product_report", "scope_anchor"))
+    scope_pin = pin["scope_anchor"]
     asset = bind_native_quote(document, sha, scope_pin["page"], scope_pin["quote"], "STUDY_PROJECT_IDENTITY")
     if not re.search(rf"(?<!\w){re.escape(scope)}(?!\w)", asset.quote, re.I):
         return
+    return document, study, asset
+
+
+def archived_study_product_rows(pin, survey, cutoff, studies):
+    """Read product text from the exact report that proves the named study milestone."""
+    if (bound := _bound_archived_study(pin, survey, cutoff, studies)) is None:
+        return
+    document, study, asset = bound
+    sha, intake, url = (pin[key] for key in ("source_sha256", "intake_sha256", "url"))
+    report, evidence = pin["product_report"], study["evidence"]
     clause = bind_native_quote(document, sha, report["page"], report["quote"], "STUDY_SALEABLE_PRODUCT")
     match = unique_match(found for pattern in _REPORTED_PRODUCT_CLAUSES if (found := pattern.fullmatch(clause.quote)))
     if not match:
@@ -407,13 +432,60 @@ def archived_study_product_rows(pin, survey, cutoff, studies):
     for product in match.groupdict().values():
         anchor = bind_native_quote(document, sha, clause.page, product, "STUDY_SALEABLE_PRODUCT", context=clause.quote)
         proof = source_anchor({"sha256": sha, "final_url": url}, page=anchor.page, quote=clause.quote, locator=anchor.locator,
-                              published_at=publication, rule=_ARCHIVED_STUDY_PRODUCT, intake_sha256=intake,
-                              study_evidence=evidence, temporal_decision_id=provenance["temporal_decision_id"],
+                              published_at=evidence["published_at"], rule=_ARCHIVED_STUDY_PRODUCT, intake_sha256=intake,
+                              study_evidence=evidence, temporal_decision_id=evidence["metadata"]["temporal_decision_id"],
                               product_anchor=anchor.to_dict(), scope_anchor=asset.to_dict())
         yield "product", product, "FORECAST", proof, {
-            "scope": scope, "statement_date": day, "date_basis": study["date_basis"],
+            "scope": study["scope"], "statement_date": study["statement_date"], "date_basis": study["date_basis"],
             "context": {"role": "FORECAST", "period": "Published study product", "product_basis": product},
         }
+
+
+def _reported_annual_rates(quote, period_quote):
+    if period_quote:
+        rate, period = _STAGED_REO_RATE.search(quote), _STAGED_REO_PERIOD.search(period_quote)
+        if (rate and period and period["first_period"].lower() != period["second_period"].lower()
+                and all(rate[key] == period[key] for key in ("first", "second"))):
+            for key in ("first", "second"):
+                yield rate[key], rate[f"{key}_unit"], "t/yr", rate["product"], period[f"{key}_period"] + " of operation"
+    elif match := _RECOVERED_METAL_RATE.fullmatch(quote):
+        period = f"Average annual production over {match['years']} years"
+        yield match["first"], "tonnes", "t/yr", f"{match['metal']} (recovered metal)", period
+        yield match["second"], "ounces", "oz/yr", f"{match['precious']} (recovered metal)", period
+    elif match := _ZIRCON_FLOUR_RATE.fullmatch(quote):
+        yield match["amount"], "ktpa", "kt/yr", match["product"], "Average annual production"
+
+
+def archived_study_rate_rows(pin, survey, cutoff, studies):
+    """Bind native annual rates and their material and production periods to the selected study."""
+    if (bound := _bound_archived_study(pin, survey, cutoff, studies)) is None:
+        return
+    document, study, asset = bound
+    sha, intake, url = (pin[key] for key in ("source_sha256", "intake_sha256", "url"))
+    report, evidence = pin["annual_rate"], study["evidence"]
+    clause = bind_native_quote(document, sha, report["page"], report["quote"], "STUDY_ANNUAL_RATE")
+    period_pin = report.get("period_anchor")
+    period = (bind_native_quote(document, sha, period_pin["page"], period_pin["quote"], "STUDY_PRODUCTION_PERIOD")
+              if period_pin else None)
+    proof_context = {"scope_anchor": asset.to_dict(), "study_evidence": evidence}
+    if period:
+        proof_context["period_anchor"] = period.to_dict()
+    rows = []
+    for amount, raw_unit, unit, product, duration in _reported_annual_rates(clause.quote, period.quote if period else ""):
+        value, low, high = reported_interval(amount)
+        if value <= 0:
+            return
+        anchor = bind_native_quote(document, sha, clause.page, amount, "STUDY_ANNUAL_RATE", context=clause.quote)
+        proof = source_anchor({"sha256": sha, "final_url": url}, page=anchor.page, quote=clause.quote, locator=anchor.locator,
+                              published_at=evidence["published_at"], rule=_ARCHIVED_STUDY_RATE, intake_sha256=intake,
+                              temporal_decision_id=evidence["metadata"]["temporal_decision_id"], rate_anchor=anchor.to_dict(),
+                              printed_decimal_interval=[format(number, "f") for number in (low, high)], **proof_context)
+        rows.append(("forecast_annual_output", amount, "FORECAST", proof, {
+            "scope": study["scope"], "statement_date": study["statement_date"], "date_basis": study["date_basis"],
+            "raw_value": amount, "raw_unit": raw_unit, "unit": unit,
+            "context": {"role": "FORECAST", "period": duration, "product_basis": product, "product_label": product},
+        }))
+    yield from rows
 
 
 def configured_product_descriptions(bindings, editions, project, survey, timezone, cutoff, studies, *, pending):
@@ -427,11 +499,13 @@ def configured_product_descriptions(bindings, editions, project, survey, timezon
                 sha = pin["source_sha256"]
                 if edition := by_capture.get((sha, pin["receipt_sha256"])):
                     yield from steady_state_product_rows(pin, {sha: edition}, project, survey, timezone, cutoff, studies)
-            elif "product" in pending:
-                if "product_report" in pin:
+            elif "product_report" in pin:
+                if "product" in pending:
                     yield from archived_study_product_rows(pin, survey, cutoff, studies)
-                else:
-                    yield from product_description_rows(pin, by_document, project, survey, timezone, cutoff, studies)
+                if "forecast_annual_output" in pending and "annual_rate" in pin:
+                    yield from archived_study_rate_rows(pin, survey, cutoff, studies)
+            elif "product" in pending:
+                yield from product_description_rows(pin, by_document, project, survey, timezone, cutoff, studies)
         except (OSError, KeyError, ValueError, DocumentError, IntegrityError):
             continue
 

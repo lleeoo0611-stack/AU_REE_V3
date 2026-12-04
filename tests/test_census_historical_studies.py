@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_forecast_display import (
-    annual_product_rows, archived_study_product_rows, configured_product_descriptions, product_description_rows,
+    annual_product_rows, archived_study_product_rows, archived_study_rate_rows, configured_product_descriptions,
+    product_description_rows,
     read_steady_state_product, sold_product_rows, steady_state_product_rows,
 )
 from au_ree_v3.census_historical_studies import (
@@ -24,12 +25,14 @@ class HistoricalStudyTests(TestCase):
         url, scope = "https://example.org/study.pdf", "Example Rare Earths Feasibility Study"
         planned = "produce intermediate Rare Earths products and an iron oxide based co-product"
         heading = f"Completion of the {scope}"
-        document = PDFDocument(sha, (f"{heading}\n{planned}",), "fixture")
+        rate = "Average annual production of 30,000 tonnes of copper and 72,000 ounces of gold anticipated over a 13 year production period (recovered metal)."
+        document = PDFDocument(sha, (f"{heading}\n{planned}\n{rate}",), "fixture")
         pin = {
             "source_sha256": sha, "intake_sha256": intake, "url": url,
             "scope": scope, "stage": "Feasibility Study", "statement_date": "2005-03-30",
             "scope_anchor": {"page": 1, "quote": heading},
             "product_report": {"page": 1, "quote": planned},
+            "annual_rate": {"page": 1, "quote": rate},
         }
         evidence = {
             "sha256": sha, "url": url, "published_at": "2005-03-31",
@@ -39,12 +42,12 @@ class HistoricalStudyTests(TestCase):
                  "date_basis": "RESULTS_RELEASE_DATE", "context": {"stage": "Feasibility Study"}, "evidence": evidence}
         survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"pdf"), cache=SimpleNamespace(pdf=lambda *_: document))
 
-        def replay(studies, cutoff="2026-12-01", captured=sha, bindings=pin):
+        def replay(studies, cutoff="2026-12-01", captured=sha, bindings=pin, reader=archived_study_product_rows):
             with (
                 patch("au_ree_v3.census_forecast_display.public_intake_rows", return_value=[]),
                 patch("au_ree_v3.census_forecast_display.exact_public_response", return_value={"sha256": captured}),
             ):
-                return list(archived_study_product_rows(bindings, survey, cutoff, studies))
+                return list(reader(bindings, survey, cutoff, studies))
 
         rows = replay([study])
         self.assertEqual([row[:3] for row in rows],
@@ -58,6 +61,28 @@ class HistoricalStudyTests(TestCase):
         self.assertEqual(replay([study], bindings={**pin, "intake_sha256": "c" * 64}), [])
         self.assertEqual(replay([{**study, "scope": "Other project"}]), [])
         self.assertEqual(replay([study, study]), [])
+        rates = replay([study], reader=archived_study_rate_rows)
+        self.assertEqual([(row[0], row[1], row[4]["unit"], row[4]["context"]["product_basis"]) for row in rates], [
+            ("forecast_annual_output", "30,000", "t/yr", "copper (recovered metal)"),
+            ("forecast_annual_output", "72,000", "oz/yr", "gold (recovered metal)"),
+        ])
+        self.assertTrue(all(row[4]["context"]["period"] == "Average annual production over 13 years" for row in rates))
+        self.assertNotEqual(rates[0][3]["locator"], rates[1][3]["locator"])
+        self.assertEqual(replay([study], captured="c" * 64, reader=archived_study_rate_rows), [])
+        self.assertEqual(replay([study], cutoff="2005-03-30", reader=archived_study_rate_rows), [])
+
+    def test_archived_staged_rates_need_matching_period_and_native_values(self):
+        from au_ree_v3.census_forecast_display import _reported_annual_rates
+
+        rate = "Project EBITDA is forecast at A$21.5 million and A$34.9 million for production at 10,500 tonnes per annum (tpa) and 15,000 tpa of Rare Earths oxides equivalents respectively"
+        period = ("Project EBITDA is forecast at A$21.5 million in year two of operation when forecast production is "
+                  "equivalent to 10,500 tonnes of Rare Earths oxide (REO), increasing to A$34.9 million in year five "
+                  "as expected project volumes increase to 15,000 tonnes of REO.")
+        self.assertEqual([(row[0], row[2], row[4]) for row in _reported_annual_rates(rate, period)], [
+            ("10,500", "t/yr", "year two of operation"), ("15,000", "t/yr", "year five of operation"),
+        ])
+        self.assertEqual(list(_reported_annual_rates(rate, "")), [])
+        self.assertEqual(list(_reported_annual_rates(rate, period.replace("15,000", "16,000"))), [])
 
     def test_steady_state_forecast_distinguishes_annual_output_lifetime_mass_and_design_rate(self):
         sha, capture = "a" * 64, "b" * 64
