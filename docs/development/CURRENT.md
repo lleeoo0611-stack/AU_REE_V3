@@ -355,3 +355,5 @@ R207 從 Wudinna 同版合併資源表讀回三格 Inferred 原報量，展示�
 R208 以同版文字摘要驗證 Wudinna 一格 Indicated 原報含量，展示有值增至 1,484 格。 [逐格差異、證交所附圖及離線重播](../research/census_indicated_resource_witness_r208.md)
 
 R209 以同版文字總列與附圖共同驗證 Wudinna 的原報 NdPr 品位，展示有值增至 1,485 格。 [逐格差異、證交所附圖及離線重播](../research/census_wudinna_ndpr_total_r209.md)
+
+R210 核驗 Mount Ridley 的原報 NdPr 與 Koppamurra 的原報 MREO 占比，展示有值增至 1,487 格。 [逐格差異、原件核對及離線重播](../research/census_reported_resource_groups_r210.md)
