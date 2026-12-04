@@ -3,7 +3,7 @@ import unittest
 
 from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, _print_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
-    _reported_dytb_approximation, verify_printed_group,
+    _reported_dytb_approximation, read_cited_class_mass, verify_printed_group,
 )
 from au_ree_v3.documents import PDFDocument
 
@@ -198,6 +198,27 @@ class ReportedGroupLanesTests(unittest.TestCase):
                                      ("25.3", ["35", "132", "19", "-4"], "751")):
             with self.subTest(number=number, values=values, treo=treo), self.assertRaises(ValueError):
                 verify_printed_group(number, values, treo)
+
+    def test_cited_class_mass_checks_scope_day_class_subtotals_and_native_units(self):
+        caption = "Table 1: Example Mineral Resource Estimate at 0.20% TREO Cut-off."
+        claim = ("An independent Resource for Example of 29.98Mt @ 1.04% TREO over ~4.6km – including a "
+                 "Measured and Indicated Resource of 26.3Mt @ 1.04% TREO (ASX 30 Nov 2023).")
+        binding = {"citation_subject": "Example", "citation": ref(2, 1, claim), "rows": [4, 5, 6, 7],
+                   "panel": {"anchor": ref(1, 1, caption), "anchor_end": 1, "tiers": [2, 3]}}
+        grid = "\n".join((caption, row("Classification", "Geology", "Tonnes", "TREO"), row("", "", "(Mt)", "(%)"),
+                          row("Measured", "Subtotal", "5.17", "1.34"), row("Indicated", "Subtotal", "21.13", "1.02"),
+                          row("Inferred", "Subtotal", "3.68", "0.75"), row("TOTAL", "", "29.98", "1.04")))
+        document = PDFDocument(SHA, (grid, claim), "native-layout")
+        value, precision, proof = read_cited_class_mass(document, binding, "2023-11-30")
+        self.assertEqual((value, precision), ("26.3", ("26.25", "26.35")))
+        self.assertNotIn("grade", proof)
+        for before, after in (("(Mt)", "(kt)"), ("Indicated", "Probable"), ("21.13", "31.13"),
+                              ("29.98", "29.97"), ("Subtotal", "Oxide")):
+            with self.subTest(after=after), self.assertRaises(ValueError):
+                altered = PDFDocument(SHA, (grid.replace(before, after, 1), claim), "native-layout")
+                read_cited_class_mass(altered, binding, "2023-11-30")
+        with self.assertRaises(ValueError):
+            read_cited_class_mass(document, binding, "2023-11-29")
 
     def test_continued_panel_rejects_reserve_boundary_and_other_jorc_rows(self):
         caption = "Summary of Global Mineral Resources continued"

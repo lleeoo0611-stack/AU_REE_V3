@@ -1,6 +1,7 @@
 """Bind reported aggregates to an already witnessed Census resource statement."""
 
 import re
+from datetime import datetime
 from decimal import Decimal
 
 from .census_class_section_resources import class_section_resource_facts
@@ -63,6 +64,11 @@ _MASS_SUBTOTAL = re.compile(rf"Measured and Indicated Resources total (?P<mass>{
 _ESTIMATE_CITATION = re.compile(r"\d+ Refer ASX Announcement dated (\d{1,2} [A-Za-z]+ \d{4})\.", re.I)
 _SUBTOTAL_CAPTION = re.compile(r"Table \d+: Updated (?P<subject>.+?) Mineral Resource Estimate by classification (?P<cutoff>.+)", re.I)
 _CLASS_MASSES = ("Measured", "Indicated", "Inferred", "Total")
+_CITED_CLASS_MASS = re.compile(
+    rf"\bResource for (?P<subject>.+?) of (?P<total>{NUMBER})\s*Mt\s*@\s*(?P<grade>{NUMBER})% TREO"
+    rf".{{0,160}}?[–—-]\s*including a Measured and Indicated Resource of (?P<mass>{NUMBER})\s*Mt"
+    rf"\s*@\s*{NUMBER}% TREO \(ASX (?P<day>\d{{1,2}} [A-Za-z]+ \d{{4}})\)\.", re.I,
+)
 
 
 def _one(matches):
@@ -101,7 +107,7 @@ def _lane(document, page, lane):
     if unit_line := lane.get("unit_line"):
         portions = _line_values(document, page, unit_line)
         anchor = _one(span for span in portions if column_spans_overlap(span, value)
-                      and column_spans_overlap(span, heading) and span.text.strip("()").casefold() == unit)
+                      and column_spans_overlap(span, heading) and span.text.strip("()").casefold() == unit.casefold())
         if not anchor or reading["unit"]:
             return None
     elif reading["unit"] == unit:
@@ -814,12 +820,79 @@ def _reported_class_subtotal_facts(entries, bindings, project, scoped, survey, q
             "statement_date": parent["statement_date"], "statement_id": parent["statement_id"], "native_precision": precision}
 
 
+def read_cited_class_mass(document, binding, first_publication):
+    """Corroborate an explicit aggregate against distinct class subtotals in the same edition."""
+    citation = _line_anchor(document, binding["citation"])
+    disclosure = _CITED_CLASS_MASS.search(citation["quote"]) if citation else None
+    if not disclosure or disclosure["subject"] != binding["citation_subject"]:
+        raise ValueError("The citation does not identify the original estimate release")
+    day = disclosure["day"]
+    published = datetime.strptime(day, "%d %b %Y").date().isoformat() if len(day.split()[1]) == 3 else publication_calendar_date(day)
+    if published != first_publication:
+        raise ValueError("The cited release date differs from the bound statement")
+    panel = binding["panel"]
+    page = panel["anchor"]["page"]
+    measured, indicated, inferred, total = binding["rows"]
+    if not measured < indicated < inferred < total:
+        raise ValueError("Class subtotals must be distinct and precede the total")
+    components = {}
+    for label, row in zip(_CLASS_MASSES[:3], (measured, indicated, inferred), strict=True):
+        spans = _line_values(document, page, row)
+        if len(spans) < 2 or spans[1].text.casefold() != "subtotal":
+            raise ValueError("A geology subrow cannot corroborate a class subtotal")
+        components[label] = _print_cells(document, panel, label, row, [("Tonnes", "Mt")])["Tonnes"]
+    all_classes = _print_cells(document, panel, "Total", total, [("Tonnes", "Mt"), ("TREO", "%")])
+    if (Decimal(disclosure["total"].replace(",", "")), Decimal(disclosure["grade"])) != tuple(
+            Decimal(all_classes[field]["literal"].replace(",", "")) for field in ("Tonnes", "TREO")):
+        raise ValueError("The citation does not reproduce the selected cutoff's total and grade")
+    masses = [item["literal"] for item in components.values()]
+    verify_printed_group(all_classes["Tonnes"]["literal"], masses, ceiling=None)
+    precision = verify_printed_group(disclosure["mass"], masses[:2], ceiling=None)
+    return disclosure["mass"], precision, {**citation, "component_masses": components, "estimate_total": all_classes}
+
+
+def _cited_class_mass_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    if entries.get("mi_ore_mt") or not cutoff:
+        return
+    for binding in bindings:
+        sha = binding["source_sha256"]
+        if binding["project_id"] != project.project_id or not (edition := scoped.get(sha)):
+            continue
+        parent = _matched_parent(entries, binding)
+        if not parent or not parent["statement_id"] or edition["project_ids"] != [project.project_id]:
+            continue
+        caption = binding["panel"]["anchor"]
+        threshold = _one(item["evidence"] for item in entries.get("mre_cutoff", ())
+                         if item["statement_id"] == parent["statement_id"] and item["evidence"].get("sha256") == sha
+                         and item["evidence"].get("locator") == caption["locator"])
+        temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+        if not threshold or not temporal or temporal.status != "ELIGIBLE":
+            continue
+        try:
+            document = survey.document(sha)
+            date = _one(item for item in entries.get("mre_date", ()) if item["statement_id"] == parent["statement_id"]
+                        and item["date_basis"] == "PUBLICATION_UPPER_BOUND" and item["evidence"].get("sha256") == sha)
+            if (not document or not date or not date["statement_date"] <= cutoff
+                    or not _line_anchor(document, binding["parent"])):
+                continue
+            literal, precision, witnesses = read_cited_class_mass(document, binding, date["statement_date"])
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        proof = source_anchor(edition, rule=RULE, published_at=date["statement_date"], temporal_decision_id=temporal.decision_id,
+                              parent_scope=parent["evidence"], cutoff_witness=threshold, display_only=True,
+                              publication_witness=date["evidence"], **witnesses, **timing)
+        yield "mi_ore_mt", literal, proof, {"raw_value": literal, "raw_unit": "Mt", "unit": "Mt", "basis": "ORE",
+            "material": "WHOLE_ORE", "category": "MEASURED_INDICATED_TOTAL", "scope": parent["scope"],
+            "statement_date": parent["statement_date"], "statement_id": parent["statement_id"], "native_precision": precision}
+
+
 def reported_group_lane_facts(entries, inputs, registered, scoped, survey, qualified, cutoff):
     spec = inputs.get("census_reported_group_lanes_v1")
     if spec is None:
         return
     if spec["schema"] != RULE:
         raise ValueError("Unsupported resource group lane schema")
+    yield from _cited_class_mass_facts(entries, spec.get("cited_class_masses", ()), registered, scoped, survey, qualified, cutoff)
     yield from _reported_class_subtotal_facts(entries, spec.get("class_subtotals", ()), registered, scoped, survey, qualified, cutoff)
     yield from class_section_resource_facts(entries, spec.get("class_section_restatements", ()),
                                             registered.project_id, scoped, survey, qualified, cutoff)

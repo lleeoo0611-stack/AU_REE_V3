@@ -206,6 +206,35 @@
       }
     }
   ],
+  "cited_class_masses": [
+    {
+      "project_id": "AU-8f3fe174a998d20ee4cf",
+      "source_sha256": "eb484b6f7118d7319173b4f3637b2b66e9058abdf69bf6d5cc1cf358306190e5",
+      "scope": "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off. Resource Estimate A summary of the current Resource of 29.98Mt @ 1.04% TREO is shown below. A series of TREO% cut-offs has",
+      "parent_field": "mre_scope",
+      "parent": {
+        "page": 11,
+        "locator": "PDF page 11, line 15",
+        "quote": "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off."
+      },
+      "panel": {
+        "anchor": {
+          "page": 11,
+          "locator": "PDF page 11, line 15",
+          "quote": "Table 4: Summary of Yin Resources at 0.20% TREO Cut-off."
+        },
+        "anchor_end": 15,
+        "tiers": [16, 18]
+      },
+      "rows": [21, 24, 27, 30],
+      "citation_subject": "Yin Ironstones Complex",
+      "citation": {
+        "page": 17,
+        "locator": "PDF page 17, lines 38-39",
+        "quote": "An independent Resource for Yin Ironstones Complex of 29.98Mt @ 1.04% TREO over only ~4.6kms – including a Measured and Indicated Resource of 26.3Mt @ 1.04% TREO (ASX 30 Nov 2023)."
+      }
+    }
+  ],
   "bindings": [
     {
       "project_id": "AU-ad64122c217f0dbfabc8",
