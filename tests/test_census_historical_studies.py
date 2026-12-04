@@ -1,14 +1,44 @@
 """Reserve renamed-study display for the verified historical asset and completed notice."""
 
+from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
-from au_ree_v3.census_historical_studies import _named_release, _renaming, linked_study_release
+from au_ree_v3.census_historical_studies import _named_release, _renaming, cited_study_facts, linked_study_release
 from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_cited_bankable_study_uses_exchange_release_day_and_original_stage(self):
+        module = "au_ree_v3.census_historical_studies"
+        sha, cutoff = "a" * 64, "2026-12-01"
+        cover = PDFDocument(sha, ("EXAMPLE NL ABN 01 234 567 890 ASX: EXM", "Report"), "fixture")
+        pin = {"source_sha256": sha, "physical_page": 2, "issuer_abn": "ABN 01 234 567 890",
+               "url": "https://example.org/report.pdf", "intake_sha256": "report",
+               "citation": "statement-region", "result": "result-region"}
+        case = {"project_id": "example", "report": pin, "archive_intake_sha256": "archive"}
+        registry = {"example": SimpleNamespace(name="Quartz Sands Project", listing_code="EXM", developer="Example NL")}
+        survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"exact fixture"), cache=SimpleNamespace(pdf=lambda *_: cover))
+        citation = {"quote": "Financial outcomes of the Quartz Project’s Optimised Bankable Feasibility Study are as below "
+                            "– as reported to the ASX on 1 October 2014.", "page": 2, "locator": "PDF page 2"}
+        result = {"quote": "Internal rate of return 26.5%"}
+        index = {"document_id": "12345678", "archive_day": "2014-10-01", "headline": "Completion of Quartz Optimisation Study"}
+        verified = SimpleNamespace(status="ELIGIBLE", publication_date="2015-07-31", decision_id="decision")
+
+        with (patch(module + "._official_capture", return_value=verified),
+              patch(module + ".open_table_geometry", return_value=nullcontext()),
+              patch(module + "._region", side_effect=lambda _, page, name: citation if name == "statement-region" else result),
+              patch(module + ".public_intake_rows", return_value=()),
+              patch(module + ".exact_public_response", return_value={"sha256": "index"}),
+              patch(module + ".parse_archive_index", return_value=[index]) as archive):
+            item, = cited_study_facts([case], registry, survey, None, cutoff)
+            self.assertEqual(item[:5], ("example", "BFS", "2014-10-01", "RESULTS_RELEASE_DATE", "Quartz"))
+            self.assertEqual(item[5]["published_at"], "2015-07-31")
+            archive.return_value = [{**index, "archive_day": "2014-10-02"}]
+            self.assertEqual(list(cited_study_facts([case], registry, survey, None, cutoff)), [])
+
     def test_filed_production_target_preserves_the_original_ligature_and_year(self):
         digest = "a" * 64
         annual = {"evidence": {"sha256": digest}, "scope": "Example DFS", "statement_date": "2025-02-01"}

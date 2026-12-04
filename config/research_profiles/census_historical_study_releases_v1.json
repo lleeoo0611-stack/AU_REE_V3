@@ -47,5 +47,26 @@
       "stage": "Scoping"
     }
   ],
+  "cited_releases": [
+    {
+      "project_id": "AU-fb4e914f86102baa414a",
+      "archive_intake_sha256": "98e32273e7495f0b8b74dfeaac0ed39640cf4af4e25e7c7fc11b122668c32245",
+      "report": {
+        "url": "https://announcements.asx.com.au/asxpdf/20150731/pdf/4306vvxxtcg1q8.pdf",
+        "source_sha256": "dee9e9a82580cacc2d058667f80be8ab1cb25675b24f02a99b19b16735fb510f",
+        "intake_sha256": "578a5e1191ac2e33f2b4683a839412586a24a4dfe6b99f918906bc070b306d2d",
+        "issuer_abn": "ABN 06 063 389 079",
+        "physical_page": 3,
+        "citation": {
+          "bbox": [84.9, 632.0, 307.0, 667.5],
+          "quote": "Financial outcomes of the WIM150 Project’s Optimised Bankable Feasibility Study are as below – as reported to the ASX on 1 October 2014."
+        },
+        "result": {
+          "bbox": [327.0, 125.2, 495.5, 136.4],
+          "quote": "Internal rate of return 26.5%"
+        }
+      }
+    }
+  ],
   "schema": "census-historical-study-releases-v1"
 }

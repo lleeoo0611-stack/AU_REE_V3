@@ -202,6 +202,252 @@
   ],
   "scoped_editions": [
     {
+      "project_id": "AU-fb4e914f86102baa414a",
+      "subject": "WIM150",
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20130618/pdf/42gjlj1dyn00wn.pdf",
+        "source_sha256": "5c51a1b8aefee8f3f53eec5b5ab3a6cfb229c510d16accae4a647708f929148c",
+        "intake_sha256": "eab88f434651e869cdaf2b1d54ecd7f4d3b50ec55468d42b1158b06fbc46423d",
+        "cover_date": "18 June 2013",
+        "declaration_page": 3,
+        "declaration": "Australian Zircon NL (ASX:AZC) advises that an updated Mineral Resource estimate for the WIM150 Mineral Sands Project has resulted in a significant increase in the contained valuable heavy mineral and confidence in the Mineral Resource.",
+        "cutoff_quote": {
+          "page": 1,
+          "quote": "cutoff grade of 1% total heavy mineral recoverable in the range 20-75 microns."
+        },
+        "table": {
+          "page": 2,
+          "quote": "Particle Classification % within -75+20 µm THM",
+          "basis_line": 1,
+          "columns": {
+            "mass": [
+              6,
+              "tonnes"
+            ],
+            "THM": [
+              2,
+              "Grade"
+            ],
+            "Zircon": [
+              5,
+              "Zircon"
+            ],
+            "Rutile": [
+              5,
+              "Rutile"
+            ],
+            "Ilmenite": [
+              5,
+              "Ilmenite"
+            ],
+            "Leucoxene": [
+              5,
+              "Leucoxene"
+            ],
+            "Monazite": [
+              5,
+              "Monazite"
+            ],
+            "Xenotime": [
+              5,
+              "Xenotime"
+            ],
+            "Slimes": [
+              3,
+              "Slimes"
+            ]
+          },
+          "group_lines": [
+            [
+              "St Helens",
+              13
+            ],
+            [
+              "Danube",
+              24
+            ],
+            [
+              "Total",
+              33
+            ]
+          ],
+          "row_lines": [
+            10,
+            12,
+            15,
+            17,
+            21,
+            23,
+            26,
+            28,
+            32,
+            34,
+            36,
+            38
+          ],
+          "row_labels": [
+            [
+              "Measured"
+            ],
+            [
+              "Indicated"
+            ],
+            [
+              "Inferred"
+            ],
+            [],
+            [
+              "Measured"
+            ],
+            [
+              "Indicated"
+            ],
+            [
+              "Inferred"
+            ],
+            [],
+            [
+              "Measured"
+            ],
+            [
+              "WIM150",
+              "Indicated"
+            ],
+            [
+              "Inferred"
+            ],
+            []
+          ]
+        }
+      },
+      "report_sha256": "915ba8ed727c24113d27d9510c50bee05a03b080955df6d867a6ee5f22aa0f5e",
+      "report_table": {
+        "page": 4,
+        "quote": "WIM150 Mineral Resources",
+        "basis_line": 23,
+        "columns": {
+          "mass": [
+            25,
+            "Million"
+          ],
+          "THM": [
+            25,
+            "% total heavy"
+          ],
+          "Zircon": [
+            25,
+            "Zircon"
+          ],
+          "Rutile": [
+            25,
+            "Rutile"
+          ],
+          "Ilmenite": [
+            25,
+            "Ilmenite"
+          ],
+          "Leucoxene": [
+            25,
+            "Leucoxene"
+          ],
+          "Monazite": [
+            25,
+            "Monazite*"
+          ],
+          "Xenotime": [
+            25,
+            "Xenotime*"
+          ],
+          "Slimes": [
+            25,
+            "Slimes"
+          ]
+        },
+        "group_lines": [
+          [
+            "St Helens",
+            29
+          ],
+          [
+            "Danube",
+            39
+          ],
+          [
+            "Total",
+            49
+          ]
+        ],
+        "row_lines": [
+          31,
+          33,
+          35,
+          37,
+          41,
+          43,
+          45,
+          47,
+          51,
+          53,
+          55,
+          57
+        ],
+        "row_labels": [
+          [
+            "Measured"
+          ],
+          [
+            "Indicated"
+          ],
+          [
+            "Inferred"
+          ],
+          [
+            "Subtotal"
+          ],
+          [
+            "Measured"
+          ],
+          [
+            "Indicated"
+          ],
+          [
+            "Inferred"
+          ],
+          [
+            "Subtotal"
+          ],
+          [
+            "Measured"
+          ],
+          [
+            "Indicated"
+          ],
+          [
+            "Inferred"
+          ],
+          [
+            "Total"
+          ]
+        ]
+      },
+      "panel_citation": {
+        "page": 3,
+        "lines": [
+          50,
+          53
+        ],
+        "column": 116
+      },
+      "report_cutoff": {
+        "page": 3,
+        "lines": [
+          63,
+          64
+        ],
+        "column": 116
+      }
+    },
+    {
       "project_id": "AU-d1aeb21e18e60fe8e32e",
       "subject": "Deep Leads",
       "original": {

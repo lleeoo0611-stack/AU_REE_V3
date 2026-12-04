@@ -32,6 +32,7 @@ _CLASS = re.compile(r"(?:measured|indicated|inferred|total)(?:\(\d+\))?", re.I)
 _PRIMARY_RELEASE = re.compile(r"\b(?:maiden Mineral Resource estimate|announce a significant Resource increase and upgrade)\b", re.I)
 _ORIGINAL_UPDATE = re.compile(r"\b(?:an update to the .+? mineral resource estimate is summarised below|"
                               r"is pleased to announce revised Mineral Resource estimates|"
+                              r"advises that an updated Mineral Resource estimate for|"
                               r"have completed an updated resource estimation of|"
                               r"are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed)\b", re.I)
 _RELEASE_CITATION = re.compile(r"\bMineral Resources previously reported to the ASX on (\d{1,2} [A-Za-z]+ \d{4})", re.I)

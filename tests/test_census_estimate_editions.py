@@ -2,13 +2,35 @@ from decimal import Decimal
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_estimate_editions import read_classified_restatement, read_scoped_indicated_total
+from au_ree_v3.census_estimate_editions import read_classified_restatement, read_reordered_panel, read_scoped_indicated_total
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_statement_text import original_resource_quote
 from au_ree_v3.table_geometry import PositionedText
 
 
 class EstimateEditionTest(unittest.TestCase):
+    def test_reordered_panel_compares_named_rails_and_distinguishes_missing_from_zero(self):
+        names = ("Measured", "Indicated", "Inferred", "Total")
+        values = (("--", "--"), ("12.0", "4.40"), ("9.0", "3.10"), ("21.0", "3.84"))
+
+        def read(reverse=False, changed=values, fraction="-75+20"):
+            columns = ("Zircon", "Slimes") if reverse else ("Slimes", "Zircon")
+            rows = [f"{name:<16}{a:<10}{b}" for name, (a, b) in zip(names, changed, strict=True)]
+            body = (f"Particle classification % within {fraction} µm THM", f"{'':16}{columns[0]:10}{columns[1]}",
+                    "Global", *rows)
+            pdf = PDFDocument("a" * 64, ("\n".join(body),), "fixture")
+            table = {"page": 1, "basis_line": 1, "group_lines": [("Global", 3)],
+                     "columns": {column: (2, column) for column in columns}, "row_lines": [4, 5, 6, 7],
+                     "row_labels": [(name,) for name in names]}
+            return read_reordered_panel(pdf, table)
+
+        original, _ = read()
+        reversed_values = tuple((b, a) for a, b in values)
+        self.assertEqual(read(True, reversed_values)[0], original)
+        self.assertNotEqual(read(True, values)[0], original)
+        self.assertNotEqual(read(changed=(("0", "0"), *values[1:]))[0], original)
+        self.assertNotEqual(read(fraction="-80+20")[0], original)
+
     def test_restatement_matches_two_classified_panels_and_keeps_exact_reported_values(self):
         caption = "Table 1: Mineral resources (US$30/t cut-off grade)"
         text = (caption, "Resource   Million Tonnes   TREO ppm", "Inferred   41.4   811",
