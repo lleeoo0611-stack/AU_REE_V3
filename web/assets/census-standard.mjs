@@ -88,7 +88,7 @@ function evidenceItem(parent, item) {
   const cutoffTable = proof.metadata?.cutoff ? proof.metadata.table_reference : null;
   if (cutoffTable) {
     element("p", `資源表 · ${cutoffTable.quote}`, card);
-    const tableURL = publicSourceURL(proof.url, cutoffTable.page);
+    const tableURL = publicSourceURL(cutoffTable.url ?? proof.url, cutoffTable.page);
     if (tableURL) {
       const link = element("a", `資源表第 ${cutoffTable.page} 頁`, card);
       link.href = tableURL;

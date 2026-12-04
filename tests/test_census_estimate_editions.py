@@ -2,13 +2,30 @@ from decimal import Decimal
 from types import SimpleNamespace
 import unittest
 
-from au_ree_v3.census_estimate_editions import read_classified_restatement, read_reordered_panel, read_scoped_indicated_total
+from au_ree_v3.census_estimate_editions import (
+    read_classified_restatement, read_outline_cutoff, read_reordered_panel, read_scoped_indicated_total,
+)
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_statement_text import original_resource_quote
 from au_ree_v3.table_geometry import PositionedText
 
 
 class EstimateEditionTest(unittest.TestCase):
+    def test_outline_cutoff_requires_applied_monetary_model_and_exact_locator(self):
+        quote = ('A cut-off “reference value” of US$4.30/ Tonnes was used as a boundary between '
+                 'mineralised and non-mineralised mineable alluvium.')
+
+        def read(text, locator="PDF page 1, line 1"):
+            pdf = PDFDocument("a" * 64, (text,), "fixture")
+            return read_outline_cutoff(pdf, {"page": 1, "locator": locator, "quote": text})
+
+        cutoff, witness = read(quote)
+        self.assertEqual(cutoff, {"kind": "ECONOMIC", "amount": "4.30", "unit": "USD/t", "analyte": None, "operator": ""})
+        self.assertEqual(witness["economic_model_label"], "reference value")
+        self.assertIsNone(read(quote, "PDF page 1, line 2"))
+        self.assertIsNone(read(quote.replace("was used", "was proposed for use")))
+        self.assertIsNone(read(quote.replace("US$4.30/ Tonnes", "420 ppm TREO")))
+
     def test_reordered_panel_compares_named_rails_and_distinguishes_missing_from_zero(self):
         names = ("Measured", "Indicated", "Inferred", "Total")
         values = (("--", "--"), ("12.0", "4.40"), ("9.0", "3.10"), ("21.0", "3.84"))

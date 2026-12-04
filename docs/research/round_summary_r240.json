@@ -1,0 +1,1779 @@
+{
+  "base_commit": "54200965da8c23ec2f019e771ad85537a8b4b993",
+  "candidate_id": "1f17260eadd312054618a32c34ecf3869af4b9e1653cbea8e17a60f9dbeb8ff5",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": null,
+    "jobs": {
+      "browser_interactions": "NOT_RUN",
+      "frozen_reference_integrity": "NOT_RUN",
+      "governance": "NOT_RUN",
+      "resource_integration": "NOT_RUN",
+      "static_unit": "NOT_RUN"
+    },
+    "runs": []
+  },
+  "completion": {
+    "all_display_keys": {
+      "achieved": 4185,
+      "reason": "Compared all keys to the fixed R239 preview.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Four browser modes checked four evidence drawers.",
+      "status": "PASS"
+    },
+    "data_gain": {
+      "achieved": 4,
+      "reason": "Three class-specific values and one economic cutoff. Zero reason-only changes.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Six files matched byte-for-byte.",
+      "status": "PASS"
+    },
+    "exact_byte_capture_readback": {
+      "achieved": 2,
+      "reason": "Both CAS roots verified the first edition and scoped later copy.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Exact R101 artifacts and independent fault domain unavailable.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal values and formal verification CSV unchanged.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1600,
+      "reason": "Open scope and table routes remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 4,
+      "reason": "New display cells remain below the round target of 50.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1106,
+      1107
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      185,
+      185
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.18022,
+    "src_python_loc": 50,
+    "tests_python_loc": 17,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "b2e9030250378931df6c1cbb092356d4569c7c08",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_scoped_resource_table_funnel_r240.json.gz",
+      "docs/research/census_remaining_cells_r240.json.gz",
+      "docs/research/blocker_forecast_r240.json",
+      "docs/research/census_scoped_resource_table_r240.md",
+      "docs/research/round_summary_r240.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "config/research_profiles/census_referenced_estimate_publications_v1.json",
+      "src/au_ree_v3/census_estimate_editions.py",
+      "tests/test_census_estimate_editions.py",
+      "web/assets/census-standard.mjs",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse totals two concurrent cold replays. Development and reporting were not timed. No new acquisition.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 0,
+    "parse": 273.102,
+    "quick": 32.319,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1557,
+    "all_key_count": 4185,
+    "baseline_blank_keys_compared": 2632,
+    "baseline_candidate_id": "b9bf60bdd246417c96e8479ea75353d22a81d551b3c8723d8bd9a43ad192770b",
+    "before": 1553,
+    "blocker_forecast": {
+      "blocked_cells": 2628,
+      "blocking_reasons": [
+        {
+          "blocking_reason": "EVIDENCE_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 1598,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-0098e17a63e7c05c213f",
+            "AU-02d486d425ca0792bdc5",
+            "AU-0832169526bb5ec07626",
+            "AU-1103c5aa8bb63077ac61",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-1345edd8165c10930e94",
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-176852ef1348ac10d154",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-203b4d90e5c23a323610",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2a3a86a4d971e9f9838d",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-2af694147ae21c393820",
+            "AU-2cfeb25aefee0c4f95fb",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3a0020b6daf659f62138",
+            "AU-3eaa906d8230334ef698",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-410159af7b79ea498ec2",
+            "AU-41ee0148c804293cfc39",
+            "AU-4286ab9c245effb445ff",
+            "AU-447261eed0e81eae88bf",
+            "AU-47d12ebe6b66df8e5936",
+            "AU-49b538453133bd968e8d",
+            "AU-4ec1fb08563b42352d29",
+            "AU-524c37fc04cf47bf8dca",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-5ea2535a2de9a1a3327e",
+            "AU-630885ed0d74d8641d6c",
+            "AU-645024d708baf5b52bc2",
+            "AU-68da41afe874c3bd66d4",
+            "AU-6a5615e0ed95d955c2dd",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-6f0ecda27d291720036d",
+            "AU-70cc41e3a7106f983f73",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-7157ac0201b7d1e93ff7",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-7537d9555628040fab40",
+            "AU-75fe0f1a81005bd19586",
+            "AU-785536db5ff12c25350d",
+            "AU-794821a2df9b7a244f96",
+            "AU-7c198d219aa1db3e291f",
+            "AU-81b21bdd06796fa2217d",
+            "AU-88dfe58aac214c33e576",
+            "AU-8c5887498873bf838e09",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-908fd6f4461622e89548",
+            "AU-9b667066e6eb66753005",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-a9b72e86940271be45a3",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-b2dadf9c8046c3c68a02",
+            "AU-b31d00e2272ffa6ccbd3",
+            "AU-b3ae34ac85d16018bd4b",
+            "AU-b50a5b57669586191c33",
+            "AU-bb565f5348679a46d4a0",
+            "AU-c5e94422a89a23f82408",
+            "AU-cae6c11543b0da5f840d",
+            "AU-cc4e217a90b7123dce0a",
+            "AU-cefbde90dc34312547d3",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d1394abdef4c8d971c78",
+            "AU-d1aeb21e18e60fe8e32e",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d99cf357d160df73387c",
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "AU-dac3c8e40326b8244cdb",
+            "AU-e50ba6a268ea89226495",
+            "AU-e6d859a831ed5954b440",
+            "AU-ee34781b030807146e64",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-f46f6d53e7196650495d",
+            "AU-f81823bd8ba271840345",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f",
+            "AU-ff758cad5beb276d327d"
+          ],
+          "projects": 87,
+          "unresolved_cells": 1598
+        },
+        {
+          "blocking_reason": "SOURCE_NOT_DISCLOSED",
+          "category": "DATA_GAP",
+          "cells": 335,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-12cc237ae66c7a6508ca",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2a3a86a4d971e9f9838d",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-4ec1fb08563b42352d29",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-7537d9555628040fab40",
+            "AU-785536db5ff12c25350d",
+            "AU-7c198d219aa1db3e291f",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-908fd6f4461622e89548",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-bb565f5348679a46d4a0",
+            "AU-cae6c11543b0da5f840d",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d9fb1b1e3e2ec9fa0851",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f"
+          ],
+          "projects": 26,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "NO_SELECTED_MRE",
+          "category": "DATA_GAP",
+          "cells": 312,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-3eaa906d8230334ef698",
+            "AU-430f216ca620b69af5f9",
+            "AU-70fc8a7de18ad8209c32",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-75fe0f1a81005bd19586",
+            "AU-88dfe58aac214c33e576",
+            "AU-97137ef07af49e3607b2",
+            "AU-c4391f8d2a6690076436",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d99cf357d160df73387c",
+            "AU-e6d859a831ed5954b440"
+          ],
+          "projects": 13,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "APPLICABILITY_UNPROVEN",
+          "category": "DATA_GAP",
+          "cells": 182,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-02d486d425ca0792bdc5",
+            "AU-0832169526bb5ec07626",
+            "AU-1103c5aa8bb63077ac61",
+            "AU-12cc237ae66c7a6508ca",
+            "AU-14f7cb8ca1fcd58f536c",
+            "AU-176852ef1348ac10d154",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-203b4d90e5c23a323610",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2ab3e8eb7b5784e64f9b",
+            "AU-2af694147ae21c393820",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3a0020b6daf659f62138",
+            "AU-3eaa906d8230334ef698",
+            "AU-410159af7b79ea498ec2",
+            "AU-41ee0148c804293cfc39",
+            "AU-4286ab9c245effb445ff",
+            "AU-47d12ebe6b66df8e5936",
+            "AU-4ec1fb08563b42352d29",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-630885ed0d74d8641d6c",
+            "AU-68da41afe874c3bd66d4",
+            "AU-6a5615e0ed95d955c2dd",
+            "AU-6d807eb7caec9db0f35e",
+            "AU-70cc41e3a7106f983f73",
+            "AU-7135b2eb1d3f193da9a6",
+            "AU-7537d9555628040fab40",
+            "AU-75fe0f1a81005bd19586",
+            "AU-785536db5ff12c25350d",
+            "AU-794821a2df9b7a244f96",
+            "AU-7c198d219aa1db3e291f",
+            "AU-81b21bdd06796fa2217d",
+            "AU-88dfe58aac214c33e576",
+            "AU-8c5887498873bf838e09",
+            "AU-8f3fe174a998d20ee4cf",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-a8258e4989c7bd95b7af",
+            "AU-a9b72e86940271be45a3",
+            "AU-ad64122c217f0dbfabc8",
+            "AU-af44c2bd1173b453953f",
+            "AU-b2dadf9c8046c3c68a02",
+            "AU-b31d00e2272ffa6ccbd3",
+            "AU-b3ae34ac85d16018bd4b",
+            "AU-b50a5b57669586191c33",
+            "AU-bb565f5348679a46d4a0",
+            "AU-c5e94422a89a23f82408",
+            "AU-cc4e217a90b7123dce0a",
+            "AU-cefbde90dc34312547d3",
+            "AU-d0827cf51def7e0014fc",
+            "AU-d1394abdef4c8d971c78",
+            "AU-d1aeb21e18e60fe8e32e",
+            "AU-d28382dfa82f1664065e",
+            "AU-d2cd77f89298d6dae330",
+            "AU-d99cf357d160df73387c",
+            "AU-e50ba6a268ea89226495",
+            "AU-e6d859a831ed5954b440",
+            "AU-ee34781b030807146e64",
+            "AU-ee5ca893d12883df35f1",
+            "AU-efff91a06cf344122d88",
+            "AU-f81823bd8ba271840345"
+          ],
+          "projects": 62,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "JORC_CLASSIFICATION_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 78,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-1345edd8165c10930e94",
+            "AU-176852ef1348ac10d154",
+            "AU-216d0983f6892f9b58f9",
+            "AU-2262a37ca19531f08da3",
+            "AU-2cfeb25aefee0c4f95fb",
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-3651cf8448b9227adcf5",
+            "AU-3eb7131e4daea18a60a0",
+            "AU-447261eed0e81eae88bf",
+            "AU-49b538453133bd968e8d",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-9bd8e5ed8408cd84d876",
+            "AU-af44c2bd1173b453953f",
+            "AU-bb565f5348679a46d4a0",
+            "AU-dac3c8e40326b8244cdb",
+            "AU-efff91a06cf344122d88",
+            "AU-fb4e914f86102baa414a",
+            "AU-fe65cb1bd28eacb7a67f",
+            "AU-ff758cad5beb276d327d"
+          ],
+          "projects": 19,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 71,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-430f216ca620b69af5f9",
+            "AU-70fc8a7de18ad8209c32",
+            "AU-97137ef07af49e3607b2",
+            "AU-c4391f8d2a6690076436",
+            "AU-d1e3e2803f3c4287f6db"
+          ],
+          "projects": 5,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "SOURCE_NOT_ACQUIRED",
+          "category": "DATA_GAP",
+          "cells": 35,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-d0ce731e1d8198ffaf58"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "SOURCE_VERSION_UNBOUND",
+          "category": "DATA_GAP",
+          "cells": 9,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-1103c5aa8bb63077ac61",
+            "AU-1c907e00c797bf8b3ce1",
+            "AU-557f0c9ad81bf84bbb6d",
+            "AU-574465211976ec57b1ef",
+            "AU-5ea2535a2de9a1a3327e",
+            "AU-645024d708baf5b52bc2",
+            "AU-7157ac0201b7d1e93ff7",
+            "AU-9d967ecaac6e02fc76a5",
+            "AU-cae6c11543b0da5f840d"
+          ],
+          "projects": 9,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT",
+          "category": "DATA_GAP",
+          "cells": 6,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-2fc429d0556dfa0b95c4",
+            "AU-329908ab8d4c1d1d3e03",
+            "AU-524c37fc04cf47bf8dca",
+            "AU-73549b8a9b1c6faf55eb",
+            "AU-af44c2bd1173b453953f",
+            "AU-d1aeb21e18e60fe8e32e"
+          ],
+          "projects": 6,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "CHEMICAL_BASIS_MISMATCH",
+          "category": "RULE_LIMIT",
+          "cells": 1,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-3651cf8448b9227adcf5"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        },
+        {
+          "blocking_reason": "RULE_USE_UNSUPPORTED",
+          "category": "RULE_LIMIT",
+          "cells": 1,
+          "decision_questions": [],
+          "project_ids": [
+            "AU-2fc429d0556dfa0b95c4"
+          ],
+          "projects": 1,
+          "unresolved_cells": 0
+        }
+      ],
+      "release_id": "1f17260eadd312054618a32c34ecf3869af4b9e1653cbea8e17a60f9dbeb8ff5",
+      "schema": "census-blocker-forecast-v1"
+    },
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "by_reason": [
+      {
+        "cells": 1598,
+        "classification": "UNRESOLVED",
+        "reason": "EVIDENCE_UNBOUND"
+      },
+      {
+        "cells": 335,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_DISCLOSED"
+      },
+      {
+        "cells": 312,
+        "classification": "DATA_GAP",
+        "reason": "NO_SELECTED_MRE"
+      },
+      {
+        "cells": 182,
+        "classification": "DATA_GAP",
+        "reason": "APPLICABILITY_UNPROVEN"
+      },
+      {
+        "cells": 78,
+        "classification": "DATA_GAP",
+        "reason": "JORC_CLASSIFICATION_UNBOUND"
+      },
+      {
+        "cells": 71,
+        "classification": "DATA_GAP",
+        "reason": "PUBLICATION_DATE_UNBOUND"
+      },
+      {
+        "cells": 35,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_NOT_ACQUIRED"
+      },
+      {
+        "cells": 9,
+        "classification": "DATA_GAP",
+        "reason": "SOURCE_VERSION_UNBOUND"
+      },
+      {
+        "cells": 6,
+        "classification": "DATA_GAP",
+        "reason": "NO_VERIFIED_MINE_OR_DEPOSIT_POINT"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "RULE_USE_UNSUPPORTED"
+      },
+      {
+        "cells": 1,
+        "classification": "RULE_LIMIT",
+        "reason": "CHEMICAL_BASIS_MISMATCH"
+      }
+    ],
+    "changed_cells": 4,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 482120,
+        "seconds": 134.844,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 482584,
+        "seconds": 138.258,
+        "side": "b"
+      }
+    ],
+    "current_formal_replay": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "display_cell_differences": [
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "ORE",
+              "category": "INDICATED_ONLY",
+              "date_basis": "PUBLICATION_UPPER_BOUND",
+              "evidence": {
+                "locator": "PDF page 7, lines 25-26",
+                "metadata": {
+                  "cutoff": {
+                    "amount": "4.30",
+                    "analyte": null,
+                    "kind": "ECONOMIC",
+                    "operator": "",
+                    "unit": "USD/t"
+                  },
+                  "display_only": true,
+                  "original_cutoff": {
+                    "application": "MINERALISED_ALLUVIUM_OUTLINE",
+                    "economic_model_label": "Toyota 2016 $ value",
+                    "locator": "PDF page 6, lines 1-2",
+                    "page": 6,
+                    "quote": "A cut-off “Toyota 2016 $ value” of US$4.30/ Tonne was used as a boundary between mineralised and non- mineralised “mineable” alluvium.",
+                    "raw_threshold": "US$4.30/ Tonne",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659"
+                  },
+                  "original_resource_release": {
+                    "locator": "PDF page 2, lines 28-29",
+                    "metadata": {
+                      "declaration": {
+                        "locator": "PDF page 1, lines 14-17",
+                        "page": 1,
+                        "quote": "The Directors of Crossland are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed for two areas within the extensive alluvial REE deposits at its Charley Creek Project in the Northern Territory, a project in the Crossland/Pancontinental Joint Venture."
+                      },
+                      "intake_sha256": "65eaee7d61306bef162ec46ace4e3c60f51f1297e27c2618f90a4fcb57f91ed8",
+                      "rule": "census-referenced-estimate-publications-v1",
+                      "scoped_total": {
+                        "locator": "PDF page 2, lines 20-21",
+                        "native_units": [
+                          "t",
+                          "ppm",
+                          "kg",
+                          "t",
+                          "t",
+                          "t"
+                        ],
+                        "native_values": [
+                          "386,860,000",
+                          "295",
+                          "114,050,000",
+                          "27,275",
+                          "160,900",
+                          "195,580"
+                        ],
+                        "normalized_values": [
+                          "386860000",
+                          "295",
+                          "114050000",
+                          "27275000",
+                          "160900000",
+                          "195580000"
+                        ],
+                        "page": 2,
+                        "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275 160,900 195,580"
+                      },
+                      "temporal_decision": {
+                        "acquired_at": "2026-12-04T06:27:24.664913+00:00",
+                        "availability_role": "UNCLASSIFIED",
+                        "available_date": null,
+                        "cutoff": "2026-12-01",
+                        "decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3",
+                        "earliest_proven_public_date": "2012-05-15",
+                        "effective_date": null,
+                        "event_date": null,
+                        "evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+                        "historical_date_upper_bound": "2012-05-15",
+                        "matching_evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "observation_role": "HISTORICAL_MEASUREMENT",
+                        "policy_version": "temporal-evidence-v1",
+                        "publication_date": "2012-05-15",
+                        "reacquired_at": null,
+                        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                        "reported_publication_date": null,
+                        "source_sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                        "status": "ELIGIBLE"
+                      },
+                      "temporal_decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3"
+                    },
+                    "page": 2,
+                    "published_at": "2012-05-15",
+                    "quote": "Table 1 - Summary of Indicated and Inferred Resource estimates at Cattle Creek and Western Dam areas.",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                    "url": "https://announcements.asx.com.au/asxpdf/20120515/pdf/42689mc8s047pr.pdf"
+                  },
+                  "parent_scope": {
+                    "locator": "PDF page 7, line 14",
+                    "metadata": {
+                      "material": "WHOLE_ORE",
+                      "measurement_locator": "PDF page 7, line 26, columns 53-63",
+                      "rule": "reviewed-resource-statement-context-v1",
+                      "scope_anchors": [
+                        {
+                          "locator": "PDF page 7, line 14",
+                          "physical_page": 7,
+                          "text": "Table 2: Charley Creek Resource Estimate."
+                        },
+                        {
+                          "locator": "PDF page 7, lines 25-26",
+                          "physical_page": 7,
+                          "text": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                        }
+                      ],
+                      "temporal_decision_id": "41f7f7d2c1f743ff802fbe7137a7d5c71992a811b8d71b0480e60751fa3aedca"
+                    },
+                    "page": 7,
+                    "published_at": "",
+                    "quote": "Table 2: Charley Creek Resource Estimate.",
+                    "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+                    "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+                  },
+                  "rule": "census-referenced-estimate-publications-v1",
+                  "scoped_total": {
+                    "locator": "PDF page 7, lines 25-26",
+                    "native_units": [
+                      "t",
+                      "ppm",
+                      "kg",
+                      "kg",
+                      "kg",
+                      "kg"
+                    ],
+                    "native_values": [
+                      "386,860,000",
+                      "295",
+                      "114,050,000",
+                      "27,275,000",
+                      "160,900,000",
+                      "195,580,000"
+                    ],
+                    "normalized_values": [
+                      "386860000",
+                      "295",
+                      "114050000",
+                      "27275000",
+                      "160900000",
+                      "195580000"
+                    ],
+                    "page": 7,
+                    "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                  },
+                  "table_caption": "Table 2: Charley Creek Resource Estimate.",
+                  "table_reference": {
+                    "locator": "PDF page 7, line 14",
+                    "page": 7,
+                    "quote": "Table 2: Charley Creek Resource Estimate."
+                  },
+                  "temporal_decision_id": "632401eefb97d3018dc5b688ea1275c15bdd77d0970061f520cd479f34f40815"
+                },
+                "page": 7,
+                "published_at": "2013-04-15",
+                "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+                "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+                "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "386.8599995",
+                "386.8600005"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "t",
+              "raw_value": "386,860,000",
+              "scope": "Table 2: Charley Creek Resource Estimate. TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+              "statement_date": "2012-05-15",
+              "statement_id": "a757aa7031cc7ec92fa99aa46f923b4e5bdc4e967c87380b228e942a671f2958",
+              "unit": "Mt",
+              "value": "386.860000"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "mi_ore_mt",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "TREO",
+              "category": "INDICATED_ONLY",
+              "date_basis": "PUBLICATION_UPPER_BOUND",
+              "evidence": {
+                "locator": "PDF page 7, lines 25-26",
+                "metadata": {
+                  "cutoff": {
+                    "amount": "4.30",
+                    "analyte": null,
+                    "kind": "ECONOMIC",
+                    "operator": "",
+                    "unit": "USD/t"
+                  },
+                  "display_only": true,
+                  "original_cutoff": {
+                    "application": "MINERALISED_ALLUVIUM_OUTLINE",
+                    "economic_model_label": "Toyota 2016 $ value",
+                    "locator": "PDF page 6, lines 1-2",
+                    "page": 6,
+                    "quote": "A cut-off “Toyota 2016 $ value” of US$4.30/ Tonne was used as a boundary between mineralised and non- mineralised “mineable” alluvium.",
+                    "raw_threshold": "US$4.30/ Tonne",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659"
+                  },
+                  "original_resource_release": {
+                    "locator": "PDF page 2, lines 28-29",
+                    "metadata": {
+                      "declaration": {
+                        "locator": "PDF page 1, lines 14-17",
+                        "page": 1,
+                        "quote": "The Directors of Crossland are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed for two areas within the extensive alluvial REE deposits at its Charley Creek Project in the Northern Territory, a project in the Crossland/Pancontinental Joint Venture."
+                      },
+                      "intake_sha256": "65eaee7d61306bef162ec46ace4e3c60f51f1297e27c2618f90a4fcb57f91ed8",
+                      "rule": "census-referenced-estimate-publications-v1",
+                      "scoped_total": {
+                        "locator": "PDF page 2, lines 20-21",
+                        "native_units": [
+                          "t",
+                          "ppm",
+                          "kg",
+                          "t",
+                          "t",
+                          "t"
+                        ],
+                        "native_values": [
+                          "386,860,000",
+                          "295",
+                          "114,050,000",
+                          "27,275",
+                          "160,900",
+                          "195,580"
+                        ],
+                        "normalized_values": [
+                          "386860000",
+                          "295",
+                          "114050000",
+                          "27275000",
+                          "160900000",
+                          "195580000"
+                        ],
+                        "page": 2,
+                        "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275 160,900 195,580"
+                      },
+                      "temporal_decision": {
+                        "acquired_at": "2026-12-04T06:27:24.664913+00:00",
+                        "availability_role": "UNCLASSIFIED",
+                        "available_date": null,
+                        "cutoff": "2026-12-01",
+                        "decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3",
+                        "earliest_proven_public_date": "2012-05-15",
+                        "effective_date": null,
+                        "event_date": null,
+                        "evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+                        "historical_date_upper_bound": "2012-05-15",
+                        "matching_evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "observation_role": "HISTORICAL_MEASUREMENT",
+                        "policy_version": "temporal-evidence-v1",
+                        "publication_date": "2012-05-15",
+                        "reacquired_at": null,
+                        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                        "reported_publication_date": null,
+                        "source_sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                        "status": "ELIGIBLE"
+                      },
+                      "temporal_decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3"
+                    },
+                    "page": 2,
+                    "published_at": "2012-05-15",
+                    "quote": "Table 1 - Summary of Indicated and Inferred Resource estimates at Cattle Creek and Western Dam areas.",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                    "url": "https://announcements.asx.com.au/asxpdf/20120515/pdf/42689mc8s047pr.pdf"
+                  },
+                  "parent_scope": {
+                    "locator": "PDF page 7, line 14",
+                    "metadata": {
+                      "material": "WHOLE_ORE",
+                      "measurement_locator": "PDF page 7, line 26, columns 53-63",
+                      "rule": "reviewed-resource-statement-context-v1",
+                      "scope_anchors": [
+                        {
+                          "locator": "PDF page 7, line 14",
+                          "physical_page": 7,
+                          "text": "Table 2: Charley Creek Resource Estimate."
+                        },
+                        {
+                          "locator": "PDF page 7, lines 25-26",
+                          "physical_page": 7,
+                          "text": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                        }
+                      ],
+                      "temporal_decision_id": "41f7f7d2c1f743ff802fbe7137a7d5c71992a811b8d71b0480e60751fa3aedca"
+                    },
+                    "page": 7,
+                    "published_at": "",
+                    "quote": "Table 2: Charley Creek Resource Estimate.",
+                    "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+                    "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+                  },
+                  "rule": "census-referenced-estimate-publications-v1",
+                  "scoped_total": {
+                    "locator": "PDF page 7, lines 25-26",
+                    "native_units": [
+                      "t",
+                      "ppm",
+                      "kg",
+                      "kg",
+                      "kg",
+                      "kg"
+                    ],
+                    "native_values": [
+                      "386,860,000",
+                      "295",
+                      "114,050,000",
+                      "27,275,000",
+                      "160,900,000",
+                      "195,580,000"
+                    ],
+                    "normalized_values": [
+                      "386860000",
+                      "295",
+                      "114050000",
+                      "27275000",
+                      "160900000",
+                      "195580000"
+                    ],
+                    "page": 7,
+                    "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                  },
+                  "table_caption": "Table 2: Charley Creek Resource Estimate.",
+                  "table_reference": {
+                    "locator": "PDF page 7, line 14",
+                    "page": 7,
+                    "quote": "Table 2: Charley Creek Resource Estimate."
+                  },
+                  "temporal_decision_id": "632401eefb97d3018dc5b688ea1275c15bdd77d0970061f520cd479f34f40815"
+                },
+                "page": 7,
+                "published_at": "2013-04-15",
+                "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+                "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+                "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "294.5",
+                "295.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "295",
+              "scope": "Table 2: Charley Creek Resource Estimate. TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+              "statement_date": "2012-05-15",
+              "statement_id": "a757aa7031cc7ec92fa99aa46f923b4e5bdc4e967c87380b228e942a671f2958",
+              "unit": "ppm",
+              "value": "295"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "mi_treo_grade",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "TREO",
+              "category": "INDICATED_ONLY",
+              "date_basis": "PUBLICATION_UPPER_BOUND",
+              "evidence": {
+                "locator": "PDF page 7, lines 25-26",
+                "metadata": {
+                  "cutoff": {
+                    "amount": "4.30",
+                    "analyte": null,
+                    "kind": "ECONOMIC",
+                    "operator": "",
+                    "unit": "USD/t"
+                  },
+                  "display_only": true,
+                  "original_cutoff": {
+                    "application": "MINERALISED_ALLUVIUM_OUTLINE",
+                    "economic_model_label": "Toyota 2016 $ value",
+                    "locator": "PDF page 6, lines 1-2",
+                    "page": 6,
+                    "quote": "A cut-off “Toyota 2016 $ value” of US$4.30/ Tonne was used as a boundary between mineralised and non- mineralised “mineable” alluvium.",
+                    "raw_threshold": "US$4.30/ Tonne",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659"
+                  },
+                  "original_resource_release": {
+                    "locator": "PDF page 2, lines 28-29",
+                    "metadata": {
+                      "declaration": {
+                        "locator": "PDF page 1, lines 14-17",
+                        "page": 1,
+                        "quote": "The Directors of Crossland are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed for two areas within the extensive alluvial REE deposits at its Charley Creek Project in the Northern Territory, a project in the Crossland/Pancontinental Joint Venture."
+                      },
+                      "intake_sha256": "65eaee7d61306bef162ec46ace4e3c60f51f1297e27c2618f90a4fcb57f91ed8",
+                      "rule": "census-referenced-estimate-publications-v1",
+                      "scoped_total": {
+                        "locator": "PDF page 2, lines 20-21",
+                        "native_units": [
+                          "t",
+                          "ppm",
+                          "kg",
+                          "t",
+                          "t",
+                          "t"
+                        ],
+                        "native_values": [
+                          "386,860,000",
+                          "295",
+                          "114,050,000",
+                          "27,275",
+                          "160,900",
+                          "195,580"
+                        ],
+                        "normalized_values": [
+                          "386860000",
+                          "295",
+                          "114050000",
+                          "27275000",
+                          "160900000",
+                          "195580000"
+                        ],
+                        "page": 2,
+                        "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275 160,900 195,580"
+                      },
+                      "temporal_decision": {
+                        "acquired_at": "2026-12-04T06:27:24.664913+00:00",
+                        "availability_role": "UNCLASSIFIED",
+                        "available_date": null,
+                        "cutoff": "2026-12-01",
+                        "decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3",
+                        "earliest_proven_public_date": "2012-05-15",
+                        "effective_date": null,
+                        "event_date": null,
+                        "evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+                        "historical_date_upper_bound": "2012-05-15",
+                        "matching_evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "observation_role": "HISTORICAL_MEASUREMENT",
+                        "policy_version": "temporal-evidence-v1",
+                        "publication_date": "2012-05-15",
+                        "reacquired_at": null,
+                        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                        "reported_publication_date": null,
+                        "source_sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                        "status": "ELIGIBLE"
+                      },
+                      "temporal_decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3"
+                    },
+                    "page": 2,
+                    "published_at": "2012-05-15",
+                    "quote": "Table 1 - Summary of Indicated and Inferred Resource estimates at Cattle Creek and Western Dam areas.",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                    "url": "https://announcements.asx.com.au/asxpdf/20120515/pdf/42689mc8s047pr.pdf"
+                  },
+                  "parent_scope": {
+                    "locator": "PDF page 7, line 14",
+                    "metadata": {
+                      "material": "WHOLE_ORE",
+                      "measurement_locator": "PDF page 7, line 26, columns 53-63",
+                      "rule": "reviewed-resource-statement-context-v1",
+                      "scope_anchors": [
+                        {
+                          "locator": "PDF page 7, line 14",
+                          "physical_page": 7,
+                          "text": "Table 2: Charley Creek Resource Estimate."
+                        },
+                        {
+                          "locator": "PDF page 7, lines 25-26",
+                          "physical_page": 7,
+                          "text": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                        }
+                      ],
+                      "temporal_decision_id": "41f7f7d2c1f743ff802fbe7137a7d5c71992a811b8d71b0480e60751fa3aedca"
+                    },
+                    "page": 7,
+                    "published_at": "",
+                    "quote": "Table 2: Charley Creek Resource Estimate.",
+                    "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+                    "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+                  },
+                  "rule": "census-referenced-estimate-publications-v1",
+                  "scoped_total": {
+                    "locator": "PDF page 7, lines 25-26",
+                    "native_units": [
+                      "t",
+                      "ppm",
+                      "kg",
+                      "kg",
+                      "kg",
+                      "kg"
+                    ],
+                    "native_values": [
+                      "386,860,000",
+                      "295",
+                      "114,050,000",
+                      "27,275,000",
+                      "160,900,000",
+                      "195,580,000"
+                    ],
+                    "normalized_values": [
+                      "386860000",
+                      "295",
+                      "114050000",
+                      "27275000",
+                      "160900000",
+                      "195580000"
+                    ],
+                    "page": 7,
+                    "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                  },
+                  "table_caption": "Table 2: Charley Creek Resource Estimate.",
+                  "table_reference": {
+                    "locator": "PDF page 7, line 14",
+                    "page": 7,
+                    "quote": "Table 2: Charley Creek Resource Estimate."
+                  },
+                  "temporal_decision_id": "632401eefb97d3018dc5b688ea1275c15bdd77d0970061f520cd479f34f40815"
+                },
+                "page": 7,
+                "published_at": "2013-04-15",
+                "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+                "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+                "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "114.0499995",
+                "114.0500005"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "kg",
+              "raw_value": "114,050,000",
+              "scope": "Table 2: Charley Creek Resource Estimate. TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+              "statement_date": "2012-05-15",
+              "statement_id": "a757aa7031cc7ec92fa99aa46f923b4e5bdc4e967c87380b228e942a671f2958",
+              "unit": "kt",
+              "value": "114.050000"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "mi_treo_kt",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851"
+      },
+      {
+        "after": {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "",
+              "category": "INDICATED_ONLY",
+              "date_basis": "PUBLICATION_UPPER_BOUND",
+              "evidence": {
+                "locator": "PDF page 6, lines 1-2",
+                "metadata": {
+                  "cutoff": {
+                    "amount": "4.30",
+                    "analyte": null,
+                    "kind": "ECONOMIC",
+                    "operator": "",
+                    "unit": "USD/t"
+                  },
+                  "display_only": true,
+                  "economic_model_label": "Toyota 2016 $ value",
+                  "original_cutoff": {
+                    "application": "MINERALISED_ALLUVIUM_OUTLINE",
+                    "economic_model_label": "Toyota 2016 $ value",
+                    "locator": "PDF page 6, lines 1-2",
+                    "page": 6,
+                    "quote": "A cut-off “Toyota 2016 $ value” of US$4.30/ Tonne was used as a boundary between mineralised and non- mineralised “mineable” alluvium.",
+                    "raw_threshold": "US$4.30/ Tonne",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659"
+                  },
+                  "original_resource_release": {
+                    "locator": "PDF page 2, lines 28-29",
+                    "metadata": {
+                      "declaration": {
+                        "locator": "PDF page 1, lines 14-17",
+                        "page": 1,
+                        "quote": "The Directors of Crossland are pleased to advise that a JORC-compliant estimate of Indicated and Inferred Resources has been completed for two areas within the extensive alluvial REE deposits at its Charley Creek Project in the Northern Territory, a project in the Crossland/Pancontinental Joint Venture."
+                      },
+                      "intake_sha256": "65eaee7d61306bef162ec46ace4e3c60f51f1297e27c2618f90a4fcb57f91ed8",
+                      "rule": "census-referenced-estimate-publications-v1",
+                      "scoped_total": {
+                        "locator": "PDF page 2, lines 20-21",
+                        "native_units": [
+                          "t",
+                          "ppm",
+                          "kg",
+                          "t",
+                          "t",
+                          "t"
+                        ],
+                        "native_values": [
+                          "386,860,000",
+                          "295",
+                          "114,050,000",
+                          "27,275",
+                          "160,900",
+                          "195,580"
+                        ],
+                        "normalized_values": [
+                          "386860000",
+                          "295",
+                          "114050000",
+                          "27275000",
+                          "160900000",
+                          "195580000"
+                        ],
+                        "page": 2,
+                        "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275 160,900 195,580"
+                      },
+                      "temporal_decision": {
+                        "acquired_at": "2026-12-04T06:27:24.664913+00:00",
+                        "availability_role": "UNCLASSIFIED",
+                        "available_date": null,
+                        "cutoff": "2026-12-01",
+                        "decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3",
+                        "earliest_proven_public_date": "2012-05-15",
+                        "effective_date": null,
+                        "event_date": null,
+                        "evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "historical_bound_publication_rule": "resource-effective-date-publication-bound-v1",
+                        "historical_date_upper_bound": "2012-05-15",
+                        "matching_evidence_ids": [
+                          "6b6aeca66e47754d17456a7d93c70e96fe1aeaf37ed3d4ac3560eeb277a7f9a2"
+                        ],
+                        "observation_role": "HISTORICAL_MEASUREMENT",
+                        "policy_version": "temporal-evidence-v1",
+                        "publication_date": "2012-05-15",
+                        "reacquired_at": null,
+                        "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                        "reported_publication_date": null,
+                        "source_sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                        "status": "ELIGIBLE"
+                      },
+                      "temporal_decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3"
+                    },
+                    "page": 2,
+                    "published_at": "2012-05-15",
+                    "quote": "Table 1 - Summary of Indicated and Inferred Resource estimates at Cattle Creek and Western Dam areas.",
+                    "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                    "url": "https://announcements.asx.com.au/asxpdf/20120515/pdf/42689mc8s047pr.pdf"
+                  },
+                  "parent_scope": {
+                    "locator": "PDF page 7, line 14",
+                    "metadata": {
+                      "material": "WHOLE_ORE",
+                      "measurement_locator": "PDF page 7, line 26, columns 53-63",
+                      "rule": "reviewed-resource-statement-context-v1",
+                      "scope_anchors": [
+                        {
+                          "locator": "PDF page 7, line 14",
+                          "physical_page": 7,
+                          "text": "Table 2: Charley Creek Resource Estimate."
+                        },
+                        {
+                          "locator": "PDF page 7, lines 25-26",
+                          "physical_page": 7,
+                          "text": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                        }
+                      ],
+                      "temporal_decision_id": "41f7f7d2c1f743ff802fbe7137a7d5c71992a811b8d71b0480e60751fa3aedca"
+                    },
+                    "page": 7,
+                    "published_at": "",
+                    "quote": "Table 2: Charley Creek Resource Estimate.",
+                    "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+                    "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+                  },
+                  "rule": "census-referenced-estimate-publications-v1",
+                  "scoped_total": {
+                    "locator": "PDF page 7, lines 25-26",
+                    "native_units": [
+                      "t",
+                      "ppm",
+                      "kg",
+                      "kg",
+                      "kg",
+                      "kg"
+                    ],
+                    "native_values": [
+                      "386,860,000",
+                      "295",
+                      "114,050,000",
+                      "27,275,000",
+                      "160,900,000",
+                      "195,580,000"
+                    ],
+                    "normalized_values": [
+                      "386860000",
+                      "295",
+                      "114050000",
+                      "27275000",
+                      "160900000",
+                      "195580000"
+                    ],
+                    "page": 7,
+                    "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000"
+                  },
+                  "table_caption": "Table 2: Charley Creek Resource Estimate.",
+                  "table_reference": {
+                    "locator": "PDF page 7, line 14",
+                    "page": 7,
+                    "quote": "Table 2: Charley Creek Resource Estimate.",
+                    "url": "https://announcements.asx.com.au/asxpdf/20130415/pdf/42f7v06gx1svy4.pdf"
+                  },
+                  "temporal_decision_id": "4ee869d28c31cbd1d2bbf2afe29310dd9fed94d079929e0084ae36e3934a3fd3"
+                },
+                "page": 6,
+                "published_at": "2012-05-15",
+                "quote": "A cut-off “Toyota 2016 $ value” of US$4.30/ Tonne was used as a boundary between mineralised and non- mineralised “mineable” alluvium.",
+                "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+                "url": "https://announcements.asx.com.au/asxpdf/20120515/pdf/42689mc8s047pr.pdf"
+              },
+              "material": "WHOLE_ORE",
+              "origin": "ESTIMATE_CONTEXT",
+              "raw_unit": "",
+              "raw_value": "4.30 USD/t",
+              "scope": "Table 2: Charley Creek Resource Estimate. TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+              "statement_date": "2012-05-15",
+              "statement_id": "a757aa7031cc7ec92fa99aa46f923b4e5bdc4e967c87380b228e942a671f2958",
+              "unit": "",
+              "value": "4.30 USD/t"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        },
+        "before": {
+          "entries": [],
+          "reviewed_sha256": [],
+          "status": "NEEDS_VERIFICATION",
+          "status_reason": "EVIDENCE_UNBOUND"
+        },
+        "field": "mre_cutoff",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851"
+      }
+    ],
+    "display_context_differences": [],
+    "display_output_sha256": {
+      "census.csv": "493b1b3496a37ff376202c244e7d341ba2383bca1ab68d3d46db385b47d402b8",
+      "census.json": "0b13efc3fdef67dec4a967902e70a95e4ebad2b2920fa77a8e592ebe616ab38c",
+      "census_long.csv": "f3b49cdff5a14b428ec7d428fc73f4229573f699967a1f6fe1245598fedb019d",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "062fc1ae54225808d841fdeffe642a607401231c7f364a8be653ab4b4499d549",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "forecast_path": "docs/research/blocker_forecast_r240.json",
+    "formal_values_exact": 91,
+    "independent_oracle": {
+      "cas_stores": 2,
+      "sources": {
+        "AU-d9fb1b1e3e2ec9fa0851": {
+          "category": "INDICATED_ONLY",
+          "official_restatement_uses_recovered_wording": true,
+          "original_cutoff_page": 6,
+          "original_page": 2,
+          "original_sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+          "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+          "restatement_page": 7,
+          "scope": "Table 2: Charley Creek Resource Estimate.",
+          "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+          "threshold_application": "MINERALISED_ALLUVIUM_OUTLINE",
+          "upper_bound": "2012-05-15",
+          "value_sha256": {
+            "mre_cutoff": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659"
+          },
+          "values": {
+            "mi_ore_mt": "386.860000",
+            "mi_treo_grade": "295",
+            "mi_treo_kt": "114.050000",
+            "mre_cutoff": "4.30 USD/t"
+          }
+        }
+      },
+      "status": "PASS"
+    },
+    "inputs": {
+      "additional_recovery_intake_sha256s": [
+        "345aeceacdee502b009f89015a57366406d23cf0560cc43ac94183342324313d",
+        "9a1aa53b77a2414d8b208b8e91e5444624d6a3e09826c5255e74545dd9f72649",
+        "6b5152c6f611eb77c34bf686c6040d55143bca76cb9cb6a4a4ef8a8c2e214ae2",
+        "8409f8ddc51def0a932733039d61219d6cd915d60046d71664080f02d63ffef5",
+        "8a0c5ecde05ce203e894406006451e57124cb405eaa6fe375c9bcd3fd8bdc13c",
+        "9be0be02dee77858ad98d99fa791e929cb8640b8dbedbcc83f0d0d90926650ea",
+        "82089f02d755904c28db24a6597c13fae8af49c09f223ec733952b7f8c8ec566",
+        "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5"
+      ],
+      "contract_sha256": "aad257c7d291609fe7cd699064795d6ade13d01036c859cb1b0dc91270990cda",
+      "crosswalk_sha256": "9cccf4fc97afdce5a3a9dfe4c858cb240a53824db983b549583b44ec1f59b764",
+      "display_evidence_sha256": "d4de70b42d205fc23b144a52f75b54d9680a25ddac15f9ffe838e3d569717aaf",
+      "display_recovery_sha256": "6ca70e865e96155e79d2a720b5b0cf3eb4c9fc0b8220bcaef85b9219a5a48ac0",
+      "estimate_date_readback_sha256": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+      "evidence_input_sha256": {
+        "attribute_batches.py": "0e918d76be428d355107792a878563128e355d321b9d7f307faab127198dc1a3",
+        "census_alternative_study_editions_v1.json": "bdfb98e114d557abfed82d015609bb055d93a602c879f9ae1babc4a3b15772b1",
+        "census_class_section_resources.py": "94788dd2bc9b0ab44e6164ba3b63a031677cc32e52dd2b6298eb122e27c9e38c",
+        "census_complete_oxide_headers_v1.json": "b0af9569051d6a5d617d0d8c4c28fbc4fb1f1609322091d2672e281284539c8c",
+        "census_dated_absence_witnesses_v1.json": "cfede8f233a29d503ed2d62a33a98ccdab9f8c0683b328a23b63e6477d729eae",
+        "census_display_development.py": "0e90b6a88f36352e6ca6059e87cfde2b1d093c8b168142fb907f4e33aeb695b3",
+        "census_display_oxide_geometry.py": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0",
+        "census_estimate_dates.py": "a3a6e7bd86638aed08c23087d790109feea08511fe611293067f7b7981dd73f0",
+        "census_estimate_editions.py": "7f0609a335d307e1ad15219192d48e5f79eaf174854e6593be18c515fd4dc293",
+        "census_estimate_year_bindings_v1.json": "a04e485cf1dcc05f17b30dd4075ec49ddbb6a7d576d76466d3e7c373be68ac07",
+        "census_explicit_cutoff_references_v1.json": "54a502827c11569f0a2e044c070d3b0c0287f1e4f5a236573c8ce51d8000993a",
+        "census_forecast_display.py": "f37c31306718a8c261da58dfcc1f411cf98d21d284abda3ac44176ee3d21aa0e",
+        "census_government_title_readback_v1.json": "00482c0317594efaa362242dedbc9b8f05d7a45bf558425f07ad1a558a2fdced",
+        "census_historical_studies.py": "edb4830fd226747e1105d3a9af3681497a9333e3dc9046f93ea86b9df9d69aeb",
+        "census_historical_study_releases_v1.json": "e50a757e63aa4f7aa5ef8c9b2afe2c7b79615068063a6c777700af13a2adb96c",
+        "census_interpreted_deposits.py": "0a3fd3ff3382510035713fd52942e596a6ea35ed09a690a92ef271495788bfee",
+        "census_interpreted_deposits_v2.json": "c8a5df5f9c4547a76a75dbc66a4879e1c675234e2ae1ea7b0c95bdbd0378262d",
+        "census_issuer_archive_bounds_v1.json": "8d8f548b70c522e72359bec6e4961dd91a8ca682996070feb56a552967236c9b",
+        "census_jorc_tenements.py": "2014a9cac31e5b92aac224c493489375026b24016b1c4618191cf038ee5c7c40",
+        "census_linked_study_sections_v1.json": "71c8fd5651b1d26f2ec4e81cc9e0bbd06589b1d32b948847d41c08b2ec532fdc",
+        "census_magnet_resource_summaries_v1.json": "e269a5ab192fbb25e891be8085614e3d1fe835fb06c4e3be434e4b06b979ccca",
+        "census_named_study_releases_v1.json": "3352f899c733d1511e49edaba60b21346c73ad1f48606868a49fca289359ef08",
+        "census_native_magnet_groups.py": "40420babf5edadb24787d96393f8e44f9e63c18f0c2ca9343eeef6f62a185aa0",
+        "census_native_magnet_groups_v1.json": "4410e2bdce7fc67cdd72ef8ea8aca5a4e0f45d87f6ff680dd73423275e11d49e",
+        "census_original_estimate_citations_v1.json": "4c7c007348bde65117bf522db258147c5070ad04aa8d66f097e74a384bb4dce1",
+        "census_oxide_label_roles.py": "ab110ed9eb7700571cfb81f69024963071e24472eab6a5e89251ee527b5b68e8",
+        "census_oxide_label_roles_v1.json": "fec42c341f2cf3522be22395475c3be342dd2fda4db44e99c57bce2d2846bc5f",
+        "census_positioned_exploration_v1.json": "11bc576e8c6c6ab0b3a7853212c44ef5b5aed5f0193839d3b6503a52a3c5c7f6",
+        "census_public_disclosure_implementation": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_public_disclosure_intakes": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+        "census_public_disclosures.py": "5bbd5de5e0a2eaab8e9eebff3f7867f721f5a6efdff2aaacc8dcc69b2877db5f",
+        "census_raster_resources.py": "6cfea7360d15a5395cdc5cef657bc96ada9efff8b23fe879772fabb879538ea3",
+        "census_raster_resources_v1.json": "c2d9261498a057ec827056108219aed53c908f3a17d00313f7451e5e42b95f64",
+        "census_referenced_estimate_publications_v1.json": "6d6492f0f932c031435b454746eec554d25e7d0c8f15f91cbf409f4680cb6dbe",
+        "census_reported_cutoff_table_context_v1.json": "fa14065fff572603f3d11e2cd943d627c2edd5e0f938d650f6d694b3ecf6f572",
+        "census_reported_group_lanes.py": "92010a8be40eb07ed7963711550d3eb4427dd1ce75e8b647f29517695978eeb2",
+        "census_reported_group_lanes_v1.json": "78a850bdf34f2ddb43c998539153b566a2486296928bff20b0ec0847d0d72b90",
+        "census_resource_scope_sections_v1.json": "35b2ca8535adf0ade44910d2399f52379fb62bce50c574f189f74edf8ec90a13",
+        "census_resource_window.py": "f85559ec11f6fa99c2a86541f7dd8ea409403951f1c6550d9117413bdeaacc91",
+        "census_scoped_restatements.py": "a87d2119915a92419e52b6bacc9cee4f6bcb532663df4481949a1735b9a85009",
+        "classified_oxide_mass.py": "25c46e1f4cf46db4a838b0f089dd5dc46d3414fc695699a71182cf0918cce3f9",
+        "deposit_classification.py": "615c63561ae660ddac9aea54094a31d7b3ee0ae944f484f4775b8c1b3233d266",
+        "development.py": "8d0f7381765845843e4ff129f47af663f6e5fe33c55a4a0e1e1202927ee020db",
+        "development_milestone_bindings_v16.json": "174b536c6a018b17fcdc094243bacb94f27c4251df14fcae4d22f054a2949cd0",
+        "documents.py": "e35d960517499fc6954685b9db2fd79fbc7784eac912258abe19348e584a304f",
+        "exchange_listing.py": "e15cdf2cea170dd3461d261bf54df9f75097943e9c0ba253ef421727831273da",
+        "forecast.py": "b425a5a68e92879da02e1761c52e3428bbad9adcd9155c3db1458167afebc509",
+        "geography.py": "fae8db616fc3743c3c89aaf39d34ba28c22c9dd24f0f84154f2b7c1c7ba4d4c0",
+        "government_title_edition_receipt_v1.json": "12b4c465d73b854dfa723bb94707829efc146a53c451609f35b0d48fb17de73f",
+        "government_title_editions_v1.json": "2d9c7992155701697b56a824bab97979c72f0066e3a06e1142d3a1b94c9c31dd",
+        "issuer_copy_targets_v1.json": "e753168a27876a67375c71fb8fd18392db0a901d9058fe605fdc9ca1106b7a6e",
+        "issuer_link_discovery_v1.json": "60781e9ec2fe04546033eef80154d3d52a068678dbe51c5bbe96f42355b3f73e",
+        "issuer_publication.py": "4658293476d2bc0165d981abb98e53dcb8c70c91799b8392620d98a8cd7a4e2b",
+        "official_geography.py": "16763e8ae0e16f7b875a5939f188c0bcf8063880b4c8af28098b132342f2e1dd",
+        "production_forecast_bindings_v12.json": "53ce94e738a7797666c8a4860f5f0e56416b3ed216ea423362a6e7ac735edc77",
+        "project_scope_evidence.py": "d6487ec10b46f6704359129dd201bbc10d1a21879a6929ef2a7691971cfed2a9",
+        "project_tenement_anchors_v1.json": "46e5285e7e6781a5bc3dfc692ae51f49497d3399f853ed35cb73de8252ed0fcb",
+        "region_ocr_v1.json": "6e1b938b18cf973cded494f1e8634672dcaac1383ce1683db27ac9e582281c6a",
+        "resource_basis.py": "14443487cedc394fdd6b4f06eaa9b8008092d6d5bab52ae2d3a1d92047b1a6b8",
+        "resource_display_layout.py": "d32d8b1ef57af8a4e3eafe90f4dd94d7ebe3bfaf493150a5944e3f94c90650cb",
+        "resource_statement_binding.py": "4c9bf11a997c241f8dca25719e7fee7860e5cb609f77b1b8b7ee389f88bc86ef",
+        "resource_statement_qualifiers.py": "1223bde6e4f7d31d6accda20e4c333d912ee5c2e41e4b9a7fdeb2ed615aa806a",
+        "resource_table_geometry_review_v13.json": "e1d7227830038f0018ef8fe821e76cf76c1b7927b1f070818cff71f58f3dada9",
+        "round_summary_r100.json": "d3e6edb7d67fc02ef0a647d46440b261011329f986d848f704d17695df9bd64d",
+        "source_link_discovery.py": "a99cb2ef81620c5db98168d789392f8b6446e2587686cfeec382377e54770e16",
+        "table_geometry.py": "81309900e57c7fbb5b41f17068e0b88a3314d9e3e4fd6214e19259f9e7df2d82",
+        "wa_tenement_bindings_v1.json": "c6f3a0ea00a14a29c0a09ae6aa2005e32d4f68c4193d283839cca3bc84c3232e"
+      },
+      "frozen_reference_id": "f079b0ffd99a38cf1eed3fcb63144c1e0441153a35128e1dcf8a939bfca9f522",
+      "geography_sha256": "b65d5092eaae432512a4ac55d43e41aee2a6cf9746f44854e6e5043ebc110251",
+      "geometry_oxides": {
+        "attribute_rows_sha256": "041c3ce0659722a7b0fca7cf6453a10ece17727f17a5de83ee0dc4642b9326b8",
+        "engine": "1.26.6",
+        "linked_treo_proportions_sha256": "8f39acd66eeef4d94dfb4856c277bf09d37fb3ee99557c51fc218c2f7a7fb54f",
+        "paired_oxide_grades_sha256": "83a6e61dde0b3ccb6a3a88761be85e899ef874e9885723721309ed8224dd278a",
+        "sha256": "c57086b899885d93e00e8a85a7512e5811eb513cd877dd65eb4ebb92af1968b0"
+      },
+      "heavy_mineral_context_sha256": "4bc096836ddb34e701a1a6928734b9851abd561f30167b9f1e36bc8220b704fd",
+      "implementation_sha256": "f285398a5dcdc69f671c50166aca44382df3d2141412103ca2941c295e80e5c5",
+      "legacy_display_exceptions_implementation_sha256": "d571f87fc736a538fb07e87c3a724943ce6fa709790b81a43141366082ba8fad",
+      "legacy_display_exceptions_sha256": "d4aaad72e65f5142da1c53b62e13b26be7f35d11205eea43c2203890797c805a",
+      "legacy_website_sha256": "47369a2ec1c63b3e7b7623207987aaeea7155d8d9116311a5bffae47b44dc31c",
+      "parent_research_id": "b0166976ba9ea789561d3c681dcc51ed1af9e4e2c62337e887f8a8c58d1af12a",
+      "prior_display_sha256": "0df3183b37a4c1216e49b96384c492d405139dbe85d0d137bddf2524fbfd152f",
+      "reason_catalog_sha256": "24af89a637cc1557512c8579bb2070073302ad1d0c26932dd97e96da88b36d06",
+      "recovery_intake_sha256": "024bbc0cc4778a6172d13b1ea8da7078d621abe0f7caaf8e4f0aa6e5fb5bb81e",
+      "registry_sha256": "2262fa68e84e5ddedb72103bf7191fb09da95d1d3bad56b927d73af358c71e7c",
+      "source_bound_statement_context_sha256": "7db1ac86889abf626ba15f68e426b301a8951cc724d00bc2cb7fa2332a210b74",
+      "source_manifest_sha256": "e6549796e74b1b9955d5d89555551f391264c87b46dc67f435f61ef05c7b9d9f"
+    },
+    "local_suite": [
+      "----------------------------------------------------------------------",
+      "Ran 1161 tests in 32.319s",
+      "",
+      "OK (skipped=123)"
+    ],
+    "new_populated_cells": 4,
+    "next_raster_screen": {
+      "counts": {
+        "RASTER_PAGE_WITH_RESOURCE_LANGUAGE": 335,
+        "SPARSE_NATIVE_TEXT": 50,
+        "pdfs": 66,
+        "physical_pages": 2393
+      },
+      "fixed_keys": 163,
+      "keys_with_raster_candidates": 157,
+      "keys_with_sparse_native_text": 84,
+      "scope_note": "Candidate page positions only. Images may be charts, logos or maps, and require independent table and scope validation.",
+      "seconds": 35.019
+    },
+    "non_data_or_access_blocker_count": 1600,
+    "prior_classified_funnel": {
+      "archive_screen": {
+        "candidate_rows": 288,
+        "pages": 5278,
+        "pdfs": 125
+      },
+      "archive_seconds": 42.141,
+      "diagnostics": {
+        "AGGREGATE_CLASS": 3,
+        "GRADE_CONFLICT": 1,
+        "NATIVE_POSITION_NOT_ESTABLISHED": 163,
+        "PRESENT": 1,
+        "REPORTED_COMBINED_QUANTITY_UNBOUND": 1,
+        "RESOURCE_SCOPE": 4,
+        "STATEMENT_QUALIFIERS": 9,
+        "TABLE_LAYOUT": 114
+      },
+      "keys": 296,
+      "next_scope": {
+        "conditions": "Bind the Indicated-only registered scope to the original adjacent header tiers, the repeated estimate and the statement-linked dollar-per-tonne cutoff. The Inferred row is outside this project scope.",
+        "cutoff_pages": [
+          27,
+          28
+        ],
+        "estimated_unlocked_upper_bound": 3,
+        "first_release_page": 2,
+        "first_release_sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "prospective_fields": [
+          "mi_ore_mt",
+          "mi_treo_grade",
+          "mi_treo_kt"
+        ],
+        "quantity_page": 7,
+        "source_sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70"
+      },
+      "receipt": {
+        "gzip_sha256": "9406def4a0820077adab918127aa2ab2f7d1339e5c2d4e5dfd0bebc61c0c21cf",
+        "path": "docs/research/census_classified_resource_funnel_r239.json.gz"
+      }
+    },
+    "prior_main_ci": {
+      "checks": {
+        "Browser interaction and release integrity": {
+          "completed_at": "2026-12-04T12:27:31Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47334306784/job/145045636773",
+          "name": "Browser interaction and release integrity",
+          "started_at": "2026-12-04T12:26:51Z"
+        },
+        "Development governance": {
+          "completed_at": "2026-12-04T12:27:09Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47334304727/job/145045623706",
+          "name": "Development governance",
+          "started_at": "2026-12-04T12:26:49Z"
+        },
+        "Exact resource integration": {
+          "completed_at": "2026-12-04T12:28:35Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47334304759/job/145045623951",
+          "name": "Exact resource integration",
+          "started_at": "2026-12-04T12:26:50Z"
+        },
+        "Frozen reference integrity": {
+          "completed_at": "2026-12-04T12:27:18Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47334304759/job/145045624246",
+          "name": "Frozen reference integrity",
+          "started_at": "2026-12-04T12:26:49Z"
+        },
+        "Static and unit": {
+          "completed_at": "2026-12-04T12:28:07Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47334304759/job/145045624282",
+          "name": "Static and unit",
+          "started_at": "2026-12-04T12:26:49Z"
+        },
+        "verify": {
+          "completed_at": "2026-12-04T12:27:06Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47334310828/job/145045652671",
+          "name": "verify",
+          "started_at": "2026-12-04T12:26:52Z"
+        }
+      },
+      "commit": "54200965da8c23ec2f019e771ad85537a8b4b993",
+      "passed_count": 6
+    },
+    "reclassified_without_value": 0,
+    "remaining_blank": 2628,
+    "remaining_ledger": {
+      "gzip_sha256": "445f12fdfe2cc7143b77511d68288e1ca051f7edb302e49b0d26e76764cf2d99",
+      "path": "docs/research/census_remaining_cells_r240.json.gz"
+    },
+    "replay_inputs": {
+      "additional_recovery_intake_sha256": "8d8a12c20842c704919abbca4a85079adeac28bd55d439681bb8f2830d34ecd5",
+      "archived_tenement_plan_sha256": "f62b4e678d5a5945e1f80db603dabbe6a1383cbc56928836555728d4d1df203f",
+      "disclosure_bundle_sha256": "9b1998a8b189028c9342bf8e0e3d26b6067b1dc6a5d5d00f4deb7e6e89899ac7",
+      "geological_host_captures": [
+        {
+          "capture_sha256": "3919913103a54544b27129a5cb0cf34523999f4deab0b963ccf59bee174a6560",
+          "source_sha256": "259ebe012c6b6e2048ca2f50f5b47e4c91d9a56e520c97f6deee554d069a54ad"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "d63302ee85f0825391d8bf520fa836ed51ebe6aee8a2ab02d9d106c31023defe"
+        },
+        {
+          "capture_sha256": "73566588f9998f20efb3c0e6ef3fd0d72e00d6997f08c6e974518f25a6727e44",
+          "source_sha256": "ccdbf0bd238140d75f5eae5e8ec3f3e5ca500faa634d81dfea5b95c4b3a01c85"
+        },
+        {
+          "capture_sha256": "ab15455af4ae5e7f53880506f2cdf727ba2024e9fc0436e31ce9e22866d9853f",
+          "source_sha256": "10231754a339d7af1456095a4b5e72bb4b203aeba9619e5e2ce823f9789f3dcd"
+        },
+        {
+          "capture_sha256": "96679a157ea1fd0f2fc9674ac8a1d2c1866df7543d5cb0e13e6467f3546aecfe",
+          "source_sha256": "ab46bb738455633bfafb179415015df9c627b163a7817d65b8de7f508a903750"
+        }
+      ],
+      "manifest_path": "docs/research/census_wa_title_replay_inputs_r225.json",
+      "study_captures": [
+        {
+          "intake_sha256": "cb0f92d9e699f569bd0dd0ca3a8420c65a3fd6c4d9908156cb67b6264ed85e46",
+          "source_sha256": "50e5d10ceec3bdf2155dd43fd08570a66d7994e035f224e785e659f874aebcdf"
+        },
+        {
+          "intake_sha256": "dd8f73258d3d96e66bd13ae6b667478ac51a4b6fbb39535b280964d6b3c19da0",
+          "source_sha256": "3a2fa16834724d4f660b064d587afc7ed2b731c927aa3f91f79a637e662b84f0"
+        },
+        {
+          "intake_sha256": "7122d1b29f9a3034f8c59703ace4915ad33f683e1c8171d1d84a469cc4c708b5",
+          "source_sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f"
+        }
+      ]
+    },
+    "scoped_table_funnel": {
+      "gates": {
+        "CENSUS_VALUE_PRESENT": 3,
+        "COLUMN_ROLE": 75,
+        "JORC_CATEGORY": 6,
+        "MATERIAL_BASIS": 6,
+        "PROJECT_SCOPE": 24
+      },
+      "keys": 114,
+      "receipt": {
+        "gzip_sha256": "b2c4458ca3096dcd47853c4b50f2ec1340a145a0b3b855589f44db60040c391e",
+        "path": "docs/research/census_scoped_resource_table_funnel_r240.json.gz"
+      }
+    },
+    "unresolved_count": 1598
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
