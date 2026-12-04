@@ -26,6 +26,32 @@
       "quote": "1 WA1 ASX announcement dated 1 July 2024: West Arunta Project - Luni MRE."
     }
   ],
+  "portfolio_scope_records": [
+    {
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "source_sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+      "subject_scope": "Redhill",
+      "target_heading": {"physical_page": 5, "quote": "ROCKY GULLY PROJECT"},
+      "subject_context": {"physical_page": 4, "quote": "the proposed acquisition of the Redhill Copper Project in southern Chile"},
+      "statements": [
+        {"physical_page": 4, "quote": "Redhill has an existing Mineral Resource"}
+      ]
+    },
+    {
+      "project_id": "AU-d0827cf51def7e0014fc",
+      "source_sha256": "157a0749d62f96166a4b26188aaf3401c3074fba74eef8e56ab3d07da22492f0",
+      "subject_scope": "Rosewood",
+      "target_heading": {"physical_page": 5, "quote": "ROCKY GULLY PROJECT"},
+      "subject_context": {
+        "physical_page": 9,
+        "quote": "The Muckanippie Project contains high-grade and high-value titanium mineralization as heavy mineral sands (HMS) at the Rosewood and Echo Prospects"
+      },
+      "statements": [
+        {"physical_page": 10, "quote": "Table 1: Rosewood Deposit Mineral Resource Estimate Summary (3% HM cut-off)"},
+        {"physical_page": 15, "quote": "10 23 June 2026 PTR: Rosewood Titanium Project Maiden Mineral Resource Estimate"}
+      ]
+    }
+  ],
   "study_scope_records": [
     {
       "project_id": "AU-c4391f8d2a6690076436",

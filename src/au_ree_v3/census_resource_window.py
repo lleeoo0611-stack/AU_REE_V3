@@ -15,6 +15,9 @@ _NON_ESTIMATE_RESOURCE = re.compile(
     r"|(?:exploration results,\s*|results,\s*)?mineral resources? and ore reserves[’”'\x22]\s*\(?(?:the\s+)?(?:2012\s+)?JORC"
     r"|of exploration results,\s*exploration targets,\s*mineral resources and ore reserves"
     r"|exploration for and evaluation of mineral resources"
+    r"|AASB 6 Exploration and Evaluation of Mineral Resources"
+    r"|a known or probable mineral resource capable of supporting a commercially viable operation"
+    r"|Expenditure is not carried forward in respect of any area of interest/mineral resource unless"
     r"|amortised in proportion to the depletion of the mineral resources"
     r"|acquisition,\s*identification and delineation of quality mineral resource projects"
     r"|mineral resources? bulletin\s+\d+|mineral resource industry"
@@ -26,6 +29,9 @@ _NON_ESTIMATE_RESOURCE = re.compile(
     r"|subject to (?P<option_issuer>[A-Z]{2,6}) shareholder approval and (?P=option_issuer) releasing to the ASX "
     r"a JORC compliant mineral resource estimation\s*\(MRE\) of [\d,.]+ million tonnes"
     r"|targeting a maiden JORC mineral resource"
+    r"|progressed towards the definition of a maiden mineral resource"
+    r"|insufficient exploration to estimate a Mineral Resource, and it is uncertain (?:if|whether) further exploration will result in the estimation of a Mineral Resource"
+    r"|relates to Exploration Results and/or estimates of Mineral Resources for [\w, –&-]{3,200} Projects are extracted from the ASX Announcements listed below"
     r"|required to support the estimation of a maiden mineral resource under the JORC Code"
     r"|any mineral resource estimate that may follow"
     r"|no mineral resource has yet been estimated at [\w -]{2,60}, and there is no certainty that the drilling "
@@ -51,7 +57,14 @@ _ADJACENT_CITATION = re.compile(
     r"(?P<subject>[^();.]{2,100}) MRE\.$", re.I,
 )
 _PROFILE_SCHEMA = "census-resource-scope-sections-v1"
-_JORC_FORM_HEADING = re.compile(r"^\s*Criteria\s{2,}(?P<explanation>JORC Code explanation)\s{2,}(?P<commentary>Commentary)\s*$")
+_JORC_FORM_HEADING = re.compile(r"^\s*Criteria\s{2,}(?P<start>JORC Code explanation)\s{2,}(?P<stop>Commentary)\s*$")
+_AUDIT_HEADING = re.compile(
+    r"^\s*(?P<start>Key audit matter)\s{2,}(?P<stop>How (?:our audit addressed the key audit matter"
+    r"|the matter was addressed in our audit))\s*$", re.I,
+)
+_AUDIT_STANDARD_TITLE = re.compile(
+    r"\bAASB 6 Exploration for and Evaluation (?:of )?Mineral Resources\b", re.I,
+)
 _JORC_FORM_QUESTION = re.compile(
     r"\b(?:logged to a level of detail to support appropriate Mineral Resource estimation, mining studies and metallurgical studies"
     r"|hole surveys\), trenches, mine workings and other locations used in Mineral Resource estimation"
@@ -121,6 +134,54 @@ def _study_attribution(document, source_key, project, record):
     return sections
 
 
+def _portfolio_target(document, project, registry, target):
+    heading = target["quote"]
+    name = re.fullmatch(r"([\w -]{4,80}) Project", heading, re.I)
+    if not name or heading not in (" ".join(line.split()) for line in document.locate(target["physical_page"]).text.splitlines()):
+        return None
+    prefix = name[1].casefold() + " "
+    matches = [p for p in registry.values() if p.listing_code == project.listing_code and p.name.casefold().startswith(prefix)]
+    if len(matches) != 1 or matches[0].project_id != project.project_id or " — " in project.name:
+        return None
+    return re.compile(rf"\b{re.escape(name[1])}\b", re.I)
+
+
+def _portfolio_attribution(document, source_key, project, registry, record):
+    """Bind individual claims to a separately named asset in the same issuer report."""
+    subject = record["subject_scope"]
+    target, ownership = (record[key] for key in ("target_heading", "subject_context"))
+    subject_pattern = rf"\b{re.escape(subject)}\b"
+    try:
+        target_pattern = _portfolio_target(document, project, registry, target)
+        if (not target_pattern or target_pattern.search(subject) or re.search(subject_pattern, target["quote"], re.I)
+                or target_pattern.search(ownership["quote"]) or not re.search(subject_pattern, ownership["quote"], re.I)):
+            return ()
+        identity = {role: bind_native_quote(document, source_key, item["physical_page"], item["quote"], role).to_dict()
+                    for role, item in (("PORTFOLIO_TARGET", target), ("PORTFOLIO_SUBJECT", ownership))}
+    except DocumentError:
+        return ()
+    grammar = re.compile(
+        rf"(?:{subject_pattern} has an existing Mineral Resource"
+        rf"|Table \d+: {subject_pattern} Deposit Mineral Resource Estimate Summary \([^()\n]+\)"
+        rf"|\d+ \d{{1,2}} [A-Za-z]+ \d{{4}} [A-Z0-9]{{2,6}}: {subject_pattern} [\w -]+ Project Maiden Mineral Resource Estimate)",
+    )
+    results = []
+    for item in record["statements"]:
+        page, quote = item["physical_page"], item["quote"]
+        if not grammar.fullmatch(quote) or target_pattern.search(quote):
+            continue
+        try:
+            anchor = bind_native_quote(document, source_key, page, quote, "PORTFOLIO_RESOURCE_REFERENCE")
+        except DocumentError:
+            continue
+        results.append((page, {
+            "subject_scope": subject, "kind": "PORTFOLIO_RESOURCE_REFERENCE", "quote": anchor.quote,
+            "locator": anchor.locator, "start": anchor.text_span["start"], "end": anchor.text_span["end"],
+            "portfolio_scope_evidence": identity,
+        }))
+    return results
+
+
 def _has_project_name(text, project):
     normalized = " " + re.sub(r"[\W_]+", " ", text.casefold()).strip() + " "
     names = (re.sub(r"[\W_]+", " ", name.casefold()).strip() for name in index_scope_aliases(project))
@@ -160,12 +221,17 @@ def _other_project_quotes(edition, survey, pid, scope_profile, registry):
                if (record["project_id"], record["source_sha256"]) == (pid, sha)]
     studies = [record for record in scope_profile.get("study_scope_records", ())
                if (record["project_id"], record["source_sha256"]) == (pid, sha)]
-    if not (records or studies) or pid not in edition["project_ids"] or not (document := survey.document(sha)):
+    portfolios = [record for record in scope_profile.get("portfolio_scope_records", ())
+                  if (record["project_id"], record["source_sha256"]) == (pid, sha)]
+    if not (records or studies or portfolios) or pid not in edition["project_ids"] or not (document := survey.document(sha)):
         return {}
     if document.source_sha256 != sha:
         return {}
     source_key = edition["source_key"]
     by_page = _study_attribution(document, source_key, registry[pid], studies[0]) if len(studies) == 1 else {}
+    for portfolio in portfolios:
+        for page, reference in _portfolio_attribution(document, source_key, registry[pid], registry, portfolio):
+            by_page.setdefault(page, []).append(reference)
     for record in records:
         page, quote, kind = (record[k] for k in ("physical_page", "quote", "kind"))
         other = registry.get(record["subject_project_id"])
@@ -222,14 +288,14 @@ def audit_mre_window(editions, publications, survey, pid, cutoff, *, registry=No
     return result
 
 
-def _jorc_explanation_evidence(body):
-    """Read prescriptive JORC text in its printed column and map each word back to the page."""
+def _layout_phrase_evidence(body, header, pattern, *, heading_limit):
+    """Read a printed lane and map the recognized words back to native page spans."""
     lines = [line for line in body.splitlines() if line.strip()]
-    headings = [(n, match) for n, line in enumerate(lines[:8]) if (match := _JORC_FORM_HEADING.fullmatch(line))]
+    headings = [(n, match) for n, line in enumerate(lines[:heading_limit]) if (match := header.fullmatch(line))]
     if len(headings) != 1:
         return ()
     heading, columns = headings[0]
-    left, right = columns.start("explanation"), columns.start("commentary")
+    left, right = columns.start("start"), columns.start("stop")
     fragments, coordinates = [], []
     page_offset = lane_offset = 0
     for number, line in enumerate(lines):
@@ -241,18 +307,20 @@ def _jorc_explanation_evidence(body):
                 lane_offset += size + 1
             page_offset += size + 1
     lane = " ".join(fragments)
-    return tuple((match[0], tuple((page_start, page_end) for lane_start, lane_end, page_start, page_end in coordinates
-                                 if match.start() <= lane_start < lane_end <= match.end()))
-                 for match in _JORC_FORM_QUESTION.finditer(lane))
+    return tuple((match[0], tuple((page_start + max(match.start() - lane_start, 0),
+                                   page_end - max(lane_end - match.end(), 0))
+                                  for lane_start, lane_end, page_start, page_end in coordinates
+                                  if lane_start < match.end() and match.start() < lane_end))
+                 for match in pattern.finditer(lane))
 
 
-def _is_reviewable_signal(signal, ignored, explanation):
+def _is_reviewable_signal(signal, ignored, lane_phrases):
     if any(start <= signal.start() and signal.end() <= end for start, end in ignored):
         return False
     words = [(signal.start() + word.start(), signal.start() + word.end())
              for word in re.finditer(r"\S+", signal[0])]
     return not any(all(any(left <= start and end <= right for left, right in spans) for start, end in words)
-                   for _, spans in explanation)
+                   for _, spans in lane_phrases)
 
 
 def resource_window_mentions(pages, *, attribution=None):
@@ -263,19 +331,24 @@ def resource_window_mentions(pages, *, attribution=None):
         if not RESOURCE_SIGNAL.search(flat):
             continue
         non_estimates = tuple(_NON_ESTIMATE_RESOURCE.finditer(flat))
-        explanation = _jorc_explanation_evidence(body)
-        quotes = list(dict.fromkeys([*(match[0] for match in non_estimates), *(quote for quote, _ in explanation)]))
+        lanes = {
+            "jorc_explanation": _layout_phrase_evidence(body, _JORC_FORM_HEADING, _JORC_FORM_QUESTION, heading_limit=8),
+            "accounting_standard": _layout_phrase_evidence(body, _AUDIT_HEADING, _AUDIT_STANDARD_TITLE, heading_limit=36),
+        }
+        lane_phrases = tuple(phrase for phrases in lanes.values() for phrase in phrases)
+        quotes = list(dict.fromkeys([*(match[0] for match in non_estimates), *(quote for quote, _ in lane_phrases)]))
         if quotes:
             proof = {"physical_page": number, "quotes": quotes}
-            if explanation:
-                proof["jorc_explanation"] = [{"quote": quote, "native_word_spans": [list(span) for span in spans]}
-                                             for quote, spans in explanation]
+            for role, phrases in lanes.items():
+                if phrases:
+                    proof[role] = [{"quote": quote, "native_word_spans": [list(span) for span in spans]}
+                                   for quote, spans in phrases]
             excluded.append(proof)
         ignored = [m.span() for m in non_estimates]
         for proof in (attribution or {}).get(number, ()):
             start, end = proof["start"], proof["end"]
             if flat[start:end] == proof["quote"]:
                 ignored.append((start, end))
-        if any(_is_reviewable_signal(m, ignored, explanation) for m in RESOURCE_SIGNAL.finditer(flat)):
+        if any(_is_reviewable_signal(m, ignored, lane_phrases) for m in RESOURCE_SIGNAL.finditer(flat)):
             possible.append(number)
     return possible, excluded

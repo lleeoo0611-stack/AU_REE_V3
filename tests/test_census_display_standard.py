@@ -231,6 +231,54 @@ class CensusDisplayStandardTests(unittest.TestCase):
         self.assertIn("Mineral Resource estimation", proof["quote"])
         self.assertEqual(len(proof["quote"].split()), len(proof["native_word_spans"]))
 
+    def test_split_accounting_standard_keeps_the_adjacent_resource_signal(self):
+        heading = f"{'Key audit matter':<67}How our audit addressed the key audit matter"
+        first = f"{'In accordance with AASB 6 Exploration for and':<67}Our work included"
+        second = "Evaluation of Mineral Resources, the Group is"
+        reported = "The Inferred Mineral Resource estimate is 50 Mt."
+        pages = (
+            "\n".join((heading, first, second)),
+            "\n".join((heading, first, f"{second:<67}{reported}")),
+            "\n".join(("Unidentified report heading", first, second)),
+        )
+        matches, exclusions = resource_window_mentions(pages)
+        self.assertEqual(matches, [2, 3])
+        self.assertEqual([page["physical_page"] for page in exclusions], [1, 2])
+        standard, = exclusions[0]["accounting_standard"]
+        self.assertEqual(standard["quote"], "AASB 6 Exploration for and Evaluation of Mineral Resources")
+        self.assertEqual(len(standard["quote"].split()), len(standard["native_word_spans"]))
+
+    def test_portfolio_table_requires_same_document_asset_scope(self):
+        project = SimpleNamespace(project_id=PROJECT, name="Focus Project", listing_code="FCS")
+        caption = "Table 2: Neighbor Deposit Mineral Resource Estimate Summary (3% HM cut-off)"
+        subject = "The Coastal Project contains titanium mineralisation at the Neighbor Prospect"
+        heading = "FOCUS PROJECT"
+        dates = {(PROJECT, SHA): "2026-11-02"}
+        edition = {"kind": "pdf", "source_key": "native", "sha256": SHA, "project_ids": [PROJECT],
+                   "url": "https://example.com/report.pdf"}
+
+        def review(table, scope_subject=subject, pin=SHA):
+            document = PDFDocument(SHA, (heading, scope_subject, table), "native")
+            survey = SimpleNamespace(pages=lambda _: document.pages, document=lambda _: document,
+                                     readable_pages=lambda _: (1, 2, 3))
+            profile = {"schema": "census-resource-scope-sections-v1", "records": [], "portfolio_scope_records": [{
+                "project_id": PROJECT, "source_sha256": pin, "subject_scope": "Neighbor",
+                "target_heading": {"physical_page": 1, "quote": heading},
+                "subject_context": {"physical_page": 2, "quote": subject},
+                "statements": [{"physical_page": 3, "quote": caption}],
+            }]}
+            return audit_mre_window([edition], dates, survey, PROJECT, "2026-12-01",
+                                    registry={PROJECT: project}, scope_profile=profile)
+
+        bound = review(caption)
+        self.assertTrue(bound["no_mre_in_reviewed_sources"])
+        binding, = bound["other_project_mentions"][0]["pages"][0]["bindings"]
+        self.assertEqual(binding["subject_scope"], "Neighbor")
+        for unsafe in (review(caption + "\nThe Focus Mineral Resource estimate is 20 Mt."),
+                       review(caption, scope_subject="Another company mentioned Neighbor."),
+                       review(caption, pin="f" * 64), review(caption.replace("Neighbor", "Focus"))):
+            self.assertFalse(unsafe["no_mre_in_reviewed_sources"])
+
     def test_contingent_issuer_option_does_not_turn_a_threshold_into_an_estimate(self):
         condition = ("subject to EXM shareholder approval and EXM releasing to the ASX a JORC compliant "
                      "Mineral Resource Estimation (MRE) of 20 million tonnes")
