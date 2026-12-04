@@ -58,15 +58,81 @@
         "issuer_abn": "ABN 06 063 389 079",
         "physical_page": 3,
         "citation": {
-          "bbox": [84.9, 632.0, 307.0, 667.5],
+          "bbox": [
+            84.9,
+            632.0,
+            307.0,
+            667.5
+          ],
           "quote": "Financial outcomes of the WIM150 Project’s Optimised Bankable Feasibility Study are as below – as reported to the ASX on 1 October 2014."
         },
         "result": {
-          "bbox": [327.0, 125.2, 495.5, 136.4],
+          "bbox": [
+            327.0,
+            125.2,
+            495.5,
+            136.4
+          ],
           "quote": "Internal rate of return 26.5%"
         }
       }
     }
   ],
-  "schema": "census-historical-study-releases-v1"
+  "schema": "census-historical-study-releases-v1",
+  "reported_results": [
+    {
+      "project_id": "AU-73549b8a9b1c6faf55eb",
+      "stage": "DFS",
+      "report": {
+        "intake_sha256": "cb0f92d9e699f569bd0dd0ca3a8420c65a3fd6c4d9908156cb67b6264ed85e46",
+        "source_sha256": "50e5d10ceec3bdf2155dd43fd08570a66d7994e035f224e785e659f874aebcdf",
+        "url": "https://announcements.asx.com.au/asxpdf/20200610/pdf/44jhyczjxh5p59.pdf",
+        "release": {
+          "page": 2,
+          "quote": "Strandline released an updated DFS for the Coburn mineral sands project (“Coburn” or “the Project”) on 04 June 2020."
+        },
+        "result": {
+          "page": 35,
+          "quote": "DFS shows Coburn will generate strong financial returns with a Pre-Tax NPV8 of A$705m and an IRR of 37%"
+        },
+        "issuer_cover": "STRANDLINE RESOURCES LIMITED (ASX: STA)"
+      }
+    },
+    {
+      "project_id": "AU-f46f6d53e7196650495d",
+      "stage": "PFS",
+      "report": {
+        "intake_sha256": "dd8f73258d3d96e66bd13ae6b667478ac51a4b6fbb39535b280964d6b3c19da0",
+        "source_sha256": "3a2fa16834724d4f660b064d587afc7ed2b731c927aa3f91f79a637e662b84f0",
+        "url": "https://announcements.asx.com.au/asxpdf/20190618/pdf/445xm614yw5s9f.pdf",
+        "release": {
+          "page": 2,
+          "quote": "Havilah Resources Limited (Havilah) is pleased to release details of the Kalkaroo prefeasibility study (PFS) report by independent mining consultants, RPMGlobal Asia Limited (RPM), originally prepared for Wanbao Mining Limited."
+        },
+        "result": {
+          "page": 1,
+          "quote": "Positive PFS project economics supports a large-scale open pit copper-gold mine at Kalkaroo in north-eastern South Australia, near Broken Hill. • Estimated pre-tax NPV7.5% of $564 million and IRR of 26%"
+        },
+        "issuer_cover": "Havilah Resources Limited Website : www.havilah-resources.com.au ASX : HAV"
+      }
+    },
+    {
+      "project_id": "AU-ff758cad5beb276d327d",
+      "stage": "PFS",
+      "report": {
+        "intake_sha256": "7122d1b29f9a3034f8c59703ace4915ad33f683e1c8171d1d84a469cc4c708b5",
+        "source_sha256": "e52e42d1dac12c1a70cca2ed33b7c4b270053a62c771109840bdfaad6199e31f",
+        "url": "https://announcements.asx.com.au/asxpdf/20230222/pdf/45lx0v9d162vjm.pdf",
+        "release": {
+          "page": 1,
+          "quote": "provides additional details in relation to the key assumptions and outcomes of the WIM100 Pre-Feasibility Study"
+        },
+        "result": {
+          "page": 17,
+          "quote": "The PFS outcomes have confirmed the economic viability of the Wimmera Project"
+        },
+        "issuer_cover": "ILUKA RESOURCES LIMITED (ASX:ILU)"
+      }
+    }
+  ]
 }

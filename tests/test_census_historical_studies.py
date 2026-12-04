@@ -6,11 +6,48 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from au_ree_v3.census_display_recovery import planned_production_dates
-from au_ree_v3.census_historical_studies import _named_release, _renaming, cited_study_facts, linked_study_release
+from au_ree_v3.census_historical_studies import (
+    _named_release, _renaming, cited_study_facts, linked_study_release, reported_study_facts,
+)
 from au_ree_v3.documents import DocumentError, PDFDocument
 
 
 class HistoricalStudyTests(TestCase):
+    def test_issuer_results_keep_the_previous_results_day_and_require_exact_scope(self):
+        sha = "a" * 64
+        project = SimpleNamespace(project_id="pid", name="Quartz Sands Project", listing_code="QSP",
+                                  developer="Quartz Resources Limited")
+        cover = "Quartz Resources Limited (ASX: QSP)"
+        outcome = "The DFS shows strong results for Quartz Sands Project, with positive NPV and IRR."
+        past = "Quartz released an updated DFS for the Quartz Sands Project on 04 June 2020."
+        plan = "Quartz plans to release an updated DFS for the Quartz Sands Project on 04 June 2020."
+        wrong_scope = "Quartz released an updated DFS for the Other Project on 04 June 2020."
+        future = "Quartz released an updated DFS for the Quartz Sands Project on 11 June 2020."
+        identified = {"issuer_cover": cover, "source_sha256": sha, "url": "https://example.org/results.pdf",
+                      "intake_sha256": "receipt", "result": {"page": 2, "quote": outcome}}
+        registry = {"pid": project}
+        decision = SimpleNamespace(status="ELIGIBLE", publication_date="2020-06-10", decision_id="time")
+
+        def replay(quote, header=cover, site=project):
+            case = {"project_id": "pid", "stage": "DFS", "report": {
+                **identified, "issuer_cover": header, "release": {"page": 2, "quote": quote},
+            }}
+            pdf = PDFDocument(sha, (header, f"{quote}\n{outcome}"), "fixture")
+            survey = SimpleNamespace(cas=SimpleNamespace(read=lambda _: b"fixture"),
+                                     cache=SimpleNamespace(pdf=lambda *_: pdf))
+            with patch("au_ree_v3.census_historical_studies._official_capture", return_value=decision):
+                return list(reported_study_facts([case], {**registry, "pid": site}, survey, "Asia/Taipei", "2026-12-01"))
+
+        row, = replay(past)
+        self.assertEqual(row[1:5], ("DFS", "2020-06-04", "RESULTS_RELEASE_DATE", project.name))
+        self.assertEqual(row[5]["published_at"], "2020-06-10")
+        for quote in (plan, wrong_scope, future):
+            with self.subTest(quote=quote):
+                self.assertEqual(replay(quote), [])
+        self.assertEqual(replay(past, "Quartz Resources Limited (ASX: NQZ)"), [])
+        narrow = SimpleNamespace(**{**vars(project), "name": "Quartz Sands Project — Quartz DEPOSIT7"})
+        self.assertEqual(replay(past, site=narrow), [])
+
     def test_attached_dfs_preserves_stage_scope_and_requires_exact_capture(self):
         sha, cutoff = "a" * 64, "2026-12-01"
         project = SimpleNamespace(project_id="pid", name="Quartz Sands Project", listing_code="QSP")
