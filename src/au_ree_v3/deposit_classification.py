@@ -200,6 +200,25 @@ def _interpretation_matches(claim, term, code):
     ))
 
 
+_MINERAL_SAND_STYLE = {
+    "HEAVY_MINERAL_SANDS": (
+        r"^The REE mineralisation at the Project is interpreted as an? "
+        r"(?:unusually )?(?:high-grade, )?(?:lithified )?heavy mineral sands? system\.$",
+        r"^The [^.]{1,150} of the [^.]{1,80} deposits? are hosted in heavy mineral sands? deposits?\.$",
+    ),
+    "placer": (r"^The deposit is an? (?:continuous, )?(?:strandline-type )?mineral sands? placer deposit\b",),
+}
+
+
+def matches_reported_mineral_sands(claim, code, glossary=""):
+    """Recognize an asserted mineral-sand host or placer, with local abbreviation evidence."""
+    if _NON_ASSERTION.search(claim) or _TENTATIVE.search(claim):
+        return False
+    if glossary and re.fullmatch(r"heavy mineral sands \(HMS\)", glossary, re.I):
+        claim = re.sub(r"\bHMS\b", "heavy mineral sands", claim)
+    return any(re.search(pattern, claim, re.I) for pattern in _MINERAL_SAND_STYLE.get(code, ()))
+
+
 def _interpreted_anchors(binding, edition, document):
     key = edition["source_key"]
     roles = {

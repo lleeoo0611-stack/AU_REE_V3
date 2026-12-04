@@ -68,5 +68,70 @@
         }
       }
     }
+  ],
+  "reported_mineral_sands": [
+    {
+      "code": "HEAVY_MINERAL_SANDS",
+      "scope": "Durack",
+      "registered_name": "Durack REE–Ti–Zr Exploration Project — historical BPM option",
+      "title": "Acquisition of High-Grade Rare Earth Element Durack Project (WA)",
+      "page": 3,
+      "printed_date": "3rd July 2024",
+      "issuer": {
+        "page": 1,
+        "quote": "BPM Minerals Ltd",
+        "context": "BPM Minerals Ltd (ASX: BPM) (‘BPM’ or ‘the Company’) is pleased to announce"
+      },
+      "section": {
+        "start": "Durack Project Geology and Mineralisation",
+        "end": "Heavy mineral sand deposits are concentrations of heavy minerals"
+      },
+      "quote": "The REE mineralisation at the Project is interpreted as an unusually high-grade, lithified heavy mineral sand system.",
+      "project_id": "AU-75fe0f1a81005bd19586",
+      "source_sha256": "9d23cfd05efad75d66ec9c2e86b701876f7bdbde332cc6b22a4fb8005fca6481",
+      "capture_sha256": "dd661a3f3faf009ae66b7f519a248d9a854512da27ed88f02ef3076e7c492f5e"
+    },
+    {
+      "code": "placer",
+      "scope": "Copi Mineral Sands",
+      "registered_name": "Copi Mineral Sands Project",
+      "title": "COPI MINERAL SANDS PROJECT SCOPING REPORT",
+      "page": 5,
+      "printed_date": "April 2022",
+      "issuer": {
+        "page": 5,
+        "quote": "RZ Resources Limited",
+        "context": "This Scoping Report has been prepared by RZ Resources Limited with assistance from"
+      },
+      "section": {
+        "start": "Copi Mineral Sands Project Scoping Report",
+        "end": "The Project-life would be up to approximately 30 years"
+      },
+      "quote": "The deposit is a continuous, strandline-type mineral sands placer deposit with a northwest-orientated strike length of approximately 22km.",
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "source_sha256": "cbdda7c5d96958d226d5a10d44419da79d5971c64f26d8cb6cd31a27ebeb7702",
+      "capture_sha256": "19f771b5e4243beae67be019725233b3b800ccb706e11517f165c92fb9983d04"
+    },
+    {
+      "code": "HEAVY_MINERAL_SANDS",
+      "scope": "Cannie",
+      "registered_name": "Cannie Critical Mineral Project — VHM",
+      "title": "“CANNIE” A NEW DEPOSIT ADDING OVER 40% TO VHM’s RARE EARTH MINERAL RESOURCE INVENTORY",
+      "page": 9,
+      "printed_date": "16 May 2023",
+      "issuer": {
+        "page": 1,
+        "quote": "VHM Limited",
+        "context": "VHM Limited (“VHM” or the “Company”) is pleased to confirm"
+      },
+      "glossary": {
+        "page": 8,
+        "quote": "heavy mineral sands (HMS)"
+      },
+      "quote": "The zircon and rare earth minerals (REM) of the Cannie deposit are hosted in HMS deposits.",
+      "project_id": "AU-410159af7b79ea498ec2",
+      "source_sha256": "7de6021ce23b5622e920f8a3169fe6252ea4ba24d7b616f19a1e90454ee4294c",
+      "capture_sha256": "164635c1d71d5ac7e6b2d3b00c50b4d7df6aa7c72de57cd20b5aba09e8f078c3"
+    }
   ]
 }
