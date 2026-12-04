@@ -339,3 +339,5 @@ R199 從 Nowie 原始估算公告及年報索引核對 ≤ 2024-01-24 為估算�
 R200 核對 Cannie 與 Cummins Range 首次公開日上界，展示候選有值 1,474 格。 [原件、逐格差異及離線重播](../research/census_resource_publication_dates_r200.md)
 
 R201 從五案部分揭露的原始資源表證明 56 格未列該個別氧化物，展示有值維持 1,474 格。 [原表、逐格差異及雙離線重播](../research/census_partial_oxide_disclosure_r201.md)
+
+R202 依原件切分他案估算及計畫文字，三案新增已查原件未見 MRE，另 84 格取得缺值依據。展示有值 1,477 格。 [原件、逐格差異及雙離線重播](../research/census_resource_scope_attribution_r202.md)
