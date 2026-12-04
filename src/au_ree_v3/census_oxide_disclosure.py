@@ -98,6 +98,19 @@ def _header_review_records(project, inputs, scope):
                  == (project.project_id, proof.get("sha256"), proof.get("page"), scope["scope"]))
 
 
+def _dated_panel_anchors(scope, measurement, pin):
+    date = scope["evidence"]
+    meta = date["metadata"]
+    proof = measurement["evidence"]["metadata"]
+    if (not pin.get("dated_resource_panel") or meta.get("rule") != "census-dated-resource-panel-v1"
+            or proof.get("estimate_date_anchor") != date or not scope.get("statement_date")
+            or measurement.get("statement_date") != scope["statement_date"]
+            or proof.get("temporal_decision_id") != meta.get("temporal_decision_id")):
+        return ()
+    return tuple(anchor for anchor in proof.get("scope_anchors", ())
+                 if anchor["physical_page"] == pin["page"] and anchor["text"] == measurement["scope"])
+
+
 def _matching_measurement(entries, scope, pin, mre_details):
     matched = []
     field = pin["measurement_field"]
@@ -109,12 +122,34 @@ def _matching_measurement(entries, scope, pin, mre_details):
         evidence = item["evidence"]
         locator = evidence["locator"] if entry_locator else evidence["locator"].split(";", 1)[0]
         temporal = item.get("temporal_decision_id") or evidence["metadata"].get("temporal_decision_id")
-        if temporal and item["statement_id"] and item["origin"] in origins and (
-                item["scope"], evidence["sha256"], evidence["page"], locator
-        ) == (scope["scope"], pin["sha"], pin["page"], entry_locator or pin["measurement"]) and (
+        same_scope = item["scope"] == scope["scope"] or bool(_dated_panel_anchors(scope, item, pin))
+        if temporal and same_scope and item["statement_id"] and item["origin"] in origins and (
+                evidence["sha256"], evidence["page"], locator
+        ) == (pin["sha"], pin["page"], entry_locator or pin["measurement"]) and (
                 item["statement_id"] == scope["statement_id"] or (not detail and not scope["statement_id"])):
             matched.append((item, temporal))
     return matched[0] if len(matched) == 1 else (None, None)
+
+
+def _verified_dated_panel(document, scope, measurement, pin, lines, selected):
+    anchors = _dated_panel_anchors(scope, measurement, pin)
+    if len(anchors) != 1 or not pin["headers"]:
+        return False
+    anchor, = anchors
+    date = scope["evidence"]
+    page = pin["page"]
+    caption = original_resource_quote(document, page, anchor["text"])
+    dated = original_resource_quote(document, page, date["quote"])
+    parts = measurement["evidence"]["metadata"].get("classification_band", {})
+    if not caption or caption.locator != anchor["locator"] or not dated or dated.locator != date["locator"]:
+        return False
+    start = re.fullmatch(rf"PDF page {page}, line (\d+)", dated.locator)
+    if not start or not pin["caption"]["line"] < int(start[1]) < pin["headers"][0]["line"]:
+        return False
+    if any(re.match(r"\s*As at\b", line, re.I) for line in lines[int(start[1]):selected]):
+        return False
+    row = original_resource_quote(document, page, measurement["evidence"]["quote"])
+    return bool(row and parts and row.locator == f"PDF page {page}, lines {selected - 1}-{selected + 1}")
 
 
 def _reviewed_header_panel(pin, lines, page, selected):
@@ -126,7 +161,7 @@ def _reviewed_header_panel(pin, lines, page, selected):
     first, last = headers[0]["line"], headers[-1]["line"]
     if not first <= last < selected or first <= caption["line"] <= selected:
         return None
-    if pin.get("measurement_field") == "mre_details" and (
+    if (pin.get("measurement_field") == "mre_details" or pin.get("dated_resource_panel")) and (
             not caption["line"] < first or not is_mineral_resource_statement(caption["text"])):
         return None
     complete = [line.strip() for line in lines[first - 1:last] if line.strip()]
@@ -185,8 +220,13 @@ def scoped_oxide_disclosure(entries, survey, project=None, inputs=None, *, mre_d
         for span in candidate_numeric_spans(lines[end - 1], page, end)
     ):
         return None
-    if measurement and normalize_table_label(lines[end - 1]) != normalize_table_label(measurement["evidence"]["quote"]):
-        return None
+    if measurement:
+        if reviewed.get("dated_resource_panel"):
+            if not _verified_dated_panel(document, scope, measurement, reviewed, lines, end):
+                return None
+            scope = {**scope, "scope": measurement["scope"]}
+        elif normalize_table_label(lines[end - 1]) != normalize_table_label(measurement["evidence"]["quote"]):
+            return None
     if measurement and reviewed.get("measurement_entry_locator"):
         match = original_resource_quote(document, page, measurement["evidence"]["quote"])
         if not match or match.locator != f"PDF page {page}, line {end}":

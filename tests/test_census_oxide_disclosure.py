@@ -183,3 +183,40 @@ class ScopedOxideDisclosureTests(unittest.TestCase):
         self.assertIsNone(review(items=({**detail, "statement_id": "reserve"},)))
         self.assertIsNone(review(title="Table 1: Example Ore Reserve"))
         self.assertIsNone(review(trailing=(body,)))
+
+    def test_dated_panel_uses_the_exact_same_date_and_complete_classification_band(self):
+        sha = "c" * 64
+        caption = "Mineral Resource Statement – Example"
+        printed_day = "As at 22 September 2026"
+        header = "Tonnes (Mt)    TREO (ppm)    Zircon (%)"
+        body = "9.842           340           2.40"
+        date = {"sha256": sha, "page": 1, "url": "https://example.com/report.pdf",
+                "locator": "PDF page 1, line 3", "quote": printed_day + " 1",
+                "metadata": {"rule": "census-dated-resource-panel-v1", "temporal_decision_id": "time"}}
+        scope = {"scope": caption, "statement_date": "2026-09-22", "statement_id": "", "evidence": date}
+        label = f"{caption} {printed_day}"
+        anchor = {"text": label, "locator": "PDF page 1, lines 1-2", "physical_page": 1}
+        value = candidate_numeric_spans(body, 1, 7)[0]
+        row = {"scope": label, "statement_id": "estimate", "statement_date": "2026-09-22", "raw_value": value.text,
+               "origin": "AS_REPORTED_RESOURCE", "evidence": {**date, "locator": value.locator,
+               "quote": "Inferred 9.842 340 2.40 Resource",
+               "metadata": {"estimate_date_anchor": date, "temporal_decision_id": "time",
+                            "scope_anchors": [anchor], "classification_band": {"upper": {"text": "Inferred"}}}}}
+        pin = {"project_id": "example", "sha": sha, "page": 1, "scope": caption, "measurement_field": "inf_ore_mt",
+               "measurement": value.locator, "expected_numeric_columns": 3, "dated_resource_panel": True,
+               "caption": {"line": 1, "text": caption}, "headers": [{"line": 4, "text": header}]}
+        key = "census_complete_oxide_headers_v1"
+
+        def reviewed(measurement=row, intervening="", lower="Resource"):
+            lines = (caption, printed_day, date["quote"], header, intervening, "Inferred", body, lower)
+            document = PDFDocument(sha, ("\n".join(lines),), "native")
+            inputs = {key: {"schema": key.replace("_", "-"), "records": [pin]}}
+            return scoped_oxide_disclosure({"mre_scope": [scope], "inf_ore_mt": [measurement]},
+                                           SimpleNamespace(document=lambda _: document),
+                                           SimpleNamespace(project_id="example"), inputs)
+
+        proof = reviewed()
+        self.assertEqual((proof["scope"], proof["selected_row_locator"]), (label, "PDF page 1, line 7"))
+        self.assertIsNone(reviewed({**row, "statement_date": "2025-06-30"}))
+        self.assertIsNone(reviewed(intervening="As at 30 June 2025"))
+        self.assertIsNone(reviewed(lower="Reserve"))
