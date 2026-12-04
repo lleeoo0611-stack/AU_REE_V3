@@ -6,6 +6,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from .census_class_section_resources import class_section_resource_facts
+from .census_combined_resource_grid import read_matching_combined_estimate, read_published_indicated_grade
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
@@ -36,13 +37,6 @@ _HM_NDPR_SHARE = re.compile(
 _PUBLISHED_NDPR_SHARE = re.compile(
     rf"\bNdPr content represents an excellent (?P<share>{NUMBER})% of total contained TREO\b", re.I,
 )
-_COMBINED_RESOURCE_ROW_NAMES = ("Indicated", "Inferred", "Total")
-_COMBINED_RESOURCE_COLUMNS = ("Tonnes", "P2O5", "TREO + Y2O3", "HREO", "Nd2O3", "Pr6O11", "Nb2O5", "Sc2O3", "ThU")
-_COMBINED_TABLE_TITLE = re.compile(
-    rf"^Table \d+(?:-\d+)?:?\.? (?P<scope>.+?) Mineral Resource Estimate"
-    rf"(?:, | – Global \()P2O5\s*≥\s*(?P<cutoff>{NUMBER})%\)?$", re.I,
-)
-_PUBLICATION_DAY = re.compile(r"\b\d{1,2} [A-Za-z]+ \d{4}\b")
 _MAGNET_NATIVE_GRADE = re.compile(
     rf"Magnet rare earth oxides \(Nd, Pr, Dy, Tb\) average (?P<grade>{NUMBER}) ppm\b", re.I,
 )
@@ -507,62 +501,6 @@ def _published_magnet_facts(entries, bindings, project, scoped, survey, qualifie
         yield "magnet_reo", value, proof, fields
 
 
-def _combined_resource_grid(document, panel):
-    caption = bound_line_anchor(document, panel["anchor"])
-    heading, unit_line = panel["tiers"]
-    first, last = panel["rows"]
-    if not caption or not panel["anchor_end"] < heading < unit_line < first <= last:
-        raise ValueError("Missing the original combined resource grid")
-    page = caption["page"]
-    lines = document.locate(page).text.splitlines()
-    if last > len(lines) or any(is_numbered_table_caption(line) for line in lines[panel["anchor_end"]:last]):
-        raise ValueError("The combined resource grid crosses a table boundary")
-    headers = tuple(s.text for s in read_line_spans(document, page, heading))
-    unit_spans = read_line_spans(document, page, unit_line)
-    units = tuple(s.text for s in unit_spans)
-    expected_units = ("(Mt)", "(%)", *(("(ppm)",) * 7))
-    if headers == ("COMBINED", *_COMBINED_RESOURCE_COLUMNS) and units == ("Classification", *expected_units):
-        unit_spans = unit_spans[1:]
-    elif headers == (*_COMBINED_RESOURCE_COLUMNS[:2], "TREO +", *_COMBINED_RESOURCE_COLUMNS[3:]) and units == (
-        *expected_units[:2], "Y2O3 (ppm)", *expected_units[3:]
-    ):
-        classification = read_line_spans(document, page, unit_line - 1)
-        if tuple(s.text for s in classification) != ("Classification",):
-            raise ValueError("The restatement lacks the original classification tier")
-    else:
-        raise ValueError("Missing native Nd and Pr oxide lanes or matching TREO plus yttrium basis")
-    rows = {}
-    for line, label in zip(range(first, last + 1), _COMBINED_RESOURCE_ROW_NAMES, strict=True):
-        name, *values = read_line_spans(document, page, line)
-        if name.text != label or len(values) != len(unit_spans) or any(
-            not re.fullmatch(NUMBER, value.text) or not column_spans_overlap(unit, value)
-            for unit, value in zip(unit_spans, values, strict=True)
-        ):
-            raise ValueError("The original indicated, inferred and total lanes must each match")
-        rows[label] = dict(zip(_COMBINED_RESOURCE_COLUMNS, (v.to_dict() for v in values), strict=True))
-    return caption, rows
-
-
-def _same_ndpr_estimate(original, restatement, binding, date):
-    headings, tables = zip(*(
-        _combined_resource_grid(document, binding[key])
-        for document, key in ((original, "original_panel"), (restatement, "selected_panel"))
-    ), strict=True)
-    titles = [_COMBINED_TABLE_TITLE.fullmatch(h["quote"]) for h in headings]
-    if (not all(titles) or titles[0].groupdict() != titles[1].groupdict()
-            or titles[0]["scope"].casefold() not in binding["scope"].casefold()):
-        raise ValueError("The original and restated resource grids must name the same project and cutoff")
-    if any(tuple(cell["text"] for cell in tables[0][name].values()) != tuple(cell["text"] for cell in tables[1][name].values())
-           for name in _COMBINED_RESOURCE_ROW_NAMES):
-        raise ValueError("The selected and original classified resource values differ")
-    announced = bound_line_anchor(original, binding["original_day"])
-    cited = bound_line_anchor(restatement, binding["restatement_date"])
-    dates = [unique_match(_PUBLICATION_DAY.finditer(anchor["quote"])) if anchor else None for anchor in (announced, cited)]
-    if not all(dates) or any(publication_calendar_date(d[0]) != date for d in dates):
-        raise ValueError("The publisher's original release must agree with the selected estimate date bound")
-    return headings, tables[0]["Total"], announced, cited
-
-
 def _read_ndpr_share(original, selected, binding, date):
     claim, oxide, denominator = (bound_line_anchor(original, binding[key]) for key in ("claim", "oxide_context", "treo_basis"))
     if not all((claim, oxide, denominator)) or oxide["page"] != claim["page"]:
@@ -572,7 +510,8 @@ def _read_ndpr_share(original, selected, binding, date):
         raise ValueError("The original number must be an NdPr oxide share of TREO")
     if not all(species in denominator["quote"] for species in (*_PAIRS["ndpr"], "+ Y2O3")):
         raise ValueError("The TREO denominator must retain the original yttrium and oxide convention")
-    headings, total, original_date, citation = _same_ndpr_estimate(original, selected, binding, date)
+    headings, rows, original_date, citation = read_matching_combined_estimate(original, selected, binding, date)
+    total = rows["Total"]
     if denominator["page"] != headings[0]["page"]:
         raise ValueError("The definition must follow the original resource grid")
     token = quoted["share"]
@@ -584,9 +523,7 @@ def _read_ndpr_share(original, selected, binding, date):
     }
 
 
-def _published_ndpr_shares(entries, bindings, project, scoped, survey, qualified, cutoff):
-    if entries.get("ndpr"):
-        return
+def _published_combined_contexts(entries, bindings, project, scoped, survey, qualified, cutoff):
     for binding in bindings:
         if binding["project_id"] != project.project_id or not (parent := _matched_parent(entries, binding)):
             continue
@@ -603,6 +540,13 @@ def _published_ndpr_shares(entries, bindings, project, scoped, survey, qualified
         current, earlier = (survey.document(edition["sha256"]) for edition in (selected, original))
         if not current or not earlier:
             continue
+        yield binding, parent, original, selected, date, published, restated, earlier, current, original_timing, selected_timing
+
+
+def _published_ndpr_shares(entries, contexts):
+    if entries.get("ndpr"):
+        return
+    for binding, parent, original, selected, date, published, restated, earlier, current, original_timing, selected_timing in contexts:
         try:
             share, native, precision, proof_fields = _read_ndpr_share(earlier, current, binding, date["statement_date"])
         except (DocumentError, IndexError, ValueError):
@@ -615,6 +559,42 @@ def _published_ndpr_shares(entries, bindings, project, scoped, survey, qualified
             "basis": "+".join(_PAIRS["ndpr"]), "material": "REPORTED_TREO", "category": "INDICATED_INFERRED_TOTAL",
             "scope": parent["scope"], "statement_id": parent["statement_id"], "statement_date": date["statement_date"],
             "date_basis": date["date_basis"], "native_precision": precision}
+
+def _published_classified_treo_grade(entries, contexts):
+    if entries.get("mi_treo_grade"):
+        return
+    ore = unique_match(entries.get("mi_ore_mt", ()))
+    if not ore or ore["category"] != "INDICATED_ONLY" or ore["raw_unit"] != "Mt" or not ore["statement_id"]:
+        return
+    for binding, parent, original, selected, date, published, restated, earlier, current, original_timing, selected_timing in contexts:
+        if not binding.get("display_indicated_treo_grade") or ore["scope"] != parent["scope"]:
+            continue
+        evidence = ore["evidence"]
+        if (evidence.get("sha256"), evidence["metadata"].get("temporal_decision_id")) != (selected["sha256"], restated.decision_id):
+            continue
+        panel = binding["selected_panel"]
+        page, line = panel["anchor"]["page"], panel["rows"][0]
+        if evidence["page"] != page or not evidence["locator"].startswith(f"PDF page {page}, line {line}, columns "):
+            continue
+        try:
+            amount, mass, witnesses = read_published_indicated_grade(earlier, current, binding, date["statement_date"])
+            if Decimal(ore["raw_value"]) != Decimal(mass["text"]):
+                continue
+            _, low, high = reported_interval(amount["text"])
+        except (DocumentError, IndexError, KeyError, ValueError):
+            continue
+        row = earlier.locate(amount["physical_page"], line=amount["line"]).text
+        proof = source_anchor(original, page=amount["physical_page"], locator=amount["locator"], quote=" ".join(row.split()),
+                              rule=RULE, published_at=date["statement_date"], temporal_decision_id=published.decision_id,
+                              restated_source={"sha256": selected["sha256"], "temporal_decision_id": restated.decision_id, **selected_timing},
+                              display_only=True, **witnesses, **original_timing)
+        context = {key: ore[key] for key in ("category", "material", "scope", "statement_id")}
+        yield "mi_treo_grade", amount["text"], proof, {
+            **context, "unit": "ppm", "raw_unit": "ppm", "raw_value": amount["text"], "basis": "TREO",
+            "statement_date": date["statement_date"], "date_basis": date["date_basis"],
+            "native_precision": [format(low, "f"), format(high, "f")],
+        }
+
 
 
 def _crossfoot_group_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
@@ -951,8 +931,10 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
     yield from _crossfoot_group_facts(entries, spec.get("crossfoot_bindings", ()), registered, scoped, survey, qualified, cutoff)
     yield from _published_magnet_facts(entries, spec.get("published_magnet_disclosures", ()), registered,
                                       scoped, survey, qualified, cutoff)
-    yield from _published_ndpr_shares(entries, spec.get("published_ndpr_shares", ()), registered,
-                                     scoped, survey, qualified, cutoff)
+    contexts = tuple(_published_combined_contexts(entries, spec.get("published_ndpr_shares", ()), registered,
+                                                  scoped, survey, qualified, cutoff))
+    yield from _published_ndpr_shares(entries, contexts)
+    yield from _published_classified_treo_grade(entries, contexts)
     for binding in spec["bindings"]:
         field, sha = binding["field"], binding["source_sha256"]
         if (binding["project_id"] != registered.project_id or entries.get(field)
