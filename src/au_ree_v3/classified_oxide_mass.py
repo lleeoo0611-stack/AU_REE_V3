@@ -54,10 +54,11 @@ def _verified_quote(document, witness):
         raise ValueError("Classified composition source witness is absent or ambiguous")
 
 
-def _rows(lines, review):
+def classified_cutoff_rows(lines, review, *, column_count=len(HEADER), first_line=1):
+    """Find exactly one original numeric row per declared resource class at the cutoff."""
     groups = {}
     active = None
-    for index, line in enumerate(lines, 1):
+    for index, line in enumerate(lines, first_line):
         text = " ".join(line.split())
         if _NAMED_SECTION.fullmatch(text):
             if text not in review["sections"] or text in groups:
@@ -69,7 +70,7 @@ def _rows(lines, review):
         tokens = tuple(line.split())
         if Decimal(tokens[0].replace(",", "")) != Decimal(review["cutoff"][0]):
             continue
-        if (groups[active] is not None or len(tokens) != len(HEADER)
+        if (groups[active] is not None or len(tokens) != column_count
                 or not all(re.fullmatch(NUMBER, token) for token in tokens)):
             raise ValueError("Classified composition cutoff row is absent or ambiguous")
         groups[active] = {"category": review["sections"][active], "category_heading": active,
@@ -91,7 +92,7 @@ def read_original(document, review):
     units = _one_line(page, UNITS)
     if (not caption < header < units or " ".join(" ".join(page).split()).count(review["precision_quote"]) != 1):
         raise ValueError("Classified composition units or publisher precision are unverified")
-    rows = _rows(page, review)
+    rows = classified_cutoff_rows(page, review)
     if any(row["line"] <= units for row in rows):
         raise ValueError("Classified composition rows do not belong to the required header")
     return {"review_sha256": digest(review), "source_sha256": document.source_sha256,
