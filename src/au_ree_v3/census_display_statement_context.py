@@ -10,7 +10,7 @@ import unicodedata
 from .census_display_evidence import reported_resource_row_category, reviewed_resource_layouts, source_anchor
 from .census_display_recovery import display_reported_measurement, display_temporal
 from .census_estimate_dates import (
-    reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_year, reviewed_resource_panel_date,
+    reviewed_archive_date, reviewed_estimate_label, reviewed_original_estimate_citation, reviewed_original_estimate_year, reviewed_resource_panel_date,
     reviewed_footer_table_month, reviewed_referenced_estimate_date, reviewed_resource_note_date,
 )
 from .census_native_magnet_groups import native_magnet_group_facts, summarized_magnet_group_facts
@@ -504,6 +504,8 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
             yield "mre_date", *review
         elif month := reviewed_footer_table_month(entries, project, scoped, survey, qualified):
             yield "mre_date", *month
+        elif original := reviewed_original_estimate_citation(inputs, project, entries, scoped, survey, qualified, cutoff):
+            yield "mre_date", *original
     if statement_cutoff := reviewed_cutoff_reference(entries, inputs, project, scoped, survey, qualified):
         yield "mre_cutoff", *statement_cutoff
     if absence := reviewed_dated_resource_absence(entries, inputs, project, scoped, survey, qualified, cutoff):

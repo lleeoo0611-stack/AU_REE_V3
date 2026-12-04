@@ -1,0 +1,46 @@
+{
+  "schema": "census-original-estimate-citations-v1",
+  "bindings": [
+    {
+      "project_id": "AU-176852ef1348ac10d154",
+      "scope_reference": "Nowie",
+      "source_sha256": "77097e83c9434efe3ce797b8400aa1b5159d152a66994db3425a5ad86e03f4e4",
+      "capture_sha256": "e6d7a5a60e0f7db3458da2b590b8e05046fdeacdcf99bbf615afd866a39df029",
+      "original": {
+        "title": {
+          "page": 1,
+          "locator": "PDF page 1, lines 2-3",
+          "quote": "Quarterly Activities Report For the period ended 31 December 2023"
+        },
+        "date": {"page": 1, "locator": "PDF page 1, line 4", "quote": "24 January 2024"},
+        "declaration": {
+          "page": 4,
+          "locator": "PDF page 4, lines 3-4",
+          "quote": "The Company is pleased to confirm a new Inferred Mineral Resource of 16.4Mt @ 3.8% Total Heavy Mineral (THM) grade, in accordance with JORC 2012, for its Nowie Project"
+        },
+        "maiden": {
+          "page": 4,
+          "locator": "PDF page 4, line 8",
+          "quote": "The outcomes from the Inferred Nowie maiden Mineral Resource estimate"
+        },
+        "caption": {
+          "page": 17,
+          "locator": "PDF page 17, line 3",
+          "quote": "Table 1: Nowie Mineral Resource estimate (Inferred)"
+        }
+      },
+      "citation": {
+        "source_sha256": "51f880cf3d1e2ea890434886739d82500c0b3bb9d0fa4131a1b2376ccbac79b9",
+        "capture_sha256": "549296b9e223df6fbd4503355b6e9883bc3f5788555d884a4de791b0c18ece11",
+        "register_page": 41,
+        "register_boxes": {
+          "scope": [75, 232, 172, 268],
+          "title": [194, 228, 351, 273],
+          "date": [357, 233, 438, 266]
+        },
+        "statement_page": 16,
+        "statement_box": [313, 304, 594, 345]
+      }
+    }
+  ]
+}
