@@ -1,6 +1,7 @@
 """Bind reported aggregates to an already witnessed Census resource statement."""
 
 import re
+import unicodedata
 from datetime import datetime
 from decimal import Decimal
 
@@ -8,10 +9,11 @@ from .census_class_section_resources import class_section_resource_facts
 from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
+from .census_raster_resources import verify_resource_raster_precision
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .development import publication_calendar_date
 from .documents import DocumentError
-from .normalization import reported_interval
+from .normalization import exact_unit_exponent, reported_interval
 from .observations import NUMBER, digest
 from .resource_statement_qualifiers import reported_cutoff_values
 from .resource_statement_text import original_resource_quote
@@ -68,6 +70,11 @@ _CITED_CLASS_MASS = re.compile(
     rf"\bResource for (?P<subject>.+?) of (?P<total>{NUMBER})\s*Mt\s*@\s*(?P<grade>{NUMBER})% TREO"
     rf".{{0,160}}?[–—-]\s*including a Measured and Indicated Resource of (?P<mass>{NUMBER})\s*Mt"
     rf"\s*@\s*{NUMBER}% TREO \(ASX (?P<day>\d{{1,2}} [A-Za-z]+ \d{{4}})\)\.", re.I,
+)
+_CONTAINED_BYPRODUCT = re.compile(
+    rf"Maiden JORC [\w -]+ Inferred Resource of (?P<ore>{NUMBER})\s*Mt at .+? using "
+    rf"(?P<cutoff>{NUMBER})\s*(?P<unit>g/t|ppm) (?P<species>\w+) cut-off \([^)]+\) and "
+    rf"(?P<grade>{NUMBER})\s*ppm Total Rare Earth Oxides \(TREOs?\) \((?P<contained>{NUMBER})\s*t of contained TREOs?\)\.", re.I,
 )
 
 
@@ -891,12 +898,63 @@ def _cited_class_mass_facts(entries, bindings, project, scoped, survey, qualifie
             "statement_date": parent["statement_date"], "statement_id": parent["statement_id"], "native_precision": precision}
 
 
+def read_contained_byproduct(document, binding, ore, grade, threshold):
+    """Confirm the directly reported contained mass against the bound grade, ore and cutoff."""
+    quoted = _line_anchor(document, binding["quantity"])
+    scope = _line_anchor(document, binding["summary_scope"])
+    if not quoted or not scope or scope["page"] != quoted["page"]:
+        return None
+    if not (data := _CONTAINED_BYPRODUCT.fullmatch(unicodedata.normalize("NFKC", quoted["quote"]))):
+        return None
+    printed_cutoff = data["cutoff"], data["unit"], data["species"]
+    if printed_cutoff != tuple(threshold[key] for key in ("amount", "unit", "analyte")):
+        return None
+    if (data["ore"], data["grade"]) != (ore["raw_value"], grade["raw_value"]):
+        return None
+    _, _, interval = verify_resource_raster_precision(data["ore"], data["grade"], data["contained"])
+    return data["contained"], tuple(format(n.scaleb(exact_unit_exponent("t", "kt")), "f") for n in interval), quoted, scope
+
+
+def _contained_byproduct_facts(entries, bindings, registered, scoped, survey, qualified, cutoff):
+    if entries.get("inf_treo_kt"):
+        return
+    for binding in bindings:
+        sha = binding["source_sha256"]
+        if binding["project_id"] != registered.project_id or not (edition := scoped.get(sha)):
+            continue
+        parent = _matched_parent(entries, binding)
+        temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+        if (not parent or not parent["statement_id"] or not temporal or temporal.status != "ELIGIBLE"
+                or not (document := survey.document(sha))):
+            continue
+        statement = parent["statement_id"]
+        ore, grade, threshold = (_one(i for i in entries.get(field, ()) if i["statement_id"] == statement
+                                      and i["evidence"].get("sha256") == sha) for field in ("inf_ore_mt", "inf_treo_grade", "mre_cutoff"))
+        if not all((ore, grade, threshold)) or grade["basis"] != "TREO" or (ore["raw_unit"], grade["raw_unit"]) != ("Mt", "ppm"):
+            continue
+        if any((item["category"], item["material"]) != ("INFERRED_ONLY", "WHOLE_ORE") for item in (ore, grade)):
+            continue
+        try:
+            result = read_contained_byproduct(document, binding, ore, grade, threshold["evidence"]["metadata"]["cutoff"])
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        if result:
+            raw, (value, low, high), witness, scope = result
+            proof = source_anchor(edition, **witness, rule=RULE, temporal_decision_id=temporal.decision_id,
+                published_at=temporal.publication_date or "", display_only=True, scope_witness=scope,
+                parent_scope=parent["evidence"], cutoff_witness=threshold["evidence"], **timing)
+            yield "inf_treo_kt", value, proof, {"raw_value": raw, "raw_unit": "t", "unit": "kt", "basis": "TREO",
+                "category": "INFERRED_ONLY", "material": "WHOLE_ORE", "scope": parent["scope"],
+                "statement_id": statement, "statement_date": parent["statement_date"], "native_precision": (low, high)}
+
+
 def reported_group_lane_facts(entries, inputs, registered, scoped, survey, qualified, cutoff):
     spec = inputs.get("census_reported_group_lanes_v1")
     if spec is None:
         return
     if spec["schema"] != RULE:
         raise ValueError("Unsupported resource group lane schema")
+    yield from _contained_byproduct_facts(entries, spec.get("contained_byproducts", ()), registered, scoped, survey, qualified, cutoff)
     yield from _cited_class_mass_facts(entries, spec.get("cited_class_masses", ()), registered, scoped, survey, qualified, cutoff)
     yield from _reported_class_subtotal_facts(entries, spec.get("class_subtotals", ()), registered, scoped, survey, qualified, cutoff)
     yield from class_section_resource_facts(entries, spec.get("class_section_restatements", ()),
