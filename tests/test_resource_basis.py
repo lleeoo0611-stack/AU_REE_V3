@@ -22,7 +22,7 @@ from au_ree_v3.resource_basis import (
     original_basis_witness, replay_heavy_mineral_grade, verified_yttrium_exclusion, yttrium_exclusion_proof,
 )
 from au_ree_v3.resource_table_binding import CellBinding, Span
-from au_ree_v3.resource_display_layout import reviewed_layout_records
+from au_ree_v3.resource_display_layout import _grouped_inferred_mass, reviewed_layout_records
 from au_ree_v3.resource_selection import native_resource_verdict
 from au_ree_v3.resource_sources import CapturedSource
 from au_ree_v3.resource_statement_text import flatten_report_text
@@ -82,6 +82,28 @@ def _hm_binding(source_sha):
 
 
 class ResourceBasisTests(unittest.TestCase):
+    def test_grouped_resource_subtotal_requires_classification_alignment_and_rounding(self):
+        def line(category="", label="", tonnes=""):
+            return f"{category:<17}{label:<17}{tonnes}".rstrip()
+
+        lines = ("Example Mineral Resource", line("Classification", "Domain", "Tonnes"),
+                 line("Indicated", "North", "120"), line("", "Sub-total", "120"),
+                 line("", "West", "346"), line("Inferred"), line("", "East", "352"),
+                 line("", "Sub-total", "698"), line("Total Mineral Resource").ljust(34) + "818", "Notes:")
+        case = {"page": 1, "row_line": 8}
+        panel = {"start": {"line": 1}, "end": {"line": 10}}
+        spec = {"header_line": 2, "previous_subtotal_line": 4, "total_line": 9}
+        column = {"rail": [35, 40]}
+        proof = _grouped_inferred_mass(lines, case, column, panel, spec)
+        self.assertEqual((proof["classification"]["text"], proof["subtotal"]["text"]), ("Inferred", "698"))
+        self.assertEqual([item["text"] for item in proof["components"]], ["346", "352"])
+        competing = (*lines[:6], line("Measured", "East", "352"), *lines[7:])
+        with self.assertRaisesRegex(ValueError, "exactly one original classification"):
+            _grouped_inferred_mass(competing, case, column, panel, spec)
+        displaced = (*lines[:7], line("", "Sub-total", "688"), *lines[8:])
+        with self.assertRaisesRegex(ValueError, "rounding intervals"):
+            _grouped_inferred_mass(displaced, case, column, panel, spec)
+
     def test_reviewed_tonnage_rejects_identical_digits_outside_the_selected_panel(self):
         first = "2024 Example Mineral Resource estimate"
         second = "2026 Example Mineral Resource estimate"

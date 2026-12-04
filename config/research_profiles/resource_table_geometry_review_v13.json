@@ -1911,6 +1911,102 @@
         ]
       },
       "quantity_only": true
+    },
+    {
+      "capture_sha256": "b588445937d879ff5535f3866df95662a53955de5afa1eae64e137d0adbb623c",
+      "project_id": "AU-d2cd77f89298d6dae330",
+      "page": 7,
+      "row_line": 45,
+      "scope_name": "Block 3 East",
+      "scope_quotes": [
+        "Table 1: Block 3 East Inferred Mineral Resource estimates - October 2025"
+      ],
+      "row_quote": "7.23 102 538 104",
+      "material": "WHOLE_ORE",
+      "quantity_only": true,
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            13,
+            24
+          ],
+          "headers": [
+            [
+              43,
+              "Tonnage (Mt)"
+            ]
+          ]
+        },
+        {
+          "use": "CORE",
+          "rail": [
+            70,
+            79
+          ],
+          "headers": [
+            [
+              43,
+              "TREO (ppm)"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_cutoff": "The estimates are based on a Ga2O3 cut-off grade of 70g/t",
+        "reported_context": "The REO mineralisation contained within the gallium resource model cells has been reported as a potential by-product."
+      }
+    },
+    {
+      "capture_sha256": "19f771b5e4243beae67be019725233b3b800ccb706e11517f165c92fb9983d04",
+      "project_id": "AU-fe65cb1bd28eacb7a67f",
+      "page": 13,
+      "row_line": 20,
+      "scope_name": "Copi Mineral Sands",
+      "scope_quotes": [
+        "Copi Mineral Sands Project Scoping Report",
+        "Table 2 JORC Compliant Mineral Resource"
+      ],
+      "row_quote": "Sub-total 698 0.8 4.2 7.5 16 34 13 16 1.1 0.14",
+      "material": "WHOLE_ORE",
+      "quantity_only": true,
+      "columns": [
+        {
+          "use": "CORE",
+          "rail": [
+            91,
+            97
+          ],
+          "headers": [
+            [
+              7,
+              "Million"
+            ],
+            [
+              8,
+              "tonnes"
+            ]
+          ]
+        }
+      ],
+      "qualifiers": {
+        "reported_context": "2. All Loxton-Parilla sediments (including inter-burden) reported within the 80% Rev pit shell and additional mineralisation (within interpreted domains) reported outside of the 80% Rev pit shell and within the 100% Rev pit shell (i.e., excludes inter-burden material)."
+      },
+      "table_panel": {
+        "start": [
+          5,
+          "Table 2              JORC Compliant Mineral Resource"
+        ],
+        "end": [
+          24,
+          "1. The Copi Project Mineral Resource has been classified and reported in accordance with the guidelines of the JORC Code (2012)."
+        ]
+      },
+      "grouped_inferred_mass": {
+        "header_line": 8,
+        "previous_subtotal_line": 13,
+        "total_line": 21
+      }
     }
   ]
 }

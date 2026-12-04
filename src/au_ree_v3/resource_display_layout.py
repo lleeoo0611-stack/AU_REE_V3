@@ -26,6 +26,8 @@ _TABLE_NOTE = re.compile(r"\b(Tonnes|Tonnage|Mt|kt|ppm)(?:[1-9]|\([1-9]\))(?=\s|
 _MATERIAL_HEADER = re.compile(r"^(?:in[ -]?situ\s+)?(?:resource|material)(?:\s+tonnes?)?\s*(?:\(?(?:Mt|kt|t)\)?)$", re.I)
 _LAYOUT_LINE = re.compile(r"PDF page \d+, line (\d+)(?:, columns \d+-\d+)?$")
 _TABLE_HEADING = re.compile(r"^\s*(?:Table|Figure)\s+[\d.]+\b", re.I)
+_RESOURCE_CLASSES = {"measured", "indicated", "inferred", "measured and indicated", "measured + indicated"}
+_SUBTOTAL = re.compile(r"sub[- ]?total", re.I)
 _HM_TOTAL_MATERIAL = re.compile(
     r"^(?:Total )?(?:HM|THM|heavy minerals?)\b[^.]{0,120}\b(?:is|are) reported "
     r"as a percentage of (?:the )?total (?:material|ore)\.$", re.I,
@@ -339,6 +341,43 @@ def _reviewed_panel(lines, page, row, panel):
     return {"start": start.to_dict(), "end": end.to_dict()}
 
 
+def _subtotal_overlaps(subtotal, values):
+    _, lower, upper = reported_interval(subtotal.text)
+    intervals = [reported_interval(value.text) for value in values]
+    return max(lower, sum(lo for _, lo, _ in intervals)) <= min(upper, sum(hi for _, _, hi in intervals))
+
+
+def _grouped_inferred_mass(lines, case, column, panel, spec):
+    page, row = case["page"], case["row_line"]
+    heading, previous, total = (spec[key] for key in ("header_line", "previous_subtotal_line", "total_line"))
+    if not panel or not panel["start"]["line"] < heading < previous < row < total < panel["end"]["line"]:
+        raise ValueError("Grouped resource category must be inside the reviewed table panel")
+    spans = {number: layout_line_spans(lines[number - 1], page, number, disjoint=True)
+             for number in range(heading, total + 1)}
+    header = _one([part for part in spans[heading] if part.text.casefold() == "classification"],
+                  "Grouped resource rows require an original classification heading")
+    lane = (header.start_column, header.end_column)
+    labels = [part for number in range(previous + 1, row) for part in spans[number]
+              if _inside(part, lane) and part.text.casefold() in _RESOURCE_CLASSES]
+    label = _one(labels, "Grouped resource subtotal requires exactly one original classification")
+    if (label.text.casefold() != "inferred" or any(not spans[number] for number in (previous, row, total))
+            or not _SUBTOTAL.fullmatch(spans[previous][0].text)
+            or not _SUBTOTAL.fullmatch(spans[row][0].text) or spans[total][0].text.casefold() != "total mineral resource"):
+        raise ValueError("Grouped resource subtotal disagrees with its original classification or boundaries")
+
+    def mass(number):
+        return _one([part for part in spans[number] if _inside(part, column["rail"]) and re.fullmatch(NUMBER, part.text)],
+                    "Grouped resource row requires an original tonnage in the same column")
+
+    components = [mass(number) for number in range(previous + 1, row) if spans[number] and spans[number] != (label,)]
+    subtotal, predecessor, aggregate = (mass(number) for number in (row, previous, total))
+    if (len(components) < 2 or not _subtotal_overlaps(subtotal, components)
+            or not _subtotal_overlaps(aggregate, (predecessor, subtotal))):
+        raise ValueError("Printed grouped subtotal disagrees with the original rounding intervals")
+    return {"classification": label.to_dict(), "subtotal": subtotal.to_dict(), "prior_subtotal": predecessor.to_dict(),
+            "total": aggregate.to_dict(), "components": [part.to_dict() for part in components]}
+
+
 def _case_records(pdf, case, source, project):
     page = case["page"]
     scope = reviewed_resource_scope(pdf, case, project)
@@ -365,6 +404,9 @@ def _case_records(pdf, case, source, project):
     for column in case["columns"]:
         record = _column_record(case, column, source, lines, row_spans, scope)
         record["display_context"].update(qualifiers)
+        if record["variable"] == "ore_mt" and (group := case.get("grouped_inferred_mass")):
+            record["display_context"]["classification_group"] = _grouped_inferred_mass(
+                lines, case, column, qualifiers.get("table_panel"), group)
         if record["variable"] == "ore_mt" and "heavy_mineral_treo" in case:
             try:
                 proof = _reviewed_heavy_mineral_grade(pdf, case, record["display_scope"])
