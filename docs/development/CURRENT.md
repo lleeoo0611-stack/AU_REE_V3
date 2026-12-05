@@ -553,3 +553,5 @@ R308 由維州與新州官方 WFS 核對 9 個原始點位，四個缺格有新�
 R309 核對 Avonbank 的同版封存環評，以及 Asra 的 Yttria 鑽探公告，新增兩格原報礦床類型，候選展示增至 1,666 格。[逐格與重播](../research/census_corroborated_deposit_hosts_r309.md)
 
 R310 使用 2025 年 1 月原始資源公告與 9 月原報比較表核驗 North Stanmore 歷史 88 ppm NdPr，候選展示增至 1,667 格。[原件、逐格漏斗與重播](../research/census_reported_ndpr_archive_r310.md)
+
+R311 批次核對 81 個 Dy＋Tb 缺格。North Stanmore 的 2024 年原報含量移列同版公開日待綁定，展示候選維持 1,667 格。[原件、漏斗與重播](../research/census_reported_pair_followup_r311.md)
