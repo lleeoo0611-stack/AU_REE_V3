@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from .census_display_evidence import display_temporal, source_anchor
+from .census_resource_quantity_lanes import read_panel_cells
 from .classified_oxide_mass import HEADER, REVIEWS, read_original
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .contracts.temporal import evaluate_temporal
@@ -55,7 +56,7 @@ def _numeric_lane(heading, headers, units, values, expected_unit="ppm"):
         return unit, value
 
 
-def _four_printed_operands(headers, units, values, magnitude):
+def _four_printed_operands(headers, units, values):
     components = {}
     for species in _OXIDES:
         header = _unique(span for span in headers if normalize_table_label(span.text).casefold() == species)
@@ -64,14 +65,10 @@ def _four_printed_operands(headers, units, values, magnitude):
         components[species] = (header, *lane)
     if len({value for _, _, value in components.values()}) != len(_OXIDES):
         return ()
-    bounds = [reported_interval(value.text) for _, _, value in components.values()]
-    _, low, high = reported_interval(magnitude)
-    if max(low, sum(bound[1] for bound in bounds)) > min(high, sum(bound[2] for bound in bounds)):
-        return ()
     return tuple((h.to_dict(), u.to_dict(), value.to_dict()) for h, u, value in sorted(components.values(), key=lambda pair: pair[0].text))
 
 
-def _chemical_definition(definition, note, headers, units, values, magnitude):
+def _chemical_definition(definition, note, magnitude, operands):
     literal = unicodedata.normalize("NFKC", definition)
     explicit = _FOOTNOTE.fullmatch(literal) if note else _INLINE.fullmatch(literal)
     if explicit and (not note or explicit["note"] == note):
@@ -80,10 +77,32 @@ def _chemical_definition(definition, note, headers, units, values, magnitude):
             return {"mode": "PRINTED_OXIDE_FORMULAS"}
     if not note and (named := _NAMED_ELEMENTS.fullmatch(literal)):
         elements = [word.strip().casefold() for word in named["elements"].split(",")]
-        if len(elements) == len(_ELEMENTS) and set(elements) == _ELEMENTS:
-            if operands := _four_printed_operands(headers, units, values, magnitude):
+        if len(elements) == len(_ELEMENTS) and set(elements) == _ELEMENTS and operands:
+            _, low, high = reported_interval(magnitude)
+            bounds = [reported_interval(value["text"]) for _, _, value in operands]
+            if max(low, sum(bound[1] for bound in bounds)) <= min(high, sum(bound[2] for bound in bounds)):
                 return {"mode": "PRINTED_ELEMENT_DEFINITION_WITH_SAME_ROW_OXIDES", "components": operands}
     return None
+
+
+def _annual_grade_anchor(grade, headers, units, values):
+    """Confirm a scalar grade witness against the complete original class row."""
+    evidence = grade["evidence"]
+    header = _unique(span for span in headers if span.text == "TREO")
+    category = _GROUP_CLASSES.get(values[0].text.upper()) if values else None
+    if not header or category != grade["category"] or not (lane := _numeric_lane(header, headers, units, values)):
+        return False
+    unit, token = lane
+    original = {"header": header.to_dict(), "unit": unit.to_dict(), "value": token.to_dict(), "literal": token.text}
+    return evidence["quote"] == token.text and evidence.get("metadata", {}).get("column") == original
+
+
+def _annual_oxide_lanes(document, binding, row, caption, role):
+    panel = {"anchor": {"page": caption.page, "quote": caption.text, "locator": caption.locator},
+             "anchor_end": int(caption.locator.rsplit(" ", 1)[1].split("-")[-1]),
+             "tiers": [binding["header_line"], binding["unit_line"]], "alignment": "NEAREST_HEADER"}
+    cells = read_panel_cells(document, panel, role, row, [(member, "ppm") for member in MAGNET_OXIDE_SPECIES])
+    return tuple((lane["header"], lane["unit"], lane["value"]) for _, lane in sorted(cells.items()))
 
 
 def read_native_magnet_group(document, binding, grade):
@@ -103,7 +122,7 @@ def read_native_magnet_group(document, binding, grade):
     if not 1 <= head < unit < first <= row <= last or unit - head > 4:
         return None
     lines = document.locate(page).text.splitlines()
-    if last > len(lines) or normalize_table_label(lines[row - 1]) != normalize_table_label(evidence["quote"]):
+    if last > len(lines):
         return None
     caption = original_resource_quote(document, page, binding["caption"])
     definition = original_resource_quote(document, page, binding["definition"])
@@ -112,6 +131,11 @@ def read_native_magnet_group(document, binding, grade):
             or definition.locator != definition_locator):
         return None
     headers, units, values = (_spans(lines, page, number) for number in (head, unit, row))
+    if binding.get("annual_partition"):
+        if not _annual_grade_anchor(grade, headers, units, values):
+            return None
+    elif normalize_table_label(lines[row - 1]) != normalize_table_label(evidence["quote"]):
+        return None
     anchor = _unique(part for part in values if (part.start_column, part.end_column, part.text) == (start, stop, grade["raw_value"]))
     group = _unique(part for part in headers if _GROUP_HEADER.fullmatch(normalize_table_label(part.text)))
     if not (anchor and group and (lane := _numeric_lane(group, headers, units, values))):
@@ -120,7 +144,9 @@ def read_native_magnet_group(document, binding, grade):
     if reading == anchor or column_spans_overlap(reading, anchor):
         return None
     marker = _GROUP_HEADER.fullmatch(normalize_table_label(group.text))["note"]
-    chemistry = _chemical_definition(definition.text, marker, headers, units, values, reading.text)
+    operands = (_annual_oxide_lanes(document, binding, row, caption, values[0].text) if binding.get("annual_partition")
+                else _four_printed_operands(headers, units, values))
+    chemistry = _chemical_definition(definition.text, marker, reading.text, operands)
     if chemistry is None:
         return None
     return reading, {"header": group.to_dict(), "unit_anchor": unit_span.to_dict(),
@@ -152,7 +178,7 @@ def resource_group_temporal(edition, survey, qualified, cutoff):
     return decision, {"replayed_temporal_decision": decision.to_dict(), "unavailable_publisher_evidence": missing}
 
 
-def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff):
+def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff, *, annual_partition=False):
     spec = inputs.get("census_native_magnet_groups_v1")
     if entries.get("magnet_reo") or spec is None:
         return
@@ -161,7 +187,8 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
     grades = (*entries.get("inf_treo_grade", ()), *entries.get("mi_treo_grade", ()))
     matched = False
     for binding in spec["bindings"]:
-        if binding["project_id"] != project.project_id or (edition := scoped.get(binding["source_sha256"])) is None:
+        if (bool(binding.get("annual_partition")) != annual_partition or binding["project_id"] != project.project_id
+                or (edition := scoped.get(binding["source_sha256"])) is None):
             continue
         temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
         document = survey.document(edition["sha256"]) if temporal and temporal.status == "ELIGIBLE" else None
@@ -180,7 +207,9 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
                 continue
             evidence = grade["evidence"]
             cutoff_evidence = evidence["metadata"].get("cutoff") or evidence["metadata"].get("reported_cutoff_evidence")
-            proof = source_anchor(edition, page=reading.physical_page, quote=evidence["quote"], locator=reading.locator,
+            quote = " ".join(document.locate(reading.physical_page, line=reading.line).text.split())
+            proof = source_anchor(edition, page=reading.physical_page, quote=quote if annual_partition else evidence["quote"],
+                                  locator=reading.locator,
                                   published_at=temporal.publication_date or "",
                                   temporal_decision_id=temporal.decision_id, rule=RULE, cutoff=cutoff_evidence,
                                   linked_treo_grade_locator=evidence["locator"], **witnesses, **timing)
@@ -188,7 +217,7 @@ def native_magnet_group_facts(entries, inputs, project, scoped, survey, qualifie
             matched = True
             yield "magnet_reo", reading.text, proof, {**fields, "basis": MREO_BASIS, "unit": "ppm", "raw_unit": "ppm",
                 "raw_value": reading.text, "native_precision": (format(low, "f"), format(high, "f"))}
-    if not matched:
+    if not matched and not annual_partition:
         yield from classified_magnet_group_facts(entries, project, scoped, survey, qualified, cutoff)
 
 

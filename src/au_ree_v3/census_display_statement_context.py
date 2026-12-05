@@ -598,6 +598,7 @@ def reviewed_statement_context(entries, inputs, project, scoped, survey, qualifi
     yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
     yield from summarized_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
     yield from reported_group_lane_facts(entries, inputs, project, scoped, survey, qualified, cutoff)
+    yield from native_magnet_group_facts(entries, inputs, project, scoped, survey, qualified, cutoff, annual_partition=True)
 
 
 def _reviewed_grade_for_row(grades, record):

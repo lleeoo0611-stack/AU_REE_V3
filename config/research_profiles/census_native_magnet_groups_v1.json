@@ -2,6 +2,20 @@
   "schema": "census-native-magnet-groups-v1",
   "bindings": [
     {
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "source_sha256": "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77",
+      "annual_partition": true,
+      "physical_page": 16,
+      "scope": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+      "caption": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+      "caption_locator": "PDF page 16, line 32",
+      "header_line": 34,
+      "unit_line": 35,
+      "data_rows": [37, 38],
+      "definition_line": 48,
+      "definition": "• Magnet Rare Earth Oxides (MREO) defined as Pr, Nd, Tb, Dy"
+    },
+    {
       "project_id": "AU-ad64122c217f0dbfabc8",
       "source_sha256": "a966ac9e0071c85edea997ed13d360f2243b7a3e0b802b56ebca094f3767e3f6",
       "physical_page": 20,
