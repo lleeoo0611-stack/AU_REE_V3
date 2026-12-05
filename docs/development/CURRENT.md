@@ -531,3 +531,5 @@ R297 核對同版原始估算後補入 Salazar 的 274 ppm 磁性氧化物，候
 R298 從 GoldArc 固定版年報回讀 Mt Stirling — Yttria 的 79 ppm NdPr 及三格 MRE 脈絡，候選展示增至 1,642 格。[原件、漏斗與重播](../research/census_annual_ndpr_panel_r298.md)
 
 R299 從 GoldArc 固定版年報回讀 Mt Stirling — Yttria 的 27.7 ppm Dy＋Tb，候選展示增至 1,643 格。[原件、漏斗與重播](../research/census_annual_dytb_panel_r299.md)
+
+R300 複核最近完成研究的版次及範圍，新增有值與原因改判各 0 格，候選維持 1,643 格。[逐格查核與重播](../research/census_study_edition_followup_r300.md)
