@@ -1,9 +1,12 @@
 """Read historical oxide estimates isolated from the selected Census resource."""
 
+from decimal import Decimal
 import re
+from subprocess import SubprocessError
 
 from .census_display_evidence import display_temporal, source_anchor
 from .census_public_disclosures import exact_dated_asx_pdf
+from .census_raster_resources import read_embedded_resource_cells, verify_resource_raster_precision
 from .census_resource_quantity_lanes import (
     bound_line_anchor, grade_weight_envelope, read_line_spans, read_panel_cells, read_quantity_lane,
     unique_match, verify_printed_group,
@@ -12,9 +15,16 @@ from .contracts.temporal import evaluate_temporal
 from .development import reported_calendar_date
 from .documents import DocumentError
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
-from .observations import digest
+from .observations import NUMBER, digest
 from .resource_statement_qualifiers import reported_cutoff_values
 from .resource_table_binding import is_numbered_table_caption
+
+_DRY_RESOURCE = re.compile(
+    rf"JORC Code 2012, is estimated to be (?P<ore>{NUMBER}) million dry metric tonnes at "
+    rf"(?P<grade>{NUMBER}) ppm Total Rare Earth Oxide plus Scandium Oxide \(TREO \+ Sc2O3\)"
+)
+_NDPR_DEFINITION = re.compile(r"\b(?:Nd2O3, Pr6O11|Pr6O11, Nd2O3) \(NdPr\)")
+
 
 def _archived_panel_measurements(document, panel, species):
     header, units = panel["tiers"]
@@ -163,6 +173,87 @@ def _appended_panel(document, pin):
     }
 
 
+def _historical_group_statement(original, pin, publication_day):
+    anchors = {key: bound_line_anchor(original, spec) for key, spec in pin["original_anchors"].items()}
+    if not all(anchors.values()):
+        raise ValueError("The original resource statement lacks its published context")
+    printed_date = anchors["publication"]["quote"]
+    month, year = printed_date.split()[1:]
+    caption = anchors["resource_caption"]["quote"]
+    cutoffs = reported_cutoff_values(caption)
+    total = _DRY_RESOURCE.search(anchors["dry_basis"]["quote"])
+    if (reported_calendar_date(printed_date) != publication_day or not total
+            or f'{pin["subject"]} {month} {year} MRE' not in caption
+            or not anchors["total_row"]["quote"].startswith("TOTAL ")
+            or Decimal(anchors["total_row"]["quote"].split()[1].replace(",", "")) != Decimal(total["ore"]) * 1_000_000
+            or len(cutoffs) != 1 or (cutoffs[0]["unit"], cutoffs[0]["analyte"]) != ("ppm", "TREO + Sc2O3")
+            or not _NDPR_DEFINITION.search(anchors["oxide_definition"]["quote"])):
+        raise ValueError("Resource edition, cutoff, dry material, or oxide group disagrees")
+    return anchors, total, cutoffs[0], month, year
+
+
+def _one_image_lane(positions, names, axis):
+    boxes = [positions[key]["box_image_pixels"] for key in names]
+    return max(box[axis] for box in boxes) < min(box[axis + 2] for box in boxes)
+
+
+def _verified_historical_group_cells(raster, total, threshold, month, year):
+    text = {key: item["text"] for key, item in raster.items()}
+    expected = {"edition_month": f"MEC {month[:3]}", "edition_year": year, "cutoff_label": "CUTOFF",
+                "cutoff_unit": "ppm", "cutoff_value": threshold["amount"],
+                "mass_label": "Tonnage", "mass_unit": "Mt", "group_label": "NdPr", "group_unit": "ppm"}
+    if any(text[key] != value for key, value in expected.items()):
+        raise ValueError("The comparative table does not identify the exact estimate and grade lane")
+    for column in ("cutoff", "mass", "group"):
+        if not _one_image_lane(raster, (f"{column}_label", f"{column}_unit",
+                                        "mass" if column == "mass" else f"{column}_value"), 0):
+            raise ValueError("A comparative value or unit falls outside its header lane")
+    if not _one_image_lane(raster, ("edition_year", "cutoff_value", "mass", "combined_grade",
+                                    "contained", "group_value"), 1) or not _one_image_lane(raster, ("edition_month", "edition_year"), 0):
+        raise ValueError("Comparative quantities do not share the named estimate row")
+    _, mass_lo, mass_hi = reported_interval(text["mass"])
+    if not (mass_lo <= Decimal(total["ore"]) <= mass_hi and Decimal(text["combined_grade"]) == Decimal(total["grade"])):
+        raise ValueError("The comparative row does not match the original resource quantities")
+    verify_resource_raster_precision(text["mass"], text["combined_grade"], text["contained"])
+    value = text["group_value"]
+    _, low, high = reported_interval(value)
+    if not 0 < low <= high <= Decimal(total["grade"]):
+        raise ValueError("The printed group grade exceeds its reported resource grade")
+    return value, (format(low, "f"), format(high, "f"))
+
+
+def _archived_group_result(pin, survey, cutoff, current):
+    edition, latest, later_pdf = _appendix_original({**pin, "appendix": pin["comparison"]}, survey, cutoff)
+    original_pin = {"source_sha256": pin["original"]["source_sha256"], "appendix": pin["original"]}
+    first_edition, first, original_pdf = _appendix_original(original_pin, survey, cutoff)
+    day, published = first.publication_date, latest.publication_date
+    if (first.status != "ELIGIBLE" or latest.status != "ELIGIBLE" or not day or not published
+            or not day[:7] < current or not day < published <= latest.cutoff):
+        return
+    anchors, total, threshold, month, year = _historical_group_statement(original_pdf, pin, day)
+    report_scope = bound_line_anchor(later_pdf, pin["comparison_scope"])
+    if not report_scope or pin["subject"] not in report_scope["quote"]:
+        return
+    panel = pin["raster"]
+    cells = read_embedded_resource_cells(survey.cas.read(edition["sha256"]), panel)
+    value, precision = _verified_historical_group_cells(cells, total, threshold, month, year)
+    x0, y0, x1, y1 = cells["group_value"]["box_image_pixels"]
+    locator = f'PDF page {panel["page"]}, embedded image pixels {x0}:{y0}:{x1}:{y1}'
+    proof = source_anchor(edition, page=panel["page"], quote=f'{cells["group_label"]["text"]} {cells["group_unit"]["text"]} | '
+                          f'{cells["edition_month"]["text"]} {year} | {value}', locator=locator, published_at=published,
+                          rule="census-archived-reported-group-v1", display_only=True, cutoff=threshold,
+                          temporal_decision_id=latest.decision_id, capture_sha256=edition["receipt_sha256"],
+                          original_release=source_anchor(first_edition, published_at=day, anchors=anchors,
+                                                         temporal_decision_id=first.decision_id,
+                                                         capture_sha256=first_edition["receipt_sha256"]),
+                          comparison_scope=report_scope, original_raster_cells=cells, current_estimate_month=current)
+    statement = digest([first_edition["sha256"], day, anchors["resource_caption"], threshold])
+    return "ndpr", value, proof, {"unit": "ppm", "raw_unit": "ppm", "basis": "Nd2O3 + Pr6O11", "category": "TOTAL",
+                                  "statement_date": day[:7], "statement_id": statement, "scope": anchors["resource_caption"]["quote"],
+                                  "material": "WHOLE_ORE_DRY", "native_precision": precision,
+                                  "context": {"historical_estimate_month": day[:7]}}
+
+
 def archived_resource_oxide_cells(project, scoped, survey, eligible, inputs, *, cutoff=None):
     """Show direct old project totals separately from the selected research statement."""
     profile = inputs.get("census_archived_oxide_panels_v1", {})
@@ -170,6 +261,16 @@ def archived_resource_oxide_cells(project, scoped, survey, eligible, inputs, *, 
         return
     cells = project["cells"]
     current = max((item["statement_date"][:7] for item in cells["mre_date"]["entries"]), default="")
+    if cutoff and cells.get("ndpr", {}).get("status") not in {None, "PRESENT"}:
+        for pin in profile.get("reported_groups", ()):
+            if pin["project_id"] != project["project_id"] or not project["name"].startswith(pin["subject"] + " "):
+                continue
+            try:
+                result = _archived_group_result(pin, survey, cutoff, current)
+            except (DocumentError, ImportError, IndexError, OSError, SubprocessError, ValueError):
+                continue
+            if result:
+                yield result
     for pin in profile["panels"]:
         if pin["project_id"] != project["project_id"] or not project["name"].casefold().startswith(pin["subject"].casefold() + " "):
             continue

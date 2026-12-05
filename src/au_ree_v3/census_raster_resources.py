@@ -118,6 +118,14 @@ def _read_position(raster, position, model, engine, *, number=False):
             "views": views}
 
 
+def read_embedded_resource_cells(content, panel):
+    """Re-read all pinned labels and values from the same publisher image."""
+    engine = panel["engine"]
+    raster = _raster(content, panel["page"], panel, engine, _MODEL)
+    return {name: _read_position(raster, position, _MODEL, engine, number=position.get("numeric", False))
+            for name, position in panel["positions"].items()}
+
+
 def verify_resource_raster_precision(ore_mt, grade_ppm, contained_tonnes):
     """Require intersecting printed intervals, keeping containment as a raw input."""
     ore, grade, contained = (reported_interval(token) for token in (ore_mt, grade_ppm, contained_tonnes))
