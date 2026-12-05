@@ -1,4 +1,5 @@
 import copy
+from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_combined_resource_grid import read_published_class_grade
@@ -7,7 +8,9 @@ from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
-from au_ree_v3.census_resource_compilation import read_compilation_row, read_original_inferred_row, read_stated_contained_summary
+from au_ree_v3.census_resource_compilation import (
+    _stated_summary_facts, read_compilation_row, read_original_inferred_row, read_stated_contained_summary,
+)
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -161,6 +164,38 @@ class ReportedGroupLanesTests(unittest.TestCase):
         classes, witnesses = read()
         self.assertEqual(classes["Inferred"][1]["Contained"]["literal"], "239,760")
         self.assertEqual(witnesses["summary_definition"]["quote"], basis)
+        edition = {"sha256": SHA, "final_url": "https://example.com/report.pdf"}
+        temporal = SimpleNamespace(decision_id="exact-edition", publication_date="2020-07-29")
+        inferred = classes["Inferred"][0]
+        entries = {}
+        for field, header, unit in (("inf_ore_mt", "Tonnes", "Mt"), ("inf_treo_grade", "TREO", "%")):
+            lane = inferred[header]
+            entries[field] = [parent(original, {"locator": lane["value"]["locator"], "metadata": {
+                "temporal_decision_id": temporal.decision_id}}, category="INFERRED_ONLY", raw_unit=unit,
+                raw_value=lane["literal"], statement_date=spec["statement_date"], material="Reported resource")]
+
+        def project(displayed, before=first, after=second):
+            survey = SimpleNamespace(document=lambda _: PDFDocument(SHA, (before, after), "fixture"))
+            return list(_stated_summary_facts(displayed, spec, edition, survey, temporal))
+
+        inferred_mass, measured_mass = project(entries)
+        column, value, proof, context = measured_mass
+        self.assertEqual((column, value, context["category"]), ("mi_treo_kt", "316.720", "MEASURED_ONLY"))
+        self.assertEqual((proof["page"], proof["quote"], context["raw_unit"]), (2, "316,720", "t"))
+        self.assertEqual([item["quote"] for item in proof["metadata"]["reported_resource_summary"]["indicated_rows"]],
+                         ["Indicated 0", "Indicated"])
+        self.assertEqual(context["statement_id"], "example-statement")
+        self.assertEqual(context["material"], "Reported resource")
+        self.assertEqual(project({**entries, "mi_treo_kt": [measured_mass]}), [inferred_mass])
+        self.assertEqual(project({**entries, "inf_treo_kt": [inferred_mass]}), [measured_mass])
+        bad_parent = copy.deepcopy(entries)
+        bad_parent["inf_ore_mt"][0]["statement_id"] = "another-estimate"
+        self.assertEqual(project(bad_parent), [])
+        uncertain = second.replace("316,720", "316,730").replace("556,480", "556,490")
+        with self.assertRaises(ValueError):
+            project(entries, after=uncertain)
+        with self.assertRaises(ValueError):
+            project(entries, before=first.replace(row("Indicated", "0"), row("Indicated", "5.0")))
         for changed in (second.replace("239,760", "239,770"), second.replace("32.4", "32.5"),
                         second.replace("TREO (t)", "TREO (kt)"), second.replace("Inferred", "Indicated"),
                         second.replace("556,480", "556,481"), second.replace(attribution, "Unexpected publisher")):

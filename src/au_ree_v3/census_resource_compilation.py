@@ -1,4 +1,4 @@
-"""Bind a published aggregate to the independently verified Inferred-only estimate."""
+"""Bind published resource quantities to independently verified estimates."""
 
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
@@ -232,14 +232,8 @@ def _selected_summary_pair(entries, spec, row, decision):
     return {key: ore[key] for key in keys}
 
 
-def _stated_summary_fact(entries, spec, edition, survey, temporal):
-    if not (document := survey.document(edition["sha256"])):
-        return None
-    rows, witnesses = read_stated_contained_summary(document, spec)
-    dated, summary = rows["Inferred"]
-    parent = _selected_summary_pair(entries, spec, dated, temporal)
-    if not parent:
-        return None
+def _stated_class_mass(column, category, rows, witnesses, spec, edition, temporal, parent):
+    dated, summary = rows[category]
     lane = summary["Contained"]["value"]
     value, low, high = reported_interval(lane["text"])
     _, ore_low, ore_high = reported_interval(dated["Tonnes"]["literal"])
@@ -252,13 +246,39 @@ def _stated_summary_fact(entries, spec, edition, survey, temporal):
                           rule="census-stated-resource-summary-v1", reported_resource_summary=report_meta,
                           group_definition=witnesses["summary_definition"], display_only=True)
     as_kt = tuple(format(bound.scaleb(-3), "f") for bound in (value, low, high))
-    return "inf_treo_kt", as_kt[0], proof, {**parent, "basis": "TREO", "unit": "kt", "raw_unit": "t",
-                                              "raw_value": lane["text"], "native_precision": as_kt[1:]}
+    return column, as_kt[0], proof, {**parent, "basis": "TREO", "unit": "kt", "raw_unit": "t",
+                                     "raw_value": lane["text"], "native_precision": as_kt[1:]}
+
+
+def _stated_summary_facts(entries, spec, edition, survey, temporal):
+    if not (document := survey.document(edition["sha256"])):
+        return
+    rows, witnesses = read_stated_contained_summary(document, spec)
+    if not (parent := _selected_summary_pair(entries, spec, rows["Inferred"][0], temporal)):
+        return
+    if not entries.get("inf_treo_kt"):
+        yield _stated_class_mass("inf_treo_kt", "Inferred", rows, witnesses, spec, edition, temporal, parent)
+    if not entries.get("mi_treo_kt"):
+        # The original explicitly lists Indicated as zero and the analyst leaves it empty.
+        measured_parent = {**parent, "category": "MEASURED_ONLY"}
+        fact = _stated_class_mass("mi_treo_kt", "Measured", rows, witnesses, spec, edition, temporal, measured_parent)
+        _, _, proof, fields = fact
+        summary_proof = proof["metadata"]["reported_resource_summary"]
+        lower, upper = map(Decimal, summary_proof["resource_rounding_interval_kt"])
+        displayed_lower, displayed_upper = map(Decimal, fields["native_precision"])
+        if max(lower, displayed_lower) <= min(upper, displayed_upper):
+            summary_proof["indicated_rows"] = [
+                {"page": page, "locator": f"PDF page {page}, line {line}",
+                 "quote": " ".join(document.locate(page, line=line).text.split())}
+                for page, line in zip((spec["original"]["anchor"]["page"], spec["summary"]["anchor"]["page"]),
+                                      spec["indicated_lines"], strict=True)
+            ]
+            yield fact
 
 
 def stated_contained_summary_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
     """Publish only a fixed analyst-reported quantity alongside its same-edition resource evidence."""
-    if not cutoff or entries.get("inf_treo_kt"):
+    if not cutoff or (entries.get("inf_treo_kt") and entries.get("mi_treo_kt")):
         return
     spec = unique_match(item for item in bindings if item["project_id"] == project.project_id)
     if not spec or not (edition := scoped.get(spec["source_sha256"])) or edition["receipt_sha256"] != spec["capture_sha256"]:
@@ -267,8 +287,6 @@ def stated_contained_summary_facts(entries, bindings, project, scoped, survey, q
     if not temporal or temporal.status != "ELIGIBLE":
         return
     try:
-        fact = _stated_summary_fact(entries, spec, edition, survey, temporal)
+        yield from _stated_summary_facts(entries, spec, edition, survey, temporal)
     except (DocumentError, IndexError, KeyError, OSError, ValueError):
         return
-    if fact:
-        yield fact
