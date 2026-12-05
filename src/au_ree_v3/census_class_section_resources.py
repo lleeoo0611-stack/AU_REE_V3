@@ -1,6 +1,7 @@
 """Display class-specific resource quantities in their verified estimate scope."""
 
 from decimal import Decimal
+from itertools import product
 import json
 import re
 
@@ -156,11 +157,93 @@ def _dry_treo_panel(document, profile):
 def _class_panel(document, profile):
     caption = bound_line_anchor(document, profile["caption"])
     page, first, rows = profile["caption"]["page"], profile["caption_line"], profile["rows"]
-    if (not caption or caption["locator"] != f"PDF page {page}, line {first}"
+    if (not caption or not re.fullmatch(rf"PDF page {page}, (?:line {first}|lines {first}-\d+)", caption["locator"])
             or tuple(rows) != tuple(sorted(set(rows))) or len(rows) != len(RESOURCE_MASS_CLASSES) or rows[0] <= first
             or any(is_numbered_table_caption(text) for text in document.pages[page - 1].splitlines()[first:rows[-1]])):
         raise ValueError("The contained rows do not belong to the selected resource table")
     return caption, (page, first, rows)
+
+
+def _grade_weight_envelope(ores, grades):
+    ore_bounds = [reported_interval(token)[1:] for token in ores]
+    grade_bounds = [reported_interval(token)[1:] for token in grades]
+    if any(lo <= 0 for lo, _ in (*ore_bounds, *grade_bounds)):
+        raise ValueError("Class grade verification requires positive ore and grade intervals")
+    weighted = [(a * x + b * y) / (a + b)
+                for a, b, x, y in product(*ore_bounds, *grade_bounds)]
+    return min(weighted), max(weighted)
+
+
+def read_native_reported_mi_grade(document, pin, parent, threshold):
+    """Cross-check a directly reported grade against the same dated class partition."""
+    caption, (page, first, rows) = _class_panel(document, pin)
+    section, summary, chemistry = (bound_line_anchor(document, pin[key]) for key in ("partition", "summary", "chemistry"))
+    if not (section and summary and chemistry and reported_date_matches(caption["quote"], parent["statement_date"], effective=True)
+            and _matches_cutoff(caption["quote"], threshold)):
+        raise ValueError("The summary requires the selected estimate, cutoff and chemical definition")
+    definition = chemistry["quote"].removeprefix("• TREO = Total Rare Earth Oxides – ").rstrip(".")
+    if set(definition.split(", ")) != set(TOTAL_REO_15):
+        raise ValueError("The dated table does not define the reported TREO species")
+    grade_match = re.search(rf"\bMeasured and Indicated Resources total (?P<ore>{NUMBER}) Mt @ (?P<grade>{NUMBER})% TREO\b", summary["quote"])
+    header_row, ore_units, grade_units = pin["header_lines"]
+    block = document.locate(page).text.splitlines()
+    if (not grade_match or any(witness["page"] != page for witness in (section, chemistry, parent["evidence"]))
+            or not first < header_row < ore_units < grade_units < pin["partition_line"] < rows[0]
+            or section["locator"] != f"PDF page {page}, line {pin['partition_line']}"
+            or not section["quote"].startswith(parent["scope"])
+            or parent["evidence"]["quote"] != " ".join(block[rows[-1] - 1].split())):
+        raise ValueError("The printed class partition differs from the selected resource panel")
+    ore_head, grade_head, *_ = read_line_spans(document, page, header_row)
+    ore_unit = unique_match(s for s in read_line_spans(document, page, ore_units) if s.text == "Mt")
+    grade_unit, *_ = read_line_spans(document, page, grade_units)
+    if (not ore_unit or not column_spans_overlap(ore_head, ore_unit)
+            or (ore_head.text, grade_head.text, grade_unit.text) != ("Tonnage", "TREO", "%")):
+        raise ValueError("The native ore and TREO grade headers could not be bound")
+    classes = {}
+    for label, line in zip(RESOURCE_MASS_CLASSES, rows, strict=True):
+        category, ore, grade, *_ = read_line_spans(document, page, line)
+        if (category.text != label or not column_spans_overlap(ore_head, ore)
+                or not column_spans_overlap(grade_head, grade) or not column_spans_overlap(grade_unit, grade)):
+            raise ValueError("A class row lies outside the ore and grade column rails")
+        classes[label] = {"ore": ore.to_dict(), "grade": grade.to_dict()}
+    keys = RESOURCE_MASS_CLASSES[:2]
+    ores = [classes[key]["ore"]["text"] for key in keys]
+    grades = [classes[key]["grade"]["text"] for key in keys]
+    verify_printed_group(grade_match["ore"], ores, ceiling=None)
+    verify_printed_group(classes["Total"]["ore"]["text"], [*ores, classes["Inferred"]["ore"]["text"]], ceiling=None)
+    token = grade_match["grade"]
+    _, low, high = reported_interval(token)
+    weighted_low, weighted_high = _grade_weight_envelope(ores, grades)
+    if max(low, weighted_low) > min(high, weighted_high):
+        raise ValueError("The reported grade does not overlap the class-weighted precision interval")
+    return token, (format(low, "f"), format(high, "f")), summary, {
+        "class_rows": classes, "table_caption": caption, "partition_heading": section, "treo_definition": chemistry,
+        "grade_header": grade_head.to_dict(), "grade_unit": grade_unit.to_dict(),
+        "weighted_grade_interval": [format(weighted_low, "f"), format(weighted_high, "f")],
+    }
+
+
+def native_reported_mi_grade_facts(entries, bindings, project_id, scoped, survey, qualified, cutoff):
+    if entries.get("mi_treo_grade") or not cutoff:
+        return
+    for pin in bindings:
+        if pin["project_id"] != project_id or not (edition := scoped.get(pin["source_sha256"])):
+            continue
+        try:
+            bound = _native_subtotal_scope(entries, pin, edition["sha256"])
+            temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+            if not bound or not temporal or temporal.status != "ELIGIBLE" or not (document := survey.document(edition["sha256"])):
+                continue
+            parent, threshold, cutoff_triplet = bound
+            token, precision, claim, details = read_native_reported_mi_grade(document, pin, parent, cutoff_triplet)
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        proof = source_anchor(edition, **claim, rule=_RULE, published_at=temporal.publication_date,
+                              temporal_decision_id=temporal.decision_id, selected_cutoff=threshold,
+                              parent_scope=parent["evidence"], display_only=True, **details, **timing)
+        yield "mi_treo_grade", token, proof, {"raw_value": token, "raw_unit": "%", "unit": "%", "basis": "TREO",
+            "category": "MEASURED_INDICATED_TOTAL", "material": "WHOLE_ORE", "scope": parent["scope"],
+            "statement_id": parent["statement_id"], "statement_date": parent["statement_date"], "native_precision": precision}
 
 
 def _partition_inventory(document, panel):
