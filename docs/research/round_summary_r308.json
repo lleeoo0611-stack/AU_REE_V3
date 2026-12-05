@@ -1,0 +1,274 @@
+{
+  "base_commit": "cb652a0c021e260cbf4262f4169275cc2df24125",
+  "candidate_id": "f89ec50d6a7845b13aad44663b26319de67c05a897edee54bdb063872574cab8",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "cb652a0c021e260cbf4262f4169275cc2df24125",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47484837925/job/145563963978",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47484838614/job/145563969236",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47484838018/job/145563964301",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47484838018/job/145563964532",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47484838018/job/145563964575",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47484840770/job/145563976738"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 4,
+      "reason": "R307 browser regression reused because both candidate and web artifacts are byte-identical.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 70,
+      "reason": "All coordinate gaps have their frozen source review and first unresolved gate.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "The full Census comparison found no changed or reclassified cells.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both candidate projections have identical byte fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Formal F2 and F4 full replay and F5 were blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal verification and MCDA inputs match R307.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1533,
+      "reason": "Unresolved engineering and rules remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 0,
+      "reason": "New state points need a pre-cutoff edition, legal scope or a compatible position role.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1207,
+      1207
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      191,
+      191
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.035132,
+    "src_python_loc": 74,
+    "tests_python_loc": 34,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "43c9af79648e9129c84f5ffe4e4c4f69a9fe7c5a",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_state_wfs_points_r308.json.gz",
+      "docs/research/census_state_wfs_points_r308.md",
+      "docs/research/round_summary_r308.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "src/au_ree_v3/native_geography.py",
+      "tests/test_native_geography.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse measures the six new dossiers per CAS. Cold display replay costs are reported separately. Other costs were not measured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 17.947,
+    "parse": 4.086,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1664,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "f89ec50d6a7845b13aad44663b26319de67c05a897edee54bdb063872574cab8",
+    "before": 1664,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r307/",
+    "changed_cells": 0,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 504488,
+        "seconds": 109.17,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 504160,
+        "seconds": 109.652,
+        "side": "b"
+      }
+    ],
+    "coordinate_cohort": 70,
+    "display_cell_differences": [],
+    "first_gates": {
+      "LOCATOR": 36,
+      "PROJECT_SCOPE": 2,
+      "PUBLICATION_DATE": 15,
+      "VALIDATION": 17
+    },
+    "local_unit": {
+      "attempted": 1234,
+      "passed": 1109,
+      "skipped": 125
+    },
+    "new_present": 0,
+    "prior_main_ci_only": true,
+    "reason_only_changes": 0,
+    "remaining_blank": 2521,
+    "replay_artifact_sha256": {
+      "census.csv": "883ffe143e48d0721f284676570b512a22227106f15bab4cf247fdcd66f3b47d",
+      "census.json": "663d392e9f15f1f16ea2dc5885abf0e3478c828bc9f433b59c568f39f4e799d3",
+      "census_long.csv": "be8137e4f2d31d29e1a5a68e9750871c22fbf9997bdede2769b3b9225040b41d",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "426f23f65cc4282c9568e35a48b71e96e30908f2491c64c7cb15a22df3d7f73c",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "reused_browser_sha256": "5e5108baa665eb83ac08928064bca51ed053a8d81cc318fd48850e3185d8dd97",
+    "source_acquisition": {
+      "FETCHED": 18,
+      "HOST_RESTRICTED_AFTER_RESPONSE": 6,
+      "MIME_MISMATCH": 2,
+      "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 4,
+      "RESPONSE_TOO_LARGE": 1,
+      "SOURCE_POLICY_RESTRICTED": 2
+    },
+    "still_open_non_access": 1533,
+    "wfs_matches": 9,
+    "wfs_matches_on_blank_cells": 4,
+    "wfs_unique_projects": 7
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
