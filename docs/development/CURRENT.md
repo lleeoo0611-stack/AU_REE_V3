@@ -503,3 +503,5 @@ R283 從兩份 CAS 回讀 Dy＋Tb 同表欄位與空白原生頁，候選維持 
 R284 核驗 Mons Block 3 East 原報 104 ppm NdPr 副產品品位，候選展示增至 1,624 格。[逐格原件與雙 CAS 驗證](../research/census_declared_ndpr_grade_r284.md)
 
 R285 核對 65 格最新完成研究的發行人與範圍，候選展示維持 1,624 格。[逐格原件與雙 CAS 驗證](../research/census_publisher_study_scope_r285.md)
+
+R286 核對 78 格磁性稀土氧化物原件和材料分母，候選展示維持 1,624 格。[逐格原件與雙 CAS 驗證](../research/census_magnet_panels_r286.md)
