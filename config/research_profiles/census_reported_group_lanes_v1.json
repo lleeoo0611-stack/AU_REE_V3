@@ -73,6 +73,57 @@
       }
     }
   ],
+  "annual_ndpr_panels": [
+    {
+      "project_id": "AU-d0ce731e1d8198ffaf58",
+      "source": {
+        "sha256": "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77",
+        "capture_sha256": "057968255afd854a0d34ba6c9bed5a8a806335a47dec5a4b9d4eae721c8854f3",
+        "url": "https://investorpa.com/announcement-pdf/20260330/275183.pdf"
+      },
+      "issuer": {
+        "page": 1,
+        "line": 12,
+        "locator": "PDF page 1, line 12",
+        "quote": "GoldArc Resources Ltd (ASX:GA8)"
+      },
+      "parent": {
+        "page": 16,
+        "line": 11,
+        "locator": "PDF page 16, line 11",
+        "quote": "Leonora North - Mt Stirling"
+      },
+      "caption": {
+        "page": 16,
+        "line": 32,
+        "locator": "PDF page 16, line 32",
+        "quote": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code"
+      },
+      "cutoff": {
+        "page": 16,
+        "line": 44,
+        "locator": "PDF page 16, line 44",
+        "quote": "• Rare Earth Mineral Resources reported above a cut-off grade of 200 ppm TREO-Ce"
+      },
+      "tiers": [
+        34,
+        35
+      ],
+      "rows": [
+        37,
+        38,
+        39
+      ],
+      "aggregate": {
+        "heading": [
+          40,
+          "Pr-Nd"
+        ],
+        "row": 42,
+        "unit": "ppm"
+      }
+    }
+  ],
   "contained_byproducts": [
     {
       "project_id": "AU-d2cd77f89298d6dae330",
