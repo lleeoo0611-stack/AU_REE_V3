@@ -11,7 +11,7 @@ from .census_resource_quantity_lanes import (
     bound_line_anchor, grade_weight_envelope, read_inline_quantity_lane, read_line_spans, read_panel_cells, read_quantity_lane,
     unique_match, verify_printed_group,
 )
-from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, NDPR_SPECIES
+from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, NDPR_SPECIES, TOTAL_REO_15
 from .contracts.temporal import evaluate_temporal
 from .documents import DocumentError
 from .exchange_listing import same_registered_issuer
@@ -363,9 +363,12 @@ def read_annual_resource_group(document, pin, project, field):
     return value, precision, span, {**details, "group_header": heading.to_dict(), "group_unit": unit.to_dict()}
 
 
-def read_annual_classified_resources(document, pin, project):
+def read_annual_classified_resources(document, pin, project, *, oxides=()):
     """Read a complete Indicated/Inferred partition and cross-check the total grade."""
-    details = _read_annual_partition(document, pin, project, (("Tonnes", "Mt"), ("TREO", "ppm")))
+    if set(oxides) - set(TOTAL_REO_15) or len(oxides) != len(set(oxides)):
+        raise ValueError("Expected distinct oxide species within the Census composition columns")
+    required = (("Tonnes", "Mt"), ("TREO", "ppm"), *((oxide, "ppm") for oxide in oxides))
+    details = _read_annual_partition(document, pin, project, required)
     block = document.pages[details["caption"]["page"] - 1].splitlines()
     observed = [n for n in range(pin["tiers"][-1] + 1, pin["rows"][-1] + 1) if block[n - 1].strip()]
     if observed != list(pin["rows"]):
@@ -431,6 +434,30 @@ def _annual_classified_facts(entries, details, edition, temporal, project):
                 "native_precision": [format(low, "f"), format(high, "f")]}
 
 
+def _annual_oxide_facts(entries, details, edition, temporal, project, oxides):
+    context = _annual_statement(edition, project, details["caption"])
+    scopes = entries.get("mre_scope", ())
+    if not scopes or any(item["statement_id"] != context["statement_id"] for item in scopes):
+        return
+    timing = _annual_timing(edition, temporal)
+    classes = {"Indicated": "INDICATED_ONLY", "Inferred": "INFERRED_ONLY", "Total": "TOTAL"}
+    for oxide in oxides:
+        field = f"el_{oxide.lower()}"
+        if entries.get(field):
+            continue
+        for role, row in details["class_rows"].items():
+            lane = row[oxide]
+            value, anchor = lane["literal"], lane["value"]
+            point, low, high = reported_interval(value)
+            if point < 0 or low > reported_interval(row["TREO"]["literal"])[2]:
+                continue
+            proof = source_anchor(edition, page=anchor["physical_page"], quote=value, locator=anchor["locator"],
+                                  **timing, **details, column=lane, classification=classes[role])
+            yield field, value, proof, {**context, "category": classes[role], "material": "WHOLE_ORE",
+                "unit": "ppm", "raw_unit": "ppm", "raw_value": value, "basis": oxide,
+                "native_precision": [format(low, "f"), format(high, "f")]}
+
+
 def annual_resource_group_facts(entries, bindings, project, scoped, survey, cutoff):
     """Expose the supported direct annual-report grades and their exact scope."""
     pin = unique_match(p for p in bindings if p["project_id"] == project.project_id)
@@ -438,7 +465,8 @@ def annual_resource_group_facts(entries, bindings, project, scoped, survey, cuto
         return
     pending = [field for field in pin["aggregates"] if not entries.get(field)]
     classified = pin.get("classified_quantities") is True
-    if not pending and not classified:
+    oxides = [oxide for oxide in pin.get("oxide_columns", ()) if not entries.get(f"el_{oxide.lower()}")]
+    if not pending and not classified and not oxides:
         return
     try:
         captured = _compilation_evidence(survey, pin["source"], cutoff)
@@ -461,6 +489,12 @@ def annual_resource_group_facts(entries, bindings, project, scoped, survey, cuto
         except (DocumentError, IndexError, OSError, ValueError):
             continue
         yield from _annual_group_facts(entries, field, result, edition, temporal, project)
+    if oxides:
+        try:
+            partition = read_annual_classified_resources(document, pin, project, oxides=oxides)
+        except (DocumentError, IndexError, OSError, ValueError):
+            return
+        yield from _annual_oxide_facts(entries, partition, edition, temporal, project, oxides)
 
 
 def _read_reconciled_class(document, category, original, summary, original_row, summary_row):
