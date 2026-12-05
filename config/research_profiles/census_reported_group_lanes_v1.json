@@ -73,7 +73,7 @@
       }
     }
   ],
-  "annual_ndpr_panels": [
+  "annual_resource_group_panels": [
     {
       "project_id": "AU-d0ce731e1d8198ffaf58",
       "source": {
@@ -114,13 +114,17 @@
         38,
         39
       ],
-      "aggregate": {
-        "heading": [
-          40,
-          "Pr-Nd"
-        ],
-        "row": 42,
-        "unit": "ppm"
+      "aggregates": {
+        "ndpr": {
+          "heading": [40, "Pr-Nd"],
+          "row": 42,
+          "unit": "ppm"
+        },
+        "hree_dytb": {
+          "heading": [41, "Dy-Tb"],
+          "row": 41,
+          "unit": "ppm"
+        }
       }
     }
   ],
