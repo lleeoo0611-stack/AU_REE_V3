@@ -11,6 +11,7 @@ from au_ree_v3.census_native_magnet_groups import (
 )
 from au_ree_v3.census_display_oxide_geometry import basket_oxide_facts
 from au_ree_v3.census_display_statement_context import reviewed_ore_oxide_percent_facts
+from au_ree_v3.census_resource_quantity_lanes import read_panel_cells
 from au_ree_v3.classified_oxide_mass import HEADER, JUPITER_REVIEW, UNITS
 from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import PDFDocument
@@ -236,7 +237,7 @@ class NativeMagnetGroupTests(unittest.TestCase):
         return "".join(column.ljust(16) for column in columns).rstrip()
 
     def read(self, *, header="MREO4", unit="(ppm)", definition=None, raw="110", rule_scope=None, proven_sha=SHA,
-             treo_locator="PDF page 1, line 4, columns 17-19", shifted_unit=False):
+             treo_locator="PDF page 1, line 4, columns 17-19", shifted_unit=False, annual=False, annual_class="INFERRED_ONLY"):
         definition = self.formula if definition is None else definition
         pad = " " * 5 if shifted_unit else ""
         data = self.row("Inferred", "500", pad + raw, "16", "68", "23", "3.6")
@@ -252,6 +253,14 @@ class NativeMagnetGroupTests(unittest.TestCase):
         grade = {"scope": self.caption, "basis": "TREO", "category": "INFERRED_ONLY", "material": "WHOLE_ORE",
                  "statement_id": "native-resource-statement", "raw_unit": "ppm", "raw_value": "500",
                  "evidence": {"sha256": proven_sha, "page": 1, "locator": treo_locator, "quote": " ".join(data.split())}}
+        if annual:
+            pdf = PDFDocument(SHA, (page,), "original-layout")
+            panel = {"anchor": {"page": 1, "quote": self.caption, "locator": case["caption_locator"]},
+                     "anchor_end": 1, "tiers": [2, 3], "alignment": "NEAREST_HEADER"}
+            column = read_panel_cells(pdf, panel, "Inferred", 4, [("TREO", "ppm")])["TREO"]
+            grade["category"] = annual_class
+            grade["evidence"].update(quote="500", metadata={"column": column})
+            case["annual_partition"] = True
         return read_native_magnet_group(PDFDocument(SHA, (page,), "original-layout"), case, grade)
 
     def test_numbered_group_keeps_its_exact_formula_and_native_unit(self):
@@ -283,6 +292,13 @@ class NativeMagnetGroupTests(unittest.TestCase):
         self.assertEqual(chemistry["mode"], "PRINTED_ELEMENT_DEFINITION_WITH_SAME_ROW_OXIDES")
         self.assertEqual({item[0]["text"] for item in chemistry["components"]}, {"Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"})
         self.assertIsNone(self.read(header="MREO", definition=self.elements, raw="170"))
+
+    def test_scalar_annual_grade_requires_the_same_native_row_class_and_oxide_partition(self):
+        actual, proof = self.read(header="MREO", definition=self.elements, annual=True)
+        self.assertEqual(actual.text, "110")
+        self.assertEqual(proof["group_definition"]["mode"], "PRINTED_ELEMENT_DEFINITION_WITH_SAME_ROW_OXIDES")
+        self.assertIsNone(self.read(header="MREO", definition=self.elements, annual=True, annual_class="INDICATED_ONLY"))
+        self.assertIsNone(self.read(header="MREO", definition=self.elements, annual=True, raw="170"))
 
     def test_missing_publisher_record_uses_only_replayed_public_capture_time(self):
         publisher = "c" * 64

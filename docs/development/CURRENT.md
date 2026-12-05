@@ -535,3 +535,5 @@ R299 從 GoldArc 固定版年報回讀 Mt Stirling — Yttria 的 27.7 ppm Dy＋
 R300 複核最近完成研究的版次及範圍，新增有值與原因改判各 0 格，候選維持 1,643 格。[逐格查核與重播](../research/census_study_edition_followup_r300.md)
 
 R301 從 GoldArc 固定版年報回讀 Mt Stirling — Yttria 的 Indicated、Inferred 資源量與品位，新增 4 格，候選展示增至 1,647 格。[逐格與重播](../research/census_annual_classified_resources_r301.md)
+
+R302 回讀 Mt Stirling — Yttria 年報的分類別 MREO，新增 1 格，候選展示增至 1,648 格。[證據及重播](../research/census_annual_classified_magnet_r302.md)
