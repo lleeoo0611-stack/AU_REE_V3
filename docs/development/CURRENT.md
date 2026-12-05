@@ -515,3 +515,5 @@ R289 回讀所有 69 個產品缺格的 152 份固定原件，逐格保存工程
 R290 以同版 JORC 分類及估值表補入 Dubbo 的 Measured TREO 含量 316.720 kt，候選展示增至 1,626 格。[逐格證據與雙 CAS 重播](../research/census_reconciled_mi_contained_treo_r290.md)
 
 R291 補入 Goschen Central 的 Inferred 全礦原位 TREO 品位 532 ppm，候選展示增至 1,627 格。[逐格原件與雙 CAS 重播](../research/census_inferred_treo_evidence_r291.md)
+
+R292 從三份分類原報補入 Dubbo、Goschen Central 與 Wolverine 的 M&I 品位，候選展示增至 1,630 格。[逐格原件與雙 CAS 重播](../research/census_classified_treo_grade_evidence_r292.md)
