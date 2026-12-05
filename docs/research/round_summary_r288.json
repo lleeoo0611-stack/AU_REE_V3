@@ -78,7 +78,7 @@
       190
     ],
     "private_references": 0,
-    "receipt_mb": 0.21233,
+    "receipt_mb": 0.21229,
     "src_python_loc": 78,
     "tests_python_loc": 31,
     "tools_python_loc": 0
@@ -1528,11 +1528,10 @@
       "blocking_gate_counts": {
         "EVIDENCE": 3,
         "LOCATOR": 57,
-        "PRESENT": 1,
         "PROJECT_SCOPE": 7,
         "PUBLICATION_DATE": 5
       },
-      "gzip_sha256": "e27c1f8c19db07a1b4e81f411cf4ec9e661e05e87a990cea29baacaf41b04c96",
+      "gzip_sha256": "79414188af4b7451636c79e16956d87d3416dd90b10ad9a53b84ed30d7885965",
       "independent_oracle": {
         "physical_page": 76,
         "project_id": "AU-9b667066e6eb66753005",
