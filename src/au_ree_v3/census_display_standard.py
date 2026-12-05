@@ -20,7 +20,7 @@ from .census_display_evidence import (
 )
 from .census_forecast_display import configured_product_descriptions, configured_study_projections
 from .census_resource_window import audit_mre_window
-from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
+from .census_display_oxide_geometry import archived_oxide_export_label, archived_resource_oxide_cells, coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_display_paired_oxides import paired_cerium_mass, paired_oxide_resource_facts
 from .census_estimate_dates import display_estimate_dates
 from .census_display_statement_context import oxide_display_summaries, reviewed_statement_context, source_bound_statement_context
@@ -670,10 +670,13 @@ def finish_project(project, spec, reviewed, has_sources, routes, legacy_links, d
         cells["elements_reported"] = cell([entry(value, "REVIEWED_ORIGINALS", proof, **fields)])
 
 
-def add_paired_cerium_cell(project, statuses, scoped, survey, qualified, inputs):
+def add_supplemental_oxide_cells(project, statuses, scoped, survey, qualified, inputs):
     if derived := paired_cerium_mass(project, statuses, scoped, survey, qualified, inputs["census_paired_cerium_mass_v1"]):
         value, proof, fields = derived
         project["cells"]["el_ceo2"] = cell((entry(value, "DISPLAY_DERIVATION", proof, **fields),))
+    archived = inputs.get("census_archived_oxide_panels_v1", {})
+    for field, value, proof, fields in archived_resource_oxide_cells(project, scoped, survey, qualified, archived):
+        project["cells"][field] = cell((entry(value, "AS_REPORTED_RESOURCE", proof, **fields),))
 
 
 def pending_legacy_reason(legacy, current):
@@ -824,7 +827,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                           and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
         finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
                        resource_disclosure_reviews(project, registered[pid], survey, inputs))
-        add_paired_cerium_cell(project, statuses, scoped, survey, qualified, inputs)
+        add_supplemental_oxide_cells(project, statuses, scoped, survey, qualified, inputs)
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
@@ -863,7 +866,7 @@ def write_candidate(out, doc, audit, formal_audit, provenance):
         cells = row["cells"]
         defaults = [cells[c]["entries"][0] if cells[c]["entries"] else None for c in columns]
         wide.append([row["project_id"], *[
-            " ".join(filter(None, (e["value"], e["unit"]))) if e else "" for e in defaults
+            archived_oxide_export_label(e) if e else "" for e in defaults
         ]])
         all_entries = [(x, cells[x]) for x in columns] + [
             (key, cell(row[key]) | {"entries": row[key]}) for key in ("mre_details", "review")

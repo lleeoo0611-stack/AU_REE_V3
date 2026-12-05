@@ -7,6 +7,8 @@ from types import SimpleNamespace
 import re
 
 from .census_display_evidence import display_temporal, source_anchor
+from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_panel_cells, read_quantity_lane
+from .development import reported_calendar_date
 from .documents import DocumentError
 from .issuer_status import index_scope_aliases
 from .normalization import KNOWN_OXIDE_SPECIES, reported_interval
@@ -71,6 +73,101 @@ def oxide_geometry_runtime():
         return version("PyMuPDF")
     except PackageNotFoundError:
         return None
+
+
+def _archived_panel_measurements(document, panel, species):
+    header, units = panel["tiers"]
+    mass = read_quantity_lane(document, panel["anchor"]["page"], {
+        "heading": (header, panel["tonnage"]), "unit_line": units, "unit": "t", "row": panel["row"],
+    })
+    if not mass:
+        raise ValueError("Historical composition requires an exact total dry tonnage lane")
+    literal, heading, unit, value = mass
+    row = read_panel_cells(document, panel, panel["row_label"], panel["row"],
+                           [(panel["grade"], "ppm"), *((oxide, "ppm") for oxide in species)])
+    return {**row, panel["tonnage"]: {"literal": literal, "header": heading.to_dict(),
+                                     "unit": unit.to_dict(), "value": value.to_dict()}}
+
+
+def _archived_panel(document, pin):
+    publication, scope, jorc, basis = (bound_line_anchor(document, pin[key])
+                                       for key in ("publication", "release_scope", "classification", "material"))
+    if not all((publication, scope, jorc, basis)):
+        return None
+    day = reported_calendar_date(publication["quote"])
+    resource, composition = pin["resource"], pin["composition"]
+    subject = pin["subject"]
+    month = publication["quote"].partition(" ")[2]
+    caption = re.compile(rf"^Table\s+\d+(?:[.-]\d+)*:\s*{re.escape(subject)}\s+{re.escape(month)}\s+MRE\b", re.I)
+    if not day or subject.casefold() not in scope["quote"].casefold() or not all(
+        caption.match(panel["anchor"]["quote"]) for panel in (resource, composition)
+    ):
+        return None
+    cutoffs = reported_cutoff_values(resource["anchor"]["quote"])
+    if len(cutoffs) != 1 or cutoffs != reported_cutoff_values(composition["anchor"]["quote"]):
+        return None
+    minerals = tuple(pin["species"])
+    if not minerals or set(minerals) - KNOWN_OXIDE_SPECIES or len(set(minerals)) != len(minerals):
+        return None
+    base = _archived_panel_measurements(document, resource, ())
+    row = _archived_panel_measurements(document, composition, minerals)
+    if any(base[resource[key]]["literal"].replace(",", "") != row[composition[key]]["literal"].replace(",", "")
+           for key in ("tonnage", "grade")):
+        return None
+    page = composition["anchor"]["page"]
+    if tuple(part.text.casefold() for part in read_line_spans(document, page, composition["row"])[:2]) != ("total", "total"):
+        return None
+    return day, cutoffs[0], row, {"release_scope": scope, "classification_witness": jorc, "dry_material_witness": basis,
+                                 "publication_witness": publication, "whole_project_total": base}
+
+
+def archived_resource_oxide_cells(project, scoped, survey, eligible, profile):
+    """Show direct old project totals separately from the selected research statement."""
+    if profile.get("schema") != "census-archived-oxide-panels-v1":
+        return
+    cells = project["cells"]
+    current = max((item["statement_date"][:7] for item in cells["mre_date"]["entries"]), default="")
+    for pin in profile["panels"]:
+        if (pin["project_id"] != project["project_id"] or not project["name"].casefold().startswith(pin["subject"].casefold() + " ")
+                or not (edition := scoped.get(pin["source_sha256"]))):
+            continue
+        temporal = display_temporal(eligible, edition)
+        if not temporal or temporal.status != "ELIGIBLE" or not (document := survey.document(edition["sha256"])):
+            continue
+        try:
+            decoded = _archived_panel(document, pin)
+        except (DocumentError, IndexError, ValueError):
+            continue
+        if not decoded:
+            continue
+        day, cutoff, row, witnesses = decoded
+        if not day or not day[:7] < current or day > temporal.cutoff or (temporal.publication_date and day != temporal.publication_date):
+            continue
+        panel = pin["composition"]
+        page, line = panel["anchor"]["page"], panel["row"]
+        quote = " ".join(document.locate(page, line=line).text.split())
+        statement = digest([edition["sha256"], day, pin["resource"]["anchor"], cutoff])
+        for species in pin["species"]:
+            field = f"el_{species.lower()}"
+            if not cells.get(field) or cells[field]["status"] == "PRESENT":
+                continue
+            native = row[species]
+            value, locator = native["literal"], native["value"]["locator"]
+            _, low, high = reported_interval(value)
+            proof = source_anchor(edition, page=page, quote=quote, locator=locator, published_at=day,
+                                  rule="census-archived-oxide-panels-v1", display_only=True, cutoff=cutoff,
+                                  temporal_decision_id=temporal.decision_id, original_lane=native,
+                                  current_estimate_month=current, **witnesses)
+            yield field, value, proof, {"unit": "ppm", "raw_unit": "ppm", "basis": species, "category": "TOTAL",
+                                       "statement_date": day[:7], "statement_id": statement, "scope": panel["anchor"]["quote"],
+                                       "material": "WHOLE_ORE_DRY", "native_precision": (format(low, "f"), format(high, "f")),
+                                       "context": {"historical_estimate_month": day[:7]}}
+
+
+def archived_oxide_export_label(item):
+    value = " ".join(filter(None, (item["value"], item["unit"])))
+    month = item.get("context", {}).get("historical_estimate_month")
+    return f"{value} · historical MRE {month}" if month else value
 
 
 def _candidate_pages(document):
