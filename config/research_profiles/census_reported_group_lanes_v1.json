@@ -1,5 +1,78 @@
 {
   "schema": "census-reported-group-lanes-v1",
+  "peer_magnet_compilations": [
+    {
+      "project_id": "AU-bb565f5348679a46d4a0",
+      "scope": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource",
+      "publication_upper_bound": "2024-10-08",
+      "original": {
+        "sha256": "6fc10fc0475c5572ae75a4b36099526c8ecea7ecfe790f07a80e495487fbad7e",
+        "url": "https://api.investi.com.au/api/announcements/wc1/ea9172ff-a94.pdf",
+        "caption": {
+          "page": 7,
+          "locator": "PDF page 7, line 30",
+          "quote": "Table 1: Salazar Project, Newmont and O’Connor Deposits - Indicated and Inferred TREO Mineral Resource",
+          "line": 30
+        },
+        "cutoff": {
+          "page": 7,
+          "locator": "PDF page 7, line 21",
+          "quote": "600",
+          "line": 21
+        },
+        "row": 24,
+        "panel": {
+          "anchor": {
+            "page": 7,
+            "locator": "PDF page 7, line 6",
+            "quote": "Newmont and O’Connor clay hosted Rare Earth Element (REE) deposits (Table 1)."
+          },
+          "anchor_end": 6,
+          "tiers": [
+            10,
+            12
+          ]
+        }
+      },
+      "comparison": {
+        "edition": {
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03167651-6A1357479",
+          "sha256": "9e8d1b5f21bc10ade87d6b6b46f631b9248dea58729556fb9eb58d00d78dc9b1",
+          "capture_sha256": "8aaff32b8a4d587a3cfe57ecd1a6b041a52f6b51a05fb55fdbd03d589f67208f"
+        },
+        "panel": {
+          "anchor": {
+            "page": 44,
+            "locator": "PDF page 44, line 8",
+            "quote": "ASX ANNOUNCEMENT"
+          },
+          "anchor_end": 8,
+          "tiers": [
+            9,
+            11
+          ],
+          "alignment": "NEAREST_HEADER"
+        },
+        "row": 74,
+        "identity": {
+          "page": 44,
+          "locator": "PDF page 44, line 72",
+          "quote": "ASX: WC1 Salazar Project Australia JORC 2012 8 Oct 2024 Inferred"
+        },
+        "cutoff_header": {
+          "page": 44,
+          "locator": "PDF page 44, line 10",
+          "quote": "Company Listing Project Country Classification Cut-off Source",
+          "line": 10
+        },
+        "basis": {
+          "page": 44,
+          "locator": "PDF page 44, line 75",
+          "quote": "MREO = Nd2O3 + Pr6O11 + Tb4O7 + Dy2O3; MREO / TREO is calculated from the figures shown."
+        }
+      }
+    }
+  ],
   "contained_byproducts": [
     {
       "project_id": "AU-d2cd77f89298d6dae330",

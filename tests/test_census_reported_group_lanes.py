@@ -12,7 +12,8 @@ from au_ree_v3.census_reported_group_lanes import (
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
 from au_ree_v3.census_resource_compilation import (
-    _stated_summary_facts, read_compilation_row, read_original_inferred_row, read_stated_contained_summary,
+    _compiled_magnet_context, _stated_summary_facts, read_compilation_row, read_original_inferred_row,
+    read_peer_magnet_total, read_stated_contained_summary,
 )
 from au_ree_v3.census_resource_quantity_lanes import read_magnet_assay_lanes
 from au_ree_v3.documents import PDFDocument
@@ -20,8 +21,8 @@ from au_ree_v3.documents import PDFDocument
 SHA = "d" * 64
 
 
-def ref(page, line, quote, **kw):
-    return {"page": page, "locator": f"PDF page {page}, line {line}", "quote": quote, **kw}
+def ref(page, number, quote, **kw):
+    return {"page": page, "locator": f"PDF page {page}, line {number}", "quote": quote, **kw}
 
 
 def parent(scope, witness, **kwargs):
@@ -135,6 +136,62 @@ class ReportedGroupLanesTests(unittest.TestCase):
         for incorrect in (grid.replace("Inferred", "Indicated"), grid.replace("700ppm", "400ppm")):
             with self.assertRaises(ValueError):
                 read_original_inferred_row(PDFDocument(SHA, (incorrect,), "fixture"), spec)
+
+    def test_peer_magnet_total_requires_compatible_edition_and_four_component_grades(self):
+        caption = "Table 1: Mineral Resource"
+        basis = "MREO = Nd2O3 + Pr6O11 + Tb4O7 + Dy2O3; printed aggregate."
+        primary = ("Selected estimate", row("", "Tonnes", "TREO*", "Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"),
+                   row("", "Mt", "ppm", "ppm", "ppm", "ppm", "ppm"), "600", "Indicated +",
+                   row("Total", "230", "1178", "55", "193", "22", "4.0"), "Inferred", caption)
+        peer = ("Peer compilation", row("", "", "", "", "", "Tonnage", "TREO", "MREO"),
+                row("", "", "", "", "", "", "", "", "Cut-off", "Source"),
+                row("", "", "", "", "", "Mt", "ppm", "ppm"),
+                row("Example", "", "", "", "", "", "", "", "600 ppm", "https://example.org/"),
+                row("ASX: EX", "Example Resource", "Australia", "JORC 2012", "8 Oct 2024 Inferred"),
+                row("Limited", "", "", "", "", "", "", "", "TREO", "original.pdf"),
+                row("Total", "", "", "", "", "230", "1,178", "274"), basis)
+        def panel(title, tiers):
+            return {"anchor": ref(1, 1, title), "anchor_end": 1, "tiers": tiers}
+        pin = {"publication_upper_bound": "2024-10-08", "original": {
+            "url": "https://example.org/original.pdf", "caption": ref(1, 8, caption, line=8), "row": 6,
+            "cutoff": ref(1, 4, "600", line=4), "panel": panel(primary[0], [2, 3])}, "comparison": {
+            "panel": panel(peer[0], [2, 4]), "row": 8,
+            "identity": ref(1, 6, "ASX: EX Example Resource Australia JORC 2012 8 Oct 2024 Inferred"),
+            "cutoff_header": ref(1, 3, "Cut-off Source", line=3), "basis": ref(1, 9, basis)}}
+        cutoff = {"kind": "GRADE", "amount": "600", "unit": "ppm", "analyte": "TREO", "operator": ""}
+
+        def read(original_lines=primary, peer_lines=peer):
+            original = PDFDocument(SHA, ("\n".join(original_lines),), "fixture")
+            comparison = PDFDocument("f" * 64, ("\n".join(peer_lines),), "fixture")
+            return read_peer_magnet_total(original, comparison, pin, cutoff)
+
+        self.assertEqual(read()[:2], ("274", ("273.5", "274.5")))
+        for line, before, after in ((6, "original.pdf", "different.pdf"), (4, "600 ppm", "700 ppm"),
+                                    (7, "1,178", "1,177"), (7, "274", "310"), (8, "Tb4O7", "Tb2O3")):
+            with self.subTest(before=before), self.assertRaises(ValueError):
+                revised = list(peer)
+                revised[line] = revised[line].replace(before, after)
+                read(peer_lines=revised)
+        with self.assertRaises(ValueError):
+            read(original_lines=primary[:4] + ("Measured +",) + primary[5:])
+
+    def test_peer_magnet_rejects_unselected_scope_or_publication_bound(self):
+        decision = SimpleNamespace(decision_id="eligible")
+        caption = ref(1, 8, "Table 1: Mineral Resource")
+        cutoff = {"amount": "600", "unit": "ppm", "analyte": "TREO"}
+        scope = parent(caption["quote"], caption)
+        scope["evidence"]["metadata"] = {"temporal_decision_id": decision.decision_id}
+        threshold = {"statement_id": scope["statement_id"], "evidence": {"metadata": {"cutoff": cutoff}}}
+        effective = copy.deepcopy(threshold)
+        effective["context"] = {"effective_date_upper_bound": "2024-10-08"}
+        effective["evidence"]["metadata"]["matching_rendition"] = {"sha256": SHA}
+        entries = {"mre_scope": [scope], "mre_cutoff": [threshold], "mre_date": [effective]}
+        pin = {"scope": scope["scope"], "publication_upper_bound": "2024-10-08", "original": {"caption": caption}}
+        self.assertEqual(_compiled_magnet_context(entries, pin, {"sha256": SHA}, decision), (scope, cutoff))
+        with self.assertRaises(ValueError):
+            _compiled_magnet_context(entries, {**pin, "publication_upper_bound": "2024-10-09"}, {"sha256": SHA}, decision)
+        with self.assertRaises(ValueError):
+            _compiled_magnet_context(entries, pin, {"sha256": "e" * 64}, decision)
 
     def test_stated_summary_reconciles_quantity_precision_scope_and_species(self):
         original = "Table 2: Example Mineral Resource as at 12 December 2016"
