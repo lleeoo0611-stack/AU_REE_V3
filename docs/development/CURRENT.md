@@ -509,3 +509,5 @@ R286 核對 78 格磁性稀土氧化物原件和材料分母，候選展示維�
 R287 核對 61 格預定投產資料並保留時程區間原文，候選 `e74b33ada6a7e292ac6ec292c5d7652d7f79cd60615afe92e498e53f1912b0f1` 展示仍為 1,624 格。[逐格證據與雙 CAS 重播](../research/census_production_schedule_evidence_r287.md)
 
 R288 從 Cummins Range 同版 Scoping Study 原表補入四筆分階段乾基年產預測。候選 `9bbead6ae90bbce7b859d03ff495066c5aff38a542b745f1718c4cde5768da0c` 展示增至 1,625 格。[逐格證據與雙 CAS 重播](../research/census_staged_production_evidence_r288.md)
+
+R289 回讀所有 69 個產品缺格的 152 份固定原件，逐格保存工程情境、專案範圍及證據定位。現行候選維持 1,625 格。[逐格證據與雙 CAS 核對](../research/census_study_product_evidence_r289.md)
