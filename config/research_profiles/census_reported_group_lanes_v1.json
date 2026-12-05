@@ -200,6 +200,15 @@
           "locator": "PDF page 3, line 42"
         }
       },
+      "indicated": {
+        "paired_row": 45,
+        "parent_row": 52,
+        "in_situ_heading": {
+          "page": 3,
+          "quote": "In-Situ Grades – Magnetic Rare Earth Oxides",
+          "locator": "PDF page 3, line 42"
+        }
+      },
       "parent_panel": {
         "anchor": {
           "page": 1,
@@ -917,6 +926,46 @@
             ]
           }
         ]
+      }
+    }
+  ],
+  "native_reported_mi_grades": [
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "scope": "Wolverine Total Mineral Resource",
+      "caption_line": 1,
+      "rows": [
+        36,
+        38,
+        40,
+        42
+      ],
+      "header_lines": [
+        5,
+        7,
+        8
+      ],
+      "partition_line": 34,
+      "caption": {
+        "page": 5,
+        "locator": "PDF page 5, lines 1-2",
+        "quote": "Table 2: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported above a 0.15 % TREO cut-off grade."
+      },
+      "partition": {
+        "page": 5,
+        "locator": "PDF page 5, line 34",
+        "quote": "Wolverine Total Mineral Resource estimate"
+      },
+      "summary": {
+        "page": 1,
+        "locator": "PDF page 1, line 20",
+        "quote": "• Importantly, the Measured and Indicated Resources total 5.0 Mt @ 1.13% TREO"
+      },
+      "chemistry": {
+        "page": 5,
+        "locator": "PDF page 5, line 46",
+        "quote": "• TREO = Total Rare Earth Oxides – La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3, Y2O3."
       }
     }
   ],

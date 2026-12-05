@@ -258,7 +258,7 @@ def _stated_summary_facts(entries, spec, edition, survey, temporal):
         return
     if not entries.get("inf_treo_kt"):
         yield _stated_class_mass("inf_treo_kt", "Inferred", rows, witnesses, spec, edition, temporal, parent)
-    if not entries.get("mi_treo_kt"):
+    if not entries.get("mi_treo_kt") or not entries.get("mi_treo_grade"):
         # The original explicitly lists Indicated as zero and the analyst leaves it empty.
         measured_parent = {**parent, "category": "MEASURED_ONLY"}
         fact = _stated_class_mass("mi_treo_kt", "Measured", rows, witnesses, spec, edition, temporal, measured_parent)
@@ -273,12 +273,22 @@ def _stated_summary_facts(entries, spec, edition, survey, temporal):
                 for page, line in zip((spec["original"]["anchor"]["page"], spec["summary"]["anchor"]["page"]),
                                       spec["indicated_lines"], strict=True)
             ]
-            yield fact
+            if not entries.get("mi_treo_kt"):
+                yield fact
+            if not entries.get("mi_treo_grade"):
+                grade = rows["Measured"][0]["TREO"]["value"]
+                token = grade["text"]
+                _, grade_low, grade_high = reported_interval(token)
+                grade_proof = {**proof, "page": grade["physical_page"], "locator": grade["locator"], "quote": token}
+                yield "mi_treo_grade", token, grade_proof, {
+                    **measured_parent, "basis": "TREO", "unit": "%", "raw_unit": "%", "raw_value": token,
+                    "native_precision": (format(grade_low, "f"), format(grade_high, "f")),
+                }
 
 
 def stated_contained_summary_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
     """Publish only a fixed analyst-reported quantity alongside its same-edition resource evidence."""
-    if not cutoff or (entries.get("inf_treo_kt") and entries.get("mi_treo_kt")):
+    if not cutoff or all(entries.get(key) for key in ("inf_treo_kt", "mi_treo_kt", "mi_treo_grade")):
         return
     spec = unique_match(item for item in bindings if item["project_id"] == project.project_id)
     if not spec or not (edition := scoped.get(spec["source_sha256"])) or edition["receipt_sha256"] != spec["capture_sha256"]:

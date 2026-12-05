@@ -3,14 +3,15 @@ from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_combined_resource_grid import read_published_class_grade
-from au_ree_v3.census_class_section_resources import read_native_class_subtotal
+from au_ree_v3.census_class_section_resources import _grade_weight_envelope, read_native_class_subtotal
 from au_ree_v3.census_reported_group_lanes import (
-    _crossfoot_facts, _magnet_assay_lanes, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
+    _crossfoot_facts, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
 from au_ree_v3.census_resource_compilation import (
     _stated_summary_facts, read_compilation_row, read_original_inferred_row, read_stated_contained_summary,
 )
+from au_ree_v3.census_resource_quantity_lanes import read_magnet_assay_lanes
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -178,7 +179,7 @@ class ReportedGroupLanesTests(unittest.TestCase):
             survey = SimpleNamespace(document=lambda _: PDFDocument(SHA, (before, after), "fixture"))
             return list(_stated_summary_facts(displayed, spec, edition, survey, temporal))
 
-        inferred_mass, measured_mass = project(entries)
+        inferred_mass, measured_mass, measured_grade = project(entries)
         column, value, proof, context = measured_mass
         self.assertEqual((column, value, context["category"]), ("mi_treo_kt", "316.720", "MEASURED_ONLY"))
         self.assertEqual((proof["page"], proof["quote"], context["raw_unit"]), (2, "316,720", "t"))
@@ -186,8 +187,10 @@ class ReportedGroupLanesTests(unittest.TestCase):
                          ["Indicated 0", "Indicated"])
         self.assertEqual(context["statement_id"], "example-statement")
         self.assertEqual(context["material"], "Reported resource")
-        self.assertEqual(project({**entries, "mi_treo_kt": [measured_mass]}), [inferred_mass])
-        self.assertEqual(project({**entries, "inf_treo_kt": [inferred_mass]}), [measured_mass])
+        self.assertEqual(measured_grade[:2], ("mi_treo_grade", "0.74"))
+        self.assertEqual((measured_grade[2]["page"], measured_grade[3]["raw_unit"]), (1, "%"))
+        self.assertEqual(project({**entries, "mi_treo_kt": [measured_mass]}), [inferred_mass, measured_grade])
+        self.assertEqual(project({**entries, "inf_treo_kt": [inferred_mass]}), [measured_mass, measured_grade])
         bad_parent = copy.deepcopy(entries)
         bad_parent["inf_ore_mt"][0]["statement_id"] = "another-estimate"
         self.assertEqual(project(bad_parent), [])
@@ -288,21 +291,31 @@ class ReportedGroupLanesTests(unittest.TestCase):
         total = row("Total", "620", "2.2", "2.7", "25", "4.2%", "84", "14.3%", "2", "0.4%", "14", "2.5%", "584")
         pins = {"header_row": 3, "unit_row": 4, "total_row": 5}
         raw = "\n".join((caption, "", heading, units, total))
-        species, values = _magnet_assay_lanes(PDFDocument(SHA, (raw,), "native-layout"), pins, ref(1, 1, caption))
+        species, values = read_magnet_assay_lanes(PDFDocument(SHA, (raw,), "native-layout"), pins, ref(1, 1, caption))
         self.assertEqual(species, ("Pr6O11", "Nd2O3", "Tb4O7", "Dy2O3"))
         self.assertEqual([values[n].text for n in (4, 6, 8, 10, 12)], ["25", "84", "2", "14", "584"])
         inferred = row("Inferred", "410", "2.1", "2.5", "22", "4.2%", "76", "14.3%", "2", "0.4%", "13", "2.5%", "532")
         combined = PDFDocument(SHA, ("\n".join((caption, "", heading, units, inferred, total)),), "native-layout")
-        resolved, row_values = _magnet_assay_lanes(combined, {**pins, "total_row": 6}, ref(1, 1, caption),
+        resolved, row_values = read_magnet_assay_lanes(combined, {**pins, "total_row": 6}, ref(1, 1, caption),
                                                   row=5, category="Inferred")
         self.assertEqual(resolved, species)
         self.assertEqual((row_values[3].text, row_values[-1].text), ("2.5", "532"))
         with self.assertRaises(ValueError):
-            _magnet_assay_lanes(combined, {**pins, "total_row": 6}, ref(1, 1, caption), row=6, category="Inferred")
+            read_magnet_assay_lanes(combined, {**pins, "total_row": 6}, ref(1, 1, caption), row=6, category="Inferred")
         for text in (raw.replace("Tb4O7", "Tb2O3"), raw.replace("ppm", "t", 1),
                      raw.replace("\n\n", "\nTable 3: Ore Reserve\n"), raw.replace("2.5%", "      2.5%")):
             with self.subTest(text=text), self.assertRaises(ValueError):
-                _magnet_assay_lanes(PDFDocument(SHA, (text,), "native-layout"), pins, ref(1, 1, caption))
+                read_magnet_assay_lanes(PDFDocument(SHA, (text,), "native-layout"), pins, ref(1, 1, caption))
+
+    def test_class_grade_weight_envelope_preserves_component_precision(self):
+        from decimal import Decimal
+
+        low, high = _grade_weight_envelope(("0.1", "4.9"), ("0.91", "1.13"))
+        self.assertLess(low, Decimal("1.13"))
+        self.assertGreater(high, Decimal("1.13"))
+        self.assertGreater(low, Decimal("1.04"))
+        with self.assertRaises(ValueError):
+            _grade_weight_envelope(("0", "4.9"), ("0.91", "1.13"))
 
     def test_published_magnet_grade_matches_signed_total_cutoff_and_whole_material(self):
         caption = "As at 22 September 2026"

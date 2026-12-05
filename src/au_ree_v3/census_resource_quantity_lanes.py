@@ -2,7 +2,7 @@
 
 import re
 
-from .comparability import NDPR_SPECIES
+from .comparability import MAGNET_OXIDE_SPECIES, NDPR_SPECIES
 from .normalization import reported_interval
 from .observations import NUMBER
 from .resource_statement_text import original_resource_quote
@@ -303,3 +303,62 @@ def read_ore_mass_partition(document, caption, panel):
     return {k: v.to_dict() for k, v in rows.items()}, [rail.to_dict() for rail in (*rails, right)]
 
 
+def read_magnet_assay_lanes(document, panel, table, *, row=None, category="Total"):
+    page = table["page"]
+    start = int(table["locator"].rsplit(" ", 1)[-1])
+    heading, unit, total = (panel[key] for key in ("header_row", "unit_row", "total_row"))
+    row = total if row is None else row
+    if not start < heading < unit < row <= total or any(is_numbered_table_caption(line) for line in
+                                                document.locate(page).text.splitlines()[start:total]):
+        raise ValueError("The in-situ grade lanes must stay within the original table")
+    headers, units, values = (read_line_spans(document, page, line) for line in (heading, unit, row))
+    # Native table gives each oxide a ppm lane followed by its share of TREO.
+    roles = tuple(span.text for span in headers)
+    labels = ("Category", "Mt", "%", "% of HM", *(("ppm", "% TREO") * 4), "ppm")
+    if (roles[:4] != ("JORC", "Tonnes", "HM Grade", "TREO") or roles[8:] != ("TREO",)
+            or set(roles[4:8]) != set(MAGNET_OXIDE_SPECIES) or tuple(span.text for span in units) != labels
+            or len(values) != len(units) or values[0].text != category):
+        raise ValueError("The in-situ table must identify all native magnet and TREO lanes")
+    if any(not column_spans_overlap(unit, value) for unit, value in zip(units, values, strict=True)):
+        raise ValueError("A printed value lies outside its in-situ unit lane")
+    return roles[4:8], values
+
+
+def read_selected_in_situ_grade(document, entries, binding, details, temporal, category):
+    """Check a printed class ppm lane against the scoped and selected resource."""
+    selected = unique_match(entries.get("inf_ore_mt", ()))
+    if not selected or (selected["category"], selected["material"], selected["raw_unit"]) != ("INFERRED_ONLY", "WHOLE_ORE", "Mt"):
+        return None
+    evidence = selected["evidence"]
+    appendix, threshold = details["appendix_anchor"], details["reported_cutoff_witness"]
+    if ((evidence["sha256"], evidence["page"], evidence["metadata"]["temporal_decision_id"]) !=
+            (document.source_sha256, appendix["page"], temporal.decision_id)
+            or evidence["metadata"].get("reported_cutoff_witness", {}).get("locator") != threshold["locator"]
+            or selected["scope"] != appendix["quote"] or not selected["statement_id"]):
+        return None
+    pin, table = binding[category.casefold()], details["table_reference"]
+    heading = bound_line_anchor(document, pin["in_situ_heading"])
+    if not heading or (heading["page"], heading["quote"]) != (table["page"], "In-Situ Grades – Magnetic Rare Earth Oxides"):
+        return None
+    panels = binding["paired_panel"], binding["parent_panel"]
+    _, lanes = read_magnet_assay_lanes(document, panels[0], table, row=pin["paired_row"], category=category)
+    class_row = read_panel_cells(document, panels[1], category, pin["parent_row"],
+                                 (("Tonnes", "mt"), ("Total HM", "%")))
+    if ([lanes[1].text, lanes[2].text] != [class_row[key]["literal"] for key in ("Tonnes", "Total HM")]
+            or not re.fullmatch(NUMBER, lanes[-1].text)):
+        return None
+    if category == "Inferred" and lanes[1].text != selected["raw_value"]:
+        return None
+    if category == "Indicated":
+        class_panels = ((panels[0], panels[0]["header_row"], panels[0]["unit_row"], panels[0]["total_row"]),
+                        (panels[1], *panels[1]["tiers"], binding["parent_total_row"]))
+        for panel, header, first, last in class_panels:
+            page = panel["anchor"]["page"]
+            class_header, *_ = read_line_spans(document, page, header)
+            labels = [spans[0].text for index in range(first + 1, last + 1)
+                      if (spans := read_line_spans(document, page, index)) and column_spans_overlap(class_header, spans[0])]
+            if labels != ["Indicated", "Inferred", "Total"]:
+                return None
+        verify_printed_group(details["same_resource_total"]["Tonnes"]["literal"],
+                             [lanes[1].text, selected["raw_value"]], ceiling=None)
+    return lanes[-1], selected, class_row, heading
