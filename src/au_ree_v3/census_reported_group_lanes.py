@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from .census_class_section_resources import (
     class_section_resource_facts, native_class_subtotal_facts, native_reported_mi_grade_facts, reaffirmed_contained_subtotal_facts,
-    reported_contained_partition_facts,
+    reported_contained_partition_facts, single_indicated_prospect_facts,
 )
 from .census_combined_resource_grid import read_matching_combined_estimate, read_published_class_grade
 from .census_display_evidence import source_anchor
@@ -453,8 +453,10 @@ def _published_magnet_inputs(document, entries, binding):
 
 
 def _published_magnet_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    quantities = (("inf_treo_grade", "Inferred", "TREO", "ppm"), ("mi_treo_grade", "Indicated", "TREO", "ppm"),
+                  ("mi_ore_mt", "Indicated", "ORE", "Mt"))
     for binding in bindings:
-        requested = [(field, role) for field, role in (("inf_treo_grade", "Inferred"), ("mi_treo_grade", "Indicated"))
+        requested = [(field, role, basis, units) for field, role, basis, units in quantities
                      if binding.get(role.casefold()) and not entries.get(field)]
         if ((entries.get("magnet_reo") and not requested) or binding["project_id"] != project.project_id
                 or (edition := scoped.get(binding["source_sha256"])) is None):
@@ -470,7 +472,7 @@ def _published_magnet_facts(entries, bindings, project, scoped, survey, qualifie
         if not result:
             continue
         parent, native, (value, raw_value, unit, raw_unit, material, details, precision) = result
-        for field, role in requested:
+        for field, role, basis, units in requested:
             try:
                 classified = read_selected_in_situ_grade(document, entries, binding, details, temporal, role)
             except (DocumentError, IndexError, ValueError):
@@ -478,15 +480,16 @@ def _published_magnet_facts(entries, bindings, project, scoped, survey, qualifie
             if not classified:
                 continue
             span, selected, class_row, heading = classified
-            grade = span.text
-            _, low, high = reported_interval(grade)
-            proof = source_anchor(edition, page=span.physical_page, locator=span.locator, quote=grade, rule=RULE,
+            native_value = class_row["Tonnes"]["value"] if basis == "ORE" else span.to_dict()
+            token = native_value["text"]
+            _, low, high = reported_interval(token)
+            proof = source_anchor(edition, page=native_value["physical_page"], locator=native_value["locator"], quote=token, rule=RULE,
                                   published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
-                                  class_row=class_row, native_value=span.to_dict(), in_situ_heading=heading,
+                                  class_row=class_row, native_value=native_value, in_situ_heading=heading,
                                   ore_witness=selected["evidence"], display_only=True, **details, **timing)
             context = {key: selected[key] for key in ("scope", "statement_id", "statement_date", "material")}
-            yield field, grade, proof, {**context, "basis": "TREO", "unit": "ppm", "raw_unit": "ppm",
-                                       "raw_value": grade, "category": f"{role.upper()}_ONLY",
+            yield field, token, proof, {**context, "basis": basis, "unit": units, "raw_unit": units,
+                                       "raw_value": token, "category": f"{role.upper()}_ONLY",
                                        "native_precision": (format(low, "f"), format(high, "f"))}
         if entries.get("magnet_reo"):
             continue
@@ -913,6 +916,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
                                           registered.project_id, scoped, survey, qualified, cutoff)
     yield from native_reported_mi_grade_facts(entries, spec.get("native_reported_mi_grades", ()),
                                               registered.project_id, scoped, survey, qualified, cutoff)
+    yield from single_indicated_prospect_facts(entries, spec.get("single_indicated_prospects", ()),
+                                               registered.project_id, scoped, survey, qualified, cutoff)
     yield from reported_contained_partition_facts(entries, spec.get("reported_contained_partitions", ()),
                                                  registered.project_id, scoped, survey, qualified, cutoff)
     yield from reaffirmed_contained_subtotal_facts(entries, spec.get("reaffirmed_contained_subtotals", ()),
