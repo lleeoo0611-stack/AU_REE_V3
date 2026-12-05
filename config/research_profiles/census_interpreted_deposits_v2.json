@@ -136,6 +136,28 @@
   ],
   "reported_hosts": [
     {
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "scope": "Yttria",
+      "source_sha256": "052978bdb7f905bdbbb309668ffa3ca7bf7c59d8a39a1d35b225808e30ced8e7",
+      "url": "https://announcements.asx.com.au/asxpdf/20230509/pdf/05phqw413lkn0w.pdf",
+      "intake_sha256": "9a286b49dd8f6410cfe67f562a2a7f1f2fba2614b35415070b3c846da9429d51",
+      "page": 3,
+      "quote": "To date, drill results at Yttria are defining a ~2km wide zone of near surface clay hosted REE up to 25m thick, but remaining open to the east and west, and along strike.",
+      "issuer": {
+        "page": 1,
+        "quote": "Asra Minerals Limited",
+        "context": "Asra Minerals Limited Phone"
+      },
+      "ticker": {
+        "page": 1,
+        "quote": "ASX: ASR"
+      },
+      "publication": {
+        "page": 1,
+        "quote": "9 May 2023"
+      }
+    },
+    {
       "project_id": "AU-785536db5ff12c25350d",
       "scope": "Circle Valley",
       "page": 8,

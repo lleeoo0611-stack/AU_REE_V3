@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from dataclasses import asdict, replace
+from datetime import UTC, datetime
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -69,6 +70,45 @@ def exact_dated_asx_pdf(store, pin, timezone):
     record = {"schema": PUBLICATION_SCHEMA, "kind": "ASX_DATED_EDITION_PATH", "source_sha256": sha, "capture_sha256": intake}
     proof = verify_publisher_edition(record, receipt={"requested_url": url, "final_url": url}, edition=edition,
                                      timezone=timezone, reference_sha=intake)
+    return edition, proof
+
+
+def exact_archived_government_pdf(store, pin, timezone):
+    """Prove a public archive bound for the same PDF served by its government publisher."""
+    url, digest = pin["url"], pin["source_sha256"]
+    publisher = urlsplit(url)
+    if (publisher.scheme != "https" or not publisher.netloc.endswith(".gov.au")
+            or publisher.fragment or publisher.query or not publisher.path.lower().endswith(".pdf")):
+        raise ValueError("A government PDF archive requires a public publisher document URL")
+    lookup = pin["archive_lookup_url"]
+    parsed = urlsplit(lookup)
+    query = parse_qs(parsed.query)
+    if (parsed.scheme, parsed.netloc, parsed.path, parsed.fragment) != ("https", "archive.org", "/wayback/available", "") or (
+            query.get("url") != [url]):
+        raise ValueError("The public archive index must identify the exact publisher URL")
+    index = exact_public_response(store, public_intake_rows(store, pin["archive_lookup_intake_sha256"]),
+                                  lookup, "application/json")
+    indexed = json.loads(store.read(index["sha256"]))
+    snapshot = indexed["archived_snapshots"]["closest"]
+    stamp = snapshot["timestamp"]
+    listed = urlsplit(snapshot["url"])
+    if (indexed["url"] != url or snapshot["available"] is not True or snapshot["status"] != "200"
+            or not re.fullmatch(r"\d{14}", stamp)
+            or listed._replace(scheme="https").geturl() != f"https://web.archive.org/web/{stamp}/{url}"):
+        raise ValueError("The archive index does not attest the exact original response")
+    archive_url = f"https://web.archive.org/web/{stamp}id_/{url}"
+    archive_intake = pin["archive_intake_sha256"]
+    direct = exact_public_response(store, public_intake_rows(store, pin["intake_sha256"]), url, "application/pdf")
+    archived = exact_public_response(store, public_intake_rows(store, archive_intake), archive_url, "application/pdf")
+    instant = datetime.strptime(stamp, "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+    if ((direct["sha256"], archived["sha256"]) != (digest, digest)
+            or instant > datetime.fromisoformat(archived["at"])):
+        raise ValueError("Publisher and public archive do not have the same PDF edition")
+    edition = {"sha256": digest, "url": url, "final_url": url, "kind": "pdf",
+               "receipt_sha256": pin["intake_sha256"], "source_key": f"display-archive-{digest[:24]}",
+               "acquired_at": direct["at"], "archived_capture_sha256": archive_intake}
+    proof = TemporalEvidence(digest, "ARCHIVED_PUBLIC_CAPTURE", instant.astimezone(timezone).date().isoformat(),
+                             archive_url, archive_intake)
     return edition, proof
 
 

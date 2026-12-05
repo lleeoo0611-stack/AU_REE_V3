@@ -208,6 +208,9 @@ _MINERAL_SAND_STYLE = {
         r"^The [^.]{1,65} deposit is a traditional mineral sands deposit\. Located in [^,.]{1,80}, "
         r"the deposit has significant zircon and rutile assemblages\.?$",
         r"^[\w -]{1,65} is a world-scale mineral sands deposit, containing a rich zircon-titanium HM assemblage$",
+        r"^The [\w -]{1,65} deposit is hosted by fine[- ]grained,? silty sands of the [\w -]{1,85} Sands\. "
+        r"The stratigraphic position and fine grain size distribution of the heavy mineral(?:s)? "
+        r"is indicative that the sediments were laid down in a lower energy marine setting\.$",
     ),
     "placer": (r"^The deposit is an? (?:continuous, )?(?:strandline-type )?mineral sands? placer deposit\b",),
 }
@@ -240,6 +243,9 @@ def matches_named_sedimentary_heavy_minerals(classification, host, scope):
 
 
 _REPORTED_CLAY_RELATIONS = (
+    r"(?:To date, )?drill results at [A-Za-z][\w -]{0,65} (?:have defined|are defining) "
+    r"a (?:~?\d+(?:\.\d+)?\s*km wide )?zone of near[- ]surface clay[- ]hosted REE"
+    r"(?: up to \d+(?:\.\d+)?\s*m thick)?(?:, but remaining open to the [\w , -]{1,80})?\.",
     r"The mineralisation is hosted in (?:weathered residual )?saprolitic clays? derived from [^.]+\.",
     r"(?:This )?proof[- ]of[- ]concept drilling (?:effectively )?demonstrated that substantial concentrations of "
     r"REEs? are hosted in the (?:deeper )?clay trap zones within the weathering profile [^.]+\.",
