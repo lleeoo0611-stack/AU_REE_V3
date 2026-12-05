@@ -1,0 +1,295 @@
+{
+  "base_commit": "9f7e4bbec0ddb752d8f8c7d21d409f54abf4b6f0",
+  "candidate_id": "3c0661ce2fad2bad34b66936c1c5cca0b8f8744edc064ec2fef413208f3f8604",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "9f7e4bbec0ddb752d8f8c7d21d409f54abf4b6f0",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47488672922/job/145576144914",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47488673003/job/145576145029",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47488672922/job/145576145140",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47488672922/job/145576145150",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47488673947/job/145576152543",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47488676521/job/145576159540"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 4,
+      "reason": "Historical month and original raster evidence passed desktop and mobile, served and offline.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 77,
+      "reason": "Every scoped NdPr gap has a source readback and first recorded gate.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "Exactly one historical composition cell changed from missing to populated.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both candidate projections have identical byte fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Formal F2 and F4 full replay and F5 were blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal verification CSV and research input fingerprints match the prior candidate.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1530,
+      "reason": "Evidence binding and other non-access gates remain open.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 1,
+      "reason": "One of 50 targeted new display cells, shortfall 49.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1207,
+      1208
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      191,
+      191
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.180837,
+    "src_python_loc": 109,
+    "tests_python_loc": 28,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "52152f4227cc0e9f2058e17961a1b00350172a08",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_reported_ndpr_archive_r310.md",
+      "docs/research/census_reported_ndpr_archive_r310.json.gz",
+      "docs/research/census_remaining_cells_r310.json.gz",
+      "docs/research/round_summary_r310.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "config/research_profiles/census_archived_oxide_panels_v1.json",
+      "src/au_ree_v3/census_archived_oxides.py",
+      "src/au_ree_v3/census_raster_resources.py",
+      "tests/test_census_oxide_disclosure.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Cohort scan ran twice using CAS A/B plus the two directly retained exact intake objects. Cold candidate replay used two separately staged complete CAS copies with network blocked. Setup, development, fetch and reporting costs were unmeasured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 17.348,
+    "parse": 55.159,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1667,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "541ec06ae5d1e1fb174ff74dd4473d60776def5ad88d9160a33d414816f7b0c7",
+    "before": 1666,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r310/",
+    "changed_cells": 1,
+    "cohort": 77,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 506000,
+        "seconds": 108.852,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 506516,
+        "seconds": 107.348,
+        "side": "b"
+      }
+    ],
+    "display_cell_differences": [
+      [
+        "AU-216d0983f6892f9b58f9",
+        "ndpr"
+      ]
+    ],
+    "first_gates": {
+      "CHEMICAL_BASIS": 1,
+      "FORMULA_INPUTS": 9,
+      "LOCATOR": 44,
+      "MATERIAL_BASIS": 4,
+      "PROJECT_SCOPE": 4,
+      "PUBLICATION_DATE": 1,
+      "RESOURCE_STATEMENT": 13
+    },
+    "independent_oracle": {
+      "edition_month": "2025-01",
+      "engine": "Poppler page raster and pdfplumber native-text verification",
+      "native": {
+        "edition": "MEC Jan",
+        "lane": "NdPr",
+        "unit": "ppm",
+        "value": "88"
+      },
+      "original_sha256": "428de05d829526f5847afea398a1421726dd3937c0dbe05f6e7d8370fa8669af",
+      "page": 27,
+      "raster_sha256": "349dbde90dafc53dbe9505e6c5fcf7e51a622d60e291f8771e432c72371f9bde",
+      "source_sha256": "9e1dec8ca44cc6c598f7cf7f7b1a45b982ad2c1baba56e9becb05b51cd4774c7",
+      "status": "PASS"
+    },
+    "local_unit": {
+      "attempted": 1238,
+      "passed": 1113,
+      "skipped": 125
+    },
+    "new_present": 1,
+    "prior_main_ci_only": true,
+    "reason_only_changes": 0,
+    "remaining_blank": 2518,
+    "remaining_ledger": {
+      "gzip_sha256": "a860b05f2177f1b4b06886e04f314821384a613d2d1be2493c3586c868efa052",
+      "path": "docs/research/census_remaining_cells_r310.json.gz"
+    },
+    "replay_artifact_sha256": {
+      "census.csv": "17549ce59e181cc178b4a83a7923df5dbdfc76822a008d51d926d914347341e9",
+      "census.json": "b7d4250fb843f7b8fc9e57343907bc628eeff785f8ff04ab00779077cd71c0a5",
+      "census_long.csv": "e32e8e2c88d48e706bb903c9ae61ac072b74c5de78b006b3d33b2e512daf3f3c",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "b7b49adbd2e63635b9d2f92ef3ed946a06b3d32807a781ec3c0d2dfc157dbf33",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "source_acquisitions": {
+      "FETCHED": 2
+    },
+    "still_open_non_access": 1530
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
