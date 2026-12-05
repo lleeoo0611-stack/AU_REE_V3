@@ -563,3 +563,5 @@ R313 回讀最近完成研究欄的 71 個缺格。兩份 CAS 的 178 份 PDF �
 R314 回讀 76 個 NdPr 缺格及原報表頭。新增分類列定位與獨立原件核對，候選展示仍為 1,667 格。[逐格核對、阻礙及雙 CAS 重播](../research/census_ndpr_resource_panels_r314.md)
 
 R315 由 Jupiter 概略研究原報的同版年產情境核驗「預定投產」2032 年，Census 候選增至 1,668 格。首次 MREC 產出與銷售保留工程假設角色。[逐格查核及冷重播](../research/census_planned_start_base_case_r315.md)
+
+R316 完成預估年產欄 72 個空格的逐格查核，保留 1,668 格有值及原候選。[第一關、原件紀錄與雙 CAS 重播](../research/census_annual_product_scope_r316.md)
