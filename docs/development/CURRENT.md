@@ -521,3 +521,5 @@ R292 從三份分類原報補入 Dubbo、Goschen Central 與 Wolverine 的 M&I �
 R293 補入 Dubbo、Goschen Central、Splinter Rock 與 Wolverine 的分類礦石量，候選展示增至 1,634 格。[逐格原件與雙 CAS 重播](../research/census_classified_ore_tonnage_evidence_r293.md)
 
 R294 補入 Splinter Rock 與 Luni 的 Inferred 礦石量，候選展示增至 1,636 格。[逐格原件與雙 CAS 重播](../research/census_inferred_ore_tonnage_evidence_r294.md)
+
+R295 補入 Mt Weld 原報 29,800 噸 Dy＋Tb，候選展示增至 1,637 格。[逐格核對與重播](../research/census_dytb_issuer_evidence_r295.md)

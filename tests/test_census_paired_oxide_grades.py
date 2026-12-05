@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 
 from au_ree_v3.census_display_paired_oxides import (
-    paired_cerium_mass, paired_original_oxide_grades, reconcile_reported_dytb_mass, verify_magnet_group_definition,
+    paired_cerium_mass, paired_original_oxide_grades, read_issuer_resource_dytb, reconcile_reported_dytb_mass,
+    verify_magnet_group_definition,
 )
 from au_ree_v3.census_resource_quantity_lanes import read_quantity_lane
 from au_ree_v3.documents import PDFDocument
@@ -20,6 +21,32 @@ def _line(columns):
 
 
 class ReportedDyTbEndowmentTests(TestCase):
+    def test_published_mass_stays_with_its_printed_deposit_and_resource_role(self):
+        sha = "a" * 64
+        related = "The Example Rare Earth Mineral Resources estimate is now 100 million tonnes."
+        statement = "The Example deposit mineral resource now contains 29,800 combined tonnes of terbium and dysprosium oxides."
+        pin = {"subject": "Example deposit", "report_date": "2024-08-05",
+               "notice_date": {"page": 1, "locator": "PDF page 1, line 1", "quote": "5 August 2024"},
+               "related_resource": {"page": 1, "locator": "PDF page 1, line 2", "quote": related},
+               "quantity": {"page": 2, "locator": "PDF page 2, line 1", "quote": statement}}
+        context = {"statement_id": "original-context", "evidence": {"page": 1, "quote": related, "sha256": sha}}
+
+        def read(text, *, estimate=context, date="2024-08-05"):
+            actual = {**pin, "report_date": date, "quantity": {**pin["quantity"], "quote": text}}
+            document = PDFDocument(sha, (f"5 August 2024\n{related}", text), "fixture")
+            return read_issuer_resource_dytb(document, actual, estimate)
+
+        self.assertEqual(read(statement)[:2], ("29,800", "Example deposit mineral resource"))
+        for text in (statement.replace("mineral resource", "ore reserves"),
+                     statement.replace("terbium and dysprosium", "neodymium and praseodymium"),
+                     statement.replace("Example deposit", "Neighbour deposit")):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                read(text)
+        with self.assertRaises(ValueError):
+            read(statement, date="2024-08-06")
+        with self.assertRaises(ValueError):
+            read(statement, estimate={**context, "evidence": {**context["evidence"], "sha256": "b" * 64}})
+
     def test_only_reconciles_both_original_components_at_declared_precision(self):
         bounds = reconcile_reported_dytb_mass("5,000", ("4,272", "719"), significant_figures=1)
         self.assertEqual(tuple(map(str, bounds)), ("4500", "5500"))

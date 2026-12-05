@@ -8,8 +8,9 @@ import re
 from .census_composition_formulas import BY_GROUP, REGISTRY_V2_SHA256, Quantity, evaluate_formula, registered_formula
 from .census_display_evidence import display_temporal, source_anchor
 from .census_public_disclosures import replay_public_disclosure
-from .census_resource_quantity_lanes import bound_line_anchor, read_panel_cells, read_quantity_lane, verify_printed_group
+from .census_resource_quantity_lanes import bound_line_anchor, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, TOTAL_REO_15
+from .development import publication_calendar_date
 from .derivation_math import converted_reported_interval
 from .documents import DocumentError
 from .normalization import reported_interval
@@ -32,6 +33,10 @@ _ENDOWMENT = re.compile(rf"^~(?P<amount>{NUMBER})t DyTb \(Dysprosium &$", re.I)
 _RESTATE = re.compile(rf"^(?P<ore>{NUMBER})Mt @ (?P<grade>{NUMBER})ppm TREO, (?P<contained>{NUMBER})t$")
 _NAMED_MASSES = re.compile(rf"^({NUMBER}) tonnes of dysprosium \(Dy2O3\) and ({NUMBER}) tonnes of terbium \(Tb4O7\)$")
 _NAMED_MAGNET_GROUP = re.compile(r"MREO: the sum of ((?:[A-Za-z0-9]+, ){3}[A-Za-z0-9]+)\.")
+_PUBLISHED_RESOURCE_MASS = re.compile(
+    rf"The (?P<subject>.+?) mineral resource (?:now )?contains (?P<amount>{NUMBER}) combined tonnes of "
+    r"(?:terbium and dysprosium|dysprosium and terbium) oxides\.", re.I,
+)
 
 
 def _linked_cutoff(entries, primary, edition, document):
@@ -274,6 +279,54 @@ def reconcile_reported_dytb_mass(token, component_tokens, *, significant_figures
     return lower, upper
 
 
+def read_issuer_resource_dytb(document, pin, resource_context):
+    """Recover the issuer's explicitly named deposit-level mass, keeping its printed scope."""
+    notice = bound_line_anchor(document, pin["notice_date"])
+    stated = bound_line_anchor(document, pin["quantity"])
+    related = bound_line_anchor(document, pin["related_resource"])
+    match = _PUBLISHED_RESOURCE_MASS.fullmatch(stated["quote"]) if stated else None
+    context = resource_context["evidence"]
+    if (not notice or publication_calendar_date(notice["quote"]) != pin["report_date"]
+            or not match or match["subject"].casefold() != pin["subject"].casefold()
+            or not related or (related["page"], related["quote"]) != (context["page"], context["quote"])
+            or context["sha256"] != document.source_sha256 or not resource_context["statement_id"]):
+        raise ValueError("The report does not corroborate the named deposit resource and printed aggregate")
+    token = match["amount"]
+    if reported_interval(token)[0] <= 0:
+        raise ValueError("The printed absolute resource mass must be positive")
+    return token, match["subject"] + " mineral resource", stated, notice, related
+
+
+def issuer_resource_dytb_facts(entries, project, scoped, survey, qualified, profile, cutoff):
+    """Use the existing temporal decision and expose only the directly reported quantity."""
+    pin = profile.get("issuer_resource_mass", {}).get(project.project_id)
+    if not pin or not cutoff or entries.get("hree_dytb"):
+        return
+    source = pin["source_sha256"]
+    edition = scoped.get(source)
+    temporal = display_temporal(qualified, edition) if edition else None
+    related = unique_match(item for item in entries.get("mre_scope", ()) if item["evidence"]["sha256"] == source
+                           and item["scope"] == pin["related_scope"])
+    if not related or not temporal or temporal.status != "ELIGIBLE" or pin["report_date"] > cutoff:
+        return
+    document = survey.document(source)
+    if document is None:
+        return
+    try:
+        token, scope, anchor, notice, reference = read_issuer_resource_dytb(document, pin, related)
+    except (DocumentError, IndexError, KeyError, ValueError):
+        return
+    proof = source_anchor(edition, **anchor, published_at=temporal.publication_date or "",
+                          temporal_decision_id=temporal.decision_id, rule=profile["schema"],
+                          publisher_notice_date=notice, related_resource_context=reference,
+                          display_only=True, resource_partition_disclosed=False)
+    yield "hree_dytb", token, proof, {
+        "raw_value": token, "raw_unit": "t", "unit": "t", "basis": "Dy2O3+Tb4O7",
+        "category": "TOTAL_UNSPECIFIED", "scope": scope, "statement_id": digest([source, anchor["locator"], scope]),
+        "material": "ORIGINAL_RESOURCE_CONTAINED_OXIDES",
+    }
+
+
 def _printed_endowment(document, case):
     anchors = {key: bound_line_anchor(document, spec) for key, spec in case["slide"].items()}
     if not all(anchors.values()) or len({anchor["page"] for anchor in anchors.values()}) != 1:
@@ -434,6 +487,8 @@ def reported_dytb_endowments(entries, project, scoped, survey, eligibility, prof
 
 def paired_oxide_resource_facts(entries, project, scoped, survey, eligibility, inputs, cutoff):
     yield from paired_original_oxide_grades(entries, project, scoped, survey, eligibility)
+    yield from issuer_resource_dytb_facts(entries, project, scoped, survey, eligibility,
+                                        inputs["census_reported_dytb_endowments_v1"], cutoff)
     yield from reported_dytb_endowments(
         entries, project, scoped, survey, eligibility, inputs["census_reported_dytb_endowments_v1"], cutoff,
     )
