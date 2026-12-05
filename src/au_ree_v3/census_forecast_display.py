@@ -16,7 +16,7 @@ from .exchange_listing import same_registered_issuer
 from .forecast import forecast_display_labels, review_captured_production_scenario
 from .normalization import reported_interval
 from .observations import NUMBER
-from .resource_table_binding import column_spans_overlap, is_numbered_table_caption
+from .resource_table_binding import column_spans_overlap, header_column_rail, is_numbered_table_caption
 from .sources import IntegrityError, validate_edition_proofs
 from .table_geometry import open_table_geometry
 
@@ -25,6 +25,7 @@ _REPORTED_ENVELOPES = "census-reported-production-envelopes-v1"
 _REPORTED_SHIPMENTS = "census-reported-product-shipments-v1"
 _ANNUAL_PRODUCT_TABLE = "census-native-annual-product-table-v1"
 _PRODUCT_DESCRIPTION = "census-native-study-product-description-v1"
+_STAGED_PRODUCT_RATE = "census-native-staged-product-rate-v1"
 _STEADY_STATE_PRODUCT = "census-native-steady-state-production-v1"
 _ARCHIVED_STUDY_PRODUCT = "census-archived-study-product-v1"
 _ARCHIVED_STUDY_RATE = "census-archived-study-annual-rate-v1"
@@ -62,6 +63,8 @@ _STAGED_OUTPUTS = re.compile(
     r"a (?P<first>direct shipping ore \(DSO\) rock phosphate) and a "
     r"(?P<second>phosphate[-–]rare earth mineral concentrate)\.", re.I,
 )
+_PRODUCTION_STAGE = re.compile(r"Stage [1-9]\d*[a-z]?")
+_DRY_ANNUAL_RATE = re.compile(r"Av\. prod\. rate \(dry\) \((?P<unit>ktpa|tpa)\)")
 _OUTBOUND_PROCESSING = re.compile(
     r"The (?P<material>[A-Z][A-Z0-9]{1,9}) (?:is|will be) transported by (?:freight|rail|road|truck|ship) "
     r"to [\w .’'-]+ (?:port|terminal) for further processing", re.I,
@@ -323,6 +326,78 @@ def product_description_rows(pin, editions, project, survey, timezone, cutoff, s
         }
 
 
+def _production_stage_lanes(document, page, rows, headers):
+    labels = ("Product type", _DRY_ANNUAL_RATE, "Duration (yr)")
+    lanes = []
+    for row, label in zip(rows, labels, strict=True):
+        title, *values = read_line_spans(document, page, row)
+        valid = label.fullmatch(title.text) if isinstance(label, re.Pattern) else title.text == label
+        rails = tuple(header_column_rail(span, headers, False) for span in values)
+        if not valid or rails != headers:
+            raise ValueError("Staged production rows must bind uniquely to the printed stage headings")
+        lanes.append((title, values))
+    return lanes
+
+
+def read_staged_production_table(document, table):
+    """Read phase-specific dry product rates and durations from one study's nominal case."""
+    page, header = table["page"], table["header_line"]
+    product, rate, duration = table["row_lines"]
+    caption = bound_line_anchor(document, table["caption"])
+    if not (caption and caption["page"] == page and re.fullmatch(
+            r"Table \d+(?:-\d+)?: Project financial metrics [–—-] nominal case", caption["quote"], re.I)):
+        raise ValueError("Staged product rates require the named nominal-case table")
+    caption_line = int(caption["locator"].rsplit(" ", 1)[-1])
+    if not caption_line < header < product < rate < duration:
+        raise ValueError("Production rows must follow their scenario and heading")
+    if any(is_numbered_table_caption(document.locate(page, line=line).text)
+           for line in range(caption_line + 1, duration + 1)):
+        raise ValueError("Staged product rates cannot cross table boundaries")
+    title, *stages = read_line_spans(document, page, header)
+    if (title.text != "Production physicals" or len(stages) < 2 or len(set(s.text for s in stages)) != len(stages)
+            or not all(_PRODUCTION_STAGE.fullmatch(s.text) for s in stages)):
+        raise ValueError("Staged production requires distinct printed phase headings")
+    (product_name, products), (rate_name, rates), (duration_name, durations) = _production_stage_lanes(
+        document, page, (product, rate, duration), tuple(stages))
+    if not all(re.fullmatch(r"[A-Za-z][A-Za-z -]*", label.text) for label in products):
+        raise ValueError("Each phase needs an identified product")
+    if not all(re.fullmatch(NUMBER, value.text) and reported_interval(value.text)[0] > 0 for value in (*rates, *durations)):
+        raise ValueError("Each phase needs a positive rate and duration")
+    scope = {"table_caption": caption, "production_heading": title.to_dict(), "product_row": product_name.to_dict(),
+             "annual_rate_row": rate_name.to_dict(), "duration_row": duration_name.to_dict()}
+    return _DRY_ANNUAL_RATE.fullmatch(rate_name.text)["unit"], scope, tuple(zip(stages, products, rates, durations, strict=True))
+
+
+def staged_product_rate_rows(pin, editions, project, survey, timezone, cutoff, studies):
+    """Project the original rates under their verified study and individual stage periods."""
+    edition, document, proofs = _bound_forecast_document(pin, editions, project, survey, timezone)
+    study = _product_description_study(pin, project, document, edition, proofs, cutoff, studies)
+    if not (study and pin.get("issuer_notice")):
+        return
+    table = pin["staged_production"]
+    if table["page"] <= pin["page"]:
+        return
+    raw_unit, scope, readings = read_staged_production_table(document, table)
+    unit = "kt/yr" if raw_unit == "ktpa" else "t/yr"
+    day, date_basis, publication, evidence = study
+    for stage, product, amount, duration in readings:
+        _, low, high = reported_interval(amount.text)
+        quote = " ".join(document.locate(amount.physical_page, line=amount.line).text.split())
+        anchor = source_anchor(edition, page=amount.physical_page, quote=quote, locator=amount.to_dict()["locator"],
+                               published_at=publication, rule=_STAGED_PRODUCT_RATE,
+                               receipt_sha256=edition["receipt_sha256"], **evidence, **scope,
+                               phase_heading=stage.to_dict(), printed_product=product.to_dict(),
+                               printed_rate=amount.to_dict(), printed_duration=duration.to_dict(),
+                               printed_decimal_interval=[format(n, "f") for n in (low, high)])
+        yield "forecast_annual_output", amount.text, "FORECAST", anchor, {
+            "scope": project.name, "statement_date": day, "date_basis": date_basis,
+            "raw_value": amount.text, "raw_unit": raw_unit, "unit": unit,
+            "context": {"role": "FORECAST", "period": f"{stage.text} average ({duration.text} yr)",
+                        "scenario": "Nominal case", "material_basis": "Dry product", "product_basis": product.text,
+                        "product_label": product.text},
+        }
+
+
 def read_steady_state_product(document, profile):
     """Read the forecast rate and check it against the separately reported product and period."""
     table, product, crosscheck = (bound_line_anchor(document, profile[key]) for key in ("table", "product", "crosscheck"))
@@ -504,8 +579,11 @@ def configured_product_descriptions(bindings, editions, project, survey, timezon
                     yield from archived_study_product_rows(pin, survey, cutoff, studies)
                 if "forecast_annual_output" in pending and "annual_rate" in pin:
                     yield from archived_study_rate_rows(pin, survey, cutoff, studies)
-            elif "product" in pending:
-                yield from product_description_rows(pin, by_document, project, survey, timezone, cutoff, studies)
+            else:
+                if "product" in pending:
+                    yield from product_description_rows(pin, by_document, project, survey, timezone, cutoff, studies)
+                if "staged_production" in pin and "forecast_annual_output" in pending:
+                    yield from staged_product_rate_rows(pin, by_document, project, survey, timezone, cutoff, studies)
         except (OSError, KeyError, ValueError, DocumentError, IntegrityError):
             continue
 
