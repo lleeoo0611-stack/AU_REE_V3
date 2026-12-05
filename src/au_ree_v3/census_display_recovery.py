@@ -52,6 +52,11 @@ _TARGET_START_BOUND = re.compile(
     re.I,
 )
 _DATED_STUDY_NAME = re.compile(r"(.+?)\s+(?:PFS|DFS|BFS|Scoping Study)\s+\(20\d{2}\)", re.I)
+_BASE_CASE_FIRST_PRODUCT = re.compile(
+    rf"^The Base Case financial model assumes (?:construction commencing in {_DATE_WINDOW} and )?"
+    rf"(?P<claim>first (?P<product>MREC|MREO) production and sales commencing in (?P<date>{_DATE_WINDOW}))\.",
+    re.I,
+)
 _CLASSES = (
     (re.compile(r"Sub[- ]?total", re.I), "UNASSIGNED_SUBTOTAL", None),
     (re.compile(r"(?:ALL )?Indicated", re.I), "INDICATED_ONLY", "mi"),
@@ -305,11 +310,28 @@ def shared_issuer_websites(projects, registered, registry_sha):
                     "issuer_reference_project_id": source_id, "project_registry_sha256": registry_sha}}}
 
 
-def _planned_start_tokens(lines, index, study):
+def _schedule_end_line(lines, index, quote):
+    return next((end + 1 for end in range(index, min(index + 3, len(lines)))
+                 if len(" ".join(lines[index:end + 1])) >= len(quote)), index + 1)
+
+
+def _base_case_start_tokens(lines, index, forecast):
+    scenario = forecast.get("context", {})
+    if scenario.get("scenario") != "BASE_CASE_LIFE_OF_MINE_AVERAGE":
+        return
+    text = " ".join(lines[index:index + 3])
+    match = _BASE_CASE_FIRST_PRODUCT.match(text)
+    if not match or scenario.get("product_basis") != f'CONTAINED_TREO_IN_{match["product"].upper()}':
+        return
+    yield match["date"], match["claim"], match[0], _schedule_end_line(lines, index, match[0])
+
+
+def _planned_start_tokens(lines, index, forecast):
     line = lines[index]
     for match in _START.finditer(line):
         yield match["after"] or match["before"], match[0], line, index + 1
-    asset = _DATED_STUDY_NAME.fullmatch(study)
+    yield from _base_case_start_tokens(lines, index, forecast)
+    asset = _DATED_STUDY_NAME.fullmatch(forecast["scope"])
     if not asset:
         return
     # Retain a wrapped target only when its own sentence names the study asset.
@@ -319,8 +341,7 @@ def _planned_start_tokens(lines, index, study):
         if not re.search(rf"(?<!\w){re.escape(asset[1])}(?!\w)", sentence, re.I):
             continue
         quote = line[:match.end()] + sentence
-        end_line = next((end + 1 for end in range(index, min(index + 3, len(lines)))
-                         if len(" ".join(lines[index:end + 1])) >= len(quote)), index + 1)
+        end_line = _schedule_end_line(lines, index, quote)
         yield match["bound"], match["claim"], quote, end_line
 
 
@@ -331,12 +352,12 @@ def planned_production_dates(forecasts, scoped, survey, eligible):
         sha = context["evidence"]["sha256"]
         source = scoped.get(sha)
         temporal = display_temporal(eligible, source) if source else None
-        if not temporal or len(source["project_ids"]) != 1:
+        if not temporal or temporal.status != "ELIGIBLE" or len(source["project_ids"]) != 1:
             continue
         for page, native in enumerate(survey.pages(sha), 1):
             lines = tuple(map(_plain, native.splitlines()))
             for index in range(len(lines)):
-                for token, trigger, quote, end in _planned_start_tokens(lines, index, context["scope"]):
+                for token, trigger, quote, end in _planned_start_tokens(lines, index, context):
                     line = index + 1
                     locator = f"line {line}" if line == end else f"lines {line}-{end}"
                     proof = source_anchor(source, page=page, quote=quote, locator=f"PDF page {page}, {locator}",
