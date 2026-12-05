@@ -545,3 +545,5 @@ R304 對 70 個座標缺格回讀固定原件，並從 Geoscience Australia 封�
 R305 從同一版公開 ASX 附表核驗 Nolans 99 ppm 與 Wolverine 960 ppm 的 Dy＋Tb 品位，候選展示增至 1,655 格。[逐格收據與重播](../research/census_compiled_dytb_grades_r305.md)
 
 R306 核對 North Stanmore 2025-08 原報的五個全資源氧化物品位，候選展示 1,660 格。各格保留歷史日期。[原件、逐格與重播](../research/census_archived_oxide_readback_r306.md)
+
+R307 從 ASX 公開的 Wudinna 附件回讀四個 2023 歷史氧化物品位，保留兩層表頭與時間血緣，候選展示 1,664 格。[逐格與重播](../research/census_archived_ree_subtables_r307.md)
