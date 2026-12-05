@@ -71,9 +71,9 @@ def _nearest_heading(span, headings):
     return unique_match(heading for heading in headings if distances[heading] == min(distances.values()))
 
 
-def _nearest_panel_lane(document, page, header, units, row, field, unit):
+def _nearest_panel_lane(document, page, header, units, row, field, unit, locator=None):
     headings = read_line_spans(document, page, header)
-    heading = unique_match(part for part in headings if part.text == field)
+    heading = unique_match(part for part in headings if part.text == field and (not locator or part.locator == locator))
     if heading is None:
         return None
     witness = unique_match(part for part in read_line_spans(document, page, units)
@@ -222,7 +222,8 @@ def read_panel_cells(document, panel, label, row, required):
     if read_line_spans(document, page, row)[0].text.casefold() != label.casefold():
         raise ValueError("The component or aggregate row label differs")
     if panel.get("alignment") == "NEAREST_HEADER":
-        cells = [_nearest_panel_lane(document, page, header, units, row, field, unit) for field, unit in required]
+        cells = [_nearest_panel_lane(document, page, header, units, row, field, unit,
+                                     panel.get("heading_locators", {}).get(field)) for field, unit in required]
     else:
         cells = [read_quantity_lane(document, page, {"heading": (header, field), "unit_line": units, "unit": unit, "row": row,
                                        "unit_label": panel.get("unit_labels", {}).get(field)})

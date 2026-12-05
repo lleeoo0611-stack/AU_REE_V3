@@ -1,5 +1,232 @@
 {
   "schema": "census-reported-group-lanes-v1",
+  "peer_dytb_compilations": [
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "subject": "Wolverine",
+      "scope": "Wolverine Total Mineral Resource",
+      "scope_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+      "date": "2025-01-15",
+      "cutoff": [
+        "0.15",
+        "%",
+        "TREO"
+      ],
+      "comparison": {
+        "panel": {
+          "anchor": {
+            "page": 43,
+            "line": 5,
+            "locator": "PDF page 43, line 5",
+            "quote": "APPENDIX B: SOURCE DATA FOR PEER COMPARISON GRAPHS – RARE EARTH GRADES"
+          },
+          "anchor_end": 5,
+          "tiers": [
+            9,
+            11
+          ],
+          "alignment": "NEAREST_HEADER"
+        },
+        "row": 27,
+        "disclosure": {
+          "ticker": "BRE",
+          "document_key": "2924-03152731-6A1351196",
+          "source_sha256": "2fe2cdac2b4e2fe990e8340c88bbc2c7545875de0994c79f0bf97c32dc2d5981",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03152731-6A1351196",
+          "intake_sha256": "ce71e3d4475434712c99ed7b3e56254bc36c73029bbc85fe022e19cb59ba1563",
+          "index_intake_sha256": "0d71aad87101087226c93f59182da43f00d5fbc3e3ab381e12dd7c856c106c8a"
+        },
+        "citation": {
+          "page": 43,
+          "line": 26,
+          "locator": "PDF page 43, lines 26-28",
+          "quote": "Northern Minerals JORC Wolverine Mineral Resource Estimate Update, 16 Developer 0.96 340 960 560 5,700 (Wolverine)(5) 2012 January 2025"
+        },
+        "method": {
+          "page": 43,
+          "line": 42,
+          "locator": "PDF page 43, lines 42-44",
+          "quote": "using planned concentrate proportions of 0.07%, 0.25% and 0.15%, respectively, assuming the resource and concentrate have identical relative oxide proportions without differential recovery. (5) Wolverine: January 2025 resource; Wolverine only, excluding other Browns Range deposits and stockpiles; 0.15% TREO cut-off. Table 2 reports Measured 0.1 Mt at 0.91% TREO; Indicated 4.9 Mt at 1.13%; Inferred 2.4 Mt at 0.63%. Individual grades use Table 5: NdPr sums Pr₆O₁₁ and Nd₂O₃; DyTb sums Dy₂O₃ and Tb₄O₇; Gd₂O₃ and Y₂O₃ are directly reported. Source tables contain minor numerical differences. (6) Caldeira: April 2025 resource used for its full oxide inventory; superseded by July 2026’s"
+        }
+      },
+      "grade": {
+        "panel": {
+          "anchor": {
+            "page": 5,
+            "line": 1,
+            "locator": "PDF page 5, lines 1-2",
+            "quote": "Table 2: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported above a 0.15 % TREO cut-off grade."
+          },
+          "anchor_end": 2,
+          "tiers": [
+            5,
+            8
+          ],
+          "alignment": "NEAREST_HEADER",
+          "heading_locators": {
+            "TREO": "PDF page 5, line 5, columns 73-76"
+          }
+        },
+        "row": 42
+      },
+      "components": {
+        "unit": "ppm",
+        "panel": {
+          "anchor": {
+            "page": 6,
+            "line": 16,
+            "locator": "PDF page 6, lines 16-17",
+            "quote": "Table 5: Wolverine Total Mineral Resource estimate at 15 January 2025 reported above a 0.15 % TREO cut-off grade – all TREO variables."
+          },
+          "anchor_end": 17,
+          "tiers": [
+            18,
+            20
+          ],
+          "alignment": "NEAREST_HEADER"
+        },
+        "row": 29,
+        "labels": [
+          "Dy2O3",
+          "TB4O7"
+        ]
+      },
+      "original_witnesses": [
+        {
+          "page": 5,
+          "line": 42,
+          "locator": "PDF page 5, line 42",
+          "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500"
+        },
+        {
+          "page": 5,
+          "line": 34,
+          "locator": "PDF page 5, line 34",
+          "quote": "Wolverine Total Mineral Resource estimate"
+        },
+        {
+          "page": 5,
+          "line": 46,
+          "locator": "PDF page 5, line 46",
+          "quote": "• TREO = Total Rare Earth Oxides – La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3, Y2O3."
+        }
+      ]
+    },
+    {
+      "project_id": "AU-1345edd8165c10930e94",
+      "subject": "Nolans",
+      "scope": "Nolans Bore total Mineral Resources",
+      "scope_sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+      "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+      "date": "2017-06-07",
+      "cutoff": [
+        "1",
+        "%",
+        "TREO"
+      ],
+      "comparison": {
+        "panel": {
+          "anchor": {
+            "page": 43,
+            "line": 5,
+            "locator": "PDF page 43, line 5",
+            "quote": "APPENDIX B: SOURCE DATA FOR PEER COMPARISON GRAPHS – RARE EARTH GRADES"
+          },
+          "anchor_end": 5,
+          "tiers": [
+            9,
+            11
+          ],
+          "alignment": "NEAREST_HEADER"
+        },
+        "row": 19,
+        "disclosure": {
+          "ticker": "BRE",
+          "document_key": "2924-03152731-6A1351196",
+          "source_sha256": "2fe2cdac2b4e2fe990e8340c88bbc2c7545875de0994c79f0bf97c32dc2d5981",
+          "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03152731-6A1351196",
+          "intake_sha256": "ce71e3d4475434712c99ed7b3e56254bc36c73029bbc85fe022e19cb59ba1563",
+          "index_intake_sha256": "0d71aad87101087226c93f59182da43f00d5fbc3e3ab381e12dd7c856c106c8a"
+        },
+        "citation": {
+          "page": 43,
+          "line": 18,
+          "locator": "PDF page 43, lines 18-20",
+          "quote": "Arafura JORC Nolans Project Definitive Feasibility Study Summary Developer 2.60 6,864 99 260 364 (Nolans)(3) 2012 Report, 7 February 2019"
+        },
+        "method": {
+          "page": 43,
+          "line": 39,
+          "locator": "PDF page 43, lines 39-40",
+          "quote": "DyTb, 910 ppm Gd₂O₃ and 1,360 ppm Y₂O₃ by 4.12/6.44, assuming the in-situ resource has the same oxide proportions as the total reserve, including stockpiles and tailings. (3) Nolans: June 2017 resource, DFS Tables 11–12; 1% TREO cut-off. Measured 4.9 Mt at 3.2% TREO; Indicated 30 Mt at 2.7%; Inferred 21 Mt at 2.3%. Individual grades apply published resource proportions of 26.4% NdPr, 0.38% DyTb, 1.0% Gd₂O₃ and 1.4% Y₂O₃ to 26,000 ppm TREO. (4)"
+        }
+      },
+      "grade": {
+        "panel": {
+          "anchor": {
+            "page": 36,
+            "line": 37,
+            "locator": "PDF page 36, lines 37-39",
+            "quote": "Table 11 Statement of Mineral Resources for the Nolans Bore Rare Earth Deposit Announced 7 June 2017 – 1% TREO lower cut-off grade"
+          },
+          "anchor_end": 39,
+          "tiers": [
+            41,
+            42
+          ],
+          "alignment": "NEAREST_HEADER"
+        },
+        "row": 48
+      },
+      "components": {
+        "unit": "% of TREO",
+        "caption": {
+          "page": 37,
+          "line": 5,
+          "locator": "PDF page 37, line 5",
+          "quote": "Percentage Proportion of TREO in the Mineral Resources"
+        },
+        "header": 8,
+        "rows": [
+          22,
+          21
+        ]
+      },
+      "original_witnesses": [
+        {
+          "page": 36,
+          "line": 27,
+          "locator": "PDF page 36, lines 27-34",
+          "quote": "The Identified Mineral Resources, as announced on 7 June 2017, at Nolans Bore are classified according to the 2012 JORC Code guidelines and shown in Table 11. The model has been verified by sectional views of the model, wireframe and drill hole data, and by statistical evaluation. There have been no material changes to the informing data in Arafura’s database since the mineral resource was announced. The current resource model has only been updated to provide more detailed breakdown of the individual material types and some additional major oxides with the resource classification, grades, tonnages and all other relevant model attributes remaining the same as those used in the development of the Mineral Resource estimate."
+        },
+        {
+          "page": 36,
+          "line": 39,
+          "locator": "PDF page 36, line 39",
+          "quote": "Announced 7 June 2017 – 1% TREO lower cut-off grade"
+        },
+        {
+          "page": 36,
+          "line": 53,
+          "locator": "PDF page 36, lines 53-54",
+          "quote": "The stated TREO grade is based on the sum of the estimated grades for La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3 and Y2O3."
+        },
+        {
+          "page": 36,
+          "line": 56,
+          "locator": "PDF page 36, line 56",
+          "quote": "The proportion of each rare earth oxide is presented in Table 12."
+        },
+        {
+          "page": 37,
+          "line": 38,
+          "locator": "PDF page 37, lines 38-48",
+          "quote": "The quality of the major oxides estimate can be assessed by summing all estimated values. Values between 95% and 105% are considered good, whilst totals of less than 90% or greater than 110% indicate a poor estimate and should be considered informative only. The major oxides estimate has a best confidence level equivalent to the Inferred Resources category, with the quality of the estimate ranging from good to poor and dependent on the proximity of informing samples. This occurs since the informing assay samples are a subset that largely targeted representative material within a proposed year 10 pit shell based on mining studies completed in 2012. Approximately 96% of the estimated major oxides are considered good to moderate within this proposed pit shell. Due to differences in estimation methods and data density, the whole rock composition of a block can be at odds with the material type. There are also instances where the density is at odds with the material type but overall the model differences average out."
+        }
+      ]
+    }
+  ],
   "peer_magnet_compilations": [
     {
       "project_id": "AU-bb565f5348679a46d4a0",

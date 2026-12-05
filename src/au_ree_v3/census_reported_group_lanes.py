@@ -16,7 +16,7 @@ from .census_native_magnet_groups import resource_group_temporal
 from .census_public_disclosures import replay_public_disclosure
 from .census_raster_resources import verify_resource_raster_precision
 from .census_resource_compilation import (
-    annual_resource_group_facts, peer_magnet_facts, resource_compilation_facts, stated_contained_summary_facts,
+    annual_resource_group_facts, peer_dytb_facts, peer_magnet_facts, resource_compilation_facts, stated_contained_summary_facts,
 )
 from .census_resource_quantity_lanes import (
     CLASSIFIED_TREO_SUM, REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, classified_treo_subtotal,
@@ -912,6 +912,7 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
         raise ValueError("Unsupported resource group lane schema")
     yield from resource_compilation_facts(entries, spec.get("resource_compilations", ()), registered, scoped, survey, qualified, cutoff)
     yield from peer_magnet_facts(entries, spec.get("peer_magnet_compilations", ()), registered, scoped, survey, qualified, cutoff)
+    yield from peer_dytb_facts(entries, spec.get("peer_dytb_compilations", ()), registered, scoped, survey, qualified, cutoff)
     yield from annual_resource_group_facts(entries, spec.get("annual_resource_group_panels", ()),
                                           registered, scoped, survey, cutoff)
     yield from stated_contained_summary_facts(entries, spec.get("stated_contained_summaries", ()), registered, scoped, survey, qualified, cutoff)
