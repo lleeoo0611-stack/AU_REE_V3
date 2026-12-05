@@ -6,7 +6,8 @@ from datetime import datetime
 from decimal import Decimal
 
 from .census_class_section_resources import (
-    class_section_resource_facts, native_class_subtotal_facts, native_reported_mi_grade_facts, reaffirmed_contained_subtotal_facts,
+    class_section_resource_facts, native_class_subtotal_facts, native_reported_mi_grade_facts, original_classified_ore_facts,
+    reaffirmed_contained_subtotal_facts,
     reported_contained_partition_facts, single_indicated_prospect_facts,
 )
 from .census_combined_resource_grid import read_matching_combined_estimate, read_published_class_grade
@@ -918,6 +919,8 @@ def reported_group_lane_facts(entries, inputs, registered, scoped, survey, quali
                                               registered.project_id, scoped, survey, qualified, cutoff)
     yield from single_indicated_prospect_facts(entries, spec.get("single_indicated_prospects", ()),
                                                registered.project_id, scoped, survey, qualified, cutoff)
+    yield from original_classified_ore_facts(entries, spec.get("original_classified_ore", ()),
+                                             registered.project_id, scoped, survey, qualified, cutoff)
     yield from reported_contained_partition_facts(entries, spec.get("reported_contained_partitions", ()),
                                                  registered.project_id, scoped, survey, qualified, cutoff)
     yield from reaffirmed_contained_subtotal_facts(entries, spec.get("reaffirmed_contained_subtotals", ()),

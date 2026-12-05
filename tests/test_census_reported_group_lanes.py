@@ -4,7 +4,8 @@ import unittest
 
 from au_ree_v3.census_combined_resource_grid import read_published_class_grade
 from au_ree_v3.census_class_section_resources import (
-    _grade_weight_envelope, read_native_class_subtotal, read_single_indicated_prospect,
+    _grade_weight_envelope, read_native_class_subtotal, read_original_classified_ore, read_reaffirmed_inferred_mass,
+    read_single_indicated_prospect,
 )
 from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
@@ -341,6 +342,51 @@ class ReportedGroupLanesTests(unittest.TestCase):
                 read(changed)
         with self.assertRaises(ValueError):
             read(raw, ("900", "ppm", "TREO"))
+
+    def test_reaffirmed_inferred_mass_requires_same_estimate_and_rounded_partition(self):
+        citation = "The Company released its Example Mineral Resource in January 2024."
+        claims = "It reports an Indicated Resource of 119Mt @ 1,632ppm TREO and an Inferred Resource of 563Mt @ 1,275ppm TREO."
+        reference = {**ref(1, 1, ""), "locator": "PDF page 1, lines 1-2",
+                     "citation": "The Company released its Example Mineral Resource in {month}"}
+        rows = [
+            {"category": {"text": "Inferred"}, "ore": {"text": token}} for token in ("276", "21", "126", "94", "45")
+        ]
+        details = {"native_total": {"text": "682"}, "classified_prospect_rows": rows}
+
+        def read(claim, day="2024-01-07"):
+            pdf = PDFDocument(SHA, (f"{citation}\n{claim}",), "fixture")
+            return read_reaffirmed_inferred_mass(pdf, reference, day, {"text": "119"}, details)
+
+        self.assertEqual(read(claims)[:2], ("563", ("562.5", "563.5")))
+        for wrong in ("560", "1,275"):
+            with self.assertRaises(ValueError):
+                read(claims.replace("563", wrong))
+        with self.assertRaises(ValueError):
+            read(claims, "2024-02-07")
+        with self.assertRaises(ValueError):
+            read(claims.replace("119Mt", "120Mt"))
+
+    def test_original_inferred_mass_requires_same_table_date_and_cutoff(self):
+        title = "Table 1: Example global Mineral Resource"
+        date_note = "The effective date of the Mineral Resource estimate is 13 May 2026."
+        cutoff_note = "The model lies above a 0.25% Nb2O5 cut-off grade."
+        table = [title, row("Resource Category", "Tonnes (Mt)", "Nb2O5 (%)"), row("Inferred", "130", "0.7"),
+                 date_note, cutoff_note, "Table 2: High-grade subset", row("Inferred", "21", "2.0")]
+        pin = {"page": 1, "header": 2, "row": 3, "notes_end": 5,
+               "caption": {**ref(1, 1, title), "line": 1}, "cutoff": {**ref(1, 5, cutoff_note), "line": 5},
+               "effective": {**ref(1, 4, date_note), "line": 4}}
+        cutoff = {"amount": "0.25", "analyte": "Nb2O5", "kind": "GRADE", "operator": ">", "unit": "%"}
+
+        def read(spec=pin, threshold=cutoff, day="2026-05-13"):
+            return read_original_classified_ore(PDFDocument(SHA, ("\n".join(table),), "fixture"), spec, threshold, day)
+
+        self.assertEqual(read()[0], "130")
+        with self.assertRaises(ValueError):
+            read({**pin, "row": 7, "notes_end": 7})
+        with self.assertRaises(ValueError):
+            read(threshold={**cutoff, "analyte": "TREO"})
+        with self.assertRaises(ValueError):
+            read(day="2026-05-14")
 
     def test_published_magnet_grade_matches_signed_total_cutoff_and_whole_material(self):
         caption = "As at 22 September 2026"

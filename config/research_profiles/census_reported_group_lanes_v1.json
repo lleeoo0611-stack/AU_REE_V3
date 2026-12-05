@@ -945,7 +945,48 @@
         47,
         48
       ],
-      "total_row": 56
+      "total_row": 56,
+      "restatement": {
+        "sha256": "48c566db442d2c0ee9f5dcfe68438c5b01a125929570076d85528f86d0146ca5",
+        "capture_sha256": "79f251eb98289bbf1c05a489285b6e16a00ee7c5ba6b7b6788de51714efbaa27",
+        "publication_date": "2026-03-16",
+        "page": 6,
+        "locator": "PDF page 6, lines 10-12",
+        "citation": "The Company released a Mineral Resource Estimate (MRE) for Splinter Rock in {month}"
+      }
+    }
+  ],
+  "original_classified_ore": [
+    {
+      "project_id": "AU-cae6c11543b0da5f840d",
+      "scope": "Table 3-1: 2026 Mineral Resource estimate The Luni MRE spans approximately 3.7 km east–west and 1.4 LUNI MRE DIMENSIONS",
+      "source": {
+        "sha256": "4ff41a689a2b5fea5d430214da4fa3c1952c2927957ce57086a182b07daf0f34",
+        "capture_sha256": "dfbfb199d7c3a27b2884e2a93a1714eba8372665cb3e08cf54ec948ac49e1ce8",
+        "publication_date": "2026-11-18"
+      },
+      "page": 40,
+      "header": 3,
+      "row": 7,
+      "notes_end": 19,
+      "caption": {
+        "page": 40,
+        "line": 1,
+        "locator": "PDF page 40, line 1",
+        "quote": "Table 3-1: 2026 Mineral Resource estimate"
+      },
+      "cutoff": {
+        "page": 40,
+        "line": 15,
+        "locator": "PDF page 40, line 15",
+        "quote": "shell, and above a 0.25% Nb2O5 cut-off grade."
+      },
+      "effective": {
+        "page": 40,
+        "line": 12,
+        "locator": "PDF page 40, line 12",
+        "quote": "2. The effective date of the Mineral Resource estimate is 13 May 2026."
+      }
     }
   ],
   "native_reported_mi_grades": [

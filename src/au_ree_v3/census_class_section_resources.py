@@ -1,5 +1,7 @@
 """Display class-specific resource quantities in their verified estimate scope."""
 
+from calendar import month_name
+from datetime import date
 from decimal import Decimal
 from itertools import product
 import json
@@ -40,6 +42,11 @@ _CONTAINED_SUMMARY = re.compile(
 _UNCHANGED_ASX = re.compile(
     r"The work did not result in any material change to the previously reported Mineral Resources "
     r"for the project \(refer to ASX announcement (?P<day>\d{1,2} [A-Za-z]+ \d{4})\)\.", re.I,
+)
+_PROSPECT_RESTATEMENT = re.compile(
+    rf"an Indicated Resource of (?P<indicated>{NUMBER})\s*Mt\s*@\s*{NUMBER}\s*ppm TREO "
+    rf"and an Inferred Resource of (?P<inferred>{NUMBER})\s*Mt\s*@\s*{NUMBER}\s*ppm TREO",
+    re.I,
 )
 
 
@@ -267,8 +274,7 @@ def _matches_cutoff(quote, expected):
     return cutoff if cutoff and tuple(cutoff[key] for key in ("amount", "unit", "analyte")) == tuple(expected) else None
 
 
-def read_single_indicated_prospect(document, pin, selected_total, selected_cutoff):
-    """Read an Indicated-only mass when the original prospect rows exhaust the selected estimate."""
+def _read_classified_prospect_table(document, pin, selected_total, selected_cutoff):
     caption = bound_line_anchor(document, pin["caption"])
     page = pin["caption"]["page"]
     header, classes, units = pin["header_lines"]
@@ -298,17 +304,67 @@ def read_single_indicated_prospect(document, pin, selected_total, selected_cutof
     indicated = unique_match(row for row in prospects if row["category"]["text"] == "Indicated")
     if not indicated or len({row["prospect"]["text"] for row in prospects}) != len(prospects):
         raise ValueError("The selected estimate must contain one unique Indicated prospect")
-    ore = indicated["ore"]
-    _, low, high = reported_interval(ore["text"])
     precision = verify_printed_group(total[0], [row["ore"]["text"] for row in prospects], ceiling=None)
-    return ore, (format(low, "f"), format(high, "f")), {
+    return indicated["ore"], {
         "table_caption": caption, "classified_prospect_rows": prospects, "total_ore_precision": precision,
         "native_total": total[3].to_dict(), "native_unit": total[2].to_dict(),
     }
 
 
+def _ore_fact(column, value, precision, proof, parent, category):
+    return column, value, proof, {"raw_value": value, "raw_unit": "Mt", "unit": "Mt", "basis": "ORE",
+        "material": "WHOLE_ORE", "category": category, "scope": parent["scope"],
+        "statement_id": parent["statement_id"], "statement_date": parent["statement_date"], "native_precision": precision}
+
+
+def read_single_indicated_prospect(document, pin, selected_total, selected_cutoff):
+    """Read an Indicated-only mass when the prospect rows exhaust the selected estimate."""
+    ore, details = _read_classified_prospect_table(document, pin, selected_total, selected_cutoff)
+    return ore, _ore_precision(ore["text"]), details
+
+
+def _ore_precision(value):
+    _, low, high = reported_interval(value)
+    return format(low, "f"), format(high, "f")
+
+
+def read_reaffirmed_inferred_mass(document, reference, estimate_day, indicated, details):
+    """Read the publisher's Inferred mass and corroborate the original class inventory."""
+    day = date.fromisoformat(estimate_day)
+    month = f"{month_name[day.month]} {day.year}"
+    text = " ".join(document.locate(reference["page"]).text.split())
+    prefix = reference["citation"].format(month=month)
+    match = unique_match(_PROSPECT_RESTATEMENT.finditer(text))
+    if not match or text.count(prefix) != 1 or text.index(prefix) + len(prefix) > match.start():
+        raise ValueError("Restatement does not identify the original project's dated estimate")
+    witness = _anchor(document, reference["page"], text[text.index(prefix):match.end()])
+    if (witness["locator"] != reference["locator"]
+            or Decimal(match["indicated"].replace(",", "")) != Decimal(indicated["text"].replace(",", ""))):
+        raise ValueError("Restatement does not reproduce the original Indicated comparison")
+    value = match["inferred"]
+    rows = details["classified_prospect_rows"]
+    precision = verify_printed_group(value, [row["ore"]["text"] for row in rows
+                                            if row["category"]["text"] == "Inferred"], ceiling=None)
+    verify_printed_group(details["native_total"]["text"], [indicated["text"], value], ceiling=None)
+    return value, precision, witness
+
+
+def _reaffirmed_prospect_fact(entries, pin, scoped, survey, qualified, cutoff, ore, details, parent, original):
+    reference = pin["restatement"]
+    document, proof = _edition(survey, scoped, qualified, cutoff, reference, pin["project_id"])
+    if proof["published_at"] <= original["published_at"] or proof["sha256"] == original["sha256"]:
+        raise ValueError("Restatement must be independently eligible and later than the original")
+    timeline = unique_match(item for item in entries.get("mre_date", ())
+                            if item["statement_id"] == parent["statement_id"] and item["evidence"]["sha256"] == original["sha256"])
+    if not timeline or timeline["raw_value"] != original["published_at"]:
+        raise ValueError("The selected estimate lacks its original publication date binding")
+    value, precision, witness = read_reaffirmed_inferred_mass(document, reference, original["published_at"], ore, details)
+    proof.update(witness, metadata={**proof["metadata"], "original_class_inventory": original, "display_only": True})
+    return _ore_fact("inf_ore_mt", value, precision, proof, parent, "INFERRED_ONLY")
+
+
 def single_indicated_prospect_facts(entries, bindings, project_id, scoped, survey, qualified, cutoff):
-    if not cutoff or entries.get("mi_ore_mt"):
+    if not cutoff:
         return
     for pin in bindings:
         sha = pin["source_sha256"]
@@ -334,9 +390,70 @@ def single_indicated_prospect_facts(entries, bindings, project_id, scoped, surve
                               published_at=temporal.publication_date, temporal_decision_id=temporal.decision_id,
                               selected_cutoff=accepted["evidence"], parent_scope=parent["evidence"],
                               display_only=True, **details, **timing)
-        yield "mi_ore_mt", ore["text"], proof, {"raw_value": ore["text"], "raw_unit": "Mt", "unit": "Mt",
-            "basis": "ORE", "material": "WHOLE_ORE", "category": "INDICATED_ONLY", "scope": parent["scope"],
-            "statement_id": parent["statement_id"], "statement_date": parent["statement_date"], "native_precision": precision}
+        if not entries.get("mi_ore_mt"):
+            yield _ore_fact("mi_ore_mt", ore["text"], precision, proof, parent, "INDICATED_ONLY")
+        if pin.get("restatement") and not entries.get("inf_ore_mt"):
+            try:
+                yield _reaffirmed_prospect_fact(entries, pin, scoped, survey, qualified, cutoff, ore, details, parent, proof)
+            except (DocumentError, IndexError, KeyError, OSError, ValueError):
+                continue
+
+
+def read_original_classified_ore(document, pin, cutoff, effective_date):
+    """Read a class mass within the selected table and its own reporting notes."""
+    page, header, row, end = (pin[key] for key in ("page", "header", "row", "notes_end"))
+    caption, threshold, dating = (bound_line_anchor(document, pin[key]) for key in ("caption", "cutoff", "effective"))
+    lines = document.locate(page).text.splitlines()
+    if (not all((caption, threshold, dating)) or any(ref["page"] != page for ref in (caption, threshold, dating))
+            or not pin["caption"]["line"] < header < row < min(pin["effective"]["line"], pin["cutoff"]["line"]) <= end
+            or any(is_numbered_table_caption(line) for line in lines[pin["caption"]["line"]:end])
+            or unique_match(reported_cutoff_values(threshold["quote"])) != cutoff
+            or not reported_date_matches(dating["quote"], effective_date, effective=True)):
+        raise ValueError("The native class row lacks the exact selected table, cutoff, or effective date")
+    category = unique_match(span for span in read_line_spans(document, page, row) if span.text == "Inferred")
+    heading = unique_match(span for span in read_line_spans(document, page, header) if span.text == "Resource Category")
+    value = read_quantity_lane(document, page, {"heading": (header, "Tonnes (Mt)"), "unit": "Mt", "row": row})
+    if not category or not heading or not column_spans_overlap(category, heading) or not value:
+        raise ValueError("The raw number is not in the Inferred whole-ore mass lane")
+    raw, mass_heading, unit, anchor = value
+    return raw, anchor, {"table_caption": caption, "cutoff_note": threshold, "effective_date_note": dating,
+                        "ore_heading": mass_heading.to_dict(), "ore_unit": unit.to_dict(), "class_label": category.to_dict()}
+
+
+def _selected_native_class_context(entries, pin):
+    source = pin["source"]["sha256"]
+    parent = unique_match(item for item in entries.get("mre_scope", ()) if item["scope"] == pin["scope"]
+                          and item["statement_id"] and item["evidence"]["sha256"] == source)
+    if not parent:
+        raise ValueError("No selected resource statement matches the original table")
+    threshold, effective = (unique_match(item for item in entries.get(field, ())
+                            if item["statement_id"] == parent["statement_id"] and item["evidence"]["sha256"] == source)
+                            for field in ("mre_cutoff", "mre_date"))
+    if not threshold or not effective or effective["raw_value"] != effective["statement_date"]:
+        raise ValueError("No same-edition cutoff or reported effective date matches the parent statement")
+    if parent["evidence"]["locator"] != pin["caption"]["locator"]:
+        raise ValueError("The selected statement points at a different table")
+    return parent, threshold, effective
+
+
+def original_classified_ore_facts(entries, bindings, project_id, scoped, survey, qualified, cutoff):
+    if not cutoff or entries.get("inf_ore_mt"):
+        return
+    for pin in bindings:
+        if pin["project_id"] != project_id:
+            continue
+        try:
+            parent, threshold, effective = _selected_native_class_context(entries, pin)
+            document, proof = _edition(survey, scoped, qualified, cutoff, pin["source"], project_id)
+            raw, anchor, details = read_original_classified_ore(document, pin, threshold["evidence"]["metadata"]["cutoff"],
+                                                                effective["raw_value"])
+        except (DocumentError, IndexError, KeyError, OSError, ValueError):
+            continue
+        proof.update(page=pin["page"], quote=" ".join(document.locate(pin["page"], line=pin["row"]).text.split()),
+                     locator=anchor.locator, metadata={**proof["metadata"], **details, "display_only": True,
+                     "parent_scope": parent["evidence"], "selected_cutoff": threshold["evidence"]})
+        yield _ore_fact("inf_ore_mt", raw, None, proof,
+                        {**parent, "statement_date": effective["raw_value"]}, "INFERRED_ONLY")
 
 
 def read_reported_contained_partition(document, profile, parent, selected_cutoff):
