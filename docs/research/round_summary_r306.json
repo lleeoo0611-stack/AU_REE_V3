@@ -1,0 +1,1086 @@
+{
+  "base_commit": "ae17e4d7cd0c4513908c45597e5af60277684728",
+  "candidate_id": "eb885dafe8155f9ac18f78ac6dbc9decd00329a5b9f3f15ce8464904e117caee",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "ae17e4d7cd0c4513908c45597e5af60277684728",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47481550927/job/145553450020",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47481550968/job/145553450179",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47481550968/job/145553450337",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47481550968/job/145553450378",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47481552347/job/145553462550",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47481554933/job/145553465918"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 4,
+      "reason": "Historic labels and five evidence cards verified for both desktop and mobile sizes, served and offline.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 1096,
+      "reason": "Each prior blank oxide cell records its exact source portfolio and first remaining gate.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "Exactly five cells gained independent directly reported old resource totals.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both offline projections have identical byte fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Formal F2 and F4 full replay and F5 were blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal evidence CSV and MCDA document match the frozen baseline.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1537,
+      "reason": "Unresolved engineering and rules remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 5,
+      "reason": "Primary gain target was 50 new values.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1196,
+      1198
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      190,
+      190
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.254076,
+    "src_python_loc": 100,
+    "tests_python_loc": 49,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "4acdd0596ed081289787ebca2f42e104417ddc89",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r306.json",
+      "docs/research/census_archived_oxide_readback_r306.md",
+      "docs/research/census_archived_oxide_readback_r306.json.gz",
+      "docs/research/census_remaining_cells_r306.json.gz",
+      "config/research_profiles/census_archived_oxide_panels_v1.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "docs/research/census_display_standard_v1.md",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_display_oxide_geometry.py",
+      "src/au_ree_v3/census_display_standard.py",
+      "tests/test_census_oxide_disclosure.py",
+      "web/assets/census-standard.mjs"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is the maximum per-side geometry scan elapsed. Development/fetch/reporting were not independently timed.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 16.853,
+    "parse": 45.0,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1660,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "a56acb289c812cdf468d1d6ccb7b9470640590d7779397c8461f4c36e6b1fe8c",
+    "before": 1655,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 5,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 5,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 5,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 5,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r306/",
+    "changed_cells": 5,
+    "cold_replays": [
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "eb885dafe8155f9ac18f78ac6dbc9decd00329a5b9f3f15ce8464904e117caee",
+        "content_store": "/workspace/au-ree-r231/cas-a",
+        "exit_code": 2,
+        "network": "Python audit hook rejects network",
+        "peak_rss_kib": 503200,
+        "seconds": 105.511,
+        "side": "a"
+      },
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "eb885dafe8155f9ac18f78ac6dbc9decd00329a5b9f3f15ce8464904e117caee",
+        "content_store": "/workspace/au-ree-r231/cas-b",
+        "exit_code": 2,
+        "network": "Python audit hook rejects network",
+        "peak_rss_kib": 486300,
+        "seconds": 105.625,
+        "side": "b"
+      }
+    ],
+    "display_cell_differences": [
+      [
+        [
+          "AU-216d0983f6892f9b58f9",
+          "el_ceo2"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "CeO2",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2025-08"
+              },
+              "evidence": {
+                "locator": "PDF page 8, line 12, columns 118-122",
+                "metadata": {
+                  "classification_witness": {
+                    "locator": "PDF page 21, lines 10-12",
+                    "page": 21,
+                    "quote": "undertaking to qualify as Competent Person as defined in the 2012 edition of the Australasian Code for the Reporting of Exploration Results, Mineral Resources, and Ore Reserves (JORC Code)."
+                  },
+                  "current_estimate_month": "2026-08",
+                  "cutoff": {
+                    "amount": "330",
+                    "analyte": "TREO + Sc2O3",
+                    "kind": "GRADE",
+                    "operator": "≥",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "dry_material_witness": {
+                    "locator": "PDF page 37, line 11",
+                    "page": 37,
+                    "quote": "Tonnages were estimated on a dry basis."
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 123,
+                      "line": 3,
+                      "locator": "PDF page 8, line 3, columns 120-123",
+                      "physical_page": 8,
+                      "start_column": 120,
+                      "text": "CeO2"
+                    },
+                    "literal": "134.3",
+                    "unit": {
+                      "end_column": 123,
+                      "line": 5,
+                      "locator": "PDF page 8, line 5, columns 119-123",
+                      "physical_page": 8,
+                      "start_column": 119,
+                      "text": "(ppm)"
+                    },
+                    "value": {
+                      "end_column": 122,
+                      "line": 12,
+                      "locator": "PDF page 8, line 12, columns 118-122",
+                      "physical_page": 8,
+                      "start_column": 118,
+                      "text": "134.3"
+                    }
+                  },
+                  "publication_witness": {
+                    "locator": "PDF page 1, line 2",
+                    "page": 1,
+                    "quote": "11 August 2025"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 1, lines 8-10",
+                    "page": 1,
+                    "quote": "Victory Metals Ltd (ASX:VTM, Victory or the Company) is pleased to announce a significant upgrade to the Mineral Resource Estimate (MRE) at its flagship North Stanmore Heavy Rare Earth Element Project in Western Australia."
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "6ded2eefbee9e539dbc7af2e0fa13faa90319219e80660f722c9a46d04a907ac",
+                  "whole_project_total": {
+                    "MRE TONNES": {
+                      "header": {
+                        "end_column": 44,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 35-44",
+                        "physical_page": 6,
+                        "start_column": 35,
+                        "text": "MRE TONNES"
+                      },
+                      "literal": "320,640,000",
+                      "unit": {
+                        "end_column": 41,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 39-41",
+                        "physical_page": 6,
+                        "start_column": 39,
+                        "text": "(t)"
+                      },
+                      "value": {
+                        "end_column": 46,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 36-46",
+                        "physical_page": 6,
+                        "start_column": 36,
+                        "text": "320,640,000"
+                      }
+                    },
+                    "TREOSc": {
+                      "header": {
+                        "end_column": 62,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 57-62",
+                        "physical_page": 6,
+                        "start_column": 57,
+                        "text": "TREOSc"
+                      },
+                      "literal": "510",
+                      "unit": {
+                        "end_column": 62,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 58-62",
+                        "physical_page": 6,
+                        "start_column": 58,
+                        "text": "(ppm)"
+                      },
+                      "value": {
+                        "end_column": 56,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 54-56",
+                        "physical_page": 6,
+                        "start_column": 54,
+                        "text": "510"
+                      }
+                    }
+                  }
+                },
+                "page": 8,
+                "published_at": "2025-08-11",
+                "quote": "Total TOTAL 320,640,000 510 307 72.3 134.3 17.5 68.1 15.1",
+                "sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+                "url": "https://victorymetalsaustralia.com/wp-content/uploads/2025/11/02976976.pdf"
+              },
+              "material": "WHOLE_ORE_DRY",
+              "native_precision": [
+                "134.25",
+                "134.35"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "134.3",
+              "scope": "Table 4: North Stanmore August 2025 MRE LREO Grades by Domain and Classification (≥330ppm TREO + Sc2O3 cut-off grade)",
+              "statement_date": "2025-08",
+              "statement_id": "d18f4a298b7f370401aed19d227d77a1658bb1f46521862dffd9f8f3f872e704",
+              "unit": "ppm",
+              "value": "134.3"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-216d0983f6892f9b58f9",
+          "el_la2o3"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "La2O3",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2025-08"
+              },
+              "evidence": {
+                "locator": "PDF page 8, line 12, columns 108-111",
+                "metadata": {
+                  "classification_witness": {
+                    "locator": "PDF page 21, lines 10-12",
+                    "page": 21,
+                    "quote": "undertaking to qualify as Competent Person as defined in the 2012 edition of the Australasian Code for the Reporting of Exploration Results, Mineral Resources, and Ore Reserves (JORC Code)."
+                  },
+                  "current_estimate_month": "2026-08",
+                  "cutoff": {
+                    "amount": "330",
+                    "analyte": "TREO + Sc2O3",
+                    "kind": "GRADE",
+                    "operator": "≥",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "dry_material_witness": {
+                    "locator": "PDF page 37, line 11",
+                    "page": 37,
+                    "quote": "Tonnages were estimated on a dry basis."
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 111,
+                      "line": 3,
+                      "locator": "PDF page 8, line 3, columns 107-111",
+                      "physical_page": 8,
+                      "start_column": 107,
+                      "text": "La2O3"
+                    },
+                    "literal": "72.3",
+                    "unit": {
+                      "end_column": 111,
+                      "line": 5,
+                      "locator": "PDF page 8, line 5, columns 107-111",
+                      "physical_page": 8,
+                      "start_column": 107,
+                      "text": "(ppm)"
+                    },
+                    "value": {
+                      "end_column": 111,
+                      "line": 12,
+                      "locator": "PDF page 8, line 12, columns 108-111",
+                      "physical_page": 8,
+                      "start_column": 108,
+                      "text": "72.3"
+                    }
+                  },
+                  "publication_witness": {
+                    "locator": "PDF page 1, line 2",
+                    "page": 1,
+                    "quote": "11 August 2025"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 1, lines 8-10",
+                    "page": 1,
+                    "quote": "Victory Metals Ltd (ASX:VTM, Victory or the Company) is pleased to announce a significant upgrade to the Mineral Resource Estimate (MRE) at its flagship North Stanmore Heavy Rare Earth Element Project in Western Australia."
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "6ded2eefbee9e539dbc7af2e0fa13faa90319219e80660f722c9a46d04a907ac",
+                  "whole_project_total": {
+                    "MRE TONNES": {
+                      "header": {
+                        "end_column": 44,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 35-44",
+                        "physical_page": 6,
+                        "start_column": 35,
+                        "text": "MRE TONNES"
+                      },
+                      "literal": "320,640,000",
+                      "unit": {
+                        "end_column": 41,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 39-41",
+                        "physical_page": 6,
+                        "start_column": 39,
+                        "text": "(t)"
+                      },
+                      "value": {
+                        "end_column": 46,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 36-46",
+                        "physical_page": 6,
+                        "start_column": 36,
+                        "text": "320,640,000"
+                      }
+                    },
+                    "TREOSc": {
+                      "header": {
+                        "end_column": 62,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 57-62",
+                        "physical_page": 6,
+                        "start_column": 57,
+                        "text": "TREOSc"
+                      },
+                      "literal": "510",
+                      "unit": {
+                        "end_column": 62,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 58-62",
+                        "physical_page": 6,
+                        "start_column": 58,
+                        "text": "(ppm)"
+                      },
+                      "value": {
+                        "end_column": 56,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 54-56",
+                        "physical_page": 6,
+                        "start_column": 54,
+                        "text": "510"
+                      }
+                    }
+                  }
+                },
+                "page": 8,
+                "published_at": "2025-08-11",
+                "quote": "Total TOTAL 320,640,000 510 307 72.3 134.3 17.5 68.1 15.1",
+                "sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+                "url": "https://victorymetalsaustralia.com/wp-content/uploads/2025/11/02976976.pdf"
+              },
+              "material": "WHOLE_ORE_DRY",
+              "native_precision": [
+                "72.25",
+                "72.35"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "72.3",
+              "scope": "Table 4: North Stanmore August 2025 MRE LREO Grades by Domain and Classification (≥330ppm TREO + Sc2O3 cut-off grade)",
+              "statement_date": "2025-08",
+              "statement_id": "d18f4a298b7f370401aed19d227d77a1658bb1f46521862dffd9f8f3f872e704",
+              "unit": "ppm",
+              "value": "72.3"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-216d0983f6892f9b58f9",
+          "el_nd2o3"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Nd2O3",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2025-08"
+              },
+              "evidence": {
+                "locator": "PDF page 8, line 12, columns 139-142",
+                "metadata": {
+                  "classification_witness": {
+                    "locator": "PDF page 21, lines 10-12",
+                    "page": 21,
+                    "quote": "undertaking to qualify as Competent Person as defined in the 2012 edition of the Australasian Code for the Reporting of Exploration Results, Mineral Resources, and Ore Reserves (JORC Code)."
+                  },
+                  "current_estimate_month": "2026-08",
+                  "cutoff": {
+                    "amount": "330",
+                    "analyte": "TREO + Sc2O3",
+                    "kind": "GRADE",
+                    "operator": "≥",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "dry_material_witness": {
+                    "locator": "PDF page 37, line 11",
+                    "page": 37,
+                    "quote": "Tonnages were estimated on a dry basis."
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 144,
+                      "line": 3,
+                      "locator": "PDF page 8, line 3, columns 140-144",
+                      "physical_page": 8,
+                      "start_column": 140,
+                      "text": "Nd2O3"
+                    },
+                    "literal": "68.1",
+                    "unit": {
+                      "end_column": 144,
+                      "line": 5,
+                      "locator": "PDF page 8, line 5, columns 140-144",
+                      "physical_page": 8,
+                      "start_column": 140,
+                      "text": "(ppm)"
+                    },
+                    "value": {
+                      "end_column": 142,
+                      "line": 12,
+                      "locator": "PDF page 8, line 12, columns 139-142",
+                      "physical_page": 8,
+                      "start_column": 139,
+                      "text": "68.1"
+                    }
+                  },
+                  "publication_witness": {
+                    "locator": "PDF page 1, line 2",
+                    "page": 1,
+                    "quote": "11 August 2025"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 1, lines 8-10",
+                    "page": 1,
+                    "quote": "Victory Metals Ltd (ASX:VTM, Victory or the Company) is pleased to announce a significant upgrade to the Mineral Resource Estimate (MRE) at its flagship North Stanmore Heavy Rare Earth Element Project in Western Australia."
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "6ded2eefbee9e539dbc7af2e0fa13faa90319219e80660f722c9a46d04a907ac",
+                  "whole_project_total": {
+                    "MRE TONNES": {
+                      "header": {
+                        "end_column": 44,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 35-44",
+                        "physical_page": 6,
+                        "start_column": 35,
+                        "text": "MRE TONNES"
+                      },
+                      "literal": "320,640,000",
+                      "unit": {
+                        "end_column": 41,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 39-41",
+                        "physical_page": 6,
+                        "start_column": 39,
+                        "text": "(t)"
+                      },
+                      "value": {
+                        "end_column": 46,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 36-46",
+                        "physical_page": 6,
+                        "start_column": 36,
+                        "text": "320,640,000"
+                      }
+                    },
+                    "TREOSc": {
+                      "header": {
+                        "end_column": 62,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 57-62",
+                        "physical_page": 6,
+                        "start_column": 57,
+                        "text": "TREOSc"
+                      },
+                      "literal": "510",
+                      "unit": {
+                        "end_column": 62,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 58-62",
+                        "physical_page": 6,
+                        "start_column": 58,
+                        "text": "(ppm)"
+                      },
+                      "value": {
+                        "end_column": 56,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 54-56",
+                        "physical_page": 6,
+                        "start_column": 54,
+                        "text": "510"
+                      }
+                    }
+                  }
+                },
+                "page": 8,
+                "published_at": "2025-08-11",
+                "quote": "Total TOTAL 320,640,000 510 307 72.3 134.3 17.5 68.1 15.1",
+                "sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+                "url": "https://victorymetalsaustralia.com/wp-content/uploads/2025/11/02976976.pdf"
+              },
+              "material": "WHOLE_ORE_DRY",
+              "native_precision": [
+                "68.05",
+                "68.15"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "68.1",
+              "scope": "Table 4: North Stanmore August 2025 MRE LREO Grades by Domain and Classification (≥330ppm TREO + Sc2O3 cut-off grade)",
+              "statement_date": "2025-08",
+              "statement_id": "d18f4a298b7f370401aed19d227d77a1658bb1f46521862dffd9f8f3f872e704",
+              "unit": "ppm",
+              "value": "68.1"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-216d0983f6892f9b58f9",
+          "el_pr6o11"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Pr6O11",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2025-08"
+              },
+              "evidence": {
+                "locator": "PDF page 8, line 12, columns 130-133",
+                "metadata": {
+                  "classification_witness": {
+                    "locator": "PDF page 21, lines 10-12",
+                    "page": 21,
+                    "quote": "undertaking to qualify as Competent Person as defined in the 2012 edition of the Australasian Code for the Reporting of Exploration Results, Mineral Resources, and Ore Reserves (JORC Code)."
+                  },
+                  "current_estimate_month": "2026-08",
+                  "cutoff": {
+                    "amount": "330",
+                    "analyte": "TREO + Sc2O3",
+                    "kind": "GRADE",
+                    "operator": "≥",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "dry_material_witness": {
+                    "locator": "PDF page 37, line 11",
+                    "page": 37,
+                    "quote": "Tonnages were estimated on a dry basis."
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 135,
+                      "line": 3,
+                      "locator": "PDF page 8, line 3, columns 130-135",
+                      "physical_page": 8,
+                      "start_column": 130,
+                      "text": "Pr6O11"
+                    },
+                    "literal": "17.5",
+                    "unit": {
+                      "end_column": 134,
+                      "line": 5,
+                      "locator": "PDF page 8, line 5, columns 130-134",
+                      "physical_page": 8,
+                      "start_column": 130,
+                      "text": "(ppm)"
+                    },
+                    "value": {
+                      "end_column": 133,
+                      "line": 12,
+                      "locator": "PDF page 8, line 12, columns 130-133",
+                      "physical_page": 8,
+                      "start_column": 130,
+                      "text": "17.5"
+                    }
+                  },
+                  "publication_witness": {
+                    "locator": "PDF page 1, line 2",
+                    "page": 1,
+                    "quote": "11 August 2025"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 1, lines 8-10",
+                    "page": 1,
+                    "quote": "Victory Metals Ltd (ASX:VTM, Victory or the Company) is pleased to announce a significant upgrade to the Mineral Resource Estimate (MRE) at its flagship North Stanmore Heavy Rare Earth Element Project in Western Australia."
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "6ded2eefbee9e539dbc7af2e0fa13faa90319219e80660f722c9a46d04a907ac",
+                  "whole_project_total": {
+                    "MRE TONNES": {
+                      "header": {
+                        "end_column": 44,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 35-44",
+                        "physical_page": 6,
+                        "start_column": 35,
+                        "text": "MRE TONNES"
+                      },
+                      "literal": "320,640,000",
+                      "unit": {
+                        "end_column": 41,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 39-41",
+                        "physical_page": 6,
+                        "start_column": 39,
+                        "text": "(t)"
+                      },
+                      "value": {
+                        "end_column": 46,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 36-46",
+                        "physical_page": 6,
+                        "start_column": 36,
+                        "text": "320,640,000"
+                      }
+                    },
+                    "TREOSc": {
+                      "header": {
+                        "end_column": 62,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 57-62",
+                        "physical_page": 6,
+                        "start_column": 57,
+                        "text": "TREOSc"
+                      },
+                      "literal": "510",
+                      "unit": {
+                        "end_column": 62,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 58-62",
+                        "physical_page": 6,
+                        "start_column": 58,
+                        "text": "(ppm)"
+                      },
+                      "value": {
+                        "end_column": 56,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 54-56",
+                        "physical_page": 6,
+                        "start_column": 54,
+                        "text": "510"
+                      }
+                    }
+                  }
+                },
+                "page": 8,
+                "published_at": "2025-08-11",
+                "quote": "Total TOTAL 320,640,000 510 307 72.3 134.3 17.5 68.1 15.1",
+                "sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+                "url": "https://victorymetalsaustralia.com/wp-content/uploads/2025/11/02976976.pdf"
+              },
+              "material": "WHOLE_ORE_DRY",
+              "native_precision": [
+                "17.45",
+                "17.55"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "17.5",
+              "scope": "Table 4: North Stanmore August 2025 MRE LREO Grades by Domain and Classification (≥330ppm TREO + Sc2O3 cut-off grade)",
+              "statement_date": "2025-08",
+              "statement_id": "d18f4a298b7f370401aed19d227d77a1658bb1f46521862dffd9f8f3f872e704",
+              "unit": "ppm",
+              "value": "17.5"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-216d0983f6892f9b58f9",
+          "el_sm2o3"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Sm2O3",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2025-08"
+              },
+              "evidence": {
+                "locator": "PDF page 8, line 12, columns 148-151",
+                "metadata": {
+                  "classification_witness": {
+                    "locator": "PDF page 21, lines 10-12",
+                    "page": 21,
+                    "quote": "undertaking to qualify as Competent Person as defined in the 2012 edition of the Australasian Code for the Reporting of Exploration Results, Mineral Resources, and Ore Reserves (JORC Code)."
+                  },
+                  "current_estimate_month": "2026-08",
+                  "cutoff": {
+                    "amount": "330",
+                    "analyte": "TREO + Sc2O3",
+                    "kind": "GRADE",
+                    "operator": "≥",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "dry_material_witness": {
+                    "locator": "PDF page 37, line 11",
+                    "page": 37,
+                    "quote": "Tonnages were estimated on a dry basis."
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 153,
+                      "line": 3,
+                      "locator": "PDF page 8, line 3, columns 149-153",
+                      "physical_page": 8,
+                      "start_column": 149,
+                      "text": "Sm2O3"
+                    },
+                    "literal": "15.1",
+                    "unit": {
+                      "end_column": 153,
+                      "line": 5,
+                      "locator": "PDF page 8, line 5, columns 149-153",
+                      "physical_page": 8,
+                      "start_column": 149,
+                      "text": "(ppm)"
+                    },
+                    "value": {
+                      "end_column": 151,
+                      "line": 12,
+                      "locator": "PDF page 8, line 12, columns 148-151",
+                      "physical_page": 8,
+                      "start_column": 148,
+                      "text": "15.1"
+                    }
+                  },
+                  "publication_witness": {
+                    "locator": "PDF page 1, line 2",
+                    "page": 1,
+                    "quote": "11 August 2025"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 1, lines 8-10",
+                    "page": 1,
+                    "quote": "Victory Metals Ltd (ASX:VTM, Victory or the Company) is pleased to announce a significant upgrade to the Mineral Resource Estimate (MRE) at its flagship North Stanmore Heavy Rare Earth Element Project in Western Australia."
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "6ded2eefbee9e539dbc7af2e0fa13faa90319219e80660f722c9a46d04a907ac",
+                  "whole_project_total": {
+                    "MRE TONNES": {
+                      "header": {
+                        "end_column": 44,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 35-44",
+                        "physical_page": 6,
+                        "start_column": 35,
+                        "text": "MRE TONNES"
+                      },
+                      "literal": "320,640,000",
+                      "unit": {
+                        "end_column": 41,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 39-41",
+                        "physical_page": 6,
+                        "start_column": 39,
+                        "text": "(t)"
+                      },
+                      "value": {
+                        "end_column": 46,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 36-46",
+                        "physical_page": 6,
+                        "start_column": 36,
+                        "text": "320,640,000"
+                      }
+                    },
+                    "TREOSc": {
+                      "header": {
+                        "end_column": 62,
+                        "line": 5,
+                        "locator": "PDF page 6, line 5, columns 57-62",
+                        "physical_page": 6,
+                        "start_column": 57,
+                        "text": "TREOSc"
+                      },
+                      "literal": "510",
+                      "unit": {
+                        "end_column": 62,
+                        "line": 7,
+                        "locator": "PDF page 6, line 7, columns 58-62",
+                        "physical_page": 6,
+                        "start_column": 58,
+                        "text": "(ppm)"
+                      },
+                      "value": {
+                        "end_column": 56,
+                        "line": 10,
+                        "locator": "PDF page 6, line 10, columns 54-56",
+                        "physical_page": 6,
+                        "start_column": 54,
+                        "text": "510"
+                      }
+                    }
+                  }
+                },
+                "page": 8,
+                "published_at": "2025-08-11",
+                "quote": "Total TOTAL 320,640,000 510 307 72.3 134.3 17.5 68.1 15.1",
+                "sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+                "url": "https://victorymetalsaustralia.com/wp-content/uploads/2025/11/02976976.pdf"
+              },
+              "material": "WHOLE_ORE_DRY",
+              "native_precision": [
+                "15.05",
+                "15.15"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "15.1",
+              "scope": "Table 4: North Stanmore August 2025 MRE LREO Grades by Domain and Classification (≥330ppm TREO + Sc2O3 cut-off grade)",
+              "statement_date": "2025-08",
+              "statement_id": "d18f4a298b7f370401aed19d227d77a1658bb1f46521862dffd9f8f3f872e704",
+              "unit": "ppm",
+              "value": "15.1"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ]
+    ],
+    "display_output_sha256": {
+      "census.csv": "3aa290b4d749bc402aff5235c81f070c83b03b3e98b1665e019113f977a4a706",
+      "census.json": "2b74c9c198a57a757f8d757705191733019d54adaae614707d3b300374f2f32a",
+      "census_long.csv": "32759cf6a0d7b33a1da44e29be47c4c07e8dcd4ec56234faa16473490fc65eb9",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "e9daba8dfff901a0294ef2ae20a3c60a79339e7867db79d23e29ff4cb596706c",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "display_reason_only_changes": 0,
+    "increment_shortfall": 45,
+    "local_suite": {
+      "seconds": 16.853,
+      "skipped": 125,
+      "total": 1231
+    },
+    "new_populated_cells": 5,
+    "non_data_or_access_blocker_count": 1537,
+    "offline_preview_sha256": "36b1428a8ee33218d5bd3529e94cd0560c839ce02c95b0d3b5adc797905dcf30",
+    "oxide_panel_audit": {
+      "cohort": 1096,
+      "first_gate_counts": {
+        "COLUMN_ROLE": 155,
+        "LOCATOR": 903,
+        "PROJECT_SCOPE": 18,
+        "RESOURCE_STATEMENT": 15
+      },
+      "gzip_sha256": "d47698a9b3ae748e3740d8134885ea9fa42958f6f64b8fd058aba0977833647b",
+      "new_historical_Present": 5,
+      "path": "docs/research/census_archived_oxide_readback_r306.json.gz"
+    },
+    "prior_main_ci_only": true,
+    "remaining_blank": 2525,
+    "remaining_ledger": {
+      "gzip_sha256": "c997f113f4d3b8cc4e8f58d4eee7d48b9f628671576fffe7c659f7af8078876f",
+      "path": "docs/research/census_remaining_cells_r306.json.gz"
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

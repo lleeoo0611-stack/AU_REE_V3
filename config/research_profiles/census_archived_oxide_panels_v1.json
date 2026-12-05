@@ -1,0 +1,25 @@
+{
+  "schema": "census-archived-oxide-panels-v1",
+  "panels": [
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "source_sha256": "c5561e8d0d8c06d2c2579c3c44ce5906bb62841f5cd3b9e142f13e8160531f84",
+      "subject": "North Stanmore",
+      "publication": {"page": 1, "locator": "PDF page 1, line 2", "quote": "11 August 2025"},
+      "release_scope": {"page": 1, "locator": "PDF page 1, lines 8-10", "quote": "Victory Metals Ltd (ASX:VTM, Victory or the Company) is pleased to announce a significant upgrade to the Mineral Resource Estimate (MRE) at its flagship North Stanmore Heavy Rare Earth Element Project in Western Australia."},
+      "classification": {"page": 21, "locator": "PDF page 21, lines 10-12", "quote": "undertaking to qualify as Competent Person as defined in the 2012 edition of the Australasian Code for the Reporting of Exploration Results, Mineral Resources, and Ore Reserves (JORC Code)."},
+      "material": {"page": 37, "locator": "PDF page 37, line 11", "quote": "Tonnages were estimated on a dry basis."},
+      "resource": {
+        "anchor": {"page": 6, "locator": "PDF page 6, line 3", "quote": "Table 1: North Stanmore August 2025 MRE (≥330ppm TREO + Sc2O3 cut-off grade)"},
+        "anchor_end": 3, "tiers": [5, 7], "alignment": "NEAREST_HEADER",
+        "row": 10, "row_label": "TOTAL", "tonnage": "MRE TONNES", "grade": "TREOSc"
+      },
+      "composition": {
+        "anchor": {"page": 8, "locator": "PDF page 8, line 1", "quote": "Table 4: North Stanmore August 2025 MRE LREO Grades by Domain and Classification (≥330ppm TREO + Sc2O3 cut-off grade)"},
+        "anchor_end": 1, "tiers": [3, 5], "alignment": "NEAREST_HEADER",
+        "row": 12, "row_label": "Total", "tonnage": "TONNES", "grade": "TREO+Sc2O3"
+      },
+      "species": ["La2O3", "CeO2", "Pr6O11", "Nd2O3", "Sm2O3"]
+    }
+  ]
+}

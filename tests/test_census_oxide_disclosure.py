@@ -2,9 +2,58 @@ from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_class_disclosure import unpopulated_display_status
+from au_ree_v3.census_display_oxide_geometry import archived_resource_oxide_cells, archived_oxide_export_label
 from au_ree_v3.census_oxide_disclosure import scoped_oxide_disclosure, scoped_zero_oxide_count
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_table_binding import candidate_numeric_spans
+
+
+class ArchivedOxidePanelTests(unittest.TestCase):
+    def facts(self, *, tonnage="320,000", unit="ppm", estimate="2026-08", eligibility="ELIGIBLE",
+              status="NOT_REPORTED", subject="Example Hill", domain="Total"):
+        def grid(*values):
+            return "".join(str(value).center(14) for value in values)
+
+        def anchor(page, line, quote):
+            return {"page": page, "locator": f"PDF page {page}, line {line}", "quote": quote}
+
+        def panel(page, title, extra):
+            return {"anchor": anchor(page, 1, title), "anchor_end": 1, "tiers": [2, 3],
+                    "alignment": "NEAREST_HEADER", "row": 4, "row_label": extra, "tonnage": "TONNES", "grade": "TREO"}
+
+        sha = "a" * 64
+        cover = ("11 August 2025", "Example Hill Mineral Resource Estimate", "2012 JORC Code",
+                 "Tonnages were estimated on a dry basis.")
+        resource = "Table 1: Example Hill August 2025 MRE (≥330ppm TREO cut-off grade)"
+        composition = f"Table 2: {subject} August 2025 MRE composition (≥330ppm TREO cut-off grade)"
+        pages = (cover, (resource, grid("", "TONNES", "TREO"), grid("", "(t)", "(ppm)"), grid("TOTAL", "320,000", "510")),
+                 (composition, grid("DOMAIN", "CLASSIFICATION", "TONNES", "TREO", "Nd2O3"),
+                  grid("", "", "(t)", "(ppm)", f"({unit})"), grid(domain, "TOTAL", tonnage, "510", "22.5")))
+        doc = PDFDocument(sha, tuple("\n".join(page) for page in pages), "native")
+        pin = {"project_id": "project", "source_sha256": sha, "subject": "Example Hill",
+               "publication": anchor(1, 1, cover[0]), "release_scope": anchor(1, 2, cover[1]),
+               "classification": anchor(1, 3, cover[2]), "material": anchor(1, 4, cover[3]),
+               "resource": panel(2, resource, "TOTAL"), "composition": panel(3, composition, domain), "species": ["Nd2O3"]}
+        profile = {"schema": "census-archived-oxide-panels-v1", "panels": [pin]}
+        project = {"project_id": "project", "name": "Example Hill Project", "cells": {
+            "mre_date": {"entries": [{"statement_date": estimate}]}, "el_nd2o3": {"status": status},
+        }}
+        edition = {"sha256": sha, "receipt_sha256": "capture", "final_url": "https://example.com/source.pdf"}
+        temporal = SimpleNamespace(status=eligibility, cutoff="2026-12-01", publication_date=None, decision_id="proof")
+        return list(archived_resource_oxide_cells(project, {sha: edition}, SimpleNamespace(document=lambda _: doc),
+                                                  {"capture": temporal}, profile))
+
+    def test_archived_cell_preserves_value_scope_and_visible_version(self):
+        (field, value, proof, details), = self.facts()
+        self.assertEqual((field, value, details["basis"], proof["published_at"]), ("el_nd2o3", "22.5", "Nd2O3", "2025-08-11"))
+        self.assertEqual(proof["metadata"]["current_estimate_month"], "2026-08")
+        self.assertEqual(archived_oxide_export_label({"value": value, **details}), "22.5 ppm · historical MRE 2025-08")
+
+    def test_archive_does_not_substitute_other_scopes_units_or_values(self):
+        for case in ({"tonnage": "319,000"}, {"unit": "%"}, {"estimate": "2025-08"}, {"estimate": ""},
+                     {"eligibility": "INELIGIBLE"}, {"status": "PRESENT"}, {"subject": "Neighbor Hill"}, {"domain": "MIN"}):
+            with self.subTest(case=case):
+                self.assertEqual(self.facts(**case), [])
 
 
 class ScopedOxideDisclosureTests(unittest.TestCase):

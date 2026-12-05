@@ -20,7 +20,8 @@ const element = (tag, text, parent) => {
 
 const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
 const valueLabel = item => [[item.value, item.unit].filter(Boolean).join(" "), item.context?.product_label,
-  item.evidence?.metadata?.phase_heading?.text]
+  item.evidence?.metadata?.phase_heading?.text,
+  item.context?.historical_estimate_month && `${item.context.historical_estimate_month} 歷史 MRE`]
   .filter(Boolean).join(" · ");
 const dateLabels = {
   REPORTED_ESTIMATE_MONTH_ABBREVIATED: "原報估算年月（年份縮寫）",
