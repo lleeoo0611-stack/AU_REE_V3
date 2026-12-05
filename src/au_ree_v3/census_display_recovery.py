@@ -37,10 +37,13 @@ _WEBSITE = re.compile(r"(?<![@.\w/])(?:https?://|www\.)[a-z\d.-]+\.[a-z]{2,}(?=\
 _CORPORATE_SITE = re.compile(r"(?:\b(?:company[’']s|our)\s+(?:corporate\s+)?website\b|\bwebsite\s*:|"
                              r"\bfor further information on the company and its projects visit\b)", re.I)
 _DATE = r"(?:(?:Q[1-4]|H[12]|early|mid|late)[ -]?|(?:the )?(?:first|second) half of )?20\d{2}"
+_DATE_WINDOW = rf"{_DATE}(?:\s*(?:[/–—-]|\bto\b)\s*{_DATE})?"
+_INCOMPLETE_DATE_WINDOW = r"(?!\s*(?:[/–—-]|\bto\b|\bor\b)\s*(?:$|\d|[QH][1-4]|FY\s*\d))"
 _START = re.compile(
     rf"\b(?:(?:(?:fi|ﬁ)rst (?:commercial )?(?:production|products? produced)|"
     rf"project production commencement)\s*(?:[:–—-]|(?:targeted|expected|scheduled|planned)(?:\s+(?:in|for|from))?)"
-    rf"\s*(?P<after>{_DATE}(?:\s*/\s*{_DATE})?)|(?P<before>{_DATE})\s*\(start of production\))\b",
+    rf"\s*(?P<after>{_DATE_WINDOW})\b{_INCOMPLETE_DATE_WINDOW}|"
+    rf"^(?P<before>{_DATE_WINDOW})\s*\(start of production\)\.?$)",
     re.I,
 )
 _TARGET_START_BOUND = re.compile(
