@@ -23,7 +23,7 @@ _MAGNET_LABEL = re.compile(r"\b(?:MREOs?(?:\d{1,2})?|(?:permanent\s+)?magnet(?:i
                            r"rare[\s-]+earth\s+oxides?|(?:total\s+)?(?:permanent\s+)?magnet(?:ic)?\s+REOs?)\b", re.I)
 _PAIRS = {
     "hree_dytb": (("Dy2O3", "Tb4O7"), r"dysprosium\s*(?:\(Dy\)\s*)?(?:[+&/]|and)\s*terbium|"
-                                     r"Dy\s*[-–+&/]?\s*Tb|Tb\s*[-–+&/]\s*Dy"),
+                                     r"Dy\s*[-–+&/]?\s*Tb|Tb\s*[-–+&/]?\s*Dy"),
     "ndpr": (("Nd2O3", "Pr6O11"), r"neodymium\s*(?:\(Nd\)\s*)?(?:[+&/]|and)\s*praseodymium|"
                                   r"Nd\s*[-–+&/]?\s*Pr|Pr\s*[-–+&/]\s*Nd"),
 }
@@ -37,6 +37,12 @@ def _reject_network(event, _):
 def _oxide_pattern(formula):
     particles = re.findall(r"[A-Za-z]+|\d+", formula)
     return re.compile(r"\b" + r"\s*".join(particles) + r"\b", re.I)
+
+
+def _reported_pair_pattern(names, left, right):
+    join = r"\s*(?:\+|&|/|and)\s*"
+    formulas = [f"{a.pattern}{join}{b.pattern}" for a, b in ((left, right), (right, left))]
+    return re.compile(rf"\b(?:{names}|{'|'.join(formulas)})\b", re.I)
 
 
 def magnet_panel_positions(lines):
@@ -64,13 +70,13 @@ def magnet_panel_positions(lines):
             yield index, first, stop, rows, "reported magnet group lead" if declared else "co-located quartet headers"
 
 
-def panel_positions(document, column):
+def panel_positions(document, column, *, reported_pair_only=False):
     """Yield candidate native locators and identify pages without native text."""
     positions, empty = [], []
     if column != "magnet_reo":
         species, names = _PAIRS[column]
         left, right = map(_oxide_pattern, species)
-        group = re.compile(rf"\b(?:{names})\b", re.I)
+        group = _reported_pair_pattern(names, left, right)
     for page, native in enumerate(document.pages, 1):
         if not native.strip():
             empty.append(page)
@@ -85,7 +91,8 @@ def panel_positions(document, column):
             continue
         right_lines = {index for index, line in enumerate(lines) if right.search(line)}
         for index, line in enumerate(lines):
-            co_located = left.search(line) and not right_lines.isdisjoint(range(index - 2, index + 3))
+            co_located = (not reported_pair_only and left.search(line)
+                          and not right_lines.isdisjoint(range(index - 2, index + 3)))
             combined = group.search(line) and _UNITS.search(" ".join(lines[max(0, index - 1):index + 3]))
             if not (co_located or combined):
                 continue
@@ -102,7 +109,7 @@ def panel_positions(document, column):
     return positions, empty
 
 
-def survey(census, ledger, documents, store, column):
+def survey(census, ledger, documents, store, column, *, reported_pair_only=False):
     names = {project["project_id"]: project["name"] for project in census["projects"]}
     targets = {row[0] for row in ledger["rows"] if row[1] == column and row[3] != "PRESENT"}
     cache = DocumentCache()
@@ -114,7 +121,7 @@ def survey(census, ledger, documents, store, column):
             continue
         document = cache.pdf(store.read(digest), digest)
         files[digest] = {"pages": len(document.pages), "project_ids": projects}
-        positions, empty = panel_positions(document, column)
+        positions, empty = panel_positions(document, column, reported_pair_only=reported_pair_only)
         if empty:
             empty_pages[digest] = empty
         for project in projects:
@@ -133,14 +140,19 @@ def main():
     parser.add_argument("--source-audit", required=True, type=Path)
     parser.add_argument("--assets", required=True, type=Path)
     parser.add_argument("--column", required=True, choices=(*_PAIRS, "magnet_reo"))
+    parser.add_argument("--reported-pair-only", action="store_true",
+                        help="Locate paired labels and formulas without counting co-located individual oxide headers.")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
+    if args.reported_pair_only and args.column not in _PAIRS:
+        parser.error("--reported-pair-only requires a paired oxide column")
     sys.addaudithook(_reject_network)
     start = monotonic()
     census = json.loads(args.census.read_bytes())
     ledger = json.loads(decompress(args.ledger.read_bytes()))
     documents = json.loads(decompress(args.source_audit.read_bytes()))["documents"]
-    result = survey(census, ledger, documents, ContentStore(args.assets), args.column)
+    result = survey(census, ledger, documents, ContentStore(args.assets), args.column,
+                    reported_pair_only=args.reported_pair_only)
     payload = json.dumps(result, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
     args.out.write_bytes(compress(payload, mtime=0))
     cells, files = result["cells"], result["document_set"]
