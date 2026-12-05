@@ -20,6 +20,33 @@
         "row": 12, "row_label": "Total", "tonnage": "TONNES", "grade": "TREO+Sc2O3"
       },
       "species": ["La2O3", "CeO2", "Pr6O11", "Nd2O3", "Sm2O3"]
+    },
+    {
+      "project_id": "AU-0098e17a63e7c05c213f",
+      "source_sha256": "55a12bf74e71e477466712a0bff4b8704235fdc4ead848cf83412787f7f633f5",
+      "subject": "Wudinna",
+      "appendix": {
+        "url": "https://announcements.asx.com.au/asxpdf/20250702/pdf/06lccqlfjpy3yq.pdf",
+        "intake_sha256": "91d387503e6b1e13c1ea6d3ad1a03b4a01c929d19421557194efa1a52bf9f520",
+        "cover": {"page": 1, "locator": "PDF page 1, lines 12-13", "quote": "provide further information related to its announcement of the acquisition of the Wudinna Gold Project (Wudinna) from Cobra Resources PLC (Cobra), which was announced to the Australian Securities"},
+        "release_identifier": {"page": 10, "locator": "PDF page 10, line 1", "quote": "RNS Number : 6341L"},
+        "code": {"page": 22, "locator": "PDF page 22, line 14", "quote": "Appendix 1: JORC Code, 2012 Edition - Table 1"}
+      },
+      "publication": {"page": 10, "locator": "PDF page 10, line 3", "quote": "07 September 2023"},
+      "release_scope": {"page": 10, "locator": "PDF page 10, lines 32-35", "quote": "Cobra, a gold, rare earth and IOCG exploration company focused on the Wudinna Project in South Australia, is pleased to announce upgrades to both its Rare Earth Elements (\"REE\") and Gold JORC Mineral Resource estimates (\"MRE\"), which establish this dual resource project as unique and economically advantageous."},
+      "classification": {"page": 20, "locator": "PDF page 20, lines 41-42", "quote": "The REE Mineral Resources and the majority (96%) of the gold Mineral Resources have been classified as 'Inferred'"},
+      "material": {"page": 20, "locator": "PDF page 20, line 20", "quote": "The resource model for the REE mineralisation at Clarke and Baggy Green was constructed using a"},
+      "composition": {
+        "anchor": {"page": 11, "locator": "PDF page 11, line 29", "quote": "Table 1: Wudinna Project 2023 JORC MRE Update"},
+        "anchor_end": 29, "tiers": [34, 35], "alignment": "NEAREST_HEADER", "row": 48, "row_label": "Total",
+        "tonnage": "Tonnes", "grade": "TREO", "mass_unit": "Mt", "adjacent_lane": "Ounces",
+        "parent": {"page": 11, "locator": "PDF page 11, line 32", "quote": "Rare Earth Mineral Resource Estimate"},
+        "competing_parent": {"page": 11, "locator": "PDF page 11, line 31", "quote": "Gold Mineral Resource"},
+        "cutoff": {"page": 11, "locator": "PDF page 11, line 51", "quote": "Rare Earth Mineral Resources reported above a cut-off grade of 320 ppm TREO-Ce"},
+        "label_rows": [37, 40, 42, 44, 46, 48],
+        "components": [42, 44]
+      },
+      "species": ["Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"]
     }
   ]
 }
