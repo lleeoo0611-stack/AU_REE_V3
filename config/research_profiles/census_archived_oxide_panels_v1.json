@@ -1,5 +1,87 @@
 {
   "schema": "census-archived-oxide-panels-v1",
+  "reported_groups": [
+    {
+      "project_id": "AU-216d0983f6892f9b58f9",
+      "subject": "North Stanmore",
+      "source_sha256": "9e1dec8ca44cc6c598f7cf7f7b1a45b982ad2c1baba56e9becb05b51cd4774c7",
+      "comparison": {
+        "url": "https://announcements.asx.com.au/asxpdf/20250916/pdf/06p841pjcrz0yz.pdf",
+        "intake_sha256": "749714bad6d349effbc47d6e663edfd844cd55c727b5633bd1aea513df11527e"
+      },
+      "original": {
+        "url": "https://announcements.asx.com.au/asxpdf/20250116/pdf/06dkz4h2ny91y0.pdf",
+        "intake_sha256": "bf2046868d78cb9539b267c6bd41a3d7fb2c533c6558e3d150f4d5efbc5e6580",
+        "source_sha256": "428de05d829526f5847afea398a1421726dd3937c0dbe05f6e7d8370fa8669af"
+      },
+      "original_anchors": {
+        "publication": {
+          "page": 1,
+          "locator": "PDF page 1, line 2",
+          "quote": "16 January 2025"
+        },
+        "resource_caption": {
+          "page": 7,
+          "locator": "PDF page 7, line 1",
+          "quote": "Table 1: North Stanmore January 2025 MRE (≥330ppm TREO + Sc2O3 cut-off grade)"
+        },
+        "dry_basis": {
+          "page": 2,
+          "locator": "PDF page 2, lines 38-42",
+          "quote": "The Mineral Resources for the North Stanmore REE Deposit, which is being reported in accordance with the JORC Code 2012, is estimated to be 247.5 million dry metric tonnes at 520 ppm Total Rare Earth Oxide plus Scandium Oxide (TREO + Sc2O3), using an economic cut-off grade of 330ppm TREO plus Scandium Oxide, inclusive of high-grade domain (≥600 ppm TREO cut-off) of 53 million tonnes @ 1,012 ppm TREO plus Sc2O3 (Figure 2)."
+        },
+        "total_row": {
+          "page": 7,
+          "locator": "PDF page 7, line 8",
+          "quote": "TOTAL 247,500,000 493 176 317 36% 27"
+        },
+        "oxide_definition": {
+          "page": 12,
+          "locator": "PDF page 12, lines 28-29",
+          "quote": "• MREO (Magnet Rare Earth Oxides) are the rare earths used in the production of magnets predominantly, Nd2O3, Pr6O11 (NdPr) and Dy2O3, Tb4O7 (DyTb)."
+        }
+      },
+      "comparison_scope": {
+        "page": 27,
+        "locator": "PDF page 27, line 47",
+        "quote": "Victory Metals North Stanmore REE September 2025 JORC Table1.pdf North Stanmore REE Project Page 27 of 32"
+      },
+      "raster": {
+        "page": 27,
+        "caption": "The April 2025 MEC MRE was compared to the August 2023 RSC MRE and the July",
+        "image_box": [
+          459.0,
+          300.85,
+          770.9,
+          377.65
+        ],
+        "pixels_sha256": "263d4430433e670ecead35a5ca122e5b4e7410d86316e48ec30bbe97de3a28b3",
+        "pillow_version": "13.0.0",
+        "engine": {
+          "engine": "tesseract 5.5.0",
+          "renderer": "PyMuPDF 1.26.6 / MuPDF 1.26.11",
+          "dpi": 200,
+          "minimum_word_confidence": 70,
+          "model_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+        },
+        "positions": {
+          "edition_month": {"box": [17, 174, 86, 191], "psm": 7, "views": [[2, null], [3, null]]},
+          "edition_year": {"box": [29, 195, 72, 211], "psm": 7, "views": [[3, null], [4, 170]], "numeric": true},
+          "cutoff_label": {"box": [103, 2, 179, 27], "psm": 7, "views": [[2, null], [3, null]]},
+          "cutoff_unit": {"box": [117, 28, 166, 45], "psm": 7, "views": [[2, null], [3, null]]},
+          "cutoff_value": {"box": [108, 193, 177, 212], "psm": 7, "views": [[2, null], [3, null]], "numeric": true},
+          "mass_label": {"box": [193, 2, 263, 27], "psm": 7, "views": [[2, null], [3, null]]},
+          "mass_unit": {"box": [211, 25, 247, 44], "psm": 7, "views": [[2, null], [3, null]]},
+          "mass": {"box": [204, 194, 249, 213], "psm": 7, "views": [[2, null], [3, null]], "numeric": true},
+          "combined_grade": {"box": [365, 195, 415, 213], "psm": 7, "views": [[2, null], [3, null]], "numeric": true},
+          "contained": {"box": [748, 193, 837, 212], "psm": 7, "views": [[2, null], [3, null]], "numeric": true},
+          "group_label": {"box": [596, 1, 655, 25], "psm": 7, "views": [[3, null], [4, 170]]},
+          "group_unit": {"box": [596, 28, 655, 44], "psm": 7, "views": [[3, null], [4, 170]]},
+          "group_value": {"box": [600, 196, 642, 210], "psm": 7, "views": [[2, null], [4, 130]], "numeric": true}
+        }
+      }
+    }
+  ],
   "panels": [
     {
       "project_id": "AU-216d0983f6892f9b58f9",

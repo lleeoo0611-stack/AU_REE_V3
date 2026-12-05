@@ -3,13 +3,41 @@ import unittest
 from unittest.mock import patch
 
 from au_ree_v3.census_class_disclosure import unpopulated_display_status
-from au_ree_v3.census_archived_oxides import archived_resource_oxide_cells, archived_oxide_export_label
+from au_ree_v3.census_archived_oxides import (
+    _verified_historical_group_cells, archived_resource_oxide_cells, archived_oxide_export_label,
+)
 from au_ree_v3.census_oxide_disclosure import scoped_oxide_disclosure, scoped_zero_oxide_count
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_table_binding import candidate_numeric_spans
 
 
 class ArchivedOxidePanelTests(unittest.TestCase):
+    def test_historical_group_requires_same_published_row_and_column(self):
+        columns = (
+            ("edition", ("MEC Jan", "2025")), ("cutoff", ("CUTOFF", "ppm", "330")),
+            ("mass", ("Tonnage", "Mt", "247")), ("group", ("NdPr", "ppm", "88")),
+        )
+        positions = {}
+        for index, (name, texts) in enumerate(columns):
+            keys = ("edition_month", "edition_year") if name == "edition" else (
+                f"{name}_label", f"{name}_unit", "mass" if name == "mass" else f"{name}_value",
+            )
+            for key, text, y in zip(keys, texts, (12, 30) if name == "edition" else (0, 10, 30)):
+                positions[key] = {"box_image_pixels": [index * 20, y, index * 20 + 18, y + 8], "text": text}
+        positions.update(combined_grade={"box_image_pixels": [82, 30, 97, 38], "text": "520"},
+                         contained={"box_image_pixels": [100, 30, 118, 38], "text": "128,690"})
+        total, cutoff = {"ore": "247.5", "grade": "520"}, {"amount": "330"}
+        self.assertEqual(_verified_historical_group_cells(positions, total, cutoff, "January", "2025"),
+                         ("88", ("87.5", "88.5")))
+        changes = (("edition_month", {"text": "MEC Apr"}), ("group_unit", {"text": "%"}),
+                   ("combined_grade", {"text": "410"}), ("group_value", {"box_image_pixels": [40, 30, 58, 38]}),
+                   ("group_value", {"box_image_pixels": [60, 50, 78, 58]}))
+        for key, mutation in changes:
+            with self.subTest(key=key, mutation=mutation):
+                variant = {**positions, key: {**positions[key], **mutation}}
+                with self.assertRaises(ValueError):
+                    _verified_historical_group_cells(variant, total, cutoff, "January", "2025")
+
     def facts(self, *, tonnage="320,000", unit="ppm", estimate="2026-08", eligibility="ELIGIBLE",
               status="NOT_REPORTED", subject="Example Hill", domain="Total"):
         def grid(*values):
