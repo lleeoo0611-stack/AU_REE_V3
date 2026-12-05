@@ -8,7 +8,7 @@ from .census_display_evidence import source_anchor
 from .census_display_recovery import display_temporal
 from .census_public_disclosures import exact_dated_asx_pdf
 from .census_resource_quantity_lanes import (
-    bound_line_anchor, read_inline_quantity_lane, read_line_spans, read_panel_cells, read_quantity_lane,
+    bound_line_anchor, grade_weight_envelope, read_inline_quantity_lane, read_line_spans, read_panel_cells, read_quantity_lane,
     unique_match, verify_printed_group,
 )
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, NDPR_SPECIES
@@ -29,6 +29,7 @@ _COMPILATION_FIELDS = (("Resources", "(Mt)"), ("Av. grade", "(% TREO)"),
 _SUMMARY_CLASSES = ("Measured", "Inferred", "Total")
 _TREO_EXCLUSIONS = re.compile(r"TREO is the sum of+ all rare earth oxides excluding (.+?)\.?$", re.I)
 _ANNUAL_GROUPS = {"ndpr": ("Pr-Nd", NDPR_SPECIES), "hree_dytb": ("Dy-Tb", ("Dy2O3", "Tb4O7"))}
+_ANNUAL_CLASS_MEASURES = (("ore_mt", "Tonnes", "Mt", "ORE"), ("treo_grade", "TREO", "ppm", "TREO"))
 
 
 def read_compilation_row(document, spec):
@@ -312,37 +313,46 @@ def _annual_resource_anchors(document, pin, project):
     return issuer, parent, caption, cutoff
 
 
-def read_annual_resource_group(document, pin, project, field):
-    """Read a direct issuer aggregate alongside the uniquely identified JORC partition."""
+def _read_annual_partition(document, pin, project, required):
     issuer, parent, caption, cutoff = _annual_resource_anchors(document, pin, project)
     page = caption["page"]
     panel = {"anchor": pin["caption"], "anchor_end": pin["caption"]["line"], "tiers": pin["tiers"],
              "alignment": "NEAREST_HEADER"}
     indicated, inferred, total = pin["rows"]
-    lane = pin["aggregates"][field]
-    label, species = _ANNUAL_GROUPS[field]
-    heading_line, heading_text = lane["heading"]
     serial = (pin["parent"]["line"], pin["caption"]["line"], *pin["tiers"], indicated, inferred,
               total, pin["cutoff"]["line"])
     if (tuple(sorted(set(serial))) != serial or "JORC (2012)" not in caption["quote"]
             or any(is_numbered_table_caption(document.locate(page, line=n).text)
-                   for n in range(total + 1, pin["cutoff"]["line"]))
-            or not total < heading_line <= lane["row"] <= total + 3 or lane["row"] >= pin["cutoff"]["line"]
-            or heading_text != label or lane["unit"] != "ppm"):
-        raise ValueError("The grade summary must immediately follow its classified resource table")
+                   for n in range(total + 1, pin["cutoff"]["line"]))):
+        raise ValueError("The resource partition needs ordered rows and a bound JORC caption")
     cutoff_value = unique_match(reported_cutoff_values(cutoff["quote"]))
-    required = (("Tonnes", "Mt"), ("TREO", "ppm"), *((member, "ppm") for member in species))
     rows = {role: read_panel_cells(document, panel, role, n, required)
             for role, n in zip(("Indicated", "Inferred", "Total"), pin["rows"], strict=True)}
     ores = [reported_interval(row["Tonnes"]["literal"]) for row in rows.values()]
+    if not cutoff_value or max(ores[2][1], ores[0][1] + ores[1][1]) > min(ores[2][2], ores[0][2] + ores[1][2]):
+        raise ValueError("The resource table requires the applied cutoff and reconciled tonnages")
+    return {"issuer": issuer, "parent": parent, "caption": caption, "cutoff_witness": cutoff,
+            "cutoff": cutoff_value, "class_rows": rows}
+
+
+def read_annual_resource_group(document, pin, project, field):
+    """Read a direct issuer aggregate alongside the uniquely identified JORC partition."""
+    lane = pin["aggregates"][field]
+    label, species = _ANNUAL_GROUPS[field]
+    heading_line, heading_text = lane["heading"]
+    total = pin["rows"][-1]
+    if (not total < heading_line <= lane["row"] <= total + 3 or lane["row"] >= pin["cutoff"]["line"]
+            or heading_text != label or lane["unit"] != "ppm"):
+        raise ValueError("The grade summary must immediately follow its classified resource table")
+    required = (("Tonnes", "Mt"), ("TREO", "ppm"), *((member, "ppm") for member in species))
+    details = _read_annual_partition(document, pin, project, required)
+    rows, page = details["class_rows"], details["caption"]["page"]
     inline = heading_line == lane["row"]
     if not inline and heading_line != total + 1:
         raise ValueError("The group header must identify the accompanying row")
     read_lane = read_inline_quantity_lane if inline else read_quantity_lane
-    if not cutoff_value or not (reading := read_lane(document, page, lane)):
-        raise ValueError("The grade summary lacks the applied cutoff or an exact ppm reading")
-    if max(ores[2][1], ores[0][1] + ores[1][1]) > min(ores[2][2], ores[0][2] + ores[1][2]):
-        raise ValueError("The classified tonnages do not reconcile to the printed Total")
+    if not (reading := read_lane(document, page, lane)):
+        raise ValueError("The grade summary requires an exact ppm reading")
     value, heading, unit, span = reading
     headers = [rows["Total"][member]["header"] for member in species]
     if inline and not (min(item["start_column"] for item in headers) <= span.start_column
@@ -350,9 +360,34 @@ def read_annual_resource_group(document, pin, project, field):
         raise ValueError("The inline summary falls outside its component columns")
     precision = verify_printed_group(value, [rows["Total"][member]["literal"] for member in species],
                                      ceiling=_numeric_token(rows["Total"]["TREO"]))
-    return value, precision, span, {"issuer": issuer, "parent": parent, "caption": caption, "cutoff_witness": cutoff,
-                                   "cutoff": cutoff_value, "class_rows": rows,
-                                   "group_header": heading.to_dict(), "group_unit": unit.to_dict()}
+    return value, precision, span, {**details, "group_header": heading.to_dict(), "group_unit": unit.to_dict()}
+
+
+def read_annual_classified_resources(document, pin, project):
+    """Read a complete Indicated/Inferred partition and cross-check the total grade."""
+    details = _read_annual_partition(document, pin, project, (("Tonnes", "Mt"), ("TREO", "ppm")))
+    block = document.pages[details["caption"]["page"] - 1].splitlines()
+    observed = [n for n in range(pin["tiers"][-1] + 1, pin["rows"][-1] + 1) if block[n - 1].strip()]
+    if observed != list(pin["rows"]):
+        raise ValueError("The classified rows must cover the whole printed partition")
+    rows = details["class_rows"]
+    ore, grade = ([rows[role][key]["literal"] for role in ("Indicated", "Inferred")] for key in ("Tonnes", "TREO"))
+    low, high = grade_weight_envelope(ore, grade)
+    _, total_low, total_high = reported_interval(rows["Total"]["TREO"]["literal"])
+    if max(low, total_low) > min(high, total_high):
+        raise ValueError("The classified grades do not reconcile to the printed Total")
+    return {**details, "weighted_grade_interval": [format(low, "f"), format(high, "f")]}
+
+
+def _annual_timing(edition, temporal):
+    return {"rule": RULE, "temporal_decision_id": temporal.decision_id,
+            "published_at": temporal.publication_date or "", "capture_sha256": edition["receipt_sha256"],
+            "exact_edition_public_by": temporal.earliest_proven_public_date,
+            "temporal_decision": temporal.to_dict(), "display_only": True}
+
+
+def _annual_statement(edition, project, caption):
+    return {"scope": caption["quote"], "statement_id": digest([project.project_id, edition["sha256"], caption["locator"]])}
 
 
 def _annual_group_facts(entries, field, result, edition, temporal, project):
@@ -360,12 +395,8 @@ def _annual_group_facts(entries, field, result, edition, temporal, project):
     caption = details["caption"]
     if entries.get("mre_scope") and any(item["scope"] != caption["quote"] for item in entries["mre_scope"]):
         return
-    context = {"scope": caption["quote"], "category": "INDICATED_INFERRED_TOTAL",
-               "statement_id": digest([project.project_id, edition["sha256"], caption["locator"]])}
-    timing = {"rule": RULE, "temporal_decision_id": temporal.decision_id,
-              "published_at": temporal.publication_date or "", "capture_sha256": edition["receipt_sha256"],
-              "exact_edition_public_by": temporal.earliest_proven_public_date,
-              "temporal_decision": temporal.to_dict(), "display_only": True}
+    context = {**_annual_statement(edition, project, caption), "category": "INDICATED_INFERRED_TOTAL"}
+    timing = _annual_timing(edition, temporal)
     proof = source_anchor(edition, page=span.physical_page, quote=span.text, locator=span.locator, **timing, **details)
     yield field, value, proof, {**context, "basis": "+".join(_ANNUAL_GROUPS[field][1]), "material": "原報資源表品位",
                                 "unit": "ppm", "raw_unit": "ppm", "raw_value": value, "native_precision": precision}
@@ -379,13 +410,35 @@ def _annual_group_facts(entries, field, result, edition, temporal, project):
             yield field, text, proof, context
 
 
+def _annual_classified_facts(entries, details, edition, temporal, project):
+    caption = details["caption"]
+    context = _annual_statement(edition, project, caption)
+    if any(item["statement_id"] != context["statement_id"] for item in entries.get("mre_scope", ())):
+        return
+    timing = _annual_timing(edition, temporal)
+    for role, prefix in (("Indicated", "mi"), ("Inferred", "inf")):
+        for suffix, lane, unit, basis in _ANNUAL_CLASS_MEASURES:
+            field = f"{prefix}_{suffix}"
+            if entries.get(field):
+                continue
+            cell = details["class_rows"][role][lane]
+            value, anchor = cell["literal"], cell["value"]
+            _, low, high = reported_interval(value)
+            proof = source_anchor(edition, page=anchor["physical_page"], quote=value, locator=anchor["locator"],
+                                  **timing, **details, column=cell)
+            yield field, value, proof, {**context, "category": f"{role.upper()}_ONLY", "material": "WHOLE_ORE",
+                "unit": unit, "raw_unit": unit, "raw_value": value, "basis": basis,
+                "native_precision": [format(low, "f"), format(high, "f")]}
+
+
 def annual_resource_group_facts(entries, bindings, project, scoped, survey, cutoff):
     """Expose the supported direct annual-report grades and their exact scope."""
     pin = unique_match(p for p in bindings if p["project_id"] == project.project_id)
     if not cutoff or not pin:
         return
     pending = [field for field in pin["aggregates"] if not entries.get(field)]
-    if not pending:
+    classified = pin.get("classified_quantities") is True
+    if not pending and not classified:
         return
     try:
         captured = _compilation_evidence(survey, pin["source"], cutoff)
@@ -396,6 +449,12 @@ def annual_resource_group_facts(entries, bindings, project, scoped, survey, cuto
     edition, temporal, document = captured
     if edition["sha256"] not in scoped or edition["project_ids"] != [project.project_id]:
         return
+    if classified:
+        try:
+            partition = read_annual_classified_resources(document, pin, project)
+            yield from _annual_classified_facts(entries, partition, edition, temporal, project)
+        except (DocumentError, IndexError, OSError, ValueError):
+            pass
     for field in pending:
         try:
             result = read_annual_resource_group(document, pin, project, field)

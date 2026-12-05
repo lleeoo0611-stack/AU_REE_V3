@@ -114,6 +114,7 @@
         38,
         39
       ],
+      "classified_quantities": true,
       "aggregates": {
         "ndpr": {
           "heading": [40, "Pr-Nd"],

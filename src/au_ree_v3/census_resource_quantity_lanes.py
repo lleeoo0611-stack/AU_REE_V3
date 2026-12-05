@@ -1,5 +1,6 @@
 """Read report quantities within their printed column and table boundaries."""
 
+from itertools import product
 import re
 
 from .comparability import MAGNET_OXIDE_SPECIES, NDPR_SPECIES
@@ -24,6 +25,17 @@ REPORTED_MI_MASS = re.compile(
 def unique_match(matches):
     items = tuple(matches)
     return items[0] if len(items) == 1 else None
+
+
+def grade_weight_envelope(ores, grades):
+    """Bound a two-class weighted grade by the printed inputs' precision."""
+    ore_bounds = [reported_interval(token)[1:] for token in ores]
+    grade_bounds = [reported_interval(token)[1:] for token in grades]
+    if any(lo <= 0 for lo, _ in (*ore_bounds, *grade_bounds)):
+        raise ValueError("Class grade verification requires positive ore and grade intervals")
+    weighted = [(a * x + b * y) / (a + b)
+                for a, b, x, y in product(*ore_bounds, *grade_bounds)]
+    return min(weighted), max(weighted)
 
 
 def bound_line_anchor(document, spec):

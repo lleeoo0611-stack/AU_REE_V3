@@ -3,7 +3,6 @@
 from calendar import month_name
 from datetime import date
 from decimal import Decimal
-from itertools import product
 import json
 import re
 
@@ -11,7 +10,7 @@ from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_resource_quantity_lanes import (
     CLASSIFIED_TREO_SUM, REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, classified_treo_subtotal,
-    read_classification_mass_lanes, read_line_spans, read_quantity_lane, unique_match, verify_printed_group,
+    grade_weight_envelope, read_classification_mass_lanes, read_line_spans, read_quantity_lane, unique_match, verify_printed_group,
 )
 from .classified_oxide_mass import REVIEWS, classified_cutoff_rows, read_original
 from .comparability import TOTAL_REO_15
@@ -171,16 +170,6 @@ def _class_panel(document, profile):
     return caption, (page, first, rows)
 
 
-def _grade_weight_envelope(ores, grades):
-    ore_bounds = [reported_interval(token)[1:] for token in ores]
-    grade_bounds = [reported_interval(token)[1:] for token in grades]
-    if any(lo <= 0 for lo, _ in (*ore_bounds, *grade_bounds)):
-        raise ValueError("Class grade verification requires positive ore and grade intervals")
-    weighted = [(a * x + b * y) / (a + b)
-                for a, b, x, y in product(*ore_bounds, *grade_bounds)]
-    return min(weighted), max(weighted)
-
-
 def read_native_reported_mi_grade(document, pin, parent, threshold):
     """Cross-check a directly reported grade against the same dated class partition."""
     caption, (page, first, rows) = _class_panel(document, pin)
@@ -220,7 +209,7 @@ def read_native_reported_mi_grade(document, pin, parent, threshold):
     verify_printed_group(classes["Total"]["ore"]["text"], [*ores, classes["Inferred"]["ore"]["text"]], ceiling=None)
     token = grade_match["grade"]
     _, low, high = reported_interval(token)
-    weighted_low, weighted_high = _grade_weight_envelope(ores, grades)
+    weighted_low, weighted_high = grade_weight_envelope(ores, grades)
     if max(low, weighted_low) > min(high, weighted_high):
         raise ValueError("The reported grade does not overlap the class-weighted precision interval")
     return token, (format(low, "f"), format(high, "f")), summary, {
