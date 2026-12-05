@@ -57,6 +57,10 @@ function evidenceItem(parent, item) {
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
+  if (proof.metadata?.appendix_publication) {
+    const {historical_release_day, published_at} = proof.metadata.appendix_publication;
+    element("p", `歷史公告 ${historical_release_day} · 附件公開 ${published_at}`, card);
+  }
   if (proof.metadata?.rule === "census-native-staged-product-rate-v1") {
     element("p", `乾基平均年產 · ${item.context.scenario}`, card);
     element("blockquote", proof.metadata.table_caption.quote, card);

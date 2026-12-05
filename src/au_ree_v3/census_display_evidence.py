@@ -102,7 +102,7 @@ def open_inputs(config, docs, *, source_manifest_sha=None):
                  "census_native_magnet_groups.py", "classified_oxide_mass.py", "census_reported_group_lanes.py",
                  "census_class_section_resources.py", "census_oxide_label_roles.py", "census_resource_compilation.py", "census_combined_resource_grid.py",
                  "census_display_development.py", "census_estimate_dates.py", "census_resource_window.py", "census_scoped_restatements.py",
-                 "census_public_disclosures.py", "census_estimate_editions.py", "census_display_oxide_geometry.py",
+                 "census_public_disclosures.py", "census_estimate_editions.py", "census_display_oxide_geometry.py", "census_archived_oxides.py",
                  "census_raster_resources.py", "documents.py", "forecast.py", "census_forecast_display.py", "resource_basis.py",
                  "census_published_site_points.py", "census_composition_formulas.py", "derivation_math.py",
                  "resource_statement_text.py"):

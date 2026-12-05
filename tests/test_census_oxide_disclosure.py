@@ -1,8 +1,9 @@
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from au_ree_v3.census_class_disclosure import unpopulated_display_status
-from au_ree_v3.census_display_oxide_geometry import archived_resource_oxide_cells, archived_oxide_export_label
+from au_ree_v3.census_archived_oxides import archived_resource_oxide_cells, archived_oxide_export_label
 from au_ree_v3.census_oxide_disclosure import scoped_oxide_disclosure, scoped_zero_oxide_count
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.resource_table_binding import candidate_numeric_spans
@@ -41,7 +42,7 @@ class ArchivedOxidePanelTests(unittest.TestCase):
         edition = {"sha256": sha, "receipt_sha256": "capture", "final_url": "https://example.com/source.pdf"}
         temporal = SimpleNamespace(status=eligibility, cutoff="2026-12-01", publication_date=None, decision_id="proof")
         return list(archived_resource_oxide_cells(project, {sha: edition}, SimpleNamespace(document=lambda _: doc),
-                                                  {"capture": temporal}, profile))
+                                                  {"capture": temporal}, {"census_archived_oxide_panels_v1": profile}))
 
     def test_archived_cell_preserves_value_scope_and_visible_version(self):
         (field, value, proof, details), = self.facts()
@@ -54,6 +55,57 @@ class ArchivedOxidePanelTests(unittest.TestCase):
                      {"eligibility": "INELIGIBLE"}, {"status": "PRESENT"}, {"subject": "Neighbor Hill"}, {"domain": "MIN"}):
             with self.subTest(case=case):
                 self.assertEqual(self.facts(**case), [])
+
+    def appendix(self, *, oxide="160", outside_row="-", leaf="Nd 2 O 3", published="2025-02-01", status="ELIGIBLE"):
+        def row(*values):
+            return "".join(value.center(14) for value in values)
+
+        def anchor(page, line, quote):
+            return dict(page=page, locator=f"PDF page {page}, line {line}", quote=quote)
+
+        appendix = ("Example Hill acquisition", "RNS Number : 1234A", "07 September 2023", "Example Hill resource release",
+                    "REE material in the North and South areas", "Mineral Resource classified as Inferred", "JORC 2012")
+        title = "Table 1: Example Hill Project 2023 JORC MRE Update"
+        before, parent = "Gold Resource", "Rare Earth Resource"
+        cutoff = "Rare Earth Mineral Resources reported above a cut-off grade of 320 ppm TREO-Ce"
+        table = (title, " " * 43 + before, " " * 84 + parent, row("Category", "Deposit", "Tonnes", "Au", "Ounces", "Tonnes", "TREO", leaf),
+                 row("", "", "Mt", "g/t", "oz", "Mt", "ppm", "ppm"), row("Indicated", "Gold only", "2.5", "1.7", "400", "-", "-", outside_row),
+                 row("Inferred", "North", "2.0", "1.0", "300", "20.0", "650", "100"),
+                 row("Inferred", "South", "3.0", "2.0", "800", "30.0", "750", "200"),
+                 row("Total", "", "7.5", "1.5", "1,500", "50.0", "710", oxide), cutoff)
+        sha = "a" * 64
+        doc = PDFDocument(sha, ("\n".join(appendix), "\n".join(table)), "native")
+        panel = dict(anchor=anchor(2, 1, title), anchor_end=1, tiers=[4, 5], row=9, row_label="Total",
+                     alignment="NEAREST_HEADER", tonnage="Tonnes", grade="TREO", mass_unit="Mt", adjacent_lane="Ounces",
+                     label_rows=[6, 7, 8, 9], components=[7, 8], parent=anchor(2, 3, parent),
+                     competing_parent=anchor(2, 2, before), cutoff=anchor(2, 10, cutoff))
+        pin = dict(project_id="example", subject="Example Hill", source_sha256=sha, species=["Nd2O3"], composition=panel,
+                   publication=anchor(1, 3, appendix[2]), release_scope=anchor(1, 4, appendix[3]),
+                   material=anchor(1, 5, appendix[4]), classification=anchor(1, 6, appendix[5]),
+                   appendix=dict(cover=anchor(1, 1, appendix[0]), release_identifier=anchor(1, 2, appendix[1]),
+                                 code=anchor(1, 7, appendix[6])))
+        profile = dict(schema="census-archived-oxide-panels-v1", panels=[pin])
+        project = dict(project_id="example", name="Example Hill Project", cells={
+            "mre_date": {"entries": [{"statement_date": "2026-08"}]}, "el_nd2o3": {"status": "NOT_REPORTED"},
+        })
+        edition = dict(sha256=sha, receipt_sha256="b" * 64, final_url="https://example.com/appendix.pdf")
+        temporal = SimpleNamespace(status=status, cutoff="2026-12-01", publication_date=published, decision_id="proof")
+        with patch("au_ree_v3.census_archived_oxides._appendix_original", return_value=(edition, temporal, doc)):
+            return list(archived_resource_oxide_cells(project, {}, None, {}, {"census_archived_oxide_panels_v1": profile},
+                                                      cutoff=temporal.cutoff))
+
+    def test_appendix_reads_only_ree_child_lanes_and_preserves_both_dates(self):
+        (field, value, evidence, reading), = self.appendix()
+        self.assertEqual((field, value, reading["statement_date"], evidence["published_at"]),
+                         ("el_nd2o3", "160", "2023-09", "2025-02-01"))
+        self.assertEqual(evidence["metadata"]["whole_project_total"]["Tonnes"]["literal"], "50.0")
+        self.assertEqual(evidence["metadata"]["appendix_publication"]["historical_release_day"], "2023-09-07")
+
+    def test_appendix_rejects_impure_scope_and_inconsistent_original_totals(self):
+        for variant in ({"oxide": "166"}, {"outside_row": "2"}, {"leaf": "Au"},
+                        {"published": "2023-01-01"}, {"status": "INELIGIBLE"}):
+            with self.subTest(variant=variant):
+                self.assertEqual(self.appendix(**variant), [])
 
 
 class ScopedOxideDisclosureTests(unittest.TestCase):

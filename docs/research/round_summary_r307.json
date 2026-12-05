@@ -1,0 +1,2861 @@
+{
+  "base_commit": "ae9213ef88dd259cca6359746818f567d524baf0",
+  "candidate_id": "f89ec50d6a7845b13aad44663b26319de67c05a897edee54bdb063872574cab8",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "ae9213ef88dd259cca6359746818f567d524baf0",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47483455596/job/145559518211",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47483454325/job/145559510720",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47483454353/job/145559510886",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47483454353/job/145559510948",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47483454353/job/145559511121",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47483458039/job/145559525731"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 4,
+      "reason": "Both dates and four archive receipts verified in served and offline displays.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 1091,
+      "reason": "All originally open oxide keys retain source and blocker receipts.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "Four values appeared and no other grid cells changed.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both candidate projections have identical byte fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Formal F2 and F4 full replay and F5 were blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal evidence and MCDA fingerprints match R306.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1533,
+      "reason": "Unresolved engineering and rules remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 4,
+      "reason": "Primary gain target was 50 new cells.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1198,
+      1207
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      190,
+      191
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.239082,
+    "src_python_loc": 126,
+    "tests_python_loc": 52,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "90b7c3e8804438a030e47d71cb7676b9e41e441f",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r307.json",
+      "docs/research/census_archived_ree_subtables_r307.md",
+      "docs/research/census_archived_ree_subtables_r307.json.gz",
+      "docs/research/census_remaining_cells_r307.json.gz",
+      "src/au_ree_v3/census_archived_oxides.py"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "config/research_profiles/census_archived_oxide_panels_v1.json",
+      "src/au_ree_v3/census_display_evidence.py",
+      "src/au_ree_v3/census_display_oxide_geometry.py",
+      "src/au_ree_v3/census_display_standard.py",
+      "tests/test_census_oxide_disclosure.py",
+      "web/assets/census-standard.mjs"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Parse is the maximum per-side mixed-table survey. Each final offline candidate projection is timed separately.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 18.692,
+    "parse": 36.97,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1664,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "eb885dafe8155f9ac18f78ac6dbc9decd00329a5b9f3f15ce8464904e117caee",
+    "before": 1660,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 4,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r307/",
+    "changed_cells": 4,
+    "cold_replays": [
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "f89ec50d6a7845b13aad44663b26319de67c05a897edee54bdb063872574cab8",
+        "content_store": "/workspace/au-ree-r231/cas-a",
+        "exit_code": 2,
+        "network": "Python audit hook rejects network",
+        "peak_rss_kib": 486268,
+        "seconds": 107.605,
+        "side": "a"
+      },
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "f89ec50d6a7845b13aad44663b26319de67c05a897edee54bdb063872574cab8",
+        "content_store": "/workspace/au-ree-r231/cas-b",
+        "exit_code": 2,
+        "network": "Python audit hook rejects network",
+        "peak_rss_kib": 504832,
+        "seconds": 107.611,
+        "side": "b"
+      }
+    ],
+    "display_cell_differences": [
+      [
+        [
+          "AU-0098e17a63e7c05c213f",
+          "el_dy2o3"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Dy2O3",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2023-09"
+              },
+              "evidence": {
+                "locator": "PDF page 11, line 48, columns 146-147",
+                "metadata": {
+                  "appendix_publication": {
+                    "capture_sha256": "91d387503e6b1e13c1ea6d3ad1a03b4a01c929d19421557194efa1a52bf9f520",
+                    "historical_release_day": "2023-09-07",
+                    "published_at": "2025-07-02"
+                  },
+                  "classification": {
+                    "locator": "PDF page 20, lines 41-42",
+                    "page": 20,
+                    "quote": "The REE Mineral Resources and the majority (96%) of the gold Mineral Resources have been classified as 'Inferred'"
+                  },
+                  "code": {
+                    "locator": "PDF page 22, line 14",
+                    "page": 22,
+                    "quote": "Appendix 1: JORC Code, 2012 Edition - Table 1"
+                  },
+                  "competing_header": {
+                    "end_column": 70,
+                    "line": 31,
+                    "locator": "PDF page 11, line 31, columns 50-70",
+                    "physical_page": 11,
+                    "start_column": 50,
+                    "text": "Gold Mineral Resource"
+                  },
+                  "cover": {
+                    "locator": "PDF page 1, lines 12-13",
+                    "page": 1,
+                    "quote": "provide further information related to its announcement of the acquisition of the Wudinna Gold Project (Wudinna) from Cobra Resources PLC (Cobra), which was announced to the Australian Securities"
+                  },
+                  "current_estimate_month": "2026-10",
+                  "cutoff": {
+                    "amount": "320",
+                    "analyte": "TREO-Ce",
+                    "kind": "GRADE",
+                    "operator": "",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "inferred_components": [
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "14",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "14"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "97",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 135-136",
+                          "physical_page": 11,
+                          "start_column": 135,
+                          "text": "97"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "29",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "29"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "652",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "652"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "2",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "2"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "15.1",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "15.1"
+                        }
+                      }
+                    },
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "16",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "16"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "122",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "122"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "35",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "35"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "725",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "725"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "3",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "3"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "26.5",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "26.5"
+                        }
+                      }
+                    }
+                  ],
+                  "material": {
+                    "locator": "PDF page 20, line 20",
+                    "page": 20,
+                    "quote": "The resource model for the REE mineralisation at Clarke and Baggy Green was constructed using a"
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 150,
+                      "line": 34,
+                      "locator": "PDF page 11, line 34, columns 144-150",
+                      "physical_page": 11,
+                      "start_column": 144,
+                      "text": "Dy2 O 3"
+                    },
+                    "literal": "15",
+                    "unit": {
+                      "end_column": 147,
+                      "line": 35,
+                      "locator": "PDF page 11, line 35, columns 145-147",
+                      "physical_page": 11,
+                      "start_column": 145,
+                      "text": "ppm"
+                    },
+                    "value": {
+                      "end_column": 147,
+                      "line": 48,
+                      "locator": "PDF page 11, line 48, columns 146-147",
+                      "physical_page": 11,
+                      "start_column": 146,
+                      "text": "15"
+                    }
+                  },
+                  "parent_header": {
+                    "end_column": 133,
+                    "line": 32,
+                    "locator": "PDF page 11, line 32, columns 98-133",
+                    "physical_page": 11,
+                    "start_column": 98,
+                    "text": "Rare Earth Mineral Resource Estimate"
+                  },
+                  "publication": {
+                    "locator": "PDF page 10, line 3",
+                    "page": 10,
+                    "quote": "07 September 2023"
+                  },
+                  "release_identifier": {
+                    "locator": "PDF page 10, line 1",
+                    "page": 10,
+                    "quote": "RNS Number : 6341L"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 10, lines 32-35",
+                    "page": 10,
+                    "quote": "Cobra, a gold, rare earth and IOCG exploration company focused on the Wudinna Project in South Australia, is pleased to announce upgrades to both its Rare Earth Elements (\"REE\") and Gold JORC Mineral Resource estimates (\"MRE\"), which establish this dual resource project as unique and economically advantageous."
+                  },
+                  "reported_cutoff": {
+                    "locator": "PDF page 11, line 51",
+                    "page": 11,
+                    "quote": "Rare Earth Mineral Resources reported above a cut-off grade of 320 ppm TREO-Ce"
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "968e83d2c658aac62840dc006ca70ef19e80b5da90c430fd4f6499a3021c0bdd",
+                  "whole_project_total": {
+                    "Dy2 O 3": {
+                      "header": {
+                        "end_column": 150,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 144-150",
+                        "physical_page": 11,
+                        "start_column": 144,
+                        "text": "Dy2 O 3"
+                      },
+                      "literal": "15",
+                      "unit": {
+                        "end_column": 147,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 145-147",
+                        "physical_page": 11,
+                        "start_column": 145,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 147,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 146-147",
+                        "physical_page": 11,
+                        "start_column": 146,
+                        "text": "15"
+                      }
+                    },
+                    "Nd 2 O 3": {
+                      "header": {
+                        "end_column": 140,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 133-140",
+                        "physical_page": 11,
+                        "start_column": 133,
+                        "text": "Nd 2 O 3"
+                      },
+                      "literal": "113",
+                      "unit": {
+                        "end_column": 136,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 136,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "113"
+                      }
+                    },
+                    "Pr6 O 11": {
+                      "header": {
+                        "end_column": 129,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 122-129",
+                        "physical_page": 11,
+                        "start_column": 122,
+                        "text": "Pr6 O 11"
+                      },
+                      "literal": "33",
+                      "unit": {
+                        "end_column": 125,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 123-125",
+                        "physical_page": 11,
+                        "start_column": 123,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 125,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 124-125",
+                        "physical_page": 11,
+                        "start_column": 124,
+                        "text": "33"
+                      }
+                    },
+                    "TREO": {
+                      "header": {
+                        "end_column": 91,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 88-91",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "TREO"
+                      },
+                      "literal": "699",
+                      "unit": {
+                        "end_column": 90,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 88-90",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 91,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 89-91",
+                        "physical_page": 11,
+                        "start_column": 89,
+                        "text": "699"
+                      }
+                    },
+                    "Tb 4 O 7": {
+                      "header": {
+                        "end_column": 161,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 154-161",
+                        "physical_page": 11,
+                        "start_column": 154,
+                        "text": "Tb 4 O 7"
+                      },
+                      "literal": "3",
+                      "unit": {
+                        "end_column": 157,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 155-157",
+                        "physical_page": 11,
+                        "start_column": 155,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 157,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 157-157",
+                        "physical_page": 11,
+                        "start_column": 157,
+                        "text": "3"
+                      }
+                    },
+                    "Tonnes": {
+                      "header": {
+                        "end_column": 82,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 77-82",
+                        "physical_page": 11,
+                        "start_column": 77,
+                        "text": "Tonnes"
+                      },
+                      "literal": "41.6",
+                      "unit": {
+                        "end_column": 81,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 80-81",
+                        "physical_page": 11,
+                        "start_column": 80,
+                        "text": "Mt"
+                      },
+                      "value": {
+                        "end_column": 82,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 79-82",
+                        "physical_page": 11,
+                        "start_column": 79,
+                        "text": "41.6"
+                      }
+                    }
+                  }
+                },
+                "page": 11,
+                "published_at": "2025-07-02",
+                "quote": "Total 5.81 1.5 279,000 41.6 699 163 549 149 33 113 15 3",
+                "sha256": "55a12bf74e71e477466712a0bff4b8704235fdc4ead848cf83412787f7f633f5",
+                "url": "https://announcements.asx.com.au/asxpdf/20250702/pdf/06lccqlfjpy3yq.pdf"
+              },
+              "material": "WHOLE_ORE_REPORTED",
+              "native_precision": [
+                "14.5",
+                "15.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "15",
+              "scope": "Table 1: Wudinna Project 2023 JORC MRE Update",
+              "statement_date": "2023-09",
+              "statement_id": "5e2a4a8519ab3fc66902b8af0339bdc171ffed6109200f2539f32115b822e299",
+              "unit": "ppm",
+              "value": "15"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-0098e17a63e7c05c213f",
+          "el_nd2o3"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Nd2O3",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2023-09"
+              },
+              "evidence": {
+                "locator": "PDF page 11, line 48, columns 134-136",
+                "metadata": {
+                  "appendix_publication": {
+                    "capture_sha256": "91d387503e6b1e13c1ea6d3ad1a03b4a01c929d19421557194efa1a52bf9f520",
+                    "historical_release_day": "2023-09-07",
+                    "published_at": "2025-07-02"
+                  },
+                  "classification": {
+                    "locator": "PDF page 20, lines 41-42",
+                    "page": 20,
+                    "quote": "The REE Mineral Resources and the majority (96%) of the gold Mineral Resources have been classified as 'Inferred'"
+                  },
+                  "code": {
+                    "locator": "PDF page 22, line 14",
+                    "page": 22,
+                    "quote": "Appendix 1: JORC Code, 2012 Edition - Table 1"
+                  },
+                  "competing_header": {
+                    "end_column": 70,
+                    "line": 31,
+                    "locator": "PDF page 11, line 31, columns 50-70",
+                    "physical_page": 11,
+                    "start_column": 50,
+                    "text": "Gold Mineral Resource"
+                  },
+                  "cover": {
+                    "locator": "PDF page 1, lines 12-13",
+                    "page": 1,
+                    "quote": "provide further information related to its announcement of the acquisition of the Wudinna Gold Project (Wudinna) from Cobra Resources PLC (Cobra), which was announced to the Australian Securities"
+                  },
+                  "current_estimate_month": "2026-10",
+                  "cutoff": {
+                    "amount": "320",
+                    "analyte": "TREO-Ce",
+                    "kind": "GRADE",
+                    "operator": "",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "inferred_components": [
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "14",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "14"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "97",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 135-136",
+                          "physical_page": 11,
+                          "start_column": 135,
+                          "text": "97"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "29",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "29"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "652",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "652"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "2",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "2"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "15.1",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "15.1"
+                        }
+                      }
+                    },
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "16",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "16"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "122",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "122"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "35",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "35"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "725",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "725"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "3",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "3"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "26.5",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "26.5"
+                        }
+                      }
+                    }
+                  ],
+                  "material": {
+                    "locator": "PDF page 20, line 20",
+                    "page": 20,
+                    "quote": "The resource model for the REE mineralisation at Clarke and Baggy Green was constructed using a"
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 140,
+                      "line": 34,
+                      "locator": "PDF page 11, line 34, columns 133-140",
+                      "physical_page": 11,
+                      "start_column": 133,
+                      "text": "Nd 2 O 3"
+                    },
+                    "literal": "113",
+                    "unit": {
+                      "end_column": 136,
+                      "line": 35,
+                      "locator": "PDF page 11, line 35, columns 134-136",
+                      "physical_page": 11,
+                      "start_column": 134,
+                      "text": "ppm"
+                    },
+                    "value": {
+                      "end_column": 136,
+                      "line": 48,
+                      "locator": "PDF page 11, line 48, columns 134-136",
+                      "physical_page": 11,
+                      "start_column": 134,
+                      "text": "113"
+                    }
+                  },
+                  "parent_header": {
+                    "end_column": 133,
+                    "line": 32,
+                    "locator": "PDF page 11, line 32, columns 98-133",
+                    "physical_page": 11,
+                    "start_column": 98,
+                    "text": "Rare Earth Mineral Resource Estimate"
+                  },
+                  "publication": {
+                    "locator": "PDF page 10, line 3",
+                    "page": 10,
+                    "quote": "07 September 2023"
+                  },
+                  "release_identifier": {
+                    "locator": "PDF page 10, line 1",
+                    "page": 10,
+                    "quote": "RNS Number : 6341L"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 10, lines 32-35",
+                    "page": 10,
+                    "quote": "Cobra, a gold, rare earth and IOCG exploration company focused on the Wudinna Project in South Australia, is pleased to announce upgrades to both its Rare Earth Elements (\"REE\") and Gold JORC Mineral Resource estimates (\"MRE\"), which establish this dual resource project as unique and economically advantageous."
+                  },
+                  "reported_cutoff": {
+                    "locator": "PDF page 11, line 51",
+                    "page": 11,
+                    "quote": "Rare Earth Mineral Resources reported above a cut-off grade of 320 ppm TREO-Ce"
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "968e83d2c658aac62840dc006ca70ef19e80b5da90c430fd4f6499a3021c0bdd",
+                  "whole_project_total": {
+                    "Dy2 O 3": {
+                      "header": {
+                        "end_column": 150,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 144-150",
+                        "physical_page": 11,
+                        "start_column": 144,
+                        "text": "Dy2 O 3"
+                      },
+                      "literal": "15",
+                      "unit": {
+                        "end_column": 147,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 145-147",
+                        "physical_page": 11,
+                        "start_column": 145,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 147,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 146-147",
+                        "physical_page": 11,
+                        "start_column": 146,
+                        "text": "15"
+                      }
+                    },
+                    "Nd 2 O 3": {
+                      "header": {
+                        "end_column": 140,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 133-140",
+                        "physical_page": 11,
+                        "start_column": 133,
+                        "text": "Nd 2 O 3"
+                      },
+                      "literal": "113",
+                      "unit": {
+                        "end_column": 136,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 136,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "113"
+                      }
+                    },
+                    "Pr6 O 11": {
+                      "header": {
+                        "end_column": 129,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 122-129",
+                        "physical_page": 11,
+                        "start_column": 122,
+                        "text": "Pr6 O 11"
+                      },
+                      "literal": "33",
+                      "unit": {
+                        "end_column": 125,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 123-125",
+                        "physical_page": 11,
+                        "start_column": 123,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 125,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 124-125",
+                        "physical_page": 11,
+                        "start_column": 124,
+                        "text": "33"
+                      }
+                    },
+                    "TREO": {
+                      "header": {
+                        "end_column": 91,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 88-91",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "TREO"
+                      },
+                      "literal": "699",
+                      "unit": {
+                        "end_column": 90,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 88-90",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 91,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 89-91",
+                        "physical_page": 11,
+                        "start_column": 89,
+                        "text": "699"
+                      }
+                    },
+                    "Tb 4 O 7": {
+                      "header": {
+                        "end_column": 161,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 154-161",
+                        "physical_page": 11,
+                        "start_column": 154,
+                        "text": "Tb 4 O 7"
+                      },
+                      "literal": "3",
+                      "unit": {
+                        "end_column": 157,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 155-157",
+                        "physical_page": 11,
+                        "start_column": 155,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 157,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 157-157",
+                        "physical_page": 11,
+                        "start_column": 157,
+                        "text": "3"
+                      }
+                    },
+                    "Tonnes": {
+                      "header": {
+                        "end_column": 82,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 77-82",
+                        "physical_page": 11,
+                        "start_column": 77,
+                        "text": "Tonnes"
+                      },
+                      "literal": "41.6",
+                      "unit": {
+                        "end_column": 81,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 80-81",
+                        "physical_page": 11,
+                        "start_column": 80,
+                        "text": "Mt"
+                      },
+                      "value": {
+                        "end_column": 82,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 79-82",
+                        "physical_page": 11,
+                        "start_column": 79,
+                        "text": "41.6"
+                      }
+                    }
+                  }
+                },
+                "page": 11,
+                "published_at": "2025-07-02",
+                "quote": "Total 5.81 1.5 279,000 41.6 699 163 549 149 33 113 15 3",
+                "sha256": "55a12bf74e71e477466712a0bff4b8704235fdc4ead848cf83412787f7f633f5",
+                "url": "https://announcements.asx.com.au/asxpdf/20250702/pdf/06lccqlfjpy3yq.pdf"
+              },
+              "material": "WHOLE_ORE_REPORTED",
+              "native_precision": [
+                "112.5",
+                "113.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "113",
+              "scope": "Table 1: Wudinna Project 2023 JORC MRE Update",
+              "statement_date": "2023-09",
+              "statement_id": "5e2a4a8519ab3fc66902b8af0339bdc171ffed6109200f2539f32115b822e299",
+              "unit": "ppm",
+              "value": "113"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-0098e17a63e7c05c213f",
+          "el_pr6o11"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Pr6O11",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2023-09"
+              },
+              "evidence": {
+                "locator": "PDF page 11, line 48, columns 124-125",
+                "metadata": {
+                  "appendix_publication": {
+                    "capture_sha256": "91d387503e6b1e13c1ea6d3ad1a03b4a01c929d19421557194efa1a52bf9f520",
+                    "historical_release_day": "2023-09-07",
+                    "published_at": "2025-07-02"
+                  },
+                  "classification": {
+                    "locator": "PDF page 20, lines 41-42",
+                    "page": 20,
+                    "quote": "The REE Mineral Resources and the majority (96%) of the gold Mineral Resources have been classified as 'Inferred'"
+                  },
+                  "code": {
+                    "locator": "PDF page 22, line 14",
+                    "page": 22,
+                    "quote": "Appendix 1: JORC Code, 2012 Edition - Table 1"
+                  },
+                  "competing_header": {
+                    "end_column": 70,
+                    "line": 31,
+                    "locator": "PDF page 11, line 31, columns 50-70",
+                    "physical_page": 11,
+                    "start_column": 50,
+                    "text": "Gold Mineral Resource"
+                  },
+                  "cover": {
+                    "locator": "PDF page 1, lines 12-13",
+                    "page": 1,
+                    "quote": "provide further information related to its announcement of the acquisition of the Wudinna Gold Project (Wudinna) from Cobra Resources PLC (Cobra), which was announced to the Australian Securities"
+                  },
+                  "current_estimate_month": "2026-10",
+                  "cutoff": {
+                    "amount": "320",
+                    "analyte": "TREO-Ce",
+                    "kind": "GRADE",
+                    "operator": "",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "inferred_components": [
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "14",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "14"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "97",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 135-136",
+                          "physical_page": 11,
+                          "start_column": 135,
+                          "text": "97"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "29",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "29"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "652",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "652"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "2",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "2"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "15.1",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "15.1"
+                        }
+                      }
+                    },
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "16",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "16"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "122",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "122"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "35",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "35"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "725",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "725"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "3",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "3"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "26.5",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "26.5"
+                        }
+                      }
+                    }
+                  ],
+                  "material": {
+                    "locator": "PDF page 20, line 20",
+                    "page": 20,
+                    "quote": "The resource model for the REE mineralisation at Clarke and Baggy Green was constructed using a"
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 129,
+                      "line": 34,
+                      "locator": "PDF page 11, line 34, columns 122-129",
+                      "physical_page": 11,
+                      "start_column": 122,
+                      "text": "Pr6 O 11"
+                    },
+                    "literal": "33",
+                    "unit": {
+                      "end_column": 125,
+                      "line": 35,
+                      "locator": "PDF page 11, line 35, columns 123-125",
+                      "physical_page": 11,
+                      "start_column": 123,
+                      "text": "ppm"
+                    },
+                    "value": {
+                      "end_column": 125,
+                      "line": 48,
+                      "locator": "PDF page 11, line 48, columns 124-125",
+                      "physical_page": 11,
+                      "start_column": 124,
+                      "text": "33"
+                    }
+                  },
+                  "parent_header": {
+                    "end_column": 133,
+                    "line": 32,
+                    "locator": "PDF page 11, line 32, columns 98-133",
+                    "physical_page": 11,
+                    "start_column": 98,
+                    "text": "Rare Earth Mineral Resource Estimate"
+                  },
+                  "publication": {
+                    "locator": "PDF page 10, line 3",
+                    "page": 10,
+                    "quote": "07 September 2023"
+                  },
+                  "release_identifier": {
+                    "locator": "PDF page 10, line 1",
+                    "page": 10,
+                    "quote": "RNS Number : 6341L"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 10, lines 32-35",
+                    "page": 10,
+                    "quote": "Cobra, a gold, rare earth and IOCG exploration company focused on the Wudinna Project in South Australia, is pleased to announce upgrades to both its Rare Earth Elements (\"REE\") and Gold JORC Mineral Resource estimates (\"MRE\"), which establish this dual resource project as unique and economically advantageous."
+                  },
+                  "reported_cutoff": {
+                    "locator": "PDF page 11, line 51",
+                    "page": 11,
+                    "quote": "Rare Earth Mineral Resources reported above a cut-off grade of 320 ppm TREO-Ce"
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "968e83d2c658aac62840dc006ca70ef19e80b5da90c430fd4f6499a3021c0bdd",
+                  "whole_project_total": {
+                    "Dy2 O 3": {
+                      "header": {
+                        "end_column": 150,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 144-150",
+                        "physical_page": 11,
+                        "start_column": 144,
+                        "text": "Dy2 O 3"
+                      },
+                      "literal": "15",
+                      "unit": {
+                        "end_column": 147,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 145-147",
+                        "physical_page": 11,
+                        "start_column": 145,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 147,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 146-147",
+                        "physical_page": 11,
+                        "start_column": 146,
+                        "text": "15"
+                      }
+                    },
+                    "Nd 2 O 3": {
+                      "header": {
+                        "end_column": 140,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 133-140",
+                        "physical_page": 11,
+                        "start_column": 133,
+                        "text": "Nd 2 O 3"
+                      },
+                      "literal": "113",
+                      "unit": {
+                        "end_column": 136,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 136,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "113"
+                      }
+                    },
+                    "Pr6 O 11": {
+                      "header": {
+                        "end_column": 129,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 122-129",
+                        "physical_page": 11,
+                        "start_column": 122,
+                        "text": "Pr6 O 11"
+                      },
+                      "literal": "33",
+                      "unit": {
+                        "end_column": 125,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 123-125",
+                        "physical_page": 11,
+                        "start_column": 123,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 125,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 124-125",
+                        "physical_page": 11,
+                        "start_column": 124,
+                        "text": "33"
+                      }
+                    },
+                    "TREO": {
+                      "header": {
+                        "end_column": 91,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 88-91",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "TREO"
+                      },
+                      "literal": "699",
+                      "unit": {
+                        "end_column": 90,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 88-90",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 91,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 89-91",
+                        "physical_page": 11,
+                        "start_column": 89,
+                        "text": "699"
+                      }
+                    },
+                    "Tb 4 O 7": {
+                      "header": {
+                        "end_column": 161,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 154-161",
+                        "physical_page": 11,
+                        "start_column": 154,
+                        "text": "Tb 4 O 7"
+                      },
+                      "literal": "3",
+                      "unit": {
+                        "end_column": 157,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 155-157",
+                        "physical_page": 11,
+                        "start_column": 155,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 157,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 157-157",
+                        "physical_page": 11,
+                        "start_column": 157,
+                        "text": "3"
+                      }
+                    },
+                    "Tonnes": {
+                      "header": {
+                        "end_column": 82,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 77-82",
+                        "physical_page": 11,
+                        "start_column": 77,
+                        "text": "Tonnes"
+                      },
+                      "literal": "41.6",
+                      "unit": {
+                        "end_column": 81,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 80-81",
+                        "physical_page": 11,
+                        "start_column": 80,
+                        "text": "Mt"
+                      },
+                      "value": {
+                        "end_column": 82,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 79-82",
+                        "physical_page": 11,
+                        "start_column": 79,
+                        "text": "41.6"
+                      }
+                    }
+                  }
+                },
+                "page": 11,
+                "published_at": "2025-07-02",
+                "quote": "Total 5.81 1.5 279,000 41.6 699 163 549 149 33 113 15 3",
+                "sha256": "55a12bf74e71e477466712a0bff4b8704235fdc4ead848cf83412787f7f633f5",
+                "url": "https://announcements.asx.com.au/asxpdf/20250702/pdf/06lccqlfjpy3yq.pdf"
+              },
+              "material": "WHOLE_ORE_REPORTED",
+              "native_precision": [
+                "32.5",
+                "33.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "33",
+              "scope": "Table 1: Wudinna Project 2023 JORC MRE Update",
+              "statement_date": "2023-09",
+              "statement_id": "5e2a4a8519ab3fc66902b8af0339bdc171ffed6109200f2539f32115b822e299",
+              "unit": "ppm",
+              "value": "33"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-0098e17a63e7c05c213f",
+          "el_tb4o7"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Tb4O7",
+              "category": "TOTAL",
+              "context": {
+                "historical_estimate_month": "2023-09"
+              },
+              "evidence": {
+                "locator": "PDF page 11, line 48, columns 157-157",
+                "metadata": {
+                  "appendix_publication": {
+                    "capture_sha256": "91d387503e6b1e13c1ea6d3ad1a03b4a01c929d19421557194efa1a52bf9f520",
+                    "historical_release_day": "2023-09-07",
+                    "published_at": "2025-07-02"
+                  },
+                  "classification": {
+                    "locator": "PDF page 20, lines 41-42",
+                    "page": 20,
+                    "quote": "The REE Mineral Resources and the majority (96%) of the gold Mineral Resources have been classified as 'Inferred'"
+                  },
+                  "code": {
+                    "locator": "PDF page 22, line 14",
+                    "page": 22,
+                    "quote": "Appendix 1: JORC Code, 2012 Edition - Table 1"
+                  },
+                  "competing_header": {
+                    "end_column": 70,
+                    "line": 31,
+                    "locator": "PDF page 11, line 31, columns 50-70",
+                    "physical_page": 11,
+                    "start_column": 50,
+                    "text": "Gold Mineral Resource"
+                  },
+                  "cover": {
+                    "locator": "PDF page 1, lines 12-13",
+                    "page": 1,
+                    "quote": "provide further information related to its announcement of the acquisition of the Wudinna Gold Project (Wudinna) from Cobra Resources PLC (Cobra), which was announced to the Australian Securities"
+                  },
+                  "current_estimate_month": "2026-10",
+                  "cutoff": {
+                    "amount": "320",
+                    "analyte": "TREO-Ce",
+                    "kind": "GRADE",
+                    "operator": "",
+                    "unit": "ppm"
+                  },
+                  "display_only": true,
+                  "inferred_components": [
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "14",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "14"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "97",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 135-136",
+                          "physical_page": 11,
+                          "start_column": 135,
+                          "text": "97"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "29",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "29"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "652",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "652"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "2",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "2"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "15.1",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 42,
+                          "locator": "PDF page 11, line 42, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "15.1"
+                        }
+                      }
+                    },
+                    {
+                      "Dy2 O 3": {
+                        "header": {
+                          "end_column": 150,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 144-150",
+                          "physical_page": 11,
+                          "start_column": 144,
+                          "text": "Dy2 O 3"
+                        },
+                        "literal": "16",
+                        "unit": {
+                          "end_column": 147,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 145-147",
+                          "physical_page": 11,
+                          "start_column": 145,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 147,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 146-147",
+                          "physical_page": 11,
+                          "start_column": 146,
+                          "text": "16"
+                        }
+                      },
+                      "Nd 2 O 3": {
+                        "header": {
+                          "end_column": 140,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 133-140",
+                          "physical_page": 11,
+                          "start_column": 133,
+                          "text": "Nd 2 O 3"
+                        },
+                        "literal": "122",
+                        "unit": {
+                          "end_column": 136,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 136,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 134-136",
+                          "physical_page": 11,
+                          "start_column": 134,
+                          "text": "122"
+                        }
+                      },
+                      "Pr6 O 11": {
+                        "header": {
+                          "end_column": 129,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 122-129",
+                          "physical_page": 11,
+                          "start_column": 122,
+                          "text": "Pr6 O 11"
+                        },
+                        "literal": "35",
+                        "unit": {
+                          "end_column": 125,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 123-125",
+                          "physical_page": 11,
+                          "start_column": 123,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 125,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 124-125",
+                          "physical_page": 11,
+                          "start_column": 124,
+                          "text": "35"
+                        }
+                      },
+                      "TREO": {
+                        "header": {
+                          "end_column": 91,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 88-91",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "TREO"
+                        },
+                        "literal": "725",
+                        "unit": {
+                          "end_column": 90,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 88-90",
+                          "physical_page": 11,
+                          "start_column": 88,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 91,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 89-91",
+                          "physical_page": 11,
+                          "start_column": 89,
+                          "text": "725"
+                        }
+                      },
+                      "Tb 4 O 7": {
+                        "header": {
+                          "end_column": 161,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 154-161",
+                          "physical_page": 11,
+                          "start_column": 154,
+                          "text": "Tb 4 O 7"
+                        },
+                        "literal": "3",
+                        "unit": {
+                          "end_column": 157,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 155-157",
+                          "physical_page": 11,
+                          "start_column": 155,
+                          "text": "ppm"
+                        },
+                        "value": {
+                          "end_column": 157,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 157-157",
+                          "physical_page": 11,
+                          "start_column": 157,
+                          "text": "3"
+                        }
+                      },
+                      "Tonnes": {
+                        "header": {
+                          "end_column": 82,
+                          "line": 34,
+                          "locator": "PDF page 11, line 34, columns 77-82",
+                          "physical_page": 11,
+                          "start_column": 77,
+                          "text": "Tonnes"
+                        },
+                        "literal": "26.5",
+                        "unit": {
+                          "end_column": 81,
+                          "line": 35,
+                          "locator": "PDF page 11, line 35, columns 80-81",
+                          "physical_page": 11,
+                          "start_column": 80,
+                          "text": "Mt"
+                        },
+                        "value": {
+                          "end_column": 82,
+                          "line": 44,
+                          "locator": "PDF page 11, line 44, columns 79-82",
+                          "physical_page": 11,
+                          "start_column": 79,
+                          "text": "26.5"
+                        }
+                      }
+                    }
+                  ],
+                  "material": {
+                    "locator": "PDF page 20, line 20",
+                    "page": 20,
+                    "quote": "The resource model for the REE mineralisation at Clarke and Baggy Green was constructed using a"
+                  },
+                  "original_lane": {
+                    "header": {
+                      "end_column": 161,
+                      "line": 34,
+                      "locator": "PDF page 11, line 34, columns 154-161",
+                      "physical_page": 11,
+                      "start_column": 154,
+                      "text": "Tb 4 O 7"
+                    },
+                    "literal": "3",
+                    "unit": {
+                      "end_column": 157,
+                      "line": 35,
+                      "locator": "PDF page 11, line 35, columns 155-157",
+                      "physical_page": 11,
+                      "start_column": 155,
+                      "text": "ppm"
+                    },
+                    "value": {
+                      "end_column": 157,
+                      "line": 48,
+                      "locator": "PDF page 11, line 48, columns 157-157",
+                      "physical_page": 11,
+                      "start_column": 157,
+                      "text": "3"
+                    }
+                  },
+                  "parent_header": {
+                    "end_column": 133,
+                    "line": 32,
+                    "locator": "PDF page 11, line 32, columns 98-133",
+                    "physical_page": 11,
+                    "start_column": 98,
+                    "text": "Rare Earth Mineral Resource Estimate"
+                  },
+                  "publication": {
+                    "locator": "PDF page 10, line 3",
+                    "page": 10,
+                    "quote": "07 September 2023"
+                  },
+                  "release_identifier": {
+                    "locator": "PDF page 10, line 1",
+                    "page": 10,
+                    "quote": "RNS Number : 6341L"
+                  },
+                  "release_scope": {
+                    "locator": "PDF page 10, lines 32-35",
+                    "page": 10,
+                    "quote": "Cobra, a gold, rare earth and IOCG exploration company focused on the Wudinna Project in South Australia, is pleased to announce upgrades to both its Rare Earth Elements (\"REE\") and Gold JORC Mineral Resource estimates (\"MRE\"), which establish this dual resource project as unique and economically advantageous."
+                  },
+                  "reported_cutoff": {
+                    "locator": "PDF page 11, line 51",
+                    "page": 11,
+                    "quote": "Rare Earth Mineral Resources reported above a cut-off grade of 320 ppm TREO-Ce"
+                  },
+                  "rule": "census-archived-oxide-panels-v1",
+                  "temporal_decision_id": "968e83d2c658aac62840dc006ca70ef19e80b5da90c430fd4f6499a3021c0bdd",
+                  "whole_project_total": {
+                    "Dy2 O 3": {
+                      "header": {
+                        "end_column": 150,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 144-150",
+                        "physical_page": 11,
+                        "start_column": 144,
+                        "text": "Dy2 O 3"
+                      },
+                      "literal": "15",
+                      "unit": {
+                        "end_column": 147,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 145-147",
+                        "physical_page": 11,
+                        "start_column": 145,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 147,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 146-147",
+                        "physical_page": 11,
+                        "start_column": 146,
+                        "text": "15"
+                      }
+                    },
+                    "Nd 2 O 3": {
+                      "header": {
+                        "end_column": 140,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 133-140",
+                        "physical_page": 11,
+                        "start_column": 133,
+                        "text": "Nd 2 O 3"
+                      },
+                      "literal": "113",
+                      "unit": {
+                        "end_column": 136,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 136,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 134-136",
+                        "physical_page": 11,
+                        "start_column": 134,
+                        "text": "113"
+                      }
+                    },
+                    "Pr6 O 11": {
+                      "header": {
+                        "end_column": 129,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 122-129",
+                        "physical_page": 11,
+                        "start_column": 122,
+                        "text": "Pr6 O 11"
+                      },
+                      "literal": "33",
+                      "unit": {
+                        "end_column": 125,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 123-125",
+                        "physical_page": 11,
+                        "start_column": 123,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 125,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 124-125",
+                        "physical_page": 11,
+                        "start_column": 124,
+                        "text": "33"
+                      }
+                    },
+                    "TREO": {
+                      "header": {
+                        "end_column": 91,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 88-91",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "TREO"
+                      },
+                      "literal": "699",
+                      "unit": {
+                        "end_column": 90,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 88-90",
+                        "physical_page": 11,
+                        "start_column": 88,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 91,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 89-91",
+                        "physical_page": 11,
+                        "start_column": 89,
+                        "text": "699"
+                      }
+                    },
+                    "Tb 4 O 7": {
+                      "header": {
+                        "end_column": 161,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 154-161",
+                        "physical_page": 11,
+                        "start_column": 154,
+                        "text": "Tb 4 O 7"
+                      },
+                      "literal": "3",
+                      "unit": {
+                        "end_column": 157,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 155-157",
+                        "physical_page": 11,
+                        "start_column": 155,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 157,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 157-157",
+                        "physical_page": 11,
+                        "start_column": 157,
+                        "text": "3"
+                      }
+                    },
+                    "Tonnes": {
+                      "header": {
+                        "end_column": 82,
+                        "line": 34,
+                        "locator": "PDF page 11, line 34, columns 77-82",
+                        "physical_page": 11,
+                        "start_column": 77,
+                        "text": "Tonnes"
+                      },
+                      "literal": "41.6",
+                      "unit": {
+                        "end_column": 81,
+                        "line": 35,
+                        "locator": "PDF page 11, line 35, columns 80-81",
+                        "physical_page": 11,
+                        "start_column": 80,
+                        "text": "Mt"
+                      },
+                      "value": {
+                        "end_column": 82,
+                        "line": 48,
+                        "locator": "PDF page 11, line 48, columns 79-82",
+                        "physical_page": 11,
+                        "start_column": 79,
+                        "text": "41.6"
+                      }
+                    }
+                  }
+                },
+                "page": 11,
+                "published_at": "2025-07-02",
+                "quote": "Total 5.81 1.5 279,000 41.6 699 163 549 149 33 113 15 3",
+                "sha256": "55a12bf74e71e477466712a0bff4b8704235fdc4ead848cf83412787f7f633f5",
+                "url": "https://announcements.asx.com.au/asxpdf/20250702/pdf/06lccqlfjpy3yq.pdf"
+              },
+              "material": "WHOLE_ORE_REPORTED",
+              "native_precision": [
+                "2.5",
+                "3.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "3",
+              "scope": "Table 1: Wudinna Project 2023 JORC MRE Update",
+              "statement_date": "2023-09",
+              "statement_id": "5e2a4a8519ab3fc66902b8af0339bdc171ffed6109200f2539f32115b822e299",
+              "unit": "ppm",
+              "value": "3"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ]
+    ],
+    "display_output_sha256": {
+      "census.csv": "883ffe143e48d0721f284676570b512a22227106f15bab4cf247fdcd66f3b47d",
+      "census.json": "663d392e9f15f1f16ea2dc5885abf0e3478c828bc9f433b59c568f39f4e799d3",
+      "census_long.csv": "be8137e4f2d31d29e1a5a68e9750871c22fbf9997bdede2769b3b9225040b41d",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "426f23f65cc4282c9568e35a48b71e96e30908f2491c64c7cb15a22df3d7f73c",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "display_reason_only_changes": 0,
+    "increment_shortfall": 46,
+    "local_suite": {
+      "seconds": 18.692,
+      "skipped": 125,
+      "total": 1233
+    },
+    "new_populated_cells": 4,
+    "non_data_or_access_blocker_count": 1533,
+    "offline_preview_sha256": "0d060a4b0f15a66605275d4d3be8bb16d2335492b257e1900a4716a7419109ef",
+    "oxide_subtable_audit": {
+      "cohort": 1091,
+      "first_gate_counts": {
+        "COLUMN_ROLE": 155,
+        "LOCATOR": 899,
+        "PROJECT_SCOPE": 18,
+        "RESOURCE_STATEMENT": 15
+      },
+      "gzip_sha256": "99855d52e5c3184d0e08d487ff330b40ffb8f5273b72638c272af8317081cab4",
+      "path": "docs/research/census_archived_ree_subtables_r307.json.gz",
+      "survey_runs": [
+        {
+          "mixed_sites": 1,
+          "pages": 7726,
+          "pdfs": 189,
+          "rss_kib": 124764,
+          "seconds": 36.97,
+          "side": "a"
+        },
+        {
+          "mixed_sites": 1,
+          "pages": 7726,
+          "pdfs": 189,
+          "rss_kib": 124760,
+          "seconds": 36.76,
+          "side": "b"
+        }
+      ]
+    },
+    "prior_main_ci_only": true,
+    "remaining_blank": 2521,
+    "remaining_ledger": {
+      "gzip_sha256": "fe2b50c4be12f86fd07d221354e18f514ce51cc3b6ba08159168f5b348ad8272",
+      "path": "docs/research/census_remaining_cells_r307.json.gz"
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
