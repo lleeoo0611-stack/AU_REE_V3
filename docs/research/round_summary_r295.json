@@ -78,7 +78,7 @@
       190
     ],
     "private_references": 0,
-    "receipt_mb": 0.29198,
+    "receipt_mb": 0.29206,
     "src_python_loc": 55,
     "tests_python_loc": 27,
     "tools_python_loc": 0
@@ -360,15 +360,15 @@
       "cohort": 85,
       "first_gates": {
         "COLUMN_ROLE": 1,
+        "FORMULA_INPUTS": 12,
         "LOCATOR": 50,
         "MATERIAL_BASIS": 3,
         "ORIGINAL": 1,
         "PROJECT_SCOPE": 3,
         "PUBLICATION_DATE": 1,
-        "RESOURCE_STATEMENT": 13,
-        "VALIDATION": 12
+        "RESOURCE_STATEMENT": 13
       },
-      "gzip_sha256": "d349b1971d94f7a22e37d49d634b71be1d70316aad42bca768908eaa94e7588f",
+      "gzip_sha256": "2f7654a74686e9e76665c1163bd87b010a1881c2b91f96f98e0bdbad558a9f71",
       "independent_oracle": {
         "AU-efff91a06cf344122d88": {
           "basis": "Dy2O3+Tb4O7",
@@ -391,11 +391,11 @@
       "priority_cells": 72,
       "priority_gates": {
         "COLUMN_ROLE": 1,
+        "FORMULA_INPUTS": 12,
         "LOCATOR": 50,
         "MATERIAL_BASIS": 3,
         "PROJECT_SCOPE": 3,
-        "RESOURCE_STATEMENT": 2,
-        "VALIDATION": 12
+        "RESOURCE_STATEMENT": 2
       },
       "readback": {
         "pages": 10916,
