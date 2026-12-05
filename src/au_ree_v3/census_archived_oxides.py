@@ -163,8 +163,9 @@ def _appended_panel(document, pin):
     }
 
 
-def archived_resource_oxide_cells(project, scoped, survey, eligible, profile, *, cutoff=None):
+def archived_resource_oxide_cells(project, scoped, survey, eligible, inputs, *, cutoff=None):
     """Show direct old project totals separately from the selected research statement."""
+    profile = inputs.get("census_archived_oxide_panels_v1", {})
     if profile.get("schema") != "census-archived-oxide-panels-v1":
         return
     cells = project["cells"]

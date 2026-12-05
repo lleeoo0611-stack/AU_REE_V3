@@ -675,8 +675,7 @@ def add_supplemental_oxide_cells(project, statuses, scoped, survey, qualified, i
     if derived := paired_cerium_mass(project, statuses, scoped, survey, qualified, inputs["census_paired_cerium_mass_v1"]):
         value, proof, fields = derived
         project["cells"]["el_ceo2"] = cell((entry(value, "DISPLAY_DERIVATION", proof, **fields),))
-    archived = inputs.get("census_archived_oxide_panels_v1", {})
-    for field, value, proof, fields in archived_resource_oxide_cells(project, scoped, survey, qualified, archived, cutoff=cutoff):
+    for field, value, proof, fields in archived_resource_oxide_cells(project, scoped, survey, qualified, inputs, cutoff=cutoff):
         project["cells"][field] = cell((entry(value, "AS_REPORTED_RESOURCE", proof, **fields),))
 
 

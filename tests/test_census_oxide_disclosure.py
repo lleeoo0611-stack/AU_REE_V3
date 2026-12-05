@@ -42,7 +42,7 @@ class ArchivedOxidePanelTests(unittest.TestCase):
         edition = {"sha256": sha, "receipt_sha256": "capture", "final_url": "https://example.com/source.pdf"}
         temporal = SimpleNamespace(status=eligibility, cutoff="2026-12-01", publication_date=None, decision_id="proof")
         return list(archived_resource_oxide_cells(project, {sha: edition}, SimpleNamespace(document=lambda _: doc),
-                                                  {"capture": temporal}, profile))
+                                                  {"capture": temporal}, {"census_archived_oxide_panels_v1": profile}))
 
     def test_archived_cell_preserves_value_scope_and_visible_version(self):
         (field, value, proof, details), = self.facts()
@@ -91,7 +91,8 @@ class ArchivedOxidePanelTests(unittest.TestCase):
         edition = dict(sha256=sha, receipt_sha256="b" * 64, final_url="https://example.com/appendix.pdf")
         temporal = SimpleNamespace(status=status, cutoff="2026-12-01", publication_date=published, decision_id="proof")
         with patch("au_ree_v3.census_archived_oxides._appendix_original", return_value=(edition, temporal, doc)):
-            return list(archived_resource_oxide_cells(project, {}, None, {}, profile, cutoff=temporal.cutoff))
+            return list(archived_resource_oxide_cells(project, {}, None, {}, {"census_archived_oxide_panels_v1": profile},
+                                                      cutoff=temporal.cutoff))
 
     def test_appendix_reads_only_ree_child_lanes_and_preserves_both_dates(self):
         (field, value, evidence, reading), = self.appendix()
