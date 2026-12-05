@@ -4,7 +4,7 @@ import unittest
 
 from au_ree_v3.census_combined_resource_grid import read_published_class_grade
 from au_ree_v3.census_class_section_resources import (
-    _grade_weight_envelope, read_native_class_subtotal, read_original_classified_ore, read_reaffirmed_inferred_mass,
+    read_native_class_subtotal, read_original_classified_ore, read_reaffirmed_inferred_mass,
     read_single_indicated_prospect,
 )
 from au_ree_v3.census_reported_group_lanes import (
@@ -12,10 +12,10 @@ from au_ree_v3.census_reported_group_lanes import (
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
 from au_ree_v3.census_resource_compilation import (
-    _compiled_magnet_context, _stated_summary_facts, read_annual_resource_group, read_compilation_row, read_original_inferred_row,
+    _compiled_magnet_context, _stated_summary_facts, read_annual_classified_resources, read_annual_resource_group, read_compilation_row, read_original_inferred_row,
     read_peer_magnet_total, read_stated_contained_summary,
 )
-from au_ree_v3.census_resource_quantity_lanes import read_magnet_assay_lanes
+from au_ree_v3.census_resource_quantity_lanes import grade_weight_envelope, read_magnet_assay_lanes
 from au_ree_v3.documents import PDFDocument
 
 SHA = "d" * 64
@@ -80,6 +80,16 @@ class ReportedGroupLanesTests(unittest.TestCase):
         shifted = (*panel[:8], "Dy-Tb 27.7ppm", *panel[9:])
         with self.assertRaises(ValueError):
             read(shifted, field="hree_dytb")
+        classified = read_annual_classified_resources(PDFDocument(SHA, (company, "\n".join(panel)), "fixture"), pin, project)
+        native = classified["class_rows"]
+        self.assertEqual((native["Indicated"]["TREO"]["literal"], native["Inferred"]["Tonnes"]["literal"]), ("480", "7.3"))
+        wrong_total = tuple(line.replace("490", "590") for line in panel)
+        with self.assertRaisesRegex(ValueError, "grades do not reconcile"):
+            read_annual_classified_resources(PDFDocument(SHA, (company, "\n".join(wrong_total)), "fixture"), pin, project)
+        extra_class = (*panel[:4], row("Measured", "0.1", "490"), *panel[4:])
+        extra_pin = {**pin, "cutoff": ref(2, 12, cutoff, line=12), "rows": [6, 7, 8]}
+        with self.assertRaisesRegex(ValueError, "whole printed partition"):
+            read_annual_classified_resources(PDFDocument(SHA, (company, "\n".join(extra_class)), "fixture"), extra_pin, project)
 
     def test_declared_ndpr_byproduct_uses_selected_original_resource_and_oxides(self):
         title = "Table 1: Eastern Block Inferred Mineral Resource estimates - October 2025"
@@ -417,12 +427,12 @@ class ReportedGroupLanesTests(unittest.TestCase):
     def test_class_grade_weight_envelope_preserves_component_precision(self):
         from decimal import Decimal
 
-        low, high = _grade_weight_envelope(("0.1", "4.9"), ("0.91", "1.13"))
+        low, high = grade_weight_envelope(("0.1", "4.9"), ("0.91", "1.13"))
         self.assertLess(low, Decimal("1.13"))
         self.assertGreater(high, Decimal("1.13"))
         self.assertGreater(low, Decimal("1.04"))
         with self.assertRaises(ValueError):
-            _grade_weight_envelope(("0", "4.9"), ("0.91", "1.13"))
+            grade_weight_envelope(("0", "4.9"), ("0.91", "1.13"))
 
     def test_indicated_prospect_requires_exhaustive_original_class_rows(self):
         caption = "Table 1: Example Mineral Resource by prospect at 1,000ppm TREO cut off grade"
