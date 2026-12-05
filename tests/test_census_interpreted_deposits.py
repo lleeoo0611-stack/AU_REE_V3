@@ -8,9 +8,10 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from au_ree_v3.census_interpreted_deposits import dated_host_facts, interpreted_deposit_facts
+from au_ree_v3.census_public_disclosures import exact_archived_government_pdf
 from au_ree_v3.contracts import canonical_json
 from au_ree_v3.contracts.temporal import TemporalEvidence
-from au_ree_v3.deposit_classification import APPROVED_LABELS, reported_geological_host
+from au_ree_v3.deposit_classification import APPROVED_LABELS, matches_reported_mineral_sands, reported_geological_host
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.public_source_intake import RECEIPT_SCHEMA
 from au_ree_v3.sources import ContentStore
@@ -79,6 +80,52 @@ class CensusInterpretedDepositsTests(unittest.TestCase):
                           f"{host.replace('has defined', 'may define')} {resource}"):
             with self.subTest(candidate=candidate):
                 self.assertIsNone(reported_geological_host(candidate))
+
+    def test_drilling_establishes_clay_host_but_leaching_does_not(self):
+        reported = "To date, drill results at Example are defining a ~2km wide zone of near surface clay hosted REE."
+        self.assertEqual(reported_geological_host(reported), "iac")
+        self.assertIsNone(reported_geological_host(reported.replace("are defining", "could define")))
+        self.assertIsNone(reported_geological_host(reported.replace("clay hosted", "ionic")))
+        self.assertIsNone(reported_geological_host("Leaching tests on samples from Example showed REE recoveries."))
+
+    def test_sand_lithology_requires_the_local_heavy_mineral_witness(self):
+        first = "The Example deposit is hosted by fine grained, silty sands of the Local Sands."
+        second = ("The stratigraphic position and fine grain size distribution of the Heavy Mineral "
+                  "is indicative that the sediments were laid down in a lower energy marine setting.")
+        self.assertTrue(matches_reported_mineral_sands(f"{first} {second}", "HEAVY_MINERAL_SANDS"))
+        self.assertFalse(matches_reported_mineral_sands(first, "HEAVY_MINERAL_SANDS"))
+        self.assertFalse(matches_reported_mineral_sands(f"{first} The heavy minerals nearby may be related.",
+                                                       "HEAVY_MINERAL_SANDS"))
+
+    def test_public_archive_requires_matching_native_bytes_and_preserves_taipei_bound(self):
+        url = "https://planning.vic.gov.au/files/example.pdf"
+        lookup = "https://archive.org/wayback/available?url=https%3A%2F%2Fplanning.vic.gov.au%2Ffiles%2Fexample.pdf"
+        stamp = "20250410162949"
+        archived = f"https://web.archive.org/web/{stamp}id_/{url}"
+        catalog = {"url": url, "archived_snapshots": {"closest": {
+            "timestamp": stamp, "url": f"http://web.archive.org/web/{stamp}/{url}", "available": True, "status": "200"}}}
+        with TemporaryDirectory() as directory:
+            store = ContentStore(Path(directory))
+
+            def capture(request, sha, mime, size):
+                response = {"at": "2026-12-05T05:00:00+00:00", "http_status": 200,
+                            "sha256": sha, "bytes": size, "response_mime": mime, "final_url": request}
+                row = {"url": request, "status": "FETCHED", "response": response, "browser": None, "resources": {}}
+                return store.put(canonical_json({"schema": RECEIPT_SCHEMA, "entries": [row]}).encode())
+
+            pdf = b"%PDF original"
+            sha = store.put(pdf)
+            raw = canonical_json(catalog).encode()
+            spec = {"url": url, "source_sha256": sha, "archive_lookup_url": lookup,
+                    "intake_sha256": capture(url, sha, "application/pdf", len(pdf)),
+                    "archive_intake_sha256": capture(archived, sha, "application/pdf", len(pdf)),
+                    "archive_lookup_intake_sha256": capture(lookup, store.put(raw), "application/json", len(raw))}
+            edition, proof = exact_archived_government_pdf(store, spec, ZoneInfo("Asia/Taipei"))
+            self.assertEqual((edition["url"], proof.public_on, proof.source_sha256), (url, "2025-04-11", sha))
+            replacement = b"%PDF different edition"
+            spec["archive_intake_sha256"] = capture(archived, store.put(replacement), "application/pdf", len(replacement))
+            with self.assertRaisesRegex(ValueError, "same PDF edition"):
+                exact_archived_government_pdf(store, spec, ZoneInfo("Asia/Taipei"))
 
     def test_frozen_host_pins_keep_scope_issuer_and_edition_distinct(self):
         pid, sha, capture = "fixture", "a" * 64, "b" * 64

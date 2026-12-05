@@ -5,7 +5,7 @@ import re
 
 from .attribute_batches import NativeRegion, bind_jorc_geology_row
 from .census_display_evidence import recovered_exploration_edition, source_anchor
-from .census_public_disclosures import replay_public_disclosure
+from .census_public_disclosures import exact_archived_government_pdf, replay_public_disclosure
 from .contracts.temporal import date_bounds, evaluate_temporal
 from .deposit_classification import (
     APPROVED_LABELS, matches_named_sedimentary_heavy_minerals, matches_reported_mineral_sands,
@@ -264,6 +264,11 @@ def _reported_style_statement(pin, edition, project, document):
 
 def _host_report_edition(pin, editions, survey, timezone, cutoff):
     sha, pid = pin["source_sha256"], pin["project_id"]
+    if "archive_intake_sha256" in pin:
+        edition, proof = exact_archived_government_pdf(survey.cas, pin, timezone)
+        decision = evaluate_temporal(source_sha256=sha, cutoff=cutoff, observation_role="DOCUMENT",
+                                     acquired_at=edition["acquired_at"], evidence=(proof,))
+        return edition, decision, survey.cache.pdf(survey.cas.read(sha), sha)
     if "intake_sha256" in pin:
         edition, decision = replay_public_disclosure(pin, survey, cutoff)
         return edition, decision, survey.cache.pdf(survey.cas.read(sha), sha)
@@ -286,21 +291,28 @@ def reported_mineral_sand_facts(pins, editions, registry, survey, timezone, cuto
             edition, decision, document = _host_report_edition(pin, editions, survey, timezone, cutoff)
             if document is None or decision.status != "ELIGIBLE":
                 continue
-            printed = bind_native_quote(document, edition["source_key"], pin.get("printed_date_page", 1),
-                                        pin["printed_date"], "DEPOSIT_METHOD_REPORT_DATE",
-                                        context=pin.get("printed_date_context"))
-            day = reported_calendar_date(_ORDINAL.sub(r"\1 ", printed.quote))
+            archived = "archived_capture_sha256" in edition
+            if archived:
+                date_basis, day, report_date = "PUBLICATION_UPPER_BOUND", decision.earliest_proven_public_date, None
+                dates = ()
+            else:
+                printed = bind_native_quote(document, edition["source_key"], pin.get("printed_date_page", 1),
+                                            pin["printed_date"], "DEPOSIT_METHOD_REPORT_DATE",
+                                            context=pin.get("printed_date_context"))
+                day = reported_calendar_date(_ORDINAL.sub(r"\1 ", printed.quote))
+                date_basis, report_date, dates = "SOURCE_REPORTED_DATE", day, (printed,)
             statement, anchors = _reported_style_statement(pin, edition, registry[pid], document)
-        except (OSError, ValueError, DocumentError):
+        except (OSError, ValueError, DocumentError, KeyError):
             continue
-        if (not statement or ("intake_sha256" in pin and day != decision.publication_date)
+        if (not statement or (not archived and "intake_sha256" in pin and day != decision.publication_date)
                 or date_bounds(day)[1] > date_bounds(decision.earliest_proven_public_date)[1]):
             continue
         proof = source_anchor(
             edition, page=statement.page, quote=statement.quote, locator=statement.locator,
             rule="census-scoped-reported-mineral-sands-v1", decision=19, scope=pin["scope"],
             temporal_decision=decision.to_dict(), exact_public_by=decision.earliest_proven_public_date,
-            report_date=day, anchors=[asdict(anchor) for anchor in (*anchors, printed)], display_only=True,
+            report_date=report_date, anchors=[asdict(anchor) for anchor in (*anchors, *dates)], display_only=True,
+            **({"archive_capture_sha256": edition["archived_capture_sha256"]} if archived else {}),
         )
         yield pid, APPROVED_LABELS[pin["code"]], proof, {"scope": pin["scope"], "statement_date": day,
-                                                       "date_basis": "SOURCE_REPORTED_DATE"}
+                                                       "date_basis": date_basis}

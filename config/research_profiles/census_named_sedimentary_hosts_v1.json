@@ -2,6 +2,27 @@
   "schema": "census-named-sedimentary-hosts-v1",
   "bindings": [
     {
+      "project_id": "AU-329908ab8d4c1d1d3e03",
+      "scope": "Avonbank",
+      "registered_name": "Avonbank Mineral Sands Project",
+      "source_sha256": "11f932a9741f211b0c54754f437ea1ba01f04eb7b4a567066f87e7a602aaa633",
+      "url": "https://www.planning.vic.gov.au/__data/assets/pdf_file/0033/652956/Avonbank-EES-Referral_Form.pdf",
+      "archive_lookup_url": "https://archive.org/wayback/available?url=https%3A%2F%2Fwww.planning.vic.gov.au%2F__data%2Fassets%2Fpdf_file%2F0033%2F652956%2FAvonbank-EES-Referral_Form.pdf&timestamp=20261130",
+      "archive_lookup_intake_sha256": "98b6f6660dc3dbd82e75c3b1f958ee252bfe0b1ac180f9d1489e32adb49e97b7",
+      "archive_intake_sha256": "b9658e3456a91cdc92f673c2373a0048d9d998394fbfff3864bfee786a302886",
+      "intake_sha256": "7ae5ca610e25550aa90ca587cbd0ee833f5e0ae309b3222a1c505fa67f249b41",
+      "title": "Project title: Avonbank Heavy Mineral Sands Project",
+      "title_page": 6,
+      "issuer": {
+        "page": 3,
+        "quote": "WIM Resource Pty Ltd",
+        "context": "Name of Proponent: WIM Resource Pty Ltd"
+      },
+      "page": 19,
+      "quote": "The Avonbank deposit is hosted by fine grained, silty sands of the Loxton- Parilla Sands. The stratigraphic position and fine grain size distribution of the Heavy Mineral is indicative that the sediments were laid down in a lower energy marine setting.",
+      "code": "HEAVY_MINERAL_SANDS"
+    },
+    {
       "code": "HEAVY_MINERAL_SANDS",
       "scope": "WIM100",
       "registered_name": "Wimmera Mineral Sands Project — Iluka WIM100",
