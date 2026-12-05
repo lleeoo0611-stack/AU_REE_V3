@@ -83,6 +83,14 @@ class ReportedGroupLanesTests(unittest.TestCase):
         classified = read_annual_classified_resources(PDFDocument(SHA, (company, "\n".join(panel)), "fixture"), pin, project)
         native = classified["class_rows"]
         self.assertEqual((native["Indicated"]["TREO"]["literal"], native["Inferred"]["Tonnes"]["literal"]), ("480", "7.3"))
+        original = PDFDocument(SHA, (company, "\n".join(panel)), "fixture")
+        component = read_annual_classified_resources(original, pin, project, oxides=("Pr6O11", "Tb4O7"))
+        self.assertEqual({role: lanes["Pr6O11"]["literal"] for role, lanes in component["class_rows"].items()},
+                         {"Indicated": "13", "Inferred": "16", "Total": "15"})
+        self.assertEqual(component["class_rows"]["Total"]["Tb4O7"]["unit"]["text"], "ppm")
+        for names in (("Sc2O3",), ("Tb4O7", "Tb4O7"), ("La2O3",)):
+            with self.subTest(oxides=names), self.assertRaises(ValueError):
+                read_annual_classified_resources(original, pin, project, oxides=names)
         wrong_total = tuple(line.replace("490", "590") for line in panel)
         with self.assertRaisesRegex(ValueError, "grades do not reconcile"):
             read_annual_classified_resources(PDFDocument(SHA, (company, "\n".join(wrong_total)), "fixture"), pin, project)

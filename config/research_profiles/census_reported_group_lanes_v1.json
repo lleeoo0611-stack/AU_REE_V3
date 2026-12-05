@@ -115,6 +115,7 @@
         39
       ],
       "classified_quantities": true,
+      "oxide_columns": ["Pr6O11", "Nd2O3", "Dy2O3", "Tb4O7"],
       "aggregates": {
         "ndpr": {
           "heading": [40, "Pr-Nd"],
