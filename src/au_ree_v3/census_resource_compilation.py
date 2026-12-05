@@ -7,13 +7,17 @@ import re
 from .census_display_evidence import source_anchor
 from .census_display_recovery import display_temporal
 from .census_public_disclosures import exact_dated_asx_pdf
-from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_panel_cells, unique_match, verify_printed_group
-from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
+from .census_resource_quantity_lanes import (
+    bound_line_anchor, read_line_spans, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group,
+)
+from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, NDPR_SPECIES
 from .contracts.temporal import evaluate_temporal
 from .documents import DocumentError
+from .exchange_listing import same_registered_issuer
 from .normalization import reported_interval
+from .observations import digest
 from .resource_statement_qualifiers import reported_cutoff_values
-from .resource_statement_text import explicitly_unapplied_cutoff, reported_date_matches
+from .resource_statement_text import explicitly_unapplied_cutoff, registered_resource_scope, reported_date_matches
 from .resource_table_binding import column_spans_overlap, is_numbered_table_caption, normalize_table_label
 from .sources import validate_edition_proofs
 
@@ -285,6 +289,94 @@ def _summary_witnesses(document, spec):
 
 def _numeric_token(lane):
     return Decimal(lane["literal"].replace(",", ""))
+
+
+def _annual_resource_anchors(document, pin, project):
+    parent_name, _, detail = project.name.partition(" — ")
+    specs = [pin[key] for key in ("issuer", "parent", "caption", "cutoff")]
+    issuer, parent, caption, cutoff = (bound_line_anchor(document, spec)
+                                       if spec["locator"] == f"PDF page {spec['page']}, line {spec['line']}" else None
+                                       for spec in specs)
+    if not all((issuer, parent, caption, cutoff)) or not detail:
+        raise ValueError("The annual resource block needs exact issuer, deposit and cutoff witnesses")
+    company, _, code = issuer["quote"].partition(" (ASX:")
+    registered = registered_resource_scope({"caption_anchors": [{"physical_page": caption["page"],
+                "text": caption["quote"], "locator": caption["locator"]}]}, project)
+    if (issuer["page"] != 1 or code.strip() != f"{project.listing_code})"
+            or not same_registered_issuer(company, project.developer) or not registered
+            or not re.search(rf"(?<!\w){re.escape(parent_name)}(?!\w)", parent["quote"], re.I)
+            or len({parent["page"], caption["page"], cutoff["page"]}) != 1):
+        raise ValueError("The publisher and nested project identity do not match the registered scope")
+    return issuer, parent, caption, cutoff
+
+
+def read_annual_ndpr_panel(document, pin, project):
+    """Read a direct issuer aggregate alongside the uniquely identified JORC partition."""
+    issuer, parent, caption, cutoff = _annual_resource_anchors(document, pin, project)
+    page = caption["page"]
+    panel = {"anchor": pin["caption"], "anchor_end": pin["caption"]["line"], "tiers": pin["tiers"],
+             "alignment": "NEAREST_HEADER"}
+    indicated, inferred, total = pin["rows"]
+    lane = pin["aggregate"]
+    serial = (pin["parent"]["line"], pin["caption"]["line"], *pin["tiers"], indicated, inferred,
+              total, lane["heading"][0], lane["row"], pin["cutoff"]["line"])
+    if (tuple(sorted(set(serial))) != serial or "JORC (2012)" not in caption["quote"]
+            or any(is_numbered_table_caption(document.locate(page, line=n).text)
+                   for n in range(total + 1, pin["cutoff"]["line"]))
+            or lane["heading"] != [total + 1, "Pr-Nd"] or lane["row"] > total + 3 or lane["unit"] != "ppm"):
+        raise ValueError("The grade summary must immediately follow its classified resource table")
+    cutoff_value = unique_match(reported_cutoff_values(cutoff["quote"]))
+    required = (("Tonnes", "Mt"), ("TREO", "ppm"), *((member, "ppm") for member in NDPR_SPECIES))
+    rows = {role: read_panel_cells(document, panel, role, n, required)
+            for role, n in zip(("Indicated", "Inferred", "Total"), pin["rows"], strict=True)}
+    ores = [reported_interval(row["Tonnes"]["literal"]) for row in rows.values()]
+    if not cutoff_value or not (reading := read_quantity_lane(document, page, lane)):
+        raise ValueError("The grade summary lacks the applied cutoff or an exact ppm reading")
+    if max(ores[2][1], ores[0][1] + ores[1][1]) > min(ores[2][2], ores[0][2] + ores[1][2]):
+        raise ValueError("The classified tonnages do not reconcile to the printed Total")
+    value, heading, unit, span = reading
+    precision = verify_printed_group(value, [rows["Total"][member]["literal"] for member in NDPR_SPECIES],
+                                     ceiling=_numeric_token(rows["Total"]["TREO"]))
+    return value, precision, span, {"issuer": issuer, "parent": parent, "caption": caption, "cutoff_witness": cutoff,
+                                   "cutoff": cutoff_value, "class_rows": rows,
+                                   "group_header": heading.to_dict(), "group_unit": unit.to_dict()}
+
+
+def annual_ndpr_facts(entries, bindings, project, scoped, survey, cutoff):
+    """Expose a directly reported grade and its own scope on the Census display."""
+    pin = unique_match(p for p in bindings if p["project_id"] == project.project_id)
+    if not cutoff or entries.get("ndpr") or not pin:
+        return
+    try:
+        captured = _compilation_evidence(survey, pin["source"], cutoff)
+        if not captured:
+            return
+        edition, temporal, document = captured
+        if edition["sha256"] not in scoped or edition["project_ids"] != [project.project_id]:
+            return
+        value, precision, span, details = read_annual_ndpr_panel(document, pin, project)
+    except (DocumentError, IndexError, OSError, ValueError):
+        return
+    caption = details["caption"]
+    if entries.get("mre_scope") and any(item["scope"] != caption["quote"] for item in entries["mre_scope"]):
+        return
+    context = {"scope": caption["quote"], "category": "INDICATED_INFERRED_TOTAL",
+               "statement_id": digest([project.project_id, edition["sha256"], caption["locator"]])}
+    timing = {"rule": RULE, "temporal_decision_id": temporal.decision_id,
+              "published_at": temporal.publication_date or "", "capture_sha256": edition["receipt_sha256"],
+              "exact_edition_public_by": temporal.earliest_proven_public_date,
+              "temporal_decision": temporal.to_dict(), "display_only": True}
+    proof = source_anchor(edition, page=span.physical_page, quote=span.text, locator=span.locator, **timing, **details)
+    yield "ndpr", value, proof, {**context, "basis": "+".join(NDPR_SPECIES), "material": "原報資源表品位",
+                                "unit": "ppm", "raw_unit": "ppm", "raw_value": value, "native_precision": precision}
+    for field, text, witness in (
+        ("mre_status", "有 MRE（展示證據）", caption), ("mre_scope", caption["quote"], caption),
+        ("mre_cutoff", " ".join(details["cutoff"][key] for key in ("operator", "amount", "unit", "analyte")
+                                if details["cutoff"][key]), details["cutoff_witness"]),
+    ):
+        if not entries.get(field):
+            proof = source_anchor(edition, **witness, **timing, cutoff=details["cutoff"], panel_caption=caption)
+            yield field, text, proof, context
 
 
 def _read_reconciled_class(document, category, original, summary, original_row, summary_row):

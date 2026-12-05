@@ -12,7 +12,7 @@ from au_ree_v3.census_reported_group_lanes import (
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
 )
 from au_ree_v3.census_resource_compilation import (
-    _compiled_magnet_context, _stated_summary_facts, read_compilation_row, read_original_inferred_row,
+    _compiled_magnet_context, _stated_summary_facts, read_annual_ndpr_panel, read_compilation_row, read_original_inferred_row,
     read_peer_magnet_total, read_stated_contained_summary,
 )
 from au_ree_v3.census_resource_quantity_lanes import read_magnet_assay_lanes
@@ -36,6 +36,38 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_annual_ndpr_panel_binds_scope_cutoff_and_printed_component_precision(self):
+        company = "Example Resources Ltd (ASX:EXR)"
+        section = "Alpha - Northern Project"
+        caption = "Example Deposit REE Mineral Resource Estimate in accordance with the JORC (2012) Code"
+        cutoff = "Rare Earth Mineral Resources reported above a cut-off grade of 200 ppm TREO-Ce"
+        panel = (section, caption, row("JORC", "Tonnes", "TREO", "Pr6O11", "Nd2O3"),
+                 row("Classification", "Mt", "ppm", "ppm", "ppm"), row("Indicated", "7.7", "480", "13", "59"),
+                 row("Inferred", "7.3", "500", "16", "68"), row("Total", "15.0", "490", "15", "64"),
+                 row("MREO", "", "", "", "Pr-Nd"), "",
+                 row("22.5%", "", "", "", "79ppm"), cutoff)
+        pin = {"issuer": ref(1, 1, company, line=1), "parent": ref(2, 1, section, line=1),
+               "caption": ref(2, 2, caption, line=2), "cutoff": ref(2, 11, cutoff, line=11),
+               "tiers": [3, 4], "rows": [5, 6, 7], "aggregate": {"heading": [8, "Pr-Nd"], "row": 10, "unit": "ppm"}}
+        project = SimpleNamespace(name="Northern Project — Example Deposit resource scope",
+                                  listing_code="EXR", developer="Example Resources")
+
+        def read(lines=panel, registered=project):
+            pdf = PDFDocument(SHA, (company, "\n".join(lines)), "fixture")
+            return read_annual_ndpr_panel(pdf, pin, registered)
+
+        value, precision, span, details = read()
+        self.assertEqual((value, precision, span.text), ("79", ("78.5", "79.5"), "79ppm"))
+        self.assertEqual(details["cutoff"]["analyte"], "TREO-Ce")
+        self.assertEqual(details["class_rows"]["Inferred"]["Tonnes"]["literal"], "7.3")
+        for before, after in (("79ppm", "89ppm"), ("79ppm", "79%"), ("15.0", "20.0"),
+                              ("Inferred", "Exploration Target"), ("Pr6O11", "Pr2O3"),
+                              (cutoff, "No cut-off applied")):
+            with self.subTest(before=before, after=after), self.assertRaises(ValueError):
+                read(tuple(line.replace(before, after) for line in panel))
+        with self.assertRaises(ValueError):
+            read(registered=SimpleNamespace(**{**vars(project), "name": "Northern Project — Other Deposit resource scope"}))
+
     def test_declared_ndpr_byproduct_uses_selected_original_resource_and_oxides(self):
         title = "Table 1: Eastern Block Inferred Mineral Resource estimates - October 2025"
         amounts = row("7.23", "102", "538", "104")
