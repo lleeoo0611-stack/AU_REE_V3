@@ -1,0 +1,263 @@
+{
+  "base_commit": "43289662fea02de7e3305704b65ce850d0207c6e",
+  "candidate_id": "3c0661ce2fad2bad34b66936c1c5cca0b8f8744edc064ec2fef413208f3f8604",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "43289662fea02de7e3305704b65ce850d0207c6e",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47490924830/job/145583229933",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47490924877/job/145583230154",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47490924877/job/145583230367",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47490924877/job/145583230424",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47490926206/job/145583237765",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47490928314/job/145583264223"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 2,
+      "reason": "Both served viewports checked the unchanged preview and CSV fingerprint. Prior offline Chromium results were reused.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 81,
+      "reason": "Each tracked missing Dy+Tb cell has exact source readback or a retained recorded gate.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "All six fingerprints match R310 exactly.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both candidate projections have identical byte fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Formal F2 and F4 full replay and F5 were blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal audit and contained research outputs match R310.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1530,
+      "reason": "Evidence binding and other non-access gates remain open.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 0,
+      "reason": "No new source clears exact scope, interpretation and publication checks.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1208,
+      1208
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      191,
+      191
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.133425,
+    "src_python_loc": 0,
+    "tests_python_loc": 27,
+    "tools_python_loc": 12
+  },
+  "examined_code_commit": "c63bd4f578c1305a2d27d074b0c7a22ccc217812",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_reported_pair_followup_r311.md",
+      "docs/research/census_reported_pair_followup_r311.json.gz",
+      "docs/research/census_remaining_cells_r311.json.gz",
+      "docs/research/round_summary_r311.json",
+      "tests/test_census_oxide_panel_survey.py"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "tools/survey_census_oxide_panels.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "The scoped parser readback and both cold Census projections ran. Acquisition, setup and reporting timing were not measured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 16.777,
+    "parse": 49.818,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1667,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "3c0661ce2fad2bad34b66936c1c5cca0b8f8744edc064ec2fef413208f3f8604",
+    "before": 1667,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r310/",
+    "changed_cells": 0,
+    "cohort": 81,
+    "cold_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 494500,
+        "seconds": 112.298,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 495176,
+        "seconds": 113.711,
+        "side": "b"
+      }
+    ],
+    "display_cell_differences": [],
+    "first_gates": {
+      "COLUMN_ROLE": 1,
+      "FORMULA_INPUTS": 11,
+      "LOCATOR": 49,
+      "MATERIAL_BASIS": 2,
+      "PROJECT_SCOPE": 3,
+      "PUBLICATION_DATE": 2,
+      "RESOURCE_STATEMENT": 13
+    },
+    "local_unit": {
+      "attempted": 1239,
+      "passed": 1114,
+      "skipped": 125
+    },
+    "new_present": 0,
+    "preview_offline_reused": true,
+    "prior_main_ci_only": true,
+    "reason_only_changes": 0,
+    "remaining_blank": 2518,
+    "remaining_ledger": {
+      "gzip_sha256": "9d99930240c281102524023559378985d53d89189e4b0863c5687751b3496552",
+      "path": "docs/research/census_remaining_cells_r311.json.gz"
+    },
+    "replay_artifact_sha256": {
+      "census.csv": "17549ce59e181cc178b4a83a7923df5dbdfc76822a008d51d926d914347341e9",
+      "census.json": "b7d4250fb843f7b8fc9e57343907bc628eeff785f8ff04ab00779077cd71c0a5",
+      "census_long.csv": "e32e8e2c88d48e706bb903c9ae61ac072b74c5de78b006b3d33b2e512daf3f3c",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "b7b49adbd2e63635b9d2f92ef3ed946a06b3d32807a781ec3c0d2dfc157dbf33",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "source_acquisitions": {
+      "FETCHED": 20,
+      "HTTP_404": 6,
+      "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 3,
+      "SOURCE_POLICY_RESTRICTED": 1
+    },
+    "source_audit_input_sha256": "dc2217f7a5e346df060d245e11e66a908b429354b7881fc16b7519076002d7d2",
+    "still_open_non_access": 1530,
+    "working_ledger_reason_only_changes": 1
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
