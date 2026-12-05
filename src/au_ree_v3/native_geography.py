@@ -113,6 +113,35 @@ def _nsw_locality(content, cache, edition, identity):
 _READ_NATIVE = {"SA_SARIG_MINDEP": _sarig_mindep, "NT_STRIKE_MODAT": _nt_modat, "NSW_RESOURCES": _nsw_locality}
 
 
+_DEPOSIT_TABLE_HEADER = re.compile(r"^\s*Name\s{2,}State\s{2,}Operating(?: status)?\s{2,}Longitude\s{2,}Latitude\b")
+_DEPOSIT_TABLE_ROW = re.compile(
+    r"^\s*(?P<name>\S.*?)\s{2,}(?P<state>ACT|NSW|NT|QLD|SA|TAS|VIC|WA)\s{2,}"
+    r"(?P<role>Mineral deposit|Operating mine|Historic mine|Prospect|Unknown)\s{2,}"
+    r"(?P<longitude>\d{3}\.\d+)\s{2,}(?P<latitude>-\d{2}\.\d+)(?:\s{2,}|\s*$)"
+)
+_DEPOSIT_TABLE_ROLES = {"Mineral deposit": "deposit", "Operating mine": "mine", "Historic mine": "mine"}
+
+
+def read_deposit_table_coordinate_candidates(document, pages):
+    """Read native gazetteer rows while leaving CRS, edition and project scope to their gates."""
+    for page in pages:
+        header_seen = False
+        for line, text in enumerate(document.locate(page).text.splitlines(), start=1):
+            header_seen |= bool(_DEPOSIT_TABLE_HEADER.match(text))
+            match = _DEPOSIT_TABLE_ROW.match(text) if header_seen else None
+            if not match:
+                continue
+            native = match.groupdict()
+            longitude, latitude = (Decimal(native[axis]) for axis in ("longitude", "latitude"))
+            if not (110 <= longitude <= 156 and -45 <= latitude <= -10):
+                continue
+            location = document.locate(page, line=line)
+            yield {**native, "source_sha256": location.source_sha256, "page": page, "line": line,
+                   "locator": location.locator, "location_role": official_point_role(
+                       _DEPOSIT_TABLE_ROLES.get(native["role"], native["role"])),
+                   "crs": None, "geometry": None, "quote": location.text.strip()}
+
+
 def _read_edition(store, edition, dataset, manifest, identity=None):
     hosts, path = _ENDPOINTS[dataset]
     for url in (edition["url"], edition["final_url"]):

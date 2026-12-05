@@ -539,3 +539,5 @@ R301 從 GoldArc 固定版年報回讀 Mt Stirling — Yttria 的 Indicated、In
 R302 回讀 Mt Stirling — Yttria 年報的分類別 MREO，新增 1 格，候選展示增至 1,648 格。[證據及重播](../research/census_annual_classified_magnet_r302.md)
 
 R303 從 Mt Stirling — Yttria 年報回讀四個分類別氧化物欄及 4/15 揭露計數，增 5 格，候選增至 1,653 格。[收據與重播](../research/census_annual_oxide_columns_r303.md)
+
+R304 對 70 個座標缺格回讀固定原件，並從 Geoscience Australia 封存表取回 6 案的點位候選。證據核驗未通過的格維持待查，展示有值 1,653 格。[逐格收據與重播](../research/census_coordinate_native_tables_r304.md)

@@ -14,9 +14,11 @@ import unittest
 from zipfile import ZipFile
 
 from au_ree_v3.contracts.temporal import TemporalEvidence
-from au_ree_v3.documents import DocumentCache, DocumentError
+from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.geography import TENEMENT_POINT_ROLE, infrastructure_site_compatibility
-from au_ree_v3.native_geography import _nt_modat, _sarig_mindep, review_native_locations
+from au_ree_v3.native_geography import (
+    _nt_modat, _sarig_mindep, read_deposit_table_coordinate_candidates, review_native_locations,
+)
 from au_ree_v3.official_geography import (
     _unique_government_point, _wgs84_point, government_edition_decision, government_point_cells,
     replay_historical_points, review_government_dataset_points, validate_government_point_cell,
@@ -35,6 +37,31 @@ def _sarig_page(*, longitude="140.1", latitude="-36.5", role="Deposit"):
 
 def _read_sarig(raw, identity="123"):
     return _sarig_mindep(raw, DocumentCache(), {"sha256": sha256(raw).hexdigest()}, identity)
+
+
+class DepositCoordinateTableTest(unittest.TestCase):
+    def test_readback_requires_native_header_and_preserves_raw_role_and_precision(self):
+        header = "Name  State  Operating  Longitude  Latitude  Commodities"
+        deposit = "Toongi  NSW  Mineral deposit  148.6181783  -32.445319  Rare-earth oxides"
+        prospect = "Other site  WA  Prospect  116.230  -26.500"
+        document = PDFDocument("f" * 64, (f"{deposit}\n{header}\n{deposit}\n{prospect}", deposit), "fixture")
+        native, other = read_deposit_table_coordinate_candidates(document, (1, 2))
+        self.assertEqual((native["locator"], native["longitude"], native["latitude"]),
+                         ("PDF page 1, line 3", "148.6181783", "-32.445319"))
+        self.assertEqual(native["quote"], deposit)
+        self.assertEqual(native["location_role"], "OFFICIAL_DEPOSIT_POINT")
+        self.assertEqual(other["location_role"], "PROSPECT")
+        self.assertIsNone(native["crs"])
+        self.assertIsNone(native["geometry"])
+
+    def test_rejects_axis_swaps_and_accounts_with_no_coordinate_semantics(self):
+        text = ("Name  State  Operating status  Longitude  Latitude\n"
+                "Invalid  WA  Mineral deposit  117.55  -75.49\n"
+                "Invalid  WA  Mineral deposit  -32.14  121.44\n"
+                "Balance  WA  Mineral deposit  135,108  30,512\n"
+                "Collar  WA  Drill sample  135.108  -30.512")
+        document = PDFDocument("a" * 64, (text,), "fixture")
+        self.assertEqual(list(read_deposit_table_coordinate_candidates(document, (1,))), [])
 
 
 class GovernmentDatasetEditionTest(unittest.TestCase):
