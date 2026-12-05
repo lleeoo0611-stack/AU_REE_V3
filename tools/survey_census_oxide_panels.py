@@ -14,6 +14,7 @@ import unicodedata
 from au_ree_v3.comparability import MAGNET_OXIDE_SPECIES
 from au_ree_v3.documents import DocumentCache
 from au_ree_v3.observations import NUMBER
+from au_ree_v3.resource_statement_text import is_mineral_resource_statement
 from au_ree_v3.resource_table_binding import is_numbered_table_caption
 from au_ree_v3.sources import ContentStore
 
@@ -26,6 +27,13 @@ _MAGNET_LABEL = re.compile(r"\b(?:MREOs?(?:\d{1,2})?|(?:permanent\s+)?magnet(?:i
                            r"rare[\s-]+earth\s+oxides?|(?:total\s+)?(?:permanent\s+)?magnet(?:ic)?\s+REOs?)\b", re.I)
 _RESOURCE_CAPTION = re.compile(r"\b(?:mineral resource|resource estimate)\b", re.I)
 _CAPTION_CLASS = re.compile(r"\b(?:Measured|Indicated|Inferred)\b", re.I)
+_RESERVE_HEADING = re.compile(r"^\s*(?:Company\s+)?Ore Reserves?(?:\b|\d)", re.I)
+_PAIRED_ROW = re.compile(
+    r"^\s*(?:[\w–-]+(?:\s+[\w–-]+){0,2}(?:\s*\(\d+\))?\s+)?"
+    r"(?:Grand\s+Total|Total(?:\s+Resources?)?|Measured|Indicated|Inferred|Meas|Ind|Inf|M\+I)\s+"
+    rf"(?={NUMBER}%?\s+{NUMBER}%?(?:\s|$))",
+    re.I,
+)
 _PPM_UNITS = re.compile(r"\(\s*ppm\s*\)", re.I)
 _NUMERIC_ROW = re.compile(rf"\s*(?:{NUMBER}\s+){{3,}}{NUMBER}\s*\Z")
 _PAIRS = {
@@ -94,6 +102,17 @@ def _stacked_oxide_panel(lines):
             break
 
 
+def paired_classification_rows(lines, heading, last):
+    """Locate numeric stubs in the header's own panel, including domain-prefixed classes."""
+    boundaries = [i for i, line in enumerate(lines[:last])
+                  if is_numbered_table_caption(line) or _RESERVE_HEADING.match(line)]
+    start = max((i for i in boundaries if i <= heading), default=None)
+    stop = min((i for i in boundaries if i > heading), default=last)
+    if start is not None and (_RESERVE_HEADING.match(lines[start]) or not is_mineral_resource_statement(lines[start])):
+        return []
+    return [index + 1 for index in range(heading + 1, stop) if _PAIRED_ROW.match(lines[index])]
+
+
 def panel_positions(document, column, *, reported_pair_only=False):
     """Yield candidate native locators and identify pages without native text."""
     positions, empty = [], []
@@ -127,7 +146,7 @@ def panel_positions(document, column, *, reported_pair_only=False):
             panel = lines[first:last]
             if not _RESOURCE.search(" ".join(panel)):
                 continue
-            rows = [first + i + 1 for i, row in enumerate(panel) if _ROW.search(row) and re.search(r"\d", row)]
+            rows = paired_classification_rows(lines, index, last)
             if rows or combined:
                 positions.append({"source_sha256": document.source_sha256, "physical_page": page,
                                   "header_line": index + 1, "heading": original[index].strip(),
