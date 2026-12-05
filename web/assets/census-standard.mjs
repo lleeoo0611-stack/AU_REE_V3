@@ -19,7 +19,8 @@ const element = (tag, text, parent) => {
 };
 
 const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
-const valueLabel = item => [[item.value, item.unit].filter(Boolean).join(" "), item.context?.product_label]
+const valueLabel = item => [[item.value, item.unit].filter(Boolean).join(" "), item.context?.product_label,
+  item.evidence?.metadata?.phase_heading?.text]
   .filter(Boolean).join(" · ");
 const dateLabels = {
   REPORTED_ESTIMATE_MONTH_ABBREVIATED: "原報估算年月（年份縮寫）",
@@ -55,6 +56,10 @@ function evidenceItem(parent, item) {
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
+  if (proof.metadata?.rule === "census-native-staged-product-rate-v1") {
+    element("p", `乾基平均年產 · ${item.context.scenario}`, card);
+    element("blockquote", proof.metadata.table_caption.quote, card);
+  }
   if (proof.metadata?.rule === "census-issuer-title-register-v1") {
     const title = proof.metadata.role === "HISTORICAL_ISSUER_REPORTED_TENEMENT" ? "發行人歷史礦權紀錄" : "發行人季報持有紀錄";
     element("p", [title, proof.metadata.schedule_date, proof.metadata.reported_status].filter(Boolean).join(" · "), card);

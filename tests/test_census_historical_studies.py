@@ -9,7 +9,7 @@ from au_ree_v3.census_display_recovery import planned_production_dates
 from au_ree_v3.census_forecast_display import (
     annual_product_rows, archived_study_product_rows, archived_study_rate_rows, configured_product_descriptions,
     product_description_rows,
-    read_steady_state_product, sold_product_rows, steady_state_product_rows,
+    read_staged_production_table, read_steady_state_product, sold_product_rows, steady_state_product_rows,
 )
 from au_ree_v3.census_historical_studies import (
     _archived_exchange_notice, _named_release, _renaming, archived_feasibility_facts, cited_study_facts,
@@ -214,6 +214,37 @@ class HistoricalStudyTests(TestCase):
             replay(fingerprint="b" * 64)
         with self.assertRaises(ValueError):
             replay(scope="Another Sands Project")
+
+    def test_staged_annual_rates_require_a_product_and_duration_under_each_stage(self):
+        caption = "Table 8: Project financial metrics – nominal case"
+        panel = (
+            caption,
+            f"{'Production physicals':38}Stage 1         Stage 2a",
+            f"{'Product type':38}DSO             Phos-RE Con",
+            f"{'Av. prod. rate (dry) (ktpa)':38}270             670",
+            f"{'Duration (yr)':38}3.0             2.0",
+        )
+        table = {"page": 1, "header_line": 2, "row_lines": [3, 4, 5],
+                 "caption": {"page": 1, "quote": caption, "locator": "PDF page 1, line 1"}}
+
+        def replay(lines):
+            doc = PDFDocument("a" * 64, ("\n".join(lines),), "fixture")
+            return read_staged_production_table(doc, table)
+
+        raw_unit, proof, rows = replay(panel)
+        self.assertEqual(raw_unit, "ktpa")
+        self.assertEqual(proof["table_caption"]["quote"], caption)
+        self.assertEqual([[span.text for span in row] for row in rows],
+                         [["Stage 1", "DSO", "270", "3.0"], ["Stage 2a", "Phos-RE Con", "670", "2.0"]])
+        for index, replacement in (
+            (1, panel[1].replace("Stage 2a", "Stage 1")),
+            (3, panel[3].replace("Av. prod. rate (dry)", "Ore mining rate (dry)")),
+            (3, panel[3][:-3] + " " * 12 + "670"),
+            (4, panel[4].replace("2.0", "0.0")),
+            (4, "Table 9: Another scenario"),
+        ):
+            with self.subTest(replacement=replacement), self.assertRaises(ValueError):
+                replay(panel[:index] + (replacement,) + panel[index + 1:])
 
     def test_native_locations_keep_study_mentions_separate_from_verified_results(self):
         document = PDFDocument("a" * 64, (

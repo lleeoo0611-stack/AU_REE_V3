@@ -325,6 +325,16 @@
       "receipt_sha256": "9a4d66beecbc3b94fe2482e77d626a8355e298a89005509b1e5f32fcb3b4ffd1",
       "subject": "Cummins Range",
       "page": 19,
+      "staged_production": {
+        "page": 76,
+        "caption": {
+          "page": 76,
+          "quote": "Table 12-6: Project financial metrics – nominal case",
+          "locator": "PDF page 76, line 16"
+        },
+        "header_line": 25,
+        "row_lines": [26, 27, 31]
+      },
       "description": {
         "bbox": [
           33,
