@@ -525,3 +525,5 @@ R294 補入 Splinter Rock 與 Luni 的 Inferred 礦石量，候選展示增至 1
 R295 補入 Mt Weld 原報 29,800 噸 Dy＋Tb，候選展示增至 1,637 格。[逐格核對與重播](../research/census_dytb_issuer_evidence_r295.md)
 
 R296 回讀最新完成研究欄，新增有值 0 格。Barkly 原件支持資料清冊改判 1 格，候選展示維持 1,637 格。[逐格查核](../research/census_completed_study_evidence_r296.md)
+
+R297 核對同版原始估算後補入 Salazar 的 274 ppm 磁性氧化物，候選展示增至 1,638 格。[原件、漏斗與重播](../research/census_peer_magnet_readback_r297.md)

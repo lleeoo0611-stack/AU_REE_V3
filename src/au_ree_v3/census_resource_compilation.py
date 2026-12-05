@@ -7,7 +7,8 @@ import re
 from .census_display_evidence import source_anchor
 from .census_display_recovery import display_temporal
 from .census_public_disclosures import exact_dated_asx_pdf
-from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_panel_cells, unique_match
+from .census_resource_quantity_lanes import bound_line_anchor, read_line_spans, read_panel_cells, unique_match, verify_printed_group
+from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS
 from .contracts.temporal import evaluate_temporal
 from .documents import DocumentError
 from .normalization import reported_interval
@@ -157,6 +158,119 @@ def resource_compilation_facts(entries, bindings, project, scoped, survey, quali
         return
     if fact:
         yield fact
+
+
+def _magnet_compilation_anchors(original, comparison, pin):
+    origin = pin["original"]
+    page, row = origin["caption"]["page"], origin["row"]
+    witnesses = {key: bound_line_anchor(original, origin[key]) for key in ("caption", "cutoff")}
+    classes = tuple(read_line_spans(original, page, number)[0] for number in (row - 1, row + 1))
+    if (not all(witnesses.values()) or tuple(term.text for term in classes) != ("Indicated +", "Inferred")
+            or not is_numbered_table_caption(witnesses["caption"]["quote"])
+            or not origin["cutoff"]["line"] < row < origin["caption"]["line"] <= row + 6
+            or any(is_numbered_table_caption(original.locate(page, line=line).text)
+                   for line in range(origin["cutoff"]["line"] + 1, origin["caption"]["line"]))):
+        raise ValueError("The original source lacks the selected estimate's class or cutoff witnesses")
+    witnesses["classification"] = [term.to_dict() for term in classes]
+    peer = pin["comparison"]
+    page, row = peer["panel"]["anchor"]["page"], peer["row"]
+    specs = {key: peer[key] for key in ("identity", "basis", "cutoff_header")}
+    description = {key: bound_line_anchor(comparison, spec) if spec["page"] == page else None
+                   for key, spec in specs.items()}
+    if not all(description.values()):
+        raise ValueError("The comparison does not identify the original source, estimate, and chemistry")
+    upper, identity, lower = (read_line_spans(comparison, page, number) for number in (row - 3, row - 2, row - 1))
+    boundary = datetime.fromisoformat(pin["publication_upper_bound"])
+    day = f"{boundary.day} {boundary:%b %Y}"
+    basis = description["basis"]["quote"].partition(";")[0]
+    declared = basis.removeprefix("MREO = ").split(" + ")
+    cutoff_heading = unique_match(term for term in read_line_spans(comparison, page, peer["cutoff_header"]["line"])
+                                  if term.text == "Cut-off")
+    if (not basis.startswith("MREO = ") or sorted(declared) != sorted(MAGNET_OXIDE_SPECIES)
+            or len(upper) < 3 or len(lower) < 3 or len(identity) < 5 or not cutoff_heading
+            or upper[-1].text + lower[-1].text != origin["url"]
+            or description["identity"]["locator"] != f"PDF page {page}, line {row - 2}"
+            or identity[3].text != "JORC 2012" or identity[4].text != f"{day} Inferred"
+            or description["basis"]["locator"] != f"PDF page {page}, line {row + 1}"
+            or not all(column_spans_overlap(cutoff_heading, term) for term in (upper[-2], lower[-2]))):
+        raise ValueError("The comparison points at a different source or oxide group")
+    description["cited_url"] = [upper[-1].to_dict(), lower[-1].to_dict()]
+    description["cutoff_values"] = [upper[-2].to_dict(), lower[-2].to_dict()]
+    threshold = unique_match(reported_cutoff_values(f"cut-off grade {upper[-2].text} {lower[-2].text}"))
+    return witnesses, description, threshold
+
+
+def read_peer_magnet_total(original, comparison, pin, cutoff):
+    """Read an independently printed magnet grade and reconcile every original oxide."""
+    witnesses, description, comparison_cutoff = _magnet_compilation_anchors(original, comparison, pin)
+    source, peer = pin["original"], pin["comparison"]
+    origin_panel, peer_panel = source["panel"], peer["panel"]
+    native = read_panel_cells(original, origin_panel, "Total", source["row"],
+                              (("Tonnes", "Mt"), ("TREO*", "ppm"), *((member, "ppm") for member in MAGNET_OXIDE_SPECIES)))
+    printed = read_panel_cells(comparison, peer_panel, "Total", peer["row"],
+                               (("Tonnage", "Mt"), ("TREO", "ppm"), ("MREO", "ppm")))
+    if not comparison_cutoff or comparison_cutoff != cutoff or cutoff["amount"] != witnesses["cutoff"]["quote"]:
+        raise ValueError("The tables do not use the same stated cutoff")
+    pairs = [(native[original_key]["literal"], printed[peer_key]["literal"])
+             for original_key, peer_key in (("Tonnes", "Tonnage"), ("TREO*", "TREO"))]
+    if any(Decimal(primary.replace(",", "")) != Decimal(compiled.replace(",", "")) for primary, compiled in pairs):
+        raise ValueError("The peer tonnage or TREO grade differs from the selected estimate")
+    grade = printed["MREO"]["literal"]
+    precision = verify_printed_group(grade, [native[member]["literal"] for member in MAGNET_OXIDE_SPECIES],
+                                     ceiling=_numeric_token(printed["TREO"]))
+    return grade, precision, printed, native, witnesses, description
+
+
+def _compiled_magnet_context(entries, pin, edition, temporal):
+    scope = unique_match(item for item in entries.get("mre_scope", ()) if item["statement_id"]
+                         and item["scope"] == pin["scope"] and item["evidence"]["sha256"] == edition["sha256"]
+                         and item["evidence"]["metadata"]["temporal_decision_id"] == temporal.decision_id
+                         and item["evidence"]["locator"] == pin["original"]["caption"]["locator"])
+    if not scope:
+        raise ValueError("The original table is not the selected resource statement")
+    threshold, effective = (unique_match(item for item in entries.get(field, ())
+                                        if item["statement_id"] == scope["statement_id"])
+                            for field in ("mre_cutoff", "mre_date"))
+    if (not threshold or not effective or not threshold["evidence"]["metadata"].get("cutoff")
+            or effective["evidence"]["metadata"].get("matching_rendition", {}).get("sha256") != edition["sha256"]
+            or effective["context"].get("effective_date_upper_bound") != pin["publication_upper_bound"]
+            or threshold["evidence"]["metadata"].get("cutoff") != effective["evidence"]["metadata"].get("cutoff")):
+        raise ValueError("The peer comparison lacks the selected publication bound and cutoff")
+    return scope, threshold["evidence"]["metadata"]["cutoff"]
+
+
+def peer_magnet_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    if not cutoff or entries.get("magnet_reo"):
+        return
+    pin = unique_match(item for item in bindings if item["project_id"] == project.project_id)
+    if not pin or not (original := scoped.get(pin["original"]["sha256"])):
+        return
+    temporal = display_temporal(qualified, original)
+    if not temporal or temporal.status != "ELIGIBLE" or not (document := survey.document(original["sha256"])):
+        return
+    try:
+        scope, threshold = _compiled_magnet_context(entries, pin, original, temporal)
+        comparison = _compilation_evidence(survey, pin["comparison"]["edition"], cutoff)
+        if not comparison:
+            return
+        edition, publication, peer = comparison
+        value, precision, printed, native, witnesses, description = read_peer_magnet_total(document, peer, pin, threshold)
+    except (DocumentError, IndexError, KeyError, OSError, ValueError):
+        return
+    row = pin["comparison"]["row"]
+    position = printed["MREO"]["value"]
+    evidence = source_anchor(edition, page=position["physical_page"], locator=position["locator"],
+                             quote=" ".join(peer.locate(position["physical_page"], line=row).text.split()),
+                             rule=RULE, published_at=publication.publication_date or "", temporal_decision_id=publication.decision_id,
+                             estimate_publication_upper_bound=pin["publication_upper_bound"], cutoff=threshold,
+                             comparison_lanes=printed, comparison_anchors=description, display_only=True,
+                             original_estimate=scope["evidence"], original_components=native, original_anchors=witnesses,
+                             temporal_decision=publication.to_dict(),
+                             capture_sha256=edition["receipt_sha256"],
+                             exact_edition_public_by=publication.earliest_proven_public_date)
+    yield "magnet_reo", value, evidence, {"raw_value": value, "raw_unit": "ppm", "unit": "ppm", "basis": MREO_BASIS,
+        "scope": scope["scope"], "statement_id": scope["statement_id"], "statement_date": scope["statement_date"],
+        "category": "INDICATED_INFERRED_TOTAL", "material": "WHOLE_ORE", "native_precision": precision}
 
 
 def _summary_witnesses(document, spec):
