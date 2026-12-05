@@ -158,6 +158,25 @@ class ProductionScheduleDisplayTest(unittest.TestCase):
         self.assertFalse(facts("Targeting first production by 2029/2030 for Example."))
         self.assertFalse(facts(f"{deadline}\nFirst production expected in 2028"))
 
+        for window in ("2029–2030", "Q4 2028 to Q1 2029", "2029/2030"):
+            with self.subTest(window=window):
+                (token, _, _, proof), = facts(f"First production expected in {window}")
+                self.assertEqual(token, window)
+                self.assertTrue(proof["quote"].endswith(window))
+                (token, _, _, _), = facts(f"{window} (start of production)")
+                self.assertEqual(token, window)
+
+        for incomplete in ("2029–30", "2029–", "2029 or 2030", "2029 to FY30"):
+            with self.subTest(incomplete=incomplete):
+                self.assertFalse(facts(f"First production expected in {incomplete}"))
+
+        self.assertFalse(facts("Operations begin: 2029–2030"))
+        self.assertFalse(facts("Commissioning expected in 2028"))
+        self.assertFalse(facts("2029 or 2030 (start of production)"))
+        self.assertFalse(facts("FY2029 to 2030 (start of production)"))
+        self.assertFalse(facts("2030 (start of production) and beyond."))
+        self.assertFalse(facts("Broker forecast consensus from 2030 (start of production)."))
+
     def test_archived_heavy_mineral_limit_retains_qualifier_and_cutoff(self):
         sha = "a" * 64
         edition = {"source_key": "issuer-guide", "sha256": sha, "acquired_at": "2026-11-09T01:00:00Z",
