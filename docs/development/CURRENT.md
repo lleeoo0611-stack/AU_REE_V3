@@ -557,3 +557,5 @@ R310 使用 2025 年 1 月原始資源公告與 9 月原報比較表核驗 North
 R311 批次核對 81 個 Dy＋Tb 缺格。North Stanmore 的 2024 年原報含量移列同版公開日待綁定，展示候選維持 1,667 格。[原件、漏斗與重播](../research/census_reported_pair_followup_r311.md)
 
 R312 核對 76 個磁性稀土缺格。新增一處分層表頭定位並更新四個查核關卡，展示候選維持 1,667 格。[逐格證據與重播](../research/census_stacked_magnet_panels_r312.md)
+
+R313 回讀最近完成研究欄的 71 個缺格。兩份 CAS 的 178 份 PDF 掃描逐位元相同，Fingerboards 確認 PFS 已完成，仍待合格日期證據。Goschen DFS 的整體範圍與 Area 1 分開保留。展示仍為 1,667 格。[逐格核對與重播](../research/census_study_completion_r313.md)
