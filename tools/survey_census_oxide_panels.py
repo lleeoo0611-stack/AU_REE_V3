@@ -3,6 +3,7 @@
 from argparse import ArgumentParser
 from collections import defaultdict
 from gzip import compress, decompress
+from itertools import pairwise
 import json
 from pathlib import Path
 import re
@@ -12,6 +13,8 @@ import unicodedata
 
 from au_ree_v3.comparability import MAGNET_OXIDE_SPECIES
 from au_ree_v3.documents import DocumentCache
+from au_ree_v3.observations import NUMBER
+from au_ree_v3.resource_table_binding import is_numbered_table_caption
 from au_ree_v3.sources import ContentStore
 
 
@@ -21,6 +24,10 @@ _ROW = re.compile(r"^\s*(?:Total(?:\s+Resource)?|Measured|Indicated|Inferred|Mea
 _UNITS = re.compile(r"\b(?:ppm|kg/t|Mt|kt|tonnes?|grade)\b|%", re.I)
 _MAGNET_LABEL = re.compile(r"\b(?:MREOs?(?:\d{1,2})?|(?:permanent\s+)?magnet(?:ic)?\s+"
                            r"rare[\s-]+earth\s+oxides?|(?:total\s+)?(?:permanent\s+)?magnet(?:ic)?\s+REOs?)\b", re.I)
+_RESOURCE_CAPTION = re.compile(r"\b(?:mineral resource|resource estimate)\b", re.I)
+_CAPTION_CLASS = re.compile(r"\b(?:Measured|Indicated|Inferred)\b", re.I)
+_PPM_UNITS = re.compile(r"\(\s*ppm\s*\)", re.I)
+_NUMERIC_ROW = re.compile(rf"\s*(?:{NUMBER}\s+){{3,}}{NUMBER}\s*\Z")
 _PAIRS = {
     "hree_dytb": (("Dy2O3", "Tb4O7"), r"dysprosium\s*(?:\(Dy\)\s*)?(?:[+&/]|and)\s*terbium|"
                                      r"Dy\s*[-–+&/]?\s*Tb|Tb\s*[-–+&/]?\s*Dy"),
@@ -39,6 +46,9 @@ def _oxide_pattern(formula):
     return re.compile(r"\b" + r"\s*".join(particles) + r"\b", re.I)
 
 
+_MAGNET_MEMBERS = tuple(map(_oxide_pattern, MAGNET_OXIDE_SPECIES))
+
+
 def _reported_pair_pattern(names, left, right):
     join = r"\s*(?:\+|&|/|and)\s*"
     formulas = [f"{a.pattern}{join}{b.pattern}" for a, b in ((left, right), (right, left))]
@@ -47,8 +57,7 @@ def _reported_pair_pattern(names, left, right):
 
 def magnet_panel_positions(lines):
     """Find native resource rows near a group header or all four printed oxide headers."""
-    members = tuple(map(_oxide_pattern, MAGNET_OXIDE_SPECIES))
-    labels = [{i for i, line in enumerate(lines) if member.search(line)} for member in members]
+    labels = [{i for i, line in enumerate(lines) if member.search(line)} for member in _MAGNET_MEMBERS]
     numeric = re.compile(r"\d+(?:[.,]\d+)*")
     for index, line in enumerate(lines):
         # Assign an unlabelled quartet to its first printed member to avoid duplicate bands.
@@ -70,6 +79,21 @@ def magnet_panel_positions(lines):
             yield index, first, stop, rows, "reported magnet group lead" if declared else "co-located quartet headers"
 
 
+def _stacked_oxide_panel(lines):
+    """Locate caption-classified resource panels whose oxide headers span many lines."""
+    captions = [index for index, line in enumerate(lines) if is_numbered_table_caption(line)]
+    for start, end in pairwise((*captions, len(lines))):
+        if not _RESOURCE_CAPTION.search(lines[start]) or not _CAPTION_CLASS.search(lines[start]):
+            continue
+        for units in range(start + 1, end - 1):
+            if len(_PPM_UNITS.findall(lines[units])) < len(_MAGNET_MEMBERS) or not _NUMERIC_ROW.fullmatch(lines[units + 1]):
+                continue
+            headings = [i for i in range(start + 1, units) if any(member.search(lines[i]) for member in _MAGNET_MEMBERS)]
+            if headings and all(any(member.search(lines[i]) for i in headings) for member in _MAGNET_MEMBERS):
+                yield headings[0], start, units + 2, [units + 2], "stacked oxide headers with caption classification"
+            break
+
+
 def panel_positions(document, column, *, reported_pair_only=False):
     """Yield candidate native locators and identify pages without native text."""
     positions, empty = [], []
@@ -84,10 +108,13 @@ def panel_positions(document, column, *, reported_pair_only=False):
         original = native.splitlines()
         lines = [unicodedata.normalize("NFKC", line) for line in original]
         if column == "magnet_reo":
+            standard = list(magnet_panel_positions(lines))
+            seen_rows = {row for position in standard for row in position[3]}
+            followups = (position for position in _stacked_oxide_panel(lines) if position[3][0] not in seen_rows)
             positions.extend({"source_sha256": document.source_sha256, "physical_page": page,
                               "header_line": index + 1, "heading": original[index].strip(),
                               "witness_lines": [first + 1, stop], "classification_rows": rows, "kind": kind}
-                             for index, first, stop, rows, kind in magnet_panel_positions(lines))
+                             for index, first, stop, rows, kind in (*standard, *followups))
             continue
         right_lines = {index for index, line in enumerate(lines) if right.search(line)}
         for index, line in enumerate(lines):
