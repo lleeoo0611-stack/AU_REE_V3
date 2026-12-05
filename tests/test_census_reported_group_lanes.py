@@ -13,7 +13,7 @@ from au_ree_v3.census_reported_group_lanes import (
 )
 from au_ree_v3.census_resource_compilation import (
     _compiled_magnet_context, _stated_summary_facts, read_annual_classified_resources, read_annual_resource_group, read_compilation_row, read_original_inferred_row,
-    read_peer_magnet_total, read_stated_contained_summary,
+    read_peer_magnet_total, read_stated_contained_summary, reconcile_peer_dytb_grade,
 )
 from au_ree_v3.census_resource_quantity_lanes import grade_weight_envelope, read_magnet_assay_lanes
 from au_ree_v3.documents import PDFDocument
@@ -36,6 +36,26 @@ def row(*terms):
 
 
 class ReportedGroupLanesTests(unittest.TestCase):
+    def test_peer_dytb_checks_source_denominator_and_printed_precision(self):
+        self.assertEqual(reconcile_peer_dytb_grade("960", "0.96", ("840", "120"), "ppm"), ("959.5", "960.5"))
+        self.assertEqual(reconcile_peer_dytb_grade("99", "2.6", ("0.3", "0.08"), "% of TREO"), ("98.5", "99.5"))
+        for args in (("99", "2.6", ("0.3", "0.08"), "ppm"), ("120", "2.6", ("0.3", "0.08"), "% of TREO"),
+                     ("840", "0.96", ("840",), "ppm"), ("960", "0.96", ("840", "120"), "% of concentrate")):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                reconcile_peer_dytb_grade(*args)
+
+    def test_repeated_header_requires_a_pinned_locator_and_matching_unit(self):
+        caption = "Table 1: Scoped Mineral Resource"
+        pdf = PDFDocument(SHA, ("\n".join((caption, row("Category", "TREO", "TREO"), row("", "%", "t"),
+                                         row("Total", "0.96", "70,500"))),), "fixture")
+        panel = {"anchor": ref(1, 1, caption), "anchor_end": 1, "tiers": [2, 3], "alignment": "NEAREST_HEADER"}
+        with self.assertRaises(ValueError):
+            read_panel_cells(pdf, panel, "Total", 4, (("TREO", "%"),))
+        panel["heading_locators"] = {"TREO": "PDF page 1, line 2, columns 20-23"}
+        self.assertEqual(read_panel_cells(pdf, panel, "Total", 4, (("TREO", "%"),))["TREO"]["literal"], "0.96")
+        with self.assertRaises(ValueError):
+            read_panel_cells(pdf, panel, "Total", 4, (("TREO", "t"),))
+
     def test_annual_panel_binds_scope_cutoff_and_separate_or_inline_group_readings(self):
         company = "Example Resources Ltd (ASX:EXR)"
         section = "Alpha - Northern Project"

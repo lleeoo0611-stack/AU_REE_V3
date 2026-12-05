@@ -1,0 +1,935 @@
+{
+  "base_commit": "5790b531870db7d09dfb0c3e417411f1189b6e20",
+  "candidate_id": "a56acb289c812cdf468d1d6ccb7b9470640590d7779397c8461f4c36e6b1fe8c",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "5790b531870db7d09dfb0c3e417411f1189b6e20",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47479715894/job/145547507184",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47479715899/job/145547507274",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47479715894/job/145547507351",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47479715894/job/145547507407",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47479716498/job/145547512082",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47479718755/job/145547519730"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 4,
+      "reason": "Both new evidence drawers work in desktop/mobile and served/offline modes.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 83,
+      "reason": "Every blank DyTb key records original readback and its current gate.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "Only two hree_dytb entries change in the complete cell grid.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both offline candidate projections created the same six byte fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "F2 and F4 full-science replay and F5 remain blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal verification and MCDA fingerprints are identical to R304.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1537,
+      "reason": "Source association, rule and engineering gates remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 2,
+      "reason": "Two of the fifty target cells qualified; other locations and inputs remain distinct.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1525
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1196,
+      1196
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      190,
+      190
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.178416,
+    "src_python_loc": 123,
+    "tests_python_loc": 20,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "a6e4c2877d43d12f9cf8ad1fcef3e99d9da1d5e3",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/round_summary_r305.json",
+      "docs/research/census_compiled_dytb_grades_r305.md",
+      "docs/research/census_compiled_dytb_grades_r305.json.gz",
+      "docs/research/census_remaining_cells_r305.json.gz"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "docs/development/CURRENT.md",
+      "config/research_profiles/census_reported_group_lanes_v1.json",
+      "src/au_ree_v3/census_reported_group_lanes.py",
+      "src/au_ree_v3/census_resource_compilation.py",
+      "src/au_ree_v3/census_resource_quantity_lanes.py",
+      "tests/test_census_reported_group_lanes.py"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Direct-pair readback elapsed and full local test timing. Independent offline candidate builds are timed separately.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 19.345,
+    "parse": 46.434,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1655,
+    "all_key_count": 4185,
+    "baseline_candidate_id": "d5771e4b52173664e9614756dadec5f98d564d22152361750e14f93578d157d1",
+    "before": 1653,
+    "browser": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r305/",
+    "changed_cells": 2,
+    "cold_replays": [
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "a56acb289c812cdf468d1d6ccb7b9470640590d7779397c8461f4c36e6b1fe8c",
+        "content_store": "/workspace/au-ree-r231/cas-a",
+        "exit_code": 2,
+        "network": "Python audit hook rejects network",
+        "peak_rss_kib": 486596,
+        "seconds": 108.881,
+        "side": "a"
+      },
+      {
+        "acceptance": {
+          "exact_latest_science": "BLOCKED",
+          "unmapped_formal_values": "PASS",
+          "verified_reference_values": "PASS"
+        },
+        "candidate_id": "a56acb289c812cdf468d1d6ccb7b9470640590d7779397c8461f4c36e6b1fe8c",
+        "content_store": "/workspace/au-ree-r231/cas-b",
+        "exit_code": 2,
+        "network": "Python audit hook rejects network",
+        "peak_rss_kib": 492440,
+        "seconds": 108.944,
+        "side": "b"
+      }
+    ],
+    "display_cell_differences": [
+      [
+        [
+          "AU-1345edd8165c10930e94",
+          "hree_dytb"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Dy2O3+Tb4O7",
+              "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+              "evidence": {
+                "locator": "PDF page 43, line 19, columns 125-126",
+                "metadata": {
+                  "comparison_anchors": {
+                    "method": {
+                      "locator": "PDF page 43, lines 39-40",
+                      "page": 43,
+                      "quote": "DyTb, 910 ppm Gd₂O₃ and 1,360 ppm Y₂O₃ by 4.12/6.44, assuming the in-situ resource has the same oxide proportions as the total reserve, including stockpiles and tailings. (3) Nolans: June 2017 resource, DFS Tables 11–12; 1% TREO cut-off. Measured 4.9 Mt at 3.2% TREO; Indicated 30 Mt at 2.7%; Inferred 21 Mt at 2.3%. Individual grades apply published resource proportions of 26.4% NdPr, 0.38% DyTb, 1.0% Gd₂O₃ and 1.4% Y₂O₃ to 26,000 ppm TREO. (4)"
+                    },
+                    "reference": {
+                      "locator": "PDF page 43, lines 18-20",
+                      "page": 43,
+                      "quote": "Arafura JORC Nolans Project Definitive Feasibility Study Summary Developer 2.60 6,864 99 260 364 (Nolans)(3) 2012 Report, 7 February 2019"
+                    },
+                    "source_table": {
+                      "locator": "PDF page 36, lines 37-39",
+                      "page": 36,
+                      "quote": "Table 11 Statement of Mineral Resources for the Nolans Bore Rare Earth Deposit Announced 7 June 2017 – 1% TREO lower cut-off grade"
+                    }
+                  },
+                  "comparison_lanes": {
+                    "DyTb": {
+                      "header": {
+                        "end_column": 126,
+                        "line": 9,
+                        "locator": "PDF page 43, line 9, columns 123-126",
+                        "physical_page": 43,
+                        "start_column": 123,
+                        "text": "DyTb"
+                      },
+                      "literal": "99",
+                      "unit": {
+                        "end_column": 126,
+                        "line": 11,
+                        "locator": "PDF page 43, line 11, columns 124-126",
+                        "physical_page": 43,
+                        "start_column": 124,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 126,
+                        "line": 19,
+                        "locator": "PDF page 43, line 19, columns 125-126",
+                        "physical_page": 43,
+                        "start_column": 125,
+                        "text": "99"
+                      }
+                    },
+                    "TREO": {
+                      "header": {
+                        "end_column": 94,
+                        "line": 9,
+                        "locator": "PDF page 43, line 9, columns 91-94",
+                        "physical_page": 43,
+                        "start_column": 91,
+                        "text": "TREO"
+                      },
+                      "literal": "2.60",
+                      "unit": {
+                        "end_column": 93,
+                        "line": 11,
+                        "locator": "PDF page 43, line 11, columns 93-93",
+                        "physical_page": 43,
+                        "start_column": 93,
+                        "text": "%"
+                      },
+                      "value": {
+                        "end_column": 95,
+                        "line": 19,
+                        "locator": "PDF page 43, line 19, columns 92-95",
+                        "physical_page": 43,
+                        "start_column": 92,
+                        "text": "2.60"
+                      }
+                    }
+                  },
+                  "cutoff_witness": {
+                    "locator": "PDF page 2, line 22, columns 50-51; Figure 1: Mineral Resources for the Nolans Bore deposit as at 07 June 2017 using a 1% TREO Cut-Off Grade.; TOTAL; TONNES",
+                    "metadata": {
+                      "admission_policy": "approved-census-resource-observation-v1",
+                      "cutoff_analyte": "TREO",
+                      "cutoff_basis": "TREO",
+                      "cutoff_grade": "1",
+                      "cutoff_unit": "%",
+                      "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+                      "research_flags": [],
+                      "research_use": "CENSUS_RESOURCE_OBSERVATION",
+                      "resource_confidence": "MEASURED_INDICATED_INFERRED_TOTAL"
+                    },
+                    "page": 2,
+                    "published_at": "",
+                    "quote": "TOTAL 56 2.6 11 26.4",
+                    "sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+                    "url": "https://announcements.asx.com.au/asxpdf/20170607/pdf/43jsp1xldvw6rk.pdf"
+                  },
+                  "display_only": true,
+                  "estimate_date_witness": {
+                    "locator": "PDF page 2, line 22, columns 50-51; Figure 1: Mineral Resources for the Nolans Bore deposit as at 07 June 2017 using a 1% TREO Cut-Off Grade.; TOTAL; TONNES",
+                    "metadata": {
+                      "admission_policy": "approved-census-resource-observation-v1",
+                      "cutoff_analyte": "TREO",
+                      "cutoff_basis": "TREO",
+                      "cutoff_grade": "1",
+                      "cutoff_unit": "%",
+                      "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+                      "research_flags": [],
+                      "research_use": "CENSUS_RESOURCE_OBSERVATION",
+                      "resource_confidence": "MEASURED_INDICATED_INFERRED_TOTAL"
+                    },
+                    "page": 2,
+                    "published_at": "",
+                    "quote": "TOTAL 56 2.6 11 26.4",
+                    "sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+                    "url": "https://announcements.asx.com.au/asxpdf/20170607/pdf/43jsp1xldvw6rk.pdf"
+                  },
+                  "index_intake_sha256": "0d71aad87101087226c93f59182da43f00d5fbc3e3ab381e12dd7c856c106c8a",
+                  "intake_sha256": "ce71e3d4475434712c99ed7b3e56254bc36c73029bbc85fe022e19cb59ba1563",
+                  "original_components": {
+                    "Dy2O3": {
+                      "caption": {
+                        "locator": "PDF page 37, line 5",
+                        "page": 37,
+                        "quote": "Percentage Proportion of TREO in the Mineral Resources"
+                      },
+                      "header": {
+                        "end_column": 120,
+                        "line": 8,
+                        "locator": "PDF page 37, line 8, columns 116-120",
+                        "physical_page": 37,
+                        "start_column": 116,
+                        "text": "Total"
+                      },
+                      "literal": "0.3",
+                      "value": {
+                        "end_column": 119,
+                        "line": 22,
+                        "locator": "PDF page 37, line 22, columns 117-119",
+                        "physical_page": 37,
+                        "start_column": 117,
+                        "text": "0.3"
+                      }
+                    },
+                    "Tb4O7": {
+                      "caption": {
+                        "locator": "PDF page 37, line 5",
+                        "page": 37,
+                        "quote": "Percentage Proportion of TREO in the Mineral Resources"
+                      },
+                      "header": {
+                        "end_column": 120,
+                        "line": 8,
+                        "locator": "PDF page 37, line 8, columns 116-120",
+                        "physical_page": 37,
+                        "start_column": 116,
+                        "text": "Total"
+                      },
+                      "literal": "0.08",
+                      "value": {
+                        "end_column": 119,
+                        "line": 21,
+                        "locator": "PDF page 37, line 21, columns 116-119",
+                        "physical_page": 37,
+                        "start_column": 116,
+                        "text": "0.08"
+                      }
+                    }
+                  },
+                  "original_edition_temporal_decision": {
+                    "acquired_at": "2026-11-27T21:28:33.967887+00:00",
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "74264b52c0f0f87c8f660254d94ed640f74ebaf64c7fc2eabd33e51d81e49a24",
+                    "earliest_proven_public_date": "2026-11-28",
+                    "effective_date": null,
+                    "event_date": null,
+                    "evidence_ids": [
+                      "779717300cd6ec6ef6c5d5cda90573d51447b36988d4887076a12ae8053e3010"
+                    ],
+                    "matching_evidence_ids": [
+                      "779717300cd6ec6ef6c5d5cda90573d51447b36988d4887076a12ae8053e3010"
+                    ],
+                    "observation_role": "DOCUMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": null,
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "reported_publication_date": null,
+                    "source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+                    "status": "ELIGIBLE"
+                  },
+                  "original_estimate": {
+                    "locator": "PDF page 2, line 22, columns 50-51; Figure 1: Mineral Resources for the Nolans Bore deposit as at 07 June 2017 using a 1% TREO Cut-Off Grade.; TOTAL; TONNES",
+                    "metadata": {
+                      "admission_policy": "approved-census-resource-observation-v1",
+                      "cutoff_analyte": "TREO",
+                      "cutoff_basis": "TREO",
+                      "cutoff_grade": "1",
+                      "cutoff_unit": "%",
+                      "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+                      "research_flags": [],
+                      "research_use": "CENSUS_RESOURCE_OBSERVATION",
+                      "resource_confidence": "MEASURED_INDICATED_INFERRED_TOTAL"
+                    },
+                    "page": 2,
+                    "published_at": "",
+                    "quote": "TOTAL 56 2.6 11 26.4",
+                    "sha256": "5f72a08840640987e8d619c6d55ca047a2fe26c0194ffd1a46521f76eda7b06f",
+                    "url": "https://announcements.asx.com.au/asxpdf/20170607/pdf/43jsp1xldvw6rk.pdf"
+                  },
+                  "original_grade": {
+                    "TREO": {
+                      "header": {
+                        "end_column": 85,
+                        "line": 41,
+                        "locator": "PDF page 36, line 41, columns 82-85",
+                        "physical_page": 36,
+                        "start_column": 82,
+                        "text": "TREO"
+                      },
+                      "literal": "2.6",
+                      "unit": {
+                        "end_column": 85,
+                        "line": 42,
+                        "locator": "PDF page 36, line 42, columns 83-85",
+                        "physical_page": 36,
+                        "start_column": 83,
+                        "text": "(%)"
+                      },
+                      "value": {
+                        "end_column": 85,
+                        "line": 48,
+                        "locator": "PDF page 36, line 48, columns 83-85",
+                        "physical_page": 36,
+                        "start_column": 83,
+                        "text": "2.6"
+                      }
+                    }
+                  },
+                  "original_source_sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb",
+                  "original_witnesses": [
+                    {
+                      "locator": "PDF page 36, lines 27-34",
+                      "page": 36,
+                      "quote": "The Identified Mineral Resources, as announced on 7 June 2017, at Nolans Bore are classified according to the 2012 JORC Code guidelines and shown in Table 11. The model has been verified by sectional views of the model, wireframe and drill hole data, and by statistical evaluation. There have been no material changes to the informing data in Arafura’s database since the mineral resource was announced. The current resource model has only been updated to provide more detailed breakdown of the individual material types and some additional major oxides with the resource classification, grades, tonnages and all other relevant model attributes remaining the same as those used in the development of the Mineral Resource estimate."
+                    },
+                    {
+                      "locator": "PDF page 36, line 39",
+                      "page": 36,
+                      "quote": "Announced 7 June 2017 – 1% TREO lower cut-off grade"
+                    },
+                    {
+                      "locator": "PDF page 36, lines 53-54",
+                      "page": 36,
+                      "quote": "The stated TREO grade is based on the sum of the estimated grades for La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3 and Y2O3."
+                    },
+                    {
+                      "locator": "PDF page 36, line 56",
+                      "page": 36,
+                      "quote": "The proportion of each rare earth oxide is presented in Table 12."
+                    },
+                    {
+                      "locator": "PDF page 37, lines 38-48",
+                      "page": 37,
+                      "quote": "The quality of the major oxides estimate can be assessed by summing all estimated values. Values between 95% and 105% are considered good, whilst totals of less than 90% or greater than 110% indicate a poor estimate and should be considered informative only. The major oxides estimate has a best confidence level equivalent to the Inferred Resources category, with the quality of the estimate ranging from good to poor and dependent on the proximity of informing samples. This occurs since the informing assay samples are a subset that largely targeted representative material within a proposed year 10 pit shell based on mining studies completed in 2012. Approximately 96% of the estimated major oxides are considered good to moderate within this proposed pit shell. Due to differences in estimation methods and data density, the whole rock composition of a block can be at odds with the material type. There are also instances where the density is at odds with the material type but overall the model differences average out."
+                    }
+                  ],
+                  "publication_role": "PEER_COMPILATION_RECONCILED_TO_RESOURCE",
+                  "rule": "census-resource-compilation-v1",
+                  "temporal_decision_id": "f6baa79b6a587d9c9278b69b73f3ad59d7f308ddc709c3d2ea116f18219f8cf1"
+                },
+                "page": 43,
+                "published_at": "2026-10-26",
+                "quote": "Developer 2.60 6,864 99 260 364",
+                "sha256": "2fe2cdac2b4e2fe990e8340c88bbc2c7545875de0994c79f0bf97c32dc2d5981",
+                "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03152731-6A1351196"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "98.5",
+                "99.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "99",
+              "scope": "Nolans Bore total Mineral Resources",
+              "statement_date": "2017-06-07",
+              "statement_id": "7edd7c1ddb1f592ec792ec95e29f9dd8820f011fc3929e1102d750087282d166",
+              "unit": "ppm",
+              "value": "99"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ],
+      [
+        [
+          "AU-9bd8e5ed8408cd84d876",
+          "hree_dytb"
+        ],
+        {
+          "entries": [
+            {
+              "badges": [],
+              "basis": "Dy2O3+Tb4O7",
+              "category": "MEASURED_INDICATED_INFERRED_TOTAL",
+              "evidence": {
+                "locator": "PDF page 43, line 27, columns 124-126",
+                "metadata": {
+                  "comparison_anchors": {
+                    "method": {
+                      "locator": "PDF page 43, lines 42-44",
+                      "page": 43,
+                      "quote": "using planned concentrate proportions of 0.07%, 0.25% and 0.15%, respectively, assuming the resource and concentrate have identical relative oxide proportions without differential recovery. (5) Wolverine: January 2025 resource; Wolverine only, excluding other Browns Range deposits and stockpiles; 0.15% TREO cut-off. Table 2 reports Measured 0.1 Mt at 0.91% TREO; Indicated 4.9 Mt at 1.13%; Inferred 2.4 Mt at 0.63%. Individual grades use Table 5: NdPr sums Pr₆O₁₁ and Nd₂O₃; DyTb sums Dy₂O₃ and Tb₄O₇; Gd₂O₃ and Y₂O₃ are directly reported. Source tables contain minor numerical differences. (6) Caldeira: April 2025 resource used for its full oxide inventory; superseded by July 2026’s"
+                    },
+                    "reference": {
+                      "locator": "PDF page 43, lines 26-28",
+                      "page": 43,
+                      "quote": "Northern Minerals JORC Wolverine Mineral Resource Estimate Update, 16 Developer 0.96 340 960 560 5,700 (Wolverine)(5) 2012 January 2025"
+                    },
+                    "source_table": {
+                      "locator": "PDF page 5, lines 1-2",
+                      "page": 5,
+                      "quote": "Table 2: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported above a 0.15 % TREO cut-off grade."
+                    }
+                  },
+                  "comparison_lanes": {
+                    "DyTb": {
+                      "header": {
+                        "end_column": 126,
+                        "line": 9,
+                        "locator": "PDF page 43, line 9, columns 123-126",
+                        "physical_page": 43,
+                        "start_column": 123,
+                        "text": "DyTb"
+                      },
+                      "literal": "960",
+                      "unit": {
+                        "end_column": 126,
+                        "line": 11,
+                        "locator": "PDF page 43, line 11, columns 124-126",
+                        "physical_page": 43,
+                        "start_column": 124,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 126,
+                        "line": 27,
+                        "locator": "PDF page 43, line 27, columns 124-126",
+                        "physical_page": 43,
+                        "start_column": 124,
+                        "text": "960"
+                      }
+                    },
+                    "TREO": {
+                      "header": {
+                        "end_column": 94,
+                        "line": 9,
+                        "locator": "PDF page 43, line 9, columns 91-94",
+                        "physical_page": 43,
+                        "start_column": 91,
+                        "text": "TREO"
+                      },
+                      "literal": "0.96",
+                      "unit": {
+                        "end_column": 93,
+                        "line": 11,
+                        "locator": "PDF page 43, line 11, columns 93-93",
+                        "physical_page": 43,
+                        "start_column": 93,
+                        "text": "%"
+                      },
+                      "value": {
+                        "end_column": 95,
+                        "line": 27,
+                        "locator": "PDF page 43, line 27, columns 92-95",
+                        "physical_page": 43,
+                        "start_column": 92,
+                        "text": "0.96"
+                      }
+                    }
+                  },
+                  "cutoff_witness": {
+                    "locator": "physical PDF page 5; Table 2; Total Total; Tonnage",
+                    "metadata": {
+                      "cutoff_analyte": "TREO",
+                      "cutoff_basis": "TREO",
+                      "cutoff_grade": "0.15",
+                      "cutoff_unit": "%",
+                      "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+                      "research_flags": [],
+                      "resource_confidence": "MEASURED_INDICATED_INFERRED_TOTAL"
+                    },
+                    "page": 5,
+                    "published_at": "",
+                    "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+                    "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+                    "url": "https://announcements.asx.com.au/asxpdf/20250116/pdf/06dl60mwyl4f8n.pdf"
+                  },
+                  "display_only": true,
+                  "estimate_date_witness": {
+                    "locator": "physical PDF page 5; Table 2; Total Total; Tonnage",
+                    "metadata": {
+                      "cutoff_analyte": "TREO",
+                      "cutoff_basis": "TREO",
+                      "cutoff_grade": "0.15",
+                      "cutoff_unit": "%",
+                      "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+                      "research_flags": [],
+                      "resource_confidence": "MEASURED_INDICATED_INFERRED_TOTAL"
+                    },
+                    "page": 5,
+                    "published_at": "",
+                    "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+                    "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+                    "url": "https://announcements.asx.com.au/asxpdf/20250116/pdf/06dl60mwyl4f8n.pdf"
+                  },
+                  "index_intake_sha256": "0d71aad87101087226c93f59182da43f00d5fbc3e3ab381e12dd7c856c106c8a",
+                  "intake_sha256": "ce71e3d4475434712c99ed7b3e56254bc36c73029bbc85fe022e19cb59ba1563",
+                  "original_components": {
+                    "Dy2O3": {
+                      "header": {
+                        "end_column": 118,
+                        "line": 18,
+                        "locator": "PDF page 6, line 18, columns 114-118",
+                        "physical_page": 6,
+                        "start_column": 114,
+                        "text": "Dy2O3"
+                      },
+                      "literal": "840",
+                      "unit": {
+                        "end_column": 116,
+                        "line": 20,
+                        "locator": "PDF page 6, line 20, columns 114-116",
+                        "physical_page": 6,
+                        "start_column": 114,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 117,
+                        "line": 29,
+                        "locator": "PDF page 6, line 29, columns 115-117",
+                        "physical_page": 6,
+                        "start_column": 115,
+                        "text": "840"
+                      }
+                    },
+                    "TB4O7": {
+                      "header": {
+                        "end_column": 108,
+                        "line": 18,
+                        "locator": "PDF page 6, line 18, columns 104-108",
+                        "physical_page": 6,
+                        "start_column": 104,
+                        "text": "TB4O7"
+                      },
+                      "literal": "120",
+                      "unit": {
+                        "end_column": 106,
+                        "line": 20,
+                        "locator": "PDF page 6, line 20, columns 104-106",
+                        "physical_page": 6,
+                        "start_column": 104,
+                        "text": "ppm"
+                      },
+                      "value": {
+                        "end_column": 107,
+                        "line": 29,
+                        "locator": "PDF page 6, line 29, columns 105-107",
+                        "physical_page": 6,
+                        "start_column": 105,
+                        "text": "120"
+                      }
+                    }
+                  },
+                  "original_edition_temporal_decision": {
+                    "acquired_at": "2026-11-27T21:27:46.837574+00:00",
+                    "availability_role": "UNCLASSIFIED",
+                    "available_date": null,
+                    "cutoff": "2026-12-01",
+                    "decision_id": "0c23e200466c1e06c7e01166acc2edbceabb0f0be90748dab1287cbe571f9f5d",
+                    "earliest_proven_public_date": "2026-11-28",
+                    "effective_date": null,
+                    "event_date": null,
+                    "evidence_ids": [
+                      "8c201bdb3a51688690d65aedbfdd40a31c7122595d1683a02087080081aab260"
+                    ],
+                    "matching_evidence_ids": [
+                      "8c201bdb3a51688690d65aedbfdd40a31c7122595d1683a02087080081aab260"
+                    ],
+                    "observation_role": "DOCUMENT",
+                    "policy_version": "temporal-evidence-v1",
+                    "publication_date": null,
+                    "reacquired_at": null,
+                    "reason": "EXACT_EDITION_PUBLIC_BY_CUTOFF",
+                    "reported_publication_date": null,
+                    "source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+                    "status": "ELIGIBLE"
+                  },
+                  "original_estimate": {
+                    "locator": "physical PDF page 5; Table 2; Total Total; Tonnage",
+                    "metadata": {
+                      "cutoff_analyte": "TREO",
+                      "cutoff_basis": "TREO",
+                      "cutoff_grade": "0.15",
+                      "cutoff_unit": "%",
+                      "r1_resource_selection_policy_sha256": "f12f5cc8b019ad4499887a977298f076d82a997d8fabe74905311cb576984726",
+                      "research_flags": [],
+                      "resource_confidence": "MEASURED_INDICATED_INFERRED_TOTAL"
+                    },
+                    "page": 5,
+                    "published_at": "",
+                    "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500",
+                    "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+                    "url": "https://announcements.asx.com.au/asxpdf/20250116/pdf/06dl60mwyl4f8n.pdf"
+                  },
+                  "original_grade": {
+                    "TREO": {
+                      "header": {
+                        "end_column": 76,
+                        "line": 5,
+                        "locator": "PDF page 5, line 5, columns 73-76",
+                        "physical_page": 5,
+                        "start_column": 73,
+                        "text": "TREO"
+                      },
+                      "literal": "0.96",
+                      "unit": {
+                        "end_column": 77,
+                        "line": 8,
+                        "locator": "PDF page 5, line 8, columns 77-77",
+                        "physical_page": 5,
+                        "start_column": 77,
+                        "text": "%"
+                      },
+                      "value": {
+                        "end_column": 77,
+                        "line": 42,
+                        "locator": "PDF page 5, line 42, columns 74-77",
+                        "physical_page": 5,
+                        "start_column": 74,
+                        "text": "0.96"
+                      }
+                    }
+                  },
+                  "original_source_sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+                  "original_witnesses": [
+                    {
+                      "locator": "PDF page 5, line 42",
+                      "page": 5,
+                      "quote": "Total 7.3 0.96 0.85 5.68 0.12 89 70,500"
+                    },
+                    {
+                      "locator": "PDF page 5, line 34",
+                      "page": 5,
+                      "quote": "Wolverine Total Mineral Resource estimate"
+                    },
+                    {
+                      "locator": "PDF page 5, line 46",
+                      "page": 5,
+                      "quote": "• TREO = Total Rare Earth Oxides – La2O3, CeO2, Pr6O11, Nd2O3, Sm2O3, Eu2O3, Gd2O3, Tb4O7, Dy2O3, Ho2O3, Er2O3, Tm2O3, Yb2O3, Lu2O3, Y2O3."
+                    }
+                  ],
+                  "publication_role": "PEER_COMPILATION_RECONCILED_TO_RESOURCE",
+                  "rule": "census-resource-compilation-v1",
+                  "temporal_decision_id": "f6baa79b6a587d9c9278b69b73f3ad59d7f308ddc709c3d2ea116f18219f8cf1"
+                },
+                "page": 43,
+                "published_at": "2026-10-26",
+                "quote": "Developer 0.96 340 960 560 5,700",
+                "sha256": "2fe2cdac2b4e2fe990e8340c88bbc2c7545875de0994c79f0bf97c32dc2d5981",
+                "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03152731-6A1351196"
+              },
+              "material": "WHOLE_ORE",
+              "native_precision": [
+                "959.5",
+                "960.5"
+              ],
+              "origin": "AS_REPORTED_RESOURCE",
+              "raw_unit": "ppm",
+              "raw_value": "960",
+              "scope": "Wolverine Total Mineral Resource",
+              "statement_date": "2025-01-15",
+              "statement_id": "81f27299da02fbba3ba82660d49437021544e8bad8b182685173dbdf68347fa0",
+              "unit": "ppm",
+              "value": "960"
+            }
+          ],
+          "reviewed_sha256": [],
+          "status": "PRESENT",
+          "status_reason": null
+        }
+      ]
+    ],
+    "display_output_sha256": {
+      "census.csv": "790e26c74c7ecd718eafce5412096ea613f215c1bbd320077183e9d61b6b2e49",
+      "census.json": "4e47818a4510c4e2f2a7befa6c147cfdbdef35a6efae09871db7f6adf5f6d041",
+      "census_long.csv": "e8520d3a1c8a9b0febddf8c9cb7b2f963c85e17e9a66064cb48412f7616c0f14",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "ade84b21e6792a3960951e27e8c2f0034fbf4701bd483ad83e8d886614a3d60d",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "display_reason_only_changes": 0,
+    "increment_shortfall": 48,
+    "local_suite": {
+      "seconds": 19.345,
+      "skipped": 125,
+      "total": 1229
+    },
+    "new_populated_cells": 2,
+    "non_data_or_access_blocker_count": 1537,
+    "offline_preview_sha256": "38c80c3e6a31f1ad9fa70e313d8318ec7cbbb2c939ef7106d80f2d1dfb3bfde4",
+    "paired_oxide_audit": {
+      "cohort": 83,
+      "first_gate_counts": {
+        "COLUMN_ROLE": 1,
+        "FORMULA_INPUTS": 11,
+        "LOCATOR": 50,
+        "MATERIAL_BASIS": 2,
+        "PROJECT_SCOPE": 3,
+        "PUBLICATION_DATE": 1,
+        "RESOURCE_STATEMENT": 13
+      },
+      "gzip_sha256": "e7d01642e843578064d7597442ae95232f0b9c32321560ebfcd0d1b3b947a2dc",
+      "metrics": [
+        {
+          "adjacent": 5,
+          "cells": 83,
+          "hits": 154,
+          "missing": 4,
+          "pages": 10548,
+          "pdfs": 226,
+          "rss_kib": 132744,
+          "seconds": 46.357,
+          "side": "a"
+        },
+        {
+          "adjacent": 5,
+          "cells": 83,
+          "hits": 154,
+          "missing": 4,
+          "pages": 10548,
+          "pdfs": 226,
+          "rss_kib": 132740,
+          "seconds": 46.434,
+          "side": "b"
+        }
+      ],
+      "path": "docs/research/census_compiled_dytb_grades_r305.json.gz",
+      "priority": 71,
+      "source_capture": {
+        "document_key": "2924-03152731-6A1351196",
+        "index_intake_sha256": "0d71aad87101087226c93f59182da43f00d5fbc3e3ab381e12dd7c856c106c8a",
+        "intake_sha256": "ce71e3d4475434712c99ed7b3e56254bc36c73029bbc85fe022e19cb59ba1563",
+        "source_sha256": "2fe2cdac2b4e2fe990e8340c88bbc2c7545875de0994c79f0bf97c32dc2d5981",
+        "ticker": "BRE",
+        "url": "https://asx.api.markitdigital.com/asx-research/1.0/file/2924-03152731-6A1351196"
+      }
+    },
+    "prior_main_ci_only": true,
+    "remaining_blank": 2530,
+    "remaining_ledger": {
+      "gzip_sha256": "1196f5cb990d155389fb26acab2716390504c114da9afa88841599fef3f5e303",
+      "path": "docs/research/census_remaining_cells_r305.json.gz"
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}

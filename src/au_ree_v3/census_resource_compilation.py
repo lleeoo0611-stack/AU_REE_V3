@@ -6,7 +6,7 @@ import re
 
 from .census_display_evidence import source_anchor
 from .census_display_recovery import display_temporal
-from .census_public_disclosures import exact_dated_asx_pdf
+from .census_public_disclosures import exact_dated_asx_pdf, replay_public_disclosure
 from .census_resource_quantity_lanes import (
     bound_line_anchor, grade_weight_envelope, read_inline_quantity_lane, read_line_spans, read_panel_cells, read_quantity_lane,
     unique_match, verify_printed_group,
@@ -278,6 +278,127 @@ def peer_magnet_facts(entries, bindings, project, scoped, survey, qualified, cut
     yield "magnet_reo", value, evidence, {"raw_value": value, "raw_unit": "ppm", "unit": "ppm", "basis": MREO_BASIS,
         "scope": scope["scope"], "statement_id": scope["statement_id"], "statement_date": scope["statement_date"],
         "category": "INDICATED_INFERRED_TOTAL", "material": "WHOLE_ORE", "native_precision": precision}
+
+
+_DYTB_SPECIES = ("Dy2O3", "Tb4O7")
+
+
+def _bound_total_proportions(document, spec):
+    page = spec["caption"]["page"]
+    caption = bound_line_anchor(document, spec["caption"])
+    column = unique_match(term for term in read_line_spans(document, page, spec["header"]) if term.text == "Total")
+    if not caption or not caption["quote"].startswith("Percentage Proportion of TREO") or not column:
+        raise ValueError("The percentage denominator and Total column must be printed together")
+    result = {}
+    for species, row in zip(_DYTB_SPECIES, spec["rows"], strict=True):
+        label, *values = read_line_spans(document, page, row)
+        value = unique_match(term for term in values if column_spans_overlap(column, term))
+        if label.text != species or value is None or not _NUMBERS.fullmatch(value.text):
+            raise ValueError("The percentage must be bound to the independent Total and oxide labels")
+        result[species] = {"literal": value.text, "header": column.to_dict(), "value": value.to_dict(), "caption": caption}
+    return result
+
+
+def reconcile_peer_dytb_grade(token, treo_percent, components, unit):
+    """Check a printed whole-ore grade against same-basis oxide inputs and their original precision."""
+    if len(components) != len(_DYTB_SPECIES):
+        raise ValueError("Both oxide components are required")
+    treo, t_min, t_max = reported_interval(treo_percent)
+    if not 0 < t_min <= t_max <= 100:
+        raise ValueError("The original TREO grade must be in the physical domain")
+    if unit == "ppm":
+        return verify_printed_group(token, components, ceiling=treo * 10_000)
+    if unit != "% of TREO":
+        raise ValueError("Unsupported original composition denominator")
+    bounds = [reported_interval(component) for component in components]
+    amin, amax = (sum(component[i] for component in bounds) for i in (1, 2))
+    point, low, high = reported_interval(token)
+    if not 0 < amin <= amax <= 100 or any(component[1] < 0 for component in bounds):
+        raise ValueError("The source proportions must be in the physical domain")
+    if not 0 < point <= 10_000 * t_max or max(low, 100 * t_min * amin) > min(high, 100 * t_max * amax):
+        raise ValueError("The printed grade differs from the compatible original TREO proportions")
+    return format(low, "f"), format(high, "f")
+
+
+def read_peer_dytb_grade(source, comparison, spec):
+    """Resolve the peer row, its documented calculation, and both original oxide cells."""
+    peer = spec["comparison"]
+    grade = spec["grade"]
+    reference, method = (bound_line_anchor(comparison, peer[key]) for key in ("citation", "method"))
+    context = bound_line_anchor(source, grade["panel"]["anchor"])
+    page, row = peer["panel"]["anchor"]["page"], peer["row"]
+    if (not reference or not method or not context or reference["page"] != method["page"]
+            or reference["locator"] != f"PDF page {page}, lines {row - 1}-{row + 1}"
+            or spec["subject"].casefold() not in reference["quote"].casefold()
+            or spec["subject"].casefold() not in context["quote"].casefold()
+            or spec["subject"].casefold() not in method["quote"].casefold()
+            or not re.search(r"\bDyTb\b", method["quote"])):
+        raise ValueError("The reported aggregate needs a named peer citation and source estimate")
+    threshold = unique_match(reported_cutoff_values(context["quote"]))
+    if not threshold or [threshold[field] for field in ("amount", "unit", "analyte")] != spec["cutoff"]:
+        raise ValueError("The primary grade table needs the cutoff of the bound resource statement")
+    components_spec = spec["components"]
+    if components_spec["unit"] == "% of TREO":
+        components = _bound_total_proportions(source, components_spec)
+    else:
+        components = read_panel_cells(source, components_spec["panel"], "Total", components_spec["row"],
+                                     tuple((label, "ppm") for label in components_spec["labels"]))
+    published = read_panel_cells(comparison, peer["panel"], "Developer", peer["row"], (("TREO", "%"), ("DyTb", "ppm")))
+    original = read_panel_cells(source, grade["panel"], "Total", grade["row"], (("TREO", "%"),))
+    number = published["DyTb"]["literal"]
+    if _numeric_token(published["TREO"]) != _numeric_token(original["TREO"]):
+        raise ValueError("The comparison grade refers to a different resource statement")
+    bounds = reconcile_peer_dytb_grade(number, original["TREO"]["literal"],
+                                       [cell["literal"] for cell in components.values()], components_spec["unit"])
+    return number, bounds, published, components, original, {"reference": reference, "method": method, "source_table": context}
+
+
+def _scoped_dytb_context(entries, survey, scoped, qualified, pin):
+    scope = unique_match(item for item in entries.get("mre_scope", ()) if item["statement_id"]
+                         and item["category"] == "MEASURED_INDICATED_INFERRED_TOTAL"
+                         and item["scope"] == pin["scope"] and item["evidence"]["sha256"] == pin["scope_sha256"])
+    if not scope:
+        return None
+    date, cutoff = (unique_match(item for item in entries.get(field, ()) if item["statement_id"] == scope["statement_id"])
+                    for field in ("mre_date", "mre_cutoff"))
+    edition = scoped.get(pin["source_sha256"])
+    temporal = display_temporal(qualified, edition) if edition else None
+    if (not date or date["value"] != pin["date"] or not cutoff
+            or (cutoff["value"], cutoff["unit"], cutoff["basis"]) != tuple(pin["cutoff"])
+            or not temporal or temporal.status != "ELIGIBLE"):
+        return None
+    if document := survey.document(edition["sha256"]):
+        return scope, cutoff, date, temporal, document
+
+
+def peer_dytb_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
+    if entries.get("hree_dytb") or not cutoff:
+        return
+    pin = unique_match(item for item in bindings if item["project_id"] == project.project_id)
+    if not pin or not (context := _scoped_dytb_context(entries, survey, scoped, qualified, pin)):
+        return
+    scope, threshold, date, temporal, source = context
+    try:
+        edition, publication = replay_public_disclosure(pin["comparison"]["disclosure"], survey, cutoff)
+        comparison = survey.cache.pdf(survey.cas.read(edition["sha256"]), edition["sha256"])
+        number, bounds, compiled, components, grade, anchors = read_peer_dytb_grade(source, comparison, pin)
+        details = [bound_line_anchor(source, anchor) for anchor in pin["original_witnesses"]]
+        if not all(details):
+            return
+    except (DocumentError, IndexError, KeyError, OSError, ValueError):
+        return
+    position = compiled["DyTb"]["value"]
+    evidence = source_anchor(edition, page=position["physical_page"], locator=position["locator"],
+                             quote=" ".join(comparison.locate(position["physical_page"], line=position["line"]).text.split()),
+                             rule=RULE, published_at=publication.publication_date or "", temporal_decision_id=publication.decision_id,
+                             comparison_lanes=compiled, comparison_anchors=anchors, original_source_sha256=source.source_sha256,
+                             original_edition_temporal_decision=temporal.to_dict(), original_components=components, original_grade=grade,
+                             original_witnesses=details, original_estimate=scope["evidence"], cutoff_witness=threshold["evidence"],
+                             estimate_date_witness=date["evidence"], display_only=True,
+                             publication_role="PEER_COMPILATION_RECONCILED_TO_RESOURCE")
+    yield "hree_dytb", number, evidence, {"raw_value": number, "raw_unit": "ppm", "unit": "ppm", "basis": "+".join(_DYTB_SPECIES),
+        "scope": scope["scope"], "statement_id": scope["statement_id"], "statement_date": scope["statement_date"],
+        "category": "MEASURED_INDICATED_INFERRED_TOTAL", "material": "WHOLE_ORE", "native_precision": bounds}
 
 
 def _summary_witnesses(document, spec):
