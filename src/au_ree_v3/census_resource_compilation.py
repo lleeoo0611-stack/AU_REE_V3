@@ -8,7 +8,8 @@ from .census_display_evidence import source_anchor
 from .census_display_recovery import display_temporal
 from .census_public_disclosures import exact_dated_asx_pdf
 from .census_resource_quantity_lanes import (
-    bound_line_anchor, read_line_spans, read_panel_cells, read_quantity_lane, unique_match, verify_printed_group,
+    bound_line_anchor, read_inline_quantity_lane, read_line_spans, read_panel_cells, read_quantity_lane,
+    unique_match, verify_printed_group,
 )
 from .comparability import MAGNET_OXIDE_SPECIES, MREO_BASIS, NDPR_SPECIES
 from .contracts.temporal import evaluate_temporal
@@ -27,6 +28,7 @@ _COMPILATION_FIELDS = (("Resources", "(Mt)"), ("Av. grade", "(% TREO)"),
                        ("Contained", "TREO (kt)"), ("Resource", "date"))
 _SUMMARY_CLASSES = ("Measured", "Inferred", "Total")
 _TREO_EXCLUSIONS = re.compile(r"TREO is the sum of+ all rare earth oxides excluding (.+?)\.?$", re.I)
+_ANNUAL_GROUPS = {"ndpr": ("Pr-Nd", NDPR_SPECIES), "hree_dytb": ("Dy-Tb", ("Dy2O3", "Tb4O7"))}
 
 
 def read_compilation_row(document, spec):
@@ -310,53 +312,51 @@ def _annual_resource_anchors(document, pin, project):
     return issuer, parent, caption, cutoff
 
 
-def read_annual_ndpr_panel(document, pin, project):
+def read_annual_resource_group(document, pin, project, field):
     """Read a direct issuer aggregate alongside the uniquely identified JORC partition."""
     issuer, parent, caption, cutoff = _annual_resource_anchors(document, pin, project)
     page = caption["page"]
     panel = {"anchor": pin["caption"], "anchor_end": pin["caption"]["line"], "tiers": pin["tiers"],
              "alignment": "NEAREST_HEADER"}
     indicated, inferred, total = pin["rows"]
-    lane = pin["aggregate"]
+    lane = pin["aggregates"][field]
+    label, species = _ANNUAL_GROUPS[field]
+    heading_line, heading_text = lane["heading"]
     serial = (pin["parent"]["line"], pin["caption"]["line"], *pin["tiers"], indicated, inferred,
-              total, lane["heading"][0], lane["row"], pin["cutoff"]["line"])
+              total, pin["cutoff"]["line"])
     if (tuple(sorted(set(serial))) != serial or "JORC (2012)" not in caption["quote"]
             or any(is_numbered_table_caption(document.locate(page, line=n).text)
                    for n in range(total + 1, pin["cutoff"]["line"]))
-            or lane["heading"] != [total + 1, "Pr-Nd"] or lane["row"] > total + 3 or lane["unit"] != "ppm"):
+            or not total < heading_line <= lane["row"] <= total + 3 or lane["row"] >= pin["cutoff"]["line"]
+            or heading_text != label or lane["unit"] != "ppm"):
         raise ValueError("The grade summary must immediately follow its classified resource table")
     cutoff_value = unique_match(reported_cutoff_values(cutoff["quote"]))
-    required = (("Tonnes", "Mt"), ("TREO", "ppm"), *((member, "ppm") for member in NDPR_SPECIES))
+    required = (("Tonnes", "Mt"), ("TREO", "ppm"), *((member, "ppm") for member in species))
     rows = {role: read_panel_cells(document, panel, role, n, required)
             for role, n in zip(("Indicated", "Inferred", "Total"), pin["rows"], strict=True)}
     ores = [reported_interval(row["Tonnes"]["literal"]) for row in rows.values()]
-    if not cutoff_value or not (reading := read_quantity_lane(document, page, lane)):
+    inline = heading_line == lane["row"]
+    if not inline and heading_line != total + 1:
+        raise ValueError("The group header must identify the accompanying row")
+    read_lane = read_inline_quantity_lane if inline else read_quantity_lane
+    if not cutoff_value or not (reading := read_lane(document, page, lane)):
         raise ValueError("The grade summary lacks the applied cutoff or an exact ppm reading")
     if max(ores[2][1], ores[0][1] + ores[1][1]) > min(ores[2][2], ores[0][2] + ores[1][2]):
         raise ValueError("The classified tonnages do not reconcile to the printed Total")
     value, heading, unit, span = reading
-    precision = verify_printed_group(value, [rows["Total"][member]["literal"] for member in NDPR_SPECIES],
+    headers = [rows["Total"][member]["header"] for member in species]
+    if inline and not (min(item["start_column"] for item in headers) <= span.start_column
+                       <= span.end_column <= max(item["end_column"] for item in headers)):
+        raise ValueError("The inline summary falls outside its component columns")
+    precision = verify_printed_group(value, [rows["Total"][member]["literal"] for member in species],
                                      ceiling=_numeric_token(rows["Total"]["TREO"]))
     return value, precision, span, {"issuer": issuer, "parent": parent, "caption": caption, "cutoff_witness": cutoff,
                                    "cutoff": cutoff_value, "class_rows": rows,
                                    "group_header": heading.to_dict(), "group_unit": unit.to_dict()}
 
 
-def annual_ndpr_facts(entries, bindings, project, scoped, survey, cutoff):
-    """Expose a directly reported grade and its own scope on the Census display."""
-    pin = unique_match(p for p in bindings if p["project_id"] == project.project_id)
-    if not cutoff or entries.get("ndpr") or not pin:
-        return
-    try:
-        captured = _compilation_evidence(survey, pin["source"], cutoff)
-        if not captured:
-            return
-        edition, temporal, document = captured
-        if edition["sha256"] not in scoped or edition["project_ids"] != [project.project_id]:
-            return
-        value, precision, span, details = read_annual_ndpr_panel(document, pin, project)
-    except (DocumentError, IndexError, OSError, ValueError):
-        return
+def _annual_group_facts(entries, field, result, edition, temporal, project):
+    value, precision, span, details = result
     caption = details["caption"]
     if entries.get("mre_scope") and any(item["scope"] != caption["quote"] for item in entries["mre_scope"]):
         return
@@ -367,7 +367,7 @@ def annual_ndpr_facts(entries, bindings, project, scoped, survey, cutoff):
               "exact_edition_public_by": temporal.earliest_proven_public_date,
               "temporal_decision": temporal.to_dict(), "display_only": True}
     proof = source_anchor(edition, page=span.physical_page, quote=span.text, locator=span.locator, **timing, **details)
-    yield "ndpr", value, proof, {**context, "basis": "+".join(NDPR_SPECIES), "material": "原報資源表品位",
+    yield field, value, proof, {**context, "basis": "+".join(_ANNUAL_GROUPS[field][1]), "material": "原報資源表品位",
                                 "unit": "ppm", "raw_unit": "ppm", "raw_value": value, "native_precision": precision}
     for field, text, witness in (
         ("mre_status", "有 MRE（展示證據）", caption), ("mre_scope", caption["quote"], caption),
@@ -377,6 +377,31 @@ def annual_ndpr_facts(entries, bindings, project, scoped, survey, cutoff):
         if not entries.get(field):
             proof = source_anchor(edition, **witness, **timing, cutoff=details["cutoff"], panel_caption=caption)
             yield field, text, proof, context
+
+
+def annual_resource_group_facts(entries, bindings, project, scoped, survey, cutoff):
+    """Expose the supported direct annual-report grades and their exact scope."""
+    pin = unique_match(p for p in bindings if p["project_id"] == project.project_id)
+    if not cutoff or not pin:
+        return
+    pending = [field for field in pin["aggregates"] if not entries.get(field)]
+    if not pending:
+        return
+    try:
+        captured = _compilation_evidence(survey, pin["source"], cutoff)
+    except (DocumentError, IndexError, OSError, ValueError):
+        return
+    if not captured:
+        return
+    edition, temporal, document = captured
+    if edition["sha256"] not in scoped or edition["project_ids"] != [project.project_id]:
+        return
+    for field in pending:
+        try:
+            result = read_annual_resource_group(document, pin, project, field)
+        except (DocumentError, IndexError, OSError, ValueError):
+            continue
+        yield from _annual_group_facts(entries, field, result, edition, temporal, project)
 
 
 def _read_reconciled_class(document, category, original, summary, original_row, summary_row):

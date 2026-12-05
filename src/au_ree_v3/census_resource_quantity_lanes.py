@@ -117,6 +117,27 @@ def read_quantity_lane(document, page, lane):
     return reading["number"], heading, anchor, value
 
 
+def read_inline_quantity_lane(document, page, lane):
+    """Read a label and unit-bearing magnitude printed in one layout span."""
+    line, label = lane["heading"]
+    if line != lane["row"]:
+        return None
+    prefix = re.compile(rf"{re.escape(label)}\s+")
+    candidates = []
+    for span in read_line_spans(document, page, line):
+        if (head := prefix.match(span.text)) and (reading := _NUMBER_UNIT.fullmatch(span.text[head.end():])):
+            candidates.append((span, head, reading))
+    if not (candidate := unique_match(candidates)):
+        return None
+    span, head, reading = candidate
+    if reading["unit"] != lane["unit"]:
+        return None
+    heading = Span(page, line, span.start_column, span.start_column + len(label) - 1, label)
+    unit_start = span.start_column + head.end() + reading.start("unit")
+    unit = Span(page, line, unit_start, span.end_column, reading["unit"])
+    return reading["number"], heading, unit, span
+
+
 def declared_ndpr_byproduct(document, binding, parent, caption, value, entries):
     """Bind an issuer-declared oxide by-product to the already selected resource row."""
     proof = parent["evidence"]
