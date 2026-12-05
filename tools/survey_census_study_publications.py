@@ -12,7 +12,7 @@ from time import monotonic
 import unicodedata
 
 from au_ree_v3.census_historical_studies import original_study_locations
-from au_ree_v3.development import DATED_STUDY_POLICY_V2, STUDY_STAGES, study_results_released
+from au_ree_v3.development import DATED_STUDY_POLICY_V2, STUDY_STAGES, dated_study_policy_definition, study_results_released
 from au_ree_v3.documents import DocumentCache
 from au_ree_v3.sources import ContentStore
 
@@ -21,6 +21,31 @@ _WRAPPED_LABEL = re.compile(
     re.I,
 )
 _ROLE = re.compile(r"\b(?:results?|outcomes?|complete\w*|releas\w*|finish\w*|confirm\w*|publish\w*|NPV|IRR)\b", re.I)
+
+
+_COMPLETION_LEADS = {
+    stage: re.compile(
+        rf"\b(?:{label})(?:\s*\({stage}\))?\s+"
+        r"(?:is complete|(?:has been|was|were) completed)\b"
+        r"(?!\s+(?:only|except|subject to|pending|for another))", re.I,
+    )
+    for stage, label in {
+        **dated_study_policy_definition(DATED_STUDY_POLICY_V2)["stage_patterns"],
+        "BFS": r"(?:bankable feasibility study|BFS)",
+    }.items()
+}
+
+
+def study_completion_locations(document):
+    """Find explicit completion clauses for source review, without establishing a publishable event."""
+    for page, text in enumerate(document.pages, 1):
+        for line, words in enumerate(text.splitlines(), 1):
+            quote = " ".join(words.split())
+            normalized = unicodedata.normalize("NFKC", quote)
+            for stage, pattern in _COMPLETION_LEADS.items():
+                for match in pattern.finditer(normalized):
+                    yield {"page": page, "line": line, "quote": quote, "stage": stage,
+                           "matched_clause": match[0], "evidence_role": "COMPLETION_CLAUSE_LEAD"}
 
 
 def reject_network(event, _):
@@ -65,6 +90,7 @@ def scan_studies(worklist, originals, extras):
             "empty_native_pages": [page for page, text in enumerate(document.pages, 1) if not text.strip()],
             "native_locations": list(original_study_locations(document)),
             "wrapped_locations": list(wrapped_study_locations(document)),
+            "completion_clauses": list(study_completion_locations(document)),
         }
     return {"cutoff": worklist["cutoff"], "base_commit": worklist["base_commit"],
             "documents": documents, "cells": worklist["cells"]}
@@ -88,6 +114,7 @@ def main():
                       "pdf_pages": sum(d["pages"] for d in documents),
                       "native_locations": sum(len(d["native_locations"]) for d in documents),
                       "wrapped_locations": sum(len(d["wrapped_locations"]) for d in documents),
+                      "completion_clauses": sum(len(d["completion_clauses"]) for d in documents),
                       "empty_native_pages": sum(len(d["empty_native_pages"]) for d in documents),
                       "seconds": round(monotonic() - start, 3)}))
 
