@@ -1,0 +1,306 @@
+{
+  "base_commit": "d105e5eb2c6989d84f7fc67bb2057ff9adfec3ce",
+  "candidate_id": "3c0661ce2fad2bad34b66936c1c5cca0b8f8744edc064ec2fef413208f3f8604",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "d105e5eb2c6989d84f7fc67bb2057ff9adfec3ce",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47497383304/job/145603433339",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47497383304/job/145603433589",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47497383363/job/145603433730",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47497383304/job/145603433735",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47497383902/job/145603438309",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47497386314/job/145603446286"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 2,
+      "reason": "Chrome exercised the unchanged candidate at desktop and mobile widths.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 76,
+      "reason": "Each missing NdPr key has original evidence or a precise remaining gap.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "All six fingerprints match R310 exactly.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "Both candidate projections have identical byte fingerprints.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Formal F2 and F4 full replay and F5 were blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Formal audit and contained research outputs match R310.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1530,
+      "reason": "Evidence binding and other non-access gates remain open.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 0,
+      "reason": "Classified numbers were located but the required aggregate, scope, material or eligible publication was unresolved.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1667
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1208,
+      1208
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      191,
+      191
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.043832,
+    "src_python_loc": 0,
+    "tests_python_loc": 21,
+    "tools_python_loc": 19
+  },
+  "examined_code_commit": "a34e7eca3139fd00f879e4d41b5846736a2023bc",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_ndpr_resource_panels_r314.json.gz",
+      "docs/research/census_ndpr_resource_panels_r314.md",
+      "docs/research/round_summary_r314.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "tests/test_census_oxide_panel_survey.py",
+      "tools/survey_census_oxide_panels.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Measured identical-input native scans, local unit tests and both unaffected display cold replays. Other phases unmeasured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 17.339,
+    "parse": 43.362,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "affected_projects": 20,
+    "after": 1667,
+    "all_key_count": 4185,
+    "before": 1667,
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r310/",
+    "changed_cells": 0,
+    "cohort": 76,
+    "dual_display_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 505140,
+        "seconds": 124.517,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 505912,
+        "seconds": 124.768,
+        "side": "b"
+      }
+    ],
+    "first_gates": {
+      "CHEMICAL_BASIS": 1,
+      "FORMULA_INPUTS": 6,
+      "LOCATOR": 44,
+      "MATERIAL_BASIS": 6,
+      "PROJECT_SCOPE": 4,
+      "PUBLICATION_DATE": 2,
+      "RESOURCE_STATEMENT": 13
+    },
+    "local_unit": {
+      "attempted": 1242,
+      "passed": 1108,
+      "skipped": 134
+    },
+    "new_classified_row_locators": 30,
+    "new_present": 0,
+    "next_capacity": {
+      "conditional": 3,
+      "reason": "One cell each for Lyons chemistry, Cowalinya peer publication and Koppamurra dated exact edition.",
+      "verified": 0
+    },
+    "preview": [
+      {
+        "browser": "156.0.8078.79",
+        "expand": true,
+        "projects": 93,
+        "search": true,
+        "status": "PASS",
+        "width": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "expand": true,
+        "projects": 93,
+        "search": true,
+        "status": "PASS",
+        "width": 390
+      }
+    ],
+    "prior_main_ci_only": true,
+    "reason_only_changes": 0,
+    "remaining_blank": 2518,
+    "remaining_ledger": {
+      "gzip_sha256": "9d99930240c281102524023559378985d53d89189e4b0863c5687751b3496552",
+      "path": "docs/research/census_remaining_cells_r311.json.gz"
+    },
+    "removed_or_unlinked_row_locators": 109,
+    "replay_artifact_sha256": {
+      "census.csv": "17549ce59e181cc178b4a83a7923df5dbdfc76822a008d51d926d914347341e9",
+      "census.json": "b7d4250fb843f7b8fc9e57343907bc628eeff785f8ff04ab00779077cd71c0a5",
+      "census_long.csv": "e32e8e2c88d48e706bb903c9ae61ac072b74c5de78b006b3d33b2e512daf3f3c",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "b7b49adbd2e63635b9d2f92ef3ed946a06b3d32807a781ec3c0d2dfc157dbf33",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "research_gate_reclassifications": 3,
+    "round_proof": {
+      "gzip_sha256": "eadd9281187b7d4e78f1dfbb11de5a1933ebc57f24995d5c959053e2200f9bb7",
+      "path": "docs/research/census_ndpr_resource_panels_r314.json.gz"
+    },
+    "scan_after": [
+      {
+        "empty_native_pages": 9,
+        "located_projects": 36,
+        "locations": 255,
+        "pdf_pages": 8710,
+        "pdfs": 202,
+        "peak_rss_kib": 140500,
+        "projects": 76,
+        "seconds": 43.362
+      },
+      {
+        "empty_native_pages": 9,
+        "located_projects": 36,
+        "locations": 255,
+        "pdf_pages": 8710,
+        "pdfs": 202,
+        "peak_rss_kib": 140504,
+        "projects": 76,
+        "seconds": 43.121
+      }
+    ],
+    "scan_before": {
+      "empty_native_pages": 9,
+      "located_projects": 36,
+      "locations": 287,
+      "pdf_pages": 8710,
+      "pdfs": 202,
+      "peak_rss_kib": 140636,
+      "projects": 76,
+      "seconds": 45.208
+    },
+    "source_results": {
+      "FETCHED": 5,
+      "HTTP_404": 1,
+      "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 1,
+      "RESPONSE_TOO_LARGE": 1
+    },
+    "still_open_non_access": 1530,
+    "year_and_timezone": [
+      "2026-12-01",
+      "Asia/Taipei"
+    ]
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
