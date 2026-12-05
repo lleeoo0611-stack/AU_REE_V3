@@ -177,6 +177,33 @@ class ProductionScheduleDisplayTest(unittest.TestCase):
         self.assertFalse(facts("2030 (start of production) and beyond."))
         self.assertFalse(facts("Broker forecast consensus from 2030 (start of production)."))
 
+    def test_base_case_requires_the_same_forecast_product_and_first_output_clause(self):
+        source, receipt = "a" * 64, "b" * 64
+        edition = {"sha256": source, "project_ids": ["one"], "receipt_sha256": receipt,
+                   "final_url": "https://issuer.example/study.pdf"}
+        temporal = SimpleNamespace(status="ELIGIBLE", decision_id="forecast-fixture")
+        model = {"scenario": "BASE_CASE_LIFE_OF_MINE_AVERAGE", "product_basis": "CONTAINED_TREO_IN_MREC"}
+        annual = {"evidence": {"sha256": source}, "scope": "Example Scoping Study", "statement_date": "2025-02-01"}
+        quote = ("The Base Case financial model assumes construction commencing in 2030 and first MREC production\n"
+                 "and sales commencing in 2032. Processing ramps up afterward.")
+
+        def facts(text, context=model):
+            survey = SimpleNamespace(pages=lambda _: (text,))
+            return list(planned_production_dates([{**annual, "context": context}], {source: edition},
+                                                 survey, {receipt: temporal}))
+
+        (token, scope, day, proof), = facts(quote)
+        self.assertEqual((token, scope, day), ("2032", annual["scope"], annual["statement_date"]))
+        self.assertEqual(proof["quote"], quote.replace("\n", " ").split(". Processing")[0] + ".")
+        self.assertEqual(proof["locator"], "PDF page 1, lines 1-2")
+        self.assertFalse(facts(quote, {**model, "product_basis": "CONTAINED_TREO_IN_MREO"}))
+        self.assertFalse(facts(quote, {**model, "scenario": "NOMINAL_PROCESSING_CAPACITY"}))
+        self.assertFalse(facts(quote.replace("production\nand sales", "commissioning")))
+        self.assertFalse(facts(quote.replace("in 2032.", "in 2032 or 2033.")))
+        self.assertFalse(facts(quote + "\nFirst production expected in 2033"))
+        temporal.status = "BLOCKED"
+        self.assertFalse(facts(quote))
+
     def test_archived_heavy_mineral_limit_retains_qualifier_and_cutoff(self):
         sha = "a" * 64
         edition = {"source_key": "issuer-guide", "sha256": sha, "acquired_at": "2026-11-09T01:00:00Z",
