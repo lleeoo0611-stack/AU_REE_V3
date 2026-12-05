@@ -547,3 +547,5 @@ R305 從同一版公開 ASX 附表核驗 Nolans 99 ppm 與 Wolverine 960 ppm 的
 R306 核對 North Stanmore 2025-08 原報的五個全資源氧化物品位，候選展示 1,660 格。各格保留歷史日期。[原件、逐格與重播](../research/census_archived_oxide_readback_r306.md)
 
 R307 從 ASX 公開的 Wudinna 附件回讀四個 2023 歷史氧化物品位，保留兩層表頭與時間血緣，候選展示 1,664 格。[逐格與重播](../research/census_archived_ree_subtables_r307.md)
+
+R308 由維州與新州官方 WFS 核對 9 個原始點位，四個缺格有新增座標線索。版次、範圍或點位角色尚待核驗，候選仍為 1,664 格。[逐格與重播](../research/census_state_wfs_points_r308.md)
