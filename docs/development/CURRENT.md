@@ -517,3 +517,5 @@ R290 以同版 JORC 分類及估值表補入 Dubbo 的 Measured TREO 含量 316.
 R291 補入 Goschen Central 的 Inferred 全礦原位 TREO 品位 532 ppm，候選展示增至 1,627 格。[逐格原件與雙 CAS 重播](../research/census_inferred_treo_evidence_r291.md)
 
 R292 從三份分類原報補入 Dubbo、Goschen Central 與 Wolverine 的 M&I 品位，候選展示增至 1,630 格。[逐格原件與雙 CAS 重播](../research/census_classified_treo_grade_evidence_r292.md)
+
+R293 補入 Dubbo、Goschen Central、Splinter Rock 與 Wolverine 的分類礦石量，候選展示增至 1,634 格。[逐格原件與雙 CAS 重播](../research/census_classified_ore_tonnage_evidence_r293.md)

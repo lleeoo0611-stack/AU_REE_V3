@@ -3,7 +3,9 @@ from types import SimpleNamespace
 import unittest
 
 from au_ree_v3.census_combined_resource_grid import read_published_class_grade
-from au_ree_v3.census_class_section_resources import _grade_weight_envelope, read_native_class_subtotal
+from au_ree_v3.census_class_section_resources import (
+    _grade_weight_envelope, read_native_class_subtotal, read_single_indicated_prospect,
+)
 from au_ree_v3.census_reported_group_lanes import (
     _crossfoot_facts, _magnet_in_situ_grade, read_panel_cells, _read_group, _read_ndpr_share, _reported_class_subtotal,
     _reported_dytb_approximation, read_cited_class_mass, read_classified_contained_treo, read_contained_byproduct, verify_printed_group,
@@ -179,7 +181,7 @@ class ReportedGroupLanesTests(unittest.TestCase):
             survey = SimpleNamespace(document=lambda _: PDFDocument(SHA, (before, after), "fixture"))
             return list(_stated_summary_facts(displayed, spec, edition, survey, temporal))
 
-        inferred_mass, measured_mass, measured_grade = project(entries)
+        inferred_mass, measured_mass, measured_grade, measured_ore = project(entries)
         column, value, proof, context = measured_mass
         self.assertEqual((column, value, context["category"]), ("mi_treo_kt", "316.720", "MEASURED_ONLY"))
         self.assertEqual((proof["page"], proof["quote"], context["raw_unit"]), (2, "316,720", "t"))
@@ -189,8 +191,10 @@ class ReportedGroupLanesTests(unittest.TestCase):
         self.assertEqual(context["material"], "Reported resource")
         self.assertEqual(measured_grade[:2], ("mi_treo_grade", "0.74"))
         self.assertEqual((measured_grade[2]["page"], measured_grade[3]["raw_unit"]), (1, "%"))
-        self.assertEqual(project({**entries, "mi_treo_kt": [measured_mass]}), [inferred_mass, measured_grade])
-        self.assertEqual(project({**entries, "inf_treo_kt": [inferred_mass]}), [measured_mass, measured_grade])
+        self.assertEqual(measured_ore[:2], ("mi_ore_mt", "42.81"))
+        self.assertEqual((measured_ore[2]["page"], measured_ore[3]["category"]), (1, "MEASURED_ONLY"))
+        self.assertEqual(project({**entries, "mi_treo_kt": [measured_mass]}), [inferred_mass, measured_grade, measured_ore])
+        self.assertEqual(project({**entries, "inf_treo_kt": [inferred_mass]}), [measured_mass, measured_grade, measured_ore])
         bad_parent = copy.deepcopy(entries)
         bad_parent["inf_ore_mt"][0]["statement_id"] = "another-estimate"
         self.assertEqual(project(bad_parent), [])
@@ -316,6 +320,27 @@ class ReportedGroupLanesTests(unittest.TestCase):
         self.assertGreater(low, Decimal("1.04"))
         with self.assertRaises(ValueError):
             _grade_weight_envelope(("0", "4.9"), ("0.91", "1.13"))
+
+    def test_indicated_prospect_requires_exhaustive_original_class_rows(self):
+        caption = "Table 1: Example Mineral Resource by prospect at 1,000ppm TREO cut off grade"
+        raw = "\n".join((caption, row("", "", "Tonnes"), row("Prospect", "Category"), row("", "", "(Mt)"),
+                          row("East", "Indicated", "119"), row("West", "Inferred", "563"),
+                          "Indicated", row("Total", "", "682"), "& Inferred"))
+        pin = {"caption": ref(1, 1, caption), "caption_line": 1, "header_lines": (2, 3, 4), "total_row": 8}
+        total = {"page": 1, "quote": "Total 682", "locator": "PDF page 1, line 8, columns 39-41"}
+
+        def read(page, cutoff=("1000", "ppm", "TREO")):
+            return read_single_indicated_prospect(PDFDocument(SHA, (page,), "fixture"), pin, total, cutoff)
+
+        ore, bounds, proof = read(raw)
+        self.assertEqual((ore["text"], bounds), ("119", ("118.5", "119.5")))
+        self.assertEqual(len(proof["classified_prospect_rows"]), 2)
+        for changed in (raw.replace("Inferred           563", "Indicated          563"),
+                        raw.replace("563", "502"), raw.replace("& Inferred", "& Measured")):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                read(changed)
+        with self.assertRaises(ValueError):
+            read(raw, ("900", "ppm", "TREO"))
 
     def test_published_magnet_grade_matches_signed_total_cutoff_and_whole_material(self):
         caption = "As at 22 September 2026"

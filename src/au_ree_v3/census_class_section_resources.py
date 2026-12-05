@@ -9,7 +9,7 @@ from .census_display_evidence import source_anchor
 from .census_native_magnet_groups import resource_group_temporal
 from .census_resource_quantity_lanes import (
     CLASSIFIED_TREO_SUM, REPORTED_MI_MASS, RESOURCE_MASS_CLASSES, bound_line_anchor, classified_treo_subtotal,
-    read_classification_mass_lanes, read_line_spans, unique_match, verify_printed_group,
+    read_classification_mass_lanes, read_line_spans, read_quantity_lane, unique_match, verify_printed_group,
 )
 from .classified_oxide_mass import REVIEWS, classified_cutoff_rows, read_original
 from .comparability import TOTAL_REO_15
@@ -224,7 +224,7 @@ def read_native_reported_mi_grade(document, pin, parent, threshold):
 
 
 def native_reported_mi_grade_facts(entries, bindings, project_id, scoped, survey, qualified, cutoff):
-    if entries.get("mi_treo_grade") or not cutoff:
+    if not cutoff or (entries.get("mi_treo_grade") and entries.get("mi_ore_mt")):
         return
     for pin in bindings:
         if pin["project_id"] != project_id or not (edition := scoped.get(pin["source_sha256"])):
@@ -241,9 +241,17 @@ def native_reported_mi_grade_facts(entries, bindings, project_id, scoped, survey
         proof = source_anchor(edition, **claim, rule=_RULE, published_at=temporal.publication_date,
                               temporal_decision_id=temporal.decision_id, selected_cutoff=threshold,
                               parent_scope=parent["evidence"], display_only=True, **details, **timing)
-        yield "mi_treo_grade", token, proof, {"raw_value": token, "raw_unit": "%", "unit": "%", "basis": "TREO",
-            "category": "MEASURED_INDICATED_TOTAL", "material": "WHOLE_ORE", "scope": parent["scope"],
-            "statement_id": parent["statement_id"], "statement_date": parent["statement_date"], "native_precision": precision}
+        fields = {"category": "MEASURED_INDICATED_TOTAL", "material": "WHOLE_ORE", "scope": parent["scope"],
+                  "statement_id": parent["statement_id"], "statement_date": parent["statement_date"]}
+        if not entries.get("mi_treo_grade"):
+            yield "mi_treo_grade", token, proof, {**fields, "raw_value": token, "raw_unit": "%", "unit": "%",
+                                                 "basis": "TREO", "native_precision": precision}
+        mass = REPORTED_MI_MASS.search(claim["quote"])
+        if mass and not mass["approximate"] and not entries.get("mi_ore_mt"):
+            ore = mass["mass"]
+            _, low, high = reported_interval(ore)
+            yield "mi_ore_mt", ore, proof, {**fields, "raw_value": ore, "raw_unit": "Mt", "unit": "Mt",
+                                          "basis": "ORE", "native_precision": (format(low, "f"), format(high, "f"))}
 
 
 def _partition_inventory(document, panel):
@@ -257,6 +265,78 @@ def _partition_inventory(document, panel):
 def _matches_cutoff(quote, expected):
     cutoff = unique_match(reported_cutoff_values(re.sub(r"\bCOG\b", "cut-off grade", quote)))
     return cutoff if cutoff and tuple(cutoff[key] for key in ("amount", "unit", "analyte")) == tuple(expected) else None
+
+
+def read_single_indicated_prospect(document, pin, selected_total, selected_cutoff):
+    """Read an Indicated-only mass when the original prospect rows exhaust the selected estimate."""
+    caption = bound_line_anchor(document, pin["caption"])
+    page = pin["caption"]["page"]
+    header, classes, units = pin["header_lines"]
+    total_row = pin["total_row"]
+    native = document.locate(page).text.splitlines()
+    cutoff = unique_match(reported_cutoff_values(caption["quote"])) if caption else None
+    if (not caption or caption["locator"] != f"PDF page {page}, line {pin['caption_line']}"
+            or not cutoff or (cutoff["unit"], cutoff["analyte"]) != tuple(selected_cutoff[1:])
+            or reported_interval(cutoff["amount"])[0] != reported_interval(selected_cutoff[0])[0]
+            or not pin["caption_line"] < header < classes < units < total_row - 1
+            or selected_total["page"] != page or selected_total["quote"] != " ".join(native[total_row - 1].split())
+            or any(is_numbered_table_caption(line) for line in native[pin["caption_line"]:total_row])
+            or [" ".join(native[i - 1].split()) for i in (total_row - 1, total_row + 1)] != ["Indicated", "& Inferred"]):
+        raise ValueError("The original prospect table does not establish the selected two-class total")
+    category, = (span for span in read_line_spans(document, page, classes) if span.text == "Category")
+    lane = {"heading": (header, "Tonnes"), "unit_line": units, "unit": "Mt"}
+    total = read_quantity_lane(document, page, {**lane, "row": total_row})
+    if not total or selected_total["locator"].split(";", 1)[0] != total[3].locator:
+        raise ValueError("The native tonnage total is not the selected estimate witness")
+    prospects = []
+    for line in range(units + 1, total_row - 1):
+        name, label, *_ = read_line_spans(document, page, line)
+        value = read_quantity_lane(document, page, {**lane, "row": line})
+        if label.text not in ("Indicated", "Inferred") or not column_spans_overlap(category, label) or not value:
+            raise ValueError("A prospect row lacks an exclusive class or native tonnage")
+        prospects.append({"prospect": name.to_dict(), "category": label.to_dict(), "ore": value[3].to_dict()})
+    indicated = unique_match(row for row in prospects if row["category"]["text"] == "Indicated")
+    if not indicated or len({row["prospect"]["text"] for row in prospects}) != len(prospects):
+        raise ValueError("The selected estimate must contain one unique Indicated prospect")
+    ore = indicated["ore"]
+    _, low, high = reported_interval(ore["text"])
+    precision = verify_printed_group(total[0], [row["ore"]["text"] for row in prospects], ceiling=None)
+    return ore, (format(low, "f"), format(high, "f")), {
+        "table_caption": caption, "classified_prospect_rows": prospects, "total_ore_precision": precision,
+        "native_total": total[3].to_dict(), "native_unit": total[2].to_dict(),
+    }
+
+
+def single_indicated_prospect_facts(entries, bindings, project_id, scoped, survey, qualified, cutoff):
+    if not cutoff or entries.get("mi_ore_mt"):
+        return
+    for pin in bindings:
+        sha = pin["source_sha256"]
+        if pin["project_id"] != project_id or not (edition := scoped.get(sha)):
+            continue
+        parent = unique_match(item for item in entries.get("mre_scope", ()) if item["scope"] == pin["scope"]
+                              and item["category"] == "INDICATED_INFERRED_TOTAL" and item["statement_id"]
+                              and item["evidence"].get("sha256") == sha)
+        accepted = unique_match(item for item in entries.get("mre_cutoff", ()) if parent
+                                and item["statement_id"] == parent["statement_id"] and item["evidence"].get("sha256") == sha)
+        temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
+        if not parent or not accepted or not temporal or temporal.status != "ELIGIBLE":
+            continue
+        try:
+            document = survey.document(sha)
+            if not document:
+                continue
+            threshold = (accepted["raw_value"], accepted["raw_unit"], accepted["evidence"]["metadata"]["cutoff_analyte"])
+            ore, precision, details = read_single_indicated_prospect(document, pin, parent["evidence"], threshold)
+        except (DocumentError, IndexError, KeyError, ValueError):
+            continue
+        proof = source_anchor(edition, page=ore["physical_page"], locator=ore["locator"], quote=ore["text"], rule=_RULE,
+                              published_at=temporal.publication_date, temporal_decision_id=temporal.decision_id,
+                              selected_cutoff=accepted["evidence"], parent_scope=parent["evidence"],
+                              display_only=True, **details, **timing)
+        yield "mi_ore_mt", ore["text"], proof, {"raw_value": ore["text"], "raw_unit": "Mt", "unit": "Mt",
+            "basis": "ORE", "material": "WHOLE_ORE", "category": "INDICATED_ONLY", "scope": parent["scope"],
+            "statement_id": parent["statement_id"], "statement_date": parent["statement_date"], "native_precision": precision}
 
 
 def read_reported_contained_partition(document, profile, parent, selected_cutoff):

@@ -929,6 +929,25 @@
       }
     }
   ],
+  "single_indicated_prospects": [
+    {
+      "project_id": "AU-2262a37ca19531f08da3",
+      "source_sha256": "56b1bb55bef057af81a1d31faa701e69bef70c9eb95fc7d46ffd1174f5186ca9",
+      "scope": "Splinter Rock Rare Earth project Mineral Resource Estimate at the reported 1,000 ppm cutoff",
+      "caption": {
+        "page": 2,
+        "locator": "PDF page 2, line 44",
+        "quote": "Table 1: Splinter Rock Rare Earth project Mineral Resource Estimate - by Prospect at 1,000ppm TREO cut off grade"
+      },
+      "caption_line": 44,
+      "header_lines": [
+        46,
+        47,
+        48
+      ],
+      "total_row": 56
+    }
+  ],
   "native_reported_mi_grades": [
     {
       "project_id": "AU-9bd8e5ed8408cd84d876",
