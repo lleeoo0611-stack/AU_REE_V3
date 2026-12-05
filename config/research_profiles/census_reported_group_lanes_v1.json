@@ -191,6 +191,15 @@
         "unit_row": 44,
         "total_row": 47
       },
+      "inferred": {
+        "paired_row": 46,
+        "parent_row": 53,
+        "in_situ_heading": {
+          "page": 3,
+          "quote": "In-Situ Grades – Magnetic Rare Earth Oxides",
+          "locator": "PDF page 3, line 42"
+        }
+      },
       "parent_panel": {
         "anchor": {
           "page": 1,
