@@ -10,6 +10,7 @@ import sys
 from time import monotonic
 import unicodedata
 
+from au_ree_v3.comparability import MAGNET_OXIDE_SPECIES
 from au_ree_v3.documents import DocumentCache
 from au_ree_v3.sources import ContentStore
 
@@ -18,6 +19,8 @@ from au_ree_v3.sources import ContentStore
 _RESOURCE = re.compile(r"\b(?:Mineral Resource|JORC|cut[- ]off|Resource Estimate|TREO|REO)\b", re.I)
 _ROW = re.compile(r"^\s*(?:Total(?:\s+Resource)?|Measured|Indicated|Inferred|Meas|Ind|Inf|M\+I)(?:\s|$)", re.I)
 _UNITS = re.compile(r"\b(?:ppm|kg/t|Mt|kt|tonnes?|grade)\b|%", re.I)
+_MAGNET_LABEL = re.compile(r"\b(?:MREOs?(?:\d{1,2})?|(?:permanent\s+)?magnet(?:ic)?\s+"
+                           r"rare[\s-]+earth\s+oxides?|(?:total\s+)?(?:permanent\s+)?magnet(?:ic)?\s+REOs?)\b", re.I)
 _PAIRS = {
     "hree_dytb": (("Dy2O3", "Tb4O7"), r"dysprosium\s*(?:\(Dy\)\s*)?(?:[+&/]|and)\s*terbium|"
                                      r"Dy\s*[-–+&/]?\s*Tb|Tb\s*[-–+&/]\s*Dy"),
@@ -36,18 +39,50 @@ def _oxide_pattern(formula):
     return re.compile(r"\b" + r"\s*".join(particles) + r"\b", re.I)
 
 
+def magnet_panel_positions(lines):
+    """Find native resource rows near a group header or all four printed oxide headers."""
+    members = tuple(map(_oxide_pattern, MAGNET_OXIDE_SPECIES))
+    labels = [{i for i, line in enumerate(lines) if member.search(line)} for member in members]
+    numeric = re.compile(r"\d+(?:[.,]\d+)*")
+    for index, line in enumerate(lines):
+        # Assign an unlabelled quartet to its first printed member to avoid duplicate bands.
+        band = range(index, index + 7)
+        quartet = any(index in matching for matching in labels) and all(not matches.isdisjoint(band) for matches in labels)
+        prior = " ".join(lines[max(index - 1, 0):index + 1])
+        following = lines[index + 1] if index + 1 < len(lines) else ""
+        declared = bool(_MAGNET_LABEL.search(line) or (_MAGNET_LABEL.search(f"{line} {following}")
+                        and not _MAGNET_LABEL.search(following) and not _MAGNET_LABEL.search(prior)))
+        if not (declared or quartet):
+            continue
+        first, stop = max(0, index - 12), min(len(lines), index + 36)
+        panel = " ".join(lines[first:stop])
+        if not _RESOURCE.search(panel) or not _UNITS.search(panel):
+            continue
+        rows = [i + 1 for i in range(first, stop)
+                if _ROW.search(lines[i]) and len(numeric.findall(" ".join(lines[i:i + 2]))) >= 2]
+        if rows:
+            yield index, first, stop, rows, "reported magnet group lead" if declared else "co-located quartet headers"
+
+
 def panel_positions(document, column):
     """Yield candidate native locators and identify pages without native text."""
-    species, names = _PAIRS[column]
-    left, right = map(_oxide_pattern, species)
-    group = re.compile(rf"\b(?:{names})\b", re.I)
     positions, empty = [], []
+    if column != "magnet_reo":
+        species, names = _PAIRS[column]
+        left, right = map(_oxide_pattern, species)
+        group = re.compile(rf"\b(?:{names})\b", re.I)
     for page, native in enumerate(document.pages, 1):
         if not native.strip():
             empty.append(page)
             continue
         original = native.splitlines()
         lines = [unicodedata.normalize("NFKC", line) for line in original]
+        if column == "magnet_reo":
+            positions.extend({"source_sha256": document.source_sha256, "physical_page": page,
+                              "header_line": index + 1, "heading": original[index].strip(),
+                              "witness_lines": [first + 1, stop], "classification_rows": rows, "kind": kind}
+                             for index, first, stop, rows, kind in magnet_panel_positions(lines))
+            continue
         right_lines = {index for index, line in enumerate(lines) if right.search(line)}
         for index, line in enumerate(lines):
             co_located = left.search(line) and not right_lines.isdisjoint(range(index - 2, index + 3))
@@ -97,7 +132,7 @@ def main():
     parser.add_argument("--ledger", required=True, type=Path)
     parser.add_argument("--source-audit", required=True, type=Path)
     parser.add_argument("--assets", required=True, type=Path)
-    parser.add_argument("--column", required=True, choices=_PAIRS)
+    parser.add_argument("--column", required=True, choices=(*_PAIRS, "magnet_reo"))
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     sys.addaudithook(_reject_network)
