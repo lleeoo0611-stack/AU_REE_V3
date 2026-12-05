@@ -391,20 +391,21 @@ def _magnet_in_situ_grade(document, binding, primary, definition, accepted_cutof
     }, (format(low, "f"), format(high, "f"))
 
 
-def _magnet_assay_lanes(document, panel, table):
+def _magnet_assay_lanes(document, panel, table, *, row=None, category="Total"):
     page = table["page"]
     start = int(table["locator"].rsplit(" ", 1)[-1])
     heading, unit, total = (panel[key] for key in ("header_row", "unit_row", "total_row"))
-    if not start < heading < unit < total or any(is_numbered_table_caption(line) for line in
+    row = total if row is None else row
+    if not start < heading < unit < row <= total or any(is_numbered_table_caption(line) for line in
                                                 document.locate(page).text.splitlines()[start:total]):
         raise ValueError("The in-situ grade lanes must stay within the original table")
-    headers, units, values = (read_line_spans(document, page, row) for row in (heading, unit, total))
+    headers, units, values = (read_line_spans(document, page, line) for line in (heading, unit, row))
     # Native table gives each oxide a ppm lane followed by its share of TREO.
     roles = tuple(span.text for span in headers)
     labels = ("Category", "Mt", "%", "% of HM", *(("ppm", "% TREO") * 4), "ppm")
     if (roles[:4] != ("JORC", "Tonnes", "HM Grade", "TREO") or roles[8:] != ("TREO",)
             or set(roles[4:8]) != set(MAGNET_OXIDE_SPECIES) or tuple(span.text for span in units) != labels
-            or len(values) != len(units) or values[0].text != "Total"):
+            or len(values) != len(units) or values[0].text != category):
         raise ValueError("The in-situ table must identify all native magnet and TREO lanes")
     if any(not column_spans_overlap(unit, value) for unit, value in zip(units, values, strict=True)):
         raise ValueError("A printed value lies outside its in-situ unit lane")
@@ -471,11 +472,36 @@ def _published_magnet_inputs(document, entries, binding):
     return parent, definition, read(document, binding, primary, definition, accepted["evidence"])
 
 
+def _inferred_in_situ_grade(document, entries, binding, details, temporal):
+    """Read the native ppm lane only when it matches the selected Inferred tonnage."""
+    selected = unique_match(entries.get("inf_ore_mt", ()))
+    if not selected or (selected["category"], selected["material"], selected["raw_unit"]) != ("INFERRED_ONLY", "WHOLE_ORE", "Mt"):
+        return None
+    evidence = selected["evidence"]
+    appendix, threshold = details["appendix_anchor"], details["reported_cutoff_witness"]
+    if ((evidence["sha256"], evidence["page"], evidence["metadata"]["temporal_decision_id"]) !=
+            (document.source_sha256, appendix["page"], temporal.decision_id)
+            or evidence["metadata"].get("reported_cutoff_witness", {}).get("locator") != threshold["locator"]
+            or selected["scope"] != appendix["quote"] or not selected["statement_id"]):
+        return None
+    pin, table = binding["inferred"], details["table_reference"]
+    heading = bound_line_anchor(document, pin["in_situ_heading"])
+    if not heading or (heading["page"], heading["quote"]) != (table["page"], "In-Situ Grades – Magnetic Rare Earth Oxides"):
+        return None
+    _, lanes = _magnet_assay_lanes(document, binding["paired_panel"], table, row=pin["paired_row"], category="Inferred")
+    class_row = read_panel_cells(document, binding["parent_panel"], "Inferred", pin["parent_row"],
+                                 (("Tonnes", "mt"), ("Total HM", "%")))
+    if ([lanes[1].text, lanes[2].text] != [class_row[key]["literal"] for key in ("Tonnes", "Total HM")]
+            or lanes[1].text != selected["raw_value"] or not re.fullmatch(NUMBER, lanes[-1].text)):
+        return None
+    return lanes[-1], selected, class_row, heading
+
+
 def _published_magnet_facts(entries, bindings, project, scoped, survey, qualified, cutoff):
-    if entries.get("magnet_reo"):
-        return
     for binding in bindings:
-        if binding["project_id"] != project.project_id or (edition := scoped.get(binding["source_sha256"])) is None:
+        needs_grade = binding.get("inferred") and not entries.get("inf_treo_grade")
+        if ((entries.get("magnet_reo") and not needs_grade) or binding["project_id"] != project.project_id
+                or (edition := scoped.get(binding["source_sha256"])) is None):
             continue
         temporal, timing = resource_group_temporal(edition, survey, qualified, cutoff)
         document = survey.document(edition["sha256"]) if temporal and temporal.status == "ELIGIBLE" else None
@@ -488,6 +514,23 @@ def _published_magnet_facts(entries, bindings, project, scoped, survey, qualifie
         if not result:
             continue
         parent, native, (value, raw_value, unit, raw_unit, material, details, precision) = result
+        try:
+            classified = _inferred_in_situ_grade(document, entries, binding, details, temporal) if needs_grade else None
+        except (DocumentError, IndexError, ValueError):
+            classified = None
+        if classified:
+            span, selected, class_row, heading = classified
+            grade = span.text
+            _, low, high = reported_interval(grade)
+            proof = source_anchor(edition, page=span.physical_page, locator=span.locator, quote=grade, rule=RULE,
+                                  published_at=temporal.publication_date or "", temporal_decision_id=temporal.decision_id,
+                                  class_row=class_row, native_value=span.to_dict(), in_situ_heading=heading,
+                                  ore_witness=selected["evidence"], display_only=True, **details, **timing)
+            context = {key: selected[key] for key in ("category", "scope", "statement_id", "statement_date", "material")}
+            yield "inf_treo_grade", grade, proof, {**context, "basis": "TREO", "unit": "ppm", "raw_unit": "ppm",
+                                                   "raw_value": grade, "native_precision": (format(low, "f"), format(high, "f"))}
+        if entries.get("magnet_reo"):
+            continue
         proof = source_anchor(edition, **native, rule=RULE, published_at=temporal.publication_date or "",
                               temporal_decision_id=temporal.decision_id, parent_scope=parent["evidence"],
                               display_only=True, **details, **timing)

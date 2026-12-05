@@ -291,6 +291,14 @@ class ReportedGroupLanesTests(unittest.TestCase):
         species, values = _magnet_assay_lanes(PDFDocument(SHA, (raw,), "native-layout"), pins, ref(1, 1, caption))
         self.assertEqual(species, ("Pr6O11", "Nd2O3", "Tb4O7", "Dy2O3"))
         self.assertEqual([values[n].text for n in (4, 6, 8, 10, 12)], ["25", "84", "2", "14", "584"])
+        inferred = row("Inferred", "410", "2.1", "2.5", "22", "4.2%", "76", "14.3%", "2", "0.4%", "13", "2.5%", "532")
+        combined = PDFDocument(SHA, ("\n".join((caption, "", heading, units, inferred, total)),), "native-layout")
+        resolved, row_values = _magnet_assay_lanes(combined, {**pins, "total_row": 6}, ref(1, 1, caption),
+                                                  row=5, category="Inferred")
+        self.assertEqual(resolved, species)
+        self.assertEqual((row_values[3].text, row_values[-1].text), ("2.5", "532"))
+        with self.assertRaises(ValueError):
+            _magnet_assay_lanes(combined, {**pins, "total_row": 6}, ref(1, 1, caption), row=6, category="Inferred")
         for text in (raw.replace("Tb4O7", "Tb2O3"), raw.replace("ppm", "t", 1),
                      raw.replace("\n\n", "\nTable 3: Ore Reserve\n"), raw.replace("2.5%", "      2.5%")):
             with self.subTest(text=text), self.assertRaises(ValueError):

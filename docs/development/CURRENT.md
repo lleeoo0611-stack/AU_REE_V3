@@ -513,3 +513,5 @@ R288 從 Cummins Range 同版 Scoping Study 原表補入四筆分階段乾基年
 R289 回讀所有 69 個產品缺格的 152 份固定原件，逐格保存工程情境、專案範圍及證據定位。現行候選維持 1,625 格。[逐格證據與雙 CAS 核對](../research/census_study_product_evidence_r289.md)
 
 R290 以同版 JORC 分類及估值表補入 Dubbo 的 Measured TREO 含量 316.720 kt，候選展示增至 1,626 格。[逐格證據與雙 CAS 重播](../research/census_reconciled_mi_contained_treo_r290.md)
+
+R291 補入 Goschen Central 的 Inferred 全礦原位 TREO 品位 532 ppm，候選展示增至 1,627 格。[逐格原件與雙 CAS 重播](../research/census_inferred_treo_evidence_r291.md)
