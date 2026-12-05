@@ -1,5 +1,24 @@
 {
   "schema": "census-reported-dytb-endowments-v1",
+  "issuer_resource_mass": {
+    "AU-efff91a06cf344122d88": {
+      "source_sha256": "fe26ac29c4773a5af95e909a1cd95ca1e9ad37c34560dfa72c1e9674e4c8a503",
+      "related_scope": "Mt Weld Mineral Resource",
+      "subject": "Mt Weld Rare Earth deposit",
+      "report_date": "2024-08-05",
+      "notice_date": {"page": 1, "locator": "PDF page 1, line 1", "quote": "5 August 2024"},
+      "related_resource": {
+        "page": 2,
+        "locator": "PDF page 2, lines 30-33",
+        "quote": "The Mt Weld Rare Earth Mineral Resources estimate is now 106.6 million tonnes at an average grade of 4.12% Total Rare Earth Oxide (TREO) for a total of 4.39 million tonnes of contained TREO. A Mineral Resource cut-off grade of 2.5% TREO was applied. The resource has been estimated in accordance with JORC 2012 guidelines and is summarised in Table 1."
+      },
+      "quantity": {
+        "page": 10,
+        "locator": "PDF page 10, lines 6-7",
+        "quote": "The Mt Weld Rare Earth deposit mineral resource now contains 29,800 combined tonnes of terbium and dysprosium oxides."
+      }
+    }
+  },
   "projects": {
     "AU-3651cf8448b9227adcf5": {
       "original_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
