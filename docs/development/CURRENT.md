@@ -561,3 +561,5 @@ R312 核對 76 個磁性稀土缺格。新增一處分層表頭定位並更新�
 R313 回讀最近完成研究欄的 71 個缺格。兩份 CAS 的 178 份 PDF 掃描逐位元相同，Fingerboards 確認 PFS 已完成，仍待合格日期證據。Goschen DFS 的整體範圍與 Area 1 分開保留。展示仍為 1,667 格。[逐格核對與重播](../research/census_study_completion_r313.md)
 
 R314 回讀 76 個 NdPr 缺格及原報表頭。新增分類列定位與獨立原件核對，候選展示仍為 1,667 格。[逐格核對、阻礙及雙 CAS 重播](../research/census_ndpr_resource_panels_r314.md)
+
+R315 由 Jupiter 概略研究原報的同版年產情境核驗「預定投產」2032 年，Census 候選增至 1,668 格。首次 MREC 產出與銷售保留工程假設角色。[逐格查核及冷重播](../research/census_planned_start_base_case_r315.md)

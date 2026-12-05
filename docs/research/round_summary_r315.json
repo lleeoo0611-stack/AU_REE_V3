@@ -1,0 +1,312 @@
+{
+  "base_commit": "265e24e47e3a7251ee1e1fb53c2c5d972dde14f1",
+  "candidate_id": "576f35c95c3522affc1327351cfca0af6f69799ea1469b45e78d56da8a52c4f0",
+  "census_v1_freeze_ready": false,
+  "ci": {
+    "commit": "265e24e47e3a7251ee1e1fb53c2c5d972dde14f1",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47499138668/job/145608949340",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47499138698/job/145608949346",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47499138668/job/145608949484",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47499138668/job/145608949529",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47499139840/job/145608956450",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47499141907/job/145608964359"
+    ]
+  },
+  "completion": {
+    "browser": {
+      "achieved": 4,
+      "reason": "Four Chromium combinations verified the new displayed entry, evidence and download.",
+      "status": "PASS"
+    },
+    "cohort_evidence": {
+      "achieved": 88,
+      "reason": "Every planned-start blank received native scan and a disposition.",
+      "status": "PASS"
+    },
+    "display_cells": {
+      "achieved": 4185,
+      "reason": "All display cells diffed and precisely one new key is PRESENT.",
+      "status": "PASS"
+    },
+    "dual_display_replay": {
+      "achieved": 6,
+      "reason": "All six candidate artifacts agree across both CAS copies.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": null,
+      "reason": "Standalone candidate only, with F2, F4 and F5 blocked.",
+      "status": "BLOCKED"
+    },
+    "formal_science": {
+      "achieved": 91,
+      "reason": "Frozen scientific projection and the exact formal-audit bytes did not change.",
+      "status": "PASS"
+    },
+    "only_data_gaps_and_access_blocks_remain": {
+      "achieved": 1529,
+      "reason": "Other evidence and policy barriers remain.",
+      "status": "BLOCKED"
+    },
+    "round_populated_target": {
+      "achieved": 1,
+      "reason": "The cohort gained one wholly bound projected start year, leaving the target of 50 short by 49.",
+      "status": "FAIL"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1668
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {},
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1208,
+      1208
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      191,
+      191
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.070543,
+    "src_python_loc": 21,
+    "tests_python_loc": 27,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "ac0a8888aea38a43efc81cb8c00e1ff8e3188eca",
+  "file_lifecycle": {
+    "added": [
+      "docs/research/census_planned_start_base_case_r315.json.gz",
+      "docs/research/census_remaining_cells_r315.json.gz",
+      "docs/research/census_planned_start_base_case_r315.md",
+      "docs/research/round_summary_r315.json"
+    ],
+    "archived": [],
+    "merged": [],
+    "modified": [
+      "src/au_ree_v3/census_display_recovery.py",
+      "tests/test_census_context_display.py",
+      "docs/development/CURRENT.md"
+    ],
+    "removed": []
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "phase_measurement_note": "Measured dual native survey, OCR, cold-replay memory and time and full unit execution. Other phases unmeasured.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 20.622,
+    "parse": 47.856,
+    "quick": 0,
+    "reporting": 0
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "after": 1668,
+    "all_key_count": 4185,
+    "before": 1667,
+    "candidate_preview": "https://c9fc4e343300819190fdc9860d21849d--3000--preview.chatgpt.site/r315/",
+    "changed_cells": 1,
+    "cohort": 88,
+    "dual_display_replays": [
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 494612,
+        "seconds": 110.653,
+        "side": "a"
+      },
+      {
+        "exit_code": 2,
+        "peak_rss_kib": 506056,
+        "seconds": 110.55,
+        "side": "b"
+      }
+    ],
+    "first_gates": {
+      "COLUMN_ROLE": 6,
+      "EVIDENCE": 32,
+      "LOCATOR": 49
+    },
+    "local_unit": {
+      "attempted": 1243,
+      "passed": 1109,
+      "skipped": 134
+    },
+    "native_scans": [
+      {
+        "audited": 88,
+        "first_unverified": {
+          "EXPLICIT_PLANNED_FIRST_PRODUCT": 6,
+          "MATCHED_FORECAST_EDITION": 33,
+          "SCHEDULE_LOCATION": 49
+        },
+        "pdf_pages": 10401,
+        "pdfs": 248,
+        "seconds": 47.856
+      },
+      {
+        "audited": 88,
+        "first_unverified": {
+          "EXPLICIT_PLANNED_FIRST_PRODUCT": 6,
+          "MATCHED_FORECAST_EDITION": 33,
+          "SCHEDULE_LOCATION": 49
+        },
+        "pdf_pages": 10401,
+        "pdfs": 248,
+        "seconds": 47.678
+      }
+    ],
+    "new_present": 1,
+    "next_capacity": {
+      "conditional": 2,
+      "reason": "One each if a dated same-study first product clause exists for Avonbank and North Stanmore, and no other rule bars the result.",
+      "verified": 0
+    },
+    "ocr_seconds": 53.065,
+    "preview": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "prior_main_ci_only": true,
+    "raw_diagnostic_counts": {
+      "EXPLICIT_PLANNED_FIRST_PRODUCT": 6,
+      "MATCHED_FORECAST_EDITION": 33,
+      "SCHEDULE_LOCATION": 49
+    },
+    "reason_only_changes": 0,
+    "remaining_blank": 2517,
+    "remaining_ledger": {
+      "gzip_sha256": "77a00eb9c13c0f7c6739974aedf2afc085b11f83ce06fd7c93cdd260b74340e1",
+      "path": "docs/research/census_remaining_cells_r315.json.gz"
+    },
+    "replay_artifact_sha256": {
+      "census.csv": "cde585828ac797f9147f63285aa556bb4cd0f7c372e35d864cd0bc58b3b73c0e",
+      "census.json": "d9e7bdc9b2715dcc34ec2d4502277783a4e1ba708b21620a02c9b6f09105a86c",
+      "census_long.csv": "de291942199fbef76891f26d0504b513f9a5bc1b7ba898ec40f5e15f93332127",
+      "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+      "manifest.json": "0277c00bcd21a00d59000ccd1f827ef61ed815d6103ade5b3cd7a25613eb5a2f",
+      "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f"
+    },
+    "research_gate_reclassifications": 10,
+    "round_proof": {
+      "gzip_sha256": "64a8bab0b6f777c18beef921bf2dee3abd4759b63b89b714af5bba5126b46565",
+      "path": "docs/research/census_planned_start_base_case_r315.json.gz"
+    },
+    "source_results": {
+      "FETCHED": 2,
+      "PUBLISHER_ROBOTS_UNAVAILABLE_OR_DISALLOWED": 1
+    },
+    "still_open_non_access": 1529,
+    "year_and_timezone": [
+      "2026-12-01",
+      "Asia/Taipei"
+    ]
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  }
+}
