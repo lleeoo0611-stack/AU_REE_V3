@@ -28,6 +28,18 @@ _ENDPOINTS = {
     "SA_SARIG_SERVICES": ({"energymining.sa.gov.au", "www.energymining.sa.gov.au"}, _SARIG_SERVICE_PATH),
     "NT_STRIKE_MODAT": ({"geoscience.nt.gov.au", "www.geoscience.nt.gov.au"}, _NT_STRIKE_PATH),
     "NSW_RESOURCES": ({"www.resources.nsw.gov.au"}, _NSW_RESOURCES_PATH),
+    "VIC_MINSITE": ({"opendata.maps.vic.gov.au"}, "/geoserver/wfs"),
+    "NSW_METINDEX": ({"public-gs.geoscience.nsw.gov.au"}, "/geoserver/ows"),
+}
+_STATE_WFS = {
+    "VIC_MINSITE": {
+        "layer": "open-data-platform:minsite", "type": "minsite", "crs": "EPSG:7844",
+        "fields": ("siteid", "mine_name", "feat_type", "datum", "longitude", "latitude", "locn_meth", "locn_acc"),
+    },
+    "NSW_METINDEX": {
+        "layer": "mineral-occurrence:mineral_occurrence", "type": "mineral_occurrence", "crs": "EPSG:4326",
+        "fields": ("occurrence_id", "deposit_name", "grid_loc", "ll_coordsys", "longda94", "latgda94", "loc_method", "accuracy"),
+    },
 }
 
 
@@ -113,6 +125,64 @@ def _nsw_locality(content, cache, edition, identity):
 _READ_NATIVE = {"SA_SARIG_MINDEP": _sarig_mindep, "NT_STRIKE_MODAT": _nt_modat, "NSW_RESOURCES": _nsw_locality}
 
 
+def _wfs_axes(coordinates):
+    if not isinstance(coordinates, (tuple, list)) or len(coordinates) != 2:
+        raise IntegrityError("Government point must have two horizontal axes")
+    if any(type(value) not in (Decimal, int) for value in coordinates):
+        raise IntegrityError("Government point axes must be original numeric fields")
+    longitude, latitude = map(Decimal, coordinates)
+    if not (longitude.is_finite() and latitude.is_finite() and
+            110 <= longitude <= 156 and -45 <= latitude <= -10):
+        raise IntegrityError("Government point axes fall outside the declared geography")
+    return [str(value) for value in (longitude, latitude)]
+
+
+def read_state_wfs_location(content, dataset, identity):
+    """Read one ID from a complete government feature response for candidate review."""
+    spec = _STATE_WFS[dataset]
+    try:
+        response = json.loads(content, parse_float=Decimal)
+    except (json.JSONDecodeError, UnicodeError) as error:
+        raise IntegrityError("Government response is not valid GeoJSON") from error
+    if not isinstance(response, dict) or not isinstance(response.get("features"), list):
+        raise IntegrityError("Government response does not contain a feature collection")
+    features, crs = response["features"], spec["crs"]
+    if (response.get("type") != "FeatureCollection"
+            or response.get("crs") != {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::" + crs[5:]}}
+            or any(response.get(key) != len(features) for key in ("numberMatched", "numberReturned"))):
+        raise IntegrityError("Government response has incomplete features or inconsistent CRS")
+    native_id, name, role, datum, longitude, latitude, method, accuracy = spec["fields"]
+    index, feature = _exact(((i, row) for i, row in enumerate(features)
+                             if type(row["properties"].get(native_id)) is int
+                             and str(row["properties"][native_id]) == identity), native_id)
+    field, geometry = feature["properties"], feature["geometry"]
+    if (feature["type"] != "Feature" or not re.fullmatch(rf"{spec['type']}\.\d+", feature["id"])
+            or geometry is None or geometry["type"] != "Point" or field[datum] != "GDA94"):
+        raise IntegrityError("Government feature identity, point role or native GDA94 fields are inconsistent")
+    native = _wfs_axes((field[longitude], field[latitude]))
+    published = _wfs_axes(geometry["coordinates"])
+    label = field.get(role)
+    location_role = official_point_role("deposit" if label == "Centre of resource" else label)
+    fields = {key: {"text": str(field[key]), "locator": f"/features/{index}/properties/{key}"}
+              for key in spec["fields"] if field.get(key) is not None}
+    return {"native_name": field[name], "raw_role": label, "location_role": location_role,
+            "datum": field[datum], "crs": crs, "geometry": {"type": "Point", "coordinates": list(map(float, published))},
+            "axes": [{"axis_order": ["longitude", "latitude"], "unit": "degree", "crs": "EPSG:4283",
+                      "coordinates": native},
+                     {"axis_order": ["longitude", "latitude"], "unit": "degree", "crs": crs,
+                      "coordinates": published}],
+            "native_locator": {"native_id": identity, "field": native_id, "feature_id": feature["id"],
+                               "pointer": f"/features/{index}"},
+            "native_fields": fields,
+            "positional_accuracy": {"raw": field.get(accuracy), "unit": None, "method": field.get(method)}}
+
+
+def _same_wfs_layer(query, dataset):
+    required = {"service": ["WFS"], "version": ["2.0.0"], "request": ["GetFeature"],
+                "typeNames": [_STATE_WFS[dataset]["layer"]], "outputFormat": ["application/json"]}
+    return all(query.get(key) == value for key, value in required.items())
+
+
 _DEPOSIT_TABLE_HEADER = re.compile(r"^\s*Name\s{2,}State\s{2,}Operating(?: status)?\s{2,}Longitude\s{2,}Latitude\b")
 _DEPOSIT_TABLE_ROW = re.compile(
     r"^\s*(?P<name>\S.*?)\s{2,}(?P<state>ACT|NSW|NT|QLD|SA|TAS|VIC|WA)\s{2,}"
@@ -147,7 +217,8 @@ def _read_edition(store, edition, dataset, manifest, identity=None):
     for url in (edition["url"], edition["final_url"]):
         parsed = urlsplit(url)
         if (parsed.scheme != "https" or parsed.hostname not in hosts or parsed.path != path
-                or dataset == "SA_SARIG_MINDEP" and parse_qs(parsed.query) != {"DEPOSIT_NO": [identity]}):
+                or dataset == "SA_SARIG_MINDEP" and parse_qs(parsed.query) != {"DEPOSIT_NO": [identity]}
+                or dataset in _STATE_WFS and not _same_wfs_layer(parse_qs(parsed.query), dataset)):
             raise IntegrityError("Exact source URL differs from the approved government feature endpoint")
     proofs = validate_edition_proofs(store, edition, ZoneInfo(manifest["timezone"]))
     decision = evaluate_geography_edition(edition, manifest, proofs)
@@ -175,7 +246,9 @@ def _review_case(case, edition, expanded, store, issuer_inputs, cache):
     if case["project_id"] not in edition["project_ids"]:
         raise IntegrityError("Government edition belongs to a different acquisition Project")
     native, decision = _read_edition(store, edition, case["dataset"], expanded, case["native_token"])
-    parsed = _READ_NATIVE[case["dataset"]](native, cache, edition, case["native_token"])
+    dataset = case["dataset"]
+    parsed = (read_state_wfs_location(native, dataset, case["native_token"]) if dataset in _STATE_WFS else
+              _READ_NATIVE[dataset](native, cache, edition, case["native_token"]))
     issues = ["EXACT_FEATURE_NOT_PUBLIC_BY_CUTOFF"] if decision["status"] != "ELIGIBLE" else []
     context = None
     try:
@@ -213,7 +286,8 @@ def _pinned_inputs(paths):
         raise IntegrityError("Native government bindings require their exact separate Project-scoped source editions")
     cases = spec["cases"]
     if (not cases or len({case["case_id"] for case in cases}) != len(cases)
-            or any(case["project_id"] not in baseline_projects or case["dataset"] not in _READ_NATIVE for case in cases)):
+            or any(case["project_id"] not in baseline_projects
+                   or case["dataset"] not in (_READ_NATIVE.keys() | _STATE_WFS.keys()) for case in cases)):
         raise IntegrityError("Native government bindings require unique reviewed cases in the pinned Project cohort")
     fingerprints = {"baseline_manifest_sha256": stable_sha, "probe_manifest_sha256": probe_sha,
                     "bindings_sha256": sha256(spec_body).hexdigest()}

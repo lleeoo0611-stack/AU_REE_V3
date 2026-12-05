@@ -17,7 +17,7 @@ from au_ree_v3.contracts.temporal import TemporalEvidence
 from au_ree_v3.documents import DocumentCache, DocumentError, PDFDocument
 from au_ree_v3.geography import TENEMENT_POINT_ROLE, infrastructure_site_compatibility
 from au_ree_v3.native_geography import (
-    _nt_modat, _sarig_mindep, read_deposit_table_coordinate_candidates, review_native_locations,
+    _nt_modat, _sarig_mindep, read_deposit_table_coordinate_candidates, read_state_wfs_location, review_native_locations,
 )
 from au_ree_v3.official_geography import (
     _unique_government_point, _wgs84_point, government_edition_decision, government_point_cells,
@@ -62,6 +62,40 @@ class DepositCoordinateTableTest(unittest.TestCase):
                 "Collar  WA  Drill sample  135.108  -30.512")
         document = PDFDocument("a" * 64, (text,), "fixture")
         self.assertEqual(list(read_deposit_table_coordinate_candidates(document, (1,))), [])
+
+
+class StatePointReadbackTest(unittest.TestCase):
+    def test_preserves_native_and_publish_crs_with_separate_roles(self):
+        records = [
+            ("VIC_MINSITE", "7844", "minsite.17", {"siteid": 11, "mine_name": "Example Resource",
+             "feat_type": "Centre of resource", "datum": "GDA94", "longitude": 142.309183607075,
+             "latitude": -36.6369241741115, "locn_meth": "Digitised metric", "locn_acc": 100},
+             "OFFICIAL_DEPOSIT_POINT"),
+            ("NSW_METINDEX", "4326", "mineral_occurrence.11", {"occurrence_id": 11, "deposit_name": "Example Mine",
+             "grid_loc": "Drill hole near centre of deposit.", "ll_coordsys": "GDA94", "longda94": 142.309183607075,
+             "latgda94": -36.6369241741115, "loc_method": "GPSA66", "accuracy": 50},
+             "OTHER_OFFICIAL_LOCATION"),
+        ]
+        for dataset, epsg, feature_id, fields, role in records:
+            with self.subTest(dataset=dataset):
+                source = {"type": "FeatureCollection", "numberMatched": 1, "numberReturned": 1,
+                          "crs": {"type": "name", "properties": {"name": f"urn:ogc:def:crs:EPSG::{epsg}"}},
+                          "features": [{"type": "Feature", "id": feature_id, "properties": fields,
+                                        "geometry": {"type": "Point", "coordinates": [142.30919, -36.636911]}}]}
+                row = read_state_wfs_location(json.dumps(source), dataset, "11")
+                self.assertEqual(row["axes"][0]["coordinates"], ["142.309183607075", "-36.6369241741115"])
+                self.assertEqual(row["axes"][0]["crs"], "EPSG:4283")
+                self.assertEqual(row["axes"][1]["crs"], f"EPSG:{epsg}")
+                self.assertEqual(row["location_role"], role)
+                self.assertEqual(row["native_locator"]["pointer"], "/features/0")
+                self.assertIsNone(row["positional_accuracy"]["unit"])
+                self.assertNotIn("temporal_decision", row)
+                incomplete = {**source, "numberMatched": 2}
+                with self.assertRaises(IntegrityError):
+                    read_state_wfs_location(json.dumps(incomplete), dataset, "11")
+                source["features"][0]["geometry"]["coordinates"].reverse()
+                with self.assertRaises(IntegrityError):
+                    read_state_wfs_location(json.dumps(source), dataset, "11")
 
 
 class GovernmentDatasetEditionTest(unittest.TestCase):
