@@ -1,4 +1,5 @@
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -9,10 +10,10 @@ from au_ree_v3.census_binding_loop import (
     validate_terminal,
 )
 from au_ree_v3.census_binding_resources import (
-    inferred_proof, normalized_cerium_panel, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual,
+    BlankPageOCR, inferred_proof, normalized_cerium_panel, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual,
     reported_ndpr_group,
 )
-from au_ree_v3.census_binding_run import _choose
+from au_ree_v3.census_binding_run import _choose, missing_originals
 from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
 from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_audit_can_merge
 from au_ree_v3.documents import PDFDocument
@@ -272,6 +273,29 @@ class CensusBindingTests(unittest.TestCase):
         prior = {("coordinates", "EVIDENCE_UNBOUND"): {"cas_sha256": "a", "policy_sha256": "b", "locations": 0, "writes": 0}}
         self.assertEqual(prioritize_bindings([row], prior, cas_sha="a", policy_sha="b"), [])
         self.assertEqual(prioritize_bindings([row], prior, cas_sha="a", policy_sha="c"), [row])
+
+    def test_missing_inventory_keeps_skipped_cells_and_excludes_recovered_bytes(self):
+        active, skipped, resolved = (("project", "tonnage"), ("project", "grade"), ("other-project", "grade"))
+        found = "8" * 64
+        attempts = {"lost": {"sha256": SHA, "attempt_result": "SOURCE_NOT_ACQUIRED"},
+                    "recovered": {"sha256": found, "attempt_result": "SOURCE_NOT_ACQUIRED"}}
+        full = {active: {"attempts": ["lost"]}, skipped: {"attempts": ["lost", "recovered"]},
+                resolved: {"attempts": ["lost"]}}
+        states = {active: {"state": "UNRESOLVED"}, skipped: {"state": "UNRESOLVED"}, resolved: {"state": "PRESENT"}}
+        store = SimpleNamespace(path=lambda sha: SimpleNamespace(is_file=lambda: sha == found))
+        survey = SimpleNamespace(cas=store, editions={SHA: [{"url": "https://example.com/original.pdf"}]})
+        receipt, = missing_originals(full, attempts, survey, states)
+        self.assertEqual(receipt["sha256"], SHA)
+        self.assertEqual(receipt["cells"], [skipped, active])
+        self.assertEqual(receipt["affected_cells"], 2)
+        self.assertEqual(missing_originals(full, attempts, survey)[0]["affected_cells"], 3)
+
+    def test_ocr_checkpoint_keeps_unreadable_pages_without_spending_the_budget_again(self):
+        old = [{"sha256": SHA, "page": 3, "status": "OCR_UNREADABLE"}]
+        ocr = BlankPageOCR(None, Path("eng.traineddata"), 1, old)
+        self.assertEqual(ocr.read(SHA, 3), "")
+        self.assertEqual(ocr.remaining, 1)
+        self.assertEqual(ocr.records[SHA, 3]["status"], "OCR_UNREADABLE")
 
 
 if __name__ == "__main__":
