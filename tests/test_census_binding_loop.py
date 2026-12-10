@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3.census_binding_absence import NegativeSourceSurvey
+from au_ree_v3.census_binding_absence import NegativeSourceSurvey, settle_proven_absence
 from au_ree_v3.census_binding_loop import (
     ablation, audit_result, audit_sample, build_decision_queue, final_binding_report, prioritize_bindings, terminal_summary,
     validate_terminal,
@@ -11,7 +11,7 @@ from au_ree_v3.census_binding_loop import (
 from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual
 from au_ree_v3.census_binding_run import _choose
 from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
-from au_ree_v3.contracts.round_summary import _binding_loop_violations
+from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_audit_can_merge
 from au_ree_v3.researcher_resource_rules import INFERRED_ONLY
 
 
@@ -167,6 +167,16 @@ class CensusBindingTests(unittest.TestCase):
         readings = {SHA: ["Specification of the grid system used: GDA94 / MGA Zone 50."]}
         proof, = survey.exclusions("coordinates", readings, "ocr")
         self.assertEqual((proof["exclusion"], proof["page"], proof["read_method"]), ("NOT_A_VALUE", 1, "ocr"))
+        key = ("project", "coordinates")
+        marks = {key: {"had_located_candidate": True, "binding_attempts": [proof]}}
+        states = {key: {"state": "UNRESOLVED"}}
+        negatives = {"project": {"coordinates": {"attempts": [proof]}}}
+        settle_proven_absence(states, marks, negatives)
+        self.assertEqual(states[key]["state"], "NOT_IN_SOURCES")
+        marks[key]["binding_attempts"][0] = {**proof, "clause": {"coordinates": ["-30", "120"]}}
+        states[key]["state"] = "UNRESOLVED"
+        settle_proven_absence(states, marks, negatives)
+        self.assertEqual(states[key]["state"], "UNRESOLVED")
         readings[SHA].append("553001 6535000")
         self.assertIsNone(survey.exclusions("coordinates", readings, "ocr"))
         readings[SHA] = ["GDA94 / MGA Zone 50\nFigure 1: project location map"]
@@ -182,6 +192,14 @@ class CensusBindingTests(unittest.TestCase):
         self.assertEqual(outcome["status"], "FAIL")
         self.assertEqual(terminal_summary(rows)["total"], 4185)
         self.assertNotEqual(list(_binding_loop_violations({})), [])
+
+    def test_nonempty_alternate_audit_must_finish_and_meet_the_miss_threshold(self):
+        audit = {"status": "PASS", "sample_size": 20, "completed": 20, "missed": 1, "miss_rate": .05}
+        self.assertTrue(binding_audit_can_merge(audit))
+        self.assertFalse(binding_audit_can_merge({**audit, "completed": 19}))
+        self.assertFalse(binding_audit_can_merge({**audit, "missed": 2, "miss_rate": .10}))
+        self.assertFalse(binding_audit_can_merge({**audit, "status": "NOT_RUN"}))
+        self.assertTrue(binding_audit_can_merge(audit_result([], [], 20261210)))
 
     def test_final_report_requires_successful_closeout_and_lists_missing_sources(self):
         report = {"stop_check": {"all_cells_settled": False, "last_two_rounds_zero_numeric": True,

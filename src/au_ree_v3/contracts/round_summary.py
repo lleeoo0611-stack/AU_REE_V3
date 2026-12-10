@@ -151,6 +151,18 @@ def validate_round_summary(document, *, phase_fields=None):
     return errors
 
 
+def binding_audit_can_merge(audit):
+    """A real audit sample must be complete and at most five percent missed."""
+    if audit.get("status") == "NOT_RUN":
+        return audit.get("sample_size") == audit.get("completed") == audit.get("missed") == 0
+    count = audit.get("sample_size")
+    misses = audit.get("missed")
+    fraction = audit.get("miss_rate")
+    return (audit.get("status") == "PASS" and type(count) is int and count > 0
+            and audit.get("completed") == count and type(misses) is int and 0 <= misses <= count
+            and _nonnegative_number(fraction) and fraction == misses / count and fraction <= .05)
+
+
 def _binding_loop_violations(document):
     labels = {"PRESENT", "NOT_IN_SOURCES", "NOT_APPLICABLE", "NEEDS_RESEARCHER_DECISION", "UNRESOLVED"}
     terminal = document.get("terminal_states", {})
@@ -175,6 +187,8 @@ def _binding_loop_violations(document):
                 {k: audit[k] for k in ("sample_size", "missed")}, {"sample_size", "missed"})
             or not isinstance(audit["missed_cells"], list) or audit["missed"] != len(audit["missed_cells"])):
         yield "Binding rounds require a reproducible audit and its missed cells."
+    elif not binding_audit_can_merge(audit):
+        yield "A binding round with sampled terminal cells cannot merge before its independent audit passes."
     stop = document.get("stop_check", {})
     expected = {"all_cells_settled", "last_two_rounds_zero_numeric", "last_audit_at_most_five_percent",
                 "final_audit_at_most_five_percent"}

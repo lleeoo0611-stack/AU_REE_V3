@@ -133,9 +133,24 @@ class NegativeSourceSurvey:
         return outcome
 
 
+def _located_hits_were_excluded(mark, evidence):
+    if not mark["had_located_candidate"]:
+        return True
+    recorded = defaultdict(set)
+    for item in evidence["attempts"]:
+        if item.get("status") == "EXCLUDED":
+            recorded[item["sha256"], item["page"]].add(" ".join(item["quote"].split()))
+    leads = mark["binding_attempts"]
+    return bool(leads) and all(
+        not (item.get("clause") or item.get("entry")) and
+        " ".join((item.get("quote") or "").split()) in recorded[item.get("sha256"), item.get("page")]
+        for item in leads
+    )
+
+
 def settle_proven_absence(states, marks, negatives):
     for pid, fields in negatives.items():
         for field, evidence in fields.items():
             key = pid, field
-            if key in marks and not marks[key]["had_located_candidate"] and states[key]["state"] == UNSETTLED:
+            if key in marks and states[key]["state"] == UNSETTLED and _located_hits_were_excluded(marks[key], evidence):
                 states[key] = {"state": "NOT_IN_SOURCES", "evidence": evidence, "changed": True, "numeric": False}
