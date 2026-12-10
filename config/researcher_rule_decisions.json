@@ -1,0 +1,48 @@
+{
+  "schema": "census-researcher-rule-decisions-v1",
+  "purpose": "CENSUS_DISPLAY_ONLY",
+  "cutoff": "2026-12-01",
+  "timezone": "Asia/Taipei",
+  "decisions": [
+    {
+      "rule_id": "R-EVID-LABEL-IMAGE",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": ["NO_EXPLICIT_LABEL_IN_REVIEWED_PDF_TEXT"],
+      "policy": "Allow positioned table headers, column and row labels, or inherited headers. Independently corroborate OCR values with the same-page native value or same-table arithmetic."
+    },
+    {
+      "rule_id": "R-SRC-RESTATEMENT",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": ["SOURCE_RESTATES_ESTIMATE"],
+      "policy": "Allow identified issuer restatements. Prefer the matching original edition if present. Preserve evidence and block a conflicting comparison."
+    },
+    {
+      "rule_id": "R-SCOPE-PROJECT-TOTAL",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": ["PROJECT_SCOPE_UNBOUND"],
+      "policy": "Use a publisher-reported project total or a positively identified sole deposit. Keep an unaggregated multi-deposit statement separate."
+    },
+    {
+      "rule_id": "R-DATE-UPPER-BOUND",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": ["ESTIMATE_DATE_UNBOUND", "PUBLICATION_DATE_UNBOUND"],
+      "policy": "Require an eligible publication by the cutoff. Preserve exact estimate dates and use NOT_DISCLOSED only when that edition proves the estimate existed by publication."
+    },
+    {
+      "rule_id": "R-CUTOFF-AS-REPORTED",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": ["UNSUPPORTED_CUTOFF_BASIS"],
+      "policy": "Keep the source's cutoff value and unit and retain the literal named basis or NOT_STATED. Apply no conversion."
+    }
+  ]
+}

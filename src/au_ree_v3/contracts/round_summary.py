@@ -6,6 +6,7 @@ import math
 import re
 
 from au_ree_v3.blocker_forecast import census_v1_freeze_ready
+from au_ree_v3.researcher_resource_rules import SCREENS as CENSUS_RESEARCHER_DECISIONS
 
 SCHEMA = "round-summary-v1"
 SUMMARY_PATH = re.compile(r"docs/research/round_summary_r([1-9][0-9]*[a-z]?)\.json")
@@ -74,7 +75,8 @@ def _cohort_counts(document):
 
 def _decision_counts(decisions):
     return isinstance(decisions, dict) and all(
-        _matches(_DECISION_ID, decision) and _integer_counts(row, {"in_scope", "passed"})
+        (_matches(_DECISION_ID, decision) or decision in CENSUS_RESEARCHER_DECISIONS)
+        and _integer_counts(row, {"in_scope", "passed"})
         and row["passed"] <= row["in_scope"] for decision, row in decisions.items()
     )
 

@@ -654,6 +654,7 @@ def bind_statement_qualifiers(
     row_text: str,
     reviewed: Iterable[Mapping] = (),
     trailing_headers: tuple[Span, ...] = (),
+    include_table_witnesses: bool = False,
 ) -> dict:
     """Replay a table row and resolve each qualifier independently against native PDF evidence."""
     marker, start, header_end, end, lines = _layout(document, caption, physical_page, row_line, row_text, trailing_headers)
@@ -663,8 +664,11 @@ def bind_statement_qualifiers(
     ))
     roles = {role: _result(document, role, (*local, *(item for key, item in reviewed_evidence if key == role)))
              for role in _ROLES}
-    return {"rule_version": RULE_VERSION, "source_sha256": document.source_sha256,
-            "row_locator": document.locate(physical_page, line=row_line).locator, "roles": roles}
+    result = {"rule_version": RULE_VERSION, "source_sha256": document.source_sha256,
+              "row_locator": document.locate(physical_page, line=row_line).locator, "roles": roles}
+    if include_table_witnesses:
+        result["table_witnesses"] = [witness.evidence(document.source_sha256) for witness in local]
+    return result
 
 
 def qualifier_display_context(report: dict) -> dict[str, str]:

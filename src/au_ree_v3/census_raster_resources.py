@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 from subprocess import SubprocessError
 
+from .researcher_resource_rules import LABEL, label_receipt
 from .census_display_evidence import display_temporal, source_anchor
 from .census_public_disclosures import exact_dated_asx_pdf
 from .comparability import MAGNET_OXIDE_SPECIES, TOTAL_REO_15
@@ -532,7 +533,7 @@ def _raster_oxide_facts(entries, project, survey, inputs, cutoff):
         yield from tuple(fact for fact in facts if not entries.get(fact[0]))
 
 
-def raster_resource_facts(entries, project, scoped, survey, qualified, inputs, *, cutoff=None):
+def raster_resource_facts(entries, project, scoped, survey, qualified, inputs, *, cutoff=None, label_reviews=None):
     if cutoff:
         yield from _raster_oxide_facts(entries, project, survey, inputs, cutoff)
     profile = inputs.get(PROFILE)
@@ -554,4 +555,24 @@ def raster_resource_facts(entries, project, scoped, survey, qualified, inputs, *
                 facts = tuple(reader(entries, pin, edition, temporal, survey, inputs["region_ocr_v1"]))
             except (DocumentError, ImportError, IndexError, OSError, SubprocessError, ValueError):
                 continue
+            if label_reviews is not None and reader is _scoped_raster_facts:
+                for field, value, proof, _ in facts:
+                    labels = proof["metadata"]["row_witnesses"]
+                    literal = {name: value["text"] for name, value in labels.items()}
+                    _, _, quantity = field.partition("_")
+                    heading = {"ore_mt": "tonnage_header", "treo_grade": "grade_header", "treo_kt": "contained_header"}[quantity]
+                    rule = label_receipt(
+                        literal["classification"], literal[heading], inherited=[literal["block_heading"]],
+                        bbox=proof["metadata"]["position"]["box_image_pixels"],
+                        ocr_check={"method": "SAME_TABLE_ARITHMETIC", "status": "PASS",
+                                   "inputs": {key: measurement["text"] for key, measurement
+                                              in proof["metadata"]["quantity_reconciliation"].items()}},
+                    )
+                    if rule:
+                        label_reviews.setdefault(field, []).append({
+                            "required": [LABEL], "passed": {LABEL: rule}, "value": value,
+                            "evidence": {key: proof[key] for key in ("sha256", "page", "quote", "locator", "published_at")}
+                            | {"read_method": rule["read_method"]},
+                            "first_blocking_reason": "", "review_only": True,
+                        })
             yield from (fact for fact in facts if not entries.get(fact[0]))

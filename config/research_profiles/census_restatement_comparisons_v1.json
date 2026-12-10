@@ -1,0 +1,24 @@
+{
+  "schema": "census-restatement-comparisons-v1",
+  "pairs": [
+    {
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "column_id": "mi_treo_kt",
+      "scope": "Wolverine deposit",
+      "estimate_date_literal": "15 January 2025",
+      "cutoff_literal": "0.15 % TREO",
+      "original": {
+        "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+        "page": 5,
+        "quantity_page": 1,
+        "publication_date_literal": "16 January 2025"
+      },
+      "restatement": {
+        "sha256": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a",
+        "page": 5,
+        "quantity_page": 5,
+        "publication_date_literal": "16 January 2025"
+      }
+    }
+  ]
+}
