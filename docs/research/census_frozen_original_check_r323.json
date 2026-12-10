@@ -1,0 +1,150 @@
+{
+  "matched_count": 0,
+  "requests": [
+    {
+      "checked_at": "2026-12-10T10:05:23.525892+00:00",
+      "detail": null,
+      "expected_sha256": "a49418e5474bdf957eb0f1bedf9f8e11f63102f4e1e7e88159b6d9d7273fbaef",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/json",
+      "observed_sha256": "55b8f0fe5d35faa241f776c4c02a4a42dd938199b9380c6beeaa065178062048",
+      "status": "FETCHED",
+      "url": "https://public-services.slip.wa.gov.au/public/rest/services/SLIP_Public_Services/Industry_and_Mining_WFS/MapServer/0/query?f=json&where=%28UPPER%28site_commo%29+LIKE+%27%25REE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28site_commo%29+LIKE+%27%25XENOTIME%25%27+OR+UPPER%28commodity%29+LIKE+%27%25REE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25RARE+EARTH%25%27+OR+UPPER%28commodity%29+LIKE+%27%25MONAZITE%25%27+OR+UPPER%28commodity%29+LIKE+%27%25XENOTIME%25%27%29&outFields=%2A&returnGeometry=true&resultOffset=0&resultRecordCount=500&orderByFields=site_code"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:23.572669+00:00",
+      "detail": "ROBOTS_HTTP_403",
+      "expected_sha256": "a197d77204b48c235a566e0e54d039abaccca2b6b68807baa86f526d1af47841",
+      "http_status": null,
+      "matched_original": false,
+      "mime": null,
+      "observed_sha256": null,
+      "status": "SOURCE_POLICY_RESTRICTED",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/5/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:23.572820+00:00",
+      "detail": "SOURCE_POLICY_RESTRICTED",
+      "expected_sha256": "521f635719be168642c115c14451aabf1f2e803cfef71cb72704c5d62d7e8d2b",
+      "http_status": null,
+      "matched_original": false,
+      "mime": null,
+      "observed_sha256": null,
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/7/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:23.835470+00:00",
+      "detail": null,
+      "expected_sha256": "6e27df83ed18e2e112fffee74f9bffeb19f7bbf652a1e6a0ad9396540c8c4615",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/pdf",
+      "observed_sha256": "9b5d158da35f777b54eefa73729b45d4ef1fef5b6a52eaf021024bb24d4d1a72",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:25.001558+00:00",
+      "detail": null,
+      "expected_sha256": "8300cd6ad041483e92ec9d155b14f0c4783ad50ce14fe2956eb6f2a296e0800e",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/pdf",
+      "observed_sha256": "690e7b7283f8e5df8b673215514d29d69df15c83b1f2421121c8f7466cc7bfb5",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02795766-6A1202739"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:31.110914+00:00",
+      "detail": null,
+      "expected_sha256": "960a2d39cbbf110443489e03750bf2feffa17392a493fbc50891a884398a7fca",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/pdf",
+      "observed_sha256": "afbf33da8fb65d4ab808bbbf1e39758b7b7546f0f0934702ddf452098bf16b3e",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02696214-6A1162755"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:32.217640+00:00",
+      "detail": null,
+      "expected_sha256": "8c210f088e692ac231ece84cc5df107de315e0e0df20727468dba0338d1aca50",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/pdf",
+      "observed_sha256": "091ed7ea85cf1eab514422268d2819439d4988d1465e62b2fa5c001a67be0a56",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02669486-6A1151580"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:31.127770+00:00",
+      "detail": "SOURCE_POLICY_RESTRICTED",
+      "expected_sha256": "9e1ac5bb894d90776dc6622d671213fe64a5f01ebf595fb31b2111198e9ef0ab",
+      "http_status": null,
+      "matched_original": false,
+      "mime": null,
+      "observed_sha256": null,
+      "status": "HOST_RESTRICTED_AFTER_RESPONSE",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianCriticalMineralsOperatingMinesAndDeposits/MapServer/6/query?where=1%3D1&outFields=*&outSR=4283&returnGeometry=true&f=pjson"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:32.682218+00:00",
+      "detail": null,
+      "expected_sha256": "cbf50bc93cfe8faccbd3530edfc4abfc5b869ef46bc213091526303c0912c4cd",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/pdf",
+      "observed_sha256": "b7b51bec08f05a794fdda0ed24911ced28fb016198a06dd5cff26ca24016b741",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:33.131092+00:00",
+      "detail": null,
+      "expected_sha256": "dd2479fb850750d3cf0ddd3b6aef5608ada1f68f663ac6dbf13bae565e553e0a",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/pdf",
+      "observed_sha256": "eddaebf271b0034436e5c58e44e8b98f846e55ab3c67881187fc9c0d3e6e78a1",
+      "status": "FETCHED",
+      "url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-02699350-6A1163850"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:32.920354+00:00",
+      "detail": null,
+      "expected_sha256": "8b7fc66683ca8e5866c19dad106068df930bcd87b75753c8d74557d8ed1089e8",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "text/html",
+      "observed_sha256": "38c4f26bf2117aac30019d7029b0636f41c4479e45bf40a21506e966237e86a3",
+      "status": "FETCHED",
+      "url": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:33.052960+00:00",
+      "detail": null,
+      "expected_sha256": "b8884d378573a1d70d70e8ef8b6a03f37a80e1667c5544a451ab3f8ccaa613f2",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "text/html",
+      "observed_sha256": "38c4f26bf2117aac30019d7029b0636f41c4479e45bf40a21506e966237e86a3",
+      "status": "FETCHED",
+      "url": "https://www.londonstockexchange.com/en/news/article/COBR/maiden-rare-earth-mineral-resource-estimate/637e-cb-eb-9d-8e-465a87"
+    },
+    {
+      "checked_at": "2026-12-10T10:05:35.665527+00:00",
+      "detail": null,
+      "expected_sha256": "ee0e3447e20fbf792f7fcbb4d256f948b2d00af1f4c87ee37e71738059091b6a",
+      "http_status": 200,
+      "matched_original": false,
+      "mime": "application/json",
+      "observed_sha256": "d7a1ca8be7a9288b6755324b141e21e7f42fa0789686bfb82199e4cc8be267d6",
+      "status": "FETCHED",
+      "url": "https://opendata.maps.vic.gov.au/geoserver/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=open-data-platform%3Aminten&outputFormat=application%2Fjson&count=1000&startIndex=0&sortBy=tno&CQL_FILTER=tno+LIKE+%27%255532%27+OR+tno+LIKE+%27%252002%27+OR+tno+LIKE+%27%256904%27+OR+tno+LIKE+%27%256966%27+OR+tno+LIKE+%27%256906%27+OR+tno+LIKE+%27%256419%27+OR+tno+LIKE+%27%256664%27+OR+tno+LIKE+%27%256666%27&srsName=EPSG%3A7844"
+    }
+  ],
+  "schema": "census-existing-pin-check-v1",
+  "sources_without_urls": []
+}

@@ -14,7 +14,8 @@ from .census_binding_loop import (
     prioritize_bindings, snapshot_hash, stop_check, terminal_summary, validate_terminal,
 )
 from .census_binding_resources import (
-    BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, inferred_proof, native_printed_oxide_controls, oxide_crosscheck, oxide_panels,
+    BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, inferred_proof, native_printed_oxide_controls,
+    oxide_crosscheck, oxide_panels, paired_oxide_grade_sums,
 )
 from .census_display import standard_coverage
 from .census_display_evidence import checked_source_bytes, display_temporal
@@ -150,7 +151,25 @@ def _resource_attempts(project, reg, editions, survey, qualified, fields):
                                          "rule_id": SCOPE, "attempt_result": "LOCATED", "value_check": test,
                                          "blocking_reason": "" if same and test["status"] == "PASS" else "RESOURCE_STATEMENT_UNBOUND",
                                          "entry": entry(value, "AS_REPORTED_RESOURCE", proof, **extra) if same and test["status"] == "PASS" else None})
+            magnet = project["cells"]["magnet_reo"]["entries"]
+            if len(magnet) == 1:
+                _append_grade_group_attempts(found, fields, grades[0], magnet[0], values, test, survey.document(group[0]))
     return controls, found
+
+
+def _append_grade_group_attempts(found, fields, grade, magnet, values, test, original):
+    for field, value, proof, extra in paired_oxide_grade_sums(original, values, grade, magnet, test):
+        if field not in fields:
+            continue
+        found[field].append({
+            **{k: proof.get(k) for k in ("sha256", "page", "locator", "quote", "published_at")},
+            "candidate_value": value, "unit": "ppm", "classification": extra["category"],
+            "scope_text": extra["scope"], "source_role": "ORIGINAL", "read_method": ["text_layer", "table_structure"],
+            "label_text_as_read": {"column": [part["species"] for part in proof["metadata"]["operands"]], "row": extra["category"]},
+            "value_check": test, "attempt_result": "LOCATED", "rule_id": SCOPE,
+            "binding_detail": "MATCHED_SCOPED_GRADE_AND_MAGNET_TOTALS", "blocking_reason": "",
+            "entry": entry(value, "DISPLAY_DERIVATION", proof, **extra),
+        })
 
 
 def _cohort_priorities(cohort, trial):
@@ -402,6 +421,13 @@ def _eligible_groups(grouped, cohort, trial, prior, stamp):
             for pid, rows in grouped.items()}
 
 
+def _reopen_scoped_estimate_fields(board, grouped, active):
+    for project in board["projects"]:
+        pid = project["project_id"]
+        fields = {"ndpr", "hree_dytb"} | (MI_FIELDS if project.get("inferred_class_review") else set())
+        active[pid].update({field: row for field, row in grouped[pid].items() if field in fields})
+
+
 def _expand_pending(board, trial, cohort, survey, qualified, scope_by_project):
     """Open the next fixed-grid gaps through the same source-location index."""
     index = OriginalLocationIndex(survey, qualified, board["cutoff"], MODEL)
@@ -507,7 +533,9 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
                                     snapshot_hash([stamp["keywords_sha256"], stamp["absence_keywords_sha256"]]))
     complete = negative.complete(grouped, trial, editions) if prior else {}
     history = prior.get("numeric_history", [0])
-    grouped = _eligible_groups(grouped, cohort, trial, prior, stamp)
+    active = _eligible_groups(grouped, cohort, trial, prior, stamp)
+    _reopen_scoped_estimate_fields(board, grouped, active)
+    grouped = active
     forecast = expected_impact(cohort, trial, board)
     for project in sorted(board["projects"], key=lambda p: p["project_id"]):
         pid = project["project_id"]
