@@ -112,7 +112,8 @@ def _quantity_value(item):
         return token
 
 
-def _reconcile_restatement(row, field, item, rule, candidates):
+def reconcile_restatement(row, field, item, rule, candidates):
+    """Prefer a linked original edition and retain literal conflicts."""
     originals = _linked_originals(row, field, item, rule, candidates)
     comparison = {"restatement": _location(item["proof"]) | {"value": item["value"]},
                   "originals": [_location(a["proof"]) | {"value": a["value"]} for _, a in originals]}
@@ -187,7 +188,7 @@ def _attempt(row, field, current, reason, candidates, cutoff, editions, resolved
     passed = {rule: results[rule] for rule in sorted(required) if results[rule]}
     conflict = None
     if item and results[RESTATEMENT] and field in row["measurements"]:
-        item, rule, conflict = _reconcile_restatement(row, field, item, results[RESTATEMENT], candidates)
+        item, rule, conflict = reconcile_restatement(row, field, item, results[RESTATEMENT], candidates)
         if rule:
             passed[RESTATEMENT] = rule
         else:

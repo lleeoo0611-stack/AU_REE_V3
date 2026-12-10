@@ -32,13 +32,15 @@ def as_json(data):
     return (canonical_json(data) + "\n").encode("utf-8")
 
 
-def write_candidate(out, doc, audit, formal_audit, provenance, *, cell):
+def write_candidate(out, doc, audit, formal_audit, provenance, *, cell, additional_artifacts=None):
     rule_audit = doc.pop("researcher_rebinding", None)
-    extra_artifacts = {}
-    if rule_audit is not None:
+    extra_artifacts = {} if additional_artifacts is None else dict(additional_artifacts)
+    if rule_audit is not None and rule_audit.get("schema"):
         packed = gzip.compress(as_json(rule_audit), mtime=0)
         doc["researcher_rebinding"] = {"path": RECEIPT, "sha256": digest(packed)}
         extra_artifacts[RECEIPT] = packed
+    elif rule_audit is not None:
+        doc["researcher_rebinding"] = rule_audit
     doc["candidate_id"] = digest(as_json({"inputs": provenance, "display": doc}))
     columns = [col["id"] for col in doc["columns"]]
     wide = [["project_id", *columns]]

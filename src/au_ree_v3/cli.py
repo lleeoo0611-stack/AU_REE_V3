@@ -286,6 +286,9 @@ def _run(argv: list[str] | None = None) -> int:
     display_standard.add_argument("--geography", type=Path, help="Pinned R103 candidate coordinate proof")
     display_standard.add_argument("--recovery-intake-sha256", action="append", help="Exact public intake receipt for restored PDFs (repeatable)")
     display_standard.add_argument("--disclosure-bundle-sha256", help="CAS-pinned supplemental public disclosure manifest")
+    trial = census_commands.add_parser("evaluate-rule-trial", help="Replay the fixed Census evidence rule experiment")
+    for name in ("baseline", "sources", "assets", "out"):
+        trial.add_argument(f"--{name}", type=Path, required=True)
     legacy = census_commands.add_parser("export-legacy51")
     legacy.add_argument("--migration", type=Path, required=True)
     legacy.add_argument("--out", type=Path, required=True)
@@ -330,16 +333,7 @@ def _run(argv: list[str] | None = None) -> int:
         elif args.command == "research":
             result = _run_research(args)
         elif args.command == "census":
-            from .census_display_standard import compile_standard, legacy_export
-            if operation == "build-display-standard":
-                receipt = compile_standard(args.repository, args.website, args.sources, args.previous_display,
-                                           args.assets, args.out, args.geography, args.recovery_intake_sha256,
-                                           args.disclosure_bundle_sha256)
-                print(json.dumps({"candidate_id": receipt["candidate_id"], "acceptance": receipt["acceptance"]}))
-                return max(EXIT_CODES[status] for status in receipt["acceptance"].values())
-            else:
-                legacy_export(args.migration, args.repository / "config/research_profiles", args.out)
-                return 0
+            return _run_census(args)
         else:
             result = _run_migration(args)
     except (OSError, ValueError) as error:
@@ -354,6 +348,23 @@ def _run(argv: list[str] | None = None) -> int:
             response[key] = result[key]
     print(json.dumps(response, ensure_ascii=False))
     return EXIT_CODES[result["status"]]
+
+
+def _run_census(args):
+    from .census_display_standard import compile_standard, legacy_export
+
+    if args.operation == "export-legacy51":
+        legacy_export(args.migration, args.repository / "config/research_profiles", args.out)
+        return 0
+    if args.operation == "evaluate-rule-trial":
+        from .census_rule_trial_run import run_census_rule_trial
+        receipt = run_census_rule_trial(args.repository, args.baseline, args.sources, args.assets, args.out)
+    else:
+        receipt = compile_standard(args.repository, args.website, args.sources, args.previous_display,
+                                   args.assets, args.out, args.geography, args.recovery_intake_sha256,
+                                   args.disclosure_bundle_sha256)
+    print(json.dumps({"candidate_id": receipt["candidate_id"], "acceptance": receipt["acceptance"]}))
+    return max(EXIT_CODES[status] for status in receipt["acceptance"].values())
 
 
 def _replica_options(parser) -> None:
