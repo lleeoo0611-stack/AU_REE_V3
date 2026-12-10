@@ -1,0 +1,2640 @@
+{
+  "base_commit": "abe01800e56ec185ddfd24a6cc7fd5acc4e10145",
+  "before_after": {
+    "by_column": {
+      "coordinates": {
+        "after": {
+          "EVIDENCE_UNBOUND": 51,
+          "PRESENT": 23,
+          "UNRESOLVED": 51
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 51,
+          "PRESENT": 23,
+          "UNRESOLVED": 51
+        }
+      },
+      "deposit_type": {
+        "after": {
+          "EVIDENCE_UNBOUND": 48,
+          "PRESENT": 40,
+          "UNRESOLVED": 48
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 48,
+          "PRESENT": 40,
+          "UNRESOLVED": 48
+        }
+      },
+      "developer": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        }
+      },
+      "development_stage": {
+        "after": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 59,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 59,
+          "UNRESOLVED": 33
+        }
+      },
+      "el_ceo2": {
+        "after": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 21,
+          "UNRESOLVED": 38
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 21,
+          "UNRESOLVED": 38
+        }
+      },
+      "el_dy2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 25,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 25,
+          "UNRESOLVED": 37
+        }
+      },
+      "el_er2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        }
+      },
+      "el_eu2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        }
+      },
+      "el_gd2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        }
+      },
+      "el_ho2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 40,
+          "PRESENT": 17,
+          "UNRESOLVED": 40
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 40,
+          "PRESENT": 17,
+          "UNRESOLVED": 40
+        }
+      },
+      "el_la2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 20,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 20,
+          "UNRESOLVED": 37
+        }
+      },
+      "el_lu2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 40,
+          "PRESENT": 17,
+          "UNRESOLVED": 40
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 40,
+          "PRESENT": 17,
+          "UNRESOLVED": 40
+        }
+      },
+      "el_nd2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 26,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 26,
+          "UNRESOLVED": 37
+        }
+      },
+      "el_pr6o11": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 26,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 26,
+          "UNRESOLVED": 37
+        }
+      },
+      "el_sm2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 20,
+          "UNRESOLVED": 38
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 20,
+          "UNRESOLVED": 38
+        }
+      },
+      "el_tb4o7": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 25,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 25,
+          "UNRESOLVED": 37
+        }
+      },
+      "el_tm2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        }
+      },
+      "el_y2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 21,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 21,
+          "UNRESOLVED": 37
+        }
+      },
+      "el_yb2o3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 39,
+          "PRESENT": 18,
+          "UNRESOLVED": 39
+        }
+      },
+      "elements_reported": {
+        "after": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 43,
+          "UNRESOLVED": 38
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 43,
+          "UNRESOLVED": 38
+        }
+      },
+      "forecast_annual_output": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 21,
+          "UNRESOLVED": 15
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 21,
+          "UNRESOLVED": 15
+        }
+      },
+      "hree_dytb": {
+        "after": {
+          "EVIDENCE_UNBOUND": 68,
+          "PRESENT": 12,
+          "UNRESOLVED": 69
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 68,
+          "PRESENT": 12,
+          "UNRESOLVED": 69
+        }
+      },
+      "inf_ore_mt": {
+        "after": {
+          "EVIDENCE_UNBOUND": 41,
+          "PRESENT": 39,
+          "UNRESOLVED": 41
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 41,
+          "PRESENT": 39,
+          "UNRESOLVED": 41
+        }
+      },
+      "inf_treo_grade": {
+        "after": {
+          "EVIDENCE_UNBOUND": 44,
+          "PRESENT": 29,
+          "UNRESOLVED": 44
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 44,
+          "PRESENT": 29,
+          "UNRESOLVED": 44
+        }
+      },
+      "inf_treo_kt": {
+        "after": {
+          "EVIDENCE_UNBOUND": 49,
+          "PRESENT": 17,
+          "UNRESOLVED": 50
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 50,
+          "PRESENT": 17,
+          "UNRESOLVED": 50
+        }
+      },
+      "issuer_website": {
+        "after": {
+          "EVIDENCE_UNBOUND": 15,
+          "PRESENT": 74,
+          "UNRESOLVED": 15
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 15,
+          "PRESENT": 74,
+          "UNRESOLVED": 15
+        }
+      },
+      "latest_announcement": {
+        "after": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 84,
+          "UNRESOLVED": 5
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 84,
+          "UNRESOLVED": 5
+        }
+      },
+      "latest_study": {
+        "after": {
+          "EVIDENCE_UNBOUND": 64,
+          "PRESENT": 22,
+          "UNRESOLVED": 64
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 64,
+          "PRESENT": 22,
+          "UNRESOLVED": 64
+        }
+      },
+      "listing": {
+        "after": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 84,
+          "UNRESOLVED": 5
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 84,
+          "UNRESOLVED": 5
+        }
+      },
+      "location": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        }
+      },
+      "magnet_reo": {
+        "after": {
+          "EVIDENCE_UNBOUND": 64,
+          "PRESENT": 17,
+          "UNRESOLVED": 64
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 64,
+          "PRESENT": 17,
+          "UNRESOLVED": 64
+        }
+      },
+      "mi_ore_mt": {
+        "after": {
+          "EVIDENCE_UNBOUND": 47,
+          "PRESENT": 18,
+          "UNRESOLVED": 47
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 47,
+          "PRESENT": 18,
+          "UNRESOLVED": 47
+        }
+      },
+      "mi_treo_grade": {
+        "after": {
+          "EVIDENCE_UNBOUND": 49,
+          "PRESENT": 13,
+          "UNRESOLVED": 49
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 49,
+          "PRESENT": 13,
+          "UNRESOLVED": 49
+        }
+      },
+      "mi_treo_kt": {
+        "after": {
+          "EVIDENCE_UNBOUND": 51,
+          "PRESENT": 8,
+          "UNRESOLVED": 53
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 52,
+          "PRESENT": 8,
+          "UNRESOLVED": 52
+        }
+      },
+      "mre_cutoff": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 43,
+          "UNRESOLVED": 38
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 43,
+          "UNRESOLVED": 38
+        }
+      },
+      "mre_date": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 43,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 38,
+          "PRESENT": 42,
+          "UNRESOLVED": 38
+        }
+      },
+      "mre_scope": {
+        "after": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 44,
+          "UNRESOLVED": 37
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 37,
+          "PRESENT": 44,
+          "UNRESOLVED": 37
+        }
+      },
+      "mre_status": {
+        "after": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 58,
+          "UNRESOLVED": 34
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 58,
+          "UNRESOLVED": 34
+        }
+      },
+      "ndpr": {
+        "after": {
+          "EVIDENCE_UNBOUND": 64,
+          "PRESENT": 17,
+          "UNRESOLVED": 64
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 64,
+          "PRESENT": 17,
+          "UNRESOLVED": 64
+        }
+      },
+      "notes": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        }
+      },
+      "planned_start": {
+        "after": {
+          "EVIDENCE_UNBOUND": 20,
+          "PRESENT": 6,
+          "UNRESOLVED": 20
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 20,
+          "PRESENT": 6,
+          "UNRESOLVED": 20
+        }
+      },
+      "product": {
+        "after": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 24,
+          "UNRESOLVED": 13
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 24,
+          "UNRESOLVED": 13
+        }
+      },
+      "project_name": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        }
+      },
+      "state": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 93,
+          "UNRESOLVED": 0
+        }
+      },
+      "tenements": {
+        "after": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 58,
+          "UNRESOLVED": 34
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 58,
+          "UNRESOLVED": 34
+        }
+      }
+    },
+    "by_project": {
+      "AU-0098e17a63e7c05c213f": {
+        "after": {
+          "EVIDENCE_UNBOUND": 20,
+          "PRESENT": 25,
+          "UNRESOLVED": 20
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 20,
+          "PRESENT": 25,
+          "UNRESOLVED": 20
+        }
+      },
+      "AU-02d486d425ca0792bdc5": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-0832169526bb5ec07626": {
+        "after": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        }
+      },
+      "AU-1103c5aa8bb63077ac61": {
+        "after": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 10,
+          "UNRESOLVED": 31
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 10,
+          "UNRESOLVED": 31
+        }
+      },
+      "AU-12cc237ae66c7a6508ca": {
+        "after": {
+          "EVIDENCE_UNBOUND": 2,
+          "PRESENT": 37,
+          "UNRESOLVED": 2
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 2,
+          "PRESENT": 37,
+          "UNRESOLVED": 2
+        }
+      },
+      "AU-1345edd8165c10930e94": {
+        "after": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 40,
+          "UNRESOLVED": 3
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 40,
+          "UNRESOLVED": 3
+        }
+      },
+      "AU-14f7cb8ca1fcd58f536c": {
+        "after": {
+          "EVIDENCE_UNBOUND": 29,
+          "PRESENT": 10,
+          "UNRESOLVED": 29
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 29,
+          "PRESENT": 10,
+          "UNRESOLVED": 29
+        }
+      },
+      "AU-176852ef1348ac10d154": {
+        "after": {
+          "EVIDENCE_UNBOUND": 6,
+          "PRESENT": 31,
+          "UNRESOLVED": 6
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 6,
+          "PRESENT": 31,
+          "UNRESOLVED": 6
+        }
+      },
+      "AU-1c907e00c797bf8b3ce1": {
+        "after": {
+          "EVIDENCE_UNBOUND": 30,
+          "PRESENT": 11,
+          "UNRESOLVED": 30
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 30,
+          "PRESENT": 11,
+          "UNRESOLVED": 30
+        }
+      },
+      "AU-203b4d90e5c23a323610": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-216d0983f6892f9b58f9": {
+        "after": {
+          "EVIDENCE_UNBOUND": 2,
+          "PRESENT": 28,
+          "UNRESOLVED": 3
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 2,
+          "PRESENT": 28,
+          "UNRESOLVED": 3
+        }
+      },
+      "AU-2262a37ca19531f08da3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 2,
+          "PRESENT": 25,
+          "UNRESOLVED": 3
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 2,
+          "PRESENT": 25,
+          "UNRESOLVED": 3
+        }
+      },
+      "AU-2a3a86a4d971e9f9838d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 9,
+          "PRESENT": 22,
+          "UNRESOLVED": 9
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 9,
+          "PRESENT": 22,
+          "UNRESOLVED": 9
+        }
+      },
+      "AU-2ab3e8eb7b5784e64f9b": {
+        "after": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 11,
+          "UNRESOLVED": 3
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 11,
+          "UNRESOLVED": 3
+        }
+      },
+      "AU-2af694147ae21c393820": {
+        "after": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        }
+      },
+      "AU-2cfeb25aefee0c4f95fb": {
+        "after": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 40,
+          "UNRESOLVED": 5
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 40,
+          "UNRESOLVED": 5
+        }
+      },
+      "AU-2fc429d0556dfa0b95c4": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 27,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 27,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-329908ab8d4c1d1d3e03": {
+        "after": {
+          "EVIDENCE_UNBOUND": 14,
+          "PRESENT": 15,
+          "UNRESOLVED": 14
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 14,
+          "PRESENT": 15,
+          "UNRESOLVED": 14
+        }
+      },
+      "AU-3651cf8448b9227adcf5": {
+        "after": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 33,
+          "UNRESOLVED": 5
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 33,
+          "UNRESOLVED": 5
+        }
+      },
+      "AU-3a0020b6daf659f62138": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 34
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 34
+        }
+      },
+      "AU-3eaa906d8230334ef698": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-3eb7131e4daea18a60a0": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 23,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 23,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-410159af7b79ea498ec2": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 34,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 34,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-41ee0148c804293cfc39": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-4286ab9c245effb445ff": {
+        "after": {
+          "EVIDENCE_UNBOUND": 20,
+          "PRESENT": 22,
+          "UNRESOLVED": 20
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 20,
+          "PRESENT": 22,
+          "UNRESOLVED": 20
+        }
+      },
+      "AU-430f216ca620b69af5f9": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 8,
+          "UNRESOLVED": 2
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 8,
+          "UNRESOLVED": 2
+        }
+      },
+      "AU-447261eed0e81eae88bf": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 39,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 39,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-47d12ebe6b66df8e5936": {
+        "after": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        }
+      },
+      "AU-49b538453133bd968e8d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 37,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 37,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-4ec1fb08563b42352d29": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 35,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 35,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-524c37fc04cf47bf8dca": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 36,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 36,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-557f0c9ad81bf84bbb6d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 30,
+          "PRESENT": 11,
+          "UNRESOLVED": 30
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 30,
+          "PRESENT": 11,
+          "UNRESOLVED": 30
+        }
+      },
+      "AU-574465211976ec57b1ef": {
+        "after": {
+          "EVIDENCE_UNBOUND": 36,
+          "PRESENT": 5,
+          "UNRESOLVED": 36
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 36,
+          "PRESENT": 5,
+          "UNRESOLVED": 36
+        }
+      },
+      "AU-5ea2535a2de9a1a3327e": {
+        "after": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 10,
+          "UNRESOLVED": 34
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 10,
+          "UNRESOLVED": 34
+        }
+      },
+      "AU-630885ed0d74d8641d6c": {
+        "after": {
+          "EVIDENCE_UNBOUND": 30,
+          "PRESENT": 12,
+          "UNRESOLVED": 30
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 30,
+          "PRESENT": 12,
+          "UNRESOLVED": 30
+        }
+      },
+      "AU-645024d708baf5b52bc2": {
+        "after": {
+          "EVIDENCE_UNBOUND": 36,
+          "PRESENT": 8,
+          "UNRESOLVED": 36
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 36,
+          "PRESENT": 8,
+          "UNRESOLVED": 36
+        }
+      },
+      "AU-68da41afe874c3bd66d4": {
+        "after": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        }
+      },
+      "AU-6a5615e0ed95d955c2dd": {
+        "after": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        }
+      },
+      "AU-6d807eb7caec9db0f35e": {
+        "after": {
+          "EVIDENCE_UNBOUND": 12,
+          "PRESENT": 32,
+          "UNRESOLVED": 12
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 12,
+          "PRESENT": 32,
+          "UNRESOLVED": 12
+        }
+      },
+      "AU-6f0ecda27d291720036d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 35,
+          "PRESENT": 10,
+          "UNRESOLVED": 35
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 35,
+          "PRESENT": 10,
+          "UNRESOLVED": 35
+        }
+      },
+      "AU-70cc41e3a7106f983f73": {
+        "after": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 9,
+          "UNRESOLVED": 33
+        }
+      },
+      "AU-70fc8a7de18ad8209c32": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 7,
+          "UNRESOLVED": 2
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 7,
+          "UNRESOLVED": 2
+        }
+      },
+      "AU-7135b2eb1d3f193da9a6": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-7157ac0201b7d1e93ff7": {
+        "after": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 11,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 11,
+          "UNRESOLVED": 33
+        }
+      },
+      "AU-73549b8a9b1c6faf55eb": {
+        "after": {
+          "EVIDENCE_UNBOUND": 6,
+          "PRESENT": 18,
+          "UNRESOLVED": 6
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 6,
+          "PRESENT": 18,
+          "UNRESOLVED": 6
+        }
+      },
+      "AU-7537d9555628040fab40": {
+        "after": {
+          "EVIDENCE_UNBOUND": 16,
+          "PRESENT": 13,
+          "UNRESOLVED": 16
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 16,
+          "PRESENT": 13,
+          "UNRESOLVED": 16
+        }
+      },
+      "AU-75fe0f1a81005bd19586": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-785536db5ff12c25350d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 21,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 21,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-794821a2df9b7a244f96": {
+        "after": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        }
+      },
+      "AU-7c198d219aa1db3e291f": {
+        "after": {
+          "EVIDENCE_UNBOUND": 11,
+          "PRESENT": 16,
+          "UNRESOLVED": 11
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 11,
+          "PRESENT": 16,
+          "UNRESOLVED": 11
+        }
+      },
+      "AU-81b21bdd06796fa2217d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-88dfe58aac214c33e576": {
+        "after": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 11,
+          "UNRESOLVED": 3
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 11,
+          "UNRESOLVED": 3
+        }
+      },
+      "AU-8c5887498873bf838e09": {
+        "after": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        }
+      },
+      "AU-8f3fe174a998d20ee4cf": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 19,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 19,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-908fd6f4461622e89548": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 22,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 22,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-97137ef07af49e3607b2": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 8,
+          "UNRESOLVED": 2
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 8,
+          "UNRESOLVED": 2
+        }
+      },
+      "AU-9b667066e6eb66753005": {
+        "after": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 40,
+          "UNRESOLVED": 5
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 40,
+          "UNRESOLVED": 5
+        }
+      },
+      "AU-9bd8e5ed8408cd84d876": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 39,
+          "UNRESOLVED": 5
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 39,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-9d967ecaac6e02fc76a5": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 9,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 9,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-a8258e4989c7bd95b7af": {
+        "after": {
+          "EVIDENCE_UNBOUND": 11,
+          "PRESENT": 17,
+          "UNRESOLVED": 11
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 11,
+          "PRESENT": 17,
+          "UNRESOLVED": 11
+        }
+      },
+      "AU-a9b72e86940271be45a3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 35,
+          "PRESENT": 7,
+          "UNRESOLVED": 35
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 35,
+          "PRESENT": 7,
+          "UNRESOLVED": 35
+        }
+      },
+      "AU-ad64122c217f0dbfabc8": {
+        "after": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 35,
+          "UNRESOLVED": 3
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 35,
+          "UNRESOLVED": 3
+        }
+      },
+      "AU-af44c2bd1173b453953f": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 19,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 19,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-b2dadf9c8046c3c68a02": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-b31d00e2272ffa6ccbd3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        }
+      },
+      "AU-b3ae34ac85d16018bd4b": {
+        "after": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 8,
+          "UNRESOLVED": 34
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 8,
+          "UNRESOLVED": 34
+        }
+      },
+      "AU-b50a5b57669586191c33": {
+        "after": {
+          "EVIDENCE_UNBOUND": 35,
+          "PRESENT": 7,
+          "UNRESOLVED": 35
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 35,
+          "PRESENT": 7,
+          "UNRESOLVED": 35
+        }
+      },
+      "AU-bb565f5348679a46d4a0": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 21,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 21,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-c4391f8d2a6690076436": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 13,
+          "UNRESOLVED": 2
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 13,
+          "UNRESOLVED": 2
+        }
+      },
+      "AU-c5e94422a89a23f82408": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-cae6c11543b0da5f840d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 9,
+          "PRESENT": 20,
+          "UNRESOLVED": 9
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 9,
+          "PRESENT": 20,
+          "UNRESOLVED": 9
+        }
+      },
+      "AU-cc4e217a90b7123dce0a": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 34,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 34,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-cefbde90dc34312547d3": {
+        "after": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        }
+      },
+      "AU-d0827cf51def7e0014fc": {
+        "after": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 11,
+          "UNRESOLVED": 3
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 3,
+          "PRESENT": 11,
+          "UNRESOLVED": 3
+        }
+      },
+      "AU-d0ce731e1d8198ffaf58": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 25,
+          "UNRESOLVED": 2
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 25,
+          "UNRESOLVED": 2
+        }
+      },
+      "AU-d1394abdef4c8d971c78": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 10,
+          "UNRESOLVED": 32
+        }
+      },
+      "AU-d1aeb21e18e60fe8e32e": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 33,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 33,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-d1e3e2803f3c4287f6db": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 7,
+          "UNRESOLVED": 2
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 7,
+          "UNRESOLVED": 2
+        }
+      },
+      "AU-d28382dfa82f1664065e": {
+        "after": {
+          "EVIDENCE_UNBOUND": 7,
+          "PRESENT": 21,
+          "UNRESOLVED": 7
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 7,
+          "PRESENT": 21,
+          "UNRESOLVED": 7
+        }
+      },
+      "AU-d2cd77f89298d6dae330": {
+        "after": {
+          "EVIDENCE_UNBOUND": 10,
+          "PRESENT": 17,
+          "UNRESOLVED": 10
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 10,
+          "PRESENT": 17,
+          "UNRESOLVED": 10
+        }
+      },
+      "AU-d99cf357d160df73387c": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 10,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-d9fb1b1e3e2ec9fa0851": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 22,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 22,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-dac3c8e40326b8244cdb": {
+        "after": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 43,
+          "UNRESOLVED": 0
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 0,
+          "PRESENT": 43,
+          "UNRESOLVED": 0
+        }
+      },
+      "AU-e50ba6a268ea89226495": {
+        "after": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 31,
+          "PRESENT": 11,
+          "UNRESOLVED": 31
+        }
+      },
+      "AU-e6d859a831ed5954b440": {
+        "after": {
+          "EVIDENCE_UNBOUND": 29,
+          "PRESENT": 12,
+          "UNRESOLVED": 29
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 29,
+          "PRESENT": 12,
+          "UNRESOLVED": 29
+        }
+      },
+      "AU-ee34781b030807146e64": {
+        "after": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 8,
+          "UNRESOLVED": 34
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 8,
+          "UNRESOLVED": 34
+        }
+      },
+      "AU-ee5ca893d12883df35f1": {
+        "after": {
+          "EVIDENCE_UNBOUND": 5,
+          "PRESENT": 26,
+          "UNRESOLVED": 5
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 6,
+          "PRESENT": 25,
+          "UNRESOLVED": 6
+        }
+      },
+      "AU-efff91a06cf344122d88": {
+        "after": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 24,
+          "UNRESOLVED": 4
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 4,
+          "PRESENT": 24,
+          "UNRESOLVED": 4
+        }
+      },
+      "AU-f46f6d53e7196650495d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 32,
+          "PRESENT": 12,
+          "UNRESOLVED": 33
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 33,
+          "PRESENT": 12,
+          "UNRESOLVED": 33
+        }
+      },
+      "AU-f81823bd8ba271840345": {
+        "after": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 8,
+          "UNRESOLVED": 34
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 34,
+          "PRESENT": 8,
+          "UNRESOLVED": 34
+        }
+      },
+      "AU-fb4e914f86102baa414a": {
+        "after": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 17,
+          "UNRESOLVED": 8
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 8,
+          "PRESENT": 17,
+          "UNRESOLVED": 8
+        }
+      },
+      "AU-fe65cb1bd28eacb7a67f": {
+        "after": {
+          "EVIDENCE_UNBOUND": 9,
+          "PRESENT": 16,
+          "UNRESOLVED": 9
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 9,
+          "PRESENT": 16,
+          "UNRESOLVED": 9
+        }
+      },
+      "AU-ff758cad5beb276d327d": {
+        "after": {
+          "EVIDENCE_UNBOUND": 6,
+          "PRESENT": 34,
+          "UNRESOLVED": 6
+        },
+        "before": {
+          "EVIDENCE_UNBOUND": 6,
+          "PRESENT": 34,
+          "UNRESOLVED": 6
+        }
+      }
+    },
+    "totals": {
+      "after": {
+        "EVIDENCE_UNBOUND": 1521,
+        "PRESENT": 1669,
+        "UNRESOLVED": 1541
+      },
+      "before": {
+        "EVIDENCE_UNBOUND": 1525,
+        "PRESENT": 1668,
+        "UNRESOLVED": 1541
+      }
+    }
+  },
+  "candidate_id": "816faacbb2920a528d8c5f85acc7803789c80a8b3ebcc18b3efd772bde70e4e3",
+  "census_v1_freeze_ready": false,
+  "changes": [
+    {
+      "column": "mre_date",
+      "from_status": "NEEDS_VERIFICATION",
+      "project": "Yttria REE Project",
+      "project_id": "AU-ee5ca893d12883df35f1",
+      "rules": {
+        "R-DATE-UPPER-BOUND": {
+          "date_basis": "UPPER_BOUND_BY_PUBLICATION",
+          "estimate_date_witnesses": [],
+          "publication_date": "2025-07-31",
+          "value": "NOT_DISCLOSED"
+        }
+      },
+      "source": {
+        "locator": "PDF page 14, line 8",
+        "page": 14,
+        "published_at": "2025-07-31",
+        "quote": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+        "read_method": [
+          "text_layer",
+          "table_structure"
+        ],
+        "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668"
+      },
+      "to_status": "PRESENT",
+      "value": "NOT_DISCLOSED"
+    }
+  ],
+  "ci": {
+    "commit": "abe01800e56ec185ddfd24a6cc7fd5acc4e10145",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47502784378/job/145620328107",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47502785639/job/145620336359",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47502785639/job/145620336582",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47502785639/job/145620336607",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47502787883/job/145620342627",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/47502790140/job/145620351332"
+    ]
+  },
+  "completion": {
+    "all_residual_keys_reviewed": {
+      "achieved": 2721,
+      "reason": "Every frozen R317 ledger key has a disposition in both cold runs.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Chromium passed served and offline desktop and mobile checks.",
+      "status": "PASS"
+    },
+    "dual_cas_candidate": {
+      "achieved": 7,
+      "reason": "All candidate files are byte-identical between offline CAS replicas.",
+      "status": "PASS"
+    },
+    "five_approved_decisions": {
+      "achieved": 5,
+      "reason": "Five approved display rules are bound to the fixed trial.",
+      "status": "PASS"
+    },
+    "formal_publication": {
+      "achieved": false,
+      "reason": "F5 remains blocked and the candidate ID is outside formal pointers.",
+      "status": "BLOCKED"
+    },
+    "full_science_replay": {
+      "achieved": 1,
+      "reason": "The replay has one of the six latest exact science artifacts. The frozen-reference formal proof is unchanged.",
+      "status": "BLOCKED"
+    },
+    "independent_rule_examples": {
+      "achieved": 15,
+      "reason": "The receipt distinguishes examples with writes, existing positive controls and unresolved leads.",
+      "status": "PASS"
+    },
+    "live_ci": {
+      "achieved": null,
+      "reason": "This pre-push receipt cites the verified R317 base checks. PR and merged-main CI are reported from GitHub.",
+      "status": "NOT_RUN"
+    },
+    "new_cells_with_cas_lineage": {
+      "achieved": 1,
+      "reason": "New display entries retain all required rules and a verified same-SHA original quote.",
+      "status": "PASS"
+    },
+    "preserve_previous_present": {
+      "achieved": 0,
+      "reason": "No R317 PRESENT cell changed.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1669
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {
+    "R-CUTOFF-AS-REPORTED": {
+      "in_scope": 3,
+      "passed": 1
+    },
+    "R-DATE-UPPER-BOUND": {
+      "in_scope": 3,
+      "passed": 1
+    },
+    "R-EVID-LABEL-IMAGE": {
+      "in_scope": 7,
+      "passed": 4
+    },
+    "R-SCOPE-PROJECT-TOTAL": {
+      "in_scope": 0,
+      "passed": 0
+    },
+    "R-SRC-RESTATEMENT": {
+      "in_scope": 1,
+      "passed": 0
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1208,
+      1233
+    ],
+    "max_ast_branch_score": 49,
+    "module_counts": [
+      191,
+      196
+    ],
+    "native_resource_facts_ast_branch_score": [
+      49,
+      47
+    ],
+    "private_references": 0,
+    "receipt_mb": 0.051039,
+    "src_python_loc": 902,
+    "tests_python_loc": 101,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "0b1274abc4aed3fa5fdd6172eb46d277dcfe4f7e",
+  "file_lifecycle": {
+    "added": {
+      "config/research_profiles/census_restatement_comparisons_v1.json": "Exact original and restatement locators for a verified comparison.",
+      "config/researcher_rule_decisions.json": "Versioned approval and applicability for the five display rules.",
+      "docs/research/census_researcher_rebinding_r318.json.gz": "Complete deterministic per-cell CAS review and rule receipt.",
+      "docs/research/census_researcher_rebinding_r318.md": "Human-readable review and acceptance limits.",
+      "docs/research/round_summary_r318.json": "Evaluated gates, worklist and Census difference.",
+      "src/au_ree_v3/census_display_exports.py": "Move canonical display exports from the projection module.",
+      "src/au_ree_v3/census_rebinding_review.py": "Project-level review of held original evidence.",
+      "src/au_ree_v3/census_resource_rebinding.py": "Joint gate and residual ledger accounting.",
+      "src/au_ree_v3/census_restatement_review.py": "Verify scoped native original and restatement value pairs.",
+      "src/au_ree_v3/researcher_resource_rules.py": "Reusable literal label, scope, date and cutoff evidence predicates.",
+      "tests/test_researcher_resource_rules.py": "Guards for policy, admission, precision and gate interactions."
+    },
+    "archived": {},
+    "merged": {},
+    "modified": {
+      "docs/development/CURRENT.md": "Link the current R318 candidate and verification.",
+      "docs/development/research_method_policies_v2.md": "Index approved display policy.",
+      "src/au_ree_v3/census_display_recovery.py": "Collect native statement and header evidence through the existing extractor.",
+      "src/au_ree_v3/census_display_standard.py": "Run governed display rebinding and preserve the existing entries and formal audit.",
+      "src/au_ree_v3/census_raster_resources.py": "Retain actual OCR labels, cell coordinates and same-grid reconciliation.",
+      "src/au_ree_v3/contracts/round_summary.py": "Validate the five registered rules as decision IDs.",
+      "src/au_ree_v3/resource_statement_qualifiers.py": "Expose same-table witnesses for the display policy.",
+      "web/assets/census-standard.mjs": "Show decision evidence and date bounds on the existing page."
+    },
+    "removed": {}
+  },
+  "funnel": {
+    "R-CUTOFF-AS-REPORTED": {
+      "candidate": 3,
+      "passed": 1,
+      "written": 0
+    },
+    "R-DATE-UPPER-BOUND": {
+      "candidate": 3,
+      "passed": 1,
+      "written": 1
+    },
+    "R-EVID-LABEL-IMAGE": {
+      "candidate": 7,
+      "passed": 4,
+      "written": 0
+    },
+    "R-SCOPE-PROJECT-TOTAL": {
+      "candidate": 0,
+      "passed": 0,
+      "written": 0
+    },
+    "R-SRC-RESTATEMENT": {
+      "candidate": 1,
+      "passed": 0,
+      "written": 0
+    }
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "legacy_aggregates_note": "worklist_1180 and gaps_67 retain historical contract counters. Current decisions, counts, and priorities come from the pinned full R317 residual cohort.",
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "multi_deposit_no_reported_total": [],
+  "multi_rule_overlaps": [
+    {
+      "cells": [
+        {
+          "column_id": "mi_treo_kt",
+          "name": "Browns Range Project — Wolverine scope",
+          "project_id": "AU-9bd8e5ed8408cd84d876"
+        }
+      ],
+      "rule_ids": [
+        "R-EVID-LABEL-IMAGE",
+        "R-SRC-RESTATEMENT"
+      ]
+    }
+  ],
+  "phase_measurement_note": "The full field combines two concurrent cold Census builds and the local unittest wall duration. Per-process wall and RSS are retained. Parsing is included in replay, and development wall time is UNMEASURED.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 153.937,
+    "parse": 0,
+    "quick": 0,
+    "reporting": 0.0214
+  },
+  "restatement_conflicts": [
+    {
+      "column_id": "mi_treo_kt",
+      "comparison": "CONFLICT",
+      "cutoff_literal": "0.15 % TREO",
+      "name": "Browns Range Project — Wolverine scope",
+      "originals": [
+        {
+          "locator": "PDF page 1, lines 20-21",
+          "page": 1,
+          "quote": "Measured and Indicated Resources total 5.0 Mt @ 1.13% TREO for 55,400 t",
+          "scope_page": 5,
+          "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+          "source_role": "ORIGINAL",
+          "unit": "t",
+          "value": "55,400"
+        }
+      ],
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "restated_estimate_date": "2025-01-15",
+      "restatement": {
+        "locator": "PDF page 5, lines 26-27",
+        "page": 5,
+        "quote": "Measured and Indicated Resources rose to 5.0 Mt at 1.13% TREO (54,400 tonnes",
+        "scope_page": 5,
+        "sha256": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a",
+        "source_role": "RESTATEMENT",
+        "unit": "tonnes",
+        "value": "54,400"
+      },
+      "restating_document_sha": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a",
+      "scope": "Wolverine deposit",
+      "source_role": "RESTATEMENT"
+    }
+  ],
+  "rule_examples": {
+    "R-CUTOFF-AS-REPORTED": [
+      {
+        "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+        "column_id": "mre_cutoff",
+        "locator": "PDF page 9, line 18",
+        "name": "Gilberton REE Exploration Project — ActivEX",
+        "page": 9,
+        "prior_disposition": "UNRESOLVED",
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "published_at": "",
+        "quote": "for 310,000 ounces gold at a cutoff grade of 0.3g/t gold (ASX Announcement 21st July 2025 – Maiden JORC Inferred Gold Mineral",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": null,
+        "rule_evidence": null,
+        "sha256": "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c",
+        "value": null
+      },
+      {
+        "blocking_reason": "CENSUS_VALUE_PRESENT",
+        "column_id": "mre_cutoff",
+        "locator": "PDF page 16, line 44",
+        "name": "Mt Stirling — Yttria resource scope",
+        "page": 16,
+        "prior_disposition": "PRESERVED",
+        "project_id": "AU-d0ce731e1d8198ffaf58",
+        "published_at": "",
+        "quote": "• Rare Earth Mineral Resources reported above a cut-off grade of 200 ppm TREO-Ce",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": "200 ppm TREO-Ce",
+        "rule_evidence": {
+          "cutoff_basis": "TREO-Ce ppm",
+          "cutoff_witness": {
+            "locator": "PDF page 16, line 44",
+            "physical_page": 16,
+            "quote": "• Rare Earth Mineral Resources reported above a cut-off grade of 200 ppm TREO-Ce",
+            "source_sha256": "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77"
+          },
+          "raw_unit": "ppm",
+          "value": "200 ppm"
+        },
+        "sha256": "c016a2d9fae34fa766a461d7011c18bc56db0a43f843949807e039cb91df6e77",
+        "value": null
+      },
+      {
+        "blocking_reason": "PROJECT_SCOPE_UNBOUND",
+        "column_id": "mre_cutoff",
+        "locator": "PDF page 8, line 88",
+        "name": "Kalkaroo",
+        "page": 8,
+        "prior_disposition": "UNRESOLVED",
+        "project_id": "AU-f46f6d53e7196650495d",
+        "published_at": "2026-05-29",
+        "quote": "5 Details released to the ASX: 10 June 2011 applying an 18% Fe cut-off (Maldorky)",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": null,
+        "rule_evidence": null,
+        "sha256": "90202260c1a843a752c58e5a0637253a9d23c9011f5eeba4b69c60e5568362cf",
+        "value": null
+      }
+    ],
+    "R-DATE-UPPER-BOUND": [
+      {
+        "column_id": "mre_date",
+        "locator": "PDF page 14, line 8",
+        "name": "Yttria REE Project",
+        "page": 14,
+        "project_id": "AU-ee5ca893d12883df35f1",
+        "published_at": "2025-07-31",
+        "quote": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+        "read_method": [
+          "text_layer",
+          "table_structure"
+        ],
+        "rule_evidence": {
+          "date_basis": "UPPER_BOUND_BY_PUBLICATION",
+          "estimate_date_witnesses": [],
+          "publication_date": "2025-07-31",
+          "value": "NOT_DISCLOSED"
+        },
+        "sha256": "eb73f28443e453f9663f7957b0b9d3950d8734cf910543acc213d5ef6742a668",
+        "value": "NOT_DISCLOSED"
+      },
+      {
+        "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+        "column_id": "mre_date",
+        "locator": "PDF page 23, line 13",
+        "name": "Gilberton REE Exploration Project — ActivEX",
+        "page": 23,
+        "prior_disposition": "UNRESOLVED",
+        "project_id": "AU-7135b2eb1d3f193da9a6",
+        "published_at": "",
+        "quote": "The information in this report which relates to the Mineral Resource Estimate on Gilberton Gold Project is based on a report by Mr Bob",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": null,
+        "rule_evidence": null,
+        "sha256": "51ff774dd9d5714f5009a9e5deb1cee77eaf3e13a3a9325f2fb9db687d63ef6c",
+        "value": null
+      },
+      {
+        "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+        "column_id": "mre_date",
+        "locator": "PDF page 16, line 31",
+        "name": "Mt Stirling — Yttria resource scope",
+        "page": 16,
+        "prior_disposition": "UNRESOLVED",
+        "project_id": "AU-d0ce731e1d8198ffaf58",
+        "published_at": "",
+        "quote": "Yttria REE Mineral Resource Estimate in accordance with the JORC (2012) Code",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": null,
+        "rule_evidence": null,
+        "sha256": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+        "value": null
+      }
+    ],
+    "R-EVID-LABEL-IMAGE": [
+      {
+        "blocking_reason": "CENSUS_VALUE_PRESENT",
+        "column_id": "inf_ore_mt",
+        "locator": "PDF page 15, Combined Estimate, raster pixels [185, 312, 230, 322]",
+        "name": "Wudinna Rare Earths Project",
+        "page": 15,
+        "prior_disposition": "PRESERVED",
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "published_at": "",
+        "quote": "90.23",
+        "read_method": [
+          "ocr",
+          "table_structure",
+          "header_inheritance"
+        ],
+        "reported_candidate": "90.23",
+        "rule_evidence": {
+          "cell_bbox": [
+            185,
+            312,
+            230,
+            322
+          ],
+          "label_text_as_read": {
+            "column": [
+              "Total",
+              "Classification Type Mt"
+            ],
+            "row": "inferred"
+          },
+          "read_method": [
+            "ocr",
+            "table_structure",
+            "header_inheritance"
+          ],
+          "value_check": {
+            "inputs": {
+              "ore_mt": "90.23",
+              "treo_grade": "402",
+              "treo_kt": "36,274"
+            },
+            "method": "SAME_TABLE_ARITHMETIC",
+            "status": "PASS"
+          }
+        },
+        "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "value": null
+      },
+      {
+        "blocking_reason": "CENSUS_VALUE_PRESENT",
+        "column_id": "inf_treo_grade",
+        "locator": "PDF page 15, Combined Estimate, raster pixels [245, 312, 287, 322]",
+        "name": "Wudinna Rare Earths Project",
+        "page": 15,
+        "prior_disposition": "PRESERVED",
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "published_at": "",
+        "quote": "402",
+        "read_method": [
+          "ocr",
+          "table_structure",
+          "header_inheritance"
+        ],
+        "reported_candidate": "402",
+        "rule_evidence": {
+          "cell_bbox": [
+            245,
+            312,
+            287,
+            322
+          ],
+          "label_text_as_read": {
+            "column": [
+              "Total",
+              "TREO ppm"
+            ],
+            "row": "inferred"
+          },
+          "read_method": [
+            "ocr",
+            "table_structure",
+            "header_inheritance"
+          ],
+          "value_check": {
+            "inputs": {
+              "ore_mt": "90.23",
+              "treo_grade": "402",
+              "treo_kt": "36,274"
+            },
+            "method": "SAME_TABLE_ARITHMETIC",
+            "status": "PASS"
+          }
+        },
+        "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "value": null
+      },
+      {
+        "blocking_reason": "CENSUS_VALUE_PRESENT",
+        "column_id": "inf_treo_kt",
+        "locator": "PDF page 15, Combined Estimate, raster pixels [549, 312, 601, 322]",
+        "name": "Wudinna Rare Earths Project",
+        "page": 15,
+        "prior_disposition": "PRESERVED",
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "published_at": "",
+        "quote": "36,274",
+        "read_method": [
+          "ocr",
+          "table_structure",
+          "header_inheritance"
+        ],
+        "reported_candidate": "36.274",
+        "rule_evidence": {
+          "cell_bbox": [
+            549,
+            312,
+            601,
+            322
+          ],
+          "label_text_as_read": {
+            "column": [
+              "Total",
+              "TREO tonnes"
+            ],
+            "row": "inferred"
+          },
+          "read_method": [
+            "ocr",
+            "table_structure",
+            "header_inheritance"
+          ],
+          "value_check": {
+            "inputs": {
+              "ore_mt": "90.23",
+              "treo_grade": "402",
+              "treo_kt": "36,274"
+            },
+            "method": "SAME_TABLE_ARITHMETIC",
+            "status": "PASS"
+          }
+        },
+        "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "value": null
+      }
+    ],
+    "R-SCOPE-PROJECT-TOTAL": [
+      {
+        "column_id": "mre_scope",
+        "locator": "PDF page 6, lines 28-35",
+        "name": "Mount Ridley — Blocks 1 and 2 resource scope",
+        "page": 6,
+        "prior_disposition": "CONTROL_ALREADY_DISPLAYED",
+        "project_id": "AU-3651cf8448b9227adcf5",
+        "published_at": "",
+        "quote": "Table 3 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by individual Rare Earth Oxide grades (using a >300 ppm TREO cut-off) Block Id Ce2O3 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sm2O3 Tb4O7 Tm2O3 Y2O3 Yb2O3 ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm Block 1 146.2 30.7 17.0 12.0 33.9 6.0 104.1 2.2 124.3 33.3 32.8 5.1 2.4 181.6 14.1 Block 2 177.9 36.6 21.3 13.8 40.3 7.6 137.7 2.8 167.0 39.1 37.6 6.2 3.0 239.1 17.1 Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": "Table 3 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by individual Rare Earth Oxide grades (using a >300 ppm TREO cut-off) Block Id Ce2O3 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sm2O3 Tb4O7 Tm2O3 Y2O3 Yb2O3 ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm Block 1 146.2 30.7 17.0 12.0 33.9 6.0 104.1 2.2 124.3 33.3 32.8 5.1 2.4 181.6 14.1 Block 2 177.9 36.6 21.3 13.8 40.3 7.6 137.7 2.8 167.0 39.1 37.6 6.2 3.0 239.1 17.1 Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+        "rule_evidence": {
+          "scope_basis": "PROJECT_TOTAL",
+          "scope_witness": {
+            "locator": "PDF page 6, lines 28-35",
+            "physical_page": 6,
+            "quote": "Table 3 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by individual Rare Earth Oxide grades (using a >300 ppm TREO cut-off) Block Id Ce2O3 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sm2O3 Tb4O7 Tm2O3 Y2O3 Yb2O3 ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm Block 1 146.2 30.7 17.0 12.0 33.9 6.0 104.1 2.2 124.3 33.3 32.8 5.1 2.4 181.6 14.1 Block 2 177.9 36.6 21.3 13.8 40.3 7.6 137.7 2.8 167.0 39.1 37.6 6.2 3.0 239.1 17.1 Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+            "source_sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+          }
+        },
+        "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170",
+        "value": null
+      },
+      {
+        "column_id": "mre_scope",
+        "locator": "PDF page 28, line 32",
+        "name": "Koppamurra Rare Earths Project",
+        "page": 28,
+        "prior_disposition": "CONTROL_ALREADY_DISPLAYED",
+        "project_id": "AU-49b538453133bd968e8d",
+        "published_at": "2026-06-25",
+        "quote": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+        "rule_evidence": {
+          "scope_basis": "PROJECT_TOTAL",
+          "scope_witness": {
+            "locator": "PDF page 28, line 32",
+            "physical_page": 28,
+            "quote": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+            "source_sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+          }
+        },
+        "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01",
+        "value": null
+      },
+      {
+        "column_id": "mre_scope",
+        "locator": "PDF page 85, line 16",
+        "name": "Coburn Mineral Sands Project",
+        "page": 85,
+        "prior_disposition": "CONTROL_ALREADY_DISPLAYED",
+        "project_id": "AU-73549b8a9b1c6faf55eb",
+        "published_at": "",
+        "quote": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North",
+        "rule_evidence": {
+          "scope_basis": "PROJECT_TOTAL",
+          "scope_witness": {
+            "locator": "PDF page 85, line 16",
+            "physical_page": 85,
+            "quote": "Table A Coburn Project JORC 2012 Global Mineral Resources – Amy South and Amy North",
+            "source_sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc"
+          }
+        },
+        "sha256": "4c72f11eee2d90b26be20bd831496235a47bd8d8f2a8ae65d2d0fbb116abaddc",
+        "value": null
+      }
+    ],
+    "R-SRC-RESTATEMENT": [
+      {
+        "blocking_reason": "VALUE_CONFLICT",
+        "column_id": "mi_treo_kt",
+        "locator": "PDF page 5, lines 26-27",
+        "name": "Browns Range Project — Wolverine scope",
+        "page": 5,
+        "prior_disposition": "UNRESOLVED",
+        "project_id": "AU-9bd8e5ed8408cd84d876",
+        "quote": "Measured and Indicated Resources rose to 5.0 Mt at 1.13% TREO (54,400 tonnes",
+        "read_method": [
+          "text_layer"
+        ],
+        "reported_candidate": "54,400",
+        "rule_evidence": null,
+        "scope_page": 5,
+        "sha256": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a",
+        "source_role": "RESTATEMENT",
+        "unit": "tonnes",
+        "value": null
+      },
+      {
+        "column_id": "mi_ore_mt",
+        "locator": "PDF page 7, lines 25-26",
+        "name": "Charley Creek REE Project — TOTAL INDICATED RESOURCES resource scope",
+        "original": {
+          "locator": "PDF page 2, lines 20-21",
+          "page": 2,
+          "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275 160,900 195,580",
+          "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659"
+        },
+        "page": 7,
+        "prior_disposition": "CONTROL_ALREADY_DISPLAYED",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "published_at": "2013-04-15",
+        "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+        "read_method": [
+          "text_layer",
+          "table_structure"
+        ],
+        "reported_candidate": "386.860000",
+        "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "value": null
+      },
+      {
+        "column_id": "mi_treo_kt",
+        "locator": "PDF page 7, lines 25-26",
+        "name": "Charley Creek REE Project — TOTAL INDICATED RESOURCES resource scope",
+        "original": {
+          "locator": "PDF page 2, lines 20-21",
+          "page": 2,
+          "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275 160,900 195,580",
+          "sha256": "6e5669a2238c3eb94f59ccae5fa1e4aea9eaef608c00840ebc8b6fa4ff0f6659"
+        },
+        "page": 7,
+        "prior_disposition": "CONTROL_ALREADY_DISPLAYED",
+        "project_id": "AU-d9fb1b1e3e2ec9fa0851",
+        "published_at": "2013-04-15",
+        "quote": "TOTAL INDICATED RESOURCES 386,860,000 295 114,050,000 27,275,000 160,900,000 195,580,000",
+        "read_method": [
+          "text_layer",
+          "table_structure"
+        ],
+        "reported_candidate": "114.050000",
+        "sha256": "40b378004d36b7b852cb7990438a126a84b0827a0ec4042ad3f7524923622f70",
+        "value": null
+      }
+    ]
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "all_keys": 4185,
+    "chromium": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 1,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "dual_cold_replays": {
+      "artifacts": {
+        "census.csv": "b8dc5d4d6b3c525c2bd3b08742db1664f1d7f2975b5177b9fa55254998426955",
+        "census.json": "6b1a350fdb047e4cc4cbcdcc42e193dc030429602f94f297823055cb5718d679",
+        "census_long.csv": "1985d5d2e7098347a56a29e194fc9cccaae7f8809da6bdbb91a7e740cff79e57",
+        "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+        "manifest.json": "a363f3eaac2bf3bf995f87472484696199e8e2efdd5774dbc357051d0b97bc2a",
+        "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f",
+        "researcher_rebinding.json.gz": "6b9c9ca1de27dc9eb0d5241603b9666c48f2c4ad1f8d09cd66af3449f5ba10d1"
+      },
+      "cases": {
+        "a": {
+          "exit_code": 2,
+          "peak_rss_kib": 513524,
+          "seconds": 128.219,
+          "side": "a"
+        },
+        "b": {
+          "exit_code": 2,
+          "peak_rss_kib": 502124,
+          "seconds": 128.524,
+          "side": "b"
+        }
+      },
+      "status": "PASS"
+    },
+    "fixed_ledger_keys": 2721,
+    "new_intakes": 0,
+    "oracle": "Independent pdftotext readback from both CAS and exact frozen formal CSV comparison",
+    "original_pages": 9799,
+    "original_pdf_count": 227,
+    "prior_main_ci_only": true,
+    "read_only_frozen_science": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "release_publication": "BLOCKED",
+    "remaining_classifications": {
+      "DATA_GAP": 973,
+      "RULE_LIMIT": 2,
+      "UNRESOLVED": 1541
+    },
+    "replayed_prior_formal_values": 91,
+    "round_proof": {
+      "gzip_sha256": "6b9c9ca1de27dc9eb0d5241603b9666c48f2c4ad1f8d09cd66af3449f5ba10d1",
+      "path": "docs/research/census_researcher_rebinding_r318.json.gz"
+    },
+    "unit": {
+      "log_sha256": "657cce26fd1a26c031db53184c9245e4f8be76206c2e686d1e6291534c0a28b6",
+      "passed": 1124,
+      "ran": 1249,
+      "seconds": 25.413,
+      "skipped": 125
+    }
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  },
+  "worklist_r318": [
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 68,
+      "column_id": "hree_dytb"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 64,
+      "column_id": "latest_study"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 64,
+      "column_id": "magnet_reo"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 64,
+      "column_id": "ndpr"
+    },
+    {
+      "blocker": "APPLICABILITY_UNPROVEN",
+      "cells_with_originals_in_cas": 61,
+      "column_id": "planned_start"
+    },
+    {
+      "blocker": "APPLICABILITY_UNPROVEN",
+      "cells_with_originals_in_cas": 58,
+      "column_id": "forecast_annual_output"
+    },
+    {
+      "blocker": "APPLICABILITY_UNPROVEN",
+      "cells_with_originals_in_cas": 58,
+      "column_id": "product"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 51,
+      "column_id": "coordinates"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 51,
+      "column_id": "mi_treo_kt"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 49,
+      "column_id": "inf_treo_kt"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 49,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 48,
+      "column_id": "deposit_type"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 47,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 44,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 41,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 40,
+      "column_id": "el_ho2o3"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 40,
+      "column_id": "el_lu2o3"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 39,
+      "column_id": "el_er2o3"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 39,
+      "column_id": "el_eu2o3"
+    },
+    {
+      "blocker": "EVIDENCE_UNBOUND",
+      "cells_with_originals_in_cas": 39,
+      "column_id": "el_gd2o3"
+    }
+  ]
+}
