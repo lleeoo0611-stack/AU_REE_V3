@@ -17,6 +17,9 @@ MI_FIELDS = frozenset({"mi_ore_mt", "mi_treo_grade", "mi_treo_kt"})
 INF_FIELDS = ("inf_ore_mt", "inf_treo_grade", "inf_treo_kt")
 _INFERRED = re.compile(r"\bInferred\b", re.I)
 _OTHER_CATEGORY = re.compile(r"\b(?:Measured|Indicated)\b", re.I)
+_INFERRED_ESTIMATE = re.compile(r"\bInferred\s+(?:Mineral Resource(?:\s+Estimate)?|MRE)\b", re.I)
+_TABLE_CAPTION = re.compile(r"^\s*Table\s+[A-Z]?\d+(?:[.-]\d+)?\b", re.I)
+_PAGE_LINE = re.compile(r"\bline (\d+)\b")
 _OXIDE_PAGE = re.compile(r"\b(?:TREO|MREO|NdPr|oxide|JORC|Mineral Resource|tenements?|easting|northing|MGA Zone|latitude|longitude)\b", re.I)
 _SPECIATION = re.compile(r"\b(?:Ce2O3|CeO2|Dy2O3|Nd2O3|Pr6O11|Y2O3|TREO)\b", re.I)
 _GRADE_GROUPS = {"ndpr": ("Nd2O3", "Pr6O11"), "hree_dytb": ("Dy2O3", "Tb4O7")}
@@ -27,6 +30,43 @@ _MREO_NDPR_SHARE = re.compile(
     r"\bMREO\s*(?:\([^)]{1,100}\))?\s+(?:is|contains|comprises)\s+(?:[~≈]\s*|approximately\s+)?"
     r"(?P<share>\d{1,3}(?:\.\d+)?)\s*%\s*NdPr\b", re.I,
 )
+
+
+def has_inferred_estimate_caption(project):
+    return any(_INFERRED_ESTIMATE.search(item["evidence"].get("quote") or "")
+               for item in project["cells"]["mre_scope"]["entries"])
+
+
+def _inferred_estimate_caption(scopes, measurements, survey):
+    selected = {item.get("statement_id") for item in measurements}
+    if len(selected) != 1 or None in selected or "" in selected:
+        return None
+    attributed = [item["evidence"] for item in scopes if item.get("statement_id") in selected
+                  and _INFERRED_ESTIMATE.search(item["evidence"].get("quote") or "")]
+    if not attributed:
+        return None
+    for item in scopes:
+        proof = item["evidence"]
+        quote = proof.get("quote") or ""
+        if not proof.get("page") or not _TABLE_CAPTION.match(quote) or not _INFERRED_ESTIMATE.search(quote):
+            continue
+        parent = next((p for p in attributed if p.get("page") and abs(proof["page"] - p["page"]) <= 1
+                       and survey.witness(p["sha256"], p["page"], p["quote"])), None)
+        if parent is None:
+            continue
+        location = _PAGE_LINE.search(proof.get("locator") or "")
+        if not location or not (document := survey.document(proof["sha256"])):
+            continue
+        lines = document.pages[proof["page"] - 1].splitlines()
+        start = int(location[1]) - 1
+        region = []
+        for line in lines[start:]:
+            if region and _TABLE_CAPTION.match(line):
+                break
+            region.append(line.strip())
+        if region and not _OTHER_CATEGORY.search(" ".join(region)):
+            yield {**proof, "linked_selection": {**{k: parent.get(k) for k in ("sha256", "page", "locator", "quote")},
+                                                 "statement_id": next(iter(selected))}}
 
 
 def inferred_proof(project, survey):
@@ -41,9 +81,13 @@ def inferred_proof(project, survey):
     original = {item["evidence"].get("sha256") for item in scopes + measurements}
     if len(original) != 1:
         return None
+    if any(_OTHER_CATEGORY.search(item["evidence"].get("quote") or "") for item in scopes):
+        return None
     samples = [p["evidence"] for p in scopes if p["category"] == "INFERRED_ONLY"
                and _INFERRED.search(p["evidence"].get("quote") or "")]
-    if not samples or any(_OTHER_CATEGORY.search(item["evidence"].get("quote") or "") for item in scopes):
+    if not samples:
+        samples = list(_inferred_estimate_caption(scopes, measurements, survey))
+    if not samples:
         review = project.get("inferred_class_review") or {}
         identities = {p.get("statement_id") for p in scopes + measurements}
         if (review.get("class") != "INFERRED_ONLY" or review.get("sha256") not in original
@@ -53,7 +97,9 @@ def inferred_proof(project, survey):
         samples = [review]
     for proof in samples:
         if proof["page"] and survey.witness(proof["sha256"], proof["page"], proof["quote"]):
-            return {k: proof.get(k) for k in ("sha256", "page", "locator", "quote", "published_at", "url")} | {
+            return {k: proof[k] for k in (
+                "sha256", "page", "locator", "quote", "published_at", "url", "linked_selection"
+            ) if k in proof} | {
                 "rule_id": INFERRED_ONLY, "decision_detail": "INFERRED_ONLY_MRE", "classification": "INFERRED_ONLY",
             }
     return None

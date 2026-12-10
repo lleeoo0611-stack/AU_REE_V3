@@ -14,7 +14,7 @@ from .census_binding_loop import (
     prioritize_bindings, snapshot_hash, stop_check, terminal_summary, validate_terminal,
 )
 from .census_binding_resources import (
-    BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, inferred_proof, native_printed_oxide_controls,
+    BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, has_inferred_estimate_caption, inferred_proof, native_printed_oxide_controls,
     oxide_crosscheck, oxide_panels, paired_oxide_grade_sums, published_magnet_residual,
 )
 from .census_display import standard_coverage
@@ -437,7 +437,9 @@ def _eligible_groups(grouped, cohort, trial, prior, stamp):
 def _reopen_scoped_estimate_fields(board, grouped, active):
     for project in board["projects"]:
         pid = project["project_id"]
-        fields = {"ndpr", "hree_dytb"} | (MI_FIELDS if project.get("inferred_class_review") else set())
+        fields = {"ndpr", "hree_dytb"}
+        if project.get("inferred_class_review") or has_inferred_estimate_caption(project):
+            fields.update(MI_FIELDS)
         active[pid].update({field: row for field, row in grouped[pid].items() if field in fields})
 
 

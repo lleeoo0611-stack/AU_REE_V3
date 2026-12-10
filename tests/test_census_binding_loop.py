@@ -61,6 +61,20 @@ class CensusBindingTests(unittest.TestCase):
         cells["mi_ore_mt"] = {"entries": [item]}
         self.assertIsNone(inferred_proof({"cells": cells}, witness))
 
+    def test_native_inferred_caption_can_supply_the_unbound_scope_category(self):
+        caption = "Table 1: Example Inferred Mineral Resource Estimate"
+        native = SimpleNamespace(pages=[caption + "\nTotal Inferred 25 Mt 1,850 ppm"])
+        release = {"sha256": SHA, "page": 1, "locator": "PDF page 1, line 1", "quote": caption}
+        selected = {"category": "INFERRED_ONLY", "statement_id": "current-mre", "evidence": release}
+        cells = {field: {"entries": []} for field in ("mi_ore_mt", "mi_treo_grade", "mi_treo_kt")}
+        cells.update({field: {"entries": [selected]} for field in ("inf_ore_mt", "inf_treo_grade", "inf_treo_kt")})
+        cells["mre_scope"] = {"entries": [{**selected, "category": ""}]}
+        survey = SimpleNamespace(document=lambda sha: native, witness=lambda sha, page, quote: quote in native.pages[0])
+        proof = inferred_proof({"cells": cells}, survey)
+        self.assertEqual(proof["linked_selection"]["statement_id"], "current-mre")
+        native.pages[0] += "\n" * 20 + "Measured 4 Mt"
+        self.assertIsNone(inferred_proof({"cells": cells}, survey))
+
     def test_oxide_panel_uses_reported_decimal_precision(self):
         grades = "168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2".split()
         panel = [(value, ORIGINAL, {"raw_value": value, "raw_unit": "ppm"}) for value in grades]
