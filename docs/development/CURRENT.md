@@ -585,3 +585,5 @@ R323 用同版、同範圍的原報總品位和磁性氧化物合計核對 Cowal
 R324 以同一列的原報 MREO 與 NdPr 品位，加上發行人的比例陳述交叉核對 Barkly 的 Dy＋Tb 展示品位。另回讀 218 頁可用 OCR。[輪次摘要](../research/round_summary_r324.json) · [核對與重播](../research/census_field_binding_loop_r324.md)
 
 R325 新增同版已選估算與 Inferred 原件表題的核驗，Aileron、Kennedy、Mons 共 9 格 M&I 判不適用。四項停止條件均成立時才產生最終收據。[輪次摘要](../research/round_summary_r325.json) · [原件與重播](../research/census_field_binding_loop_r325.md)
+
+R326 完成前一候選排定的 1,148 頁 OCR，新增 1,146 頁可讀結果，留下 2 頁讀取失敗的收據。歷史原件按 SHA 從本機封存查核。[輪次摘要](../research/round_summary_r326.json) · [原件與重播](../research/census_field_binding_loop_r326.md)
