@@ -1,0 +1,11 @@
+{
+  "schema": "census-binding-keywords-v1",
+  "families": {
+    "mre": ["Mineral Resource", "Inferred", "Indicated", "Measured", "TREO", "Mt", "cut-off", "JORC"],
+    "oxide": ["rare earth oxide", "NdPr", "Dy+Tb", "MREO", "TREO", "ppm", "cerium", "lanthanum", "magnet rare earth"],
+    "coordinates": ["easting", "northing", "latitude", "longitude", "MGA Zone", "GDA2020", "GDA94"],
+    "tenements": ["tenement", "exploration licence", "mining lease", "licence schedule"],
+    "descriptive": ["deposit", "construction", "commissioning", "production", "Scoping", "PFS", "DFS", "BFS", "annual output", "product"],
+    "identity": ["project", "issuer", "announcement", "ASX", "website", "location", "company"]
+  }
+}

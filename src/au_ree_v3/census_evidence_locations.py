@@ -91,7 +91,8 @@ def _matches_for_line(text, resource_zone):
                     yield f"{prefix}_{suffix}", match
 
 
-def _line_locations(edition, physical, text, method):
+def resource_attempts_from_text(edition, physical, text, method):
+    """Return original layout or OCR locations without assigning them to the Census."""
     original = text.splitlines()
     windows = tuple(bool(_MRE.search(line)) for line in original)
     for index, source in enumerate(original):
@@ -190,7 +191,7 @@ class OriginalLocationIndex:
             return {}, {"status": "TABLE_PARSE_FAILED", "pages": 0}
         found = defaultdict(list)
         for page, text in enumerate(pages, 1):
-            for field, record in _line_locations(edition, page, text, "text_layer"):
+            for field, record in resource_attempts_from_text(edition, page, text, "text_layer"):
                 found[field].append(record)
         for field, record in _table_locations(edition, survey):
             found[field].append(record)
@@ -214,7 +215,7 @@ class OriginalLocationIndex:
         unreadable = []
         for page in original.ocr_pages:
             if page.text:
-                for field, record in _line_locations(edition, page.page, page.text, "ocr"):
+                for field, record in resource_attempts_from_text(edition, page.page, page.text, "ocr"):
                     found[field].append(record)
             else:
                 unreadable.append(page.page)

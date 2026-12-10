@@ -62,7 +62,7 @@ def _read_baseline(root, baseline):
     return doc, manifest, cohort, prior, digest(ledger_bytes)
 
 
-def _display_environment(root, source_path, cas, manifest):
+def display_environment(root, source_path, cas, manifest):
     prior_inputs = manifest["inputs"]
     source_digest = prior_inputs["source_manifest_sha256"]
     source_manifest = json.loads(checked_source_bytes(source_path, source_digest))
@@ -480,7 +480,7 @@ def _receipt(doc, cohort, environment):
 
 def run_census_rule_trial(root, baseline, sources, assets, out):
     doc, manifest, cohort, prior, ledger_sha = _read_baseline(root, baseline)
-    environment = _display_environment(root, sources, assets, manifest)
+    environment = display_environment(root, sources, assets, manifest)
     chosen, report = _receipt(doc, cohort, environment)
     doc.pop("candidate_id")
     for project in doc["projects"]:

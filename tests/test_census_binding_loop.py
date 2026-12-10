@@ -1,0 +1,100 @@
+from decimal import Decimal
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from au_ree_v3.census_binding_loop import (
+    ablation, audit_result, audit_sample, build_decision_queue, prioritize_bindings, terminal_summary, validate_terminal,
+)
+from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck
+from au_ree_v3.census_binding_run import _choose
+from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
+from au_ree_v3.contracts.round_summary import _binding_loop_violations
+from au_ree_v3.researcher_resource_rules import INFERRED_ONLY
+
+
+SHA = "4" * 64
+ORIGINAL = {"sha256": SHA, "page": 6, "locator": "PDF page 6, line 9", "quote": "Global Inferred Mineral Resource",
+            "rule_id": INFERRED_ONLY}
+
+
+class CensusBindingTests(unittest.TestCase):
+    def test_datum_alone_and_single_drill_collar_are_not_a_project_pair(self):
+        self.assertIsNone(reported_coordinate_pair("MGA Zone 50, Datum GDA94"))
+        self.assertIsNone(reported_coordinate_pair("Collar Easting 533214 Northing 6521394, MGA Zone 50 GDA94"))
+        with patch("au_ree_v3.census_field_binding.transform_site_to_wgs84", return_value=(
+                Decimal("117.34953"), Decimal("-31.44168"))) as command:
+            point = reported_coordinate_pair("Easting 533214 Northing 6521394, MGA Zone 50 Datum GDA94")
+        self.assertEqual(point["coordinates"], ["-31.44168", "117.34953"])
+        command.assert_called_once_with("533214", "6521394", "EPSG:28350")
+
+    def test_expected_commissioning_does_not_establish_stage(self):
+        self.assertIsNone(descriptive_value("development_stage", "construction, with commissioning expected in Q4"))
+        self.assertEqual(descriptive_value("planned_start", "first production expected in 2028")["value"], "2028")
+
+    def test_registered_cover_does_not_attribute_another_projects_study(self):
+        project = SimpleNamespace(project_id="owner", name="Target", aliases=())
+        edition = {"project_ids": ["owner"]}
+        with patch("au_ree_v3.census_field_binding.index_scope_aliases", return_value=("Target",)):
+            self.assertTrue(local_project_context("The PFS was published today.", "Results", "Target Project", project, edition))
+            self.assertFalse(local_project_context("The Caldeira Project published a DFS.", "Target", "Target Project",
+                                                   project, edition))
+
+    def test_latest_same_day_values_must_agree(self):
+        options = [{**ORIGINAL, "value": "PFS", "published_at": "2025-12-01"},
+                   {**ORIGINAL, "value": "DFS", "published_at": "2025-12-01"}]
+        self.assertEqual(newest_binding(options), (None, "VALUE_CONFLICT"))
+        options[0] = {**options[0], "published_at": "2025-11-30"}
+        self.assertEqual(newest_binding(options)[0]["value"], "DFS")
+
+    def test_disclosed_inferred_scope_terminalizes_only_unoccupied_mi_fields(self):
+        item = {"evidence": ORIGINAL, "category": "INFERRED_ONLY"}
+        cells = {field: {"entries": []} for field in ("mi_ore_mt", "mi_treo_grade", "mi_treo_kt")}
+        cells.update({field: {"entries": [item]} for field in ("mre_scope", "inf_ore_mt", "inf_treo_grade", "inf_treo_kt")})
+        witness = SimpleNamespace(witness=lambda sha, page, quote: sha == SHA and page == 6)
+        proof = inferred_proof({"cells": cells}, witness)
+        self.assertTrue(validate_terminal("NOT_APPLICABLE", proof))
+        _, outcomes = ablation({("mount-ridley", "mi_treo_kt"): [{**proof, "proof": proof, "blocking_reason": ""}]}, _choose)
+        self.assertEqual(outcomes["scenarios"]["B0"]["written"], 0)
+        self.assertEqual(outcomes["by_rule"][INFERRED_ONLY]["independent_non_present"], 1)
+        cells["mi_ore_mt"] = {"entries": [item]}
+        self.assertIsNone(inferred_proof({"cells": cells}, witness))
+
+    def test_oxide_panel_uses_reported_decimal_precision(self):
+        grades = "168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2".split()
+        panel = [(value, ORIGINAL, {"raw_value": value, "raw_unit": "ppm"}) for value in grades]
+        self.assertEqual(oxide_crosscheck(panel, "889")["status"], "PASS")
+        self.assertEqual(oxide_crosscheck(panel, "1000")["status"], "FAIL")
+        self.assertEqual(oxide_crosscheck(panel[:-1], "889")["status"], "BLOCKED")
+
+    def test_terminal_evidence_cannot_be_inferred_from_one_method(self):
+        evidence = {"documents": [{"methods": ["text_layer"], "all_pages_read": True, "attempt_result": "NOT_IN_SOURCE"}],
+                    "keywords_sha256": SHA, "attempts": [{"status": "NO_MATCH"}]}
+        self.assertFalse(validate_terminal("NOT_IN_SOURCES", evidence))
+        evidence["documents"][0]["methods"].append("ocr")
+        self.assertTrue(validate_terminal("NOT_IN_SOURCES", evidence))
+        self.assertFalse(validate_terminal("NEEDS_RESEARCHER_DECISION", {
+            **ORIGINAL, "candidate_value": "42", "draft": {"proposal": "Allow a new classification", "unlocks": [("p", "column")]}
+        }))
+        self.assertEqual(build_decision_queue([]), [])
+
+    def test_seeded_audit_and_total_terminal_grid(self):
+        rows = [{"project_id": f"p{p}", "column_id": f"f{f}", "state": "NOT_IN_SOURCES" if f == 1 else "UNRESOLVED",
+                 "changed": f == 1} for p in range(93) for f in range(45)]
+        sample = audit_sample(rows, 20261210)
+        self.assertEqual(len(sample), 10)
+        self.assertEqual(sample, audit_sample(list(reversed(rows)), 20261210))
+        outcome = audit_result(sample, [{"status": "CHECKED"}] * 9 + [{"status": "MISSED_COMPATIBLE_VALUE"}], 20261210)
+        self.assertEqual(outcome["status"], "FAIL")
+        self.assertEqual(terminal_summary(rows)["total"], 4185)
+        self.assertNotEqual(list(_binding_loop_violations({})), [])
+
+    def test_unchanged_zero_groups_are_skipped_until_dependency_changes(self):
+        row = {"column_id": "coordinates", "blocking_reason": "EVIDENCE_UNBOUND", "cells_with_cas_originals": 39}
+        prior = {("coordinates", "EVIDENCE_UNBOUND"): {"cas_sha256": "a", "policy_sha256": "b", "locations": 0, "writes": 0}}
+        self.assertEqual(prioritize_bindings([row], prior, cas_sha="a", policy_sha="b"), [])
+        self.assertEqual(prioritize_bindings([row], prior, cas_sha="a", policy_sha="c"), [row])
+
+
+if __name__ == "__main__":
+    unittest.main()

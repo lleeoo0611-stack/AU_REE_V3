@@ -273,6 +273,20 @@ function showEvidence(project, column) {
   element("p", project.project_id, panel);
   element("p", states[cell.status], panel);
   if (cell.status_reason) element("p", reasonLabel(cell.status_reason, "zh-Hant"), panel);
+  if (cell.applicability_evidence?.decision_detail === "INFERRED_ONLY_MRE") {
+    const proof = cell.applicability_evidence;
+    element("p", `同範圍資源估算僅有 Inferred 類別 · ${proof.rule_id}`, panel);
+    element("blockquote", proof.quote, panel);
+    element("p", `${proof.locator} · SHA-256 ${proof.sha256}`, panel);
+    const url = publicSourceURL(proof.url, proof.page);
+    if (url) {
+      const link = element("a", `原件第 ${proof.page} 頁`, panel);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
+
   const classReview = column.id.startsWith("mi_") ? project.inferred_class_review : null;
   const oxideReview = column.id.startsWith("el_") ? project.oxide_table_review : null;
   const disclosure = classReview ?? oxideReview;

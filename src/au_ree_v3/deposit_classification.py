@@ -451,3 +451,19 @@ def deposit_description_reviews(census_receipt, editions):
                         "temporal_decision_id": temporal["decision_id"]},
         })
     return tuple(records)
+
+
+def registered_deposit_description(quote):
+    """Identify an unambiguous existing deposit code in an affirmative description."""
+    if _TENTATIVE.search(quote) or _NON_ASSERTION.search(quote):
+        return None
+    explicit = [code for code, pattern in _DIRECT_TYPES.items() if pattern.search(quote)]
+    if len(explicit) == 1:
+        return explicit[0], APPROVED_LABELS[explicit[0]]
+    if not (_INTERPRETATION.search(quote) or _ASSERTED_HOST_STYLE.search(quote) or _CONFIRMED_CLAY.search(quote)):
+        return None
+    order = ("IONIC_ADSORPTION_CLAY_HOSTED_REE", "CARBONATITE_HOSTED_REO", "HEAVY_MINERAL_SANDS", "iac", "hard", "placer")
+    matched = [code for code in order if re.search(_STYLE_WORDING[code], quote, re.I)]
+    if len(matched) == 1 or matched == ["IONIC_ADSORPTION_CLAY_HOSTED_REE", "iac"]:
+        return matched[0], APPROVED_LABELS[matched[0]]
+    return None

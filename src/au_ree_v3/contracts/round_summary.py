@@ -6,7 +6,7 @@ import math
 import re
 
 from au_ree_v3.blocker_forecast import census_v1_freeze_ready
-from au_ree_v3.researcher_resource_rules import SCREENS as CENSUS_RESEARCHER_DECISIONS
+from au_ree_v3.researcher_resource_rules import DECISION_SCREENS as CENSUS_RESEARCHER_DECISIONS
 
 SCHEMA = "round-summary-v1"
 SUMMARY_PATH = re.compile(r"docs/research/round_summary_r([1-9][0-9]*[a-z]?)\.json")
@@ -151,6 +151,37 @@ def validate_round_summary(document, *, phase_fields=None):
     return errors
 
 
+def _binding_loop_violations(document):
+    labels = {"PRESENT", "NOT_IN_SOURCES", "NOT_APPLICABLE", "NEEDS_RESEARCHER_DECISION", "UNRESOLVED"}
+    terminal = document.get("terminal_states", {})
+    counts = terminal.get("counts", {})
+    columns = terminal.get("by_column", {})
+    if (terminal.get("total") != 4185 or not _integer_counts(counts, labels)
+            or sum(counts.values()) != 4185 or len(columns) != 45
+            or any(not _integer_counts(values, labels) or sum(values.values()) != 93 for values in columns.values())
+            or any(sum(v[key] for v in columns.values()) != counts[key] for key in labels)):
+        yield "Binding rounds require an accounted 93×45 terminal ledger."
+    if type(document.get("progress_numeric_present")) is not int or document["progress_numeric_present"] < 0:
+        yield "Binding rounds require a nonnegative numeric PRESENT increment."
+    queue = document.get("decision_queue")
+    if not isinstance(queue, list) or any(
+        not isinstance(draft, dict) or type(draft.get("unlock_count")) is not int or draft["unlock_count"] <= 1
+        or not draft.get("proposal") or not draft.get("simulation_sha256") for draft in queue
+    ):
+        yield "Each queued rule proposal needs a dry run unlocking multiple cells."
+    audit = document.get("audit", {})
+    if (not isinstance(audit, dict) or not {"sample_size", "seed", "missed", "missed_cells", "status"} <= audit.keys()
+            or type(audit["seed"]) is not int or not _integer_counts(
+                {k: audit[k] for k in ("sample_size", "missed")}, {"sample_size", "missed"})
+            or not isinstance(audit["missed_cells"], list) or audit["missed"] != len(audit["missed_cells"])):
+        yield "Binding rounds require a reproducible audit and its missed cells."
+    stop = document.get("stop_check", {})
+    expected = {"all_cells_settled", "last_two_rounds_zero_numeric", "last_audit_at_most_five_percent",
+                "final_audit_at_most_five_percent"}
+    if set(stop) != expected or any(type(value) is not bool for value in stop.values()):
+        yield "Binding rounds require all four explicit stopping conditions."
+
+
 def _unique_object(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -188,6 +219,8 @@ def round_summary_violations(base, candidate):
         round_id = SUMMARY_PATH.fullmatch(path)[1]
         phase_fields = _PHASE_FIELDS.get(round_id, _PHASES) if governed_timing and path != R83_SUMMARY else None
         violations = validate_round_summary(document, phase_fields=phase_fields)
+        if int(re.match(r"\d+", round_id)[0]) >= 320 and isinstance(document, dict):
+            violations.extend(_binding_loop_violations(document))
         if path in timelines and isinstance(document, dict):
             violations.extend(_freeze_violations(document, timelines[path]))
         if violations:
