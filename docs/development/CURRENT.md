@@ -569,3 +569,5 @@ R316 完成預估年產欄 72 個空格的逐格查核，保留 1,668 格有值�
 R317 完成產品欄 69 個空格的原件和用途核對。候選維持 1,668 格有值。[逐格查核與雙 CAS 重播](../research/census_product_role_review_r317.md)
 
 R318 啟用五條研究者展示規則。以兩份 CAS 重播 R317 逐格清冊，候選增至 1,669 格。[實測、逐格收據與限制](../research/census_researcher_rebinding_r318.md)
+
+R319 以同一候選集檢驗五條規則，完整處理 R318 的 1,836 格。展示候選有 1,669 格。[對照實驗與雙 CAS 重播](../research/census_full_evidence_rule_trial_r319.md)

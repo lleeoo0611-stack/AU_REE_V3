@@ -1,0 +1,4341 @@
+{
+  "attempt_result_cell_totals": {
+    "LABEL_AMBIGUOUS": 316,
+    "LOCATED": 550,
+    "NOT_IN_SOURCE": 1501,
+    "OCR_UNREADABLE": 14,
+    "OTHER_COMMODITY": 296,
+    "SOURCE_NOT_ACQUIRED": 525,
+    "TABLE_PARSE_FAILED": 151
+  },
+  "attempt_result_counts_by_column": {
+    "coordinates": {
+      "LABEL_AMBIGUOUS": 5,
+      "LOCATED": 39,
+      "NOT_IN_SOURCE": 47,
+      "OTHER_COMMODITY": 6,
+      "SOURCE_NOT_ACQUIRED": 4
+    },
+    "deposit_type": {
+      "LABEL_AMBIGUOUS": 9,
+      "LOCATED": 48,
+      "NOT_IN_SOURCE": 20,
+      "OTHER_COMMODITY": 3,
+      "SOURCE_NOT_ACQUIRED": 10
+    },
+    "development_stage": {
+      "LABEL_AMBIGUOUS": 3,
+      "LOCATED": 24,
+      "NOT_IN_SOURCE": 23,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 3,
+      "SOURCE_NOT_ACQUIRED": 7
+    },
+    "el_ceo2": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 7,
+      "NOT_IN_SOURCE": 36,
+      "OTHER_COMMODITY": 8,
+      "SOURCE_NOT_ACQUIRED": 12,
+      "TABLE_PARSE_FAILED": 2
+    },
+    "el_dy2o3": {
+      "LABEL_AMBIGUOUS": 7,
+      "LOCATED": 7,
+      "NOT_IN_SOURCE": 34,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 12
+    },
+    "el_er2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 6,
+      "NOT_IN_SOURCE": 37,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 1
+    },
+    "el_eu2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 7,
+      "NOT_IN_SOURCE": 36,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 1
+    },
+    "el_gd2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 5,
+      "NOT_IN_SOURCE": 37,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 1
+    },
+    "el_ho2o3": {
+      "LABEL_AMBIGUOUS": 9,
+      "LOCATED": 6,
+      "NOT_IN_SOURCE": 38,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 2
+    },
+    "el_la2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 5,
+      "NOT_IN_SOURCE": 35,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13
+    },
+    "el_lu2o3": {
+      "LABEL_AMBIGUOUS": 9,
+      "LOCATED": 5,
+      "NOT_IN_SOURCE": 38,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 2
+    },
+    "el_nd2o3": {
+      "LABEL_AMBIGUOUS": 7,
+      "LOCATED": 7,
+      "NOT_IN_SOURCE": 34,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 12
+    },
+    "el_pr6o11": {
+      "LABEL_AMBIGUOUS": 7,
+      "LOCATED": 2,
+      "NOT_IN_SOURCE": 35,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 12,
+      "TABLE_PARSE_FAILED": 2
+    },
+    "el_sm2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 5,
+      "NOT_IN_SOURCE": 36,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13
+    },
+    "el_tb4o7": {
+      "LABEL_AMBIGUOUS": 7,
+      "LOCATED": 4,
+      "NOT_IN_SOURCE": 34,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 12,
+      "TABLE_PARSE_FAILED": 2
+    },
+    "el_tm2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 6,
+      "NOT_IN_SOURCE": 37,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 1
+    },
+    "el_y2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 9,
+      "NOT_IN_SOURCE": 34,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13
+    },
+    "el_yb2o3": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 4,
+      "NOT_IN_SOURCE": 37,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 1
+    },
+    "elements_reported": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 2,
+      "NOT_IN_SOURCE": 36,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 13,
+      "TABLE_PARSE_FAILED": 3
+    },
+    "forecast_annual_output": {
+      "LABEL_AMBIGUOUS": 10,
+      "LOCATED": 16,
+      "NOT_IN_SOURCE": 64,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 18
+    },
+    "hree_dytb": {
+      "LABEL_AMBIGUOUS": 12,
+      "LOCATED": 16,
+      "NOT_IN_SOURCE": 62,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 11,
+      "SOURCE_NOT_ACQUIRED": 19,
+      "TABLE_PARSE_FAILED": 16
+    },
+    "inf_ore_mt": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 5,
+      "NOT_IN_SOURCE": 40,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 9,
+      "SOURCE_NOT_ACQUIRED": 12,
+      "TABLE_PARSE_FAILED": 5
+    },
+    "inf_treo_grade": {
+      "LABEL_AMBIGUOUS": 11,
+      "LOCATED": 6,
+      "NOT_IN_SOURCE": 49,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 10,
+      "SOURCE_NOT_ACQUIRED": 17,
+      "TABLE_PARSE_FAILED": 9
+    },
+    "inf_treo_kt": {
+      "LABEL_AMBIGUOUS": 16,
+      "NOT_IN_SOURCE": 55,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 11,
+      "SOURCE_NOT_ACQUIRED": 19,
+      "TABLE_PARSE_FAILED": 17
+    },
+    "issuer_website": {
+      "LABEL_AMBIGUOUS": 1,
+      "LOCATED": 14,
+      "NOT_IN_SOURCE": 10,
+      "SOURCE_NOT_ACQUIRED": 5
+    },
+    "latest_announcement": {
+      "LOCATED": 8,
+      "NOT_IN_SOURCE": 1,
+      "OCR_UNREADABLE": 1,
+      "SOURCE_NOT_ACQUIRED": 2
+    },
+    "latest_study": {
+      "LABEL_AMBIGUOUS": 10,
+      "LOCATED": 33,
+      "NOT_IN_SOURCE": 57,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 7,
+      "SOURCE_NOT_ACQUIRED": 17
+    },
+    "listing": {
+      "LABEL_AMBIGUOUS": 1,
+      "LOCATED": 4,
+      "NOT_IN_SOURCE": 6,
+      "OCR_UNREADABLE": 1,
+      "SOURCE_NOT_ACQUIRED": 3
+    },
+    "magnet_reo": {
+      "LABEL_AMBIGUOUS": 15,
+      "LOCATED": 9,
+      "NOT_IN_SOURCE": 58,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 10,
+      "SOURCE_NOT_ACQUIRED": 19,
+      "TABLE_PARSE_FAILED": 20
+    },
+    "mi_ore_mt": {
+      "LABEL_AMBIGUOUS": 8,
+      "LOCATED": 7,
+      "NOT_IN_SOURCE": 55,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 11,
+      "SOURCE_NOT_ACQUIRED": 19,
+      "TABLE_PARSE_FAILED": 13
+    },
+    "mi_treo_grade": {
+      "LABEL_AMBIGUOUS": 9,
+      "LOCATED": 11,
+      "NOT_IN_SOURCE": 59,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 11,
+      "SOURCE_NOT_ACQUIRED": 20,
+      "TABLE_PARSE_FAILED": 16
+    },
+    "mi_treo_kt": {
+      "LABEL_AMBIGUOUS": 15,
+      "NOT_IN_SOURCE": 59,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 11,
+      "SOURCE_NOT_ACQUIRED": 21,
+      "TABLE_PARSE_FAILED": 20
+    },
+    "mre_cutoff": {
+      "LABEL_AMBIGUOUS": 6,
+      "LOCATED": 19,
+      "NOT_IN_SOURCE": 32,
+      "OTHER_COMMODITY": 8,
+      "SOURCE_NOT_ACQUIRED": 12,
+      "TABLE_PARSE_FAILED": 2
+    },
+    "mre_date": {
+      "LABEL_AMBIGUOUS": 6,
+      "LOCATED": 26,
+      "NOT_IN_SOURCE": 24,
+      "OTHER_COMMODITY": 3,
+      "SOURCE_NOT_ACQUIRED": 13
+    },
+    "mre_scope": {
+      "LABEL_AMBIGUOUS": 6,
+      "LOCATED": 37,
+      "NOT_IN_SOURCE": 2,
+      "SOURCE_NOT_ACQUIRED": 12
+    },
+    "mre_status": {
+      "LABEL_AMBIGUOUS": 5,
+      "LOCATED": 34,
+      "NOT_IN_SOURCE": 2,
+      "SOURCE_NOT_ACQUIRED": 10
+    },
+    "ndpr": {
+      "LABEL_AMBIGUOUS": 12,
+      "LOCATED": 12,
+      "NOT_IN_SOURCE": 58,
+      "OCR_UNREADABLE": 1,
+      "OTHER_COMMODITY": 11,
+      "SOURCE_NOT_ACQUIRED": 19,
+      "TABLE_PARSE_FAILED": 15
+    },
+    "planned_start": {
+      "LABEL_AMBIGUOUS": 10,
+      "LOCATED": 51,
+      "NOT_IN_SOURCE": 66,
+      "OTHER_COMMODITY": 7,
+      "SOURCE_NOT_ACQUIRED": 20
+    },
+    "product": {
+      "LABEL_AMBIGUOUS": 10,
+      "LOCATED": 15,
+      "NOT_IN_SOURCE": 64,
+      "OTHER_COMMODITY": 12,
+      "SOURCE_NOT_ACQUIRED": 17
+    },
+    "tenements": {
+      "LABEL_AMBIGUOUS": 2,
+      "LOCATED": 29,
+      "NOT_IN_SOURCE": 14,
+      "OCR_UNREADABLE": 1,
+      "SOURCE_NOT_ACQUIRED": 7
+    }
+  },
+  "base_commit": "4bf3e4e222ce19c9d65886a584076642dc1a2975",
+  "before_after": {
+    "present": [
+      1669,
+      1669
+    ],
+    "present_by_column": {
+      "coordinates": [
+        23,
+        23
+      ],
+      "deposit_type": [
+        40,
+        40
+      ],
+      "developer": [
+        93,
+        93
+      ],
+      "development_stage": [
+        59,
+        59
+      ],
+      "el_ceo2": [
+        21,
+        21
+      ],
+      "el_dy2o3": [
+        25,
+        25
+      ],
+      "el_er2o3": [
+        18,
+        18
+      ],
+      "el_eu2o3": [
+        18,
+        18
+      ],
+      "el_gd2o3": [
+        18,
+        18
+      ],
+      "el_ho2o3": [
+        17,
+        17
+      ],
+      "el_la2o3": [
+        20,
+        20
+      ],
+      "el_lu2o3": [
+        17,
+        17
+      ],
+      "el_nd2o3": [
+        26,
+        26
+      ],
+      "el_pr6o11": [
+        26,
+        26
+      ],
+      "el_sm2o3": [
+        20,
+        20
+      ],
+      "el_tb4o7": [
+        25,
+        25
+      ],
+      "el_tm2o3": [
+        18,
+        18
+      ],
+      "el_y2o3": [
+        21,
+        21
+      ],
+      "el_yb2o3": [
+        18,
+        18
+      ],
+      "elements_reported": [
+        43,
+        43
+      ],
+      "forecast_annual_output": [
+        21,
+        21
+      ],
+      "hree_dytb": [
+        12,
+        12
+      ],
+      "inf_ore_mt": [
+        39,
+        39
+      ],
+      "inf_treo_grade": [
+        29,
+        29
+      ],
+      "inf_treo_kt": [
+        17,
+        17
+      ],
+      "issuer_website": [
+        74,
+        74
+      ],
+      "latest_announcement": [
+        84,
+        84
+      ],
+      "latest_study": [
+        22,
+        22
+      ],
+      "listing": [
+        84,
+        84
+      ],
+      "location": [
+        93,
+        93
+      ],
+      "magnet_reo": [
+        17,
+        17
+      ],
+      "mi_ore_mt": [
+        18,
+        18
+      ],
+      "mi_treo_grade": [
+        13,
+        13
+      ],
+      "mi_treo_kt": [
+        8,
+        8
+      ],
+      "mre_cutoff": [
+        43,
+        43
+      ],
+      "mre_date": [
+        43,
+        43
+      ],
+      "mre_scope": [
+        44,
+        44
+      ],
+      "mre_status": [
+        58,
+        58
+      ],
+      "ndpr": [
+        17,
+        17
+      ],
+      "notes": [
+        93,
+        93
+      ],
+      "planned_start": [
+        6,
+        6
+      ],
+      "product": [
+        24,
+        24
+      ],
+      "project_name": [
+        93,
+        93
+      ],
+      "state": [
+        93,
+        93
+      ],
+      "tenements": [
+        58,
+        58
+      ]
+    },
+    "reason_counts_by_column": {
+      "coordinates": {
+        "after:EVIDENCE_UNBOUND": 51,
+        "after:PUBLICATION_DATE_UNBOUND": 4,
+        "before:EVIDENCE_UNBOUND": 51,
+        "before:PUBLICATION_DATE_UNBOUND": 4
+      },
+      "deposit_type": {
+        "after:EVIDENCE_UNBOUND": 48,
+        "after:PUBLICATION_DATE_UNBOUND": 4,
+        "before:EVIDENCE_UNBOUND": 48,
+        "before:PUBLICATION_DATE_UNBOUND": 4
+      },
+      "development_stage": {
+        "after:EVIDENCE_UNBOUND": 33,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 33,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_ceo2": {
+        "after:EVIDENCE_UNBOUND": 38,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 38,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_dy2o3": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_er2o3": {
+        "after:EVIDENCE_UNBOUND": 39,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 39,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_eu2o3": {
+        "after:EVIDENCE_UNBOUND": 39,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 39,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_gd2o3": {
+        "after:EVIDENCE_UNBOUND": 39,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 39,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_ho2o3": {
+        "after:EVIDENCE_UNBOUND": 40,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 40,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_la2o3": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_lu2o3": {
+        "after:EVIDENCE_UNBOUND": 40,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 40,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_nd2o3": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_pr6o11": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_sm2o3": {
+        "after:EVIDENCE_UNBOUND": 38,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 38,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_tb4o7": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_tm2o3": {
+        "after:EVIDENCE_UNBOUND": 39,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 39,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_y2o3": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "el_yb2o3": {
+        "after:EVIDENCE_UNBOUND": 39,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 39,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "elements_reported": {
+        "after:EVIDENCE_UNBOUND": 38,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 38,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "forecast_annual_output": {
+        "after:APPLICABILITY_UNPROVEN": 58,
+        "after:EVIDENCE_UNBOUND": 8,
+        "after:PUBLICATION_DATE_UNBOUND": 5,
+        "before:APPLICABILITY_UNPROVEN": 58,
+        "before:EVIDENCE_UNBOUND": 8,
+        "before:PUBLICATION_DATE_UNBOUND": 5
+      },
+      "hree_dytb": {
+        "after:EVIDENCE_UNBOUND": 68,
+        "after:PUBLICATION_DATE_UNBOUND": 2,
+        "before:EVIDENCE_UNBOUND": 68,
+        "before:PUBLICATION_DATE_UNBOUND": 2
+      },
+      "inf_ore_mt": {
+        "after:EVIDENCE_UNBOUND": 41,
+        "after:JORC_CLASSIFICATION_UNBOUND": 1,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 41,
+        "before:JORC_CLASSIFICATION_UNBOUND": 1,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "inf_treo_grade": {
+        "after:EVIDENCE_UNBOUND": 44,
+        "after:JORC_CLASSIFICATION_UNBOUND": 8,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 44,
+        "before:JORC_CLASSIFICATION_UNBOUND": 8,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "inf_treo_kt": {
+        "after:EVIDENCE_UNBOUND": 49,
+        "after:JORC_CLASSIFICATION_UNBOUND": 12,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 49,
+        "before:JORC_CLASSIFICATION_UNBOUND": 12,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "issuer_website": {
+        "after:EVIDENCE_UNBOUND": 15,
+        "after:PUBLICATION_DATE_UNBOUND": 4,
+        "before:EVIDENCE_UNBOUND": 15,
+        "before:PUBLICATION_DATE_UNBOUND": 4
+      },
+      "latest_announcement": {
+        "after:EVIDENCE_UNBOUND": 5,
+        "after:PUBLICATION_DATE_UNBOUND": 4,
+        "before:EVIDENCE_UNBOUND": 5,
+        "before:PUBLICATION_DATE_UNBOUND": 4
+      },
+      "latest_study": {
+        "after:EVIDENCE_UNBOUND": 64,
+        "after:PUBLICATION_DATE_UNBOUND": 5,
+        "before:EVIDENCE_UNBOUND": 64,
+        "before:PUBLICATION_DATE_UNBOUND": 5
+      },
+      "listing": {
+        "after:EVIDENCE_UNBOUND": 5,
+        "after:PUBLICATION_DATE_UNBOUND": 4,
+        "before:EVIDENCE_UNBOUND": 5,
+        "before:PUBLICATION_DATE_UNBOUND": 4
+      },
+      "magnet_reo": {
+        "after:EVIDENCE_UNBOUND": 64,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 64,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "mi_ore_mt": {
+        "after:EVIDENCE_UNBOUND": 47,
+        "after:JORC_CLASSIFICATION_UNBOUND": 12,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 47,
+        "before:JORC_CLASSIFICATION_UNBOUND": 12,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "mi_treo_grade": {
+        "after:EVIDENCE_UNBOUND": 49,
+        "after:JORC_CLASSIFICATION_UNBOUND": 15,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 49,
+        "before:JORC_CLASSIFICATION_UNBOUND": 15,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "mi_treo_kt": {
+        "after:EVIDENCE_UNBOUND": 51,
+        "after:JORC_CLASSIFICATION_UNBOUND": 15,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 51,
+        "before:JORC_CLASSIFICATION_UNBOUND": 15,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "mre_cutoff": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PROJECT_SCOPE_UNBOUND": 2,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PROJECT_SCOPE_UNBOUND": 2,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "mre_date": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 3,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 3
+      },
+      "mre_scope": {
+        "after:EVIDENCE_UNBOUND": 37,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 37,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "mre_status": {
+        "after:EVIDENCE_UNBOUND": 34,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 34,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "ndpr": {
+        "after:EVIDENCE_UNBOUND": 64,
+        "after:PUBLICATION_DATE_UNBOUND": 1,
+        "before:EVIDENCE_UNBOUND": 64,
+        "before:PUBLICATION_DATE_UNBOUND": 1
+      },
+      "planned_start": {
+        "after:APPLICABILITY_UNPROVEN": 61,
+        "after:EVIDENCE_UNBOUND": 20,
+        "after:PUBLICATION_DATE_UNBOUND": 5,
+        "before:APPLICABILITY_UNPROVEN": 61,
+        "before:EVIDENCE_UNBOUND": 20,
+        "before:PUBLICATION_DATE_UNBOUND": 5
+      },
+      "product": {
+        "after:APPLICABILITY_UNPROVEN": 58,
+        "after:EVIDENCE_UNBOUND": 5,
+        "after:PUBLICATION_DATE_UNBOUND": 5,
+        "before:APPLICABILITY_UNPROVEN": 58,
+        "before:EVIDENCE_UNBOUND": 5,
+        "before:PUBLICATION_DATE_UNBOUND": 5
+      },
+      "tenements": {
+        "after:EVIDENCE_UNBOUND": 34,
+        "before:EVIDENCE_UNBOUND": 34
+      }
+    },
+    "target_after": {
+      "APPLICABILITY_UNPROVEN": 177,
+      "EVIDENCE_UNBOUND": 1521,
+      "JORC_CLASSIFICATION_UNBOUND": 63,
+      "PROJECT_SCOPE_UNBOUND": 2,
+      "PUBLICATION_DATE_UNBOUND": 73
+    },
+    "target_before": {
+      "APPLICABILITY_UNPROVEN": 177,
+      "EVIDENCE_UNBOUND": 1521,
+      "JORC_CLASSIFICATION_UNBOUND": 63,
+      "PROJECT_SCOPE_UNBOUND": 2,
+      "PUBLICATION_DATE_UNBOUND": 73
+    }
+  },
+  "candidate_id": "6f2a3cc26035e7e382483f4436cd0c884a574727628f8b4bf817d32ec3fcea3a",
+  "census_v1_freeze_ready": false,
+  "changed_display_cells": [],
+  "ci": {
+    "commit": "4bf3e4e222ce19c9d65886a584076642dc1a2975",
+    "jobs": {
+      "Browser interaction and release integrity": "success",
+      "Development governance": "success",
+      "Exact resource integration": "success",
+      "Frozen reference integrity": "success",
+      "Static and unit": "success",
+      "verify": "success"
+    },
+    "runs": [
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48503916121/job/149004826396",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48503916270/job/149004826817",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48503916246/job/149004827057",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48503916270/job/149004827282",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48503916270/job/149004827417",
+      "https://github.com/lleeoo0611-stack/AU_REE_V3/actions/runs/48503917145/job/149004838643"
+    ]
+  },
+  "cohort": {
+    "attempt_refs": 14984,
+    "mre_groups": 9,
+    "pages": 11403,
+    "projects": 93,
+    "proposal_set_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "read_pdf": 252,
+    "source_statuses": {
+      "NON_PDF": 6,
+      "READ": 252,
+      "SOURCE_NOT_ACQUIRED": 13
+    },
+    "target_cells": 1836,
+    "unique_attempts": 8438,
+    "unreadable_pages": 2
+  },
+  "completion": {
+    "all_cells_located_or_disposed": {
+      "achieved": 1836,
+      "reason": "Each input cell has at least one real source attempt or a documented source failure.",
+      "status": "PASS"
+    },
+    "baseline_R317_policy": {
+      "achieved": 0,
+      "reason": "B0 matches the independently reduced pre-rule proposal set.",
+      "status": "PASS"
+    },
+    "browser": {
+      "achieved": 4,
+      "reason": "Desktop and mobile served and offline Chromium checks.",
+      "status": "PASS"
+    },
+    "candidate_cold_replay": {
+      "achieved": 8,
+      "reason": "Two cold output directories agree byte for byte.",
+      "status": "PASS"
+    },
+    "current_pr_ci": {
+      "achieved": null,
+      "reason": "GitHub checks run after the pre-push receipt.",
+      "status": "NOT_RUN"
+    },
+    "formal_release": {
+      "achieved": false,
+      "reason": "F5 has no qualified independent failure domain.",
+      "status": "BLOCKED"
+    },
+    "preserve_existing_cells": {
+      "achieved": 0,
+      "reason": "The full R318 PRESENT grid, frozen science, formal values, CSV and lineage were checked.",
+      "status": "PASS"
+    },
+    "seven_same_input_scenarios": {
+      "achieved": 7,
+      "reason": "All switch settings share a versioned proposal list and the existing unexpanded selector.",
+      "status": "PASS"
+    },
+    "three_writes_per_rule": {
+      "achieved": 0,
+      "reason": "Examples are limited to actual writes; blocked source examples are also retained.",
+      "status": "BLOCKED"
+    },
+    "wudinna_same_table_arithmetic": {
+      "achieved": 4,
+      "reason": "Both CAS runs locally re-read the four positioned OCR controls from page 15.",
+      "status": "PASS"
+    }
+  },
+  "coverage": {
+    "census_present": 1464,
+    "comparable_project_criteria": 9,
+    "complete_r1_s1": 2,
+    "formal_scientific": 91,
+    "validated_descriptive": 283,
+    "website_present": 1669
+  },
+  "cutoff": "2026-12-01",
+  "decisions": {
+    "R-CUTOFF-AS-REPORTED": {
+      "in_scope": 19,
+      "passed": 13
+    },
+    "R-DATE-UPPER-BOUND": {
+      "in_scope": 33,
+      "passed": 0
+    },
+    "R-EVID-LABEL-IMAGE": {
+      "in_scope": 0,
+      "passed": 0
+    },
+    "R-SCOPE-PROJECT-TOTAL": {
+      "in_scope": 266,
+      "passed": 6
+    },
+    "R-SRC-RESTATEMENT": {
+      "in_scope": 4,
+      "passed": 0
+    }
+  },
+  "engineering": {
+    "cycles": 0,
+    "duplicate_function_groups": 4,
+    "internal_static_edge_counts": [
+      1233,
+      1262
+    ],
+    "max_ast_branch_score": 49,
+    "module_count": [
+      196,
+      199
+    ],
+    "private_references": 0,
+    "receipt_mb": 1.533629,
+    "src_python_loc": 1054,
+    "tests_python_loc": 90,
+    "tools_python_loc": 0
+  },
+  "examined_code_commit": "6235f9d07465090280e7cb72abec3557f6106d89",
+  "file_lifecycle": {
+    "added": {
+      "docs/research/census_evidence_rule_trial_r319.json.gz": "SHA-pinned full attempt and candidate ledger, including every corpus input.",
+      "docs/research/census_full_evidence_rule_trial_r319.md": "One-page research result and acquisition/validation limitations.",
+      "docs/research/round_summary_r319.json": "Funnel, before/after counts, all counterfactuals and verification.",
+      "src/au_ree_v3/census_evidence_locations.py": "Index source locations through the existing document, native-table and OCR readers.",
+      "src/au_ree_v3/census_rule_trial.py": "Apply the same rule predicates and write gates in seven toggled cases.",
+      "src/au_ree_v3/census_rule_trial_run.py": "Replay the pinned cohort, assemble one candidate and write the per-cell evidence receipt.",
+      "tests/test_census_rule_trial.py": "Regression coverage for baseline, overlap, coherent arithmetic and image-derived evidence."
+    },
+    "archived": {},
+    "merged": {},
+    "modified": {
+      "docs/development/CURRENT.md": "Add the new reproducible candidate and report.",
+      "src/au_ree_v3/census_display_exports.py": "Add authenticated optional Census evidence attachments.",
+      "src/au_ree_v3/census_resource_rebinding.py": "Share original/restatement reconciliation.",
+      "src/au_ree_v3/cli.py": "Expose the offline experiment using the existing Census command group."
+    },
+    "removed": {}
+  },
+  "funnel_by_column": {
+    "coordinates": {
+      "has_candidate": 39,
+      "input": 55,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "deposit_type": {
+      "has_candidate": 48,
+      "input": 52,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "development_stage": {
+      "has_candidate": 24,
+      "input": 34,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_ceo2": {
+      "has_candidate": 7,
+      "input": 39,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_dy2o3": {
+      "has_candidate": 7,
+      "input": 38,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_er2o3": {
+      "has_candidate": 6,
+      "input": 40,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_eu2o3": {
+      "has_candidate": 7,
+      "input": 40,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_gd2o3": {
+      "has_candidate": 5,
+      "input": 40,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_ho2o3": {
+      "has_candidate": 6,
+      "input": 41,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_la2o3": {
+      "has_candidate": 5,
+      "input": 38,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_lu2o3": {
+      "has_candidate": 5,
+      "input": 41,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_nd2o3": {
+      "has_candidate": 7,
+      "input": 38,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_pr6o11": {
+      "has_candidate": 2,
+      "input": 38,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_sm2o3": {
+      "has_candidate": 5,
+      "input": 39,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_tb4o7": {
+      "has_candidate": 4,
+      "input": 38,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_tm2o3": {
+      "has_candidate": 6,
+      "input": 40,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_y2o3": {
+      "has_candidate": 9,
+      "input": 38,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "el_yb2o3": {
+      "has_candidate": 4,
+      "input": 40,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "elements_reported": {
+      "has_candidate": 2,
+      "input": 39,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "forecast_annual_output": {
+      "has_candidate": 16,
+      "input": 71,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "hree_dytb": {
+      "has_candidate": 16,
+      "input": 70,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "inf_ore_mt": {
+      "has_candidate": 5,
+      "input": 43,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "inf_treo_grade": {
+      "has_candidate": 6,
+      "input": 53,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "inf_treo_kt": {
+      "has_candidate": 0,
+      "input": 62,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "issuer_website": {
+      "has_candidate": 14,
+      "input": 19,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "latest_announcement": {
+      "has_candidate": 8,
+      "input": 9,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "latest_study": {
+      "has_candidate": 33,
+      "input": 69,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "listing": {
+      "has_candidate": 4,
+      "input": 9,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "magnet_reo": {
+      "has_candidate": 9,
+      "input": 65,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "mi_ore_mt": {
+      "has_candidate": 7,
+      "input": 60,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "mi_treo_grade": {
+      "has_candidate": 11,
+      "input": 65,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "mi_treo_kt": {
+      "has_candidate": 0,
+      "input": 67,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "mre_cutoff": {
+      "has_candidate": 19,
+      "input": 40,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "mre_date": {
+      "has_candidate": 26,
+      "input": 40,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "mre_scope": {
+      "has_candidate": 37,
+      "input": 38,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "mre_status": {
+      "has_candidate": 34,
+      "input": 35,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "ndpr": {
+      "has_candidate": 12,
+      "input": 65,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "planned_start": {
+      "has_candidate": 51,
+      "input": 86,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "product": {
+      "has_candidate": 15,
+      "input": 68,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    },
+    "tenements": {
+      "has_candidate": 29,
+      "input": 34,
+      "numeric_written": 0,
+      "passed": 0,
+      "status_written": 0,
+      "written": 0
+    }
+  },
+  "gaps_67": {
+    "A": 1,
+    "B": 43,
+    "C": 3,
+    "D": 0,
+    "E": 13,
+    "F": 0,
+    "RESOLVED": 7,
+    "UNRESOLVED": 0
+  },
+  "gates": {
+    "F0": "NOT_RUN",
+    "F1": "NOT_RUN",
+    "F2": "BLOCKED",
+    "F3": "NOT_RUN",
+    "F4": "BLOCKED",
+    "F5": "BLOCKED"
+  },
+  "historical_aggregate_note": "worklist_1180 and gaps_67 are legacy contract fields. The R319 cohort comes from the R318 receipt.",
+  "listing_status": {
+    "DELISTED": 2,
+    "LISTED": 25,
+    "UNKNOWN": 66
+  },
+  "multiple_mre_groups": [
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "1",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": "",
+                  "unit": "%"
+                },
+                "locator": "PDF page 15, line 39",
+                "quantities": {
+                  "inf_ore_mt": "21",
+                  "inf_treo_grade": "2.3"
+                },
+                "statement_id": "5b59e7a4351f9ffded6f1b39708a128fa0ec21de834c1b8513885c35de8d7da7"
+              }
+            ]
+          },
+          "page": 15,
+          "scope": "Table 2 Statement of Mineral Resources for the Nolans Bore Rare Earth Deposit Announced 7 June 2017 – 1% TREO lower cut-off grade",
+          "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "1",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": "",
+                  "unit": "%"
+                },
+                "locator": "PDF page 36, line 47",
+                "quantities": {
+                  "inf_ore_mt": "21",
+                  "inf_treo_grade": "2.3"
+                },
+                "statement_id": "48866892c2c09b7e39bb04a377fae2258c4b33a320a5544d317d46d138a5fabb"
+              }
+            ]
+          },
+          "page": 36,
+          "scope": "Table 11 Statement of Mineral Resources for the Nolans Bore Rare Earth Deposit Announced 7 June 2017 – 1% TREO lower cut-off grade",
+          "sha256": "63bc0386c935658dc977d4a5552390ad51ba2f0c7ce0e5c2b31754b8e7a1a5eb"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 1, line 31",
+                "quantities": {
+                  "inf_ore_mt": "21",
+                  "inf_treo_grade": "2.3",
+                  "inf_treo_kt": "489,000"
+                },
+                "statement_id": "a792d5ffffb2745f00a34794044f0783a0cc5a991264b41f04e163fe89f4b3a6"
+              }
+            ]
+          },
+          "page": 1,
+          "scope": "Table 1: Statement of Nolans Bore Mineral Resources at 30 October 2015 using a 1% TREO COG",
+          "sha256": "4cfc91f490efb587a449bbc14ecb5045abbc0be99cd8bb2a8b5940228d5315b6"
+        }
+      ],
+      "project_id": "AU-1345edd8165c10930e94",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "300",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "ppm"
+                },
+                "locator": "PDF page 6, line 9",
+                "quantities": {
+                  "inf_ore_mt": "122,546,251",
+                  "inf_treo_grade": "889"
+                },
+                "statement_id": "4884ffa1820e65299d0476e2f74c06cb037fdb52ad54148ba94dd387589f9845"
+              }
+            ]
+          },
+          "page": 6,
+          "scope": "Table 1 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by Blocks (using a >300 ppm TREO cut-off) Resource Density Tonnage Average Grade Average Grade Average Grade Average Grade Block Id Classification (SG) (t) (TREO ppm) (HREO ppm) (LREO ppm) (MREO ppm) Block 1 Inferred 1.89 35,366,009 746 305 441 193 Block 2 Inferred 1.79 87,180,242 947 388 560 249 Total Inferred 1.82 122,546,251 889 364 525 233",
+          "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "300",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "ppm"
+                },
+                "locator": "PDF page 6, line 25",
+                "quantities": {
+                  "inf_treo_kt": "108,954"
+                },
+                "statement_id": "d707aa1968b26cae1cd0b71c0b3d353de3cdff3b9d0892c5085597a9375327ad"
+              }
+            ]
+          },
+          "page": 6,
+          "scope": "Table 2 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by TREO, HREO, LREO & MREO (using a >300 ppm TREO cut-off) Resource TREO HREO LREO MREO Block Id For personal use only Classification (t) (t) (t) (t) Block 1 Inferred 26,366 10,783 15,583 6,835 Block 2 Inferred 82,588 33,827 48,761 21,698 Total Inferred 108,954 44,610 64,344 28,533",
+          "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+        },
+        {
+          "classes": {
+            "TOTAL": [
+              {
+                "cutoff": {
+                  "amount": "300",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "ppm"
+                },
+                "locator": "PDF page 6, line 35",
+                "quantities": {
+                  "el_dy2o3": "34.9",
+                  "el_er2o3": "20.0",
+                  "el_eu2o3": "13.3",
+                  "el_gd2o3": "38.4",
+                  "el_ho2o3": "7.2",
+                  "el_la2o3": "128.0",
+                  "el_lu2o3": "2.6",
+                  "el_nd2o3": "154.7",
+                  "el_pr6o11": "37.4",
+                  "el_sm2o3": "36.2",
+                  "el_tb4o7": "5.9",
+                  "el_tm2o3": "2.9",
+                  "el_y2o3": "222.6",
+                  "el_yb2o3": "16.2"
+                },
+                "statement_id": "ffca144a2b871e6ff74fdeb12b26608211911711c5082d7ea1624fd212520d82"
+              }
+            ]
+          },
+          "page": 6,
+          "scope": "Table 3 - Mount Ridley Global Rare Earth Oxide Deposits Inferred Mineral Resource Estimate by individual Rare Earth Oxide grades (using a >300 ppm TREO cut-off) Block Id Ce2O3 Dy2O3 Er2O3 Eu2O3 Gd2O3 Ho2O3 La2O3 Lu2O3 Nd2O3 Pr6O11 Sm2O3 Tb4O7 Tm2O3 Y2O3 Yb2O3 ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm ppm Block 1 146.2 30.7 17.0 12.0 33.9 6.0 104.1 2.2 124.3 33.3 32.8 5.1 2.4 181.6 14.1 Block 2 177.9 36.6 21.3 13.8 40.3 7.6 137.7 2.8 167.0 39.1 37.6 6.2 3.0 239.1 17.1 Total 168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2",
+          "sha256": "245f282102453bf6dc97056eba1ac4b889f8d506d07b5515bc354caec94ab170"
+        }
+      ],
+      "project_id": "AU-3651cf8448b9227adcf5",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 8, line 8",
+                "quantities": {
+                  "el_ceo2": "251",
+                  "el_gd2o3": "24",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "130",
+                  "el_pr6o11": "34",
+                  "el_sm2o3": "26",
+                  "inf_treo_grade": "737"
+                },
+                "statement_id": "96051f09845a3849403d00b27d7bf1727732dfccc124993a0d555cd32e29bbe9"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 8, line 9",
+                "quantities": {
+                  "el_ceo2": "257",
+                  "el_gd2o3": "25",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "132",
+                  "el_pr6o11": "35",
+                  "el_sm2o3": "26"
+                },
+                "statement_id": "18ed824ca48eb4ec8cb983f64d86adfc90d0e6608c378b60bb0f3fc32d99e60e"
+              }
+            ]
+          },
+          "page": 8,
+          "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+          "sha256": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 28, line 34",
+                "quantities": {
+                  "el_ceo2": "251",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "130",
+                  "el_pr6o11": "34",
+                  "el_sm2o3": "26",
+                  "inf_treo_grade": "737"
+                },
+                "statement_id": "ab87fe69fc286c95dd7151fe6d057745386f351315e6420c1a608529f481916b"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 28, line 35",
+                "quantities": {
+                  "el_ceo2": "257",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "132",
+                  "el_pr6o11": "35",
+                  "el_sm2o3": "26"
+                },
+                "statement_id": "857c2184b135478266be90e49e788637ce52ffb30a2572021bf3ffae68e3ceb5"
+              }
+            ]
+          },
+          "page": 28,
+          "scope": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+          "sha256": "c14ed919368d815403c67780f8d76e4f01cb789da8e3d5547ed531055f23c979"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 8, line 8",
+                "quantities": {
+                  "el_ceo2": "251",
+                  "el_gd2o3": "24",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "130",
+                  "el_pr6o11": "34",
+                  "el_sm2o3": "26",
+                  "inf_treo_grade": "737"
+                },
+                "statement_id": "529a60f7bcacfef44b2d32aeba68fd9cb1d4ccd0b13b30bb9f660a0b1153997e"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 8, line 9",
+                "quantities": {
+                  "el_ceo2": "257",
+                  "el_gd2o3": "25",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "132",
+                  "el_pr6o11": "35",
+                  "el_sm2o3": "26"
+                },
+                "statement_id": "d464442eee34cdd2958157bc993e4c25d78d5b25bace5cabdbc34cf7d6c16859"
+              }
+            ]
+          },
+          "page": 8,
+          "scope": "Table 2: Global Mineral Resource Estimate — Koppamurra Project (JORC 2012)",
+          "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 28, line 39",
+                "quantities": {
+                  "el_ceo2": "251",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "130",
+                  "el_pr6o11": "34",
+                  "el_sm2o3": "26",
+                  "inf_treo_grade": "737"
+                },
+                "statement_id": "5319736b1d93247d1813df59652bbdac5a0f90dfbe161bb0c21ad574e6005d39"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 28, line 40",
+                "quantities": {
+                  "el_ceo2": "257",
+                  "el_la2o3": "121",
+                  "el_nd2o3": "132",
+                  "el_pr6o11": "35",
+                  "el_sm2o3": "26"
+                },
+                "statement_id": "6b4414145b0e9cfe2aca52684112b25f8b82d9a8d941b2b3ea8e2b4ddd269196"
+              }
+            ]
+          },
+          "page": 28,
+          "scope": "Table 3 Global Mineral Resource estimate for the Koppamurra Project 2026",
+          "sha256": "7595d024b25438cd5795635cb43f5f87717b9b5ac9a935eff7d1d3c07562fd01"
+        }
+      ],
+      "project_id": "AU-49b538453133bd968e8d",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "0.2",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "%"
+                },
+                "locator": "PDF page 1, line 35",
+                "quantities": {
+                  "inf_ore_mt": "0.69",
+                  "inf_treo_grade": "0.33",
+                  "inf_treo_kt": "2,266"
+                },
+                "statement_id": "a2e77a5e1ffa847e48dbb21cb03b97a9f2e362dd5d0db0c61072adaf220a6980"
+              }
+            ]
+          },
+          "page": 1,
+          "scope": "Table 1: Inferred Mineral Resources at Lyons above 0.2% TREO Tonnes TREO NdPr Nb2O5 TREO Area (Mt) (%) (%) (%) (t) Lyons 0.69 0.33 0.15 0.23 2,266 12&13",
+          "sha256": "3a57f527c4e21755eb10c2fa83499318a636f6917d8b8c85b55e70a83e3fb3b4"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "0.2",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "%"
+                },
+                "locator": "PDF page 8, line 6",
+                "quantities": {
+                  "inf_ore_mt": "0.69",
+                  "inf_treo_grade": "0.33",
+                  "inf_treo_kt": "2,266"
+                },
+                "statement_id": "8d348fe7713e51bacb7bb83cd70c0105bcff342d3fcbd8620fc4ad66a4f00765"
+              }
+            ]
+          },
+          "page": 8,
+          "scope": "Table 3: Inferred Mineral Resources at Lyons above 0.2% TREO (25 October 2023) Tonnes TREO NdPr Nb2O5 TREO Area (Mt) (%) (%) (%) (t) Lyons 0.69 0.33 0.15 0.23 2,266 12&13",
+          "sha256": "9c9df3bfd3cca3c86946638121c09cd07117d1bea12737ecfc06dbf8b7c14334"
+        }
+      ],
+      "project_id": "AU-7c198d219aa1db3e291f",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 14, line 35",
+                "quantities": {
+                  "inf_ore_mt": "5.45",
+                  "inf_treo_grade": "1.05",
+                  "inf_treo_kt": "57,298"
+                },
+                "statement_id": "484c64c44f8c687c75ca70ce021dd9649677ec1b7297fe180e92c9e9f72f85fd"
+              }
+            ],
+            "MEASURED_INDICATED_TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 14, line 34",
+                "quantities": {
+                  "mi_ore_mt": "24.48",
+                  "mi_treo_grade": "0.90",
+                  "mi_treo_kt": "219,657"
+                },
+                "statement_id": "e8b547e90d0a6eef523bbf2a04f179b462ffa4dd38906b6f29cab9e5f2ecf653"
+              }
+            ]
+          },
+          "page": 14,
+          "scope": "Table 2: Total Yangibana Project JORC Code (2012) Mineral Resource, October 2023.",
+          "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 16, line 43",
+                "quantities": {
+                  "inf_ore_mt": "0.33",
+                  "inf_treo_grade": "0.64",
+                  "inf_treo_kt": "2,146"
+                },
+                "statement_id": "bb5199c724a197fa3ca7687287f8be212f004fe924be9c059e8cd8ffed42d955"
+              }
+            ]
+          },
+          "page": 16,
+          "scope": "Table 10: Yangibana Mineral Resource",
+          "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 17, line 8",
+                "quantities": {
+                  "inf_ore_mt": "0.97",
+                  "inf_treo_grade": "1.43",
+                  "inf_treo_kt": "13,914"
+                },
+                "statement_id": "1012b19093b4d468f59edc6c46b2f782b9c756c2bc3f2a629b0ae4700c92a6c6"
+              }
+            ],
+            "MEASURED_INDICATED_TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 17, line 7",
+                "quantities": {
+                  "mi_ore_mt": "4.81",
+                  "mi_treo_grade": "1.41",
+                  "mi_treo_kt": "67,788"
+                },
+                "statement_id": "1a92ad3f5f07d72774c6e3fe2e86d0ea2881534e1ca805603e28a6aed48cf49a"
+              }
+            ]
+          },
+          "page": 17,
+          "scope": "Table 11: Yangibana North Mineral Resource",
+          "sha256": "a861c5b1088895ecd45210d6d7d3e3a319deee81dd85853ebdc184fd4c1b8acb"
+        }
+      ],
+      "project_id": "AU-908fd6f4461622e89548",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INDICATED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 39, line 23",
+                "quantities": {
+                  "el_nd2o3": "850",
+                  "el_pr6o11": "250",
+                  "mi_ore_mt": "66.6"
+                },
+                "statement_id": "097542dee63a7f6a03bd9ab6befaaeef3fb1c60913fa9e3b55cefbe5ee859e8f"
+              }
+            ],
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 39, line 24",
+                "quantities": {
+                  "el_nd2o3": "490",
+                  "el_pr6o11": "140",
+                  "inf_ore_mt": "452.7"
+                },
+                "statement_id": "01c0ef4ef68c40165b5c62aec36dc323f2a2bfcf62af9a9e2ba8a4f4430934a2"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 39, line 25",
+                "quantities": {
+                  "el_nd2o3": "540",
+                  "el_pr6o11": "160"
+                },
+                "statement_id": "7d6c062eef8a72ef291abb760ab7e116fee2488d25ebaf5a250f43362c708367"
+              }
+            ]
+          },
+          "page": 39,
+          "scope": "Table 7-1: Cummins Range Mineral Resource Estimate – Global (P2O5 ≥ 2.5%)",
+          "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07"
+        },
+        {
+          "classes": {
+            "INDICATED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 39, line 33",
+                "quantities": {
+                  "el_nd2o3": "910",
+                  "el_pr6o11": "270",
+                  "mi_ore_mt": "45.9"
+                },
+                "statement_id": "d70e752ee49a7884fc218fee371fc7381f318f45f8da983786dfd38662b8a5ba"
+              }
+            ],
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 39, line 34",
+                "quantities": {
+                  "el_nd2o3": "490",
+                  "el_pr6o11": "150",
+                  "inf_ore_mt": "368.9"
+                },
+                "statement_id": "4d7a143e98b5c37cba8ce12c32b8cd4e6db2b4bbdb3a489153f384f1093237d2"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 39, line 35",
+                "quantities": {
+                  "el_nd2o3": "540",
+                  "el_pr6o11": "160"
+                },
+                "statement_id": "12d3b67dc2629990a88efc095cd52630824beed3569b6abd19e38635602bc10c"
+              }
+            ]
+          },
+          "page": 39,
+          "scope": "Table 7-2: Cummins Range Mineral Resource Estimate – Rare Dyke (P2O5 ≥ 2.5%)",
+          "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07"
+        },
+        {
+          "classes": {
+            "INDICATED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 40, line 5",
+                "quantities": {
+                  "el_nd2o3": "720",
+                  "el_pr6o11": "190",
+                  "mi_ore_mt": "20.8"
+                },
+                "statement_id": "a78ca7a3c91fd5dc06ae5876ed354717814747ab1d2d9fe2f9af86a72ea1e9a9"
+              }
+            ],
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 40, line 6",
+                "quantities": {
+                  "el_nd2o3": "470",
+                  "el_pr6o11": "120",
+                  "inf_ore_mt": "83.8"
+                },
+                "statement_id": "2bf9f5d3cb3208bd908256ed941a328b038d3537398252074542357032dad90f"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 40, line 7",
+                "quantities": {
+                  "el_nd2o3": "520",
+                  "el_pr6o11": "140"
+                },
+                "statement_id": "5cf21d3c3ebdae7dc1aa81cb458c0ee10d02d1dd7e38e5a470e80b266e87cd4a"
+              }
+            ]
+          },
+          "page": 40,
+          "scope": "Table 7-3: Cummins Range Mineral Resource Estimate – Phos Dyke (P2O5 ≥ 2.5%)",
+          "sha256": "1be3b74ad9667ee7777572ca73318d962e28596a9b7a0dbfe7f6dda3dee1ca07"
+        }
+      ],
+      "project_id": "AU-9b667066e6eb66753005",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": null,
+                "locator": "PDF page 54, line 23",
+                "quantities": {
+                  "inf_ore_mt": "2.4",
+                  "inf_treo_kt": "15,100"
+                },
+                "statement_id": "f3871e9021b8e89c8689c4be7f0d1bddfa1091cb9e965289e051704ca854c28a"
+              }
+            ]
+          },
+          "page": 54,
+          "scope": "Table 3 Wolverine Mineral Resource estimate as at 15 January 2025",
+          "sha256": "5aad631c770a3a73dc1ff86e1bd3ae97f6972700f9ca9ca018dae65895fc8075"
+        },
+        {
+          "classes": {
+            "TOTAL": [
+              {
+                "cutoff": {
+                  "amount": "0.15",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "%"
+                },
+                "locator": "PDF page 5, line 62",
+                "quantities": {
+                  "el_ceo2": "360",
+                  "el_dy2o3": "630",
+                  "el_er2o3": "400",
+                  "el_eu2o3": "30",
+                  "el_gd2o3": "380",
+                  "el_ho2o3": "140",
+                  "el_la2o3": "160",
+                  "el_lu2o3": "50",
+                  "el_nd2o3": "230",
+                  "el_pr6o11": "60",
+                  "el_sm2o3": "140",
+                  "el_tb4o7": "90",
+                  "el_tm2o3": "60",
+                  "el_y2o3": "4,000",
+                  "el_yb2o3": "340"
+                },
+                "statement_id": "a163d69ed1884453cf0472f6e19ad6e03e11323ddb16e346d5f8e339c84f83da"
+              }
+            ]
+          },
+          "page": 5,
+          "scope": "Table 3: Wolverine Open Pit Mineral Resource estimate at 15 January 2025 reported above a 0.15 % TREO cut-off grade – all TREO variables.",
+          "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+        },
+        {
+          "classes": {
+            "TOTAL": [
+              {
+                "cutoff": {
+                  "amount": "0.15",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "%"
+                },
+                "locator": "PDF page 6, line 9",
+                "quantities": {
+                  "el_ceo2": "430",
+                  "el_dy2o3": "870",
+                  "el_er2o3": "500",
+                  "el_eu2o3": "50",
+                  "el_gd2o3": "590",
+                  "el_ho2o3": "180",
+                  "el_la2o3": "170",
+                  "el_lu2o3": "50",
+                  "el_nd2o3": "280",
+                  "el_pr6o11": "60",
+                  "el_sm2o3": "210",
+                  "el_tb4o7": "130",
+                  "el_tm2o3": "70",
+                  "el_y2o3": "5,900",
+                  "el_yb2o3": "390"
+                },
+                "statement_id": "634babb3ef894601f27312874e9f4e60553436ede642250bfda8f119d9a84ba6"
+              }
+            ]
+          },
+          "page": 6,
+          "scope": "Table 4: Wolverine Underground Mineral Resource estimate at 15 January 2025reported above a 0.15 % TREO cut-off grade – all TREO variables.",
+          "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+        },
+        {
+          "classes": {
+            "TOTAL": [
+              {
+                "cutoff": {
+                  "amount": "0.15",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "%"
+                },
+                "locator": "PDF page 6, line 29",
+                "quantities": {
+                  "el_ceo2": "420",
+                  "el_dy2o3": "840",
+                  "el_er2o3": "490",
+                  "el_eu2o3": "40",
+                  "el_gd2o3": "560",
+                  "el_ho2o3": "170",
+                  "el_la2o3": "170",
+                  "el_lu2o3": "50",
+                  "el_nd2o3": "280",
+                  "el_pr6o11": "60",
+                  "el_sm2o3": "200",
+                  "el_tb4o7": "120",
+                  "el_tm2o3": "70",
+                  "el_y2o3": "5,700",
+                  "el_yb2o3": "380"
+                },
+                "statement_id": "bedac441fc6f06089ecaf5a5009e8acd29672d6cde061d9873bb209ae0099649"
+              }
+            ]
+          },
+          "page": 6,
+          "scope": "Table 5: Wolverine Total Mineral Resource estimate at 15 January 2025 reported above a 0.15 % TREO cut-off grade – all TREO variables.",
+          "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "0.15",
+                  "analyte": "TREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "%"
+                },
+                "locator": "PDF page 5, line 39",
+                "quantities": {
+                  "inf_ore_mt": "2.4"
+                },
+                "statement_id": "e00625a0c6e457cb8ef55c05ead9ebbb83efec39eb2423e3cf1647154e738471"
+              }
+            ]
+          },
+          "page": 5,
+          "scope": "Table 1: Mineral Resource estimate for the Wolverine deposit as at 15 January 2025 reported above a 0.15 % TREO cut-off grade. HREO /",
+          "sha256": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a"
+        }
+      ],
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "430",
+                  "analyte": "NdPr",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "ppm"
+                },
+                "locator": "PDF page 123, line 41",
+                "quantities": {
+                  "inf_ore_mt": "40",
+                  "inf_treo_grade": "2,100",
+                  "inf_treo_kt": "82,000"
+                },
+                "statement_id": "3aca48ea512187d8f463de716dd1da0bb7f9243c590aca132b3d05fe199be7e1"
+              }
+            ]
+          },
+          "page": 123,
+          "scope": "Table 1-1: Barkly REE Inferred Mineral Resources – effective 17 November 2025",
+          "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "430",
+                  "analyte": "NdPr",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "ppm"
+                },
+                "locator": "PDF page 189, line 13",
+                "quantities": {
+                  "inf_ore_mt": "40",
+                  "inf_treo_grade": "2,100",
+                  "inf_treo_kt": "82,000"
+                },
+                "statement_id": "4421504db4b811ea44605c0c694f5db08f7c5577512e15c714037abbc501a370"
+              }
+            ]
+          },
+          "page": 189,
+          "scope": "Table 9-2: Barkly REE Inferred Mineral Resources – effective 17 November 2025",
+          "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "430",
+                  "analyte": "NdPr",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "ppm"
+                },
+                "locator": "PDF page 189, line 38",
+                "quantities": {
+                  "el_ceo2": "900",
+                  "el_dy2o3": "20",
+                  "el_eu2o3": "20",
+                  "el_la2o3": "200",
+                  "el_lu2o3": "0.3",
+                  "el_nd2o3": "560",
+                  "el_pr6o11": "130",
+                  "el_sm2o3": "110",
+                  "el_y2o3": "40",
+                  "inf_ore_mt": "40"
+                },
+                "statement_id": "714f96d67c9e56395dfa4177718248883b32f616fbfab6b8f3e67b949d88b7bd"
+              }
+            ]
+          },
+          "page": 189,
+          "scope": "Table 9-3: Barkly REE Inferred Mineral Resources, individual REO grades",
+          "sha256": "d77611858d4cc78ae86f757c789364934345f5dcf0d28a42ac7674fb75fc632e"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "570",
+                  "analyte": "MREO",
+                  "kind": "GRADE",
+                  "operator": ">",
+                  "unit": "ppm"
+                },
+                "locator": "PDF page 5, line 24",
+                "quantities": {
+                  "inf_ore_mt": "205",
+                  "inf_treo_grade": "2,100",
+                  "inf_treo_kt": "420,000"
+                },
+                "statement_id": "3a0a312ab6541b6aae48a80574a4a49502cab35a95219721659e43c44d7e7ef2"
+              }
+            ]
+          },
+          "page": 5,
+          "scope": "Table 1: Barkly Inferred Mineral Resource, 26 November 2026.",
+          "sha256": "9e8d1b5f21bc10ade87d6b6b46f631b9248dea58729556fb9eb58d00d78dc9b1"
+        }
+      ],
+      "project_id": "AU-ad64122c217f0dbfabc8",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    },
+    {
+      "adopted": [],
+      "groups": [
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 1, line 46",
+                "quantities": {
+                  "el_nd2o3": "141",
+                  "el_pr6o11": "36",
+                  "el_tb4o7": "5.0",
+                  "inf_ore_mt": "41.4",
+                  "inf_treo_grade": "811"
+                },
+                "statement_id": "09903801cf7e4633a2186f74a1c13e9d1d1a5d65ef20ba899e123214138c3dd0"
+              },
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 1, line 53",
+                "quantities": {
+                  "el_ceo2": "182",
+                  "el_er2o3": "17",
+                  "el_eu2o3": "8.3",
+                  "el_gd2o3": "31",
+                  "el_ho2o3": "6.0",
+                  "el_la2o3": "124",
+                  "el_lu2o3": "2.2",
+                  "el_sm2o3": "31",
+                  "el_tm2o3": "2.4",
+                  "el_y2o3": "180",
+                  "el_yb2o3": "15"
+                },
+                "statement_id": "01cbc22533a00d2fc460f3dbe1a7edee7dc23c0804bb640e3322a89372c02e91"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 1, line 49",
+                "quantities": {
+                  "el_nd2o3": "147",
+                  "el_pr6o11": "37",
+                  "el_tb4o7": "5.2"
+                },
+                "statement_id": "e679c0ea6f928b193d3712e22356068ebac99ebc702fe19c901971c5c8fe6ce2"
+              },
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 1, line 56",
+                "quantities": {
+                  "el_ceo2": "192",
+                  "el_er2o3": "18",
+                  "el_eu2o3": "8.8",
+                  "el_gd2o3": "33",
+                  "el_ho2o3": "6.2",
+                  "el_la2o3": "129",
+                  "el_lu2o3": "2.3",
+                  "el_sm2o3": "33",
+                  "el_tm2o3": "2.5",
+                  "el_y2o3": "183",
+                  "el_yb2o3": "15"
+                },
+                "statement_id": "1f6a462cdcac8d503b90a5920b3b788609b246d294797a3fc24dfd28c617cb70"
+              }
+            ]
+          },
+          "page": 1,
+          "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+          "sha256": "56ccd7821131cdba6a520e55a91ae97894592ee3223b8170df0827e1fed3909b"
+        },
+        {
+          "classes": {
+            "INFERRED_ONLY": [
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 6, line 37",
+                "quantities": {
+                  "el_nd2o3": "141",
+                  "el_pr6o11": "36",
+                  "el_tb4o7": "5.0",
+                  "inf_ore_mt": "41.4",
+                  "inf_treo_grade": "811"
+                },
+                "statement_id": "3f474e2cdb0da85cab79f5f88e53a00aca8727188f35b82b441d5bc9ef022071"
+              },
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 6, line 44",
+                "quantities": {
+                  "el_ceo2": "182",
+                  "el_er2o3": "17",
+                  "el_eu2o3": "8.3",
+                  "el_gd2o3": "31",
+                  "el_ho2o3": "6.0",
+                  "el_la2o3": "124",
+                  "el_lu2o3": "2.2",
+                  "el_sm2o3": "31",
+                  "el_tm2o3": "2.4",
+                  "el_yb2o3": "15"
+                },
+                "statement_id": "5fd389c0944a03ec3a977a3db0af411cdbcad5635cc0b4b43281bd3da20beec5"
+              }
+            ],
+            "TOTAL": [
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 6, line 40",
+                "quantities": {
+                  "el_nd2o3": "147",
+                  "el_pr6o11": "37",
+                  "el_tb4o7": "5.2"
+                },
+                "statement_id": "4cfd073acbdde14833c1ed0abae2632929d922d099804b742f1dec5eb0bb0e2a"
+              },
+              {
+                "cutoff": {
+                  "amount": "30",
+                  "analyte": null,
+                  "kind": "ECONOMIC",
+                  "operator": "",
+                  "unit": "USD/t"
+                },
+                "locator": "PDF page 6, line 47",
+                "quantities": {
+                  "el_ceo2": "192",
+                  "el_er2o3": "18",
+                  "el_eu2o3": "8.8",
+                  "el_gd2o3": "33",
+                  "el_ho2o3": "6.2",
+                  "el_la2o3": "129",
+                  "el_lu2o3": "2.3",
+                  "el_sm2o3": "33",
+                  "el_tm2o3": "2.5",
+                  "el_yb2o3": "15"
+                },
+                "statement_id": "bc7a41d3e485f605e07644fff81703f5cb49e63193dc5c601a188ed6f873dc2c"
+              }
+            ]
+          },
+          "page": 6,
+          "scope": "Table 1: Mineral resources at Deep Leads – Rubble Mound – Wind Break (US$30/t ~350 ppm cut-off grade)",
+          "sha256": "7ac52eea7e17cd0a90226763b0f8653e80f8738f5b36329d5680a516f1f9c797"
+        }
+      ],
+      "project_id": "AU-d1aeb21e18e60fe8e32e",
+      "selection_reason": "No new row survived the joint scope, class, cutoff, and quantity gates."
+    }
+  ],
+  "phase_measurement_note": "Full is the longer of two concurrent cold runs plus local unittest time. Parsing is in cold replay. Development and reporting timing UNMEASURED.",
+  "phase_timing": {
+    "development": 0,
+    "fetch": 0,
+    "full": 187.57,
+    "parse": 0,
+    "quick": 4.481,
+    "reporting": 0
+  },
+  "restatement_comparisons": [
+    {
+      "column_id": "mi_treo_kt",
+      "comparison": "CONFLICT",
+      "cutoff_literal": "0.15 % TREO",
+      "originals": [
+        {
+          "locator": "PDF page 1, lines 20-21",
+          "page": 1,
+          "quote": "Measured and Indicated Resources total 5.0 Mt @ 1.13% TREO for 55,400 t",
+          "scope_page": 5,
+          "sha256": "e29ab1305c8edb5bd1074806d5cf31c323c82cfd68c5c5b2e9b545137f09ccb0",
+          "source_role": "ORIGINAL",
+          "unit": "t",
+          "value": "55,400"
+        }
+      ],
+      "project_id": "AU-9bd8e5ed8408cd84d876",
+      "restated_estimate_date": "2025-01-15",
+      "restatement": {
+        "locator": "PDF page 5, lines 26-27",
+        "page": 5,
+        "quote": "Measured and Indicated Resources rose to 5.0 Mt at 1.13% TREO (54,400 tonnes",
+        "scope_page": 5,
+        "sha256": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a",
+        "source_role": "RESTATEMENT",
+        "unit": "tonnes",
+        "value": "54,400"
+      },
+      "restating_document_sha": "1f6575cf91f92028bf8add9611d5df1bd76342d33ecdb9f925b82a363618a99a",
+      "scope": "Wolverine deposit",
+      "source_role": "RESTATEMENT"
+    }
+  ],
+  "rule_comparison": {
+    "A_minus_B0": 0,
+    "independent": {
+      "R-CUTOFF-AS-REPORTED": {
+        "difference_A_minus_disabled": 0,
+        "lost_cells": []
+      },
+      "R-DATE-UPPER-BOUND": {
+        "difference_A_minus_disabled": 0,
+        "lost_cells": []
+      },
+      "R-EVID-LABEL-IMAGE": {
+        "difference_A_minus_disabled": 0,
+        "lost_cells": []
+      },
+      "R-SCOPE-PROJECT-TOTAL": {
+        "difference_A_minus_disabled": 0,
+        "lost_cells": []
+      },
+      "R-SRC-RESTATEMENT": {
+        "difference_A_minus_disabled": 0,
+        "lost_cells": []
+      }
+    },
+    "overlaps": [],
+    "scenarios": {
+      "A": {
+        "enabled": [
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "written": 0
+      },
+      "B0": {
+        "enabled": [],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "written": 0
+      },
+      "B1": {
+        "enabled": [
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "written": 0
+      },
+      "B2": {
+        "enabled": [
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-SCOPE-PROJECT-TOTAL"
+        ],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "written": 0
+      },
+      "B3": {
+        "enabled": [
+          "R-CUTOFF-AS-REPORTED",
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "written": 0
+      },
+      "B4": {
+        "enabled": [
+          "R-CUTOFF-AS-REPORTED",
+          "R-EVID-LABEL-IMAGE",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "written": 0
+      },
+      "B5": {
+        "enabled": [
+          "R-DATE-UPPER-BOUND",
+          "R-EVID-LABEL-IMAGE",
+          "R-SCOPE-PROJECT-TOTAL",
+          "R-SRC-RESTATEMENT"
+        ],
+        "selection_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "written": 0
+      }
+    }
+  },
+  "rule_samples": {
+    "R-CUTOFF-AS-REPORTED": {
+      "blocked": 6,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_cutoff",
+          "label_text_as_read": {
+            "column": [
+              "cut-off"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 6, line 9, folded span 6:13",
+          "page": 6,
+          "passed": {},
+          "project_id": "AU-0832169526bb5ec07626",
+          "published_at": null,
+          "quote": "lower cut-off has been defined across the three project areas (ASX Release, 19-Oct-21, Replacement Prospectus).",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-CUTOFF-AS-REPORTED",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "scope_text": null,
+          "sha256": "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_cutoff",
+          "label_text_as_read": {
+            "column": [
+              "Cut off Grade"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 6, line 15, folded span 0:13",
+          "page": 6,
+          "passed": {},
+          "project_id": "AU-203b4d90e5c23a323610",
+          "published_at": "2026-10-27",
+          "quote": "Cut off Grade Grade Contained Contained",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-CUTOFF-AS-REPORTED",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "scope_text": null,
+          "sha256": "762d2adeee010bbd382ae9407b1a295bf71fff53e713b2acfdf44da2149b92f0",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 13,
+      "top_blockers": {
+        "RESOURCE_STATEMENT_UNBOUND": 6
+      },
+      "touched": 19,
+      "write_examples": []
+    },
+    "R-DATE-UPPER-BOUND": {
+      "blocked": 33,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_date",
+          "label_text_as_read": {
+            "column": [
+              "as of"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 3, line 12, folded span 124:129",
+          "page": 3,
+          "passed": {},
+          "project_id": "AU-02d486d425ca0792bdc5",
+          "published_at": null,
+          "quote": "contingencies, many of which are outside the control of, and maybe unknown to, PTR Minerals. In particular, they speak only as of the date of this Footnotes",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-DATE-UPPER-BOUND",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "scope_text": null,
+          "sha256": "97b8db46e47940c01a3359820bcbdbe6670a767ee7c46a5f2d0b8bd479098ae0",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "PUBLICATION_DATE_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_date",
+          "label_text_as_read": {
+            "column": [
+              "effective"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 5, line 24, folded span 23:32",
+          "page": 5,
+          "passed": {},
+          "project_id": "AU-0832169526bb5ec07626",
+          "published_at": null,
+          "quote": "develop rapid and cost-effective analytical techniques and explore beneficiation and marketing strategies with",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-DATE-UPPER-BOUND",
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "scope_text": null,
+          "sha256": "9256d094dca299e55713370e068730b90b7a96942959e0610518fc51f5acb631",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 0,
+      "top_blockers": {
+        "PUBLICATION_DATE_UNBOUND": 16,
+        "RESOURCE_STATEMENT_UNBOUND": 17
+      },
+      "touched": 33,
+      "write_examples": []
+    },
+    "R-EVID-LABEL-IMAGE": {
+      "blocked": 0,
+      "blocked_examples": [],
+      "passed": 0,
+      "top_blockers": {},
+      "touched": 0,
+      "write_examples": []
+    },
+    "R-SCOPE-PROJECT-TOTAL": {
+      "blocked": 260,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": "total",
+          "column_id": "el_ceo2",
+          "label_text_as_read": {
+            "column": [
+              "CeO2"
+            ],
+            "row": "total"
+          },
+          "locator": "PDF page 3, line 22, folded span 34:38",
+          "page": 3,
+          "passed": {},
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "· TREO = total rare earth oxides (CeO2, Dy2O3, Er2O3, Eu2O3, Gd2O3, Ho2O3, La2O3, Lu2O3, Nd2O3, Pr6O11, Sm2O3, Tb4O7, Tm2O3,",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": "total",
+          "column_id": "el_er2o3",
+          "label_text_as_read": {
+            "column": [
+              "Er2O3"
+            ],
+            "row": "total"
+          },
+          "locator": "PDF page 3, line 22, folded span 47:52",
+          "page": 3,
+          "passed": {},
+          "project_id": "AU-0098e17a63e7c05c213f",
+          "published_at": null,
+          "quote": "· TREO = total rare earth oxides (CeO2, Dy2O3, Er2O3, Eu2O3, Gd2O3, Ho2O3, La2O3, Lu2O3, Nd2O3, Pr6O11, Sm2O3, Tb4O7, Tm2O3,",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-SCOPE-PROJECT-TOTAL"
+          ],
+          "scope_text": null,
+          "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+          "source_role": null,
+          "unit": null
+        }
+      ],
+      "passed": 6,
+      "top_blockers": {
+        "PUBLICATION_DATE_UNBOUND": 9,
+        "RESOURCE_STATEMENT_UNBOUND": 251
+      },
+      "touched": 266,
+      "write_examples": []
+    },
+    "R-SRC-RESTATEMENT": {
+      "blocked": 4,
+      "blocked_examples": [
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_date",
+          "label_text_as_read": {
+            "column": [
+              "as of"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 30, line 34, folded span 33:38",
+          "page": 30,
+          "passed": {},
+          "project_id": "AU-6a5615e0ed95d955c2dd",
+          "published_at": "2023-08-30",
+          "quote": "The Mineral Resource is reported as of 30 June 2023 and is unchanged from the Mineral Resource table previously",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-DATE-UPPER-BOUND",
+            "R-SCOPE-PROJECT-TOTAL",
+            "R-SRC-RESTATEMENT"
+          ],
+          "scope_text": null,
+          "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a",
+          "source_role": "RESTATEMENT",
+          "unit": null
+        },
+        {
+          "attempt_result": "LOCATED",
+          "blocking_reason": "RESOURCE_STATEMENT_UNBOUND",
+          "candidate_value": null,
+          "classification": null,
+          "column_id": "mre_scope",
+          "label_text_as_read": {
+            "column": [
+              "Mineral Resource"
+            ],
+            "row": ""
+          },
+          "locator": "PDF page 30, line 34, folded span 4:20",
+          "page": 30,
+          "passed": {},
+          "project_id": "AU-6a5615e0ed95d955c2dd",
+          "published_at": "2023-08-30",
+          "quote": "The Mineral Resource is reported as of 30 June 2023 and is unchanged from the Mineral Resource table previously",
+          "read_method": [
+            "text_layer"
+          ],
+          "required": [
+            "R-SCOPE-PROJECT-TOTAL",
+            "R-SRC-RESTATEMENT"
+          ],
+          "scope_text": null,
+          "sha256": "24310293a028482c34bb289de1ddfb1ff05db1677385b9017593336fd131f08a",
+          "source_role": "RESTATEMENT",
+          "unit": null
+        }
+      ],
+      "passed": 0,
+      "top_blockers": {
+        "RESOURCE_STATEMENT_UNBOUND": 4
+      },
+      "touched": 4,
+      "write_examples": []
+    }
+  },
+  "schema": "round-summary-v1",
+  "verification": {
+    "chromium": [
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "served",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 1366
+      },
+      {
+        "browser": "156.0.8078.79",
+        "evidence_drawers": 2,
+        "mode": "offline",
+        "projects": 93,
+        "status": "PASS",
+        "viewport_px": 390
+      }
+    ],
+    "dual_cold_replays": {
+      "artifacts": {
+        "census.csv": "b8dc5d4d6b3c525c2bd3b08742db1664f1d7f2975b5177b9fa55254998426955",
+        "census.json": "beab8f12d7854912ab4f505bdab2ea7fbbaaee075536c1407b1566304ce2773a",
+        "census_evidence_rule_trial.json.gz": "4a9ea241ed916e41406a28c074e90b8f2bdbac99f713ffc6fe17e5398f19d0fd",
+        "census_long.csv": "1985d5d2e7098347a56a29e194fc9cccaae7f8809da6bdbb91a7e740cff79e57",
+        "formal_verification.csv": "80506c2e1af86aab135cf7c623cdc4e115e7c7c5be8a05e569b8cdc483b45fba",
+        "manifest.json": "5d647ac251477e5c4a140144307a3f75c5e27922569a726834016d8db141091e",
+        "migration.csv.gz": "74a3f927fe8117ffdd4b358db9e6d1bea316020ab8ced1defa74462c8471924f",
+        "researcher_rebinding.json.gz": "6b9c9ca1de27dc9eb0d5241603b9666c48f2c4ad1f8d09cd66af3449f5ba10d1"
+      },
+      "cases": {
+        "a": {
+          "exit": 2,
+          "peak_rss_kib": 318000,
+          "seconds": 162.135
+        },
+        "b": {
+          "exit": 2,
+          "peak_rss_kib": 318032,
+          "seconds": 163.334
+        }
+      },
+      "status": "PASS"
+    },
+    "frozen_science": {
+      "comparable_project_criteria": 9,
+      "complete_r1_s1": 2,
+      "latest_exact_files": [
+        "observations/observations.jsonl"
+      ],
+      "latest_expected_sha256": {
+        "census/cell_status.csv": "71851b13675891bd76eec865a8414e5c9d383de10807368a2cb2d453325d7689",
+        "census/census.csv": "adbd4002d55804a72642aff659ff33029d4d896386c67d06a7b6150985af7169",
+        "decision/decision_receipt.json": "34cc37d90c183521019eb28f991fe3a704f06a8f747cf6107bdbe7d1d7df64ea",
+        "decision/mcda_inputs.json": "b020778e5e5b978fbe76dd89fe389791fff5ab9e649f9a85c33a67548786f28f",
+        "decision/mcda_results.json": "8e40965de6439ec27b1f59adc518ad227c6b5f79904a7363027d6f7be9f44d2d",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      },
+      "reference_sha256": {
+        "census/cell_status.csv": "d25612edbf6c6332511a97735932d01add0a8d34bf2f5ebfbd3527ac3d4c5bf8",
+        "census/census.csv": "da29c3b753755c4c759d394c09dd9fd3b4d9f42c95d78f75a4aef2334985ada1",
+        "decision/decision_receipt.json": "b61124b15a48254ed990340312ba46397d16d55b47621b1dace1e9e3f4ff865b",
+        "decision/mcda_inputs.json": "f7935c9d8f1173178bb801db5dda145c3f7328a66b2d9fc837121922eebabe02",
+        "decision/mcda_results.json": "e3c2254cfdca6bd2e719495521bd79f79c8c9fa97d263d640d3e331c85dec551",
+        "observations/observations.jsonl": "7cd34c09d5758858c95db08a4ac1c897ce641b413791d8499e7009be7b849a79"
+      }
+    },
+    "new_intakes": 0,
+    "past_ci_only": true,
+    "round_proof": {
+      "path": "docs/research/census_evidence_rule_trial_r319.json.gz",
+      "sha256": "4a9ea241ed916e41406a28c074e90b8f2bdbac99f713ffc6fe17e5398f19d0fd",
+      "size_bytes": 1533629
+    },
+    "unit": {
+      "passed": 1130,
+      "ran": 1255,
+      "seconds": 24.236,
+      "skipped": 125
+    },
+    "wudinna_source_ocr": [
+      {
+        "attempt_result": "LOCATED",
+        "blocking_reason": "",
+        "candidate_value": "90.23",
+        "classification": "inferred",
+        "column_id": "inf_ore_mt",
+        "control": true,
+        "label_text_as_read": {
+          "column": [
+            "Total",
+            "Classification Type Mt"
+          ],
+          "row": "inferred"
+        },
+        "locator": "PDF page 15, Combined Estimate, raster pixels [185, 312, 230, 322]",
+        "page": 15,
+        "passed": {
+          "R-EVID-LABEL-IMAGE": {
+            "cell_bbox": [
+              185,
+              312,
+              230,
+              322
+            ],
+            "label_text_as_read": {
+              "column": [
+                "Total",
+                "Classification Type Mt"
+              ],
+              "row": "inferred"
+            },
+            "read_method": [
+              "ocr",
+              "table_structure",
+              "header_inheritance"
+            ],
+            "value_check": {
+              "inputs": {
+                "ore_mt": "90.23",
+                "treo_grade": "402",
+                "treo_kt": "36,274"
+              },
+              "method": "SAME_TABLE_ARITHMETIC",
+              "status": "PASS"
+            }
+          }
+        },
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "published_at": "",
+        "quote": "90.23",
+        "read_method": [
+          "ocr",
+          "table_structure",
+          "header_inheritance"
+        ],
+        "required": [
+          "R-EVID-LABEL-IMAGE"
+        ],
+        "scope_text": null,
+        "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "source_role": "ORIGINAL",
+        "unit": null,
+        "value_check": {
+          "inputs": {
+            "ore_mt": "90.23",
+            "treo_grade": "402",
+            "treo_kt": "36,274"
+          },
+          "method": "SAME_TABLE_ARITHMETIC",
+          "status": "PASS"
+        }
+      },
+      {
+        "attempt_result": "LOCATED",
+        "blocking_reason": "",
+        "candidate_value": "402",
+        "classification": "inferred",
+        "column_id": "inf_treo_grade",
+        "control": true,
+        "label_text_as_read": {
+          "column": [
+            "Total",
+            "TREO ppm"
+          ],
+          "row": "inferred"
+        },
+        "locator": "PDF page 15, Combined Estimate, raster pixels [245, 312, 287, 322]",
+        "page": 15,
+        "passed": {
+          "R-EVID-LABEL-IMAGE": {
+            "cell_bbox": [
+              245,
+              312,
+              287,
+              322
+            ],
+            "label_text_as_read": {
+              "column": [
+                "Total",
+                "TREO ppm"
+              ],
+              "row": "inferred"
+            },
+            "read_method": [
+              "ocr",
+              "table_structure",
+              "header_inheritance"
+            ],
+            "value_check": {
+              "inputs": {
+                "ore_mt": "90.23",
+                "treo_grade": "402",
+                "treo_kt": "36,274"
+              },
+              "method": "SAME_TABLE_ARITHMETIC",
+              "status": "PASS"
+            }
+          }
+        },
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "published_at": "",
+        "quote": "402",
+        "read_method": [
+          "ocr",
+          "table_structure",
+          "header_inheritance"
+        ],
+        "required": [
+          "R-EVID-LABEL-IMAGE"
+        ],
+        "scope_text": null,
+        "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "source_role": "ORIGINAL",
+        "unit": null,
+        "value_check": {
+          "inputs": {
+            "ore_mt": "90.23",
+            "treo_grade": "402",
+            "treo_kt": "36,274"
+          },
+          "method": "SAME_TABLE_ARITHMETIC",
+          "status": "PASS"
+        }
+      },
+      {
+        "attempt_result": "LOCATED",
+        "blocking_reason": "",
+        "candidate_value": "36.274",
+        "classification": "inferred",
+        "column_id": "inf_treo_kt",
+        "control": true,
+        "label_text_as_read": {
+          "column": [
+            "Total",
+            "TREO tonnes"
+          ],
+          "row": "inferred"
+        },
+        "locator": "PDF page 15, Combined Estimate, raster pixels [549, 312, 601, 322]",
+        "page": 15,
+        "passed": {
+          "R-EVID-LABEL-IMAGE": {
+            "cell_bbox": [
+              549,
+              312,
+              601,
+              322
+            ],
+            "label_text_as_read": {
+              "column": [
+                "Total",
+                "TREO tonnes"
+              ],
+              "row": "inferred"
+            },
+            "read_method": [
+              "ocr",
+              "table_structure",
+              "header_inheritance"
+            ],
+            "value_check": {
+              "inputs": {
+                "ore_mt": "90.23",
+                "treo_grade": "402",
+                "treo_kt": "36,274"
+              },
+              "method": "SAME_TABLE_ARITHMETIC",
+              "status": "PASS"
+            }
+          }
+        },
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "published_at": "",
+        "quote": "36,274",
+        "read_method": [
+          "ocr",
+          "table_structure",
+          "header_inheritance"
+        ],
+        "required": [
+          "R-EVID-LABEL-IMAGE"
+        ],
+        "scope_text": null,
+        "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "source_role": "ORIGINAL",
+        "unit": null,
+        "value_check": {
+          "inputs": {
+            "ore_mt": "90.23",
+            "treo_grade": "402",
+            "treo_kt": "36,274"
+          },
+          "method": "SAME_TABLE_ARITHMETIC",
+          "status": "PASS"
+        }
+      },
+      {
+        "attempt_result": "LOCATED",
+        "blocking_reason": "",
+        "candidate_value": "34.115",
+        "classification": "indicated",
+        "column_id": "mi_treo_kt",
+        "control": true,
+        "label_text_as_read": {
+          "column": [
+            "Total",
+            "TREO tonnes"
+          ],
+          "row": "indicated"
+        },
+        "locator": "PDF page 15, Combined Estimate, raster pixels [549, 282, 601, 292]",
+        "page": 15,
+        "passed": {
+          "R-EVID-LABEL-IMAGE": {
+            "cell_bbox": [
+              549,
+              282,
+              601,
+              292
+            ],
+            "label_text_as_read": {
+              "column": [
+                "Total",
+                "TREO tonnes"
+              ],
+              "row": "indicated"
+            },
+            "read_method": [
+              "ocr",
+              "table_structure",
+              "header_inheritance"
+            ],
+            "value_check": {
+              "inputs": {
+                "ore_mt": "60",
+                "treo_grade": "572",
+                "treo_kt": "34,115"
+              },
+              "method": "SAME_TABLE_ARITHMETIC",
+              "status": "PASS"
+            }
+          }
+        },
+        "project_id": "AU-0098e17a63e7c05c213f",
+        "published_at": "",
+        "quote": "34,115",
+        "read_method": [
+          "ocr",
+          "table_structure",
+          "header_inheritance"
+        ],
+        "required": [
+          "R-EVID-LABEL-IMAGE"
+        ],
+        "scope_text": null,
+        "sha256": "89467aedb62238c6a98902633fba1bcaf4ccd0f081beaa736facf71533ac3864",
+        "source_role": "ORIGINAL",
+        "unit": null,
+        "value_check": {
+          "inputs": {
+            "ore_mt": "60",
+            "treo_grade": "572",
+            "treo_kt": "34,115"
+          },
+          "method": "SAME_TABLE_ARITHMETIC",
+          "status": "PASS"
+        }
+      }
+    ]
+  },
+  "worklist_1180": {
+    "BLOCKED": 997,
+    "FAIL": 10,
+    "NOT_RUN": 0,
+    "PASS": 173,
+    "blocking_reason_counts": {
+      "CHEMICAL_BASIS_MISMATCH": 27,
+      "CHEMICAL_BASIS_UNBOUND": 50,
+      "CURRENT_LISTING_STATUS_NOT_ESTABLISHED": 5,
+      "CUTOFF_CONFLICT": 9,
+      "DEPOSIT_CLASSIFICATION_UNSUPPORTED": 57,
+      "ESTIMATE_DATE_UNBOUND": 68,
+      "EVENT_DATE_UNBOUND": 10,
+      "EVIDENCE_UNBOUND": 31,
+      "EXPLORATION_CLAIM_UNSUPPORTED": 9,
+      "FORECAST_PRODUCT_MISMATCH": 10,
+      "FORMAL_SCOPE_MISMATCH": 16,
+      "JORC_CLASSIFICATION_UNBOUND": 4,
+      "MATERIAL_BASIS_UNBOUND": 16,
+      "MISSING_REQUIRED_INPUT": 147,
+      "NO_APPROVED_SELECTION": 15,
+      "NO_ISSUER_ANNOUNCEMENT": 13,
+      "NO_VERIFIED_MINE_OR_DEPOSIT_POINT": 64,
+      "PROJECT_SCOPE_UNBOUND": 144,
+      "RESOURCE_SCOPE_CONFLICT": 16,
+      "RESOURCE_STATEMENT_CONFLICT": 16,
+      "ROUNDING_CONFLICT": 8,
+      "RULE_USE_UNSUPPORTED": 3,
+      "SOURCE_INDEX_UNBOUND": 13,
+      "SOURCE_NOT_ACQUIRED": 32,
+      "SOURCE_RESTATES_ESTIMATE": 107,
+      "SOURCE_SERVICE_ERROR": 9,
+      "SOURCE_UNAVAILABLE": 35,
+      "UNSUPPORTED_CUTOFF_BASIS": 56,
+      "VALUE_NOT_REPORTED": 27
+    }
+  },
+  "worklist_count_definition": "One unresolved cell counts once for every distinct observed attempt_result for that cell.",
+  "worklist_r319": [
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 66,
+      "column_id": "planned_start"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 64,
+      "column_id": "forecast_annual_output"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 64,
+      "column_id": "product"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 62,
+      "column_id": "hree_dytb"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 59,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 59,
+      "column_id": "mi_treo_kt"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 58,
+      "column_id": "magnet_reo"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 58,
+      "column_id": "ndpr"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 57,
+      "column_id": "latest_study"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 55,
+      "column_id": "inf_treo_kt"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 55,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 51,
+      "column_id": "planned_start"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 49,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 48,
+      "column_id": "deposit_type"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 47,
+      "column_id": "coordinates"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 40,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 39,
+      "column_id": "coordinates"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 38,
+      "column_id": "el_ho2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 38,
+      "column_id": "el_lu2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 37,
+      "column_id": "el_er2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 37,
+      "column_id": "el_gd2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 37,
+      "column_id": "el_tm2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 37,
+      "column_id": "el_yb2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 37,
+      "column_id": "mre_scope"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 36,
+      "column_id": "el_ceo2"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 36,
+      "column_id": "el_eu2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 36,
+      "column_id": "el_sm2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 36,
+      "column_id": "elements_reported"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 35,
+      "column_id": "el_la2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 35,
+      "column_id": "el_pr6o11"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 34,
+      "column_id": "el_dy2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 34,
+      "column_id": "el_nd2o3"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 34,
+      "column_id": "el_tb4o7"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 34,
+      "column_id": "el_y2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 34,
+      "column_id": "mre_status"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 33,
+      "column_id": "latest_study"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 32,
+      "column_id": "mre_cutoff"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 29,
+      "column_id": "tenements"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 26,
+      "column_id": "mre_date"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 24,
+      "column_id": "development_stage"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 24,
+      "column_id": "mre_date"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 23,
+      "column_id": "development_stage"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 21,
+      "column_id": "mi_treo_kt"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 20,
+      "column_id": "deposit_type"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 20,
+      "column_id": "magnet_reo"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 20,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 20,
+      "column_id": "mi_treo_kt"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 20,
+      "column_id": "planned_start"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 19,
+      "column_id": "hree_dytb"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 19,
+      "column_id": "inf_treo_kt"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 19,
+      "column_id": "magnet_reo"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 19,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 19,
+      "column_id": "mre_cutoff"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 19,
+      "column_id": "ndpr"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 18,
+      "column_id": "forecast_annual_output"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 17,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 17,
+      "column_id": "inf_treo_kt"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 17,
+      "column_id": "latest_study"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 17,
+      "column_id": "product"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 16,
+      "column_id": "forecast_annual_output"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 16,
+      "column_id": "hree_dytb"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 16,
+      "column_id": "hree_dytb"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 16,
+      "column_id": "inf_treo_kt"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 16,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 15,
+      "column_id": "magnet_reo"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 15,
+      "column_id": "mi_treo_kt"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 15,
+      "column_id": "ndpr"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 15,
+      "column_id": "product"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 14,
+      "column_id": "issuer_website"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 14,
+      "column_id": "tenements"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_er2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_eu2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_gd2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_ho2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_la2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_lu2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_sm2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_tm2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_y2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "el_yb2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "elements_reported"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 13,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 13,
+      "column_id": "mre_date"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "el_ceo2"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "el_dy2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "el_nd2o3"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "el_pr6o11"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "el_tb4o7"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 12,
+      "column_id": "hree_dytb"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "mre_cutoff"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 12,
+      "column_id": "mre_scope"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 12,
+      "column_id": "ndpr"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 12,
+      "column_id": "ndpr"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 12,
+      "column_id": "product"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 11,
+      "column_id": "hree_dytb"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 11,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 11,
+      "column_id": "inf_treo_kt"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 11,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 11,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 11,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 11,
+      "column_id": "mi_treo_kt"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 11,
+      "column_id": "ndpr"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 10,
+      "column_id": "deposit_type"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 10,
+      "column_id": "forecast_annual_output"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 10,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 10,
+      "column_id": "issuer_website"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 10,
+      "column_id": "latest_study"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 10,
+      "column_id": "magnet_reo"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 10,
+      "column_id": "mre_status"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 10,
+      "column_id": "planned_start"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 10,
+      "column_id": "product"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 9,
+      "column_id": "deposit_type"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_dy2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_er2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_eu2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_gd2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 9,
+      "column_id": "el_ho2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_ho2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_la2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 9,
+      "column_id": "el_lu2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_lu2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_nd2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_pr6o11"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_sm2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_tb4o7"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_tm2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 9,
+      "column_id": "el_y2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_y2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "el_yb2o3"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "elements_reported"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "forecast_annual_output"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 9,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 9,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 9,
+      "column_id": "magnet_reo"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 9,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_ceo2"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 8,
+      "column_id": "el_ceo2"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_er2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_eu2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_gd2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_la2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_sm2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_tm2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_y2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "el_yb2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "elements_reported"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 8,
+      "column_id": "latest_announcement"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 8,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 8,
+      "column_id": "mre_cutoff"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 7,
+      "column_id": "development_stage"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 7,
+      "column_id": "el_ceo2"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 7,
+      "column_id": "el_dy2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 7,
+      "column_id": "el_dy2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 7,
+      "column_id": "el_eu2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 7,
+      "column_id": "el_nd2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 7,
+      "column_id": "el_nd2o3"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 7,
+      "column_id": "el_pr6o11"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 7,
+      "column_id": "el_tb4o7"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 7,
+      "column_id": "latest_study"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 7,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 7,
+      "column_id": "planned_start"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 7,
+      "column_id": "tenements"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 6,
+      "column_id": "coordinates"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 6,
+      "column_id": "el_er2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 6,
+      "column_id": "el_ho2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 6,
+      "column_id": "el_tm2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 6,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 6,
+      "column_id": "listing"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 6,
+      "column_id": "mre_cutoff"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 6,
+      "column_id": "mre_date"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 6,
+      "column_id": "mre_scope"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 5,
+      "column_id": "coordinates"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 5,
+      "column_id": "el_gd2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 5,
+      "column_id": "el_la2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 5,
+      "column_id": "el_lu2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 5,
+      "column_id": "el_sm2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 5,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 5,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 5,
+      "column_id": "issuer_website"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 5,
+      "column_id": "mre_status"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 4,
+      "column_id": "coordinates"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 4,
+      "column_id": "el_tb4o7"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 4,
+      "column_id": "el_yb2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 4,
+      "column_id": "listing"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 3,
+      "column_id": "deposit_type"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 3,
+      "column_id": "development_stage"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 3,
+      "column_id": "development_stage"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 3,
+      "column_id": "elements_reported"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 3,
+      "column_id": "listing"
+    },
+    {
+      "attempt_result": "OTHER_COMMODITY",
+      "cells": 3,
+      "column_id": "mre_date"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 2,
+      "column_id": "el_ceo2"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 2,
+      "column_id": "el_ho2o3"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 2,
+      "column_id": "el_lu2o3"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 2,
+      "column_id": "el_pr6o11"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 2,
+      "column_id": "el_pr6o11"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 2,
+      "column_id": "el_tb4o7"
+    },
+    {
+      "attempt_result": "LOCATED",
+      "cells": 2,
+      "column_id": "elements_reported"
+    },
+    {
+      "attempt_result": "SOURCE_NOT_ACQUIRED",
+      "cells": 2,
+      "column_id": "latest_announcement"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 2,
+      "column_id": "mre_cutoff"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 2,
+      "column_id": "mre_scope"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 2,
+      "column_id": "mre_status"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 2,
+      "column_id": "tenements"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "development_stage"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 1,
+      "column_id": "el_er2o3"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 1,
+      "column_id": "el_eu2o3"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 1,
+      "column_id": "el_gd2o3"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 1,
+      "column_id": "el_tm2o3"
+    },
+    {
+      "attempt_result": "TABLE_PARSE_FAILED",
+      "cells": 1,
+      "column_id": "el_yb2o3"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "hree_dytb"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "inf_ore_mt"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "inf_treo_grade"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "inf_treo_kt"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 1,
+      "column_id": "issuer_website"
+    },
+    {
+      "attempt_result": "NOT_IN_SOURCE",
+      "cells": 1,
+      "column_id": "latest_announcement"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "latest_announcement"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "latest_study"
+    },
+    {
+      "attempt_result": "LABEL_AMBIGUOUS",
+      "cells": 1,
+      "column_id": "listing"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "listing"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "magnet_reo"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "mi_ore_mt"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "mi_treo_grade"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "mi_treo_kt"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "ndpr"
+    },
+    {
+      "attempt_result": "OCR_UNREADABLE",
+      "cells": 1,
+      "column_id": "tenements"
+    }
+  ]
+}
