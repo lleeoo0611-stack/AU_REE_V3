@@ -1,0 +1,39 @@
+{
+  "independent_cas_count": 2,
+  "inverted_page_review": {
+    "content_bounds": [
+      0,
+      0,
+      2067,
+      2924
+    ],
+    "ocr": "",
+    "page": 12,
+    "pixels": [
+      2067,
+      2924
+    ],
+    "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865"
+  },
+  "schema": "census-unaligned-ocr-retry-v1",
+  "sparse_page_reviews": [
+    {
+      "dpi": 220,
+      "native": "",
+      "non_background_fraction": 0.0,
+      "page": 97,
+      "psm": 11,
+      "sha256": "436db5f42cee6172bdb0efc023e997138c0c3eb8b979af60e2b60411b9cde095",
+      "sparse_ocr": ""
+    },
+    {
+      "dpi": 220,
+      "native": "",
+      "non_background_fraction": 0.9996113,
+      "page": 12,
+      "psm": 11,
+      "sha256": "b8ca632328afd48b524eaff7c595e5a49c8e7be978deacac41da9c8ad38a9865",
+      "sparse_ocr": ""
+    }
+  ]
+}
