@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 from au_ree_v3.census_binding_absence import NegativeSourceSurvey
 from au_ree_v3.census_binding_loop import (
-    ablation, audit_result, audit_sample, build_decision_queue, prioritize_bindings, terminal_summary, validate_terminal,
+    ablation, audit_result, audit_sample, build_decision_queue, final_binding_report, prioritize_bindings, terminal_summary,
+    validate_terminal,
 )
 from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual
 from au_ree_v3.census_binding_run import _choose
@@ -60,6 +61,20 @@ class CensusBindingTests(unittest.TestCase):
         self.assertEqual(outcomes["by_rule"][INFERRED_ONLY]["independent_non_present"], 1)
         cells["mi_ore_mt"] = {"entries": [item]}
         self.assertIsNone(inferred_proof({"cells": cells}, witness))
+
+    def test_native_inferred_caption_can_supply_the_unbound_scope_category(self):
+        caption = "Table 1: Example Inferred Mineral Resource Estimate"
+        native = SimpleNamespace(pages=[caption + "\nTotal Inferred 25 Mt 1,850 ppm"])
+        release = {"sha256": SHA, "page": 1, "locator": "PDF page 1, line 1", "quote": caption}
+        selected = {"category": "INFERRED_ONLY", "statement_id": "current-mre", "evidence": release}
+        cells = {field: {"entries": []} for field in ("mi_ore_mt", "mi_treo_grade", "mi_treo_kt")}
+        cells.update({field: {"entries": [selected]} for field in ("inf_ore_mt", "inf_treo_grade", "inf_treo_kt")})
+        cells["mre_scope"] = {"entries": [{**selected, "category": ""}]}
+        survey = SimpleNamespace(document=lambda sha: native, witness=lambda sha, page, quote: quote in native.pages[0])
+        proof = inferred_proof({"cells": cells}, survey)
+        self.assertEqual(proof["linked_selection"]["statement_id"], "current-mre")
+        native.pages[0] += "\n" * 20 + "Measured 4 Mt"
+        self.assertIsNone(inferred_proof({"cells": cells}, survey))
 
     def test_oxide_panel_uses_reported_decimal_precision(self):
         grades = "168.7 34.9 20.0 13.3 38.4 7.2 128.0 2.6 154.7 37.4 36.2 5.9 2.9 222.6 16.2".split()
@@ -155,6 +170,19 @@ class CensusBindingTests(unittest.TestCase):
         self.assertEqual(outcome["status"], "FAIL")
         self.assertEqual(terminal_summary(rows)["total"], 4185)
         self.assertNotEqual(list(_binding_loop_violations({})), [])
+
+    def test_final_report_requires_successful_closeout_and_lists_missing_sources(self):
+        report = {"stop_check": {"all_cells_settled": False, "last_two_rounds_zero_numeric": True,
+                                 "last_audit_at_most_five_percent": True, "final_audit_at_most_five_percent": True},
+                  "terminal_states": terminal_summary([]), "decision_queue": [],
+                  "final_audit": {"seed": 20261210, "completed": 10, "missed": 0, "missed_cells": []}}
+        missing = [{"sha256": SHA, "affected_cells": 3, "urls": ["https://example.com/report.pdf"]}]
+        self.assertIsNone(final_binding_report(report, missing))
+        report["stop_check"]["all_cells_settled"] = True
+        closeout = final_binding_report(report, missing).decode()
+        self.assertIn(SHA, closeout)
+        self.assertIn("3 affected cells", closeout)
+        self.assertIn("10 checked, 0 missed", closeout)
 
     def test_unchanged_zero_groups_are_skipped_until_dependency_changes(self):
         row = {"column_id": "coordinates", "blocking_reason": "EVIDENCE_UNBOUND", "cells_with_cas_originals": 39}

@@ -113,6 +113,32 @@ def stop_check(cells, history, audit, final):
             "final_audit_at_most_five_percent": final["status"] == "PASS" and final["miss_rate"] <= .05}
 
 
+def final_binding_report(report, missing):
+    """Generate the final report only after all four stopping criteria succeed."""
+    if not report["stop_check"] or not all(report["stop_check"].values()):
+        return None
+    lines = ["# Census evidence binding final report", "", "| Column | " + " | ".join(TERMINALS) + " |",
+             "| --- | ---: | ---: | ---: | ---: |"]
+    for field, counts in sorted(report["terminal_states"]["by_column"].items()):
+        lines.append("| " + " | ".join((field, *(str(counts[state]) for state in TERMINALS))) + " |")
+    lines.extend(["", "## Researcher decisions", ""])
+    for item in report["decision_queue"][:20]:
+        lines.append(f"- {item['proposal']} (simulated unlocks {item['unlock_count']})")
+        for example in item["examples"][:3]:
+            quote = " ".join(example["quote"].split())
+            lines.append(f"  - SHA-256 `{example['sha256']}`, PDF page {example['page']}, {quote}")
+    lines.extend(["", "## Missing originals", ""])
+    for item in missing:
+        links = " · ".join(item["urls"])
+        lines.append(f"- SHA-256 `{item['sha256']}`, {item['affected_cells']} affected cells. {links}")
+    audit = report["final_audit"]
+    lines.extend(["", "## Independent audit", "",
+                  f"Seed {audit['seed']}, {audit['completed']} checked, {audit['missed']} missed." ])
+    for item in audit["missed_cells"]:
+        lines.append(f"- `{item['project_id']} / {item['column_id']}`")
+    return ("\n".join(lines) + "\n").encode()
+
+
 def terminal_summary(cells):
     counts = dict.fromkeys((*TERMINALS, UNSETTLED), 0)
     by_column = defaultdict(lambda: dict.fromkeys(counts, 0))

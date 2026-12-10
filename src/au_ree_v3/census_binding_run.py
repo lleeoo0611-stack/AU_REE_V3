@@ -10,11 +10,11 @@ import re
 
 from .census_binding_absence import NegativeSourceSurvey, settle_proven_absence
 from .census_binding_loop import (
-    AUDITED_STATES, RULES, UNSETTLED, ablation, audit_result, audit_sample, build_decision_queue,
+    AUDITED_STATES, RULES, UNSETTLED, ablation, audit_result, audit_sample, build_decision_queue, final_binding_report,
     prioritize_bindings, snapshot_hash, stop_check, terminal_summary, validate_terminal,
 )
 from .census_binding_resources import (
-    BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, inferred_proof, native_printed_oxide_controls,
+    BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, has_inferred_estimate_caption, inferred_proof, native_printed_oxide_controls,
     oxide_crosscheck, oxide_panels, paired_oxide_grade_sums, published_magnet_residual,
 )
 from .census_display import standard_coverage
@@ -437,7 +437,9 @@ def _eligible_groups(grouped, cohort, trial, prior, stamp):
 def _reopen_scoped_estimate_fields(board, grouped, active):
     for project in board["projects"]:
         pid = project["project_id"]
-        fields = {"ndpr", "hree_dytb"} | (MI_FIELDS if project.get("inferred_class_review") else set())
+        fields = {"ndpr", "hree_dytb"}
+        if project.get("inferred_class_review") or has_inferred_estimate_caption(project):
+            fields.update(MI_FIELDS)
         active[pid].update({field: row for field, row in grouped[pid].items() if field in fields})
 
 
@@ -608,7 +610,10 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         "ocr_page_budget": ocr_budget, "forecast": forecast, "worklist": scheduler, "by_column": _counts(rows, marks),
         "previous_present": before_present, "fixed_input_keys": len(cohort), "processed_keys": len(marks), "snapshot": stamp,
     }
-    return _write_iteration(out, board, files, parent, report, stamp)
+    closeout = None
+    if all(report["stop_check"].values()):
+        closeout = final_binding_report(report, _final_missing_originals(marks, trial, survey))
+    return _write_iteration(out, board, files, parent, report, stamp, closeout)
 
 
 def _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, seed, negative, *, full=False):
@@ -653,7 +658,19 @@ def _audit_cell(pid, field, traces, project, editions, survey, ocr, qualified, c
         result.update(status="CHECKED", detail="ALTERNATE_VIEW_REVIEWED")
     return result
 
-def _write_iteration(out, board, files, parent, report, stamp):
+
+def _final_missing_originals(marks, trial, survey):
+    affected = defaultdict(set)
+    for key, mark in marks.items():
+        for ref in mark["attempts"]:
+            attempt = trial["attempt_index"][ref]
+            if attempt["attempt_result"] == "SOURCE_NOT_ACQUIRED" and attempt.get("sha256"):
+                affected[attempt["sha256"]].add(key)
+    return [{"sha256": sha, "affected_cells": len(keys), "urls": sorted({
+        e.get("final_url") or e["url"] for e in survey.editions.get(sha, ())
+    })} for sha, keys in sorted(affected.items())]
+
+def _write_iteration(out, board, files, parent, report, stamp, closeout):
     board.pop("candidate_id")
     payload = compress(as_json(report), compresslevel=6, mtime=0)
     queue = as_json({"schema": "census-binding-decision-queue-v1", "proposals": report["decision_queue"]})
@@ -668,6 +685,8 @@ def _write_iteration(out, board, files, parent, report, stamp):
     }}
     migration = list(reader(StringIO(decompress(files["migration.csv.gz"]).decode())))[1:]
     formal = list(DictReader(StringIO(files["formal_verification.csv"].decode())))
-    return write_candidate(out, board, migration, formal, provenance, cell=cell,
-                           additional_artifacts={ARTIFACT: payload, "decision_queue.json": queue, TRIAL: files[TRIAL],
-                                                 "researcher_rebinding.json.gz": files["researcher_rebinding.json.gz"]})
+    attachments = {ARTIFACT: payload, "decision_queue.json": queue, TRIAL: files[TRIAL],
+                   "researcher_rebinding.json.gz": files["researcher_rebinding.json.gz"]}
+    if closeout is not None:
+        attachments["final_report.md"] = closeout
+    return write_candidate(out, board, migration, formal, provenance, cell=cell, additional_artifacts=attachments)
