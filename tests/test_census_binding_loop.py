@@ -242,6 +242,18 @@ class CensusBindingTests(unittest.TestCase):
         self.assertFalse(binding_audit_can_merge({**audit, "status": "NOT_RUN"}))
         self.assertTrue(binding_audit_can_merge(audit_result([], [], 20261210)))
 
+    def test_summary_cannot_claim_closure_with_unresolved_cells(self):
+        grid = [{"column_id": f"column-{i}", "state": "UNRESOLVED"} for i in range(45) for _ in range(93)]
+        audit = audit_result([], [], 20261210)
+        document = {"terminal_states": terminal_summary(grid), "decision_queue": [], "audit": audit, "final_audit": audit,
+                    "progress_numeric_present": 0, "numeric_history": [0, 0],
+                    "stop_check": {"all_cells_settled": False, "last_two_rounds_zero_numeric": True,
+                                   "last_audit_at_most_five_percent": False, "final_audit_at_most_five_percent": False}}
+        self.assertEqual(list(_binding_loop_violations(document)), [])
+        document["stop_check"]["all_cells_settled"] = True
+        self.assertIn("Binding stopping conditions must agree with measured terminal, audit and numeric outcomes.",
+                      list(_binding_loop_violations(document)))
+
     def test_final_report_requires_successful_closeout_and_lists_missing_sources(self):
         report = {"stop_check": {"all_cells_settled": False, "last_two_rounds_zero_numeric": True,
                                  "last_audit_at_most_five_percent": True, "final_audit_at_most_five_percent": True},

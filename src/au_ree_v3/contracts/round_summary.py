@@ -163,6 +163,21 @@ def binding_audit_can_merge(audit):
             and _nonnegative_number(fraction) and fraction == misses / count and fraction <= .05)
 
 
+def _binding_stop_matches_receipts(document, counts):
+    audit = document.get("audit", {})
+    final = document.get("final_audit", {})
+    history = document.get("numeric_history")
+    if (not isinstance(history, list) or not history or any(type(count) is not int or count < 0 for count in history)
+            or history[-1] != document.get("progress_numeric_present") or not isinstance(final, dict)):
+        return False
+    return document["stop_check"] == {
+        "all_cells_settled": counts.get("UNRESOLVED") == 0,
+        "last_two_rounds_zero_numeric": history[-2:] == [0, 0],
+        "last_audit_at_most_five_percent": audit.get("status") == "PASS" and binding_audit_can_merge(audit),
+        "final_audit_at_most_five_percent": final.get("status") == "PASS" and binding_audit_can_merge(final),
+    }
+
+
 def _binding_loop_violations(document):
     labels = {"PRESENT", "NOT_IN_SOURCES", "NOT_APPLICABLE", "NEEDS_RESEARCHER_DECISION", "UNRESOLVED"}
     terminal = document.get("terminal_states", {})
@@ -194,6 +209,8 @@ def _binding_loop_violations(document):
                 "final_audit_at_most_five_percent"}
     if set(stop) != expected or any(type(value) is not bool for value in stop.values()):
         yield "Binding rounds require all four explicit stopping conditions."
+    elif isinstance(audit, dict) and isinstance(counts, dict) and not _binding_stop_matches_receipts(document, counts):
+        yield "Binding stopping conditions must agree with measured terminal, audit and numeric outcomes."
 
 
 def _unique_object(pairs):
