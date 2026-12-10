@@ -751,7 +751,7 @@ def archived_rns_indicated_facts(edition, temporal):
         yield "mi_treo_grade", resource["grade"], proof, {**common, "unit": "ppm", "raw_unit": "ppm", "basis": "TREO"}
 
 
-def native_resource_facts(project, edition, survey, temporal):
+def native_resource_facts(project, edition, survey, temporal, *, rebinding_rows=None):
     """Use classified native rows and explicitly bound oxide material and unit evidence."""
     yield from archived_rns_indicated_facts(edition, temporal)
     digest = edition["sha256"]
@@ -777,9 +777,12 @@ def native_resource_facts(project, edition, survey, temporal):
             if not category:
                 continue
             class_metadata.update(whole_project_resource_basis(document, caption))
-            qualifiers = bind_statement_qualifiers(document, caption, physical_page=row.physical_page, row_line=row.row_line,
-                                                   row_text=line, reviewed=survey.date_candidates(digest),
-                                                   trailing_headers=headers)["roles"]
+            binding = bind_statement_qualifiers(
+                document, caption, physical_page=row.physical_page, row_line=row.row_line,
+                row_text=line, reviewed=survey.date_candidates(digest), trailing_headers=headers,
+                include_table_witnesses=rebinding_rows is not None,
+            )
+            qualifiers = binding["roles"]
         except (DocumentError, ValueError):
             continue
         if qualifiers["CUTOFF"]["status"] == "CONFLICT" or qualifiers["MATERIAL_BASIS"]["status"] == "CONFLICT":
@@ -803,6 +806,21 @@ def native_resource_facts(project, edition, survey, temporal):
         scope_proof = source_anchor(edition, page=scope.page, quote=scope.text, locator=scope.locator,
                                     published_at=temporal.publication_date or "",
                                     temporal_decision_id=temporal.decision_id, rule=_METHOD)
+        if rebinding_rows is not None:
+            witnesses = binding["table_witnesses"]
+            # Keep the actual project-binding quote, even when the table caption is generic.
+            witnesses.append({"physical_page": scope.page, "quote": scope.text, "locator": scope.locator,
+                              "source_sha256": digest, "link_kind": "BOUND_PROJECT_SCOPE"})
+            if whole := class_metadata.get("whole_project_basis"):
+                witnesses.append({**whole, "physical_page": whole["page"], "source_sha256": digest})
+            rebinding_row = {
+                "scope": scope.text, "evidence": scope_proof, "statement_id": statement, "category": category,
+                "row_label": line[:min(item.value.start_column for _, item in measurement)].strip(),
+                "page": row.physical_page, "row_locator": binding["row_locator"], "witnesses": witnesses,
+                "roles": qualifiers, "measurements": {}, "cutoff": cutoff, "material": material,
+                "cover": _plain(document.pages[0])[:2500],
+            }
+            rebinding_rows.append(rebinding_row)
         yield "mre_status", "有 MRE（展示證據）", scope_proof, context
         yield "mre_scope", scope.text, scope_proof, context
         yield from _native_qualifier_facts(document, row, caption, qualifiers, edition, temporal, context,
@@ -827,6 +845,11 @@ def native_resource_facts(project, edition, survey, temporal):
                 proof["metadata"]["unit_conversion"] = conversion
             if panel:
                 proof["metadata"]["resource_subpanel"] = {"line": panel[0], "quote": panel[1]}
+            if rebinding_rows is not None:
+                rebinding_row["measurements"][field] = {
+                    "value": value, "proof": proof, "fields": extra,
+                    "header": item.header.to_dict(), "tiers": [part.to_dict() for part in item.header_tiers],
+                }
             yield field, value, proof, extra
         if tag == "inf" and (companion := inferred_mass_companion(document, row, caption)):
             n, quote, token, precision = companion

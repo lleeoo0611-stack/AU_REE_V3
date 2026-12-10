@@ -20,6 +20,9 @@ from .census_display_evidence import (
 )
 from .census_forecast_display import configured_product_descriptions, configured_study_projections
 from .census_resource_window import audit_mre_window
+from . import census_resource_rebinding as rebinding
+from .census_rebinding_review import scan_project_originals
+from .census_restatement_review import compare_restatements
 from .census_archived_oxides import archived_oxide_export_label, archived_resource_oxide_cells
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_display_paired_oxides import paired_cerium_mass, paired_oxide_resource_facts
@@ -407,7 +410,8 @@ def add_study_product_readback(project, registered, editions, survey, timezone, 
         link_legacy_forecasts(project, frozen, links)
 
 
-def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns, inputs):
+def add_readback_fields(project, registered, editions, status, eligible, survey, cutoff, columns, inputs,
+                       *, rebinding_rows=None):
     entries = project["entries"]
     for field, value, origin, proof, fields in nested_deposit_facts(registered, editions, survey, eligible, inputs.get("census_resource_scope_sections_v1", {})):
         if not entries[field]:
@@ -427,7 +431,8 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
             continue
         for text, proof in issuer_websites(registered, edition, survey, temporal):
             grouped["issuer_website"].append(entry(text, "ORIGINAL_ISSUER_REFERENCE", proof))
-        for field, text, proof, extra in native_resource_facts(registered, edition, survey, temporal):
+        for field, text, proof, extra in native_resource_facts(registered, edition, survey, temporal,
+                                                               rebinding_rows=rebinding_rows):
             grouped[field].append(entry(text, "AS_REPORTED_RESOURCE", proof, **extra))
         for stage, day, scope, proof in public_studies(registered, edition, survey, temporal, inputs.get("census_linked_study_sections_v1")):
             if not any(item["statement_date"] >= day for item in entries["latest_study"]):
@@ -461,7 +466,8 @@ def add_readback_fields(project, registered, editions, status, eligible, survey,
                                              context={"role": "ENGINEERING_PLAN", "study": scope}))
 
 
-def add_reviewed_estimate_context(project, registered, scoped, survey, qualified, inputs, *, cutoff=None):
+def add_reviewed_estimate_context(project, registered, scoped, survey, qualified, inputs, *, cutoff=None,
+                                  label_reviews=None):
     entries = project["entries"]
     for day, proof, fields in display_estimate_dates(project, registered, scoped, survey, qualified):
         entries["mre_date"].append(entry(day, "ESTIMATE_CONTEXT", proof, **fields))
@@ -477,7 +483,8 @@ def add_reviewed_estimate_context(project, registered, scoped, survey, qualified
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
     for field, value, proof, fields in paired_oxide_resource_facts(entries, registered, scoped, survey, qualified, inputs, cutoff):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
-    for field, value, proof, fields in raster_resource_facts(entries, registered, scoped, survey, qualified, inputs, cutoff=cutoff):
+    for field, value, proof, fields in raster_resource_facts(
+            entries, registered, scoped, survey, qualified, inputs, cutoff=cutoff, label_reviews=label_reviews):
         entries[field].append(entry(value, "AS_REPORTED_RESOURCE", proof, **fields))
 
 
@@ -793,7 +800,15 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     link_legacy_exploration(projects, web, by_project, inputs, sources, survey, manifest, links, entry)
     archived_notices = official_announcement_index_facts(inputs.get("public_disclosure_bundle"), registered, survey.cas, manifest["cutoff"])
     product_descriptions = inputs["census_historical_study_releases_v1"].get("reported_product_descriptions", ())
+    rule_audit = []
+    cohort = inputs.get("researcher_rebinding")
+    by_project_originals = defaultdict(set)
+    if cohort is not None:
+        for edition in manifest["editions"]:
+            for pid in edition["project_ids"]:
+                by_project_originals[pid].add(edition["sha256"])
     for pid, project in projects.items():
+        rule_rows = [] if cohort is not None and pid in cohort else None
         add_estimate_context(project, by_project[pid], refs)
         eligible = display_sources[pid]
         add_registered_identifiers(project, web[pid], registered[pid], registry.sha256, links)
@@ -802,11 +817,13 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         scoped = {edition["sha256"]: edition for edition in eligible}
         add_resource_evidence(project, web[pid], registered[pid], scoped, survey, publications, inputs, links)
         add_readback_fields(project, registered[pid], scoped, statuses[pid, "development_stage"], qualified, survey,
-                            manifest["cutoff"], spec["columns"], inputs)
+                            manifest["cutoff"], spec["columns"], inputs, rebinding_rows=rule_rows)
         add_study_product_readback(project, registered[pid], eligible, survey, timezone, manifest["cutoff"],
                                    product_descriptions, web[pid], links)
         positioned_exploration_entry(project, registered[pid], scoped, by_project[pid], inputs, survey, manifest, entry)
-        add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs, cutoff=manifest["cutoff"])
+        label_reviews = {} if rule_rows is not None else None
+        add_reviewed_estimate_context(project, registered[pid], scoped, survey, qualified, inputs,
+                                     cutoff=manifest["cutoff"], label_reviews=label_reviews)
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))
         window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"],
@@ -828,6 +845,19 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
                        resource_disclosure_reviews(project, registered[pid], survey, inputs))
         add_supplemental_oxide_cells(project, statuses, scoped, survey, qualified, inputs, manifest["cutoff"])
+        if rule_rows is not None:
+            located, deposits, originals = scan_project_originals(
+                registered[pid], cohort[pid], by_project_originals[pid], scoped, qualified, survey, manifest["cutoff"],
+            )
+            for field, attempts in label_reviews.items():
+                located.setdefault(field, []).extend(attempts)
+            comparisons = dict(compare_restatements(inputs["census_restatement_comparisons"], survey, pid))
+            cells = list(rebinding.rebind_project(
+                project, cohort[pid], rule_rows, scoped, survey.cas, manifest["cutoff"], entry=entry, cell=cell,
+                original_shas=by_project_originals[pid], located=located, known_deposits=deposits, comparisons=comparisons,
+                witness_for=survey.witness,
+            ))
+            rule_audit.append({"project_id": pid, "name": project["name"], "cells": cells, "originals_reviewed": originals})
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
@@ -837,6 +867,11 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         "cutoff": manifest["cutoff"], "science": science, "coverage": coverage(ordered, spec["columns"]),
         "total_only_projects": sum(any("TOTAL_ONLY" in e["badges"] for e in p["mre_details"]) for p in ordered),
     }
+    if cohort is not None:
+        document["researcher_rebinding"] = {
+            "schema": "census-researcher-rebinding-v1", "projects": rule_audit,
+            **rebinding.summarize_rebinding(rule_audit),
+        }
     formal_audit = validate(document, spec, formal, reasons)
     counts = Counter(row["category"] for row in formal_audit)
     previous_values = sum(bool(value) for row in web.values() for value in row.values())
@@ -858,6 +893,12 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
 
 
 def write_candidate(out, doc, audit, formal_audit, provenance):
+    rule_audit = doc.pop("researcher_rebinding", None)
+    extra_artifacts = {}
+    if rule_audit is not None:
+        packed = gzip.compress(as_json(rule_audit), mtime=0)
+        doc["researcher_rebinding"] = {"path": rebinding.RECEIPT, "sha256": digest(packed)}
+        extra_artifacts[rebinding.RECEIPT] = packed
     doc["candidate_id"] = digest(as_json({"inputs": provenance, "display": doc}))
     columns = [col["id"] for col in doc["columns"]]
     wide = [["project_id", *columns]]
@@ -878,6 +919,7 @@ def write_candidate(out, doc, audit, formal_audit, provenance):
                 long.append([row["project_id"], column, c["status"], "", c["status_reason"],
                              canonical_json(c["reviewed_sha256"])])
     outputs = {
+        **extra_artifacts,
         "census.json": as_json(doc), "census.csv": csv_bytes(wide), "census_long.csv": csv_bytes(long),
         FORMAL_AUDIT_CSV: csv_bytes([FORMAL_AUDIT_FIELDS, *[
             [r[field] for field in FORMAL_AUDIT_FIELDS] for r in formal_audit
@@ -948,6 +990,19 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     registry = load_registry(source_profile.registry_path)
     inputs, evidence_pins = open_inputs(config, docs, source_manifest_sha=source_sha)
     evidence_pins.update({name: digest(Path(__file__).with_name(name).read_bytes()) for name in ("census_display.py", Path(__file__).name)})
+    rule_path = config.parent / rebinding.POLICY
+    if rule_path.is_file() and manifest["cutoff"] == "2026-12-01":
+        inputs["researcher_rebinding"], rule_pins = rebinding.load_rebinding(
+            rule_path, docs / rebinding.LEDGER, manifest["cutoff"], manifest["timezone"],
+        )
+        evidence_pins.update(rule_pins)
+        comparison_path = config / "census_restatement_comparisons_v1.json"
+        comparison_bytes = comparison_path.read_bytes()
+        inputs["census_restatement_comparisons"] = json.loads(comparison_bytes)
+        evidence_pins[comparison_path.name] = digest(comparison_bytes)
+        for name in ("census_resource_rebinding.py", "researcher_resource_rules.py", "resource_statement_qualifiers.py",
+                     "census_rebinding_review.py", "census_restatement_review.py"):
+            evidence_pins[name] = digest(Path(__file__).with_name(name).read_bytes())
     intakes = tuple(dict.fromkeys([recovery_intake] if isinstance(recovery_intake, str) else recovery_intake or ()))
     for intake in intakes:
         store.read(intake)

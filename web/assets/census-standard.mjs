@@ -19,7 +19,7 @@ const element = (tag, text, parent) => {
 };
 
 const decode = bytes => JSON.parse(new TextDecoder().decode(bytes));
-const valueLabel = item => [[item.value, item.unit].filter(Boolean).join(" "), item.context?.product_label,
+const valueLabel = item => [[item.value === "NOT_DISCLOSED" ? "原件未載明" : item.value, item.unit].filter(Boolean).join(" "), item.context?.product_label,
   item.evidence?.metadata?.phase_heading?.text,
   item.context?.historical_estimate_month && `${item.context.historical_estimate_month} 歷史 MRE`]
   .filter(Boolean).join(" · ");
@@ -30,6 +30,8 @@ const dateLabels = {
   EXPLORATION_ACTIVITY_DATE: "原報探勘活動時間",
   SOURCE_REPORTED_DATE: "文件原報日期",
   PUBLICATION_UPPER_BOUND: "以公告日為時間上界",
+  UPPER_BOUND_BY_PUBLICATION: "原件未載估算日，已證實不晚於公告",
+  DISCLOSED: "原件揭露估算日",
   ARCHIVED_CAPTURE_UPPER_BOUND: "以最早已核驗的公開擷取日為上界",
 };
 const oxideLeadLabels = {
@@ -41,6 +43,25 @@ const oxideLeadLabels = {
   ESTIMATION_TOP_CUT: "估算模型的截尾上限",
   COMBINED_GRADE: "合併品位欄",
 };
+
+function researcherRuleEvidence(card, rules) {
+  const labels = rules["R-EVID-LABEL-IMAGE"];
+  const restatement = rules["R-SRC-RESTATEMENT"];
+  const scope = rules["R-SCOPE-PROJECT-TOTAL"];
+  const dates = rules["R-DATE-UPPER-BOUND"];
+  const cutoff = rules["R-CUTOFF-AS-REPORTED"];
+  if (labels) element("p", [
+    labels.read_method.join(" / "), labels.label_text_as_read.row, labels.label_text_as_read.column.join(" → "),
+  ].join(" · "), card);
+  if (restatement) {
+    const role = restatement.primary_source_role === "ORIGINAL" ? "原始公告 · 重述佐證" : "發行人重述";
+    element("p", `${role} · SHA-256 ${restatement.restating_document_sha}`, card);
+    element("blockquote", restatement.restatement_witness.quote, card);
+  }
+  if (scope) element("p", scope.scope_basis === "PROJECT_TOTAL" ? "發行人原報專案合計" : "單一礦床", card);
+  if (dates) element("p", `${dateLabels[dates.date_basis]} · 公告 ${dates.publication_date}`, card);
+  if (cutoff) element("p", `邊界品位依據 · ${cutoff.cutoff_basis === "NOT_STATED" ? "原件未另註" : cutoff.cutoff_basis}`, card);
+}
 
 function evidenceItem(parent, item) {
   const card = element("article", null, parent);
@@ -57,6 +78,7 @@ function evidenceItem(parent, item) {
   for (const value of new Set(item.legacy_snapshot_values ?? [])) element("p", `舊版展示 ${value}`, card);
   if (item.raw_value && item.raw_value !== item.value) element("p", `原報 ${item.raw_value} ${item.raw_unit}`, card);
   const proof = item.evidence;
+  if (proof.metadata?.researcher_rules) researcherRuleEvidence(card, proof.metadata.researcher_rules);
   if (proof.metadata?.appendix_publication) {
     const {historical_release_day, published_at} = proof.metadata.appendix_publication;
     element("p", `歷史公告 ${historical_release_day} · 附件公開 ${published_at}`, card);
