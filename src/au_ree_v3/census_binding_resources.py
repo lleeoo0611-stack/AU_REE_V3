@@ -23,6 +23,10 @@ _GRADE_GROUPS = {"ndpr": ("Nd2O3", "Pr6O11"), "hree_dytb": ("Dy2O3", "Tb4O7")}
 _COMPOSITION_FORMULA = "census-paired-oxide-grade-sum-v1"
 _SCOPE_ROW = re.compile(r"^\s*(?P<domain>All|Total)\s+(?P<category>Inferred|Indicated|Measured)\s+", re.I)
 _DATED_SCOPE = re.compile(r"^(?P<title>.*\bMineral Resources?)\s*(?P<day>\d{1,2}/\d{1,2}/\d{4})?$", re.I)
+_MREO_NDPR_SHARE = re.compile(
+    r"\bMREO\s*(?:\([^)]{1,100}\))?\s+(?:is|contains|comprises)\s+(?:[~≈]\s*|approximately\s+)?"
+    r"(?P<share>\d{1,3}(?:\.\d+)?)\s*%\s*NdPr\b", re.I,
+)
 
 
 def inferred_proof(project, survey):
@@ -161,6 +165,62 @@ def paired_oxide_grade_sums(document, panel, grade, magnet, crosscheck):
         scope = {key: grade[key] for key in ("scope", "statement_id", "statement_date", "material", "category")}
         yield field, value, result, {**scope, "basis": "+".join(species), "unit": "ppm",
                                      "raw_value": value, "raw_unit": "ppm", "badges": ["CALCULATED"]}
+
+
+def _same_published_magnet_row(grade, magnet, ndpr, survey):
+    values = (grade, magnet, ndpr)
+    if any(not grade.get(field) or len({i.get(field) for i in values}) != 1
+           for field in ("statement_id", "category", "material", "raw_unit")):
+        return None
+    if (grade["material"], grade["raw_unit"]) != ("WHOLE_ORE", "ppm"):
+        return None
+    native = [value["evidence"] for value in values]
+    if any(not native[0].get(field) or len({i.get(field) for i in native}) != 1
+           for field in ("sha256", "page", "quote")):
+        return None
+    proof = native[0]
+    if any(not i["raw_value"] or not re.search(rf"(?<![.\d,]){re.escape(i['raw_value'])}(?![.\d,])", proof["quote"])
+           for i in values):
+        return None
+    members = {member for group in _GRADE_GROUPS.values() for member in group}
+    definition = magnet["evidence"]["metadata"].get("group_definition", {})
+    ndpr_definition = ndpr["evidence"]["metadata"].get("group_definition", {})
+    if (ndpr["basis"] != "+".join(_GRADE_GROUPS["ndpr"]) or set(definition.get("members", ())) != members
+            or not definition.get("quote") or not ndpr_definition.get("quote") or not ndpr_definition.get("page")
+            or not survey.witness(proof["sha256"], proof["page"], proof["quote"])
+            or not survey.witness(proof["sha256"], proof["page"], definition["quote"])
+            or not survey.witness(proof["sha256"], ndpr_definition["page"], ndpr_definition["quote"])):
+        return None
+    return proof
+
+
+def published_magnet_residual(grade, magnet, ndpr, survey):
+    """Verify a same-row MREO minus NdPr grade against the publisher's separate composition share."""
+    proof = _same_published_magnet_row(grade, magnet, ndpr, survey)
+    if not proof or not (document := survey.document(proof["sha256"])):
+        return None
+    page = " ".join(document.pages[proof["page"] - 1].split())
+    shares = list(_MREO_NDPR_SHARE.finditer(page))
+    if len(shares) != 1:
+        return None
+    first, low, high = reported_interval(magnet["raw_value"])
+    second, nd_low, nd_high = reported_interval(ndpr["raw_value"])
+    _, share_low, share_high = reported_interval(shares[0]["share"])
+    if low <= nd_high or max(100 * nd_low / high, share_low) > min(100 * nd_high / low, share_high):
+        return None
+    midpoint, lower, upper = (format(v, "f") for v in (first - second, low - nd_high, high - nd_low))
+    evidence = {**magnet["evidence"], "metadata": {
+        "formula_id": "census-same-row-magnet-minus-ndpr-v1", "formula": "MREO_ppm - NdPr_ppm",
+        "rounding_interval": [lower, upper], "unit": "ppm",
+        "share_check": {"quote": shares[0][0], "page": proof["page"], "sha256": proof["sha256"],
+                        "reported_percent_interval": [str(share_low), str(share_high)]},
+        "operands": [{"species": i["basis"], "value": i["raw_value"], "unit": i["raw_unit"], "evidence": i["evidence"]}
+                     for i in (magnet, ndpr)],
+        "selected_resource_grade": grade["evidence"],
+    }}
+    scope = {key: grade[key] for key in ("scope", "statement_id", "statement_date", "material", "category")}
+    return midpoint, evidence, {**scope, "basis": "+".join(_GRADE_GROUPS["hree_dytb"]), "unit": "ppm",
+                                 "raw_value": midpoint, "raw_unit": "ppm", "badges": ["CALCULATED"]}
 
 
 class BlankPageOCR:

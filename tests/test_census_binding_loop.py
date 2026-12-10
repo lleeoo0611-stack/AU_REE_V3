@@ -7,7 +7,7 @@ from au_ree_v3.census_binding_absence import NegativeSourceSurvey
 from au_ree_v3.census_binding_loop import (
     ablation, audit_result, audit_sample, build_decision_queue, prioritize_bindings, terminal_summary, validate_terminal,
 )
-from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums
+from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual
 from au_ree_v3.census_binding_run import _choose
 from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
 from au_ree_v3.contracts.round_summary import _binding_loop_violations
@@ -92,6 +92,28 @@ class CensusBindingTests(unittest.TestCase):
         self.assertEqual(list(paired_oxide_grade_sums(document, panel, grade, {**magnet, "raw_value": "233"}, control)), [])
         document.pages[1] = f"{title} 30/9/2024\n{context}"
         self.assertEqual(list(paired_oxide_grade_sums(document, panel, grade, magnet, control)), [])
+
+    def test_magnet_residual_requires_native_formula_and_reported_share(self):
+        quote = "570 (reported) 205 702 671 2,058"
+        page = quote + "\nMREO (Nd2O3 + Pr6O11 + Tb4O7 + Dy2O3) is ~96% NdPr."
+        doc = SimpleNamespace(pages=[page])
+        witness = SimpleNamespace(document=lambda sha: doc, witness=lambda sha, pd, text: text in page)
+        origin = {"sha256": SHA, "page": 1, "quote": quote}
+        grade = {"category": "INFERRED_ONLY", "material": "WHOLE_ORE", "raw_unit": "ppm", "raw_value": "2,058",
+                 "scope": "Example", "statement_date": "2025-07-01", "statement_id": "estimate", "evidence": origin}
+        magnet = {**grade, "raw_value": "702", "basis": "PrNdDyTb_REO", "evidence": {**origin, "metadata": {
+            "group_definition": {"quote": "MREO (Nd2O3 + Pr6O11 + Tb4O7 + Dy2O3)", "members": [
+                "Nd2O3", "Pr6O11", "Tb4O7", "Dy2O3"]}
+        }}}
+        ndpr = {**grade, "raw_value": "671", "basis": "Nd2O3+Pr6O11", "evidence": {**origin, "metadata": {
+            "group_definition": {"quote": "Nd2O3 + Pr6O11", "page": 1}
+        }}}
+        amount, proof, _ = published_magnet_residual(grade, magnet, ndpr, witness)
+        self.assertEqual((amount, proof["metadata"]["rounding_interval"]), ("31", ["30.0", "32.0"]))
+        self.assertIsNone(published_magnet_residual(grade, magnet, {**ndpr, "statement_id": "other"}, witness))
+        self.assertIsNone(published_magnet_residual(grade, magnet, {**ndpr, "raw_value": "670"}, witness))
+        doc.pages[0] = page.replace("96%", "86%")
+        self.assertIsNone(published_magnet_residual(grade, magnet, ndpr, witness))
 
     def test_terminal_evidence_cannot_be_inferred_from_one_method(self):
         evidence = {"documents": [{"methods": ["text_layer"], "all_pages_read": True, "attempt_result": "NOT_IN_SOURCE"}],

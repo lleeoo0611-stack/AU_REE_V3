@@ -15,7 +15,7 @@ from .census_binding_loop import (
 )
 from .census_binding_resources import (
     BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, inferred_proof, native_printed_oxide_controls,
-    oxide_crosscheck, oxide_panels, paired_oxide_grade_sums,
+    oxide_crosscheck, oxide_panels, paired_oxide_grade_sums, published_magnet_residual,
 )
 from .census_display import standard_coverage
 from .census_display_evidence import checked_source_bytes, display_temporal
@@ -124,6 +124,9 @@ def _resource_attempts(project, reg, editions, survey, qualified, fields):
         return [], defaultdict(list)
     controls = native_printed_oxide_controls(project, survey)
     found = defaultdict(list)
+    if "hree_dytb" in fields and (residual := _project_magnet_residual(project, survey)):
+        value, proof, extra = residual
+        found["hree_dytb"].append(_derived_group_attempt(value, proof, extra, proof["metadata"]["share_check"]))
     for edition in editions.values():
         if edition["kind"] != "pdf" or not (temporal := eligible_oxide_edition(edition, qualified)):
             continue
@@ -161,15 +164,25 @@ def _append_grade_group_attempts(found, fields, grade, magnet, values, test, ori
     for field, value, proof, extra in paired_oxide_grade_sums(original, values, grade, magnet, test):
         if field not in fields:
             continue
-        found[field].append({
-            **{k: proof.get(k) for k in ("sha256", "page", "locator", "quote", "published_at")},
-            "candidate_value": value, "unit": "ppm", "classification": extra["category"],
-            "scope_text": extra["scope"], "source_role": "ORIGINAL", "read_method": ["text_layer", "table_structure"],
-            "label_text_as_read": {"column": [part["species"] for part in proof["metadata"]["operands"]], "row": extra["category"]},
-            "value_check": test, "attempt_result": "LOCATED", "rule_id": SCOPE,
-            "binding_detail": "MATCHED_SCOPED_GRADE_AND_MAGNET_TOTALS", "blocking_reason": "",
-            "entry": entry(value, "DISPLAY_DERIVATION", proof, **extra),
-        })
+        found[field].append(_derived_group_attempt(value, proof, extra, test))
+
+
+def _project_magnet_residual(project, survey):
+    grade, magnet, ndpr = (project["cells"][field]["entries"] for field in ("inf_treo_grade", "magnet_reo", "ndpr"))
+    if len(grade) == len(magnet) == len(ndpr) == 1:
+        return published_magnet_residual(grade[0], magnet[0], ndpr[0], survey)
+
+
+def _derived_group_attempt(value, proof, extra, test):
+    return {
+        **{k: proof.get(k) for k in ("sha256", "page", "locator", "quote", "published_at")},
+        "candidate_value": value, "unit": "ppm", "classification": extra["category"],
+        "scope_text": extra["scope"], "source_role": "ORIGINAL", "read_method": ["text_layer", "table_structure"],
+        "label_text_as_read": {"column": [part["species"] for part in proof["metadata"]["operands"]], "row": extra["category"]},
+        "value_check": test, "attempt_result": "LOCATED", "rule_id": SCOPE,
+        "binding_detail": "MATCHED_SCOPED_GRADE_AND_MAGNET_TOTALS", "blocking_reason": "",
+        "entry": entry(value, "DISPLAY_DERIVATION", proof, **extra),
+    }
 
 
 def _cohort_priorities(cohort, trial):
