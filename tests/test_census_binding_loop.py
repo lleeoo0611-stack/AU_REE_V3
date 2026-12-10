@@ -7,7 +7,7 @@ from au_ree_v3.census_binding_absence import NegativeSourceSurvey
 from au_ree_v3.census_binding_loop import (
     ablation, audit_result, audit_sample, build_decision_queue, prioritize_bindings, terminal_summary, validate_terminal,
 )
-from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck
+from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums
 from au_ree_v3.census_binding_run import _choose
 from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
 from au_ree_v3.contracts.round_summary import _binding_loop_violations
@@ -67,6 +67,31 @@ class CensusBindingTests(unittest.TestCase):
         self.assertEqual(oxide_crosscheck(panel, "889")["status"], "PASS")
         self.assertEqual(oxide_crosscheck(panel, "1000")["status"], "FAIL")
         self.assertEqual(oxide_crosscheck(panel[:-1], "889")["status"], "BLOCKED")
+
+    def test_oxide_sum_requires_shared_resource_scope_and_printed_magnet_grade(self):
+        title = "Example Rare Earth Mineral Resources"
+        context = "Mineralised material in regolith. Cut-off on TREO-CeO2."
+        document = SimpleNamespace(pages=[f"{title} 30/9/2023\n{context}", f"{title}\n{context}"])
+        quote = "All Inferred 400.0 158.9 870.3 241.5"
+        grade = {"material": "WHOLE_ORE", "statement_id": "estimate", "category": "INFERRED_ONLY", "raw_unit": "ppm",
+                 "raw_value": "870.3", "statement_date": "2023-09-30", "scope": "All REO",
+                 "evidence": {"sha256": SHA, "page": 1, "quote": quote,
+                              "metadata": {"cutoff_grade": "400.0", "cutoff_unit": "ppm", "cutoff_analyte": "TREO-CeO2"}}}
+        panel_proof = {"sha256": SHA, "page": 2, "quote": "All Inferred 400.0 870.3 43.4 170.5 23.3 4.3",
+                       "metadata": {"cutoff": {"amount": "400.0", "unit": "ppm", "analyte": "TREO-CeO2"}}}
+        values = {"Nd2O3": "170.5", "Pr6O11": "43.4", "Dy2O3": "23.3", "Tb4O7": "4.3"}
+        magnet = {**grade, "raw_value": "241.5", "evidence": {
+            **grade["evidence"], "metadata": {"group_definition": {"members": list(values), "quote": "Sum of four oxides"}}
+        }}
+        panel = {"el_" + species.lower(): (value, panel_proof, {
+            "raw_value": value, "raw_unit": "ppm", "category": "INFERRED_ONLY"}
+        ) for species, value in values.items()}
+        control = {"status": "PASS"}
+        reduced = {field: value for field, value, _, _ in paired_oxide_grade_sums(document, panel, grade, magnet, control)}
+        self.assertEqual(reduced, {"ndpr": "213.9", "hree_dytb": "27.6"})
+        self.assertEqual(list(paired_oxide_grade_sums(document, panel, grade, {**magnet, "raw_value": "233"}, control)), [])
+        document.pages[1] = f"{title} 30/9/2024\n{context}"
+        self.assertEqual(list(paired_oxide_grade_sums(document, panel, grade, magnet, control)), [])
 
     def test_terminal_evidence_cannot_be_inferred_from_one_method(self):
         evidence = {"documents": [{"methods": ["text_layer"], "all_pages_read": True, "attempt_result": "NOT_IN_SOURCE"}],

@@ -1,7 +1,7 @@
 """Rebind original resource panels through the governed oxide and OCR readers."""
 
 from collections import defaultdict
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 import re
 from subprocess import SubprocessError
@@ -19,6 +19,10 @@ _INFERRED = re.compile(r"\bInferred\b", re.I)
 _OTHER_CATEGORY = re.compile(r"\b(?:Measured|Indicated)\b", re.I)
 _OXIDE_PAGE = re.compile(r"\b(?:TREO|MREO|NdPr|oxide|JORC|Mineral Resource|tenements?|easting|northing|MGA Zone|latitude|longitude)\b", re.I)
 _SPECIATION = re.compile(r"\b(?:Ce2O3|CeO2|Dy2O3|Nd2O3|Pr6O11|Y2O3|TREO)\b", re.I)
+_GRADE_GROUPS = {"ndpr": ("Nd2O3", "Pr6O11"), "hree_dytb": ("Dy2O3", "Tb4O7")}
+_COMPOSITION_FORMULA = "census-paired-oxide-grade-sum-v1"
+_SCOPE_ROW = re.compile(r"^\s*(?P<domain>All|Total)\s+(?P<category>Inferred|Indicated|Measured)\s+", re.I)
+_DATED_SCOPE = re.compile(r"^(?P<title>.*\bMineral Resources?)\s*(?P<day>\d{1,2}/\d{1,2}/\d{4})?$", re.I)
 
 
 def inferred_proof(project, survey):
@@ -36,7 +40,13 @@ def inferred_proof(project, survey):
     samples = [p["evidence"] for p in scopes if p["category"] == "INFERRED_ONLY"
                and _INFERRED.search(p["evidence"].get("quote") or "")]
     if not samples or any(_OTHER_CATEGORY.search(item["evidence"].get("quote") or "") for item in scopes):
-        return None
+        review = project.get("inferred_class_review") or {}
+        identities = {p.get("statement_id") for p in scopes + measurements}
+        if (review.get("class") != "INFERRED_ONLY" or review.get("sha256") not in original
+                or not review.get("statement_id") or identities != {review["statement_id"]}
+                or not _INFERRED.search(review.get("quote", "")) or _OTHER_CATEGORY.search(review.get("quote", ""))):
+            return None
+        samples = [review]
     for proof in samples:
         if proof["page"] and survey.witness(proof["sha256"], proof["page"], proof["quote"]):
             return {k: proof.get(k) for k in ("sha256", "page", "locator", "quote", "published_at", "url")} | {
@@ -64,6 +74,84 @@ def oxide_panels(registry, edition, survey, temporal, oxide_fields):
         key = (proof["sha256"], proof["page"], fields["scope"], fields["category"], fields["statement_id"])
         result[key][field] = (value, proof, fields)
     return result
+
+
+def _table_context(document, page):
+    return {" ".join(line.split()) for line in document.pages[page - 1].splitlines()[:9] if line.strip()}
+
+
+def _shared_estimate_title(first, second):
+    left = {m["title"]: m["day"] for text in sorted(first) if (m := _DATED_SCOPE.fullmatch(text))}
+    right = {m["title"]: m["day"] for text in sorted(second) if (m := _DATED_SCOPE.fullmatch(text))}
+    return sorted(title for title in left.keys() & right.keys()
+                  if not (left[title] and right[title]) or left[title] == right[title])
+
+
+def _panel_rows_match(grade, proof, cutoff):
+    estimate = grade["evidence"]["quote"]
+    panel = proof["quote"]
+    left, right = (_SCOPE_ROW.match(text) for text in (estimate, panel))
+    if not left or not right or left.groups() != right.groups():
+        return False
+    fields = panel[right.end():].split()
+    if len(fields) < 2:
+        return False
+    try:
+        return (Decimal(fields[0].replace(",", "")) == Decimal(cutoff["amount"].replace(",", ""))
+                and Decimal(fields[1].replace(",", "")) == Decimal(grade["raw_value"].replace(",", "")))
+    except InvalidOperation:
+        return False
+
+
+def paired_oxide_grade_sums(document, panel, grade, magnet, crosscheck):
+    """Project two oxide sums when independently printed grade and magnet controls agree."""
+    members = {s for group in _GRADE_GROUPS.values() for s in group}
+    if crosscheck.get("status") != "PASS" or not all("el_" + s.lower() in panel for s in members):
+        return
+    parts = {s: panel["el_" + s.lower()] for s in sorted(members)}
+    proofs = [proof for _, proof, _ in parts.values()]
+    source = grade["evidence"]
+    check = magnet["evidence"]
+    cut = source.get("metadata", {})
+    magnet_definition = check.get("metadata", {}).get("group_definition", {})
+    proof = proofs[0]
+    cutoff = proof.get("metadata", {}).get("cutoff") or {}
+    if (grade["material"] != "WHOLE_ORE" or grade["statement_id"] != magnet["statement_id"]
+            or magnet["material"] != grade["material"] or magnet["category"] != grade["category"]
+            or set(magnet_definition.get("members", ())) != members or not magnet_definition.get("quote")
+            or any(x["raw_unit"].lower() != "ppm" for x in (grade, magnet))
+            or source["sha256"] != check["sha256"] or source["page"] != check["page"]
+            or source["quote"] != check["quote"] or not source["page"]
+            or {p["sha256"] for p in proofs} != {source["sha256"]}
+            or len({(p["page"], p["quote"]) for p in proofs}) != 1 or abs(proof["page"] - source["page"]) > 1
+            or {fields["category"] for _, _, fields in parts.values()} != {grade["category"]}
+            or {fields["raw_unit"].lower() for _, _, fields in parts.values()} != {"ppm"}
+            or not all(key in cutoff for key in ("amount", "analyte", "unit"))
+            or str(cut.get("cutoff_grade")) != cutoff["amount"] or cut.get("cutoff_analyte") != cutoff["analyte"]
+            or cut.get("cutoff_unit") != cutoff["unit"] or not _panel_rows_match(grade, proof, cutoff)):
+        return
+    first, second = (_table_context(document, location["page"]) for location in (source, proof))
+    common = first & second
+    material = sorted(line for line in common if re.search(r"\b(?:regolith|whole ore|in situ)\b", line, re.I))
+    subject = _shared_estimate_title(first, second)
+    if not material or not subject:
+        return
+    readings = {species: reported_interval(fields["raw_value"]) for species, (_, _, fields) in parts.items()}
+    _, low, high = reported_interval(magnet["raw_value"])
+    if (sum(v[1] for v in readings.values()) > high or sum(v[2] for v in readings.values()) < low):
+        return
+    for field, species in _GRADE_GROUPS.items():
+        value, lo, hi = (format(sum(readings[s][i] for s in species), "f") for i in range(3))
+        definition = {"formula_id": _COMPOSITION_FORMULA, "formula": " + ".join(species), "unit": "ppm",
+                      "rounding_interval": [lo, hi], "cutoff": cutoff, "common_material_context": material,
+                      "common_scope_context": subject, "selected_grade_source": source, "printed_magnet_source": check,
+                      "crosscheck": crosscheck, "operands": [
+                          {"species": s, "value": parts[s][0], "unit": "ppm", "evidence": parts[s][1]} for s in species
+                      ]}
+        result = {**parts[species[0]][1], "metadata": definition}
+        scope = {key: grade[key] for key in ("scope", "statement_id", "statement_date", "material", "category")}
+        yield field, value, result, {**scope, "basis": "+".join(species), "unit": "ppm",
+                                     "raw_value": value, "raw_unit": "ppm", "badges": ["CALCULATED"]}
 
 
 class BlankPageOCR:
