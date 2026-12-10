@@ -571,3 +571,7 @@ R317 完成產品欄 69 個空格的原件和用途核對。候選維持 1,668 �
 R318 啟用五條研究者展示規則。以兩份 CAS 重播 R317 逐格清冊，候選增至 1,669 格。[實測、逐格收據與限制](../research/census_researcher_rebinding_r318.md)
 
 R319 以同一候選集檢驗五條規則，完整處理 R318 的 1,836 格。展示候選有 1,669 格。[對照實驗與雙 CAS 重播](../research/census_full_evidence_rule_trial_r319.md)
+
+### R320 Census 原件綁定
+
+沿用截日 2026-12-01，對固定 R319 餘額逐格保留原件讀取和關卡結果。研究後續輪次以 `census bind-evidence-loop --checkpoint` 自前一不可變候選繼續，並以同版 CAS 與規則指紋識別重複的零進展工作。[輪次摘要](../research/round_summary_r320.json) · [重播指令及原件對照](../research/census_field_binding_loop_r320.md)
