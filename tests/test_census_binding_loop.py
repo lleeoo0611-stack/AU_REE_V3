@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 from au_ree_v3.census_binding_absence import NegativeSourceSurvey
 from au_ree_v3.census_binding_loop import (
-    ablation, audit_result, audit_sample, build_decision_queue, prioritize_bindings, terminal_summary, validate_terminal,
+    ablation, audit_result, audit_sample, build_decision_queue, final_binding_report, prioritize_bindings, terminal_summary,
+    validate_terminal,
 )
 from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual
 from au_ree_v3.census_binding_run import _choose
@@ -169,6 +170,19 @@ class CensusBindingTests(unittest.TestCase):
         self.assertEqual(outcome["status"], "FAIL")
         self.assertEqual(terminal_summary(rows)["total"], 4185)
         self.assertNotEqual(list(_binding_loop_violations({})), [])
+
+    def test_final_report_requires_successful_closeout_and_lists_missing_sources(self):
+        report = {"stop_check": {"all_cells_settled": False, "last_two_rounds_zero_numeric": True,
+                                 "last_audit_at_most_five_percent": True, "final_audit_at_most_five_percent": True},
+                  "terminal_states": terminal_summary([]), "decision_queue": [],
+                  "final_audit": {"seed": 20261210, "completed": 10, "missed": 0, "missed_cells": []}}
+        missing = [{"sha256": SHA, "affected_cells": 3, "urls": ["https://example.com/report.pdf"]}]
+        self.assertIsNone(final_binding_report(report, missing))
+        report["stop_check"]["all_cells_settled"] = True
+        closeout = final_binding_report(report, missing).decode()
+        self.assertIn(SHA, closeout)
+        self.assertIn("3 affected cells", closeout)
+        self.assertIn("10 checked, 0 missed", closeout)
 
     def test_unchanged_zero_groups_are_skipped_until_dependency_changes(self):
         row = {"column_id": "coordinates", "blocking_reason": "EVIDENCE_UNBOUND", "cells_with_cas_originals": 39}
