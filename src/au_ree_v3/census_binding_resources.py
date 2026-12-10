@@ -9,9 +9,12 @@ from subprocess import SubprocessError
 from .census_display_evidence import display_temporal
 from .census_display_oxide_geometry import coordinate_oxide_facts
 from .census_evidence_locations import resource_attempts_from_text
+from .cerium_reconciliation import verify_cerium_component
 from .documents import DocumentError, OCRConfig, run_tesseract
 from .normalization import reported_interval
 from .researcher_resource_rules import INFERRED_ONLY
+from .resource_measurements import ResourceCell
+from .resource_table_binding import layout_line_spans
 
 MI_FIELDS = frozenset({"mi_ore_mt", "mi_treo_grade", "mi_treo_kt"})
 INF_FIELDS = ("inf_ore_mt", "inf_treo_grade", "inf_treo_kt")
@@ -30,6 +33,11 @@ _MREO_NDPR_SHARE = re.compile(
     r"\bMREO\s*(?:\([^)]{1,100}\))?\s+(?:is|contains|comprises)\s+(?:[~≈]\s*|approximately\s+)?"
     r"(?P<share>\d{1,3}(?:\.\d+)?)\s*%\s*NdPr\b", re.I,
 )
+_JORC_ESTIMATION_SECTION = re.compile(r"^\s*Section\s+3\s+Estimation and Reporting of Mineral Resources\b", re.I)
+_JORC_NEXT_SECTION = re.compile(r"^\s*Section\s+[1-9]\d*\s", re.I)
+_BLOCK_ROW = re.compile(r"^\s*Block\s+(\d+)\s{2,}", re.I)
+_BLOCK_LIST = re.compile(r"\bBlocks\s+(\d+(?:\s*(?:,|and|&)\s*\d+)+)", re.I)
+_DRY_IN_SITU = re.compile(r"\btonnages and grades were estimated on a dry in[ -]situ basis\b", re.I)
 
 
 def has_inferred_estimate_caption(project):
@@ -267,6 +275,152 @@ def published_magnet_residual(grade, magnet, ndpr, survey):
     scope = {key: grade[key] for key in ("scope", "statement_id", "statement_date", "material", "category")}
     return midpoint, evidence, {**scope, "basis": "+".join(_GRADE_GROUPS["hree_dytb"]), "unit": "ppm",
                                  "raw_value": midpoint, "raw_unit": "ppm", "badges": ["CALCULATED"]}
+
+
+def _present_oxide_positions(magnet, members, survey):
+    native = magnet["evidence"]
+    document = survey.document(native["sha256"])
+    expected = {*members, "MREO", "TREO"}
+    for label, row in native.get("metadata", {}).get("row_reconciliation", {}).items():
+        if set(row) != expected or row["MREO"]["value"]["locator"] != native["locator"] or document is None:
+            continue
+        if (row["MREO"]["unit"]["text"] != "%TREO" or row["MREO"]["literal"] != magnet["raw_value"]
+                or any(row[field]["unit"]["text"] != "ppm" for field in members | {"TREO"})):
+            continue
+        if _witness_group_positions(document, native["page"], label, row):
+            return row
+    return {}
+
+
+def _witness_group_positions(document, page, label, row):
+    lines = document.pages[page - 1].splitlines()
+    for field, member in row.items():
+        for role in ("header", "value", "unit"):
+            anchor = member[role]
+            line = anchor["line"]
+            if anchor["physical_page"] != page or not 1 <= line <= len(lines):
+                return False
+            if not any(span.to_dict() == anchor for span in layout_line_spans(lines[line - 1], page, line, disjoint=True)):
+                return False
+            if role == "value" and (anchor["text"] != member["literal"]
+                                    or not lines[line - 1].lstrip().startswith(label + " ")):
+                return False
+        if member["header"]["text"].replace(" ", "") != field:
+            return False
+    return True
+
+
+def _same_native_magnet_components(cells, magnet, species, survey):
+    pieces = {name: cells["el_" + name.lower()]["entries"] for name in sorted(species)}
+    if any(len(entries) != 1 for entries in pieces.values()):
+        return {}
+    values = {member: rows[0] for member, rows in pieces.items()}
+    source = magnet["evidence"]
+    shared = ("statement_id", "scope", "category", "raw_unit")
+    if (not magnet["statement_id"] or any(row.get(k) != magnet.get(k) for row in values.values() for k in shared)
+            or len({v["material"] for v in values.values()}) != 1 or magnet["raw_unit"] != "ppm"
+            or any(row["basis"] != member or row["origin"] != "AS_REPORTED_RESOURCE" for member, row in values.items())):
+        return {}
+    key = (source["sha256"], source["page"], " ".join(source["quote"].split()))
+    for item in values.values():
+        e = item["evidence"]
+        if (e["sha256"], e["page"], " ".join(e["quote"].split())) != key:
+            return {}
+    return values if survey.witness(*key) else {}
+
+
+def _magnet_operand(species, position, native):
+    proof = {name: native[name] for name in ("sha256", "page", "url", "published_at") if name in native}
+    proof.update(locator=position["value"]["locator"], quote=position["literal"],
+                 metadata={k: position[k] for k in ("header", "unit", "value")})
+    return {"species": species, "value": position["literal"], "unit": "ppm", "evidence": proof}
+
+
+def reported_ndpr_group(cells, magnet, survey):
+    """Sum explicitly bound Nd and Pr oxide grades with a separate same-scope magnet control."""
+    if (magnet.get("basis") != "PrNdDyTb_REO" or magnet.get("origin") != "AS_REPORTED_RESOURCE"
+            or not magnet.get("scope") or not magnet.get("statement_id")):
+        return None
+    members = set().union(*_GRADE_GROUPS.values())
+    native = magnet["evidence"]
+    positions = _present_oxide_positions(magnet, members, survey)
+    if positions:
+        readings = {s: reported_interval(positions[s]["literal"]) for s in sorted(members)}
+        position, base = (reported_interval(positions[key]["literal"]) for key in ("MREO", "TREO"))
+        estimate = tuple(a * b / 100 for a, b in zip(position, base, strict=True))
+        operands = [_magnet_operand(s, positions[s], native) for s in _GRADE_GROUPS["ndpr"]]
+    elif values := _same_native_magnet_components(cells, magnet, members, survey):
+        readings = {s: reported_interval(v["raw_value"]) for s, v in values.items()}
+        estimate = reported_interval(magnet["raw_value"])
+        operands = [{"species": s, "value": values[s]["raw_value"], "unit": "ppm", "evidence": values[s]["evidence"]}
+                    for s in _GRADE_GROUPS["ndpr"]]
+    else:
+        return None
+    if sum(v[1] for v in readings.values()) > estimate[2] or sum(v[2] for v in readings.values()) < estimate[1]:
+        return None
+    value, low, high = (format(sum(readings[s][i] for s in _GRADE_GROUPS["ndpr"]), "f") for i in range(3))
+    proof = {**native, "metadata": {**native["metadata"], "formula_id": _COMPOSITION_FORMULA,
+             "formula": "Nd2O3 + Pr6O11", "unit": "ppm", "operands": operands, "rounding_interval": [low, high],
+             "magnet_crosscheck_ppm": [format(x, "f") for x in estimate]}}
+    scope = {k: magnet[k] for k in ("statement_id", "scope", "statement_date", "category")}
+    material = magnet["material"] if not positions else "資源表原報 · 材料未另註"
+    return value, proof, {**scope, "material": material, "basis": "Nd2O3+Pr6O11", "unit": "ppm",
+                         "raw_value": value, "raw_unit": "ppm", "badges": ["CALCULATED"]}
+
+
+def _in_situ_basis_for_blocks(pdf, blocks):
+    """Bind the material statement from the same report's JORC estimate section."""
+    scope = section = None
+    results = []
+    for page, text in enumerate(pdf.pages, 1):
+        for line, raw in enumerate(text.splitlines(), 1):
+            witness = {"page": page, "locator": f"PDF page {page}, line {line}", "quote": raw.strip()}
+            if _JORC_NEXT_SECTION.match(raw):
+                section = witness if _JORC_ESTIMATION_SECTION.match(raw) else None
+                scope = None
+            if section is None:
+                continue
+            if match := _BLOCK_LIST.search(raw):
+                scope = witness if set(re.findall(r"\d+", match[1])) == blocks else None
+            if scope and page - scope["page"] <= 2 and _DRY_IN_SITU.search(raw):
+                results.append({"section": section, "block_scope": scope, "material": witness})
+    return results[0] if len(results) == 1 else None
+
+
+def normalized_cerium_panel(project, panel, survey):
+    """Apply the governed Ce₂O₃ conversion to a physically scoped oxide panel."""
+    if panel["value_check"].get("status") != "PASS" or not (pdf := survey.document(panel["sha256"])):
+        return None
+    if not (anchor := next((piece for piece in panel.get("original_anchors", ()) if piece["species"] == "Ce2O3"), None)):
+        return None
+    grade, = project["cells"]["inf_treo_grade"]["entries"]
+    if grade["evidence"]["sha256"] != panel["sha256"] or grade["category"] != panel["classification"]:
+        return None
+    page, header, row = panel["page"], anchor["header"]["line"], anchor["value"]["line"]
+    lines = pdf.pages[page - 1].splitlines()
+    blocks = {m[1] for raw in lines[header:row - 1] if (m := _BLOCK_ROW.match(raw))}
+    if len(blocks) < 2 or not (material := _in_situ_basis_for_blocks(pdf, blocks)):
+        return None
+    raw = anchor["value"]["text"]
+    quote = " ".join(lines[row - 1].split())
+    bond = {"native_table_binding": {key + "_anchor": anchor[key] for key in ("value", "header", "unit")}}
+    cell = ResourceCell("ce2o3_ppm", raw, "ppm", page, panel["scope"], "Total", "Ce2O3", quote,
+                        chemical_basis="Ce2O3", evidence_context=bond, material_basis="WHOLE_ORE", denominator_basis="WHOLE_ORE")
+    try:
+        conversion = verify_cerium_component(pdf, cell, "ppm")
+    except DocumentError:
+        return None
+    value = format(Decimal(conversion["normalized_decimal"]).quantize(Decimal(raw)), "f")
+    source = grade["evidence"]
+    original = {"sha256": panel["sha256"], "page": page, "locator": anchor["value"]["locator"], "quote": quote,
+                "url": source.get("url"), "published_at": source.get("published_at")}
+    fields = {"basis": "CeO2", "material": "WHOLE_ORE", "category": grade["category"], "scope": panel["scope"],
+              "unit": "ppm", "raw_value": raw, "raw_unit": "ppm", "statement_id": grade["statement_id"],
+              "statement_date": grade["statement_date"], "badges": ["CALCULATED"]}
+    metadata = {**conversion, "formula_id": conversion["rule"], "material_scope": material,
+                "operands": [{"species": "Ce2O3", "value": raw, "unit": "ppm", "evidence": original}],
+                "original_treo_control": panel["value_check"]}
+    return value, {**original, "metadata": metadata}, fields
 
 
 class BlankPageOCR:

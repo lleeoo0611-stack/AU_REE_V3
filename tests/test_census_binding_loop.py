@@ -3,16 +3,21 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from au_ree_v3.census_binding_absence import NegativeSourceSurvey
+from au_ree_v3.census_binding_absence import NegativeSourceSurvey, settle_proven_absence
 from au_ree_v3.census_binding_loop import (
     ablation, audit_result, audit_sample, build_decision_queue, final_binding_report, prioritize_bindings, terminal_summary,
     validate_terminal,
 )
-from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual
+from au_ree_v3.census_binding_resources import (
+    inferred_proof, normalized_cerium_panel, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual,
+    reported_ndpr_group,
+)
 from au_ree_v3.census_binding_run import _choose
 from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
-from au_ree_v3.contracts.round_summary import _binding_loop_violations
+from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_audit_can_merge
+from au_ree_v3.documents import PDFDocument
 from au_ree_v3.researcher_resource_rules import INFERRED_ONLY
+from au_ree_v3.resource_table_binding import layout_line_spans
 
 
 SHA = "4" * 64
@@ -130,6 +135,42 @@ class CensusBindingTests(unittest.TestCase):
         doc.pages[0] = page.replace("96%", "86%")
         self.assertIsNone(published_magnet_residual(grade, magnet, ndpr, witness))
 
+    def test_same_magnet_row_can_reconstruct_ndpr_with_independent_total(self):
+        quote = "Totals 89 844 221 147 37 5.2 31"
+        native = {"sha256": SHA, "page": 1, "quote": quote, "metadata": {}}
+        shared = {"statement_id": "mre", "scope": "Combined resource", "category": "TOTAL", "material": "WHOLE_ORE",
+                  "raw_unit": "ppm", "statement_date": "2025-05-01", "origin": "AS_REPORTED_RESOURCE", "evidence": native}
+        values = {"Nd2O3": "147", "Pr6O11": "37", "Dy2O3": "31", "Tb4O7": "5.2"}
+        cells = {"el_" + name.lower(): {"entries": [{**shared, "basis": name, "raw_value": value}]}
+                 for name,value in values.items()}
+        magnet = {**shared, "basis": "PrNdDyTb_REO", "raw_value": "221"}
+        survey = SimpleNamespace(document=lambda sha: None,
+                                 witness=lambda sha, page, raw: (sha, page, raw) == (SHA, 1, quote))
+        amount, proof, _ = reported_ndpr_group(cells, magnet, survey)
+        self.assertEqual((amount, proof["metadata"]["rounding_interval"]), ("184", ["183.0", "185.0"]))
+        self.assertIsNone(reported_ndpr_group(cells, {**magnet, "raw_value": "250"}, survey))
+        cells["el_nd2o3"]["entries"][0]["statement_id"] = "another estimate"
+        self.assertIsNone(reported_ndpr_group(cells, magnet, survey))
+
+    def test_cerium_conversion_requires_dry_basis_for_the_same_resource_blocks(self):
+        lines = ("              Ce2O3", "              ppm", "Block 1       146.2", "Block 2       177.9", "Total         168.7")
+        anchors = {label: layout_line_spans(lines[num - 1], 1, num)[-1].to_dict()
+                   for label, num in (("header", 1), ("unit", 2), ("value", 5))}
+        control = {"sha256": SHA, "page": 1, "classification": "INFERRED_ONLY", "scope": "Global estimate",
+                   "value_check": {"status": "PASS"}, "original_anchors": [{"species": "Ce2O3", **anchors}]}
+        grade = {"category": "INFERRED_ONLY", "statement_id": "estimate", "statement_date": "2025-05-01",
+                 "evidence": {"sha256": SHA}}
+        project = {"cells": {"inf_treo_grade": {"entries": [grade]}}}
+        appendix = ("Section 3 Estimation and Reporting of Mineral Resources\n"
+                    "Resource dimensions of Blocks 1 and 2\n"
+                    "Tonnages and grades were estimated on a dry in situ basis.")
+        def review(note):
+            doc = PDFDocument(SHA, ("\n".join(lines), note), "fixture")
+            return normalized_cerium_panel(project, control, SimpleNamespace(document=lambda sha: doc))
+        result = review(appendix)
+        self.assertEqual((result[0], result[2]["raw_value"], result[2]["basis"]), ("176.9", "168.7", "CeO2"))
+        self.assertIsNone(review(appendix.replace("Blocks 1 and 2", "Blocks 3 and 4")))
+
     def test_terminal_evidence_cannot_be_inferred_from_one_method(self):
         evidence = {"documents": [{"methods": ["text_layer"], "all_pages_read": True, "attempt_result": "NOT_IN_SOURCE"}],
                     "keywords_sha256": SHA, "attempts": [{"status": "NO_MATCH"}]}
@@ -160,6 +201,28 @@ class CensusBindingTests(unittest.TestCase):
         reads[2] = ""
         self.assertEqual(survey.complete(candidates, trial, scopes), {})
 
+    def test_coordinate_reference_metadata_can_be_excluded_but_not_a_position(self):
+        settings = {"families": {"coordinates": ["GDA94", "MGA Zone"], "tenements": ["licence"],
+                                 "descriptive": ["deposit"]}}
+        survey = NegativeSourceSurvey(None, None, settings, {}, SHA)
+        readings = {SHA: ["Specification of the grid system used: GDA94 / MGA Zone 50."]}
+        proof, = survey.exclusions("coordinates", readings, "ocr")
+        self.assertEqual((proof["exclusion"], proof["page"], proof["read_method"]), ("NOT_A_VALUE", 1, "ocr"))
+        key = ("project", "coordinates")
+        marks = {key: {"had_located_candidate": True, "binding_attempts": [proof]}}
+        states = {key: {"state": "UNRESOLVED"}}
+        negatives = {"project": {"coordinates": {"attempts": [proof]}}}
+        settle_proven_absence(states, marks, negatives)
+        self.assertEqual(states[key]["state"], "NOT_IN_SOURCES")
+        marks[key]["binding_attempts"][0] = {**proof, "clause": {"coordinates": ["-30", "120"]}}
+        states[key]["state"] = "UNRESOLVED"
+        settle_proven_absence(states, marks, negatives)
+        self.assertEqual(states[key]["state"], "UNRESOLVED")
+        readings[SHA].append("553001 6535000")
+        self.assertIsNone(survey.exclusions("coordinates", readings, "ocr"))
+        readings[SHA] = ["GDA94 / MGA Zone 50\nFigure 1: project location map"]
+        self.assertIsNone(survey.exclusions("coordinates", readings, "ocr"))
+
     def test_seeded_audit_and_total_terminal_grid(self):
         rows = [{"project_id": f"p{p}", "column_id": f"f{f}", "state": "NOT_IN_SOURCES" if f == 1 else "UNRESOLVED",
                  "changed": f == 1} for p in range(93) for f in range(45)]
@@ -170,6 +233,26 @@ class CensusBindingTests(unittest.TestCase):
         self.assertEqual(outcome["status"], "FAIL")
         self.assertEqual(terminal_summary(rows)["total"], 4185)
         self.assertNotEqual(list(_binding_loop_violations({})), [])
+
+    def test_nonempty_alternate_audit_must_finish_and_meet_the_miss_threshold(self):
+        audit = {"status": "PASS", "sample_size": 20, "completed": 20, "missed": 1, "miss_rate": .05}
+        self.assertTrue(binding_audit_can_merge(audit))
+        self.assertFalse(binding_audit_can_merge({**audit, "completed": 19}))
+        self.assertFalse(binding_audit_can_merge({**audit, "missed": 2, "miss_rate": .10}))
+        self.assertFalse(binding_audit_can_merge({**audit, "status": "NOT_RUN"}))
+        self.assertTrue(binding_audit_can_merge(audit_result([], [], 20261210)))
+
+    def test_summary_cannot_claim_closure_with_unresolved_cells(self):
+        grid = [{"column_id": f"column-{i}", "state": "UNRESOLVED"} for i in range(45) for _ in range(93)]
+        audit = audit_result([], [], 20261210)
+        document = {"terminal_states": terminal_summary(grid), "decision_queue": [], "audit": audit, "final_audit": audit,
+                    "progress_numeric_present": 0, "numeric_history": [0, 0],
+                    "stop_check": {"all_cells_settled": False, "last_two_rounds_zero_numeric": True,
+                                   "last_audit_at_most_five_percent": False, "final_audit_at_most_five_percent": False}}
+        self.assertEqual(list(_binding_loop_violations(document)), [])
+        document["stop_check"]["all_cells_settled"] = True
+        self.assertIn("Binding stopping conditions must agree with measured terminal, audit and numeric outcomes.",
+                      list(_binding_loop_violations(document)))
 
     def test_final_report_requires_successful_closeout_and_lists_missing_sources(self):
         report = {"stop_check": {"all_cells_settled": False, "last_two_rounds_zero_numeric": True,

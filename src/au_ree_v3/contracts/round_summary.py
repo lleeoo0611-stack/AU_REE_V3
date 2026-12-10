@@ -151,6 +151,33 @@ def validate_round_summary(document, *, phase_fields=None):
     return errors
 
 
+def binding_audit_can_merge(audit):
+    """A real audit sample must be complete and at most five percent missed."""
+    if audit.get("status") == "NOT_RUN":
+        return audit.get("sample_size") == audit.get("completed") == audit.get("missed") == 0
+    count = audit.get("sample_size")
+    misses = audit.get("missed")
+    fraction = audit.get("miss_rate")
+    return (audit.get("status") == "PASS" and type(count) is int and count > 0
+            and audit.get("completed") == count and type(misses) is int and 0 <= misses <= count
+            and _nonnegative_number(fraction) and fraction == misses / count and fraction <= .05)
+
+
+def _binding_stop_matches_receipts(document, counts):
+    audit = document.get("audit", {})
+    final = document.get("final_audit", {})
+    history = document.get("numeric_history")
+    if (not isinstance(history, list) or not history or any(type(count) is not int or count < 0 for count in history)
+            or history[-1] != document.get("progress_numeric_present") or not isinstance(final, dict)):
+        return False
+    return document["stop_check"] == {
+        "all_cells_settled": counts.get("UNRESOLVED") == 0,
+        "last_two_rounds_zero_numeric": history[-2:] == [0, 0],
+        "last_audit_at_most_five_percent": audit.get("status") == "PASS" and binding_audit_can_merge(audit),
+        "final_audit_at_most_five_percent": final.get("status") == "PASS" and binding_audit_can_merge(final),
+    }
+
+
 def _binding_loop_violations(document):
     labels = {"PRESENT", "NOT_IN_SOURCES", "NOT_APPLICABLE", "NEEDS_RESEARCHER_DECISION", "UNRESOLVED"}
     terminal = document.get("terminal_states", {})
@@ -175,11 +202,15 @@ def _binding_loop_violations(document):
                 {k: audit[k] for k in ("sample_size", "missed")}, {"sample_size", "missed"})
             or not isinstance(audit["missed_cells"], list) or audit["missed"] != len(audit["missed_cells"])):
         yield "Binding rounds require a reproducible audit and its missed cells."
+    elif not binding_audit_can_merge(audit):
+        yield "A binding round with sampled terminal cells cannot merge before its independent audit passes."
     stop = document.get("stop_check", {})
     expected = {"all_cells_settled", "last_two_rounds_zero_numeric", "last_audit_at_most_five_percent",
                 "final_audit_at_most_five_percent"}
     if set(stop) != expected or any(type(value) is not bool for value in stop.values()):
         yield "Binding rounds require all four explicit stopping conditions."
+    elif isinstance(audit, dict) and isinstance(counts, dict) and not _binding_stop_matches_receipts(document, counts):
+        yield "Binding stopping conditions must agree with measured terminal, audit and numeric outcomes."
 
 
 def _unique_object(pairs):
