@@ -431,7 +431,8 @@ class BlankPageOCR:
         self.config = OCRConfig(model, dpi=170)
         self.remaining = budget
         self.records = {(row["sha256"], row["page"]): {k: v for k, v in row.items() if k not in {"sha256", "page"}}
-                        for row in prior if row["status"] == "READ" and row.get("text")}
+                        for row in prior if row["status"] == "OCR_UNREADABLE"
+                        or (row["status"] == "READ" and row.get("text"))}
 
     @lru_cache(maxsize=32)
     def image_pages(self, sha, text_pages):
@@ -453,6 +454,8 @@ class BlankPageOCR:
         prior = self.records.get((sha, page), {})
         if prior.get("text"):
             return prior["text"]
+        if prior.get("status") == "OCR_UNREADABLE":
+            return ""
         if self.remaining <= 0:
             self.records[sha, page] = {"status": "NOT_RUN", "detail": "RUNTIME_PAGE_BUDGET"}
             return ""

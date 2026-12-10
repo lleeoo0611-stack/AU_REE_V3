@@ -26,6 +26,7 @@ from .census_field_binding import FIELD_RULES, newest_binding, resolve_binding
 from .census_evidence_locations import OriginalLocationIndex, resource_attempts_from_text
 from .census_rule_trial_run import MODEL, display_environment
 from .researcher_resource_rules import INFERRED_ONLY, LABEL, SCOPE
+from .sources import IntegrityError
 
 ARTIFACT = "census_field_binding_loop.json.gz"
 TRIAL = "census_evidence_rule_trial.json.gz"
@@ -538,7 +539,9 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         new_refs = {h for value in additions.values() for h in value["attempts"]}
         new_index = {h: trial["attempt_index"][h] for h in sorted(new_refs)}
         cohort.update(additions)
-    ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()))
+    model_sha = digest(MODEL.read_bytes())
+    old_model = prior.get("snapshot", {}).get("ocr_model_sha256", model_sha)
+    ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()) if old_model == model_sha else ())
     _ocr_priority(trial, ocr, survey)
     previous_rows = {(row["project_id"], row["column_id"]): row for row in prior.get("terminal_ledger", ())}
     if prior and prior["snapshot"]["policy_sha256"] != policy:
@@ -551,7 +554,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     proposals, marks, states, controls = {}, {}, {}, []
     stamp = {"source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
              "keywords_sha256": digest((root / "config/research_profiles" / KEYWORDS).read_bytes()),
-             "cas_snapshot_sha256": _cas_snapshot(survey, trial)}
+             "cas_snapshot_sha256": _cas_snapshot(survey, trial), "ocr_model_sha256": model_sha}
     keywords = json.loads((root / "config/research_profiles" / KEYWORDS).read_bytes())
     extra = (root / "config/research_profiles" / ABSENCE_KEYWORDS).read_bytes()
     stamp["absence_keywords_sha256"] = digest(extra)
@@ -620,10 +623,11 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
         "oxide_controls": controls, "ocr_pages": [{"sha256": sha, "page": page, **v} for (sha, page), v in sorted(ocr.records.items())],
         "ocr_page_budget": ocr_budget, "forecast": forecast, "worklist": scheduler, "by_column": _counts(rows, marks),
         "previous_present": before_present, "fixed_input_keys": len(cohort), "processed_keys": len(marks), "snapshot": stamp,
+        "missing_originals": missing_originals(cohort, trial["attempt_index"], survey, states),
     }
     closeout = None
     if all(report["stop_check"].values()):
-        closeout = final_binding_report(report, _final_missing_originals(marks, trial, survey))
+        closeout = final_binding_report(report, missing_originals(cohort, trial["attempt_index"], survey))
     return _write_iteration(out, board, files, parent, report, stamp, closeout)
 
 
@@ -670,16 +674,35 @@ def _audit_cell(pid, field, traces, project, editions, survey, ocr, qualified, c
     return result
 
 
-def _final_missing_originals(marks, trial, survey):
+def missing_originals(cohort, attempts, survey, states=None):
+    """Count referenced missing bytes across the current cohort, including skipped work groups."""
     affected = defaultdict(set)
-    for key, mark in marks.items():
-        for ref in mark["attempts"]:
-            attempt = trial["attempt_index"][ref]
-            if attempt["attempt_result"] == "SOURCE_NOT_ACQUIRED" and attempt.get("sha256"):
-                affected[attempt["sha256"]].add(key)
-    return [{"sha256": sha, "affected_cells": len(keys), "urls": sorted({
-        e.get("final_url") or e["url"] for e in survey.editions.get(sha, ())
-    })} for sha, keys in sorted(affected.items())]
+    missing = {}
+    for key, record in cohort.items():
+        if states is not None and states[key]["state"] != UNSETTLED:
+            continue
+        for ref in record["attempts"]:
+            attempt = attempts[ref]
+            if attempt["attempt_result"] != "SOURCE_NOT_ACQUIRED" or not (sha := attempt.get("sha256")):
+                continue
+            if sha not in missing:
+                missing[sha] = _original_unavailable(survey, sha)
+            if missing[sha]:
+                affected[sha].add(key)
+    receipts = []
+    for sha, keys in sorted(affected.items()):
+        urls = {e.get("final_url") or e.get("url") for e in survey.editions.get(sha, ())}
+        receipts.append({"sha256": sha, "affected_cells": len(keys), "urls": sorted(urls - {None, ""}), "cells": sorted(keys),
+                         "affected_projects": len({pid for pid, _ in keys})})
+    return receipts
+
+def _original_unavailable(survey, sha):
+    try:
+        survey.cas.read(sha)
+    except (OSError, IntegrityError):
+        return True
+    return False
+
 
 def _write_iteration(out, board, files, parent, report, stamp, closeout):
     board.pop("candidate_id")
