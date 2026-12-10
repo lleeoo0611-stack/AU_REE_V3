@@ -322,6 +322,13 @@ def _same_native_magnet_components(cells, magnet, species, survey):
     return values if survey.witness(*key) else {}
 
 
+def _magnet_operand(species, position, native):
+    proof = {name: native[name] for name in ("sha256", "page", "url", "published_at") if name in native}
+    proof.update(locator=position["value"]["locator"], quote=position["literal"],
+                 metadata={k: position[k] for k in ("header", "unit", "value")})
+    return {"species": species, "value": position["literal"], "unit": "ppm", "evidence": proof}
+
+
 def reported_ndpr_group(cells, magnet, survey):
     """Sum explicitly bound Nd and Pr oxide grades with a separate same-scope magnet control."""
     if (magnet.get("basis") != "PrNdDyTb_REO" or magnet.get("origin") != "AS_REPORTED_RESOURCE"
@@ -334,8 +341,7 @@ def reported_ndpr_group(cells, magnet, survey):
         readings = {s: reported_interval(positions[s]["literal"]) for s in sorted(members)}
         position, base = (reported_interval(positions[key]["literal"]) for key in ("MREO", "TREO"))
         estimate = tuple(a * b / 100 for a, b in zip(position, base, strict=True))
-        operands = [{"species": s, "value": positions[s]["literal"], "unit": "ppm", "evidence": positions[s]}
-                    for s in _GRADE_GROUPS["ndpr"]]
+        operands = [_magnet_operand(s, positions[s], native) for s in _GRADE_GROUPS["ndpr"]]
     elif values := _same_native_magnet_components(cells, magnet, members, survey):
         readings = {s: reported_interval(v["raw_value"]) for s, v in values.items()}
         estimate = reported_interval(magnet["raw_value"])
