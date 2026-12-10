@@ -1,0 +1,257 @@
+"""Bind controlled Census display attributes to a qualified registered edition."""
+
+from collections import defaultdict
+from decimal import Decimal
+import re
+from subprocess import SubprocessError
+
+from .deposit_classification import registered_deposit_description
+from .development import STUDY_STAGES, review_development_language, study_results_released
+from .geography import transform_site_to_wgs84
+from .issuer_status import index_scope_aliases
+from .observations import NUMBER
+from .researcher_resource_rules import COORDINATES, DESCRIPTIVE, TENEMENT
+
+DESCRIPTIVE_FIELDS = frozenset({"deposit_type", "development_stage", "latest_study", "planned_start",
+                               "forecast_annual_output", "product"})
+FIELD_RULES = {**dict.fromkeys(DESCRIPTIVE_FIELDS, DESCRIPTIVE), "coordinates": COORDINATES, "tenements": TENEMENT}
+_PRODUCTS = {
+    "MREC": r"mixed rare earth carbonates?|MREC",
+    "MREO": r"mixed rare earth oxides?|MREO",
+    "NDPR_OXIDE": r"NdPr oxide",
+    "REE_CONCENTRATE": r"rare earth(?: element)? concentrate|REEC",
+    "HMC": r"heavy mineral concentrate|HMC",
+    "ZIRCON": r"zircon (?:flour|concentrate|product)",
+    "TREO": r"total rare earth oxides?|TREO",
+}
+_PRODUCT = re.compile(r"\b(?:" + "|".join(f"(?P<{key}>{value})" for key, value in _PRODUCTS.items()) + r")\b", re.I)
+_FORECAST = re.compile(rf"(?P<amount>{NUMBER})\s*(?P<unit>[kM]?tpa\b|(?:Mt|kt|t|tonnes)\s+(?:per annum|per year))", re.I)
+_PRODUCTION = re.compile(r"\b(?:produc(?:e[ds]?|ing|tion)|output|saleable|final product|commercial product|forecast)\b", re.I)
+_STUDY_RATE = re.compile(r"\b(?:average|steady[- ]state|nameplate|annual|per annum|per year)\b", re.I)
+_PLANNED = re.compile(
+    r"\b(?:first (?:commercial )?production|production commencement|(?:start|commencement) of (?:commercial )?production"
+    r"|commissioning|construction)\b.{0,42}?\b(?:planned|targeted|scheduled|expected|projected)\b"
+    r".{0,28}?\b(?P<year>20\d{2})\b", re.I,
+)
+_PLANNED_BEFORE = re.compile(
+    r"\b(?:targeting|expecting|plans? for|aims? for)\s+(?:first (?:commercial )?production|commissioning|construction)"
+    r".{0,24}?\b(?P<year>20\d{2})\b", re.I,
+)
+_NON_COMMERCIAL = re.compile(r"\b(?:pilot|bench|testwork|trial|demonstrat\w*|concept|first pass|sample shipments?|analogue|assay|drill\w*|oxide values)\b", re.I)
+_EXPERIMENTAL_PRODUCT = re.compile(r"\b(?:testwork|metallurgical (?:bulk sample|program|composites)|bench|pilot|trial)\b", re.I)
+_PENDING_STUDY = re.compile(r"\b(?:once|when|if|until|after)\s+(?:the |an? )?(?:PFS|DFS|BFS|Scoping Study)\b", re.I)
+_REGIONAL_DEPOSIT = re.compile(r"\b(?:province[- ]scale|[Oo]rogen|largest REE deposit|district[- ]scale)\b")
+_OTHER_SUBJECT = re.compile(r"\b(?:other projects?|nearby projects?|adjacent projects?|neighbouring|comparable projects?)\b", re.I)
+_STUDY_BFS = re.compile(r"\b(?:bankable feasibility study|BFS)\b", re.I)
+_BFS_RELEASE = re.compile(r"\b(?:published|released|announces? the results of)\s+(?:the |a )?(?:Bankable Feasibility Study|BFS)\b", re.I)
+_REFERENCE = re.compile(r"\b(?:refer to|as a comparison|peer project|benchmark against|compared with)\b", re.I)
+_SUBJECT = re.compile(r"\b(?P<name>[A-Z][\w&’'-]*(?:\s+[A-Z][\w&’'-]*){0,6})\s+(?:Project|Deposit)\b")
+_GEOGRAPHIC_OTHER = re.compile(r"\b(?:Québec|Canada|Brazil|China|US|United States|Tanzania|Malawi|Greenland)\b", re.I)
+_STUDY_TERMS = {
+    "MRE": r"(?:MRE|Mineral Resource Estimate)",
+    "Scoping": r"(?:Scoping Study)",
+    "PFS": r"(?:PFS|Pre[- ]?Feasibility Study|Preliminary Feasibility Study)",
+    "DFS": r"(?:DFS|Definitive Feasibility Study)",
+    "BFS": r"(?:BFS|Bankable Feasibility Study)",
+}
+_STUDY_PREDICATE = r"(?:completed|finalised|finalized|finished|published|released|issued)"
+_COORD = re.compile(r"\b(?P<axis>easting|northing|latitude|longitude)\b\s*(?:\([^)]{1,20}\))?\s*[:=]?\s*"
+                    rf"(?P<digits>[+-]?{NUMBER})(?:\s*°?\s*(?P<direction>[NSEW])\b)?", re.I)
+_SIMPLE_E = re.compile(rf"(?<![\w.])(?P<digits>{NUMBER})\s*(?:m\s*)?E\b")
+_SIMPLE_N = re.compile(rf"(?<![\w.])(?P<digits>{NUMBER})\s*(?:m\s*)?N\b")
+_GRID = re.compile(r"\b(?:MGA|UTM)\s*(?:Zone|Z)\s*(5[0-6])\b", re.I)
+_DATUM = re.compile(r"\b(?:GDA\s*(?:1994|94|2020)|WGS\s*84)\b", re.I)
+_POSITION = re.compile(r"\b(?:project|mine|deposit|prospect)\s+(?:location|position|coordinates?|cent(?:er|re|roid))\b|"
+                       r"\b(?:mine|project|deposit)\b.{0,45}\b(?:is located|is situated)\b", re.I)
+_COLLAR = re.compile(r"\b(?:collars?|drillholes?|drill holes?)\b", re.I)
+_TITLE = re.compile(r"(?<!\w)(?:EL|ELA|EPM|ML|MLA|MEL|RL|E|M)\s*\d{1,6}(?:\s*/\s*\d{1,6})?\b", re.I)
+_SCHEDULE = re.compile(r"\b(?:tenement|mining (?:lease|title)|exploration licence)\s+(?:schedule|table|details|register)\b|"
+                       r"\b(?:schedule|table)\s+of\s+(?:mining\s+)?tenements\b", re.I)
+
+
+def descriptive_value(field, quote):
+    """Use source assertions and existing domain roles rather than extracted keywords."""
+    if field == "deposit_type":
+        result = registered_deposit_description(quote)
+        return {"code": result[0], "value": result[1]} if result else None
+    if field in {"development_stage", "latest_study"}:
+        if _PENDING_STUDY.search(quote):
+            return None
+        milestones = [(stage, status) for stage, status, _ in review_development_language(quote)
+                      if status in {"ATTAINED", "COMPLETED"}]
+        if _STUDY_BFS.search(quote) and _BFS_RELEASE.search(quote):
+            milestones.append(("BFS", "COMPLETED"))
+        if len(milestones) != 1:
+            return None
+        stage, role = milestones[0]
+        if stage in _STUDY_TERMS and not _study_confirmed(stage, quote):
+            return None
+        if field == "latest_study":
+            if stage not in STUDY_STAGES | {"BFS"} or not (
+                    _BFS_RELEASE.search(quote) if stage == "BFS" else study_results_released(stage, quote)):
+                return None
+        return {"code": stage, "value": stage, "claim_role": role}
+    if _NON_COMMERCIAL.search(quote):
+        return None
+    if field == "planned_start":
+        match = _PLANNED.search(quote) or _PLANNED_BEFORE.search(quote)
+        return {"value": match["year"], "claim_role": "ENGINEERING_PLAN"} if match else None
+    return _product_value(field, quote)
+
+
+def _study_confirmed(stage, quote):
+    term = _STUDY_TERMS[stage]
+    scans = (
+        rf"\b{_STUDY_PREDICATE}\s+(?:an? |the |its )?(?:comprehensive |updated |new |initial )?{term}\b",
+        rf"\b{term}\s+(?:(?:has|had|was|been|is)\s+){{0,3}}{_STUDY_PREDICATE}\b",
+    )
+    return any(re.search(p, quote, re.I) for p in scans) or (stage in STUDY_STAGES and study_results_released(stage, quote))
+
+
+def _product_value(field, quote):
+    products = {match.lastgroup: match[0] for match in _PRODUCT.finditer(quote)}
+    if len(products) != 1 or not _PRODUCTION.search(quote):
+        return None
+    code, literal = next(iter(products.items()))
+    if field == "product":
+        if re.search(r"\b(?:or|and/or)\s+(?:hydroxide|carbonate|oxide|concentrate)\b", quote, re.I):
+            return None
+        return {"value": literal, "basis": code, "claim_role": "PRODUCT_REPORTED"}
+    rates = list(_FORECAST.finditer(quote))
+    if field == "forecast_annual_output" and len(rates) == 1 and _STUDY_RATE.search(quote):
+        amount, unit = rates[0]["amount"], rates[0]["unit"]
+        if Decimal(amount.replace(",", "")) > 0:
+            return {"value": f"{amount} {unit}", "raw_value": amount, "raw_unit": unit,
+                    "unit": unit, "basis": code, "claim_role": "FORECAST"}
+    return None
+
+
+def _coordinates_in_text(quote):
+    coordinates = defaultdict(list)
+    for match in _COORD.finditer(quote):
+        axis = match["axis"].lower()
+        value = Decimal(match["digits"].replace(",", ""))
+        hemisphere = (match["direction"] or "").upper()
+        if (axis == "latitude" and hemisphere in {"E", "W"}) or (axis == "longitude" and hemisphere in {"N", "S"}):
+            continue
+        if hemisphere in {"S", "W"}:
+            value = -abs(value)
+        elif hemisphere in {"N", "E"}:
+            value = abs(value)
+        coordinates[axis].append(value)
+    if not coordinates:
+        for axis, pattern in (("easting", _SIMPLE_E), ("northing", _SIMPLE_N)):
+            coordinates[axis].extend(Decimal(x["digits"].replace(",", "")) for x in pattern.finditer(quote))
+    return coordinates
+
+
+def _pair_in_bounds(lat, lon):
+    return -45 <= lat <= -9 and 110 <= lon <= 155
+
+
+def reported_coordinate_pair(quote):
+    """Validate a printed position pair, preserving the datum and conversion method."""
+    if _COLLAR.search(quote) and not _POSITION.search(quote):
+        return None
+    values = _coordinates_in_text(quote)
+    datum = _DATUM.search(quote)
+    crs_text = re.sub(r"\s+", "", datum[0]).upper() if datum else ""
+    if len(values.get("latitude", ())) == len(values.get("longitude", ())) == 1:
+        latitude, longitude = values["latitude"][0], values["longitude"][0]
+        if not _pair_in_bounds(latitude, longitude):
+            return None
+        coords = [str(latitude), str(longitude)]
+        return {"coordinates": coords, "value": ", ".join(coords), "datum": datum[0] if datum else "NOT_STATED",
+                "transformation": "AS_REPORTED_ANGULAR_PAIR", "native_coordinates": coords}
+    if len(values.get("easting", ())) != 1 or len(values.get("northing", ())) != 1 or not (grid := _GRID.search(quote)):
+        return None
+    zone = grid[1]
+    prefix = {"GDA94": "283", "GDA1994": "283", "GDA2020": "78", "WGS84": "327"}.get(crs_text)
+    if not prefix:
+        return None
+    source_crs = f"EPSG:{prefix}{zone}"
+    easting, northing = values["easting"][0], values["northing"][0]
+    if not (100_000 <= easting <= 900_000 and 5_100_000 <= northing <= 9_100_000):
+        return None
+    try:
+        longitude, latitude = transform_site_to_wgs84(str(easting), str(northing), source_crs)
+    except (OSError, SubprocessError, ValueError):
+        return None
+    if not _pair_in_bounds(latitude, longitude):
+        return None
+    coords = [format(value.quantize(Decimal("0.00001")), "f") for value in (latitude, longitude)]
+    return {"coordinates": coords, "value": ", ".join(coords), "datum": datum[0], "native_crs": source_crs,
+            "transformation": "GDAL_EPSG_4326", "native_coordinates": [str(easting), str(northing)]}
+
+
+def _named(text, project):
+    return any(re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.I) for name in index_scope_aliases(project))
+
+
+def _title_value(quote, context, project, edition):
+    named = _named(quote, project)
+    schedule = _SCHEDULE.search(context) and (_named(context, project) or len(edition["project_ids"]) == 1)
+    if not (named or schedule):
+        return None
+    codes = sorted({re.sub(r"\s+", "", match[0]).upper() for match in _TITLE.finditer(quote)})
+    if not codes:
+        return None
+    return {"value": " · ".join(codes), "tenement_codes": codes, "binding_basis": (
+        "PROJECT_NAMED_SENTENCE" if named else "REGISTERED_PROJECT_TITLE_SCHEDULE"
+    )}
+
+
+def local_project_context(quote, context, cover, project, edition):
+    """Use a project-focused registered edition, or an independently named local section."""
+    if _OTHER_SUBJECT.search(quote) or _REFERENCE.search(quote):
+        return False
+    if _GEOGRAPHIC_OTHER.search(context or quote) and not _named(quote, project):
+        return False
+    for hit in _SUBJECT.finditer(quote):
+        subject = hit["name"]
+        if not re.fullmatch(r"(?:The|This|Company|Our|such|the)(?:\s+(?:REE|Rare|Earth|Critical|Minerals?))*", subject) \
+                and not _named(subject, project):
+            return False
+    directly = _named(quote, project)
+    named_section = _named(context, project)
+    if len(edition["project_ids"]) > 1:
+        return directly
+    # For a single registrant, the source title can establish attribution even
+    # when the quote and its local section do not repeat the project name.
+    named_cover = _named(cover, project)
+    other_cover = any(not _named(hit["name"], project)
+                      for hit in _SUBJECT.finditer(cover[:650]) if len(hit["name"]) > 5)
+    return directly or named_section or (named_cover and not other_cover)
+
+
+def resolve_binding(field, quote, context, project, edition, publication, *, cover=""):
+    """Resolve a held display lead only under its registered field purpose."""
+    if not publication or project.project_id not in edition["project_ids"]:
+        return None, "PUBLICATION_DATE_UNBOUND"
+    if not local_project_context(quote, context, cover, project, edition):
+        return None, "PROJECT_SCOPE_UNBOUND"
+    if field == "coordinates":
+        candidate = reported_coordinate_pair(quote) or (reported_coordinate_pair(context) if _POSITION.search(context) else None)
+        if not candidate or not _POSITION.search(context):
+            return None, "LOCATION_UNBOUND"
+    elif field == "tenements":
+        candidate = _title_value(quote, context, project, edition)
+    else:
+        if ((field in {"forecast_annual_output", "product"} and _EXPERIMENTAL_PRODUCT.search(context))
+                or (field == "deposit_type" and _REGIONAL_DEPOSIT.search(quote) and not _named(quote, project))):
+            return None, "FIELD_BINDING_UNBOUND"
+        candidate = descriptive_value(field, quote)
+    if candidate is None:
+        return None, "FIELD_BINDING_UNBOUND"
+    return {**candidate, "binding_basis": candidate.get("binding_basis", "SOURCE_REGISTERED_TO_PROJECT")}, ""
+
+
+def newest_binding(candidates):
+    """Choose one literal value from the latest eligible publication and hold ties."""
+    if not candidates:
+        return None, ""
+    day = max(record["published_at"] for record in candidates)
+    same_day = [item for item in candidates if item["published_at"] == day]
+    if len({item["value"] for item in same_day}) > 1:
+        return None, "VALUE_CONFLICT"
+    return min(same_day, key=lambda item: (item["sha256"], item["page"], item["locator"])), ""

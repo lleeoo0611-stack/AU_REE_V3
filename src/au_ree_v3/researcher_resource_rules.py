@@ -18,6 +18,18 @@ SCREENS = {
     DATES: ("ESTIMATE_DATE_UNBOUND", "PUBLICATION_DATE_UNBOUND"),
     CUTOFF: ("UNSUPPORTED_CUTOFF_BASIS",),
 }
+DESCRIPTIVE = "R-BIND-DESCRIPTIVE"
+COORDINATES = "R-BIND-COORD-PAIR"
+TENEMENT = "R-BIND-TENEMENT"
+INFERRED_ONLY = "R-MI-NA-INFERRED-ONLY"
+BINDING_SCREENS = {
+    DESCRIPTIVE: ("FIELD_BINDING_UNBOUND",),
+    COORDINATES: ("LOCATION_UNBOUND",),
+    TENEMENT: ("FIELD_BINDING_UNBOUND",),
+    INFERRED_ONLY: ("JORC_CLASSIFICATION_UNBOUND",),
+}
+DECISION_SCREENS = SCREENS | BINDING_SCREENS
+
 _PROJECT_TOTAL = re.compile(
     r"\b(?:project\s+(?:grand\s+)?total|(?:global|project[- ]wide)\s+[^.():]{0,62}?"
     r"(?:Mineral Resources?(?: Estimate)?|MRE)|Mineral Resource(?: Estimate)?\s*[-–—:]\s*Global|"
@@ -54,7 +66,8 @@ def validate_decisions(policy, cutoff, timezone):
             or (policy["cutoff"], policy["timezone"]) != (cutoff, timezone)):
         raise ValueError("Researcher decisions do not match the Census cutoff and purpose")
     decisions = policy["decisions"]
-    if {row["rule_id"]: tuple(row["screens"]) for row in decisions} != SCREENS or len(decisions) != len(SCREENS):
+    registered = {row["rule_id"]: tuple(row["screens"]) for row in decisions}
+    if registered not in (SCREENS, DECISION_SCREENS) or len(decisions) != len(registered):
         raise ValueError("Unknown, missing, or repeated Census researcher decision")
     if any(row["scope"] != "all_cases" or not row["decided_by"] or not _exact_date(row["decided_at"])
            for row in decisions):

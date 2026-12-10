@@ -9,7 +9,9 @@
       "decided_by": "lleeoo0611",
       "decided_at": "2026-12-10",
       "scope": "all_cases",
-      "screens": ["NO_EXPLICIT_LABEL_IN_REVIEWED_PDF_TEXT"],
+      "screens": [
+        "NO_EXPLICIT_LABEL_IN_REVIEWED_PDF_TEXT"
+      ],
       "policy": "Allow positioned table headers, column and row labels, or inherited headers. Independently corroborate OCR values with the same-page native value or same-table arithmetic."
     },
     {
@@ -17,7 +19,9 @@
       "decided_by": "lleeoo0611",
       "decided_at": "2026-12-10",
       "scope": "all_cases",
-      "screens": ["SOURCE_RESTATES_ESTIMATE"],
+      "screens": [
+        "SOURCE_RESTATES_ESTIMATE"
+      ],
       "policy": "Allow identified issuer restatements. Prefer the matching original edition if present. Preserve evidence and block a conflicting comparison."
     },
     {
@@ -25,7 +29,9 @@
       "decided_by": "lleeoo0611",
       "decided_at": "2026-12-10",
       "scope": "all_cases",
-      "screens": ["PROJECT_SCOPE_UNBOUND"],
+      "screens": [
+        "PROJECT_SCOPE_UNBOUND"
+      ],
       "policy": "Use a publisher-reported project total or a positively identified sole deposit. Keep an unaggregated multi-deposit statement separate."
     },
     {
@@ -33,7 +39,10 @@
       "decided_by": "lleeoo0611",
       "decided_at": "2026-12-10",
       "scope": "all_cases",
-      "screens": ["ESTIMATE_DATE_UNBOUND", "PUBLICATION_DATE_UNBOUND"],
+      "screens": [
+        "ESTIMATE_DATE_UNBOUND",
+        "PUBLICATION_DATE_UNBOUND"
+      ],
       "policy": "Require an eligible publication by the cutoff. Preserve exact estimate dates and use NOT_DISCLOSED only when that edition proves the estimate existed by publication."
     },
     {
@@ -41,8 +50,50 @@
       "decided_by": "lleeoo0611",
       "decided_at": "2026-12-10",
       "scope": "all_cases",
-      "screens": ["UNSUPPORTED_CUTOFF_BASIS"],
+      "screens": [
+        "UNSUPPORTED_CUTOFF_BASIS"
+      ],
       "policy": "Keep the source's cutoff value and unit and retain the literal named basis or NOT_STATED. Apply no conversion."
+    },
+    {
+      "rule_id": "R-BIND-DESCRIPTIVE",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": [
+        "FIELD_BINDING_UNBOUND"
+      ],
+      "policy": "Bind an approved descriptive value to the registered project edition. Retain the most recent qualifying publication and hold same-day conflicts."
+    },
+    {
+      "rule_id": "R-BIND-COORD-PAIR",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": [
+        "LOCATION_UNBOUND"
+      ],
+      "policy": "Require both coordinates, identify the location role and the datum, and preserve the existing coordinate transform provenance."
+    },
+    {
+      "rule_id": "R-BIND-TENEMENT",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": [
+        "FIELD_BINDING_UNBOUND"
+      ],
+      "policy": "Bind titles from an unambiguous project title schedule or a statement that identifies both the project and the title."
+    },
+    {
+      "rule_id": "R-MI-NA-INFERRED-ONLY",
+      "decided_by": "lleeoo0611",
+      "decided_at": "2026-12-10",
+      "scope": "all_cases",
+      "screens": [
+        "JORC_CLASSIFICATION_UNBOUND"
+      ],
+      "policy": "Record M&I display fields as not applicable when the selected scoped MRE explicitly reports only the Inferred category."
     }
   ]
 }

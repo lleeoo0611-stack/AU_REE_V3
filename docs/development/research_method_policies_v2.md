@@ -133,3 +133,12 @@
 | `R-SCOPE-PROJECT-TOTAL` | 採發行人原報專案合計，或有證據的單一礦床。多礦床缺合計時保存各自位置。 |
 | `R-DATE-UPPER-BOUND` | 保留原報估算日。缺精確估算日而合格公告可證明上界時，展示原件未載明及實際公告日。 |
 | `R-CUTOFF-AS-REPORTED` | 保留發行人原報截值、單位與基準。缺基準時標註原件未另註。 |
+
+R320 核准四條欄位綁定規則，研究截日沿用 2026-12-01（Asia/Taipei）。[決策原文](../../config/researcher_rule_decisions.json)
+
+| 規則 | 展示採納條件 |
+| --- | --- |
+| `R-BIND-DESCRIPTIVE` | 採有專案歸屬及受控欄義的登記原件。最新合格公告同日衝突時保留待查。 |
+| `R-BIND-COORD-PAIR` | 採專案或礦床本身的成對座標。平面座標須確認 datum 與分帶。 |
+| `R-BIND-TENEMENT` | 採專案同名句或專屬礦權表的礦權號。 |
+| `R-MI-NA-INFERRED-ONLY` | 已選定的同範圍資源表明示僅有 Inferred 時，三個 M&I 格標不適用並附原件。 |

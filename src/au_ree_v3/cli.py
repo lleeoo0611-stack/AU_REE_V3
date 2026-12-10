@@ -289,6 +289,11 @@ def _run(argv: list[str] | None = None) -> int:
     trial = census_commands.add_parser("evaluate-rule-trial", help="Replay the fixed Census evidence rule experiment")
     for name in ("baseline", "sources", "assets", "out"):
         trial.add_argument(f"--{name}", type=Path, required=True)
+    binding = census_commands.add_parser("bind-evidence-loop", help="Run the governed Census binding iteration")
+    for name in ("baseline", "sources", "assets", "out"):
+        binding.add_argument(f"--{name}", type=Path, required=True)
+    binding.add_argument("--ocr-budget", type=int, default=120)
+    binding.add_argument("--checkpoint", type=Path, help="Resume from the previous immutable binding candidate")
     legacy = census_commands.add_parser("export-legacy51")
     legacy.add_argument("--migration", type=Path, required=True)
     legacy.add_argument("--out", type=Path, required=True)
@@ -356,7 +361,10 @@ def _run_census(args):
     if args.operation == "export-legacy51":
         legacy_export(args.migration, args.repository / "config/research_profiles", args.out)
         return 0
-    if args.operation == "evaluate-rule-trial":
+    if args.operation == "bind-evidence-loop":
+        from .census_binding_run import run_census_binding_loop
+        receipt = run_census_binding_loop(args.repository, args.baseline, args.sources, args.assets, args.out, args.ocr_budget, args.checkpoint)
+    elif args.operation == "evaluate-rule-trial":
         from .census_rule_trial_run import run_census_rule_trial
         receipt = run_census_rule_trial(args.repository, args.baseline, args.sources, args.assets, args.out)
     else:

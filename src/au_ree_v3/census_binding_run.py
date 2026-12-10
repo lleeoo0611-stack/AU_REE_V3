@@ -1,0 +1,615 @@
+"""Run one offline iteration of the Census evidence-binding loop."""
+
+from collections import Counter, defaultdict
+from csv import DictReader, reader
+from gzip import compress, decompress
+from io import StringIO
+import json
+from pathlib import Path
+import re
+
+from .census_binding_loop import (
+    AUDITED_STATES, RULES, UNSETTLED, ablation, audit_result, audit_sample, build_decision_queue,
+    prioritize_bindings, snapshot_hash, stop_check, terminal_summary, validate_terminal,
+)
+from .census_binding_resources import (
+    BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, inferred_proof, native_printed_oxide_controls, oxide_crosscheck, oxide_panels,
+)
+from .census_display import standard_coverage
+from .census_display_evidence import checked_source_bytes, display_temporal
+from .census_display_exports import as_json, digest, write_candidate
+from .census_display_standard import cell, entry
+from .census_field_binding import FIELD_RULES, newest_binding, resolve_binding
+from .census_evidence_locations import OriginalLocationIndex, resource_attempts_from_text
+from .census_rule_trial_run import MODEL, display_environment
+from .researcher_resource_rules import INFERRED_ONLY, LABEL, SCOPE
+
+ARTIFACT = "census_field_binding_loop.json.gz"
+TRIAL = "census_evidence_rule_trial.json.gz"
+PRIOR_LEDGER = "census_researcher_rebinding_r318.json.gz"
+PRIOR_HASHES = "round_summary_r319.json"
+KEYWORDS = "census_binding_keywords_v1.json"
+_CENSUS_FILES = ("manifest.json", "census.json", "formal_verification.csv", "migration.csv.gz", TRIAL)
+SEED = 20261210
+_OXIDE_FIELDS = frozenset(f"el_{species}" for species in "la2o3 ceo2 pr6o11 nd2o3 sm2o3 eu2o3 gd2o3 tb4o7 "
+                           "dy2o3 ho2o3 er2o3 tm2o3 yb2o3 lu2o3 y2o3".split())
+_LINE = re.compile(r"\bline (\d+)")
+
+
+def _open_baseline(root, baseline):
+    docs = root / "docs/research"
+    previous = json.loads((docs / PRIOR_HASHES).read_bytes())
+    hashes = previous["verification"]["dual_cold_replays"]["artifacts"]
+    files = {name: checked_source_bytes(baseline / name, hashes[name]) for name in _CENSUS_FILES}
+    files["researcher_rebinding.json.gz"] = checked_source_bytes(docs / PRIOR_LEDGER, hashes["researcher_rebinding.json.gz"])
+    board, parent = (json.loads(files[name]) for name in ("census.json", "manifest.json"))
+    if board["candidate_id"] != previous["candidate_id"] or parent["candidate_id"] != previous["candidate_id"]:
+        raise ValueError("The binding loop requires the immutable R319 baseline")
+    trial = json.loads(decompress(files[TRIAL]))
+    cohort = { (item["project_id"], item["column_id"]): item for item in trial["cells"] if not item["selected"] }
+    if len(cohort) != 1836 or len(board["projects"]) != 93 or len(board["columns"]) != 45:
+        raise ValueError("Unexpected R320 fixed Census cohort")
+    return files, board, parent, trial, cohort
+
+
+def _original_window(document, page, locator, quote):
+    lines = document.pages[page - 1].splitlines()
+    if match := _LINE.search(locator or ""):
+        number = int(match[1])
+        if 1 <= number <= len(lines):
+            return " ".join(" ".join(lines[max(0, number - 7):number + 5]).split())
+    if quote and page:
+        flattened = " ".join(document.pages[page - 1].split())
+        offset = flattened.find(" ".join(quote.split()))
+        if offset >= 0:
+            return flattened[max(0, offset - 230):offset + len(quote) + 230]
+    return " ".join((quote or "").split())
+
+
+def _proof_of_attempt(indexed, survey):
+    if not (indexed.get("sha256") and indexed.get("page") and indexed.get("quote")):
+        return None
+    document = survey.document(indexed["sha256"])
+    page = indexed["page"]
+    if document is None or not 1 <= page <= len(document.pages):
+        return None
+    return document if survey.witness(indexed["sha256"], page, indexed["quote"]) else None
+
+
+def _field_attempt(field, original, project, editions, survey, qualified, cutoff):
+    rule = FIELD_RULES[field]
+    output = {**original, "rule_id": rule, "clause": None, "binding_detail": ""}
+    edition = editions.get(original.get("sha256"))
+    if edition is None or not (native := _proof_of_attempt(original, survey)):
+        return {**output, "blocking_reason": "SOURCE_VERSION_UNBOUND"}
+    stamp = display_temporal(qualified, edition)
+    if not (stamp and stamp.status == "ELIGIBLE" and stamp.publication_date and stamp.publication_date <= cutoff):
+        return {**output, "blocking_reason": "PUBLICATION_DATE_UNBOUND"}
+    window = _original_window(native, original["page"], original.get("locator"), original["quote"])
+    structured, blocker = resolve_binding(field, original["quote"], window, project, edition, stamp.publication_date,
+                                          cover=" ".join(native.pages[0].split())[:1300])
+    if structured is None:
+        detail = "VOCABULARY_UNMATCHED" if blocker == "FIELD_BINDING_UNBOUND" and field in FIELD_RULES                  and rule == FIELD_RULES["deposit_type"] else ""
+        return {**output, "blocking_reason": blocker, "binding_detail": detail}
+    return {**output, "clause": structured, "blocking_reason": "", "published_at": stamp.publication_date,
+            "temporal_decision_id": stamp.decision_id, "context_quote": window,
+            "candidate_value": structured["value"], "source_url": edition.get("final_url") or edition.get("url")}
+
+
+def _entry_from_clause(field, proof, reg):
+    clause = dict(proof["clause"])
+    value = clause.pop("value")
+    role = "ENGINEERING_PLAN" if field == "planned_start" else "FORECAST" if field == "forecast_annual_output" else (
+        "ORIGINAL_TENEMENT_REFERENCE" if field == "tenements" else
+        "PUBLISHED_MILESTONE" if field == "latest_study" else "SOURCE_EVIDENCE"
+    )
+    metadata = {"researcher_rule_id": proof["rule_id"], "binding_basis": clause["binding_basis"],
+                "temporal_decision_id": proof["temporal_decision_id"], "context_quote": proof["context_quote"]}
+    original = {key: proof.get(key) for key in ("sha256", "page", "locator", "quote", "published_at", "read_method")}
+    original.update(url=proof["source_url"], metadata=metadata)
+    if field == "coordinates":
+        clause["geometry_role"] = "ISSUER_REPORTED_PROJECT_POSITION"
+        metadata.update({name: clause[name] for name in ("datum", "transformation", "native_coordinates")})
+    if field == "latest_study":
+        clause["context"] = {"stage": clause["code"]}
+    return entry(value, role, original, scope=reg.name, statement_date=proof["published_at"], **clause)
+
+
+def _resource_attempts(project, reg, editions, survey, qualified, fields):
+    old_grade = project["cells"]["inf_treo_grade"]["entries"] + project["cells"]["mi_treo_grade"]["entries"]
+    if not old_grade:
+        return [], defaultdict(list)
+    controls = native_printed_oxide_controls(project, survey)
+    found = defaultdict(list)
+    for edition in editions.values():
+        if edition["kind"] != "pdf" or not (temporal := eligible_oxide_edition(edition, qualified)):
+            continue
+        grades = [v for v in old_grade if v["evidence"].get("sha256") == edition["sha256"] and v["raw_unit"].lower() == "ppm"]
+        if len(grades) != 1:
+            continue
+        panels = oxide_panels(reg, edition, survey, temporal, _OXIDE_FIELDS)
+        for group, values in panels.items():
+            test = oxide_crosscheck(list(values.values()), grades[0]["raw_value"])
+            measured = [part for _, part, _ in values.values()]
+            controls.append({"project_id": reg.project_id, "sha256": group[0], "page": group[1], "scope": group[2],
+                             "classification": group[3], "statement_id": group[4], "species_count": len(values),
+                             "values": {field: value for field, (value, _, _) in values.items()}, "value_check": test,
+                             "location": measured[0]["locator"]})
+            for field, (value, proof, extra) in values.items():
+                if field in fields:
+                    # A passing sum is only a control until the panel has the same explicitly selected statement.
+                    same = extra["statement_id"] == grades[0]["statement_id"] and extra["category"] == grades[0]["category"]
+                    found[field].append({"candidate_value": value, "unit": extra.get("raw_unit"),
+                                         **{k: proof.get(k) for k in ("sha256", "page", "locator", "quote", "published_at")},
+                                         "read_method": ["text_layer", "table_structure"], "label_text_as_read": {
+                                             "column": [extra.get("basis", "")], "row": extra.get("category", ""),
+                                         },
+                                         "classification": extra["category"], "scope_text": extra["scope"], "source_role": "ORIGINAL",
+                                         "rule_id": SCOPE, "attempt_result": "LOCATED", "value_check": test,
+                                         "blocking_reason": "" if same and test["status"] == "PASS" else "RESOURCE_STATEMENT_UNBOUND",
+                                         "entry": entry(value, "AS_REPORTED_RESOURCE", proof, **extra) if same and test["status"] == "PASS" else None})
+    return controls, found
+
+
+def _cohort_priorities(cohort, trial):
+    groups = defaultdict(list)
+    for key, row in cohort.items():
+        groups[key[1], row["after_reason"]].append(row)
+    records = []
+    for (field, reason), rows in sorted(groups.items()):
+        with_cas = sum(any(trial["attempt_index"][h]["attempt_result"] != "SOURCE_NOT_ACQUIRED"
+                           and bool(trial["attempt_index"][h].get("sha256")) for h in item["attempts"]) for item in rows)
+        records.append({"column_id": field, "blocking_reason": reason, "cells": len(rows),
+                        "cells_with_cas_originals": with_cas, "locations": sum(any(
+                            trial["attempt_index"][h]["attempt_result"] == "LOCATED" for h in item["attempts"]) for item in rows)})
+    return records
+
+
+def _mre_ledger(board, trial, named_inference):
+    projects = {p["project_id"]: p for p in board["projects"]}
+    result = []
+    for entry1 in trial["mre_groups"]:
+        pid = entry1["project_id"]
+        project = projects[pid]
+        accepted = {value["statement_id"] for field in ("mre_scope", *INF_FIELDS, *MI_FIELDS)
+                    for value in project["cells"][field]["entries"] if value["statement_id"]}
+        boxes = []
+        for group in entry1["groups"]:
+            rows = [row for measurements in group["classes"].values() for row in measurements]
+            selected = [row["statement_id"] for row in rows if row["statement_id"] in accepted]
+            if selected:
+                disposition, gate, detail = "PRESERVED_SELECTED", "", "MATCHES_EXISTING_SCOPED_ESTIMATE"
+            elif not accepted:
+                disposition, gate, detail = "WITHHELD", "PROJECT_SCOPE_UNBOUND", "NO_SELECTED_SCOPE_FOR_GROUP"
+            elif not any(all(any(field.endswith(suffix) for field in row["quantities"])
+                             for suffix in ("ore_mt", "treo_grade", "treo_kt")) for row in rows):
+                disposition, gate, detail = "WITHHELD", "RESOURCE_QUANTITY_PAIR_UNBOUND", "SAME_ROW_TRIPLET_INCOMPLETE"
+            else:
+                disposition, gate, detail = "WITHHELD", "RESOURCE_STATEMENT_CONFLICT", "DIFFERS_FROM_SELECTED_STATEMENT"
+            boxes.append({**group, "disposition": disposition, "gate": gate, "detail": detail,
+                          "preserved_statement_ids": selected})
+        result.append({"project_id": pid, "name": project["name"], "groups": boxes,
+                       "inferred_only_decision": named_inference.get(pid, [])})
+    return result
+
+
+def expected_impact(cohort, trial, board):
+    anticipated = dict.fromkeys(FIELD_RULES.values(), 0)
+    indexed = trial["attempt_index"]
+    for (_, field), row in cohort.items():
+        rule = FIELD_RULES.get(field)
+        if rule and any(indexed[h]["attempt_result"] == "LOCATED" for h in row["attempts"]):
+            anticipated[rule] += 1
+    count = 0
+    for p in board["projects"]:
+        cells = p["cells"]
+        scopes = cells["mre_scope"]["entries"]
+        inferred = [item for field in INF_FIELDS for item in cells[field]["entries"]]
+        if scopes and inferred and {item["category"] for item in scopes} <= {"TOTAL", "INFERRED_ONLY"} and (
+                {item["category"] for item in inferred} == {"INFERRED_ONLY"}
+                and len({item["evidence"].get("sha256") for item in scopes + inferred}) == 1
+                and all(not cells[col]["entries"] for col in MI_FIELDS)):
+            count += sum((p["project_id"], col) in cohort for col in MI_FIELDS)
+    anticipated[INFERRED_ONLY] = count
+    return anticipated
+
+
+def _preserved_terminal(project, field):
+    value = project["cells"][field]
+    if value["status"] in {"PRESENT", "NOT_APPLICABLE"}:
+        return {"state": value["status"], "evidence": {"type": "IMMUTABLE_R319_CENSUS_CELL",
+                                                         "cell_sha256": snapshot_hash(value)}, "changed": False}
+    return {"state": UNSETTLED, "evidence": {}, "changed": False}
+
+
+def _choose(options, enabled):
+    ready = [item for item in options if item["rule_id"] in enabled and not item["blocking_reason"]]
+    if not ready:
+        return None
+    first = ready[0]
+    if first["rule_id"] == INFERRED_ONLY:
+        return {"state": "NOT_APPLICABLE", "rules": [first["rule_id"]], "evidence": first["proof"]}
+    if first.get("clause"):
+        choice, blocker = newest_binding([{**item, "value": item["candidate_value"]} for item in ready])
+        if blocker or choice is None:
+            return None
+    else:
+        if len({item["candidate_value"] for item in ready}) != 1:
+            return None
+        choice = min(ready, key=lambda row: (row["sha256"], row["page"], row["locator"]))
+    return {"state": "PRESENT", "rules": [choice["rule_id"]], "evidence": choice, "entry": choice["entry"]}
+
+
+def _ocr_priority(trial, ocr, survey):
+    """Read known table gaps before other keyword-bearing raster pages."""
+    sources = {sha: data for reviews in trial["source_reviews"].values() for sha, data in reviews.items()}
+    pages = [(sha, p) for sha, data in sources.items()
+             for p in sorted(set(data.get("unbound_resource_table_pages", ())) | set(data.get("unreadable_pages", ())))]
+    for sha, page in sorted(pages):
+        if survey.cas.path(sha).is_file() and page <= len(survey.pages(sha)):
+            ocr.read(sha, page)
+
+
+def _ocr_for_project(project, cohort, trial, scope, survey, ocr, cutoff, qualified):
+    fields = {field for field, item in cohort.items()
+              if field in _OXIDE_FIELDS | MI_FIELDS | set(INF_FIELDS) | {"ndpr", "hree_dytb", "magnet_reo", "tenements", "coordinates"}
+              and not project["cells"][field]["entries"]}
+    if not fields:
+        return defaultdict(list)
+    found = defaultdict(list)
+    for sha, info in sorted(trial["source_reviews"][project["project_id"]].items()):
+        edition = scope.get(sha)
+        if not edition or edition["kind"] != "pdf":
+            continue
+        pages = survey.pages(sha)
+        if not pages:
+            continue
+        stamp = display_temporal(qualified, edition)
+        day = stamp.publication_date if stamp and stamp.publication_date and stamp.publication_date <= cutoff else None
+        for field, raw in ocr.candidates({**edition, "publication_date": day}, pages, info.get("resource_table_pages", ()), fields,
+                                         explicit_pages=info.get("unbound_resource_table_pages", ())):
+            found[field].append({**raw, "rule_id": LABEL, "blocking_reason": "COLUMN_ROLE",
+                                 "binding_detail": "OCR_REQUIRES_INDEPENDENT_VALUE_CHECK"})
+    return found
+
+
+def _process_project(raw, fields, reg, trial, scope, survey, qualified, cutoff, ocr):
+    indexed = trial["attempt_index"]
+    states = {field: _preserved_terminal(raw, field) for field in raw["cells"]}
+    inference = inferred_proof(raw, survey) if MI_FIELDS & fields.keys() else None
+    controls, resources = _resource_attempts(raw, reg, scope, survey, qualified, fields)
+    images = _ocr_for_project(raw, fields, trial, scope, survey, ocr, cutoff, qualified)
+    candidates, marks = {}, {}
+    for field, inherited in sorted(fields.items()):
+        trials = [indexed[key] for key in inherited["attempts"] if indexed[key]["attempt_result"] == "LOCATED"]
+        observations = [_field_attempt(field, item, reg, scope, survey, qualified, cutoff) for item in trials] if field in FIELD_RULES else []
+        observations.extend(resources.get(field, ()))
+        observations.extend(images.get(field, ()))
+        for prior in trials:
+            for rule in prior.get("applicable", prior.get("required", ())):
+                if rule in RULES[:5]:
+                    observations.append({**prior, "rule_id": rule, "binding_detail": "REUSED_R319_RULE_CHECK",
+                                         "blocking_reason": "" if rule in prior.get("passed", {}) else prior["blocking_reason"]})
+        if inference and field in MI_FIELDS:
+            observations.append({**inference, "proof": inference, "blocking_reason": "", "attempt_result": "LOCATED"})
+        for candidate in observations:
+            if candidate.get("clause"):
+                candidate["entry"] = _entry_from_clause(field, candidate, reg)
+        acceptable = [item for item in observations if item.get("entry") or item.get("proof")]
+        if states[field]["state"] == UNSETTLED and acceptable:
+            candidates[field] = acceptable
+        disagreement = newest_binding([{**item, "value": item["candidate_value"]} for item in acceptable
+                                       if item.get("clause")])[1]
+        marks[field] = {"before": inherited["after_reason"], "attempts": inherited["attempts"],
+                        "binding_attempts": observations, "had_located_candidate": bool(trials or observations),
+                        "selection_blocker": disagreement}
+    return states, candidates, marks, controls
+
+
+def _audit_null(seed):
+    return audit_result((), (), seed)
+
+
+def _counts(rows, marks):
+    per_column = defaultdict(Counter)
+    for row in rows:
+        key = row["project_id"], row["column_id"]
+        if key not in marks:
+            continue
+        marks1 = marks[key]
+        numeric = row.get("numeric", False)
+        per_column[key[1]].update({"input": 1, "has_candidate": marks1["had_located_candidate"],
+                                  "passed": row["changed"], "written": row["changed"] and row["state"] == "PRESENT",
+                                  "numeric_written": numeric})
+    return dict(per_column)
+
+
+def _rule_funnel(marks, chosen):
+    statistics = {}
+    for rule in RULES:
+        blocked, representatives, writes = Counter(), [], []
+        touched, passed = 0, 0
+        for (pid, field), record in marks.items():
+            found = [item for item in record["binding_attempts"] if item["rule_id"] == rule]
+            if not found:
+                continue
+            touched += 1
+            valid = [item for item in found if not item["blocking_reason"]]
+            passed += bool(valid)
+            if not valid:
+                candidate = found[0]
+                blocked[candidate.get("binding_detail") or candidate["blocking_reason"]] += 1
+                if len(representatives) < 2:
+                    representatives.append({"project_id": pid, "column_id": field, **candidate})
+            if rule in chosen.get((pid, field), {}).get("rules", ()) and len(writes) < 3:
+                writes.append({"project_id": pid, "column_id": field, **chosen[pid, field]})
+        statistics[rule] = {"touched": touched, "passed": passed, "blocked": touched - passed,
+                            "top_blockers": dict(blocked.most_common(5)), "write_examples": writes,
+                            "blocked_examples": representatives}
+    return statistics
+
+
+def _apply(board, states, chosen):
+    by_id = {p["project_id"]: p for p in board["projects"]}
+    for (pid, field), result in chosen.items():
+        state = states[pid, field]
+        proof = result["evidence"]
+        label = result["state"]
+        if not validate_terminal(label, proof):
+            raise ValueError(f"Cannot write an unverified terminal cell: {pid} {field}")
+        if label == "NOT_APPLICABLE":
+            by_id[pid]["cells"][field] = cell(status=label, reason="CENSUS_VALUE_NOT_APPLICABLE") | {"applicability_evidence": proof}
+        else:
+            by_id[pid]["cells"][field] = cell([result["entry"]])
+        numeric = (label == "PRESENT" and (field == "coordinates" or (
+            field != "planned_start" and bool(result["entry"]["unit"]) and
+            str(result["entry"]["raw_value"]).replace(",", "").replace(".", "", 1).isdigit())))
+        state.update(state=label, evidence=proof, changed=True, numeric=numeric, rules=result["rules"])
+    board["coverage"] = standard_coverage(board["projects"], board["columns"])
+
+
+def _continuation(board, parent, checkpoint):
+    if checkpoint is None:
+        return board, parent, {}
+    next_parent = json.loads((checkpoint / "manifest.json").read_bytes())
+    artifacts = next_parent["artifacts"]
+    next_board = json.loads(checked_source_bytes(checkpoint / "census.json", artifacts["census.json"]))
+    candidate = next_board.pop("candidate_id")
+    if (digest(as_json({"inputs": next_parent["inputs"], "display": next_board})) != candidate
+            or candidate != next_parent["candidate_id"]):
+        raise ValueError("Checkpoint candidate does not match its immutable provenance")
+    next_board["candidate_id"] = candidate
+    ledger = json.loads(decompress(checked_source_bytes(checkpoint / ARTIFACT, artifacts[ARTIFACT])))
+    if (len(ledger["terminal_ledger"]) != 4185 or
+            next_parent["inputs"]["field_binding_loop"]["trial_ledger_sha256"] != parent["artifacts"][TRIAL]):
+        raise ValueError("The checkpoint belongs to a different binding cohort")
+    return next_board, next_parent, ledger
+
+
+def _cas_snapshot(survey, trial):
+    expected = {sha for review in trial["source_reviews"].values() for sha in review}
+    return snapshot_hash([(sha, survey.cas.path(sha).is_file()) for sha in sorted(expected)])
+
+
+def _eligible_groups(grouped, cohort, trial, prior, stamp):
+    earlier = {(row["column_id"], row["blocking_reason"]): row for row in prior.get("work_groups", ())}
+    current = _cohort_priorities(cohort, trial)
+    active = prioritize_bindings(current, earlier, cas_sha=stamp["cas_snapshot_sha256"], policy_sha=stamp["policy_sha256"])
+    keys = {(row["column_id"], row["blocking_reason"]) for row in active}
+    return {pid: {field: record for field, record in rows.items() if (field, record["after_reason"]) in keys}
+            for pid, rows in grouped.items()}
+
+
+def _expand_pending(board, trial, cohort, survey, qualified, scope_by_project):
+    """Open the next fixed-grid gaps through the same source-location index."""
+    index = OriginalLocationIndex(survey, qualified, board["cutoff"], MODEL)
+    additions = {}
+    for project in board["projects"]:
+        pid = project["project_id"]
+        pending = {field for field, value in project["cells"].items()
+                   if (pid, field) not in cohort and value["status"] not in {"PRESENT", "NOT_APPLICABLE"}}
+        if not pending:
+            continue
+        pending_refs = defaultdict(list)
+        unique = {e["sha256"]: e for e in scope_by_project[pid]}
+        for sha, edition in sorted(unique.items()):
+            locations, status = index.original(sha, edition["receipt_sha256"])
+            for field in sorted(pending):
+                mentions = locations.get(field, ())
+                if not mentions:
+                    mentions = ({"sha256": sha, "page": None, "locator": None, "quote": None, "read_method": [],
+                                 "label_text_as_read": {"column": [], "row": ""}, "candidate_value": None,
+                                 "unit": None, "classification": None, "scope_text": None, "source_role": None,
+                                 "published_at": status.get("published_at"), "attempt_result": (
+                                     "SOURCE_NOT_ACQUIRED" if status["status"] == "SOURCE_NOT_ACQUIRED" else
+                                     "TABLE_PARSE_FAILED" if status["status"] == "TABLE_PARSE_FAILED" else
+                                     "LABEL_AMBIGUOUS" if status["status"] == "NON_PDF" else "NOT_IN_SOURCE")},)
+                for record in mentions:
+                    key = snapshot_hash(record)
+                    trial["attempt_index"][key] = record
+                    pending_refs[field].append(key)
+        for field in sorted(pending):
+            value = project["cells"][field]
+            if not pending_refs[field]:
+                record = {"sha256": None, "page": None, "locator": None, "quote": None, "read_method": [],
+                          "label_text_as_read": {"column": [], "row": ""}, "candidate_value": None, "unit": None,
+                          "classification": None, "scope_text": None, "source_role": None, "published_at": None,
+                          "attempt_result": "SOURCE_NOT_ACQUIRED"}
+                key = snapshot_hash(record)
+                trial["attempt_index"][key] = record
+                pending_refs[field].append(key)
+            additions[pid, field] = {"attempts": sorted(set(pending_refs[field])), "after_reason": value["status_reason"]}
+    return additions
+
+
+def _unstarted_groups(board, states, cohort, trial):
+    groups = Counter()
+    holdings = Counter()
+    for project in board["projects"]:
+        pid = project["project_id"]
+        for field, value in project["cells"].items():
+            key = (pid, field)
+            if key in cohort or states[key]["state"] != UNSETTLED:
+                continue
+            family = field, value["status_reason"]
+            groups[family] += 1
+            holdings[family] += any(record["status"] == "READ" for record in trial["source_reviews"][pid].values())
+    return [{"column_id": field, "blocking_reason": reason, "cells": count,
+             "cells_with_cas_originals": holdings[field, reason], "locations": 0, "first_pass_pending": True}
+            for (field, reason), count in sorted(groups.items())]
+
+
+def _group_outcomes(marks, states, stamp):
+    outcomes = defaultdict(lambda: {"locations": 0, "writes": 0, "cas_sha256": stamp["cas_snapshot_sha256"],
+                                    "policy_sha256": stamp["policy_sha256"]})
+    for (pid, field), mark in marks.items():
+        group = outcomes[field, mark["before"]]
+        group["locations"] += mark["had_located_candidate"]
+        group["writes"] += states[pid, field]["changed"] and states[pid, field]["state"] == "PRESENT"
+    return outcomes
+
+
+def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, checkpoint=None):
+    if ocr_budget < 0:
+        raise ValueError("OCR page budget must be nonnegative")
+    files, board, parent, trial, cohort = _open_baseline(root, baseline)
+    board, parent, prior = _continuation(board, parent, checkpoint)
+    before_present = sum(c["status"] == "PRESENT" for p in board["projects"] for c in p["cells"].values())
+    environment = display_environment(root, sources, assets, parent)
+    _, survey, source_manifest, registry, _, _, editions, qualified, policy = environment
+    cutoff = source_manifest["cutoff"]
+    new_index = {}
+    if prior:
+        additions = _expand_pending(board, trial, cohort, survey, qualified, editions)
+        new_refs = {h for value in additions.values() for h in value["attempts"]}
+        new_index = {h: trial["attempt_index"][h] for h in sorted(new_refs)}
+        cohort.update(additions)
+    ocr = BlankPageOCR(survey, MODEL, ocr_budget, prior.get("ocr_pages", ()))
+    _ocr_priority(trial, ocr, survey)
+    previous_rows = {(row["project_id"], row["column_id"]): row for row in prior.get("terminal_ledger", ())}
+    previous_states = {key: row["state"] for key, row in previous_rows.items()}
+    grouped = defaultdict(dict)
+    for (pid, field), earlier in cohort.items():
+        if previous_states.get((pid, field), UNSETTLED) == UNSETTLED:
+            grouped[pid][field] = earlier
+    proposals, marks, states, controls = {}, {}, {}, []
+    stamp = {"source_manifest_sha256": parent["inputs"]["source_manifest_sha256"], "policy_sha256": policy,
+             "keywords_sha256": digest((root / "config/research_profiles" / KEYWORDS).read_bytes()),
+             "cas_snapshot_sha256": _cas_snapshot(survey, trial)}
+    history = prior.get("numeric_history", [0])
+    grouped = _eligible_groups(grouped, cohort, trial, prior, stamp)
+    forecast = expected_impact(cohort, trial, board)
+    for project in sorted(board["projects"], key=lambda p: p["project_id"]):
+        pid = project["project_id"]
+        scope = {e["sha256"]: e for e in sorted(
+            editions[pid],
+            key=lambda e: bool(display_temporal(qualified, e)))}
+        for digest1 in trial["source_reviews"][pid]:
+            if digest1 not in scope and survey.editions.get(digest1):
+                same_project = next((e for e in survey.editions[digest1] if pid in e["project_ids"]), None)
+                if same_project:
+                    scope[digest1] = same_project
+        result, candidate, trace, checks = _process_project(
+            project, grouped[pid], registry[pid], trial, scope, survey, qualified, cutoff, ocr,
+        )
+        states.update({(pid, field): row for field, row in result.items()})
+        proposals.update({(pid, field): row for field, row in candidate.items()})
+        marks.update({(pid, field): row for field, row in trace.items()})
+        controls.extend(checks)
+    for key, old in previous_rows.items():
+        if old["state"] != UNSETTLED:
+            states[key] = {name: value for name, value in old.items() if name not in {"project_id", "column_id", "numeric"}} | {
+                "changed": False,
+            }
+    scenarios, comparisons = ablation(proposals, _choose)
+    if comparisons["scenarios"]["B0"]["written"] != trial["scenario_comparison"]["scenarios"]["A"]["written"]:
+        raise ValueError("The binding loop B0 differs from R319's A control")
+    chosen = scenarios["A"]
+    _apply(board, states, chosen)
+    rows = [{"project_id": pid, "column_id": col, **result} for (pid, col), result in sorted(states.items())]
+    progress = sum(row.get("numeric", False) for row in rows)
+    history = [*history, progress]
+    audit = _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, SEED)
+    final = (_alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, SEED + 1, full=True)
+             if not any(row["state"] == UNSETTLED for row in rows) else _audit_null(SEED + 1))
+    terminal = terminal_summary(rows)
+    queue = build_decision_queue(rows)
+    worklist = _cohort_priorities({key: value for key, value in cohort.items() if states[key]["state"] == UNSETTLED}, trial)
+    worklist.extend(_unstarted_groups(board, states, cohort, trial))
+    outcomes = _group_outcomes(marks, states, stamp)
+    scheduler = prioritize_bindings(worklist, outcomes, cas_sha=stamp["cas_snapshot_sha256"], policy_sha=policy)
+    inferred_cases = defaultdict(list)
+    for row in rows:
+        if row["changed"] and row["state"] == "NOT_APPLICABLE":
+            inferred_cases[row["project_id"]].append(row["column_id"])
+    report = {
+        "schema": "census-field-binding-loop-v1", "terminal_states": terminal, "decision_queue": queue,
+        "audit": audit, "final_audit": final, "progress_numeric_present": progress,
+        "stop_check": stop_check(rows, history, audit, final), "numeric_history": history,
+        "work_groups": [{"column_id": field, "blocking_reason": reason, **value}
+                        for (field, reason), value in sorted(outcomes.items())],
+        "rules": _rule_funnel(marks, chosen), "mre_diagnosis": _mre_ledger(board, trial, inferred_cases),
+        "scenarios": comparisons, "terminal_ledger": rows,
+        "additional_attempt_index": new_index,
+        "attempts": [{"project_id": pid, "column_id": col, **mark} for (pid, col), mark in sorted(marks.items())],
+        "oxide_controls": controls, "ocr_pages": [{"sha256": sha, "page": page, **v} for (sha, page), v in sorted(ocr.records.items())],
+        "ocr_page_budget": ocr_budget, "forecast": forecast, "worklist": scheduler, "by_column": _counts(rows, marks),
+        "previous_present": before_present, "fixed_input_keys": len(cohort), "processed_keys": len(marks), "snapshot": stamp,
+    }
+    return _write_iteration(out, board, files, parent, report, stamp)
+
+
+def _alternate_audit(rows, marks, editions, registry, survey, ocr, qualified, cutoff, seed, *, full=False):
+    sample = audit_sample(rows, seed, full=full)
+    outcomes = []
+    for pid, field in sample:
+        traces = marks.get((pid, field), {}).get("binding_attempts", ())
+        result = _audit_cell(pid, field, traces, registry[pid], editions[pid], survey, ocr, qualified, cutoff)
+        outcomes.append(result)
+    return audit_result(sample, outcomes, seed)
+
+
+def _audit_cell(pid, field, traces, project, editions, survey, ocr, qualified, cutoff):
+    scoped = {edition["sha256"]: edition for edition in editions}
+    result = {"project_id": pid, "column_id": field, "status": "BLOCKED",
+              "detail": "NO_INDEPENDENT_QUALIFIED_LOCATION_READ"}
+    covered = False
+    for attempt in traces:
+        digest1, page = attempt.get("sha256"), attempt.get("page")
+        if not (digest1 in scoped and page and (original := survey.document(digest1)) and page <= len(original.pages)):
+            continue
+        opposite = "text_layer" if "ocr" in attempt.get("read_method", ()) else "ocr"
+        text = original.pages[page - 1] if opposite == "text_layer" else ocr.read(digest1, page)
+        if not text:
+            continue
+        covered = True
+        if field not in FIELD_RULES:
+            continue
+        for col, region in resource_attempts_from_text(scoped[digest1], page, text, opposite):
+            if col != field or not survey.witness(digest1, page, region.get("quote", "")):
+                continue
+            proof = _field_attempt(field, region, project, scoped, survey, qualified, cutoff)
+            if proof.get("clause"):
+                return {**result, "status": "MISSED_COMPATIBLE_VALUE", "detail": "",
+                        "read_method": opposite, "evidence": proof}
+    if covered and field in FIELD_RULES:
+        result.update(status="CHECKED", detail="ALTERNATE_VIEW_REVIEWED")
+    return result
+
+def _write_iteration(out, board, files, parent, report, stamp):
+    board.pop("candidate_id")
+    payload = compress(as_json(report), compresslevel=6, mtime=0)
+    queue = as_json({"schema": "census-binding-decision-queue-v1", "proposals": report["decision_queue"]})
+    board["field_binding_loop"] = {"path": ARTIFACT, "sha256": digest(payload)}
+    provenance = {**parent["inputs"], "field_binding_loop": {
+        **stamp, "baseline_candidate_id": parent["candidate_id"], "trial_ledger_sha256": digest(files[TRIAL]),
+        "implementation": {name: digest(Path(__file__).with_name(name).read_bytes()) for name in (
+            "census_binding_run.py", "census_binding_loop.py", "census_field_binding.py",
+            "census_binding_resources.py", "researcher_resource_rules.py", "census_evidence_locations.py", "deposit_classification.py",
+        )},
+    }}
+    migration = list(reader(StringIO(decompress(files["migration.csv.gz"]).decode())))[1:]
+    formal = list(DictReader(StringIO(files["formal_verification.csv"].decode())))
+    return write_candidate(out, board, migration, formal, provenance, cell=cell,
+                           additional_artifacts={ARTIFACT: payload, "decision_queue.json": queue, TRIAL: files[TRIAL],
+                                                 "researcher_rebinding.json.gz": files["researcher_rebinding.json.gz"]})
