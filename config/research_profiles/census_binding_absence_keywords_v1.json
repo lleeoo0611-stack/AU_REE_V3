@@ -1,0 +1,13 @@
+{
+  "schema": "census-binding-absence-keywords-v1",
+  "additional_keywords": {
+    "coordinates": ["map grid", "GDA", "datum", "MGA", "WGS", "UTM", "degrees"],
+    "tenements": ["licence", "license", "tenure", "permit", "concession", "licence number", "licence area", "licence register"],
+    "deposit_type": ["mineralisation", "mineralization", "clay", "carbonatite", "ion adsorption", "ionic", "regolith", "pegmatite", "laterite", "monazite", "xenotime", "alluvial", "mineral sand", "placer", "weathering", "hard rock", "hosted", "geology"],
+    "development_stage": ["exploration", "study", "feasibility", "mineral resource", "MRE", "JORC", "FID", "investment decision", "approved", "operating", "operations", "processing", "mine development", "plant", "shutdown", "care and maintenance", "first concentrate"],
+    "latest_study": ["study", "feasibility", "economic assessment", "technical report", "feasible", "preliminary engineering"],
+    "planned_start": ["plan", "target", "expect", "schedule", "start", "commence", "opening", "ramp-up", "startup", "go into", "operating", "quarter"],
+    "forecast_annual_output": ["per year", "per annum", "annually", "tpa", "t/y", "tonnes/year", "yearly", "rate", "nameplate", "throughput", "output"],
+    "product": ["MREC", "MREO", "carbonate", "hydroxide", "oxide", "REEC", "concentrate", "zircon", "monazite", "NdPr", "TREO", "HMC", "saleable", "offtake"]
+  }
+}
