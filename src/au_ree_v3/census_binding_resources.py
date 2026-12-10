@@ -103,12 +103,7 @@ def _panel_rows_match(grade, proof, cutoff):
         return False
 
 
-def paired_oxide_grade_sums(document, panel, grade, magnet, crosscheck):
-    """Project two oxide sums when independently printed grade and magnet controls agree."""
-    members = {s for group in _GRADE_GROUPS.values() for s in group}
-    if crosscheck.get("status") != "PASS" or not all("el_" + s.lower() in panel for s in members):
-        return
-    parts = {s: panel["el_" + s.lower()] for s in sorted(members)}
+def _adjacent_oxide_cutoff(parts, grade, magnet):
     proofs = [proof for _, proof, _ in parts.values()]
     source = grade["evidence"]
     check = magnet["evidence"]
@@ -118,7 +113,7 @@ def paired_oxide_grade_sums(document, panel, grade, magnet, crosscheck):
     cutoff = proof.get("metadata", {}).get("cutoff") or {}
     if (grade["material"] != "WHOLE_ORE" or grade["statement_id"] != magnet["statement_id"]
             or magnet["material"] != grade["material"] or magnet["category"] != grade["category"]
-            or set(magnet_definition.get("members", ())) != members or not magnet_definition.get("quote")
+            or set(magnet_definition.get("members", ())) != parts.keys() or not magnet_definition.get("quote")
             or any(x["raw_unit"].lower() != "ppm" for x in (grade, magnet))
             or source["sha256"] != check["sha256"] or source["page"] != check["page"]
             or source["quote"] != check["quote"] or not source["page"]
@@ -130,6 +125,20 @@ def paired_oxide_grade_sums(document, panel, grade, magnet, crosscheck):
             or str(cut.get("cutoff_grade")) != cutoff["amount"] or cut.get("cutoff_analyte") != cutoff["analyte"]
             or cut.get("cutoff_unit") != cutoff["unit"] or not _panel_rows_match(grade, proof, cutoff)):
         return
+    return cutoff
+
+
+def paired_oxide_grade_sums(document, panel, grade, magnet, crosscheck):
+    """Project two oxide sums when independently printed grade and magnet controls agree."""
+    members = {s for group in _GRADE_GROUPS.values() for s in group}
+    if crosscheck.get("status") != "PASS" or not all("el_" + s.lower() in panel for s in members):
+        return
+    parts = {s: panel["el_" + s.lower()] for s in sorted(members)}
+    if not (cutoff := _adjacent_oxide_cutoff(parts, grade, magnet)):
+        return
+    source = grade["evidence"]
+    check = magnet["evidence"]
+    proof = next(iter(parts.values()))[1]
     first, second = (_table_context(document, location["page"]) for location in (source, proof))
     common = first & second
     material = sorted(line for line in common if re.search(r"\b(?:regolith|whole ore|in situ)\b", line, re.I))
