@@ -579,3 +579,5 @@ R319 以同一候選集檢驗五條規則，完整處理 R318 的 1,836 格。�
 R321 續跑前一候選，增加 677 個首次處理格位。原件缺口以 SHA、網址和受影響格位存證。[輪次摘要](../research/round_summary_r321.json) · [研究回報與重播](../research/census_field_binding_loop_r321.md)
 
 R322 加入逐份原件、逐頁的兩種讀法檢查，只有搜尋範圍完整且沒有相符線索時才能將格位歸為原件未見。[輪次摘要](../research/round_summary_r322.json) · [驗證與重播](../research/census_field_binding_loop_r322.md)
+
+R323 用同版、同範圍的原報總品位和磁性氧化物合計核對 Cowalinya 的兩組氧化物品位，新增 2 個展示數值。另保存三案的 Inferred 分級原文及 13 個原址 SHA 核查結果。[輪次摘要](../research/round_summary_r323.json) · [驗證與重播](../research/census_field_binding_loop_r323.md)
