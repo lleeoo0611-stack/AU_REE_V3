@@ -91,6 +91,28 @@ def audit_sample(cells, seed, *, full=False):
         sampled.extend(rng.sample(sorted(items), n))
     return sampled[:200] if full else sampled
 
+
+def diagnostic_sample(cells, attempts, seed):
+    """Choose original candidates across field families for a separate diagnostic audit."""
+    rng = Random(seed)
+    pools = defaultdict(list)
+    for row in cells:
+        if row["state"] != UNSETTLED:
+            continue
+        pid, field = row["project_id"], row["column_id"]
+        traces = attempts.get((pid, field), {}).get("binding_attempts", ())
+        if not any(item.get("page") and item.get("sha256") for item in traces):
+            continue
+        family = field if field in {"coordinates", "tenements"} else (
+            "composition" if field.startswith("el_") else "resources" if field.startswith(("mi_", "inf_", "mre_")) else "other")
+        pools[family].append((pid, field))
+        if any(item["blocking_reason"] == "PUBLICATION_DATE_UNBOUND" for item in traces):
+            pools["publication"].append((pid, field))
+        if any("ocr" in item.get("read_method", ()) for item in traces):
+            pools["ocr"].append((pid, field))
+    samples = {family: rng.sample(sorted(keys), min(3, len(keys))) for family, keys in sorted(pools.items())}
+    return samples
+
 def audit_result(sample, outcomes, seed):
     misses = [x for x in outcomes if x["status"] == "MISSED_COMPATIBLE_VALUE"]
     completed = sum(x["status"] in {"CHECKED", "MISSED_COMPATIBLE_VALUE"} for x in outcomes)

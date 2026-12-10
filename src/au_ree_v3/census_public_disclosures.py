@@ -342,16 +342,16 @@ def _qualified_project_heading(document, source_key, project, registry):
     return None
 
 
-def dated_frozen_asx_disclosure(edition, project, survey, timezone, cutoff):
-    """Bind publisher time to a captured official PDF already present in the frozen manifest."""
+def frozen_asx_publication(edition, store, timezone, cutoff):
+    """Verify the publisher clock for exact frozen bytes, independently of project scope."""
     url, digest, capture = (edition[key] for key in ("final_url", "sha256", "receipt_sha256"))
     if edition["kind"] != "pdf" or not is_dated_asx_pdf(url):
         return None
     try:
-        prior = validate_edition_proofs(survey.cas, edition, timezone)
+        prior = validate_edition_proofs(store, edition, timezone)
         if not any(p.reference_sha256 == capture and p.kind == "ARCHIVED_PUBLIC_CAPTURE" for p in prior):
             return None
-        receipt = json.loads(survey.cas.read(capture))
+        receipt = json.loads(store.read(capture))
         record = {"kind": "ASX_DATED_EDITION_PATH", "schema": PUBLICATION_SCHEMA,
                   "source_sha256": digest, "capture_sha256": capture}
         proof = verify_publisher_edition(record, receipt=receipt, edition=edition, timezone=timezone, reference_sha=capture)
@@ -359,9 +359,19 @@ def dated_frozen_asx_disclosure(edition, project, survey, timezone, cutoff):
                                      acquired_at=edition["acquired_at"], reacquired_at=edition["reacquired_at"],
                                      reported_publication_date=edition["publication_date"], observation_role="DOCUMENT",
                                      evidence=(*prior, proof))
-        doc = survey.document(digest)
     except (ValueError, OSError, TypeError):
         return None
+    return temporal, proof
+
+
+def dated_frozen_asx_disclosure(edition, project, survey, timezone, cutoff):
+    """Bind the latest-announcement display to the project named in the original."""
+    result = frozen_asx_publication(edition, survey.cas, timezone, cutoff)
+    if result is None:
+        return None
+    temporal, proof = result
+    digest, capture = edition["sha256"], edition["receipt_sha256"]
+    doc = survey.document(digest)
     if temporal.status != "ELIGIBLE" or doc is None:
         return None
     witness = next(discover_named_project_witnesses(doc, edition["source_key"], project), None)

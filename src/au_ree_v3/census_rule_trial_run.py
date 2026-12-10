@@ -179,7 +179,7 @@ def _extra_verified(projects, registered, registry, manifest, view, qualified, s
     return temporary
 
 
-def _evidence_attempt(proposal):
+def candidate_attempt(proposal):
     item = proposal["entry"]
     proof = item["evidence"]
     label = proposal.get("row_label")
@@ -202,7 +202,7 @@ def _evidence_attempt(proposal):
     }
 
 
-def _pdf_lead(location, field, cover, cutoff, scope_names):
+def screen_literal_location(location, field, cover, cutoff, scope_names):
     """Evaluate rule applicability on unfitted locations; never turn a search hit into a proposal."""
     record = dict(location)
     reason = "FIELD_BINDING_UNBOUND"
@@ -306,12 +306,12 @@ def _project_attempts(registered, cohort, index, editions, expected, proposals, 
         for field in cohort:
             hits = locations.get(field, [])
             if hits:
-                collections[field].extend(_pdf_lead(item, field, cover[0] if cover else "", index.cutoff, names)
+                collections[field].extend(screen_literal_location(item, field, cover[0] if cover else "", index.cutoff, names)
                                           for item in hits)
             elif not any(p["entry"]["evidence"].get("sha256") == sha for p in proposals.get(field, ())):
                 collections[field].append(_empty_attempt(sha, status, field))
     for field in cohort:
-        collections[field].extend(_evidence_attempt(proposal) for proposal in proposals.get(field, ()))
+        collections[field].extend(candidate_attempt(proposal) for proposal in proposals.get(field, ()))
         collections[field].extend(_picture_evidence(item) for item in pictures.get(field, ()))
         collections[field].extend(_empty_attempt(sha, {"status": "SOURCE_NOT_ACQUIRED"}) for sha in sorted(missing))
         if not collections[field]:
@@ -447,7 +447,7 @@ def _receipt(doc, cohort, environment):
     for (pid, field), (reason, attempts) in sorted(all_rows.items()):
         selected = active.get((pid, field), ())
         numerical = _number_cell(field, selected)
-        examples = {rule: {"project_id": pid, "column_id": field, **_evidence_attempt(option)}
+        examples = {rule: {"project_id": pid, "column_id": field, **candidate_attempt(option)}
                     for option in proposed.get((pid, field), ()) if option["entry"] in selected for rule in option["passed"]}
         keys = [_evidence_key(record) for record in attempts]
         records.update(zip(keys, attempts, strict=True))
