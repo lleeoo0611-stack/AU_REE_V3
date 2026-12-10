@@ -1,4 +1,5 @@
 from decimal import Decimal
+import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -6,7 +7,7 @@ from unittest.mock import patch
 
 from au_ree_v3.census_binding_absence import NegativeSourceSurvey, settle_proven_absence
 from au_ree_v3.census_binding_loop import (
-    ablation, audit_result, audit_sample, build_decision_queue, final_binding_report, prioritize_bindings, terminal_summary,
+    ablation, audit_result, audit_sample, build_decision_queue, diagnostic_sample, final_binding_report, prioritize_bindings, terminal_summary,
     validate_terminal,
 )
 from au_ree_v3.census_binding_resources import (
@@ -14,9 +15,13 @@ from au_ree_v3.census_binding_resources import (
     reported_ndpr_group,
 )
 from au_ree_v3.census_binding_run import _choose, missing_originals
-from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
+from au_ree_v3.census_binding_ocr import attach_ocr_previews, positioned_ocr_candidates
+from au_ree_v3.census_field_binding import coordinate_table_pair, descriptive_value, local_project_context, newest_binding, reported_coordinate_pair, resolve_binding
+from au_ree_v3.census_public_disclosures import frozen_asx_publication
 from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_audit_can_merge
-from au_ree_v3.documents import PDFDocument
+from au_ree_v3.contracts.temporal import TemporalEvidence
+from au_ree_v3.documents import OCRRuntime, PDFDocument
+from au_ree_v3.region_ocr import OCRWord
 from au_ree_v3.researcher_resource_rules import INFERRED_ONLY
 from au_ree_v3.resource_table_binding import layout_line_spans
 from au_ree_v3.sources import IntegrityError
@@ -28,6 +33,70 @@ ORIGINAL = {"sha256": SHA, "page": 6, "locator": "PDF page 6, line 9", "quote": 
 
 
 class CensusBindingTests(unittest.TestCase):
+    def test_frozen_official_path_checks_edition_and_cutoff(self):
+        capture = "3" * 64
+        edition = {"url": "https://announcements.asx.com.au/asxpdf/20260324/pdf/test.pdf",
+                   "kind": "pdf", "sha256": SHA, "receipt_sha256": capture, "acquired_at": "2026-12-02T00:00:00+00:00",
+                   "reacquired_at": None, "publication_date": None}
+        edition["final_url"] = edition["url"]
+        receipt = json.dumps({"requested_url": edition["url"], "final_url": edition["url"]}).encode()
+        store = SimpleNamespace(read=lambda digest: receipt)
+        proof = TemporalEvidence(SHA, "ARCHIVED_PUBLIC_CAPTURE", "2026-12-02", "exact", capture)
+        with patch("au_ree_v3.census_public_disclosures.validate_edition_proofs", return_value=(proof,)):
+            decision, publisher = frozen_asx_publication(edition, store, None, "2026-12-01")
+            self.assertEqual((decision.status, publisher.public_on), ("ELIGIBLE", "2026-03-24"))
+            self.assertEqual(frozen_asx_publication(edition, store, None, "2026-03-23")[0].status, "INELIGIBLE")
+            self.assertIsNone(frozen_asx_publication({**edition, "same_url_predecessor_sha256": "5" * 64},
+                                                    store, None, "2026-12-01"))
+
+    def test_registered_single_project_description_needs_no_name_in_quote_or_cover(self):
+        project = SimpleNamespace(project_id="owner", name="Target", aliases=())
+        with patch("au_ree_v3.census_field_binding.index_scope_aliases", return_value=("Target",)):
+            quote = "The Company targets first production expected in 2028."
+            bound, reason = resolve_binding("planned_start", quote, quote, project, {"project_ids": ["owner"]}, "2026-03-24")
+            self.assertEqual((bound["value"], bound["binding_basis"], reason), ("2028", "SOURCE_REGISTERED_TO_PROJECT", ""))
+            self.assertFalse(resolve_binding("planned_start", quote, quote, project,
+                                             {"project_ids": ["owner", "other"]}, "2026-03-24")[0])
+            other = "Peer Project first production expected in 2028."
+            self.assertFalse(resolve_binding("planned_start", other, other, project, {"project_ids": ["owner"]}, "2026-03-24")[0])
+
+    def test_coordinate_columns_use_the_same_row_and_the_printed_axis_order(self):
+        project = SimpleNamespace(project_id="owner", name="Target", aliases=())
+        with patch("au_ree_v3.census_field_binding.index_scope_aliases", return_value=("Target",)):
+            self.assertIsNone(coordinate_table_pair(["Site   Longitude   Latitude", "Target   120.01", "Peer   -30.07"], project))
+            value = coordinate_table_pair(["Site   Longitude   Latitude", "Target   120.01   -30.07"], project)
+            self.assertEqual(value["coordinates"], ["-30.07", "120.01"])
+            self.assertIn("Target", value["table_row"])
+
+    def test_image_only_value_remains_a_candidate_with_word_evidence(self):
+        project = SimpleNamespace(project_id="owner", name="Target", aliases=())
+        edition = {"project_ids": ["owner"], "sha256": SHA, "url": "https://example.org/original.pdf"}
+        tokens = "Target Project coordinates latitude -30.07 longitude 120.01".split()
+        words = tuple(OCRWord(token, "81.5", False, (1, 1, 1, idx),
+                              (idx * 48.0, 20, idx * 48.0 + len(token) * 4, 30), (0, 0, 1, 1))
+                      for idx, token in enumerate(tokens, 1))
+        result = SimpleNamespace(physical_page=8, words=words, image_sha256=SHA, engine_fingerprint=SHA,
+                                 policy_sha256=SHA, point_coordinate_space="PAGE_DISPLAY_POINTS",
+                                 runtime=OCRRuntime("tesseract", "renderer", SHA, "eng", 200, 6))
+        with patch("au_ree_v3.census_field_binding.index_scope_aliases", return_value=("Target",)):
+            (_, candidate), = positioned_ocr_candidates(result, edition, "2026-03-24", project, {"coordinates"})
+        self.assertEqual((candidate["status"], candidate["evidence"]["page"]), ("OCR_UNCHECKED", 8))
+        self.assertIn("81.5", candidate["evidence"]["confidence"])
+        cell = {"status": "NEEDS_VERIFICATION", "entries": []}
+        board = {"projects": [{"project_id": "owner", "cells": {"coordinates": cell}}]}
+        attach_ocr_previews(board, {("owner", "coordinates"): {"ocr_candidates": [candidate], "binding_attempts": []}}, {})
+        self.assertEqual((cell["status"], cell["entries"], cell["ocr_candidate"]), ("NEEDS_VERIFICATION", [], candidate))
+
+    def test_empty_terminal_sample_still_has_a_seeded_diagnostic_cohort(self):
+        cells = [{"project_id": "target", "column_id": "deposit_type", "state": "UNRESOLVED"}]
+        attempts = {("target", "deposit_type"): {"binding_attempts": [
+            {"sha256": SHA, "page": 6, "read_method": ["ocr"], "blocking_reason": "PUBLICATION_DATE_UNBOUND"},
+        ]}}
+        self.assertEqual(audit_sample(cells, 329), [])
+        samples = diagnostic_sample(cells, attempts, 329)
+        self.assertEqual(samples["publication"], [("target", "deposit_type")])
+        self.assertEqual(samples["ocr"], samples["publication"])
+
     def test_datum_alone_and_single_drill_collar_are_not_a_project_pair(self):
         self.assertIsNone(reported_coordinate_pair("MGA Zone 50, Datum GDA94"))
         self.assertIsNone(reported_coordinate_pair("Collar Easting 533214 Northing 6521394, MGA Zone 50 GDA94"))

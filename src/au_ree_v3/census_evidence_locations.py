@@ -114,9 +114,9 @@ def resource_attempts_from_text(edition, physical, text, method):
             )
 
 
-def _table_locations(edition, survey):
-    doc = survey.document(edition["sha256"])
-    for row in survey.native_rows(edition["sha256"], include_classified=True):
+def positioned_table_locations(edition, doc, rows):
+    """Normalize original table cells while preserving physical row and column witnesses."""
+    for row in rows:
         quote = doc.locate(row.physical_page, line=row.row_line).text.strip()
         category = _CATEGORY.search(quote)
         prefix = "inf" if category and category[0].casefold() == "inferred" else "mi"
@@ -175,7 +175,7 @@ class OriginalLocationIndex:
             return {}, {"status": "SOURCE_NOT_ACQUIRED", "pages": 0}
         stamp = display_temporal(self.eligibility, edition)
         temporal = edition["temporal_decision"]
-        day = (stamp.publication_date if stamp else None) or temporal.get("reported_publication_date") or edition["publication_date"]
+        day = (stamp.publication_date if stamp else None) or temporal.get("reported_publication_date") or edition.get("publication_date")
         edition = {**edition, "publication_date": day}
         if edition["kind"] != "pdf":
             # Non-PDF formats enter through verified publisher, title and geography adapters.
@@ -193,14 +193,15 @@ class OriginalLocationIndex:
         for page, text in enumerate(pages, 1):
             for field, record in resource_attempts_from_text(edition, page, text, "text_layer"):
                 found[field].append(record)
-        for field, record in _table_locations(edition, survey):
+        for field, record in positioned_table_locations(edition, survey.document(sha),
+                                                        survey.native_rows(sha, include_classified=True)):
             found[field].append(record)
         table_pages, unbound_pages = _unbound_table_pages(pages, found)
         unreadable = self.ocr_empty(edition, pages, found)
         combined = "\n".join(pages)
         status = {"status": "READ", "pages": len(pages), "unreadable_pages": unreadable,
                   "other_commodity": bool(_OTHER_COMMODITY.search(combined) and not _TREO.search(combined)),
-                  "published_at": edition["publication_date"],
+                  "published_at": edition.get("publication_date"),
                   "resource_table_pages": table_pages, "unbound_resource_table_pages": unbound_pages}
         return dict(found), status
 

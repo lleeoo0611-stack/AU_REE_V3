@@ -321,6 +321,24 @@ function showEvidence(project, column) {
     }
   }
   cell.entries.forEach(item => evidenceItem(panel, item));
+  if (cell.ocr_candidate) {
+    const item = cell.ocr_candidate;
+    const proof = item.evidence;
+    const card = element("article", null, panel);
+    card.dataset.status = "OCR_UNCHECKED";
+    element("strong", "OCR_UNCHECKED · OCR 待獨立核對", card);
+    element("p", [item.value, item.unit, item.scope, item.classification].filter(Boolean).join(" · "), card);
+    element("blockquote", proof.raw_ocr_text, card);
+    element("p", `SHA-256 ${proof.sha256} · ${proof.locator}`, card);
+    element("p", `原件區域 ${proof.region.bbox.join(", ")} · ${proof.region.space}`, card);
+    const url = publicSourceURL(proof.url, proof.page);
+    if (url) {
+      const link = element("a", `原件第 ${proof.page} 頁`, card);
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
   const extra = column.id === "mre_status" ? project.mre_details : column.id === "notes" ? project.review : [];
   if (extra.length) {
     const more = element("details", null, panel);
@@ -440,7 +458,9 @@ function renderTable(doc, options) {
       const value = project.cells[column.id];
       const td = element("td", null, tr);
       if (column.id === "project_name") td.className = "pin";
-      const button = element("button", value.entries.length ? valueLabel(value.entries[0]) : states[value.status], td);
+      const label = value.entries.length ? valueLabel(value.entries[0]) :
+        value.ocr_candidate ? `${value.ocr_candidate.value} · OCR 待核` : states[value.status];
+      const button = element("button", label, td);
       button.type = "button";
       button.dataset.status = value.status;
       button.setAttribute("aria-label", `${project.name} ${column.label_zh} ${button.textContent}`);

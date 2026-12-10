@@ -294,6 +294,8 @@ def _run(argv: list[str] | None = None) -> int:
         binding.add_argument(f"--{name}", type=Path, required=True)
     binding.add_argument("--ocr-budget", type=int, default=120)
     binding.add_argument("--checkpoint", type=Path, help="Resume from the previous immutable binding candidate")
+    binding.add_argument("--publication-intake-sha256", action="append", default=[],
+                         help="Exact public announcement index intake receipt in CAS (repeatable)")
     legacy = census_commands.add_parser("export-legacy51")
     legacy.add_argument("--migration", type=Path, required=True)
     legacy.add_argument("--out", type=Path, required=True)
@@ -363,7 +365,8 @@ def _run_census(args):
         return 0
     if args.operation == "bind-evidence-loop":
         from .census_binding_run import run_census_binding_loop
-        receipt = run_census_binding_loop(args.repository, args.baseline, args.sources, args.assets, args.out, args.ocr_budget, args.checkpoint)
+        receipt = run_census_binding_loop(args.repository, args.baseline, args.sources, args.assets, args.out,
+                                          args.ocr_budget, args.checkpoint, args.publication_intake_sha256)
     elif args.operation == "evaluate-rule-trial":
         from .census_rule_trial_run import run_census_rule_trial
         receipt = run_census_rule_trial(args.repository, args.baseline, args.sources, args.assets, args.out)
