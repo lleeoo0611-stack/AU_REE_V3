@@ -12,6 +12,7 @@ from .census_evidence_locations import resource_attempts_from_text
 from .documents import DocumentError, OCRConfig, run_tesseract
 from .normalization import reported_interval
 from .researcher_resource_rules import INFERRED_ONLY
+from .resource_table_binding import layout_line_spans
 
 MI_FIELDS = frozenset({"mi_ore_mt", "mi_treo_grade", "mi_treo_kt"})
 INF_FIELDS = ("inf_ore_mt", "inf_treo_grade", "inf_treo_kt")
@@ -267,6 +268,91 @@ def published_magnet_residual(grade, magnet, ndpr, survey):
     scope = {key: grade[key] for key in ("scope", "statement_id", "statement_date", "material", "category")}
     return midpoint, evidence, {**scope, "basis": "+".join(_GRADE_GROUPS["hree_dytb"]), "unit": "ppm",
                                  "raw_value": midpoint, "raw_unit": "ppm", "badges": ["CALCULATED"]}
+
+
+def _present_oxide_positions(magnet, members, survey):
+    native = magnet["evidence"]
+    document = survey.document(native["sha256"])
+    expected = {*members, "MREO", "TREO"}
+    for label, row in native.get("metadata", {}).get("row_reconciliation", {}).items():
+        if set(row) != expected or row["MREO"]["value"]["locator"] != native["locator"] or document is None:
+            continue
+        if (row["MREO"]["unit"]["text"] != "%TREO" or row["MREO"]["literal"] != magnet["raw_value"]
+                or any(row[field]["unit"]["text"] != "ppm" for field in members | {"TREO"})):
+            continue
+        if _witness_group_positions(document, native["page"], label, row):
+            return row
+    return {}
+
+
+def _witness_group_positions(document, page, label, row):
+    lines = document.pages[page - 1].splitlines()
+    for field, member in row.items():
+        for role in ("header", "value", "unit"):
+            anchor = member[role]
+            line = anchor["line"]
+            if anchor["physical_page"] != page or not 1 <= line <= len(lines):
+                return False
+            if not any(span.to_dict() == anchor for span in layout_line_spans(lines[line - 1], page, line, disjoint=True)):
+                return False
+            if role == "value" and (anchor["text"] != member["literal"]
+                                    or not lines[line - 1].lstrip().startswith(label + " ")):
+                return False
+        if member["header"]["text"].replace(" ", "") != field:
+            return False
+    return True
+
+
+def _same_native_magnet_components(cells, magnet, species, survey):
+    pieces = {name: cells["el_" + name.lower()]["entries"] for name in sorted(species)}
+    if any(len(entries) != 1 for entries in pieces.values()):
+        return {}
+    values = {member: rows[0] for member, rows in pieces.items()}
+    source = magnet["evidence"]
+    shared = ("statement_id", "scope", "category", "raw_unit")
+    if (not magnet["statement_id"] or any(row.get(k) != magnet.get(k) for row in values.values() for k in shared)
+            or len({v["material"] for v in values.values()}) != 1 or magnet["raw_unit"] != "ppm"
+            or any(row["basis"] != member or row["origin"] != "AS_REPORTED_RESOURCE" for member, row in values.items())):
+        return {}
+    key = (source["sha256"], source["page"], " ".join(source["quote"].split()))
+    for item in values.values():
+        e = item["evidence"]
+        if (e["sha256"], e["page"], " ".join(e["quote"].split())) != key:
+            return {}
+    return values if survey.witness(*key) else {}
+
+
+def reported_ndpr_group(cells, magnet, survey):
+    """Sum explicitly bound Nd and Pr oxide grades with a separate same-scope magnet control."""
+    if (magnet.get("basis") != "PrNdDyTb_REO" or magnet.get("origin") != "AS_REPORTED_RESOURCE"
+            or not magnet.get("scope") or not magnet.get("statement_id")):
+        return None
+    members = set().union(*_GRADE_GROUPS.values())
+    native = magnet["evidence"]
+    positions = _present_oxide_positions(magnet, members, survey)
+    if positions:
+        readings = {s: reported_interval(positions[s]["literal"]) for s in sorted(members)}
+        position, base = (reported_interval(positions[key]["literal"]) for key in ("MREO", "TREO"))
+        estimate = tuple(a * b / 100 for a, b in zip(position, base, strict=True))
+        operands = [{"species": s, "value": positions[s]["literal"], "unit": "ppm", "evidence": positions[s]}
+                    for s in _GRADE_GROUPS["ndpr"]]
+    elif values := _same_native_magnet_components(cells, magnet, members, survey):
+        readings = {s: reported_interval(v["raw_value"]) for s, v in values.items()}
+        estimate = reported_interval(magnet["raw_value"])
+        operands = [{"species": s, "value": values[s]["raw_value"], "unit": "ppm", "evidence": values[s]["evidence"]}
+                    for s in _GRADE_GROUPS["ndpr"]]
+    else:
+        return None
+    if sum(v[1] for v in readings.values()) > estimate[2] or sum(v[2] for v in readings.values()) < estimate[1]:
+        return None
+    value, low, high = (format(sum(readings[s][i] for s in _GRADE_GROUPS["ndpr"]), "f") for i in range(3))
+    proof = {**native, "metadata": {**native["metadata"], "formula_id": _COMPOSITION_FORMULA,
+             "formula": "Nd2O3 + Pr6O11", "unit": "ppm", "operands": operands, "rounding_interval": [low, high],
+             "magnet_crosscheck_ppm": [format(x, "f") for x in estimate]}}
+    scope = {k: magnet[k] for k in ("statement_id", "scope", "statement_date", "category")}
+    material = magnet["material"] if not positions else "資源表原報 · 材料未另註"
+    return value, proof, {**scope, "material": material, "basis": "Nd2O3+Pr6O11", "unit": "ppm",
+                         "raw_value": value, "raw_unit": "ppm", "badges": ["CALCULATED"]}
 
 
 class BlankPageOCR:

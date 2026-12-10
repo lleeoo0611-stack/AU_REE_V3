@@ -8,7 +8,9 @@ from au_ree_v3.census_binding_loop import (
     ablation, audit_result, audit_sample, build_decision_queue, final_binding_report, prioritize_bindings, terminal_summary,
     validate_terminal,
 )
-from au_ree_v3.census_binding_resources import inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual
+from au_ree_v3.census_binding_resources import (
+    inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual, reported_ndpr_group,
+)
 from au_ree_v3.census_binding_run import _choose
 from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
 from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_audit_can_merge
@@ -129,6 +131,23 @@ class CensusBindingTests(unittest.TestCase):
         self.assertIsNone(published_magnet_residual(grade, magnet, {**ndpr, "raw_value": "670"}, witness))
         doc.pages[0] = page.replace("96%", "86%")
         self.assertIsNone(published_magnet_residual(grade, magnet, ndpr, witness))
+
+    def test_same_magnet_row_can_reconstruct_ndpr_with_independent_total(self):
+        quote = "Totals 89 844 221 147 37 5.2 31"
+        native = {"sha256": SHA, "page": 1, "quote": quote, "metadata": {}}
+        shared = {"statement_id": "mre", "scope": "Combined resource", "category": "TOTAL", "material": "WHOLE_ORE",
+                  "raw_unit": "ppm", "statement_date": "2025-05-01", "origin": "AS_REPORTED_RESOURCE", "evidence": native}
+        values = {"Nd2O3": "147", "Pr6O11": "37", "Dy2O3": "31", "Tb4O7": "5.2"}
+        cells = {"el_" + name.lower(): {"entries": [{**shared, "basis": name, "raw_value": value}]}
+                 for name,value in values.items()}
+        magnet = {**shared, "basis": "PrNdDyTb_REO", "raw_value": "221"}
+        survey = SimpleNamespace(document=lambda sha: None,
+                                 witness=lambda sha, page, raw: (sha, page, raw) == (SHA, 1, quote))
+        amount, proof, _ = reported_ndpr_group(cells, magnet, survey)
+        self.assertEqual((amount, proof["metadata"]["rounding_interval"]), ("184", ["183.0", "185.0"]))
+        self.assertIsNone(reported_ndpr_group(cells, {**magnet, "raw_value": "250"}, survey))
+        cells["el_nd2o3"]["entries"][0]["statement_id"] = "another estimate"
+        self.assertIsNone(reported_ndpr_group(cells, magnet, survey))
 
     def test_terminal_evidence_cannot_be_inferred_from_one_method(self):
         evidence = {"documents": [{"methods": ["text_layer"], "all_pages_read": True, "attempt_result": "NOT_IN_SOURCE"}],

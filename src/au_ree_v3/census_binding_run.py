@@ -15,7 +15,7 @@ from .census_binding_loop import (
 )
 from .census_binding_resources import (
     BlankPageOCR, INF_FIELDS, MI_FIELDS, eligible_oxide_edition, has_inferred_estimate_caption, inferred_proof, native_printed_oxide_controls,
-    oxide_crosscheck, oxide_panels, paired_oxide_grade_sums, published_magnet_residual,
+    oxide_crosscheck, oxide_panels, paired_oxide_grade_sums, published_magnet_residual, reported_ndpr_group,
 )
 from .census_display import standard_coverage
 from .census_display_evidence import checked_source_bytes, display_temporal
@@ -119,11 +119,16 @@ def _entry_from_clause(field, proof, reg):
 
 
 def _resource_attempts(project, reg, editions, survey, qualified, fields):
+    found = defaultdict(list)
+    magnets = project["cells"]["magnet_reo"]["entries"]
+    if "ndpr" in fields and len(magnets) == 1 and (group := reported_ndpr_group(project["cells"], magnets[0], survey)):
+        value, proof, extra = group
+        check = {"status": "PASS", "magnet_crosscheck_ppm": proof["metadata"]["magnet_crosscheck_ppm"]}
+        found["ndpr"].append(_derived_group_attempt(value, proof, extra, check))
     old_grade = project["cells"]["inf_treo_grade"]["entries"] + project["cells"]["mi_treo_grade"]["entries"]
     if not old_grade:
-        return [], defaultdict(list)
+        return [], found
     controls = native_printed_oxide_controls(project, survey)
-    found = defaultdict(list)
     if "hree_dytb" in fields and (residual := _project_magnet_residual(project, survey)):
         value, proof, extra = residual
         found["hree_dytb"].append(_derived_group_attempt(value, proof, extra, proof["metadata"]["share_check"]))
