@@ -160,6 +160,18 @@ class CensusBindingTests(unittest.TestCase):
         reads[2] = ""
         self.assertEqual(survey.complete(candidates, trial, scopes), {})
 
+    def test_coordinate_reference_metadata_can_be_excluded_but_not_a_position(self):
+        settings = {"families": {"coordinates": ["GDA94", "MGA Zone"], "tenements": ["licence"],
+                                 "descriptive": ["deposit"]}}
+        survey = NegativeSourceSurvey(None, None, settings, {}, SHA)
+        readings = {SHA: ["Specification of the grid system used: GDA94 / MGA Zone 50."]}
+        proof, = survey.exclusions("coordinates", readings, "ocr")
+        self.assertEqual((proof["exclusion"], proof["page"], proof["read_method"]), ("NOT_A_VALUE", 1, "ocr"))
+        readings[SHA].append("553001 6535000")
+        self.assertIsNone(survey.exclusions("coordinates", readings, "ocr"))
+        readings[SHA] = ["GDA94 / MGA Zone 50\nFigure 1: project location map"]
+        self.assertIsNone(survey.exclusions("coordinates", readings, "ocr"))
+
     def test_seeded_audit_and_total_terminal_grid(self):
         rows = [{"project_id": f"p{p}", "column_id": f"f{f}", "state": "NOT_IN_SOURCES" if f == 1 else "UNRESOLVED",
                  "changed": f == 1} for p in range(93) for f in range(45)]

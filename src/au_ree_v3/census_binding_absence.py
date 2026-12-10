@@ -15,6 +15,13 @@ _SEARCH_FAMILIES = {
 _EXTRAS = {
     "coordinates": re.compile(r"\b(?:lat\.?|long\.?|locati\w+|UTM|GPS|projection)\b|\d(?:\.\d+)?\s*(?:°|[NSEW]\b)", re.I),
 }
+_COORDINATE_META = re.compile(r"\b(?:coordinate reference system|grid system|datum used|datum name|projection|"
+                              r"MGA\s*Zone|UTM\s*Zone|specification of the grid)\b", re.I)
+_POSSIBLE_POSITION = re.compile(
+    r"\b(?:longitude|latitude|easting|northing|centre|centroid|collar|site|chart|diagram|map|figure)\b|"
+    r"(?<![\d,.])[+-]?\d{1,3}\.\d{2,}\b|(?<![\d,.])\d{5,7}\b|"
+    r"(?<![\d,.])\d{1,3}(?:,\d{3}){1,2}\b|[°′″]", re.I,
+)
 
 
 class NegativeSourceSurvey:
@@ -52,7 +59,27 @@ class NegativeSourceSurvey:
 
     def _has_any_match(self, field, page):
         return (self.patterns[field].search(page) or (field in _EXTRAS and _EXTRAS[field].search(page))
+                or (field == "coordinates" and _POSSIBLE_POSITION.search(page))
                 or (field == "tenements" and reported_tenement_numbers(page)))
+
+    def exclusions(self, field, sources, method):
+        """List literal metadata-only hits or hold the whole field for additional evidence."""
+        records = []
+        for sha, pages in sorted(sources.items()):
+            for page, text in enumerate(pages, 1):
+                if not self._has_any_match(field, text):
+                    continue
+                if field != "coordinates" or _POSSIBLE_POSITION.search(text):
+                    return None
+                for line, quote in enumerate(text.splitlines(), 1):
+                    if not self._has_any_match(field, quote):
+                        continue
+                    if not _COORDINATE_META.search(quote):
+                        return None
+                    records.append({"sha256": sha, "page": page, "quote": quote.strip(),
+                                    "locator": f"{method} PDF page {page}, line {line}", "read_method": method,
+                                    "status": "EXCLUDED", "exclusion": "NOT_A_VALUE"})
+        return records
 
     def complete(self, candidates, trial, scopes):
         negative = defaultdict(dict)
@@ -60,9 +87,10 @@ class NegativeSourceSurvey:
         for pid, (pending, native, selected) in sorted(queue.items(), key=lambda pair: (pair[1][0], pair[0])):
             if pending > self.ocr.remaining:
                 continue
-            selected = [f for f in selected if not any(self._has_any_match(f, page)
-                                                        for d in native.values() for page in d.pages)]
-            if not selected:
+            native_pages = {sha: d.pages for sha, d in native.items()}
+            native_results = {field: hits for field in selected
+                              if (hits := self.exclusions(field, native_pages, "text_layer")) is not None}
+            if not native_results:
                 continue
             present = {sha: [self.ocr.read(sha, i) for i in range(1, len(d.pages) + 1)]
                        for sha, d in native.items()}
@@ -71,10 +99,14 @@ class NegativeSourceSurvey:
             docs = [{"sha256": sha, "pages": len(pages), "all_pages_read": True,
                      "methods": ["text_layer", "ocr"], "attempt_result": "NOT_IN_SOURCE"}
                     for sha, pages in present.items()]
-            for field in selected:
-                if any(self._has_any_match(field, page) for pages in present.values() for page in pages):
+            for field, existing in native_results.items():
+                hits = self.exclusions(field, present, "ocr")
+                if hits is None:
                     continue
-                evidence = {"documents": docs, "attempts": [{"sha256": doc["sha256"], "status": "NO_MATCH"} for doc in docs],
+                exclusions = existing + hits
+                matched_shas = {item["sha256"] for item in exclusions}
+                misses = [{"sha256": doc["sha256"], "status": "NO_MATCH"} for doc in docs if doc["sha256"] not in matched_shas]
+                evidence = {"documents": docs, "attempts": exclusions + misses,
                             "keywords_sha256": self.policy_sha256,
                             "binding_detail": "ALL_REGISTERED_ORIGINALS_CHECKED_BY_TWO_METHODS"}
                 if validate_terminal("NOT_IN_SOURCES", evidence):
@@ -92,12 +124,12 @@ class NegativeSourceSurvey:
             with pymupdf.open(stream=self.originals.cas.read(sha), filetype="pdf") as original:
                 if len(original) != stored["pages"]:
                     return outcome | {"status": "BLOCKED", "detail": "ALTERNATE_PAGE_COVERAGE_MISMATCH"}
-                for page in original:
-                    text = page.get_text("blocks", sort=True)
-                    for block in text:
-                        if self._has_any_match(field, block[4]):
-                            return outcome | {"status": "BLOCKED", "detail": "ALTERNATE_KEYWORD_NEEDS_CONTEXT_REVIEW",
-                                              "sha256": sha, "page": page.number + 1, "quote": block[4].strip()}
+                pages = ["\n".join(block[4] for block in page.get_text("blocks", sort=True)) for page in original]
+            checked = self.exclusions(field, {sha: pages}, "layout_blocks")
+            if checked is None:
+                next_hit, text = next((i, page) for i, page in enumerate(pages, 1) if self._has_any_match(field, page))
+                return outcome | {"status": "BLOCKED", "detail": "ALTERNATE_KEYWORD_NEEDS_CONTEXT_REVIEW",
+                                  "sha256": sha, "page": next_hit, "quote": text[:400].strip()}
         return outcome
 
 
