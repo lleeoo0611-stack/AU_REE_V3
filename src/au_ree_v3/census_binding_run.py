@@ -26,6 +26,7 @@ from .census_field_binding import FIELD_RULES, newest_binding, resolve_binding
 from .census_evidence_locations import OriginalLocationIndex, resource_attempts_from_text
 from .census_rule_trial_run import MODEL, display_environment
 from .researcher_resource_rules import INFERRED_ONLY, LABEL, SCOPE
+from .sources import IntegrityError
 
 ARTIFACT = "census_field_binding_loop.json.gz"
 TRIAL = "census_evidence_rule_trial.json.gz"
@@ -685,7 +686,7 @@ def missing_originals(cohort, attempts, survey, states=None):
             if attempt["attempt_result"] != "SOURCE_NOT_ACQUIRED" or not (sha := attempt.get("sha256")):
                 continue
             if sha not in missing:
-                missing[sha] = not survey.cas.path(sha).is_file()
+                missing[sha] = _original_unavailable(survey, sha)
             if missing[sha]:
                 affected[sha].add(key)
     receipts = []
@@ -694,6 +695,14 @@ def missing_originals(cohort, attempts, survey, states=None):
         receipts.append({"sha256": sha, "affected_cells": len(keys), "urls": sorted(urls - {None, ""}), "cells": sorted(keys),
                          "affected_projects": len({pid for pid, _ in keys})})
     return receipts
+
+def _original_unavailable(survey, sha):
+    try:
+        survey.cas.read(sha)
+    except (OSError, IntegrityError):
+        return True
+    return False
+
 
 def _write_iteration(out, board, files, parent, report, stamp, closeout):
     board.pop("candidate_id")

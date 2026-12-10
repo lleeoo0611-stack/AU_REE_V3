@@ -19,6 +19,7 @@ from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_
 from au_ree_v3.documents import PDFDocument
 from au_ree_v3.researcher_resource_rules import INFERRED_ONLY
 from au_ree_v3.resource_table_binding import layout_line_spans
+from au_ree_v3.sources import IntegrityError
 
 
 SHA = "4" * 64
@@ -282,13 +283,19 @@ class CensusBindingTests(unittest.TestCase):
         full = {active: {"attempts": ["lost"]}, skipped: {"attempts": ["lost", "recovered"]},
                 resolved: {"attempts": ["lost"]}}
         states = {active: {"state": "UNRESOLVED"}, skipped: {"state": "UNRESOLVED"}, resolved: {"state": "PRESENT"}}
-        store = SimpleNamespace(path=lambda sha: SimpleNamespace(is_file=lambda: sha == found))
+        def read(sha):
+            if sha == found:
+                return b"verified source"
+            raise FileNotFoundError(sha)
+        store = SimpleNamespace(read=read)
         survey = SimpleNamespace(cas=store, editions={SHA: [{"url": "https://example.com/original.pdf"}]})
         receipt, = missing_originals(full, attempts, survey, states)
         self.assertEqual(receipt["sha256"], SHA)
         self.assertEqual(receipt["cells"], [skipped, active])
         self.assertEqual(receipt["affected_cells"], 2)
         self.assertEqual(missing_originals(full, attempts, survey)[0]["affected_cells"], 3)
+        with patch.object(store, "read", side_effect=IntegrityError("SHA-256 differs")):
+            self.assertEqual({item["sha256"] for item in missing_originals(full, attempts, survey, states)}, {SHA, found})
 
     def test_ocr_checkpoint_keeps_unreadable_pages_without_spending_the_budget_again(self):
         old = [{"sha256": SHA, "page": 3, "status": "OCR_UNREADABLE"}]
