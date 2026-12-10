@@ -9,12 +9,15 @@ from au_ree_v3.census_binding_loop import (
     validate_terminal,
 )
 from au_ree_v3.census_binding_resources import (
-    inferred_proof, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual, reported_ndpr_group,
+    inferred_proof, normalized_cerium_panel, oxide_crosscheck, paired_oxide_grade_sums, published_magnet_residual,
+    reported_ndpr_group,
 )
 from au_ree_v3.census_binding_run import _choose
 from au_ree_v3.census_field_binding import descriptive_value, local_project_context, newest_binding, reported_coordinate_pair
 from au_ree_v3.contracts.round_summary import _binding_loop_violations, binding_audit_can_merge
+from au_ree_v3.documents import PDFDocument
 from au_ree_v3.researcher_resource_rules import INFERRED_ONLY
+from au_ree_v3.resource_table_binding import layout_line_spans
 
 
 SHA = "4" * 64
@@ -148,6 +151,25 @@ class CensusBindingTests(unittest.TestCase):
         self.assertIsNone(reported_ndpr_group(cells, {**magnet, "raw_value": "250"}, survey))
         cells["el_nd2o3"]["entries"][0]["statement_id"] = "another estimate"
         self.assertIsNone(reported_ndpr_group(cells, magnet, survey))
+
+    def test_cerium_conversion_requires_dry_basis_for_the_same_resource_blocks(self):
+        lines = ("              Ce2O3", "              ppm", "Block 1       146.2", "Block 2       177.9", "Total         168.7")
+        anchors = {label: layout_line_spans(lines[num - 1], 1, num)[-1].to_dict()
+                   for label, num in (("header", 1), ("unit", 2), ("value", 5))}
+        control = {"sha256": SHA, "page": 1, "classification": "INFERRED_ONLY", "scope": "Global estimate",
+                   "value_check": {"status": "PASS"}, "original_anchors": [{"species": "Ce2O3", **anchors}]}
+        grade = {"category": "INFERRED_ONLY", "statement_id": "estimate", "statement_date": "2025-05-01",
+                 "evidence": {"sha256": SHA}}
+        project = {"cells": {"inf_treo_grade": {"entries": [grade]}}}
+        appendix = ("Section 3 Estimation and Reporting of Mineral Resources\n"
+                    "Resource dimensions of Blocks 1 and 2\n"
+                    "Tonnages and grades were estimated on a dry in situ basis.")
+        def review(note):
+            doc = PDFDocument(SHA, ("\n".join(lines), note), "fixture")
+            return normalized_cerium_panel(project, control, SimpleNamespace(document=lambda sha: doc))
+        result = review(appendix)
+        self.assertEqual((result[0], result[2]["raw_value"], result[2]["basis"]), ("176.9", "168.7", "CeO2"))
+        self.assertIsNone(review(appendix.replace("Blocks 1 and 2", "Blocks 3 and 4")))
 
     def test_terminal_evidence_cannot_be_inferred_from_one_method(self):
         evidence = {"documents": [{"methods": ["text_layer"], "all_pages_read": True, "attempt_result": "NOT_IN_SOURCE"}],

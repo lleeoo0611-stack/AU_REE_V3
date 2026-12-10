@@ -9,9 +9,11 @@ from subprocess import SubprocessError
 from .census_display_evidence import display_temporal
 from .census_display_oxide_geometry import coordinate_oxide_facts
 from .census_evidence_locations import resource_attempts_from_text
+from .cerium_reconciliation import verify_cerium_component
 from .documents import DocumentError, OCRConfig, run_tesseract
 from .normalization import reported_interval
 from .researcher_resource_rules import INFERRED_ONLY
+from .resource_measurements import ResourceCell
 from .resource_table_binding import layout_line_spans
 
 MI_FIELDS = frozenset({"mi_ore_mt", "mi_treo_grade", "mi_treo_kt"})
@@ -31,6 +33,11 @@ _MREO_NDPR_SHARE = re.compile(
     r"\bMREO\s*(?:\([^)]{1,100}\))?\s+(?:is|contains|comprises)\s+(?:[~≈]\s*|approximately\s+)?"
     r"(?P<share>\d{1,3}(?:\.\d+)?)\s*%\s*NdPr\b", re.I,
 )
+_JORC_ESTIMATION_SECTION = re.compile(r"^\s*Section\s+3\s+Estimation and Reporting of Mineral Resources\b", re.I)
+_JORC_NEXT_SECTION = re.compile(r"^\s*Section\s+[1-9]\d*\s", re.I)
+_BLOCK_ROW = re.compile(r"^\s*Block\s+(\d+)\s{2,}", re.I)
+_BLOCK_LIST = re.compile(r"\bBlocks\s+(\d+(?:\s*(?:,|and|&)\s*\d+)+)", re.I)
+_DRY_IN_SITU = re.compile(r"\btonnages and grades were estimated on a dry in[ -]situ basis\b", re.I)
 
 
 def has_inferred_estimate_caption(project):
@@ -359,6 +366,61 @@ def reported_ndpr_group(cells, magnet, survey):
     material = magnet["material"] if not positions else "資源表原報 · 材料未另註"
     return value, proof, {**scope, "material": material, "basis": "Nd2O3+Pr6O11", "unit": "ppm",
                          "raw_value": value, "raw_unit": "ppm", "badges": ["CALCULATED"]}
+
+
+def _in_situ_basis_for_blocks(pdf, blocks):
+    """Bind the material statement from the same report's JORC estimate section."""
+    scope = section = None
+    results = []
+    for page, text in enumerate(pdf.pages, 1):
+        for line, raw in enumerate(text.splitlines(), 1):
+            witness = {"page": page, "locator": f"PDF page {page}, line {line}", "quote": raw.strip()}
+            if _JORC_NEXT_SECTION.match(raw):
+                section = witness if _JORC_ESTIMATION_SECTION.match(raw) else None
+                scope = None
+            if section is None:
+                continue
+            if match := _BLOCK_LIST.search(raw):
+                scope = witness if set(re.findall(r"\d+", match[1])) == blocks else None
+            if scope and page - scope["page"] <= 2 and _DRY_IN_SITU.search(raw):
+                results.append({"section": section, "block_scope": scope, "material": witness})
+    return results[0] if len(results) == 1 else None
+
+
+def normalized_cerium_panel(project, panel, survey):
+    """Apply the governed Ce₂O₃ conversion to a physically scoped oxide panel."""
+    if panel["value_check"].get("status") != "PASS" or not (pdf := survey.document(panel["sha256"])):
+        return None
+    if not (anchor := next((piece for piece in panel.get("original_anchors", ()) if piece["species"] == "Ce2O3"), None)):
+        return None
+    grade, = project["cells"]["inf_treo_grade"]["entries"]
+    if grade["evidence"]["sha256"] != panel["sha256"] or grade["category"] != panel["classification"]:
+        return None
+    page, header, row = panel["page"], anchor["header"]["line"], anchor["value"]["line"]
+    lines = pdf.pages[page - 1].splitlines()
+    blocks = {m[1] for raw in lines[header:row - 1] if (m := _BLOCK_ROW.match(raw))}
+    if len(blocks) < 2 or not (material := _in_situ_basis_for_blocks(pdf, blocks)):
+        return None
+    raw = anchor["value"]["text"]
+    quote = " ".join(lines[row - 1].split())
+    bond = {"native_table_binding": {key + "_anchor": anchor[key] for key in ("value", "header", "unit")}}
+    cell = ResourceCell("ce2o3_ppm", raw, "ppm", page, panel["scope"], "Total", "Ce2O3", quote,
+                        chemical_basis="Ce2O3", evidence_context=bond, material_basis="WHOLE_ORE", denominator_basis="WHOLE_ORE")
+    try:
+        conversion = verify_cerium_component(pdf, cell, "ppm")
+    except DocumentError:
+        return None
+    value = format(Decimal(conversion["normalized_decimal"]).quantize(Decimal(raw)), "f")
+    source = grade["evidence"]
+    original = {"sha256": panel["sha256"], "page": page, "locator": anchor["value"]["locator"], "quote": quote,
+                "url": source.get("url"), "published_at": source.get("published_at")}
+    fields = {"basis": "CeO2", "material": "WHOLE_ORE", "category": grade["category"], "scope": panel["scope"],
+              "unit": "ppm", "raw_value": raw, "raw_unit": "ppm", "statement_id": grade["statement_id"],
+              "statement_date": grade["statement_date"], "badges": ["CALCULATED"]}
+    metadata = {**conversion, "formula_id": conversion["rule"], "material_scope": material,
+                "operands": [{"species": "Ce2O3", "value": raw, "unit": "ppm", "evidence": original}],
+                "original_treo_control": panel["value_check"]}
+    return value, {**original, "metadata": metadata}, fields
 
 
 class BlankPageOCR:
