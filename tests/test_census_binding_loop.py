@@ -59,6 +59,10 @@ class CensusBindingTests(unittest.TestCase):
                                              {"project_ids": ["owner", "other"]}, "2026-03-24")[0])
             other = "Peer Project first production expected in 2028."
             self.assertFalse(resolve_binding("planned_start", other, other, project, {"project_ids": ["owner"]}, "2026-03-24")[0])
+            lithium = "Finniss lithium deposit, which is under construction and production expected in late-2022."
+            self.assertFalse(resolve_binding("planned_start", lithium, lithium, project, {"project_ids": ["owner"]}, "2026-03-24")[0])
+            sample = "Bulk MREC and MREH Production: Precipitation to produce >1 kg"
+            self.assertFalse(resolve_binding("product", sample, sample, project, {"project_ids": ["owner"]}, "2026-03-24")[0])
 
     def test_coordinate_columns_use_the_same_row_and_the_printed_axis_order(self):
         project = SimpleNamespace(project_id="owner", name="Target", aliases=())

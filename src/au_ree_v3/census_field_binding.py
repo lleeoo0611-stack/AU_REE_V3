@@ -18,6 +18,7 @@ DESCRIPTIVE_FIELDS = frozenset({"deposit_type", "development_stage", "latest_stu
 FIELD_RULES = {**dict.fromkeys(DESCRIPTIVE_FIELDS, DESCRIPTIVE), "coordinates": COORDINATES, "tenements": TENEMENT}
 _PRODUCTS = {
     "MREC": r"mixed rare earth carbonates?|MREC",
+    "MREH": r"mixed rare earth hydroxides?|MREH",
     "MREO": r"mixed rare earth oxides?|MREO",
     "NDPR_OXIDE": r"NdPr oxide",
     "REE_CONCENTRATE": r"rare earth(?: element)? concentrate|REEC",
@@ -39,7 +40,10 @@ _PLANNED_BEFORE = re.compile(
     r".{0,24}?\b(?P<year>20\d{2})\b", re.I,
 )
 _NON_COMMERCIAL = re.compile(r"\b(?:pilot|bench|testwork|trial|demonstrat\w*|concept|first pass|sample shipments?|analogue|assay|drill\w*|oxide values)\b", re.I)
-_EXPERIMENTAL_PRODUCT = re.compile(r"\b(?:testwork|metallurgical (?:bulk sample|program|composites)|bench|pilot|trial)\b", re.I)
+_EXPERIMENTAL_PRODUCT = re.compile(
+    r"\b(?:testwork|metallurgical (?:bulk sample|program|composites)|bench|pilot|trial|"
+    r"bulk (?:[A-Z]{2,6} and )?[A-Z]{2,6} production|precipitation to produce.{0,40}\bkg)\b", re.I,
+)
 _PENDING_STUDY = re.compile(r"\b(?:once|when|if|until|after)\s+(?:the |an? )?(?:PFS|DFS|BFS|Scoping Study)\b", re.I)
 _REGIONAL_DEPOSIT = re.compile(r"\b(?:province[- ]scale|[Oo]rogen|largest REE deposit|district[- ]scale)\b")
 _OTHER_SUBJECT = re.compile(r"\b(?:other projects?|nearby projects?|adjacent projects?|neighbouring|comparable projects?)\b", re.I)
@@ -49,7 +53,7 @@ _REFERENCE = re.compile(r"\b(?:refer to|as a comparison|peer project|benchmark a
 _SUBJECT = re.compile(r"\b(?P<name>[A-Z][\w&’'-]*(?:\s+[A-Z][\w&’'-]*){0,6})\s+(?i:project|deposit)\b")
 _GEOGRAPHIC_OTHER = re.compile(r"\b(?:Qu[eé]bec|Canada|Canadian|North America|Montreal|Brazil|China|US|United States|"
                                r"Tanzania|Malawi|Greenland)\b", re.I)
-_OTHER_PRODUCT = re.compile(r"\b(?:spodumene|lithium (?:hydroxide|carbonate)|gold concentrate)\b", re.I)
+_OTHER_PRODUCT = re.compile(r"\b(?:spodumene|lithium (?:hydroxide|carbonate|deposit|project|mineralisation)|gold concentrate)\b", re.I)
 _STUDY_TERMS = {
     "MRE": r"(?:MRE|Mineral Resource Estimate)",
     "Scoping": r"(?:Scoping Study)",
