@@ -3,7 +3,6 @@
 import csv
 from collections import Counter, defaultdict
 import gzip
-from hashlib import sha256
 from io import BytesIO, StringIO
 import json
 from pathlib import Path
@@ -21,9 +20,8 @@ from .census_display_evidence import (
 from .census_forecast_display import configured_product_descriptions, configured_study_projections
 from .census_resource_window import audit_mre_window
 from . import census_resource_rebinding as rebinding
-from .census_rebinding_review import scan_project_originals
-from .census_restatement_review import compare_restatements
-from .census_archived_oxides import archived_oxide_export_label, archived_resource_oxide_cells
+from .census_archived_oxides import archived_resource_oxide_cells
+from .census_display_exports import FORMAL_AUDIT_FIELDS, as_json, digest, write_candidate
 from .census_display_oxide_geometry import coordinate_oxide_facts, oxide_geometry_runtime, reported_ndpr_total
 from .census_display_paired_oxides import paired_cerium_mass, paired_oxide_resource_facts
 from .census_estimate_dates import display_estimate_dates
@@ -70,20 +68,6 @@ FORECAST_FIELDS = {
     "forecast_annual_rate_as_reported": "forecast_annual_output",
     "engineering_target_start_date": "planned_start",
 }
-
-
-def digest(data):
-    return sha256(data).hexdigest()
-
-
-def csv_bytes(rows):
-    sink = StringIO(newline="")
-    csv.writer(sink, lineterminator="\r\n").writerows(rows)
-    return sink.getvalue().encode("utf-8")
-
-
-def as_json(data):
-    return (canonical_json(data) + "\n").encode("utf-8")
 
 
 def read_contract(config):
@@ -572,14 +556,6 @@ def add_geography(projects, geography, web, store, publications):
 
 FORMAL_VALUE_COUNT = 91
 FORMAL_CATEGORIES = ("CORE", "EXPANDED_E", "REVIEW", "MERGED_IN_CELL", "NOT_FOUND")
-FORMAL_AUDIT_CSV = "formal_verification.csv"
-FORMAL_AUDIT_FIELDS = (
-    "project_id", "project_name", "legacy_column_id", "formal_value", "display_value",
-    "formal_lineage_id", "display_lineage_id", "category", "surface", "display_column_id",
-    "entry_ordinal", "verified_entries_in_cell", "result",
-)
-
-
 def validate_cell(value, registered_reasons):
     state, reason, stack, reviewed = (value[k] for k in ("status", "status_reason", "entries", "reviewed_sha256"))
     if state not in STATUS or bool(stack) != (state == "PRESENT"):
@@ -740,6 +716,29 @@ def validate_website_routes(projects, routes, expected_count):
             raise ValueError(f"Legacy website review value missing at {pid} {key}")
 
 
+def complete_project_resource_review(project, spec, eligible, publications, survey, registered, manifest, inputs,
+                                     previous, links, routes, qualified):
+    pid = project["project_id"]
+    window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"],
+                              registry=registered, scope_profile=inputs["census_resource_scope_sections_v1"], qualified=qualified)
+    project["mre_window_review"] = window
+    if previous["has_treo_resource"] == "是" and not project["entries"]["mre_status"]:
+        note = entry("舊 Census 記錄有 TREO 資源估算", "LEGACY_RESOURCE_INDICATOR",
+                     {"locator": "Pinned legacy Census"}, legacy_id="has_treo_resource")
+        project["entries"]["mre_status"].append(note)
+    reviewed = []
+    if window["no_mre_in_reviewed_sources"] and not project["entries"]["mre_status"] and not project["mre_details"]:
+        reviewed = [row["source_sha256"] for row in window["reviewed"]]
+        project["entries"]["mre_status"].append(entry(
+            "已查原件未見 MRE", "REVIEWED_ORIGINALS", {"reviewed_sha256": reviewed},
+        ))
+    pending_legacy = {(pid, route["legacy_id"]) for route in routes if route["target"]
+                      and previous[route["legacy_id"]]
+                      and (pid, route["legacy_id"], previous[route["legacy_id"]]) not in links}
+    finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
+                   resource_disclosure_reviews(project, registered[pid], survey, inputs))
+
+
 def build_standard(spec, routes, old, web, files, manifest, display, assets, science, reasons, geography, inputs, registry):
     old, web = legacy_grid(old, routes), legacy_grid(web, routes)
     if set(old) != set(web):
@@ -801,14 +800,10 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     archived_notices = official_announcement_index_facts(inputs.get("public_disclosure_bundle"), registered, survey.cas, manifest["cutoff"])
     product_descriptions = inputs["census_historical_study_releases_v1"].get("reported_product_descriptions", ())
     rule_audit = []
-    cohort = inputs.get("researcher_rebinding")
-    by_project_originals = defaultdict(set)
-    if cohort is not None:
-        for edition in manifest["editions"]:
-            for pid in edition["project_ids"]:
-                by_project_originals[pid].add(edition["sha256"])
+    cohort = inputs.get("researcher_rebinding", {})
+    by_project_originals = rebinding.scoped_originals(manifest)
     for pid, project in projects.items():
-        rule_rows = [] if cohort is not None and pid in cohort else None
+        rule_rows = [] if pid in cohort else None
         add_estimate_context(project, by_project[pid], refs)
         eligible = display_sources[pid]
         add_registered_identifiers(project, web[pid], registered[pid], registry.sha256, links)
@@ -826,38 +821,15 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
                                      cutoff=manifest["cutoff"], label_reviews=label_reviews)
         for target, value, proof, fields in oxide_display_summaries(project["entries"], statuses, survey):
             project["entries"][target].append(entry(value, "DISPLAY_DERIVATION", proof, **fields))
-        window = audit_mre_window(eligible, publications, survey, pid, manifest["cutoff"],
-                                  registry=registered, scope_profile=inputs["census_resource_scope_sections_v1"], qualified=qualified)
-        project["mre_window_review"] = window
-        if web[pid]["has_treo_resource"] == "是" and not project["entries"]["mre_status"]:
-            note = entry("舊 Census 記錄有 TREO 資源估算", "LEGACY_RESOURCE_INDICATOR",
-                         {"locator": "Pinned legacy Census"}, legacy_id="has_treo_resource")
-            project["entries"]["mre_status"].append(note)
-        reviewed = []
-        if window["no_mre_in_reviewed_sources"] and not project["entries"]["mre_status"] and not project["mre_details"]:
-            reviewed = [row["source_sha256"] for row in window["reviewed"]]
-            project["entries"]["mre_status"].append(entry(
-                "已查原件未見 MRE", "REVIEWED_ORIGINALS", {"reviewed_sha256": reviewed},
-            ))
-        pending_legacy = {(pid, route["legacy_id"]) for route in routes if route["target"]
-                          and web[pid][route["legacy_id"]]
-                          and (pid, route["legacy_id"], web[pid][route["legacy_id"]]) not in links}
-        finish_project(project, spec, reviewed, bool(eligible), routes, pending_legacy,
-                       resource_disclosure_reviews(project, registered[pid], survey, inputs))
+        complete_project_resource_review(project, spec, eligible, publications, survey, registered, manifest, inputs,
+                                         web[pid], links, routes, qualified)
         add_supplemental_oxide_cells(project, statuses, scoped, survey, qualified, inputs, manifest["cutoff"])
         if rule_rows is not None:
-            located, deposits, originals = scan_project_originals(
-                registered[pid], cohort[pid], by_project_originals[pid], scoped, qualified, survey, manifest["cutoff"],
-            )
-            for field, attempts in label_reviews.items():
-                located.setdefault(field, []).extend(attempts)
-            comparisons = dict(compare_restatements(inputs["census_restatement_comparisons"], survey, pid))
-            cells = list(rebinding.rebind_project(
-                project, cohort[pid], rule_rows, scoped, survey.cas, manifest["cutoff"], entry=entry, cell=cell,
-                original_shas=by_project_originals[pid], located=located, known_deposits=deposits, comparisons=comparisons,
-                witness_for=survey.witness,
+            rule_audit.append(rebinding.review_project(
+                project, registered[pid], cohort[pid], rule_rows, scoped, by_project_originals[pid],
+                survey, qualified, manifest["cutoff"], label_reviews, inputs["census_restatement_comparisons"],
+                entry=entry, cell=cell,
             ))
-            rule_audit.append({"project_id": pid, "name": project["name"], "cells": cells, "originals_reviewed": originals})
     for pid, item in shared_issuer_websites(projects, registered, registry.sha256):
         projects[pid]["cells"]["issuer_website"] = cell((item,))
     ordered = list(projects.values())
@@ -867,7 +839,7 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
         "cutoff": manifest["cutoff"], "science": science, "coverage": coverage(ordered, spec["columns"]),
         "total_only_projects": sum(any("TOTAL_ONLY" in e["badges"] for e in p["mre_details"]) for p in ordered),
     }
-    if cohort is not None:
+    if cohort:
         document["researcher_rebinding"] = {
             "schema": "census-researcher-rebinding-v1", "projects": rule_audit,
             **rebinding.summarize_rebinding(rule_audit),
@@ -890,64 +862,6 @@ def build_standard(spec, routes, old, web, files, manifest, display, assets, sci
     document["verified_expanded_cells"] = sum(surface == "EXPANDED_E" for surface, _, _ in cells)
     document["formal_verification_counts"] = {category: counts[category] for category in FORMAL_CATEGORIES}
     return document, audit, formal_audit
-
-
-def write_candidate(out, doc, audit, formal_audit, provenance):
-    rule_audit = doc.pop("researcher_rebinding", None)
-    extra_artifacts = {}
-    if rule_audit is not None:
-        packed = gzip.compress(as_json(rule_audit), mtime=0)
-        doc["researcher_rebinding"] = {"path": rebinding.RECEIPT, "sha256": digest(packed)}
-        extra_artifacts[rebinding.RECEIPT] = packed
-    doc["candidate_id"] = digest(as_json({"inputs": provenance, "display": doc}))
-    columns = [col["id"] for col in doc["columns"]]
-    wide = [["project_id", *columns]]
-    long = [["project_id", "column", "status", "ordinal", "status_reason", "entry_json"]]
-    for row in doc["projects"]:
-        cells = row["cells"]
-        defaults = [cells[c]["entries"][0] if cells[c]["entries"] else None for c in columns]
-        wide.append([row["project_id"], *[
-            archived_oxide_export_label(e) if e else "" for e in defaults
-        ]])
-        all_entries = [(x, cells[x]) for x in columns] + [
-            (key, cell(row[key]) | {"entries": row[key]}) for key in ("mre_details", "review")
-        ]
-        for column, c in all_entries:
-            for index, e in enumerate(c["entries"]):
-                long.append([row["project_id"], column, c["status"], index + 1, "", canonical_json(e)])
-            if not c["entries"]:
-                long.append([row["project_id"], column, c["status"], "", c["status_reason"],
-                             canonical_json(c["reviewed_sha256"])])
-    outputs = {
-        **extra_artifacts,
-        "census.json": as_json(doc), "census.csv": csv_bytes(wide), "census_long.csv": csv_bytes(long),
-        FORMAL_AUDIT_CSV: csv_bytes([FORMAL_AUDIT_FIELDS, *[
-            [r[field] for field in FORMAL_AUDIT_FIELDS] for r in formal_audit
-        ]]),
-        "migration.csv.gz": gzip.compress(csv_bytes([
-            ["legacy_view", "project_id", "legacy_column", "legacy_value", "display_column", "outcome", "reason"], *audit,
-        ]), mtime=0),
-    }
-    receipt = {
-        "schema_version": "census-display-standard-receipt-v1", "candidate_id": doc["candidate_id"],
-        "status": "RESEARCH_CANDIDATE", "inputs": provenance, "artifacts": {k: digest(v) for k, v in outputs.items()},
-        "migration": dict(Counter((row[0] + ":" + row[5]) for row in audit)), "coverage": doc["coverage"],
-        **{key: doc[key] for key in ("verified_formal_entries", "verified_grid_cells", "verified_core_cells",
-                                     "verified_expanded_cells", "formal_verification_counts")},
-        "acceptance": {
-            "verified_reference_values": "PASS",
-            "unmapped_formal_values": "PASS",
-            "exact_latest_science": "PASS" if len(doc["science"]["latest_exact_files"]) == 6 else "BLOCKED",
-        },
-        "legacy_website_replacement": doc["legacy_website_replacement"],
-        "replacement_status": doc["legacy_website_replacement"]["status"],
-        "total_only_projects": doc["total_only_projects"], "science": doc["science"],
-    }
-    out.mkdir(parents=True, exist_ok=False)
-    for path, value in outputs.items():
-        (out / path).write_bytes(value)
-    (out / "manifest.json").write_bytes(as_json(receipt))
-    return receipt
 
 
 def compile_standard(root, website, sources, previous_display, assets, out, geography_path=None, recovery_intake=None,
@@ -989,20 +903,8 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
     source_profile = load_profile(config / "au_ree_census_evidence_fill_v16.json")
     registry = load_registry(source_profile.registry_path)
     inputs, evidence_pins = open_inputs(config, docs, source_manifest_sha=source_sha)
-    evidence_pins.update({name: digest(Path(__file__).with_name(name).read_bytes()) for name in ("census_display.py", Path(__file__).name)})
-    rule_path = config.parent / rebinding.POLICY
-    if rule_path.is_file() and manifest["cutoff"] == "2026-12-01":
-        inputs["researcher_rebinding"], rule_pins = rebinding.load_rebinding(
-            rule_path, docs / rebinding.LEDGER, manifest["cutoff"], manifest["timezone"],
-        )
-        evidence_pins.update(rule_pins)
-        comparison_path = config / "census_restatement_comparisons_v1.json"
-        comparison_bytes = comparison_path.read_bytes()
-        inputs["census_restatement_comparisons"] = json.loads(comparison_bytes)
-        evidence_pins[comparison_path.name] = digest(comparison_bytes)
-        for name in ("census_resource_rebinding.py", "researcher_resource_rules.py", "resource_statement_qualifiers.py",
-                     "census_rebinding_review.py", "census_restatement_review.py"):
-            evidence_pins[name] = digest(Path(__file__).with_name(name).read_bytes())
+    evidence_pins.update({name: digest(Path(__file__).with_name(name).read_bytes()) for name in ("census_display.py", "census_display_exports.py", Path(__file__).name)})
+    rebinding.load_rebinding_inputs(config, docs, manifest, inputs, evidence_pins)
     intakes = tuple(dict.fromkeys([recovery_intake] if isinstance(recovery_intake, str) else recovery_intake or ()))
     for intake in intakes:
         store.read(intake)
@@ -1040,7 +942,7 @@ def compile_standard(root, website, sources, previous_display, assets, out, geog
                             "linked_treo_proportions_sha256": digest(Path(__file__).with_name("resource_treo_proportions.py").read_bytes()),
                             "sha256": digest(Path(__file__).with_name("census_display_oxide_geometry.py").read_bytes())},
         "evidence_input_sha256": evidence_pins, "registry_sha256": registry.sha256,
-    })
+    }, cell=cell)
 
 
 def legacy_export(migration, config, output):

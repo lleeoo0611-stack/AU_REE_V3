@@ -5,8 +5,11 @@ from decimal import Decimal, InvalidOperation
 from gzip import decompress
 from hashlib import sha256
 import json
+from pathlib import Path
 import re
 
+from .census_rebinding_review import scan_project_originals
+from .census_restatement_review import compare_restatements
 from .contracts import canonical_json
 from .census_display_evidence import source_anchor
 from .development import reported_calendar_date
@@ -349,12 +352,25 @@ def rebind_project(project, cohort, rows, editions, cas, cutoff, *, entry, cell,
         report.update(disposition="WRITTEN", write=attempt, blocking_reason="")
 
 
+def _example_set(ordered):
+    unique = {}
+    for sample in ordered:
+        unique.setdefault((sample["project_id"], sample["column_id"]), sample)
+    return list(unique.values())[:3]
+
+
 def summarize_rebinding(project_audits):
     funnels = {rule: dict(candidate=0, passed=0, written=0) for rule in SCREENS}
     overlap, work, conflicts, deposits = defaultdict(list), Counter(), [], []
-    examples, unwritten = defaultdict(list), defaultdict(list)
+    examples, controls, unwritten = defaultdict(list), defaultdict(list), defaultdict(list)
     for project in project_audits:
         pid, name = project["project_id"], project["name"]
+        for control in project.get("previously_displayed_controls", ()):
+            field = control["column_id"]
+            for rule, detail in control["passed"].items():
+                controls[rule].append({"project_id": pid, "name": name, "column_id": field, **control["evidence"],
+                                       "value": None, "reported_candidate": control["value"], "rule_evidence": detail,
+                                       "prior_disposition": "CONTROL_ALREADY_DISPLAYED"})
         for row in project["cells"]:
             key = {"project_id": pid, "name": name, "column_id": row["column_id"]}
             needed = {rule for a in row["attempts"] for rule in a["required"]}
@@ -388,6 +404,48 @@ def summarize_rebinding(project_audits):
                 for (column, blocker), count in sorted(work.items(), key=lambda pair: (-pair[1], *pair[0]))[:20]]
     return {"funnel": funnels, "multi_rule_overlaps": [{"rule_ids": ids, "cells": keys} for ids, keys in sorted(overlap.items())],
             "worklist_r318": priority, "examples": {
-                rule: (examples[rule] + unwritten[rule])[:3] for rule in SCREENS
+                rule: _example_set(examples[rule] + unwritten[rule] + controls[rule]) for rule in SCREENS
             }, "restatement_conflicts": conflicts,
             "multi_deposit_no_reported_total": deposits}
+
+
+def load_rebinding_inputs(config, docs, manifest, inputs, evidence_pins):
+    rule_path = config.parent / POLICY
+    if not rule_path.is_file() or manifest["cutoff"] != "2026-12-01":
+        return
+    inputs["researcher_rebinding"], pins = load_rebinding(
+        rule_path, docs / LEDGER, manifest["cutoff"], manifest["timezone"],
+    )
+    profile = config / "census_restatement_comparisons_v1.json"
+    payload = profile.read_bytes()
+    inputs["census_restatement_comparisons"] = json.loads(payload)
+    evidence_pins.update(pins | {profile.name: sha256(payload).hexdigest()})
+    for name in (Path(__file__).name, "researcher_resource_rules.py", "resource_statement_qualifiers.py",
+                 "census_rebinding_review.py", "census_restatement_review.py"):
+        evidence_pins[name] = sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+
+
+def scoped_originals(manifest):
+    result = defaultdict(set)
+    for edition in manifest["editions"]:
+        for pid in edition["project_ids"]:
+            result[pid].add(edition["sha256"])
+    return result
+
+
+def review_project(project, registry, cohort, rule_rows, scoped, all_shas, survey, qualified,
+                   cutoff, labels, profile, *, entry, cell):
+    located, deposits, originals = scan_project_originals(registry, cohort, all_shas, scoped, qualified, survey, cutoff)
+    for field, attempts in labels.items():
+        located.setdefault(field, []).extend(attempts)
+    comparisons = dict(compare_restatements(profile, survey, registry.project_id))
+    cells = list(rebind_project(
+        project, cohort, rule_rows, scoped, survey.cas, cutoff, entry=entry, cell=cell,
+        original_shas=all_shas, located=located, known_deposits=deposits, comparisons=comparisons,
+        witness_for=survey.witness,
+    ))
+    controls = [dict(control, column_id=field)
+                for field in ("mre_scope", "mre_cutoff") if field not in cohort
+                for control in _confirm_selected_context(project, field, survey.witness)]
+    return {"project_id": registry.project_id, "name": project["name"], "cells": cells, "originals_reviewed": originals,
+            "previously_displayed_controls": controls}
