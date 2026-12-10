@@ -421,6 +421,13 @@ def _eligible_groups(grouped, cohort, trial, prior, stamp):
             for pid, rows in grouped.items()}
 
 
+def _reopen_scoped_estimate_fields(board, grouped, active):
+    for project in board["projects"]:
+        pid = project["project_id"]
+        fields = {"ndpr", "hree_dytb"} | (MI_FIELDS if project.get("inferred_class_review") else set())
+        active[pid].update({field: row for field, row in grouped[pid].items() if field in fields})
+
+
 def _expand_pending(board, trial, cohort, survey, qualified, scope_by_project):
     """Open the next fixed-grid gaps through the same source-location index."""
     index = OriginalLocationIndex(survey, qualified, board["cutoff"], MODEL)
@@ -527,10 +534,7 @@ def run_census_binding_loop(root, baseline, sources, assets, out, ocr_budget, ch
     complete = negative.complete(grouped, trial, editions) if prior else {}
     history = prior.get("numeric_history", [0])
     active = _eligible_groups(grouped, cohort, trial, prior, stamp)
-    for project in board["projects"]:
-        pid = project["project_id"]
-        enhanced = {"ndpr", "hree_dytb"} | (MI_FIELDS if project.get("inferred_class_review") else set())
-        active[pid].update({field: row for field, row in grouped[pid].items() if field in enhanced})
+    _reopen_scoped_estimate_fields(board, grouped, active)
     grouped = active
     forecast = expected_impact(cohort, trial, board)
     for project in sorted(board["projects"], key=lambda p: p["project_id"]):
